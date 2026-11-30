@@ -57,11 +57,13 @@ function playersFor(
 }
 
 /**
- * The players of a game when there is no choice to make: the game takes a set number, and
- * exactly that many in the family may play it, as two grown-ups and Parkort.
+ * The players of a game when there is no choice to make: a game for one is played by whoever is
+ * on the home screen, as a coin is tossed; or the game takes a set number, and exactly that many
+ * in the family may play it, as two grown-ups and Parkort.
  */
-function onlyGroup(game: GameInfo, family: Family): Profile[] | undefined {
+function onlyGroup(game: GameInfo, family: Family, current: Profile): Profile[] | undefined {
   const { min, max } = game.players;
+  if (max === 1) return [current];
   const able = family.profiles.filter((profile) => mayPlay(profile.role, game.audience));
   return min === max && able.length === min ? able : undefined;
 }
@@ -226,7 +228,7 @@ function Shell({ games }: { games: readonly GameInfo[] }) {
               );
             });
         };
-        const alone = onlyGroup(game, family);
+        const alone = onlyGroup(game, family, current);
         const only = players ? undefined : alone;
         /** Opens "Hvem er med?" with these players chosen, so others can play instead. */
         const changePlayers =

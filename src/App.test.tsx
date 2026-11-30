@@ -195,6 +195,24 @@ describe('App', () => {
     expect(screen.getByRole('heading', { name: 'Hvem er med?' })).toBeInTheDocument();
   });
 
+  it('starts a game for one at once for whoever is on the home screen', async () => {
+    await startAs('Mille', [
+      { ...fakeGame, id: 'alene', players: { min: 1, max: 1, progress: 'hver' } },
+    ]);
+    goTo('#/spil/alene');
+    expect(await screen.findByText('Et testspil')).toBeInTheDocument();
+    expect(window.location.hash).toBe('#/spil/alene/mille');
+    // No one else could play it, so the players' pictures do not offer to change them.
+    expect(screen.queryByRole('button', { name: /Skift spillere/ })).not.toBeInTheDocument();
+  });
+
+  it('tosses the coin for whoever is on the home screen', async () => {
+    await startAs('Far');
+    goTo('#/spil/plat-eller-krone');
+    expect(await screen.findByRole('button', { name: 'Kast mønten' })).toBeInTheDocument();
+    expect(window.location.hash).toBe('#/spil/plat-eller-krone/far');
+  });
+
   it('starts Parkort at once for the only two grown-ups, with the deck played before', async () => {
     await saves.write('parkort', { ...newDeck(cards), seen: ['os-to-1'] });
     await startAs('Far');

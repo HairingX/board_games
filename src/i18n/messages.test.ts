@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { appMeta } from '../appMeta';
 import { familyText } from '../family/text';
+import { text as coinText } from '../games/coin/text';
 import { about as parkortAbout } from '../games/parkort/about';
 import { text as parkortText } from '../games/parkort/text';
 import { games } from '../lib/games';
@@ -16,6 +17,7 @@ const all: Record<string, Translations<object>> = {
   parkortText,
   parkortAbout,
   regnespilText,
+  coinText,
   ...Object.fromEntries(games.map((game) => [game.id, game.about])),
 };
 
@@ -79,6 +81,9 @@ describe('the messages that are made from values', () => {
       'A game is going for Mille and Oscar. It carries on where it left off.',
     );
     expect(t.fresh('Mille')).toBe('No game is going for Mille, so a new one begins.');
+    expect(coinText.en.landed('Heads')).toBe('Heads!');
+    expect(coinText.en.inARow('Tails', 1)).toBe('Tails 1 time in a row');
+    expect(coinText.en.inARow('Tails', 3)).toBe('Tails 3 times in a row');
 
     expect(t.switchFrom('Mille')).toBe('Mille, switch player');
     expect(t.players('Mille and Oscar')).toBe('Players: Mille and Oscar');

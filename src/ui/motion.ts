@@ -24,6 +24,12 @@ export const motionTokens = {
   swipe: { distance: 120, velocityWeight: 0.2, elastic: 0.8 },
   /** How far, in pixels, a note such as a new version's rises from below as it arrives. */
   toast: { rise: 80 },
+  /**
+   * A coin tossed: how long it is in the air and on the table, in seconds; how high it rises
+   * and how high it bounces, in pixels; how many whole turns it makes; and the share of the
+   * time at which it lands, when its turning ends and its ring is heard.
+   */
+  coin: { seconds: 1.5, height: 130, bounce: 12, turns: 6, lands: 0.8 },
   /** How much something gives way under the finger. */
   press: { scale: 0.97 },
   /**

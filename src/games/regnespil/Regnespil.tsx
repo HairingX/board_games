@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import type { Profile } from '../../family/family';
 import { playerSaveKey, type GameProps } from '../../lib/games';
 import { sound } from '../../lib/sound/engine';
-import { reviveSoundSettings, soundSaveKey } from '../../lib/sound/settings';
+import { useSoundLevels } from '../../lib/sound/settings';
 import { useSaved, useSavedEach } from '../../lib/useSaved';
 import { SoundMenu } from '../../ui/SoundMenu';
 import { swordPictures } from './art';
@@ -102,7 +102,7 @@ export default function Regnespil({ players, saveKey, place, go }: GameProps) {
       reviveSettings(saved, players[index] as Profile) ??
       suggest(players[index] as Profile, new Date()),
   );
-  const [levels, setLevels] = useSaved(soundSaveKey, reviveSoundSettings);
+  const [levels, setLevels] = useSoundLevels();
   const [savedFight, saveFight] = useSaved(fightSaveKey(saveKey, players), reviveFight);
   const [journey, saveJourney] = useSaved(journeySaveKey(saveKey, players), reviveJourney);
   const [journeyFight, saveJourneyFight] = useSaved(
@@ -119,10 +119,6 @@ export default function Regnespil({ players, saveKey, place, go }: GameProps) {
       : place[0] === adventurePlace
         ? screenMusic[screen.kind]
         : undefined;
-
-  useEffect(() => {
-    if (levels) sound.setSettings(levels);
-  }, [levels]);
 
   // The music is read into memory before it is needed, so it plays without the internet.
   useEffect(() => {

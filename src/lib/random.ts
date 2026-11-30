@@ -16,6 +16,13 @@ export function seeded(seed: number): Random {
   };
 }
 
+/**
+ * A fair source of numbers in [0, 1), from the browser's cryptographic randomness, for what
+ * must be fair and never guessed, as a coin tossed or a die rolled.
+ */
+export const fair: Random = () =>
+  (crypto.getRandomValues(new Uint32Array(1))[0] as number) / 2 ** 32;
+
 /** A shuffled copy of the items (Fisher–Yates). */
 export function shuffle<T>(items: readonly T[], random: Random = Math.random): T[] {
   const result = [...items];

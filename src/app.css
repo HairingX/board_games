@@ -36,6 +36,11 @@
   --profile-ochre: #9a6a1e;
   --profile-slate: #45546b;
 
+  /* A coin is brass in both themes: its metal, its rim's edge, and what is struck into it. */
+  --coin-metal: #d6b56c;
+  --coin-edge: #a98944;
+  --coin-ink: #7a5f27;
+
   /* Printed cards are paper in both themes. */
   --paper: #f3ecdf;
   --paper-ink: #2a2230;

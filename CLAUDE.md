@@ -76,6 +76,9 @@ game builds on them, and everything must stay smooth on a phone.
 5. Trivia for the car.
 6. A separate, more intimate card game for couples. It never mixes with Parkort, and nothing
    about it may be reachable by the children; how it is kept apart is decided with the owner.
+7. Coins and dice, as the owner asked ("først coin"): first a coin to toss (done: Plat eller
+   krone), then dice, where any number can be thrown, some kept (locked) and the rest thrown
+   again, and dice games on them such as Meyer.
 
 ## Parkort
 
@@ -104,6 +107,19 @@ game builds on them, and everything must stay smooth on a phone.
   and "Næste kort" goes forward through them again. Looking back changes nothing and is never
   saved: the game always reopens at the furthest card the couple reached. Changing the
   categories or order starts looking back afresh.
+
+## Plat eller krone
+
+- A coin to toss whenever something is to be decided (`src/games/coin/`), for one, so it opens
+  at once for whoever is on the home screen. Our own coin, not a real one, drawn as SVG in
+  brass (`--coin-*` tokens): a crown on one side, the value "1" on the other ("plat"); in
+  English, heads and tails. Tapped, it is flicked up with a ting, turns over and over in the
+  air, lands with a ring and a bounce, and only then says which side ("Krone!") and counts it.
+  The side is chosen fairly before it rises (`fair` in `src/lib/random.ts`, the browser's
+  cryptographic randomness, which dice use too). Its sounds are tones made in the phone like
+  the answers' chimes (`src/lib/sound/table.ts`: a struck disc's partials), to suit the printed
+  look. The count, how many in a row, and the latest twelve are kept per player
+  (`reviveTosses`, the last hundred) until "Nulstil".
 
 ## Regnespil
 
@@ -449,7 +465,9 @@ game builds on them, and everything must stay smooth on a phone.
 - Before a game, "Hvem er med?" (`src/family/ChoosePlayers.tsx`) chooses its players from the
   family, without codes, within the game's `players.min` and `players.max`; someone new can be
   added there, but a child can add only children, so no one gets a grown-up's profile that way.
-  When there is no choice, as two grown-ups and Parkort, the game starts at once with them.
+  When there is no choice, as two grown-ups and Parkort, the game starts at once with them, and
+  a game for one (`players.max` 1, as the coin) starts at once for whoever is on the home
+  screen.
   Players are chosen so the same game can be played by different groups, each going on where
   they left off. Once players are chosen, it says whether they have a game going, which goes on
   where it left off, or a new one begins, and the button says which ("Fortsæt spillet" or

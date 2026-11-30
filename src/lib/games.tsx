@@ -1,5 +1,6 @@
 import { lazy, type ComponentType, type CSSProperties, type ReactNode } from 'react';
 import type { Audience, Profile } from '../family/family';
+import { about as coin } from '../games/coin/about';
 import { about as parkort, languages as parkortLanguages } from '../games/parkort/about';
 import { Emblem } from '../games/parkort/Emblem';
 import { locales, type Locale, type Translations } from '../i18n/locales';
@@ -136,6 +137,16 @@ export const games: readonly GameInfo[] = [
     going: async (read, saveKey, players) =>
       (await import('../games/regnespil/journey')).journeyGoing(read, saveKey, players),
     Screen: lazy(() => import('../games/regnespil/Regnespil')),
+  },
+  {
+    id: 'plat-eller-krone',
+    about: coin,
+    languages: locales,
+    icon: '🪙',
+    audience: 'alle',
+    players: { min: 1, max: 1, progress: 'hver' },
+    colors: { card: '#2c3a4f', accent: '#d2b06a' },
+    Screen: lazy(() => import('../games/coin/Coin')),
   },
   {
     id: 'koretur',

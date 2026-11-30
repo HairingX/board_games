@@ -30,4 +30,13 @@ describe('SoundMenu', () => {
     fireEvent.click(speaker);
     expect(screen.queryByRole('slider', { name: /Musik/ })).not.toBeInTheDocument();
   });
+
+  it('offers only the effects in a game without music', () => {
+    render(
+      <SoundMenu settings={{ music: 1, effects: 1 }} onChange={() => undefined} music={false} />,
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Lyd' }));
+    expect(screen.queryByRole('slider', { name: /Musik/ })).not.toBeInTheDocument();
+    expect(screen.getByRole('slider', { name: /Lydeffekter/ })).toBeInTheDocument();
+  });
 });

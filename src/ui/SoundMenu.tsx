@@ -8,6 +8,8 @@ import './SoundMenu.css';
 interface Props {
   settings: SoundSettings;
   onChange: (settings: SoundSettings) => void;
+  /** Whether the game has music, to set how loud it plays; without, only its effects. */
+  music?: boolean;
 }
 
 /**
@@ -15,7 +17,7 @@ interface Props {
  * on its own slider, as games offer, so either can be turned down or off in the middle of
  * playing. Each sound already has its place in the mix; these turn the whole up or down.
  */
-export function SoundMenu({ settings, onChange }: Props) {
+export function SoundMenu({ settings, onChange, music = true }: Props) {
   const t = useMessages(common);
   const [open, setOpen] = useState(false);
   const panel = useId();
@@ -35,13 +37,15 @@ export function SoundMenu({ settings, onChange }: Props) {
       </button>
       {open && (
         <div id={panel} className="sound-menu-panel" role="group" aria-label={t.sound}>
-          <Level
-            label={t.music}
-            value={settings.music}
-            onChange={(music) => {
-              onChange({ ...settings, music });
-            }}
-          />
+          {music && (
+            <Level
+              label={t.music}
+              value={settings.music}
+              onChange={(level) => {
+                onChange({ ...settings, music: level });
+              }}
+            />
+          )}
           <Level
             label={t.effects}
             value={settings.effects}
