@@ -32,3 +32,24 @@ export const tableSounds = {
     notes: [...struck(0, 0.5), ...struck(0.13, 0.3), ...struck(0.21, 0.18)],
   },
 } as const satisfies Record<string, Chime>;
+
+/**
+ * Dice rattling as they tumble: short, dry clicks of a hard, light thing on the table, at
+ * uneven moments and pitches, the last a little louder as they settle. Each roll plays them a
+ * shade higher or lower, as every chime does.
+ */
+export const diceRattle = {
+  wave: 'triangle',
+  pitch: 1400,
+  volume: 0.4,
+  notes: [
+    { at: 0, length: 0.035, step: 0 },
+    { at: 0.07, length: 0.03, step: 5 },
+    { at: 0.12, length: 0.035, step: -3 },
+    { at: 0.21, length: 0.03, step: 7 },
+    { at: 0.27, length: 0.035, step: 2 },
+    { at: 0.38, length: 0.03, step: -2 },
+    { at: 0.46, length: 0.04, step: 4 },
+    { at: 0.55, length: 0.06, step: -5 },
+  ],
+} as const satisfies Chime;

@@ -78,7 +78,8 @@ game builds on them, and everything must stay smooth on a phone.
    about it may be reachable by the children; how it is kept apart is decided with the owner.
 7. Coins and dice, as the owner asked ("først coin"): first a coin to toss (done: Plat eller
    krone), then dice, where any number can be thrown, some kept (locked) and the rest thrown
-   again, and dice games on them such as Meyer.
+   again (done: Terninger), and next dice games on them such as Meyer, built on the shared
+   dice (`src/lib/dice.ts`, `src/ui/Die.tsx`) and the turn engine.
 
 ## Parkort
 
@@ -120,6 +121,19 @@ game builds on them, and everything must stay smooth on a phone.
   the answers' chimes (`src/lib/sound/table.ts`: a struck disc's partials), to suit the printed
   look. The count, how many in a row, and the latest twelve are kept per player
   (`reviveTosses`, the last hundred) until "Nulstil".
+
+## Terninger
+
+- Dice on the table (`src/games/dice/`), for one, so they open at once: from one to ten
+  (`fewest`, `most`), two to begin with, as for Meyer. "Slå" rolls them: they rattle (tones
+  made in the phone, `diceRattle`), tumble and show other sides as they turn, and land on the
+  sides chosen fairly as they began (`fair`); the sum and the roll's number show, and the
+  sides and sum are said to screen readers. A die tapped after a roll is locked: lifted,
+  ringed in the game's chosen colour and wearing a lock with "Låst", never colour alone; "Slå
+  de ulåste" rolls the rest, and "Ny runde" lets them all go. Changing how many begins a new
+  round. The table is kept per player as it lies. The rules every dice game shares are in
+  `src/lib/dice.ts` (roll, keep, release, total, the pips' places) and the die's face, ivory
+  with ink pips (`--die*` tokens), in `src/ui/Die.tsx`.
 
 ## Regnespil
 

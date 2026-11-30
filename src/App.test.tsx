@@ -206,11 +206,13 @@ describe('App', () => {
     expect(screen.queryByRole('button', { name: /Skift spillere/ })).not.toBeInTheDocument();
   });
 
-  it('tosses the coin for whoever is on the home screen', async () => {
+  it('tosses the coin and rolls the dice for whoever is on the home screen', async () => {
     await startAs('Far');
     goTo('#/spil/plat-eller-krone');
     expect(await screen.findByRole('button', { name: 'Kast mønten' })).toBeInTheDocument();
     expect(window.location.hash).toBe('#/spil/plat-eller-krone/far');
+    goTo('#/spil/terninger');
+    expect(await screen.findByRole('button', { name: 'Slå' })).toBeInTheDocument();
   });
 
   it('starts Parkort at once for the only two grown-ups, with the deck played before', async () => {

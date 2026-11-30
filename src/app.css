@@ -41,6 +41,11 @@
   --coin-edge: #a98944;
   --coin-ink: #7a5f27;
 
+  /* A die is ivory in both themes, with ink pips. */
+  --die: #f6efe1;
+  --die-edge: #cdbfa6;
+  --die-pip: #2a2230;
+
   /* Printed cards are paper in both themes. */
   --paper: #f3ecdf;
   --paper-ink: #2a2230;

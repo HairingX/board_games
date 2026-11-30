@@ -1,0 +1,137 @@
+/* The dice's screen: how many, the dice on the table, what they show, and the buttons. */
+.dice-game {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.dice-count {
+  display: flex;
+  gap: var(--space-3);
+  align-items: center;
+  justify-content: center;
+}
+
+.dice-count-label {
+  margin-right: auto;
+  color: var(--text-muted);
+}
+
+.dice-step {
+  display: grid;
+  place-items: center;
+  width: var(--touch);
+  height: var(--touch);
+  font: inherit;
+  font-size: 1.4rem;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--surface-border);
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.dice-step:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.dice-count-value {
+  min-width: 2ch;
+  font-family: var(--font-display);
+  font-size: 1.6rem;
+  font-weight: 600;
+  font-variant-numeric: lining-nums tabular-nums;
+  text-align: center;
+}
+
+/* The table: the dice in rows, large enough to tap, with room for a kept die's lock. */
+.dice-table {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-6) var(--space-4);
+  justify-content: center;
+  margin: 0;
+  padding: var(--space-6) var(--space-2);
+  list-style: none;
+  background: var(--surface);
+  border: 1px solid var(--surface-border);
+  border-radius: var(--radius-lg);
+}
+
+.die {
+  position: relative;
+  width: min(22vw, 92px);
+  aspect-ratio: 1;
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: 18%;
+  box-shadow: var(--shadow);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.dice-table[data-many='true'] .die {
+  width: min(17vw, 72px);
+}
+
+.die:disabled {
+  cursor: default;
+}
+
+.die:focus-visible {
+  outline: 3px solid var(--game-accent);
+  outline-offset: 4px;
+}
+
+/* A kept die is lifted, ringed in the game's chosen colour, and wears a lock, never colour alone. */
+.die[data-kept='true'] {
+  box-shadow:
+    0 0 0 3px var(--game-chosen),
+    var(--shadow-card);
+}
+
+.die-lock {
+  position: absolute;
+  bottom: calc(-1 * var(--space-4));
+  left: 50%;
+  display: inline-flex;
+  gap: var(--space-1);
+  align-items: center;
+  padding: 2px var(--space-2);
+  font-size: 0.7rem;
+  font-weight: 700;
+  /* The page's colour on the chosen colour, as the tick on a chosen player, clear in both themes. */
+  color: var(--bg);
+  white-space: nowrap;
+  background: var(--game-chosen);
+  border-radius: var(--radius-pill);
+  translate: -50% 0;
+}
+
+.dice-hint {
+  min-height: 2lh;
+  margin: 0;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+.dice-summary {
+  display: flex;
+  gap: var(--space-5);
+  justify-content: center;
+  align-items: baseline;
+  color: var(--text-muted);
+}
+
+.dice-summary strong {
+  font-family: var(--font-display);
+  font-size: 2rem;
+  color: var(--text);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.dice-actions {
+  display: grid;
+  gap: var(--space-2);
+}

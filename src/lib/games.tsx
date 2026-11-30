@@ -1,6 +1,7 @@
 import { lazy, type ComponentType, type CSSProperties, type ReactNode } from 'react';
 import type { Audience, Profile } from '../family/family';
 import { about as coin } from '../games/coin/about';
+import { about as dice } from '../games/dice/about';
 import { about as parkort, languages as parkortLanguages } from '../games/parkort/about';
 import { Emblem } from '../games/parkort/Emblem';
 import { locales, type Locale, type Translations } from '../i18n/locales';
@@ -147,6 +148,16 @@ export const games: readonly GameInfo[] = [
     players: { min: 1, max: 1, progress: 'hver' },
     colors: { card: '#2c3a4f', accent: '#d2b06a' },
     Screen: lazy(() => import('../games/coin/Coin')),
+  },
+  {
+    id: 'terninger',
+    about: dice,
+    languages: locales,
+    icon: '🎲',
+    audience: 'alle',
+    players: { min: 1, max: 1, progress: 'hver' },
+    colors: { card: '#5a2d2a', accent: '#e8d3b0' },
+    Screen: lazy(() => import('../games/dice/Dice')),
   },
   {
     id: 'koretur',

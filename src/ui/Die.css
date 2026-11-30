@@ -1,0 +1,22 @@
+/* A die is ivory in both themes, as a printed card is paper: its body, its line, its pips. */
+.die-face {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.die-body {
+  fill: var(--die);
+  stroke: var(--die-edge);
+  stroke-width: 2;
+}
+
+.die-line {
+  fill: none;
+  stroke: var(--die-edge);
+  stroke-width: 1;
+}
+
+.die-pip {
+  fill: var(--die-pip);
+}

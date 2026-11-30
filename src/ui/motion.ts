@@ -30,6 +30,11 @@ export const motionTokens = {
    * time at which it lands, when its turning ends and its ring is heard.
    */
   coin: { seconds: 1.5, height: 130, bounce: 12, turns: 6, lands: 0.8 },
+  /**
+   * Dice rolled: how long they tumble, in seconds, how often a tumbling die shows another side
+   * meanwhile, and how high they hop and how far they turn, in pixels and degrees.
+   */
+  dice: { seconds: 0.6, flicker: 0.07, hop: 18, turn: 200 },
   /** How much something gives way under the finger. */
   press: { scale: 0.97 },
   /**
