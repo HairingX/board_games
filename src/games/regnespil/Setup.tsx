@@ -5,6 +5,8 @@ import { formatNumber } from '../../i18n/format';
 import { useLocale, useMessages } from '../../i18n/I18n';
 import { common } from '../../ui/text';
 import { GameHeader } from '../../ui/GameHeader';
+import { GameName } from '../../ui/GameName';
+import { about } from './about';
 import { clearingSheets } from './clearing';
 import { HeroPicker } from './HeroPicker';
 import { LevelStepper } from './LevelStepper';
@@ -54,8 +56,7 @@ export function Setup({
   const [confirmRestart, setConfirmRestart] = useState(false);
   return (
     <section className="rs-setup">
-      <GameHeader title={t.setupTitle} aside={aside} />
-      <p className="family-intro">{t.setupIntro}</p>
+      <GameHeader title={<GameName about={about} />} aside={aside} />
       <ul className="rs-players">
         {players.map((player, index) => {
           const own = settings[index] as PlayerSettings;

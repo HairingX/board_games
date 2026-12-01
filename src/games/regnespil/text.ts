@@ -71,9 +71,6 @@ const da = {
     Monkey: 'Abe',
     Villager4: 'Landsbybarn',
   } satisfies Record<Hero, string>,
-  setupTitle: 'Klar til eventyret',
-  setupIntro:
-    'Hver spiller har sit eget niveau til regnestykkerne og sit eget sværd til kampen: jo sværere sværd, jo stærkere monstre.',
   /** The monster fought, named at the top of the fight. */
   slime: 'Slimklatten',
   attack: 'Angreb',
@@ -278,9 +275,6 @@ export const text: Translations<typeof da> = {
       Monkey: 'Monkey',
       Villager4: 'Village child',
     },
-    setupTitle: 'Ready for the adventure',
-    setupIntro:
-      'Each player has their own level for the sums and their own sword for the fight: the harder the sword, the stronger the monsters.',
     slime: 'The slime',
     attack: 'Attack',
     treat: 'Treat',

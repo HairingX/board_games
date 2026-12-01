@@ -41,7 +41,7 @@ const playerPart = (name: string) =>
 describe('Regnespil', () => {
   it('suggests where each player starts: a grown-up hard, a child gently', async () => {
     open();
-    expect(await screen.findByRole('heading', { name: 'Klar til eventyret' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Regnespil' })).toBeInTheDocument();
     const fars = playerPart('Far');
     expect(fars.getByRole('group', { name: 'Fars niveau' })).toHaveTextContent(
       'Niveau 13gymnasieniveau',
@@ -57,7 +57,7 @@ describe('Regnespil', () => {
 
   it('keeps each player’s level and sword on their profile', async () => {
     open();
-    await screen.findByRole('heading', { name: 'Klar til eventyret' });
+    await screen.findByRole('heading', { name: 'Regnespil' });
     const milles = playerPart('Mille');
     fireEvent.click(milles.getByRole('button', { name: 'Sværere' }));
     fireEvent.click(milles.getByRole('radio', { name: /Mellem/ }));

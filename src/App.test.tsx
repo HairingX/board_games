@@ -382,7 +382,7 @@ describe('App, opened again', () => {
     // The game's code is fetched when it is opened, which can take more than a second on a busy
     // machine.
     expect(
-      await screen.findByRole('heading', { name: /Klar til eventyret/ }, { timeout: 5000 }),
+      await screen.findByRole('heading', { name: /Regnespil/ }, { timeout: 5000 }),
     ).toBeInTheDocument();
     goTo('#/');
     const tile = screen.getByRole('link', { name: /Regnespil/ });

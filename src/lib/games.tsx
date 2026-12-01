@@ -3,6 +3,7 @@ import type { Audience, Profile } from '../family/family';
 import { about as coin } from '../games/coin/about';
 import { about as dice } from '../games/dice/about';
 import { about as meyer } from '../games/meyer/about';
+import { about as regnespil } from '../games/regnespil/about';
 import { AbacusEmblem, CarEmblem, CoinEmblem, CupEmblem, DieEmblem } from '../ui/GameEmblems';
 import { about as parkort, languages as parkortLanguages } from '../games/parkort/about';
 import { Emblem } from '../games/parkort/Emblem';
@@ -127,10 +128,7 @@ export const games: readonly GameInfo[] = [
   },
   {
     id: 'regnespil',
-    about: {
-      da: { title: 'Regnespil', description: 'Et eventyr, hvor regnestykker besejrer monstre.' },
-      en: { title: 'Sum Quest', description: 'An adventure where sums defeat monsters.' },
-    },
+    about: regnespil,
     languages: locales,
     icon: <AbacusEmblem />,
     audience: 'alle',
