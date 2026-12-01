@@ -83,8 +83,11 @@ game builds on them, and everything must stay smooth on a phone.
    as the owner wants once the dice table is grown: Yatzy as a game of its own, with the
    scorecard on the phone: a player rolls their turn, and chooses where the dice go on the
    card, the boxes they cannot score in clearly greyed out; then the phone goes on to the
-   next. (In Danish Yatzy any open box may take a nought; how that is shown is decided with
-   the owner.)
+   next. The owner wants it made now ("we must make Yatzy") and chose plain Danish Yatzy: five
+   dice, three rolls a turn, fifteen boxes (ones to sixes with 50 for 63 or more, one pair,
+   two pairs, three and four of a kind, small and large straight, full house, chance and
+   yatzy); Maxi Yatzy may come later as a choice. A box the dice score nothing in is grey and
+   shows 0, and can still be chosen to strike it, after "Stryg 4 ens?" is asked first.
 
 ## Parkort
 
