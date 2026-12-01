@@ -1,9 +1,9 @@
 import { motion } from 'motion/react';
-import { Avatar } from '../../family/Avatar';
 import type { Profile } from '../../family/family';
 import { useMessages } from '../../i18n/I18n';
 import { DieFace } from '../../ui/Die';
 import { Icon } from '../../ui/Icon';
+import { Rosette } from '../../ui/Rosette';
 import { motionTokens } from '../../ui/motion';
 import { CupArt } from './CupArt';
 import { rollName, type Game } from './game';
@@ -69,29 +69,7 @@ export function MeyerStage({
     return (
       <div className="meyer-stage">
         <div className="meyer-medal meyer-picture" role="img" aria-label={t.wins(winner.name)}>
-          <span className="meyer-rosette" aria-hidden="true">
-            <svg className="meyer-rays" viewBox="-100 -100 200 200">
-              <circle r="78" />
-              <circle r="73" />
-              {Array.from({ length: 48 }, (_, index) => {
-                const turn = (index / 48) * Math.PI * 2;
-                const outer = index % 4 === 0 ? 96 : 92;
-                return (
-                  <line
-                    key={index}
-                    x1={Math.cos(turn) * 82}
-                    y1={Math.sin(turn) * 82}
-                    x2={Math.cos(turn) * outer}
-                    y2={Math.sin(turn) * outer}
-                  />
-                );
-              })}
-            </svg>
-            <span className="meyer-medal-crown">
-              <Icon name="crown" size="large" />
-            </span>
-            <Avatar profile={winner} />
-          </span>
+          <Rosette winners={[winner]} />
           <p className="meyer-medal-name">{t.wins(winner.name)}</p>
           {game.startLives !== null && (
             <span className="meyer-medal-hearts" aria-hidden="true">

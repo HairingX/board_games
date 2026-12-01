@@ -361,51 +361,6 @@
   grid-area: auto;
 }
 
-.meyer-rosette {
-  position: relative;
-  display: grid;
-  place-items: center;
-  width: min(184px, 56cqh);
-  aspect-ratio: 1;
-}
-
-.meyer-rosette > * {
-  grid-area: 1 / 1;
-}
-
-/* A printed rosette: two brass rings and ticks round them. */
-.meyer-rays {
-  width: 100%;
-  height: 100%;
-  fill: none;
-  stroke: var(--game-accent);
-  stroke-width: 1.25;
-}
-
-.meyer-medal-crown {
-  position: absolute;
-  top: -6%;
-  left: 50%;
-  display: grid;
-  color: var(--game);
-  translate: -50% 0;
-}
-
-.meyer-medal-crown .icon {
-  width: 40px;
-  height: 40px;
-  fill: var(--game-accent);
-}
-
-.meyer-medal .avatar {
-  width: 61%;
-  height: 61%;
-  font-size: 3rem;
-  box-shadow:
-    0 0 0 3px var(--game-accent),
-    0 0 0 7px var(--game);
-}
-
 .meyer-medal-name {
   position: relative;
   margin: var(--space-3) 0 0;
@@ -690,37 +645,12 @@
   font-size: 1.4rem;
 }
 
-.meyer-setup-seats,
 .meyer-rules {
   display: grid;
   gap: var(--space-2);
   margin: 0;
   padding: 0;
   list-style: none;
-}
-
-.meyer-setup-seat {
-  display: grid;
-  grid-template-columns: auto 1fr auto auto;
-  gap: var(--space-3);
-  align-items: center;
-  padding: var(--space-2) var(--space-3);
-  background: var(--surface);
-  border: 1px solid var(--surface-border);
-  border-radius: var(--radius-md);
-}
-
-.meyer-setup-name {
-  display: grid;
-  font-weight: 600;
-}
-
-.meyer-begins {
-  display: inline-flex;
-  gap: var(--space-1);
-  align-items: center;
-  font-size: 0.78rem;
-  color: var(--text-muted);
 }
 
 .meyer-lives-count {
@@ -730,13 +660,4 @@
   justify-content: space-between;
   padding-left: var(--space-4);
   color: var(--text-muted);
-}
-
-/* "Start spillet" stays in reach as the list scrolls under it. */
-.meyer-start {
-  position: sticky;
-  bottom: 0;
-  padding: var(--space-3) 0 calc(var(--safe-bottom) + var(--space-3));
-  background: var(--bg);
-  box-shadow: 0 -1px 0 var(--surface-border);
 }

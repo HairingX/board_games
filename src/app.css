@@ -335,6 +335,15 @@ a {
   margin-top: auto;
 }
 
+/* A game's start button stays in reach as the list scrolls under it. */
+.play-start {
+  position: sticky;
+  bottom: 0;
+  padding: var(--space-3) 0 calc(var(--safe-bottom) + var(--space-3));
+  background: var(--bg);
+  box-shadow: 0 -1px 0 var(--surface-border);
+}
+
 .btn-ghost {
   color: var(--text);
   background: var(--surface);

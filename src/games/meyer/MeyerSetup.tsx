@@ -1,9 +1,9 @@
-import { Avatar } from '../../family/Avatar';
 import type { Profile } from '../../family/family';
 import { formatNumber } from '../../i18n/format';
 import { useLocale, useMessages } from '../../i18n/I18n';
 import { CupEmblem } from '../../ui/GameEmblems';
 import { Icon, type IconName } from '../../ui/Icon';
+import { SeatOrder } from '../../ui/SeatOrder';
 import { Stepper } from '../../ui/Stepper';
 import { Switch } from '../../ui/Switch';
 import {
@@ -47,47 +47,21 @@ export function MeyerSetup({ game, players, onChange }: Props) {
   return (
     <>
       <h2 className="meyer-section">{t.setupTitle}</h2>
-      <ol className="meyer-setup-seats">
-        {game.seats.map((id, index) => {
-          const player = players.find((one) => one.id === id) as Profile;
-          return (
-            <li key={id} className="meyer-setup-seat">
-              <Avatar profile={player} size="small" />
-              <span className="meyer-setup-name">
-                {player.name}
-                {index === 0 && (
-                  <small className="meyer-begins">
-                    <CupEmblem size={14} />
-                    {t.begins}
-                  </small>
-                )}
-              </span>
-              <button
-                type="button"
-                className="stepper-button"
-                aria-label={t.moveUp(player.name)}
-                disabled={index === 0}
-                onClick={() => {
-                  onChange(moveSeat(game, id, -1));
-                }}
-              >
-                <Icon name="up" />
-              </button>
-              <button
-                type="button"
-                className="stepper-button"
-                aria-label={t.moveDown(player.name)}
-                disabled={index === game.seats.length - 1}
-                onClick={() => {
-                  onChange(moveSeat(game, id, 1));
-                }}
-              >
-                <Icon name="down" />
-              </button>
-            </li>
-          );
-        })}
-      </ol>
+      <SeatOrder
+        seats={game.seats}
+        players={players}
+        begins={
+          <>
+            <CupEmblem size={14} />
+            {t.begins}
+          </>
+        }
+        moveUp={t.moveUp}
+        moveDown={t.moveDown}
+        onMove={(id, by) => {
+          onChange(moveSeat(game, id, by));
+        }}
+      />
 
       <Switch
         icon="heart"
@@ -139,7 +113,7 @@ export function MeyerSetup({ game, players, onChange }: Props) {
         ))}
       </div>
 
-      <div className="play-actions meyer-start">
+      <div className="play-actions play-start">
         <button
           type="button"
           className="btn btn-primary btn-block"
