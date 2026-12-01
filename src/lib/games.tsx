@@ -2,6 +2,8 @@ import { lazy, type ComponentType, type CSSProperties, type ReactNode } from 're
 import type { Audience, Profile } from '../family/family';
 import { about as coin } from '../games/coin/about';
 import { about as dice } from '../games/dice/about';
+import { about as meyer } from '../games/meyer/about';
+import { CupArt } from '../games/meyer/CupArt';
 import { about as parkort, languages as parkortLanguages } from '../games/parkort/about';
 import { Emblem } from '../games/parkort/Emblem';
 import { locales, type Locale, type Translations } from '../i18n/locales';
@@ -158,6 +160,18 @@ export const games: readonly GameInfo[] = [
     players: { min: 1, max: 1, progress: 'hver' },
     colors: { card: '#5a2d2a', accent: '#e8d3b0' },
     Screen: lazy(() => import('../games/dice/Dice')),
+  },
+  {
+    id: 'meyer',
+    about: meyer,
+    languages: locales,
+    icon: <CupArt size={34} />,
+    audience: 'alle',
+    players: { min: 2, max: 10, progress: 'sammen' },
+    colors: { card: '#2f4a3a', accent: '#d9b98a' },
+    going: async (read, saveKey, players) =>
+      (await import('../games/meyer/cup')).roundGoing(read, saveKey, players),
+    Screen: lazy(() => import('../games/meyer/Meyer')),
   },
   {
     id: 'koretur',

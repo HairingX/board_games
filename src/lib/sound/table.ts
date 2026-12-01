@@ -53,3 +53,14 @@ export const diceRattle = {
     { at: 0.55, length: 0.06, step: -5 },
   ],
 } as const satisfies Chime;
+
+/** A dice cup put down on the table: a short, dull knock of leather on wood. */
+export const cupDown = {
+  wave: 'triangle',
+  pitch: 330,
+  volume: 0.45,
+  notes: [
+    { at: 0, length: 0.07, step: 0 },
+    { at: 0.05, length: 0.06, step: -5 },
+  ],
+} as const satisfies Chime;

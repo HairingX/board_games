@@ -52,3 +52,13 @@ describe('a game going', () => {
     expect(await going(saved(key, journey), 'regnespil', [far])).toBe(false);
   });
 });
+
+describe('Meyer going', () => {
+  it('is a group’s cup with dice under it', async () => {
+    const meyer = games.find((game) => game.id === 'meyer') as GameInfo;
+    const going = meyer.going as NonNullable<GameInfo['going']>;
+    const cup = { holder: 'far', dice: [4, 1], shookBy: 'far', phase: 'turn' };
+    expect(await going(() => Promise.resolve(cup), 'meyer/far+mor', [far, mor])).toBe(true);
+    expect(await going(() => Promise.resolve(undefined), 'meyer/far+mor', [far, mor])).toBe(false);
+  });
+});

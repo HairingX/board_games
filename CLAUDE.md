@@ -78,8 +78,8 @@ game builds on them, and everything must stay smooth on a phone.
    about it may be reachable by the children; how it is kept apart is decided with the owner.
 7. Coins and dice, as the owner asked ("først coin"): first a coin to toss (done: Plat eller
    krone), then dice, where any number can be thrown, some kept (locked) and the rest thrown
-   again (done: Terninger), and next dice games on them such as Meyer, built on the shared
-   dice (`src/lib/dice.ts`, `src/ui/Die.tsx`) and the turn engine.
+   again (done: Terninger), and dice games on them, built on the shared dice
+   (`src/lib/dice.ts`, `src/ui/Die.tsx`) and the turn engine (done: Meyer).
 
 ## Parkort
 
@@ -134,6 +134,26 @@ game builds on them, and everything must stay smooth on a phone.
   round. The table is kept per player as it lies. The rules every dice game shares are in
   `src/lib/dice.ts` (roll, keep, release, total, the pips' places) and the die's face, ivory
   with ink pips (`--die*` tokens), in `src/ui/Die.tsx`.
+
+## Meyer
+
+- The phone is only the dice cup, as the owner described it (`src/games/meyer/`): every rule,
+  what is claimed and every lie are said aloud at the table, so the app holds no rules and
+  never asks what was said. Played by 2–10 together, saved per group after every move
+  (`cup.ts`).
+- Whoever holds the phone sees their name at the top ("Idas tur"), so no one can shake for
+  someone else. An empty cup can only be shaken ("Ryst"). A cup passed to them offers three
+  choices, each with a line on why: "Løft bægeret" (they do not believe it), "Ryst", or "Send
+  videre uden at ryste" (it goes on as it lies). A shake rattles and rocks the cup, is saved
+  the moment it is made, so it cannot be made twice or taken back, also by closing the app, and
+  then the cup tips up for the holder alone ("Kun Ida må kigge"); the dice show the higher
+  first, as Meyer reads them. "Læg låget på og giv videre" puts it down with a knock, and "Giv
+  telefonen til" offers the next round the table first and anyone else under "Til en anden",
+  as players drop out. Opened again, a shaken cup stands closed until its holder taps "Kig
+  under bægeret".
+- Lifted, the cup is set aside for all to see, saying who shook it; "Ny runde" asks "Hvem
+  begynder?", the one who lifted first. The cup is our own leather cup drawn as SVG (`CupArt`,
+  `--cup-*` tokens), also the game's icon.
 
 ## Regnespil
 

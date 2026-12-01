@@ -3,6 +3,7 @@ import { appMeta } from '../appMeta';
 import { familyText } from '../family/text';
 import { text as coinText } from '../games/coin/text';
 import { text as diceText } from '../games/dice/text';
+import { text as meyerText } from '../games/meyer/text';
 import { about as parkortAbout } from '../games/parkort/about';
 import { text as parkortText } from '../games/parkort/text';
 import { games } from '../lib/games';
@@ -20,6 +21,7 @@ const all: Record<string, Translations<object>> = {
   regnespilText,
   coinText,
   diceText,
+  meyerText,
   ...Object.fromEntries(games.map((game) => [game.id, game.about])),
 };
 
@@ -85,6 +87,10 @@ describe('the messages that are made from values', () => {
     expect(t.fresh('Mille')).toBe('No game is going for Mille, so a new one begins.');
     expect(coinText.en.landed('Heads')).toBe('Heads!');
     expect(diceText.en.die(2, 6)).toBe('Die 2 shows 6');
+    expect(meyerText.en.turn('Mille')).toBe('Mille’s turn');
+    expect(meyerText.en.onlyYou('Mille')).toBe('Only Mille may look.');
+    expect(meyerText.en.shookBy('Mille')).toBe('Shaken by Mille');
+    expect(meyerText.en.dice(6, 2)).toBe('The dice show 6 and 2');
     expect(diceText.en.rolls(3)).toBe('Roll 3');
     expect(diceText.en.landed('1 and 6', 7)).toBe('1 and 6. Sum 7.');
     expect(coinText.en.inARow('Tails', 1)).toBe('Tails 1 time in a row');

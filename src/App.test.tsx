@@ -213,6 +213,8 @@ describe('App', () => {
     expect(window.location.hash).toBe('#/spil/plat-eller-krone/far');
     goTo('#/spil/terninger');
     expect(await screen.findByRole('button', { name: 'Slå' })).toBeInTheDocument();
+    goTo('#/spil/meyer/far+mor');
+    expect(await screen.findByRole('heading', { name: 'Fars tur' })).toBeInTheDocument();
   });
 
   it('starts Parkort at once for the only two grown-ups, with the deck played before', async () => {

@@ -1,0 +1,87 @@
+/* Meyer's screen: whose turn it is, the cup on the table, and what its holder may do. */
+.meyer {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.meyer-holder {
+  display: flex;
+  gap: var(--space-3);
+  align-items: center;
+  justify-content: center;
+  margin: var(--space-2) 0 0;
+  font-family: var(--font-display);
+  font-size: 1.9rem;
+}
+
+/* The table: the dice in the middle, the cup over them, with room above to tip it up. */
+.meyer-table {
+  position: relative;
+  display: grid;
+  place-items: end center;
+  height: min(78vw, 330px);
+  padding-bottom: var(--space-4);
+  background: var(--surface);
+  border: 1px solid var(--surface-border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+}
+
+.meyer-dice {
+  grid-area: 1 / 1;
+  display: flex;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+}
+
+.meyer-die {
+  width: min(16vw, 64px);
+  aspect-ratio: 1;
+  border-radius: 18%;
+  box-shadow: var(--shadow);
+}
+
+.meyer-cup {
+  grid-area: 1 / 1;
+  width: min(48vw, 200px);
+  transform-origin: 50% 100%;
+}
+
+.cup-art {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 10px 12px var(--shadow-far));
+}
+
+.meyer-actions {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.meyer-note {
+  min-height: 1lh;
+  margin: 0 0 var(--space-2);
+  color: var(--text-muted);
+  text-align: center;
+}
+
+/* A choice: what it does, and below it, small, why one would. */
+.meyer-choice {
+  display: grid;
+  gap: 2px;
+  justify-items: center;
+}
+
+.meyer-choice small {
+  font-size: 0.78rem;
+  font-weight: 500;
+  opacity: 0.8;
+}
+
+.meyer-who {
+  display: flex;
+  gap: var(--space-3);
+  align-items: center;
+  justify-content: center;
+}
