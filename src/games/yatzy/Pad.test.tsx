@@ -18,7 +18,7 @@ describe('Pad', () => {
   it('shows what writing a chosen upper box would bring to the bonus, as an offer', () => {
     const bonus = pad(nearly, { seksere: 18, chance: 20 }, 'seksere');
     expect(bonus).toHaveAccessibleName('Bonus: 48 af 63, 66 hvis den skrives, og bonussen er nået');
-    expect(bonus.querySelector('.yatzy-bonus-count')).toHaveTextContent('48 → 66/63');
+    expect(bonus.querySelector('.yatzy-bonus-count')).toHaveTextContent(/^66\/63$/);
     expect(bonus.querySelector('.yatzy-bonus-would')).toHaveTextContent('66');
     expect(bonus.querySelector('.yatzy-bar-would')).toHaveStyle({
       left: `${String((48 / 63) * 100)}%`,
@@ -47,7 +47,7 @@ describe('Pad', () => {
 
   it('adds on past a bonus won without drawing past the rule', () => {
     const bonus = pad({ ...nearly, seksere: 24 }, { ettere: 4 }, 'ettere');
-    expect(bonus.querySelector('.yatzy-bonus-count')).toHaveTextContent('72 → 73/63');
+    expect(bonus.querySelector('.yatzy-bonus-count')).toHaveTextContent(/^73\/63$/);
     expect(bonus.querySelector('.yatzy-bar-would')).toBeNull();
     expect(bonus).toHaveAccessibleName('Bonus: 72 af 63, 73 hvis den skrives, og bonussen er nået');
     expect(screen.getByRole('button', { name: /^Ettere/ })).toBeInTheDocument();
