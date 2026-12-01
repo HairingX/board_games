@@ -8,40 +8,12 @@
   display: flex;
   gap: var(--space-3);
   align-items: center;
-  justify-content: center;
+  justify-content: space-between;
 }
 
 .dice-count-label {
   margin-right: auto;
   color: var(--text-muted);
-}
-
-.dice-step {
-  display: grid;
-  place-items: center;
-  width: var(--touch);
-  height: var(--touch);
-  font: inherit;
-  font-size: 1.4rem;
-  color: var(--text);
-  background: var(--surface);
-  border: 1px solid var(--surface-border);
-  border-radius: 50%;
-  cursor: pointer;
-}
-
-.dice-step:disabled {
-  opacity: 0.4;
-  cursor: default;
-}
-
-.dice-count-value {
-  min-width: 2ch;
-  font-family: var(--font-display);
-  font-size: 1.6rem;
-  font-weight: 600;
-  font-variant-numeric: lining-nums tabular-nums;
-  text-align: center;
 }
 
 /* The table: the dice in rows, large enough to tap, with room for a kept die's lock. */

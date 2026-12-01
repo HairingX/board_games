@@ -10,10 +10,12 @@ import { sound as defaultSound, type SoundEngine } from '../../lib/sound/engine'
 import { useSoundLevels } from '../../lib/sound/settings';
 import { diceRattle } from '../../lib/sound/table';
 import { DieFace } from '../../ui/Die';
+import { Icon } from '../../ui/Icon';
 import { GameHeader } from '../../ui/GameHeader';
 import { GameName } from '../../ui/GameName';
 import { motionTokens } from '../../ui/motion';
 import { SoundMenu } from '../../ui/SoundMenu';
+import { Stepper } from '../../ui/Stepper';
 import { fewest, most, newRound, withCount, type DiceTable } from './table';
 import { text } from './text';
 import './Dice.css';
@@ -99,33 +101,29 @@ export function DiceRoller({ about, table, onChange, sound = defaultSound, rando
         aside={levels && <SoundMenu settings={levels} onChange={setLevels} music={false} />}
       />
 
-      <div className="dice-count" role="group" aria-label={t.count}>
+      <div className="dice-count">
         <span className="dice-count-label">{t.count}</span>
-        <button
-          type="button"
-          className="dice-step"
-          aria-label={t.fewer}
-          disabled={rolling || table.dice.length <= fewest}
-          onClick={() => {
-            onChange(withCount(table, table.dice.length - 1, random));
-          }}
+        <Stepper
+          label={t.count}
+          fewer={t.fewer}
+          more={t.more}
+          onFewer={
+            rolling || table.dice.length <= fewest
+              ? undefined
+              : () => {
+                  onChange(withCount(table, table.dice.length - 1, random));
+                }
+          }
+          onMore={
+            rolling || table.dice.length >= most
+              ? undefined
+              : () => {
+                  onChange(withCount(table, table.dice.length + 1, random));
+                }
+          }
         >
-          −
-        </button>
-        <output className="dice-count-value" aria-live="polite">
           {formatNumber(locale, table.dice.length)}
-        </output>
-        <button
-          type="button"
-          className="dice-step"
-          aria-label={t.more}
-          disabled={rolling || table.dice.length >= most}
-          onClick={() => {
-            onChange(withCount(table, table.dice.length + 1, random));
-          }}
-        >
-          +
-        </button>
+        </Stepper>
       </div>
 
       <ul className="dice-table" data-many={table.dice.length > 6}>
@@ -155,7 +153,7 @@ export function DiceRoller({ about, table, onChange, sound = defaultSound, rando
                 <DieFace value={shown} />
                 {die.kept && (
                   <span className="die-lock">
-                    <Lock />
+                    <Icon name="lock" size="small" />
                     {t.kept}
                   </span>
                 )}
@@ -201,15 +199,5 @@ export function DiceRoller({ about, table, onChange, sound = defaultSound, rando
         )}
       </div>
     </section>
-  );
-}
-
-/** A small padlock, closed. */
-function Lock() {
-  return (
-    <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true">
-      <rect x="3" y="7" width="10" height="8" rx="1.5" fill="currentColor" />
-      <path d="M5 7V5a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" strokeWidth="1.8" />
-    </svg>
   );
 }

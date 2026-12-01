@@ -109,6 +109,10 @@
 
   /* Touch targets: the least a finger needs, and a main button. */
   --touch: 44px;
+  /* The icons' sizes (src/ui/Icon.tsx): small beside text, as usual, and large on their own. */
+  --icon-sm: 20px;
+  --icon: 24px;
+  --icon-lg: 32px;
   --touch-lg: 54px;
 
   /* Motion in CSS; motion driven from code is in src/ui/motion.ts. */
@@ -302,6 +306,8 @@ a {
 .btn-primary {
   color: var(--on-game);
   background: var(--game);
+  /* On a dark page a dark game colour all but vanishes: its accent draws the button's edge. */
+  border: 1px solid light-dark(transparent, var(--game-accent));
   box-shadow: var(--shadow);
 }
 

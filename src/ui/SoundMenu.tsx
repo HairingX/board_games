@@ -2,6 +2,7 @@ import { useId, useState } from 'react';
 import { formatPercent } from '../i18n/format';
 import { useLocale, useMessages } from '../i18n/I18n';
 import type { SoundSettings } from '../lib/sound/engine';
+import { Icon } from './Icon';
 import { common } from './text';
 import './SoundMenu.css';
 
@@ -33,7 +34,7 @@ export function SoundMenu({ settings, onChange, music = true }: Props) {
           setOpen(!open);
         }}
       >
-        <Speaker />
+        <Icon name="sound" />
       </button>
       {open && (
         <div id={panel} className="sound-menu-panel" role="group" aria-label={t.sound}>
@@ -90,21 +91,5 @@ function Level({
         }}
       />
     </div>
-  );
-}
-
-/** A speaker with sound coming out of it. */
-function Speaker() {
-  return (
-    <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
-      <path
-        d="M4 9.5h3.5L12 5v14l-4.5-4.5H4z M15.5 9a4 4 0 0 1 0 6 M18 6.5a7.5 7.5 0 0 1 0 11"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.6"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
   );
 }

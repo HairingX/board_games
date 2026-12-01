@@ -1,0 +1,135 @@
+import type { ReactNode } from 'react';
+import './Icon.css';
+
+/** A filled dot, as a die's pip or an eye's pupil, in the icon's own colour. */
+const dot = (cx: number, cy: number, r = 1.4) => (
+  <circle cx={cx} cy={cy} r={r} className="icon-fill" />
+);
+
+/**
+ * The app's icons, one set for every screen, drawn here once as ink lines on a grid of 24, as
+ * an engraving: one stroke width, round ends, filled only for small accents such as pips. They
+ * take the colour of the text around them, in both themes, and need nothing fetched.
+ */
+const drawings = {
+  close: <path d="M6 6l12 12M18 6L6 18" />,
+  back: <path d="M15 5l-7 7 7 7" />,
+  settings: (
+    <path d="M12 15.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4Zm8-3.2c0-.5 0-1-.1-1.4l2-1.6-2-3.4-2.4 1a7.6 7.6 0 0 0-2.4-1.4L14.7 2h-4l-.4 2.6a7.6 7.6 0 0 0-2.4 1.4l-2.4-1-2 3.4 2 1.6a7.7 7.7 0 0 0 0 2.8l-2 1.6 2 3.4 2.4-1a7.6 7.6 0 0 0 2.4 1.4l.4 2.6h4l.4-2.6a7.6 7.6 0 0 0 2.4-1.4l2.4 1 2-3.4-2-1.6c.1-.4.1-.9.1-1.4Z" />
+  ),
+  sound: (
+    <path d="M4 9.5h3.5L12 5v14l-4.5-4.5H4z M15.5 9a4 4 0 0 1 0 6 M18 6.5a7.5 7.5 0 0 1 0 11" />
+  ),
+  minus: <path d="M6 12h12" />,
+  plus: <path d="M12 6v12M6 12h12" />,
+  up: <path d="M12 19V5M6 11l6-6 6 6" />,
+  down: <path d="M12 5v14M6 13l6 6 6-6" />,
+  check: <path d="M5 12.5l4.5 4.5L19 7.5" />,
+  camera: (
+    <>
+      <path d="M4 8h3l1.6-2.4h6.8L17 8h3v11H4z" />
+      <circle cx="12" cy="13.2" r="3.4" />
+    </>
+  ),
+  lock: (
+    <>
+      <rect x="5" y="11" width="14" height="9" rx="2" />
+      <path d="M8 11V8a4 4 0 0 1 8 0v3" />
+    </>
+  ),
+  unlock: (
+    <>
+      <rect x="5" y="11" width="14" height="9" rx="2" />
+      <path d="M8 11V8a4 4 0 0 1 7.6-1.8" />
+    </>
+  ),
+  play: <path d="M8 5.5v13l10-6.5z" />,
+  restart: <path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3M4.5 4.5v4h4" />,
+  roll: (
+    <>
+      <rect x="4" y="4" width="16" height="16" rx="3.5" />
+      {dot(8.8, 8.8)}
+      {dot(12, 12)}
+      {dot(15.2, 15.2)}
+    </>
+  ),
+  toss: (
+    <>
+      <circle cx="12" cy="15" r="6" />
+      <circle cx="12" cy="15" r="3.4" />
+      <path d="M12 2.5v4M9.8 4.6 12 2.5l2.2 2.1" />
+    </>
+  ),
+  shake: (
+    <>
+      <path d="M8.5 5.5h7l2 12.5h-11z" />
+      <path d="M6.5 18h11" />
+      <path d="M3 8.5l1.8 1M2.8 12.5h2M21 8.5l-1.8 1M21.2 12.5h-2" />
+    </>
+  ),
+  lift: (
+    <>
+      <path d="M8.5 2.5h7l1.5 7h-10z" />
+      <path d="M12 11.5v1.5" />
+      <rect x="3.5" y="15" width="7" height="6.5" rx="1.5" />
+      <rect x="13.5" y="15" width="7" height="6.5" rx="1.5" />
+      {dot(7, 18.25, 1.1)}
+      {dot(17, 18.25, 1.1)}
+    </>
+  ),
+  pass: <path d="M4 17a8 8 0 0 1 14-6.5M18.5 4.5v6h-6" />,
+  peek: (
+    <>
+      <path d="M2.5 12s3.5-6.5 9.5-6.5S21.5 12 21.5 12s-3.5 6.5-9.5 6.5S2.5 12 2.5 12z" />
+      <circle cx="12" cy="12" r="3" />
+      {dot(12, 12, 1.2)}
+    </>
+  ),
+  lid: (
+    <>
+      <path d="M8.5 4.5h7l2 13h-11z" />
+      <path d="M3 20.5h18" />
+    </>
+  ),
+  crown: <path d="M4 17.5 3 7.5l5 4 4-7 4 7 5-4-1 10zM4 20.5h16" />,
+  heart: (
+    <path d="M12 20s-8-4.6-8-10.2A4.3 4.3 0 0 1 12 7a4.3 4.3 0 0 1 8 2.8C20 15.4 12 20 12 20z" />
+  ),
+  heartBroken: (
+    <>
+      <path d="M12 20s-8-4.6-8-10.2A4.3 4.3 0 0 1 12 7a4.3 4.3 0 0 1 8 2.8C20 15.4 12 20 12 20z" />
+      <path d="M12 7l-1.6 4.2 3 2-1.8 4" />
+    </>
+  ),
+  people: (
+    <>
+      <circle cx="9" cy="8" r="3" />
+      <path d="M3.5 19a5.5 5.5 0 0 1 11 0" />
+      <circle cx="16.5" cy="9" r="2.5" />
+      <path d="M15.5 14.3a4.8 4.8 0 0 1 5.5 4.7" />
+    </>
+  ),
+  personAdd: (
+    <>
+      <circle cx="10" cy="8" r="3.5" />
+      <path d="M3.5 20a6.5 6.5 0 0 1 13 0M19 8v6M16 11h6" />
+    </>
+  ),
+} satisfies Record<string, ReactNode>;
+
+export type IconName = keyof typeof drawings;
+
+/** Every icon's name, for the tests and anyone choosing one. */
+export const iconNames = Object.keys(drawings) as IconName[];
+
+/**
+ * One of the app's icons, `size` "small", the default, or "large" (`--icon-sm`, `--icon`,
+ * `--icon-lg`). It is only a picture: whatever it is on carries the words for screen readers.
+ */
+export function Icon({ name, size }: { name: IconName; size?: 'small' | 'large' }) {
+  return (
+    <svg className="icon" data-size={size} viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      {drawings[name]}
+    </svg>
+  );
+}

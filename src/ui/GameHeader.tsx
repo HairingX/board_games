@@ -3,6 +3,7 @@ import { Avatar } from '../family/Avatar';
 import { formatList } from '../i18n/format';
 import { useLocale, useMessages } from '../i18n/I18n';
 import { useGameFrame } from './GameFrame';
+import { Icon } from './Icon';
 import { common } from './text';
 import './GameHeader.css';
 
@@ -41,15 +42,15 @@ export function GameHeader({ title, onBack, aside }: Props) {
     <header className="game-header">
       {onBack ? (
         <button type="button" className="game-header-back" onClick={onBack} aria-label={t.back}>
-          <BackArrow />
+          <Icon name="back" />
         </button>
       ) : frame ? (
         <a className="game-header-back" href="#/" aria-label={t.closeGame}>
-          <Cross />
+          <Icon name="close" />
         </a>
       ) : (
         <a className="game-header-back" href="#/" aria-label={t.home}>
-          <BackArrow />
+          <Icon name="back" />
         </a>
       )}
       <div className="game-header-middle">
@@ -59,7 +60,7 @@ export function GameHeader({ title, onBack, aside }: Props) {
               {frame.icon}
             </span>
           )}
-          {title}
+          <span className="game-header-name">{title}</span>
         </h1>
         {players.length > 0 &&
           (change ? (
@@ -80,34 +81,5 @@ export function GameHeader({ title, onBack, aside }: Props) {
       </div>
       <span className="game-header-aside">{aside}</span>
     </header>
-  );
-}
-
-function BackArrow() {
-  return (
-    <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
-      <path
-        d="M15 5l-7 7 7 7"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2.4"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
-}
-
-function Cross() {
-  return (
-    <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
-      <path
-        d="M6 6l12 12M18 6L6 18"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2.4"
-        strokeLinecap="round"
-      />
-    </svg>
   );
 }

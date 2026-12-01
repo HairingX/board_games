@@ -7,6 +7,7 @@ import type { Profile } from '../family/family';
 import { gameTheme, type GameInfo } from '../lib/games';
 import { gameHref } from '../lib/router';
 import { GameName } from '../ui/GameName';
+import { Icon } from '../ui/Icon';
 import { appText } from './text';
 import './Home.css';
 
@@ -45,7 +46,7 @@ export function Home({ games, player, onSwitch, onSettings }: Props) {
             aria-label={t.settings}
             onClick={onSettings}
           >
-            <Gear />
+            <Icon name="settings" />
           </button>
         )}
       </div>
@@ -103,20 +104,5 @@ function TileContent({ game }: { game: GameInfo }) {
         )}
       </span>
     </>
-  );
-}
-
-/** The settings' sign: a cog. */
-function Gear() {
-  return (
-    <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
-      <path
-        d="M12 15.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4Zm8-3.2c0-.5 0-1-.1-1.4l2-1.6-2-3.4-2.4 1a7.6 7.6 0 0 0-2.4-1.4L14.7 2h-4l-.4 2.6a7.6 7.6 0 0 0-2.4 1.4l-2.4-1-2 3.4 2 1.6a7.7 7.7 0 0 0 0 2.8l-2 1.6 2 3.4 2.4-1a7.6 7.6 0 0 0 2.4 1.4l.4 2.6h4l.4-2.6a7.6 7.6 0 0 0 2.4-1.4l2.4 1 2-3.4-2-1.6c.1-.4.1-.9.1-1.4Z"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.6"
-        strokeLinejoin="round"
-      />
-    </svg>
   );
 }

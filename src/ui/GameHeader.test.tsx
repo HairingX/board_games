@@ -3,6 +3,8 @@ import { describe, expect, it, vi } from 'vitest';
 import { GameHeader } from './GameHeader';
 import { far, mor } from '../../tests/family';
 import { GameFrameProvider } from './GameFrame';
+import { GameName } from './GameName';
+import { about as parkort } from '../games/parkort/about';
 
 describe('GameHeader', () => {
   it('shows the game’s icon beside the title on a game’s screens', () => {
@@ -62,5 +64,14 @@ describe('GameHeader', () => {
     expect(screen.queryByRole('button', { name: /Skift spillere/ })).not.toBeInTheDocument();
     expect(screen.getByRole('img', { name: 'Spillere: Far og Mor' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Tilbage' })).toBeInTheDocument();
+  });
+
+  it('keeps a game’s name as one word, its stress and the rest together', () => {
+    const { container } = render(
+      <GameFrameProvider icon="🎲" players={[]}>
+        <GameHeader title={<GameName about={parkort} />} />
+      </GameFrameProvider>,
+    );
+    expect(container.querySelector('.game-header-name')).toHaveTextContent(/^Parkort$/);
   });
 });

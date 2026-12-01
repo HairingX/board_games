@@ -721,6 +721,15 @@ gradients, glow or glass.
   The adventure's own screens, such as the fight, are the exception: they are drawn as a game,
   with the players shown in the scene.
 - Large touch targets, no hover-only behaviour, and room for the phone's safe areas.
+- One set of icons for every screen (`src/ui/Icon.tsx`), as the owner asked for icons that
+  children can read before words, so nothing is a long list of text: ink lines on a grid of
+  24, one stroke width, round ends, filled only for small accents, in the colour of the text
+  around them, at three sizes (`--icon-sm`, `--icon`, `--icon-lg`). No screen draws its own.
+  A value stepped one at a time, as dice, lives or a level, is the one `Stepper`
+  (`src/ui/Stepper.tsx`).
+- A game's header always has the same shape: the cross or the back arrow, the game's emblem
+  and name, and under the name the players in a pill (with "Skift" where others could play),
+  and the sound at the right.
 
 ## Conventions
 

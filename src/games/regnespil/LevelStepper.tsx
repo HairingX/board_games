@@ -1,5 +1,6 @@
 import { formatNumber } from '../../i18n/format';
 import { useLocale, useMessages } from '../../i18n/I18n';
+import { Stepper } from '../../ui/Stepper';
 import { guides, levels, type Level } from './levels';
 import { text } from './text';
 import './regnespil.css';
@@ -22,41 +23,31 @@ export function LevelStepper({
   const easier = levels[at - 1];
   const harder = levels[at + 1];
   return (
-    <div className="level-stepper" role="group" aria-label={t.levelOf(name)}>
-      <button
-        type="button"
-        aria-label={t.easier}
-        disabled={easier === undefined}
-        onClick={
-          easier === undefined
-            ? undefined
-            : () => {
-                onChange(easier);
-              }
-        }
-      >
-        −
-      </button>
-      <p className="level-stepper-value" aria-live="polite">
+    <Stepper
+      label={t.levelOf(name)}
+      fewer={t.easier}
+      more={t.harder}
+      onFewer={
+        easier === undefined
+          ? undefined
+          : () => {
+              onChange(easier);
+            }
+      }
+      onMore={
+        harder === undefined
+          ? undefined
+          : () => {
+              onChange(harder);
+            }
+      }
+    >
+      <p className="level-stepper-value">
         <strong>
           {t.level} {formatNumber(locale, level)}
         </strong>
         <span>{typeof guide === 'string' ? t.beyond[guide] : t.grade(...guide)}</span>
       </p>
-      <button
-        type="button"
-        aria-label={t.harder}
-        disabled={harder === undefined}
-        onClick={
-          harder === undefined
-            ? undefined
-            : () => {
-                onChange(harder);
-              }
-        }
-      >
-        +
-      </button>
-    </div>
+    </Stepper>
   );
 }

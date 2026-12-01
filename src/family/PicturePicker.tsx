@@ -4,6 +4,7 @@ import { faces } from './faces';
 import type { Picture, ProfileColor } from './family';
 import { squarePhoto } from './photo';
 import { familyText } from './text';
+import { Icon } from '../ui/Icon';
 
 interface Props {
   /** The profile's name, whose initial is one choice. */
@@ -36,7 +37,7 @@ export function PicturePicker({ name, color, picture, onChange }: Props) {
             fileInput.current?.click();
           }}
         >
-          <CameraIcon />
+          <Icon name="camera" />
           <span className="visually-hidden">{t.ownPhoto}</span>
         </button>
         {picture?.kind === 'photo' && (
@@ -98,20 +99,5 @@ export function PicturePicker({ name, color, picture, onChange }: Props) {
         }}
       />
     </div>
-  );
-}
-
-function CameraIcon() {
-  return (
-    <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
-      <path
-        d="M4 8h3l1.6-2.4h6.8L17 8h3v11H4z"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.6"
-        strokeLinejoin="round"
-      />
-      <circle cx="12" cy="13.2" r="3.4" fill="none" stroke="currentColor" strokeWidth="1.6" />
-    </svg>
   );
 }
