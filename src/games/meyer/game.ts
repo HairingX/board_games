@@ -161,12 +161,17 @@ export function coverAndPass(game: Game): Game {
 }
 
 /**
- * "Det eller derover": a cup passed on, shaken again without looking and passed on, if the
- * table allows it; its holder answers for it as for any other.
+ * "Det eller derover": a cup passed on, shaken without looking and passed on, if the table
+ * allows it; its holder answers for it as for any other. It is shaken so at once, or, as is
+ * usual, once its holder has shaken and looked and not got what was said, so as to have two
+ * chances rather than lie. A round's first cup was passed on by no one, so it has nothing to
+ * beat.
  */
 export function shakeBlind(game: Game, random: Random = fair): Game {
-  if (game.phase !== 'turn' || !game.dice || !game.rules.blind) return game;
-  return coverAndPass(shake(game, random));
+  const received =
+    game.phase === 'turn' ? game.dice !== null : game.phase === 'looking' && game.passedBy !== null;
+  if (!received || !game.rules.blind) return game;
+  return coverAndPass(shake({ ...game, phase: 'turn' }, random));
 }
 
 /** Passed on to the next as it lies, without shaking, if the table allows it. */

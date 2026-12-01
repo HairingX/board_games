@@ -151,6 +151,8 @@ describe('MeyerTable', () => {
     expect(onChange).toHaveBeenCalledTimes(1);
     await wait(shaken);
     expect(line()).toBe('Kun Far må kigge');
+    // The round's first cup has nothing to beat, so it is only handed over.
+    expect(screen.queryByRole('button', { name: /Det eller derover/ })).not.toBeInTheDocument();
     expect(table()).toHaveAccessibleName('Terningerne viser 6 og 6: Par 6');
     // The next to get the cup is marked, and named on the button.
     expect(within(strip()).getByLabelText('Mor, 6 liv, næste')).toBeInTheDocument();
@@ -175,6 +177,37 @@ describe('MeyerTable', () => {
     expect(
       screen.queryByRole('button', { name: 'Send videre uden at ryste' }),
     ).not.toBeInTheDocument();
+  });
+
+  it('lets a cup shaken and looked at be shaken again unseen, rather than lied about', async () => {
+    const { onChange } = open(mors);
+    click('Ryst bægeret');
+    await wait(shaken);
+    expect(line()).toBe('Kun Mor må kigge');
+    click('Det eller derover – ryst uden at kigge og send videre');
+    expect(line()).toBe('Ryster …');
+    expect(table()).toHaveAccessibleName('Bægeret rystes');
+    // While it rattles, the lid cannot be put on as well.
+    const handOver = screen.getByRole('button', {
+      name: 'Læg låget på og giv telefonen til Mille',
+    });
+    expect(handOver).toHaveAttribute('data-dim', 'true');
+    fireEvent.click(handOver);
+    await wait(shaken);
+    expect(turn()).toHaveAccessibleName('Mille, 6 liv, har bægeret');
+    expect(line()).toBe('Fra Mor');
+    expect(last(onChange)).toMatchObject({ holder: 'mille', passedBy: 'mor', shookBy: 'mor' });
+    await wait(settleMs);
+  });
+
+  it('only hands a looked-at cup over where the table does not play "det eller derover"', async () => {
+    open({ ...mors, rules: { ...defaultRules, blind: false } });
+    click('Ryst bægeret');
+    await wait(shaken);
+    expect(screen.queryByRole('button', { name: /Det eller derover/ })).not.toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: 'Læg låget på og giv telefonen til Mille' }),
+    ).toBeInTheDocument();
   });
 
   it('passes a cup on unshaken where the table plays so', async () => {

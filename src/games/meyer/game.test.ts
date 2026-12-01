@@ -101,6 +101,25 @@ describe('a round of Meyer', () => {
     expect(shakeBlind(strict)).toBe(strict);
   });
 
+  it('lets a cup shaken and looked at be shaken again unseen and passed on, as is usual', () => {
+    const looked = shake(coverAndPass(shake(begun, sides([6, 6]))), sides([3, 1]));
+    expect(looked).toMatchObject({ holder: 'mor', passedBy: 'far', phase: 'looking' });
+    expect(shakeBlind(looked, sides([5, 5]))).toMatchObject({
+      holder: 'mille',
+      passedBy: 'mor',
+      shookBy: 'mor',
+      dice: [5, 5],
+      phase: 'turn',
+    });
+    // The round's first cup has nothing to beat, so it is passed on as it was looked at.
+    const first = shake(begun, sides([2, 1]));
+    expect(shakeBlind(first)).toBe(first);
+    const strict = { ...looked, rules: { ...defaultRules, blind: false } };
+    expect(shakeBlind(strict)).toBe(strict);
+    const lifted = lift(coverAndPass(looked));
+    expect(shakeBlind(lifted)).toBe(lifted);
+  });
+
   it('lets a cup be passed on unshaken only where the table plays so', () => {
     const mors = coverAndPass(shake(begun, sides([4, 4])));
     expect(passUnshaken(mors)).toBe(mors);

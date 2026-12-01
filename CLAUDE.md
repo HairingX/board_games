@@ -176,7 +176,11 @@ game builds on them, and everything must stay smooth on a phone.
   tap in the hand-over does nothing (the choices wait, without greying). "Det eller derover",
   as the owner and the table agree, is a real shake: the cup rattles unseen while "det eller
   derover" is said, and it goes on; it is never a plain passing on, which is the separate
-  "Send videre" rule. While looking, the holder can cover the dice again ("Skjul") before laying
+  "Send videre" rule. As the owner plays it, it is mostly a second chance: a holder who shook,
+  looked and got less than was said, and will not lie, shakes again unseen and passes it on
+  (the tile beside the hand-over, which then says "giv den til …" shorter, so the name stays
+  whole); a round's first cup has nothing to beat, so it is only handed over. Shaking unseen at
+  once, without looking first, stays on the cup passed on, as the owner chose to keep it. While looking, the holder can cover the dice again ("Skjul") before laying
   the phone down; opened again, a shaken cup stands closed with "Kig" on the table.
 - Lifted: the dice large on the baize, named, "Rystet af …", and, where a Meyer costs two, a
   quiet "Der blev sagt Meyer" check on the table (folded into a square in its corner on a low

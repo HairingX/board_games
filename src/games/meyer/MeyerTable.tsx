@@ -286,22 +286,47 @@ export function MeyerTable({
     );
   };
 
+  /** Whether a looked-at cup may also be shaken again unseen, beside the hand-over. */
+  const secondChance = game.rules.blind && game.passedBy !== null;
+  const handOver = (
+    <Wide
+      icon="lid"
+      title={t.lid}
+      // Beside the second chance it is narrower, so it says it shorter and the name stays whole.
+      sub={`${secondChance ? t.giveShort : t.giveTo} ${next.name}`}
+      name={t.handOver(next.name)}
+      who={next}
+      dim={shaking !== null}
+      onClick={() => {
+        if (busy) return;
+        handOn(coverAndPass(game));
+      }}
+    />
+  );
+
   const starts = person(starter(game));
   const first = person(game.seats[0] as string);
   const actions: ReactNode =
-    game.phase === 'turn' || shaking !== null ? (
+    game.phase === 'turn' || shaking === 'shake' ? (
       choices
     ) : game.phase === 'looking' ? (
-      <Wide
-        icon="lid"
-        title={t.lid}
-        sub={`${t.giveTo} ${next.name}`}
-        name={t.handOver(next.name)}
-        who={next}
-        onClick={() => {
-          handOn(coverAndPass(game));
-        }}
-      />
+      // A cup passed on and not as good as was said may be shaken again unseen, rather than
+      // lied about; a round's first cup has nothing to beat, so it is only handed over.
+      secondChance ? (
+        <div className="meyer-split">
+          <Tile
+            icon="higher"
+            label={t.blind}
+            name={t.blindLabel}
+            shown
+            pressed={shaking === 'blind'}
+            onClick={shakeUnseen}
+          />
+          {handOver}
+        </div>
+      ) : (
+        handOver
+      )
     ) : game.phase === 'lifted' ? (
       <div className="meyer-answers">{[answer(true), answer(false)]}</div>
     ) : game.phase === 'lost' ? (
@@ -452,6 +477,7 @@ function Wide({
   name,
   who,
   onClick,
+  dim = false,
 }: {
   icon: IconName;
   title: string;
@@ -460,9 +486,10 @@ function Wide({
   name: string;
   who?: Profile;
   onClick: () => void;
+  dim?: boolean;
 }) {
   return (
-    <button type="button" className="meyer-wide" aria-label={name} onClick={onClick}>
+    <button type="button" className="meyer-wide" data-dim={dim} aria-label={name} onClick={onClick}>
       <Icon name={icon} size="large" />
       <span className="meyer-wide-words">
         <span className="meyer-wide-title">{title}</span>
