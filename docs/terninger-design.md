@@ -18,6 +18,10 @@ proposal; what the owner decides moves into `CLAUDE.md`.
 - A game may need a die thrown, a move, then a coin tossed: "if something is random, it can
   handle it", without changing apps, "but in a good way".
 - Smart looks: dice "can look like glass, like amber, like different things".
+- Rolling just one die again, "because you may have a special ability that lets you reroll a
+  bad die": "maybe you hold your finger on the die to mark it", or "rolling is a button, and if
+  you want to mark dice you tap them, so they are selected, and then you press roll again, and
+  it only rolls the ones you marked". "Other apps must have done something like this."
 
 ## What the research found
 
