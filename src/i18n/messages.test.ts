@@ -93,9 +93,9 @@ describe('the messages that are made from values', () => {
       [
         m.moveUp('Mille'),
         m.moveDown('Mille'),
-        m.seat('Mille', 1, true, false),
-        m.seat('Mille', 3, false, true),
-        m.seat('Mille', null, true, false),
+        m.seat('Mille', 1, true),
+        m.seat('Mille', 3, false),
+        m.seat('Mille', null, true),
         m.outSeat('Mille'),
         m.passedFrom('Mille'),
         m.onlyYou('Mille'),
@@ -114,7 +114,7 @@ describe('the messages that are made from values', () => {
       ].join(' / '),
     ).toBe(
       'Move Mille one seat earlier / Move Mille one seat later / Mille, 1 life, has the cup / ' +
-        'Mille, 3 lives, next / Mille, has the cup / Mille, out / From Mille / ' +
+        'Mille, 3 lives / Mille, has the cup / Mille, out / From Mille / ' +
         'Only Mille may look / Did Mille have it? / Mille loses a life / Mille loses two lives / ' +
         'Mille is out / Mille begins / Put the lid on and give the phone to Mille / ' +
         'Yes: Mille loses a life / The dice show 6 and 2: 62 / Shaken by Mille / Pair of 4s / ' +

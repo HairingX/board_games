@@ -27,8 +27,6 @@ interface Props {
   active: string;
   /** The game's badge on the active player's face, as a cup or a die. */
   badge: ReactNode;
-  /** Who goes next, marked as the phone is about to be handed on. */
-  next?: string | null;
   /** Whether the game is won, the active player then crowned. */
   won?: boolean;
   /** Two rows of larger faces, for many players. */
@@ -39,18 +37,11 @@ interface Props {
  * Everyone round the table, at the top of a game's screen, in turn order, as the owner asked
  * for Meyer: the strip is the turn indicator. Whose turn it is shows as one printed card in the
  * game's colour that slides from seat to seat as the turn passes, with the game's badge on
- * their face, so it is plain from across the table; the next one is marked as the phone is about
- * to be handed on. Its height is set by the game and never changes in play.
+ * their face, so it is plain from across the table. No other seat is marked, as the owner found
+ * a mark on the next one confusing: either one has the turn or one has not. Its height is set
+ * by the game and never changes in play.
  */
-export function TurnStrip({
-  label,
-  seats,
-  active,
-  badge,
-  next = null,
-  won = false,
-  compact = false,
-}: Props) {
+export function TurnStrip({ label, seats, active, badge, won = false, compact = false }: Props) {
   return (
     <ol
       className="turn-strip"
@@ -60,13 +51,11 @@ export function TurnStrip({
     >
       {seats.map(({ player, label: said, out = false, under, corner }) => {
         const holds = player.id === active;
-        const isNext = player.id === next;
         return (
           <li
             key={player.id}
             className="turn-seat"
             data-active={holds}
-            data-next={isNext}
             data-out={out}
             aria-current={holds ? 'true' : undefined}
             aria-label={said}
@@ -84,11 +73,6 @@ export function TurnStrip({
               {holds && (
                 <span className="turn-badge" data-kind={won ? 'crown' : 'turn'}>
                   {won ? <Icon name="crown" /> : badge}
-                </span>
-              )}
-              {isNext && (
-                <span className="turn-badge" data-kind="next">
-                  <Icon name="arrow" size="small" />
                 </span>
               )}
               {corner}

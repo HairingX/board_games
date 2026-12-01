@@ -13,8 +13,6 @@ interface Props {
   players: readonly Profile[];
   /** Whose seat the turn card is on: the holder, the one who begins next, or the winner. */
   active: string;
-  /** Who the phone goes to next, marked while the holder is about to hand it on. */
-  next: string | null;
   /** Whether the game is won, the winner's face then crowned. */
   won: boolean;
 }
@@ -38,7 +36,7 @@ export function stripMode(game: Game): StripMode {
  * a compact strip, as a number in a heart on the face; those out are faded and say so. The
  * holder's face wears the cup.
  */
-export function TurnStrip({ game, players, active, next, won }: Props) {
+export function TurnStrip({ game, players, active, won }: Props) {
   const t = useMessages(text);
   const locale = useLocale();
   const mode = stripMode(game);
@@ -76,7 +74,7 @@ export function TurnStrip({ game, players, active, next, won }: Props) {
       out,
       label: out
         ? t.outSeat(player.name)
-        : t.seat(player.name, counts ? left : null, id === active, id === next),
+        : t.seat(player.name, counts ? left : null, id === active),
       under:
         out && !compact ? (
           <span className="turn-out" aria-hidden="true">
@@ -104,7 +102,6 @@ export function TurnStrip({ game, players, active, next, won }: Props) {
       seats={seats}
       active={active}
       badge={<CupEmblem size={13} />}
-      next={next}
       won={won}
       compact={compact}
     />

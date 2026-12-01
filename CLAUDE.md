@@ -188,7 +188,8 @@ game builds on them, and everything must stay smooth on a phone.
   green card that slides from seat to seat (a shared layout animation), a cup badge on the
   face; the name keeps its typeface, only its colour changes; on the card the hearts turn
   paper, those lost a faint outline, as the critics found a paper plate under them looked
-  like a blank sticker. While the holder looks, the next seat is marked with an arrow badge.
+  like a blank sticker. No other seat is marked, not even the next, as the owner found an arrow
+  there confusing: one has the cup or one has not; the hand-over button names who is next.
   Out is greyed and says "ude". So everyone stays on one line on a phone, as the owner chose
   over a sliding window of three: with five or six players, or more than six lives, the lives
   are "♥ 5" under each name, as Yatzy shows points, the faces smaller; only seven or more,

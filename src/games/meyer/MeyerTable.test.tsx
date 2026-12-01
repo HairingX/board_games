@@ -154,8 +154,8 @@ describe('MeyerTable', () => {
     // The round's first cup has nothing to beat, so it is only handed over.
     expect(screen.queryByRole('button', { name: /Det eller derover/ })).not.toBeInTheDocument();
     expect(table()).toHaveAccessibleName('Terningerne viser 6 og 6: Par 6');
-    // The next to get the cup is marked, and named on the button.
-    expect(within(strip()).getByLabelText('Mor, 6 liv, næste')).toBeInTheDocument();
+    // Only the holder is marked; the next to get the cup is named on the button.
+    expect(within(strip()).getByLabelText('Mor, 6 liv')).toBeInTheDocument();
     click('Læg låget på og giv telefonen til Mor');
     expect(chime).toHaveBeenCalledWith(cupDown);
     expect(turn()).toHaveAccessibleName('Mor, 6 liv, har bægeret');

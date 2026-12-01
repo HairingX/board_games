@@ -391,13 +391,7 @@ export function MeyerTable({
       data-strip={counts ? stripMode(game) : 'plain'}
     >
       {header}
-      <TurnStrip
-        game={game}
-        players={players}
-        active={active}
-        next={game.phase === 'looking' ? next.id : null}
-        won={won}
-      />
+      <TurnStrip game={game} players={players} active={active} won={won} />
       <MeyerStage
         game={game}
         players={players}

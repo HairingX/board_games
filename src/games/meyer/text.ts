@@ -23,13 +23,8 @@ const da = {
 
   // The players round the table.
   players: 'Spillerne rundt om bordet',
-  seat: (name: string, lives: number | null, holds: boolean, next: boolean) =>
-    [
-      name,
-      lives === null ? null : `${formatNumber('da', lives)} liv`,
-      holds ? 'har bægeret' : null,
-      next ? 'næste' : null,
-    ]
+  seat: (name: string, lives: number | null, holds: boolean) =>
+    [name, lives === null ? null : `${formatNumber('da', lives)} liv`, holds ? 'har bægeret' : null]
       .filter((part) => part !== null)
       .join(', '),
   out: 'ude',
@@ -107,14 +102,13 @@ export const text: Translations<typeof da> = {
     begin: 'Start the game',
 
     players: 'The players round the table',
-    seat: (name, lives, holds, next) =>
+    seat: (name, lives, holds) =>
       [
         name,
         lives === null
           ? null
           : `${formatNumber('en', lives)} ${plural('en', lives, { one: 'life', other: 'lives' })}`,
         holds ? 'has the cup' : null,
-        next ? 'next' : null,
       ]
         .filter((part) => part !== null)
         .join(', '),
