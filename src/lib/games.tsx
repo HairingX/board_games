@@ -62,6 +62,11 @@ export interface GameInfo {
   audience: Audience;
   players: Players;
   /**
+   * Whether guests may join, written in by name on "Hvem er med?" without a profile, as
+   * friends round a table: for games whose progress belongs to the group, never to a profile.
+   */
+  guests?: boolean;
+  /**
    * Whether these players have a game going, in what `read` gives for a key, so "Hvem er med?"
    * can say whether they go on with it or begin a new one. It fetches the game's own code only
    * when asked.
@@ -166,6 +171,7 @@ export const games: readonly GameInfo[] = [
     icon: <CupEmblem />,
     audience: 'alle',
     players: { min: 2, max: 10, progress: 'sammen' },
+    guests: true,
     colors: { card: '#2f4a3a', accent: '#d9b98a' },
     going: async (read, saveKey, players) =>
       (await import('../games/meyer/game')).gameGoing(read, saveKey, players),

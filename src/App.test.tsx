@@ -172,6 +172,58 @@ describe('App', () => {
     await saves.remove('testspil-i-gang/far+mille');
   });
 
+  it('lets guests play by name, and keeps them only for the game', async () => {
+    const withGuests: GameInfo = {
+      ...fakeGame,
+      id: 'gaestespil',
+      players: { min: 2, max: 3, progress: 'sammen' },
+      guests: true,
+    };
+    await startAs('Far', [withGuests]);
+    goTo('#/spil/gaestespil');
+    fireEvent.click(await screen.findByText('Gæster'));
+    fireEvent.change(screen.getByLabelText('Gæstens navn'), { target: { value: 'Mathias' } });
+    click('Tilføj gæst');
+    click('Start');
+    expect(await screen.findByText(/Spillere: Far, Mathias/)).toBeInTheDocument();
+    const [, ids = ''] = /^#\/spil\/gaestespil\/(.+)$/.exec(window.location.hash) ?? [];
+    const guestId = ids.split('+')[1] ?? '';
+    expect(guestId).toMatch(/^gaest-/);
+    await waitFor(async () => {
+      expect(await saves.read('gaester')).toEqual([
+        expect.objectContaining({ id: guestId, name: 'Mathias' }),
+      ]);
+    });
+    // The guest is not of the family, and is not offered on "Hvem spiller?".
+    expect((await savedFamily()).profiles.map((profile) => profile.name)).toEqual([
+      'Far',
+      'Mor',
+      'Mille',
+    ]);
+
+    // Changing players keeps the guest chosen.
+    click(/^Skift spillere/);
+    expect(await screen.findByRole('button', { name: /^Mathias/ })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    click('Start');
+    expect(await screen.findByText(/Spillere: Far, Mathias/)).toBeInTheDocument();
+    await saves.remove('gaester');
+  });
+
+  it('opens a game with guests again where it was', async () => {
+    const anders = { id: 'gaest-anders', name: 'Anders', role: 'voksen', color: 'olive' };
+    await saves.write('gaester', [anders]);
+    await startAs('Far', [fakeGame, { ...fakeGame, id: 'gaestespil', guests: true }]);
+    goTo('#/spil/gaestespil/far+gaest-anders');
+    expect(await screen.findByText(/Spillere: Far, Anders/)).toBeInTheDocument();
+    // A game that takes no guests does not know them.
+    goTo('#/spil/testspil/far+gaest-anders');
+    expect(screen.getByRole('heading', { name: 'Hvem er med?' })).toBeInTheDocument();
+    await saves.remove('gaester');
+  });
+
   it('lets a couple who played before players were chosen go on with it', async () => {
     await saves.write('parkort', { ...newDeck(cards), seen: ['os-to-1'] });
     await seedFamily({ profiles: [far, mor, { ...mor, id: 'moster', name: 'Moster' }] });
@@ -387,6 +439,21 @@ describe('App, opened again', () => {
     goTo('#/');
     const tile = screen.getByRole('link', { name: /Regnespil/ });
     expect(tile).toHaveTextContent('Under udvikling');
+  });
+
+  it('opens Meyer with its guests where it was, once the guests are read', async () => {
+    await saves.write('gaester', [
+      { id: 'gaest-anders', name: 'Anders', role: 'voksen', color: 'olive' },
+    ]);
+    await reopen(
+      { player: 'mille', locked: false, place: '#/spil/meyer/mille+gaest-anders', at: 0 },
+      '#/spil/meyer/mille+gaest-anders',
+    );
+    expect(
+      await screen.findByRole('heading', { name: 'Rundt om bordet' }, { timeout: 5000 }),
+    ).toBeInTheDocument();
+    expect(screen.getByText('Anders')).toBeInTheDocument();
+    await saves.remove('gaester');
   });
 
   it('asks a grown-up behind the lock for the code once the app has lain unused', async () => {

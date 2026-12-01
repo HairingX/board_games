@@ -543,6 +543,13 @@ game builds on them, and everything must stay smooth on a phone.
   where it left off, or a new one begins, and the button says which ("Fortsæt spillet" or
   "Start et nyt spil"; `going` in `src/lib/games.tsx`), as the owner found it unclear whether
   a new group went on with the game or began another.
+- Guests, as the owner asked, for friends who play now and then without a profile on the
+  phone: where a game takes them (`guests` in `src/lib/games.tsx`, Meyer so far; never where
+  progress belongs to a profile, as Regnespil's levels and coins), "Hvem er med?" has a folded
+  "Gæster", where a name is written and the guest is chosen at once, marked "Gæst"
+  (`src/family/guests.ts`). Guests are not of the family: never on "Hvem spiller?", in the
+  settings or suggested another time. They are kept apart, under `gaester` (the latest 30),
+  only so a game they are in goes on after a reload, as its address names them.
 - Inside a game, as the owner asked, so the menus are not confusing: on a game's first screen
   the button at the top left is a cross, "Luk spillet", which goes home, since it leaves the
   game; further in it is a back arrow. On that first screen the players' pictures in the header

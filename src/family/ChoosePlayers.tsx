@@ -1,12 +1,14 @@
-import { useEffect, useEffectEvent, useState } from 'react';
+import { useEffect, useEffectEvent, useId, useState } from 'react';
 import { formatList } from '../i18n/format';
 import { useLocale, useMessages } from '../i18n/I18n';
 import type { GameInfo } from '../lib/games';
 import { GameHeader } from '../ui/GameHeader';
 import { GameName } from '../ui/GameName';
+import { Icon } from '../ui/Icon';
 import { common } from '../ui/text';
 import { Avatar } from './Avatar';
 import { addProfile, mayPlay, newProfile, nextColor, type Family, type Profile } from './family';
+import { guestNameLength, isGuest, newGuest } from './guests';
 import { ProfileForm } from './ProfileForm';
 import { familyText } from './text';
 import './family.css';
@@ -22,6 +24,8 @@ interface Props {
   chosen?: readonly string[];
   /** Whether these players have a game going, so it is plain whether they go on or begin anew. */
   going?: (players: readonly Profile[]) => Promise<boolean>;
+  /** The guests among those chosen to begin with, as guests who just played and asked to change. */
+  guests?: readonly Profile[];
 }
 
 /**
@@ -29,6 +33,10 @@ interface Props {
  * someone new can be added to the family here. A child can add only children, so no one gets
  * a grown-up's profile this way. Once they are chosen, it says whether they have a game going,
  * which goes on where it left off, or a new one begins, and the button says which.
+ *
+ * Where the game takes guests (`guests` in its info), a fold, "Gæster", lets someone be written
+ * in by name only, as friends round the table: a guest is chosen at once, marked "Gæst", and
+ * is never added to the family nor suggested another time.
  */
 export function ChoosePlayers({
   game,
@@ -38,14 +46,22 @@ export function ChoosePlayers({
   onStart,
   chosen: first = [current.id],
   going,
+  guests: guestsBefore = [],
 }: Props) {
   const t = useMessages(familyText);
   const { start } = useMessages(common);
   const locale = useLocale();
   const [chosen, setChosen] = useState<readonly string[]>(first);
   const [adding, setAdding] = useState(false);
+  /** The guests written in here, or chosen before, who stay in the list while it is open. */
+  const [guests, setGuests] = useState<readonly Profile[]>(guestsBefore);
+  const [guestName, setGuestName] = useState('');
+  const guestInput = useId();
   const { min, max } = game.players;
-  const candidates = family.profiles.filter((profile) => mayPlay(profile.role, game.audience));
+  const candidates = [
+    ...family.profiles.filter((profile) => mayPlay(profile.role, game.audience)),
+    ...guests,
+  ];
   const players = candidates.filter((profile) => chosen.includes(profile.id));
   const full = players.length >= max;
   const ready = players.length >= min && players.length <= max;
@@ -123,11 +139,53 @@ export function ChoosePlayers({
                     )}
                     <Avatar profile={profile} />
                     <span className="family-pick-name">{profile.name}</span>
+                    {isGuest(profile.id) && <span className="family-pick-tag">{t.guest}</span>}
                   </button>
                 </li>
               );
             })}
           </ul>
+          {game.guests === true && (
+            <details className="family-guests" open={guests.length > 0}>
+              <summary>
+                <Icon name="personAdd" />
+                {t.guests}
+              </summary>
+              <form
+                className="family-guest-form"
+                onSubmit={(event) => {
+                  event.preventDefault();
+                  const guest = newGuest(guestName, players);
+                  setGuests([...guests, guest]);
+                  setChosen([...chosen, guest.id]);
+                  setGuestName('');
+                }}
+              >
+                <label htmlFor={guestInput} className="visually-hidden">
+                  {t.guestName}
+                </label>
+                <input
+                  id={guestInput}
+                  className="profile-name"
+                  value={guestName}
+                  placeholder={t.guestName}
+                  maxLength={guestNameLength}
+                  autoComplete="off"
+                  enterKeyHint="done"
+                  onChange={(event) => {
+                    setGuestName(event.target.value);
+                  }}
+                />
+                <button
+                  type="submit"
+                  className="btn btn-ghost"
+                  disabled={full || guestName.trim() === ''}
+                >
+                  {t.addGuest}
+                </button>
+              </form>
+            </details>
+          )}
           <p className="family-going" aria-live="polite">
             {known === undefined ? '' : known ? t.going(names) : t.fresh(names)}
           </p>

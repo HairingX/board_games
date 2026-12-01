@@ -4,6 +4,7 @@ import { useRegisterSW } from 'virtual:pwa-register/react';
 import { ChoosePlayers } from './family/ChoosePlayers';
 import { mayPlay, type Family, type Profile } from './family/family';
 import { FamilyProvider, useFamily } from './family/FamilyContext';
+import { guestsSaveKey, isGuest, rememberGuests, reviveGuests } from './family/guests';
 import { I18nProvider, useMessages } from './i18n/I18n';
 import { ErrorBoundary } from './ui/ErrorBoundary';
 import { GameFrameProvider } from './ui/GameFrame';
@@ -39,14 +40,17 @@ export function App({ games = allGames }: { games?: readonly GameInfo[] }) {
   );
 }
 
-/** The players a game's address names, if they are all in the family and may play it. */
+/**
+ * The players a game's address names, if they are all in the family, or guests where the game
+ * takes them, and may play it.
+ */
 function playersFor(
   game: GameInfo,
   ids: readonly string[] | null,
-  family: Family,
+  people: readonly Profile[],
 ): Profile[] | undefined {
   if (!ids || new Set(ids).size !== ids.length) return undefined;
-  const players = ids.map((id) => family.profiles.find((profile) => profile.id === id));
+  const players = ids.map((id) => people.find((profile) => profile.id === id));
   const known = players.filter((player): player is Profile => player !== undefined);
   const fits =
     known.length === ids.length &&
@@ -84,6 +88,8 @@ function Shell({ games }: { games: readonly GameInfo[] }) {
   const { family, current, save, leave, place, notePlace } = useFamily();
   const route = useRoute();
   const [beta, setBeta] = useSaved(betaSaveKey, reviveBeta);
+  /** The guests of games under way, so a game they are in goes on after a reload. */
+  const [guests, setGuests] = useSaved(guestsSaveKey, reviveGuests);
   /** The players who last asked to change, so "Hvem er med?" begins with them chosen. */
   const [lastPlayers, setLastPlayers] = useState<{ game: string; ids: readonly string[] }>();
   /** The games offered: those still being built only while beta is on. */
@@ -208,9 +214,15 @@ function Shell({ games }: { games: readonly GameInfo[] }) {
         }
         const game = playable.find((candidate) => candidate.id === route.id);
         if (!game?.Screen) return <Message text={t.noSuchGame} />;
-        const players = playersFor(game, route.players, family);
+        /** The guests a game may know of; a game that takes them waits until they are read. */
+        const known = game.guests === true ? guests : [];
+        if (known === undefined) return null;
+        const players = playersFor(game, route.players, [...family.profiles, ...known]);
         /** Starts the game with these players, once a save from before they were chosen is theirs. */
         const start = (chosen: readonly Profile[], replace = false) => {
+          if (chosen.some((player) => isGuest(player.id))) {
+            setGuests(rememberGuests(known, chosen));
+          }
           const moved = game.formerSaveKey
             ? moveSave(saves, game.formerSaveKey, gameSaveKey(game, chosen))
             : Promise.resolve();
@@ -275,7 +287,12 @@ function Shell({ games }: { games: readonly GameInfo[] }) {
                       onStart={(chosen) => {
                         start(chosen);
                       }}
-                      {...(lastPlayers?.game === game.id ? { chosen: lastPlayers.ids } : {})}
+                      {...(lastPlayers?.game === game.id
+                        ? {
+                            chosen: lastPlayers.ids,
+                            guests: known.filter((guest) => lastPlayers.ids.includes(guest.id)),
+                          }
+                        : {})}
                       {...(going
                         ? {
                             going: (chosen: readonly Profile[]) =>

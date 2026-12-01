@@ -178,4 +178,66 @@ describe('ChoosePlayers', () => {
     await Promise.resolve();
     expect(screen.getByRole('button', { name: 'Start' })).toBeEnabled();
   });
+
+  it('offers no guests where the game does not take them', () => {
+    renderWith(forAll, far);
+    expect(screen.queryByText('Gæster')).not.toBeInTheDocument();
+  });
+
+  it('lets guests be written in by name, chosen at once and marked as guests', () => {
+    const { onStart, onChange } = renderWith({ ...forAll, guests: true }, far);
+    const fold = screen.getByText('Gæster').closest('details');
+    expect(fold).not.toHaveAttribute('open');
+    const name = screen.getByLabelText('Gæstens navn');
+    const add = screen.getByRole('button', { name: 'Tilføj gæst' });
+    expect(add).toBeDisabled();
+    fireEvent.change(name, { target: { value: '   ' } });
+    expect(add).toBeDisabled();
+
+    fireEvent.change(name, { target: { value: ' Mathias ' } });
+    fireEvent.click(add);
+    expect(name).toHaveValue('');
+    expect(fold).toHaveAttribute('open');
+    const mathias = screen.getByRole('button', { name: /^Mathias/ });
+    expect(mathias).toHaveAttribute('aria-pressed', 'true');
+    expect(mathias).toHaveTextContent('Gæst');
+
+    fireEvent.change(name, { target: { value: 'Mikkel' } });
+    fireEvent.submit(name);
+    // The table is full: no more guests, and the family are not changed.
+    fireEvent.change(name, { target: { value: 'Anders' } });
+    expect(add).toBeDisabled();
+    expect(onChange).not.toHaveBeenCalled();
+
+    // A guest let go stays in the list while it is open, to be chosen again.
+    click(/^Mathias/);
+    expect(screen.getByRole('button', { name: /^Mathias/ })).toHaveAttribute(
+      'aria-pressed',
+      'false',
+    );
+    click('Start');
+    expect(onStart).toHaveBeenCalledWith([
+      far,
+      expect.objectContaining({ name: 'Mikkel', role: 'voksen' }),
+    ]);
+  });
+
+  it('keeps the guests who played chosen when others are to play', () => {
+    const anders: Profile = { id: 'gaest-anders', name: 'Anders', role: 'voksen', color: 'olive' };
+    const onStart = vi.fn<(players: Profile[]) => void>();
+    render(
+      <ChoosePlayers
+        game={{ ...forAll, guests: true }}
+        family={family}
+        current={far}
+        onChange={vi.fn()}
+        onStart={onStart}
+        chosen={[far.id, anders.id]}
+        guests={[anders]}
+      />,
+    );
+    expect(screen.getByText('Gæster').closest('details')).toHaveAttribute('open');
+    click('Start');
+    expect(onStart).toHaveBeenCalledWith([far, anders]);
+  });
 });

@@ -82,6 +82,10 @@ const da = {
   fresh: (names: string) => `${names} har ikke et spil i gang, så et nyt begynder.`,
   carryOn: 'Fortsæt spillet',
   startNew: 'Start et nyt spil',
+  guests: 'Gæster',
+  guestName: 'Gæstens navn',
+  addGuest: 'Tilføj gæst',
+  guest: 'Gæst',
 };
 
 export const familyText: Translations<typeof da> = {
@@ -165,5 +169,9 @@ export const familyText: Translations<typeof da> = {
     fresh: (names) => `No game is going for ${names}, so a new one begins.`,
     carryOn: 'Carry on',
     startNew: 'Start a new game',
+    guests: 'Guests',
+    guestName: 'The guest’s name',
+    addGuest: 'Add a guest',
+    guest: 'Guest',
   },
 };
