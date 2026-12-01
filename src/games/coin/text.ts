@@ -6,7 +6,6 @@ const da = {
   sides: { krone: 'Krone', plat: 'Plat' } satisfies Record<Side, string>,
   /** The coin is the button: what tapping it does. */
   toss: 'Kast mønten',
-  hint: 'Tryk på mønten for at kaste den.',
   inTheAir: 'Mønten er i luften …',
   landed: (side: string) => `${side}!`,
   inARow: (side: string, count: number) =>
@@ -21,7 +20,6 @@ export const text: Translations<typeof da> = {
   en: {
     sides: { krone: 'Heads', plat: 'Tails' },
     toss: 'Toss the coin',
-    hint: 'Tap the coin to toss it.',
     inTheAir: 'The coin is in the air …',
     landed: (side) => `${side}!`,
     inARow: (side, count) =>

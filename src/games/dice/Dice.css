@@ -1,8 +1,4 @@
-/* The dice's screen: how many, the dice on the table, what they show, and the buttons. */
-.dice-game {
-  display: grid;
-  gap: var(--space-4);
-}
+/* The dice's screen lays out as every game's own (`.play-screen`). */
 
 .dice-count {
   display: flex;
@@ -43,7 +39,11 @@
   -webkit-tap-highlight-color: transparent;
 }
 
-.dice-table[data-many='true'] .die {
+.dice-table[data-count='few'] .die {
+  width: min(32vw, 136px);
+}
+
+.dice-table[data-count='many'] .die {
   width: min(17vw, 72px);
 }
 
@@ -74,21 +74,20 @@
   font-size: 0.7rem;
   font-weight: 700;
   /* The page's colour on the chosen colour, as the tick on a chosen player, clear in both themes. */
-  color: var(--bg);
+  color: var(--text-muted);
   white-space: nowrap;
-  background: var(--game-chosen);
   border-radius: var(--radius-pill);
   translate: -50% 0;
 }
 
-.dice-hint {
-  min-height: 2lh;
-  margin: 0;
-  color: var(--text-muted);
-  text-align: center;
+/* A die that is kept wears its lock filled in; the rest show an open lock, to be tapped. */
+.die-lock[data-kept='true'] {
+  color: var(--bg);
+  background: var(--game-chosen);
 }
 
 .dice-summary {
+  min-height: 2.5rem;
   display: flex;
   gap: var(--space-5);
   justify-content: center;
@@ -101,9 +100,4 @@
   font-size: 2rem;
   color: var(--text);
   font-variant-numeric: lining-nums tabular-nums;
-}
-
-.dice-actions {
-  display: grid;
-  gap: var(--space-2);
 }

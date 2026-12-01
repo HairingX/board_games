@@ -8,6 +8,7 @@ import { tableSounds } from '../../lib/sound/table';
 import type { Random } from '../../lib/random';
 import { GameHeader } from '../../ui/GameHeader';
 import { GameName } from '../../ui/GameName';
+import { Icon } from '../../ui/Icon';
 import { motionTokens } from '../../ui/motion';
 import { SoundMenu } from '../../ui/SoundMenu';
 import type { GameAbout } from '../../lib/games';
@@ -85,7 +86,7 @@ export function CoinToss({ about, tosses, onChange, sound = defaultSound, random
   const air = { duration: seconds, times: [0, lands / 2, lands, (lands + 1) / 2, 1] };
 
   return (
-    <section className="coin-game">
+    <section className="coin-game play-screen">
       <GameHeader
         title={<GameName about={about} />}
         aside={levels && <SoundMenu settings={levels} onChange={setLevels} music={false} />}
@@ -100,7 +101,9 @@ export function CoinToss({ about, tosses, onChange, sound = defaultSound, random
         <motion.button
           type="button"
           className="coin"
-          aria-label={t.toss}
+          // The coin can be tapped too; the button under it says the same to screen readers.
+          aria-hidden="true"
+          tabIndex={-1}
           disabled={flying !== null}
           onClick={tossCoin}
           animate={{
@@ -132,12 +135,8 @@ export function CoinToss({ about, tosses, onChange, sound = defaultSound, random
       <p className="coin-result" aria-live="polite">
         {flying ? t.inTheAir : landed ? t.landed(t.sides[landed]) : ''}
       </p>
-      <p className={tosses.history.length === 0 ? 'coin-hint' : 'coin-streak'}>
-        {tosses.history.length === 0
-          ? t.hint
-          : !flying && inARow >= 2
-            ? t.inARow(t.sides[tosses.history.at(-1) as Side], inARow)
-            : ''}
+      <p className="coin-streak">
+        {!flying && inARow >= 2 ? t.inARow(t.sides[tosses.history.at(-1) as Side], inARow) : ''}
       </p>
 
       {tosses.history.length > 0 && (
@@ -163,6 +162,20 @@ export function CoinToss({ about, tosses, onChange, sound = defaultSound, random
               </li>
             ))}
           </ol>
+        </section>
+      )}
+
+      <div className="play-actions">
+        <button
+          type="button"
+          className="btn btn-primary btn-block"
+          disabled={flying !== null}
+          onClick={tossCoin}
+        >
+          <Icon name="toss" />
+          {t.toss}
+        </button>
+        {tosses.history.length > 0 && (
           <button
             type="button"
             className="btn btn-ghost btn-block"
@@ -172,10 +185,11 @@ export function CoinToss({ about, tosses, onChange, sound = defaultSound, random
               onChange({ history: [] });
             }}
           >
+            <Icon name="restart" />
             {t.reset}
           </button>
-        </section>
-      )}
+        )}
+      </div>
     </section>
   );
 }

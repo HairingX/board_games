@@ -70,7 +70,8 @@ async function wait(ms: number): Promise<void> {
 describe('CoinToss', () => {
   it('tosses the coin with a ting, and says and counts the side only as it lands with a ring', async () => {
     const { chime, onChange } = open(['plat', 'plat', 'krone']);
-    expect(screen.getByText('Tryk på mønten for at kaste den.')).toBeInTheDocument();
+    // Nothing to reset before the first toss.
+    expect(screen.queryByRole('button', { name: 'Nulstil' })).not.toBeInTheDocument();
     fireEvent.click(coin());
     expect(chime).toHaveBeenCalledWith(tableSounds.flick);
     expect(chime).toHaveBeenCalledWith(tableSounds.land, undefined, landsAfter / 1000);

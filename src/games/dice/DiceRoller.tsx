@@ -29,6 +29,11 @@ interface Props {
   random?: Random;
 }
 
+/** How large the dice are drawn: larger the fewer there are, so two fill the table. */
+function sizeFor(count: number): 'few' | 'some' | 'many' {
+  return count <= 2 ? 'few' : count <= 6 ? 'some' : 'many';
+}
+
 /**
  * Dice on the table: as many as wanted, rolled with a tap, rattling and tumbling, showing other
  * sides as they turn, and landing on the sides the phone chose fairly as they began. A die
@@ -95,7 +100,7 @@ export function DiceRoller({ about, table, onChange, sound = defaultSound, rando
   }
 
   return (
-    <section className="dice-game">
+    <section className="dice-game play-screen">
       <GameHeader
         title={<GameName about={about} />}
         aside={levels && <SoundMenu settings={levels} onChange={setLevels} music={false} />}
@@ -126,7 +131,7 @@ export function DiceRoller({ about, table, onChange, sound = defaultSound, rando
         </Stepper>
       </div>
 
-      <ul className="dice-table" data-many={table.dice.length > 6}>
+      <ul className="dice-table" data-count={sizeFor(table.dice.length)}>
         {table.dice.map((die, index) => {
           const shown = !die.kept && tumbling ? (tumbling[index] as number) : die.value;
           const turning = rolling && !die.kept;
@@ -151,10 +156,10 @@ export function DiceRoller({ about, table, onChange, sound = defaultSound, rando
                 transition={turning ? { duration: seconds, ease: 'easeOut' } : motionTokens.arrive}
               >
                 <DieFace value={shown} />
-                {die.kept && (
-                  <span className="die-lock">
-                    <Icon name="lock" size="small" />
-                    {t.kept}
+                {table.rolls > 0 && (
+                  <span className="die-lock" data-kept={die.kept}>
+                    <Icon name={die.kept ? 'lock' : 'unlock'} size="small" />
+                    {die.kept && t.kept}
                   </span>
                 )}
               </motion.button>
@@ -163,25 +168,29 @@ export function DiceRoller({ about, table, onChange, sound = defaultSound, rando
         })}
       </ul>
 
-      <p className="dice-hint">{table.rolls === 0 && !rolling ? t.hint : ''}</p>
       <p className="visually-hidden" aria-live="polite">
         {said}
       </p>
 
       <div className="dice-summary" aria-hidden={rolling}>
-        <span>
-          {t.sum} <strong>{rolling ? '…' : formatNumber(locale, total(table.dice))}</strong>
-        </span>
-        {table.rolls > 0 && <span>{t.rolls(table.rolls)}</span>}
+        {table.rolls > 0 && (
+          <>
+            <span>
+              {t.sum} <strong>{rolling ? '…' : formatNumber(locale, total(table.dice))}</strong>
+            </span>
+            <span>{t.rolls(table.rolls)}</span>
+          </>
+        )}
       </div>
 
-      <div className="dice-actions">
+      <div className="play-actions">
         <button
           type="button"
           className="btn btn-primary btn-block"
           disabled={rolling || free === 0}
           onClick={rollDice}
         >
+          <Icon name={free === 0 ? 'lock' : 'roll'} />
           {free === 0 ? t.allKept : free < table.dice.length ? t.rollRest : t.roll}
         </button>
         {table.rolls > 0 && (
@@ -194,6 +203,7 @@ export function DiceRoller({ about, table, onChange, sound = defaultSound, rando
               onChange(newRound(table));
             }}
           >
+            <Icon name="restart" />
             {t.newRound}
           </button>
         )}

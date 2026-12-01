@@ -311,6 +311,24 @@ a {
   box-shadow: var(--shadow);
 }
 
+/*
+ * A game's own screen, as the coin's, the dice's and Meyer's: the header, the table in the
+ * middle, and the actions at the foot of the screen, where the thumb is, however little is
+ * on it.
+ */
+.play-screen {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-height: calc(100dvh - var(--safe-top) - var(--safe-bottom) - var(--space-3) - var(--space-6));
+}
+
+.play-actions {
+  display: grid;
+  gap: var(--space-2);
+  margin-top: auto;
+}
+
 .btn-ghost {
   color: var(--text);
   background: var(--surface);

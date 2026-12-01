@@ -85,7 +85,8 @@ const told = () => document.querySelector('.visually-hidden[aria-live]')?.textCo
 describe('DiceRoller', () => {
   it('rolls the dice with a rattle, tumbling, and says and sums them as they land', async () => {
     const { chime, onChange } = open([1, 6]);
-    expect(screen.getByText(/Tryk på en terning for at låse den/)).toBeInTheDocument();
+    // Nothing is summed, and no die can be locked, before the first roll.
+    expect(screen.queryByText('Sum')).not.toBeInTheDocument();
     // Before the first roll there is nothing to lock.
     expect(screen.getByRole('button', { name: 'Terning 1 viser 2' })).toBeDisabled();
     click('Slå');
@@ -104,6 +105,8 @@ describe('DiceRoller', () => {
       rolls: 1,
     });
     expect(screen.getByText('Kast 1')).toBeInTheDocument();
+    // An open lock on each die shows it can be locked.
+    expect(document.querySelectorAll('.die-lock[data-kept="false"]')).toHaveLength(2);
     expect(screen.getByText('7')).toBeInTheDocument();
   });
 

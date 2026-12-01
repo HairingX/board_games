@@ -732,6 +732,11 @@ gradients, glow or glass.
   around them, at three sizes (`--icon-sm`, `--icon`, `--icon-lg`). No screen draws its own.
   A value stepped one at a time, as dice, lives or a level, is the one `Stepper`
   (`src/ui/Stepper.tsx`).
+- A game's own screen, as the coin's, the dice's and Meyer's, lays out alike (`.play-screen`
+  in `src/app.css`): the header, the table in the middle, and the actions at the foot of the
+  screen where the thumb is (`.play-actions`), each with its icon and a verb ("Kast mønten",
+  "Slå", "Ny runde"). No line of help under them: what can be done shows itself (an open lock
+  on each die after a roll, the coin itself to tap).
 - A game's header always has the same shape: the cross or the back arrow, the game's emblem
   and name, and under the name the players in a pill (with "Skift" where others could play),
   and the sound at the right.

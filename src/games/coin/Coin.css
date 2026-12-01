@@ -1,8 +1,5 @@
 /* The coin's screen: the coin on the table in the middle, what it landed on, and the count. */
-.coin-game {
-  display: grid;
-  gap: var(--space-3);
-}
+/* The coin's screen lays out as every game's own (`.play-screen`). */
 
 /* The table the coin lies on, with room above for it to rise into. */
 .coin-table {
@@ -106,8 +103,7 @@
   text-align: center;
 }
 
-.coin-streak,
-.coin-hint {
+.coin-streak {
   min-height: 1lh;
   margin: 0;
   color: var(--text-muted);
