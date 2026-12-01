@@ -79,7 +79,12 @@ game builds on them, and everything must stay smooth on a phone.
 7. Coins and dice, as the owner asked ("først coin"): first a coin to toss (done: Plat eller
    krone), then dice, where any number can be thrown, some kept (locked) and the rest thrown
    again (done: Terninger), and dice games on them, built on the shared dice
-   (`src/lib/dice.ts`, `src/ui/Die.tsx`) and the turn engine (done: Meyer).
+   (`src/lib/dice.ts`, `src/ui/Die.tsx`) and the turn engine (done: Meyer). Next among them,
+   as the owner wants once the dice table is grown: Yatzy as a game of its own, with the
+   scorecard on the phone: a player rolls their turn, and chooses where the dice go on the
+   card, the boxes they cannot score in clearly greyed out; then the phone goes on to the
+   next. (In Danish Yatzy any open box may take a nought; how that is shown is decided with
+   the owner.)
 
 ## Parkort
 

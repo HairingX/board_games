@@ -23,6 +23,11 @@ proposal; what the owner decides moves into `CLAUDE.md`.
   you want to mark dice you tap them, so they are selected, and then you press roll again, and
   it only rolls the ones you marked". "Other apps must have done something like this."
 
+- Yatzy as a game of its own, as the owner sees it: "there is also a card where you tick
+  off", so on the phone "you roll your turn, and then you pass the phone on", and choose "what
+  you want to keep, and what not, and what you will use your dice for", and "we can clearly
+  grey out the ones you cannot use your dice for, because they are not valid".
+
 ## What the research found
 
 Sources are listed at the end.
