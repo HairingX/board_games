@@ -10,8 +10,14 @@ import { appText } from './text';
 import './Home.css';
 import './Start.css';
 
+/**
+ * How many cards the fan holds at most, as the owner asked: a hand, never every game the app
+ * will have. The first games in the list are shown.
+ */
+export const fanned = 5;
+
 interface Props {
-  /** Every game, shown as a fan of their cards' backs. */
+  /** Every game, the first of them shown as a fan of their cards' backs. */
   games: readonly GameInfo[];
 }
 
@@ -22,6 +28,7 @@ interface Props {
  */
 export function Start({ games }: Props) {
   const t = useMessages(appText);
+  const hand = games.slice(0, fanned);
   const { current, leave, place } = useFamily();
 
   const header = (
@@ -33,9 +40,9 @@ export function Start({ games }: Props) {
         <div
           className="start-fan"
           aria-hidden="true"
-          style={{ '--cards': String(games.length) } as CSSProperties}
+          style={{ '--cards': String(hand.length) } as CSSProperties}
         >
-          {games.map((game, at) => (
+          {hand.map((game, at) => (
             <span
               key={game.id}
               className="start-card"

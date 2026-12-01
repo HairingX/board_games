@@ -6,7 +6,7 @@ import { FamilyProvider } from '../family/FamilyContext';
 import { hashPin } from '../family/pin';
 import { I18nProvider } from '../i18n/I18n';
 import type { GameInfo } from '../lib/games';
-import { Start } from './Start';
+import { fanned, Start } from './Start';
 
 const games: GameInfo[] = [
   {
@@ -51,6 +51,25 @@ describe('Start', () => {
     const card = fan.querySelector('.start-card') as HTMLElement;
     expect(card.style.getPropertyValue('--at')).toBe('0');
     expect(card.style.getPropertyValue('--game')).toBe('#000');
+  });
+
+  it('holds a hand of cards, never every game', async () => {
+    await seedFamily({ profiles: [far] });
+    const many = Array.from({ length: fanned + 3 }, (_, at) => ({
+      ...(games[0] as GameInfo),
+      id: `spil-${String(at)}`,
+    }));
+    render(
+      <I18nProvider>
+        <FamilyProvider>
+          <Start games={many} />
+        </FamilyProvider>
+      </I18nProvider>,
+    );
+    await screen.findByRole('heading', { name: 'Småspil' });
+    const fan = document.querySelector('.start-fan') as HTMLElement;
+    expect(fan.querySelectorAll('.start-card')).toHaveLength(fanned);
+    expect(fan.style.getPropertyValue('--cards')).toBe(String(fanned));
   });
 
   it('says what the app is the first time too, and offers its language', async () => {
