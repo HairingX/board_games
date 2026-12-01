@@ -43,6 +43,16 @@ describe('Start', () => {
     expect(screen.queryByRole('status')).not.toBeInTheDocument();
   });
 
+  it('fans the cards out by how many games there are, so the fan never outgrows the screen', async () => {
+    await seedFamily({ profiles: [far] });
+    await open();
+    const fan = document.querySelector('.start-fan') as HTMLElement;
+    expect(fan.style.getPropertyValue('--cards')).toBe('1');
+    const card = fan.querySelector('.start-card') as HTMLElement;
+    expect(card.style.getPropertyValue('--at')).toBe('0');
+    expect(card.style.getPropertyValue('--game')).toBe('#000');
+  });
+
   it('says what the app is the first time too, and offers its language', async () => {
     await open();
     expect(screen.getByRole('heading', { name: 'Velkommen til Småspil' })).toBeInTheDocument();

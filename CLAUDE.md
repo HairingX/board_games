@@ -574,7 +574,9 @@ game builds on them, and everything must stay smooth on a phone.
 ## The family and players
 
 - The app opens on a start screen (`src/routes/Start.tsx`), like a game's title screen, as the
-  owner wants it to feel like an app: its name, what it is for, the games' cards fanned out,
+  owner wants it to feel like an app: its name, what it is for, the games' cards fanned out
+  (a true fan, its spread shared out over the cards and sized by the screen, so it never reaches
+  past a phone's edge however many games there are),
   the language in the corner, and "Opdatér" when a new version waits, so updating never needs
   anyone chosen. Whoever played last is greeted there, with "Fortsæt", which goes back where
   they were, and "Skift spiller". With no one to continue, "Hvem spiller?"

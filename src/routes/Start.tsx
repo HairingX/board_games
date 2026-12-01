@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react';
 import { appMeta } from '../appMeta';
 import { Avatar } from '../family/Avatar';
 import { useFamily } from '../family/FamilyContext';
@@ -29,9 +30,17 @@ export function Start({ games }: Props) {
         <LanguageSelect compact />
       </div>
       <header className="start-hero">
-        <div className="start-fan" aria-hidden="true">
-          {games.map((game) => (
-            <span key={game.id} className="start-card" style={gameTheme(game)}>
+        <div
+          className="start-fan"
+          aria-hidden="true"
+          style={{ '--cards': String(games.length) } as CSSProperties}
+        >
+          {games.map((game, at) => (
+            <span
+              key={game.id}
+              className="start-card"
+              style={{ ...gameTheme(game), '--at': String(at) } as CSSProperties}
+            >
               <span className="start-card-icon">{game.icon}</span>
             </span>
           ))}

@@ -16,22 +16,34 @@
   color: var(--text-muted);
 }
 
-/* The games' cards, fanned out like a hand: the backs, in each game's colours. */
+/*
+ * The games' cards, fanned out like a hand: the backs, in each game's colours. Each card turns
+ * about one point below the hand, its turn shared out over the cards, so the fan keeps its
+ * width however many games there are, and the card's size follows the screen's, so it never
+ * reaches past a narrow phone's edge.
+ */
 .start-fan {
-  --start-card-width: 74px;
-  --start-card-turn: 9deg;
+  --start-card-width: min(74px, 19vw);
+  /* How far the outer cards turn, and the most between two neighbours, for few cards. */
+  --start-fan-spread: 48deg;
+  --start-fan-step: min(12deg, var(--start-fan-spread) / max(var(--cards) - 1, 1));
 
-  display: flex;
-  justify-content: center;
+  position: relative;
+  width: 100%;
+  height: calc(var(--start-card-width) * 12 / 7 + var(--space-5));
   margin-bottom: var(--space-4);
 }
 
 .start-card {
+  position: absolute;
+  top: var(--space-3);
+  left: calc(50% - var(--start-card-width) / 2);
   display: grid;
   place-items: center;
   width: var(--start-card-width);
   aspect-ratio: 7 / 12;
-  margin: 0 calc(var(--start-card-width) * -0.06);
+  transform-origin: 50% 250%;
+  transform: rotate(calc((var(--at) - (var(--cards) - 1) / 2) * var(--start-fan-step)));
   font-size: 1.6rem;
   color: var(--game-accent);
   background: var(--game);
@@ -39,19 +51,6 @@
   box-shadow: var(--shadow-card);
   outline: 1px solid var(--game-accent);
   outline-offset: -6px;
-}
-
-.start-card:first-child {
-  transform: rotate(calc(-1 * var(--start-card-turn))) translateY(6px);
-}
-
-.start-card:nth-child(2) {
-  z-index: 1;
-  transform: translateY(-6px);
-}
-
-.start-card:last-child {
-  transform: rotate(var(--start-card-turn)) translateY(6px);
 }
 
 .start-card-icon {
