@@ -2,8 +2,21 @@ import { Avatar } from '../../family/Avatar';
 import type { Profile } from '../../family/family';
 import { formatNumber } from '../../i18n/format';
 import { useLocale, useMessages } from '../../i18n/I18n';
+import { Icon, type IconName } from '../../ui/Icon';
+import { Stepper } from '../../ui/Stepper';
 import { Switch } from '../../ui/Switch';
-import { begin, fewestLives, firstLives, mostLives, moveSeat, withLives, type Game } from './game';
+import {
+  begin,
+  fewestLives,
+  firstLives,
+  mostLives,
+  moveSeat,
+  ruleNames,
+  withLives,
+  withRule,
+  type Game,
+  type Rules,
+} from './game';
 import { text } from './text';
 
 interface Props {
@@ -12,100 +25,131 @@ interface Props {
   onChange: (game: Game) => void;
 }
 
+/** Each house rule's picture. */
+const ruleIcons: Readonly<Record<keyof Rules, IconName>> = {
+  blind: 'shake',
+  unshaken: 'pass',
+  meyerTwo: 'heartBroken',
+  broom: 'broom',
+};
+
 /**
  * Before the game: the players in their order round the table, which the cup follows, moved
- * with arrows; whether the app keeps the lives, and how many each begins with.
+ * with arrows, the first marked as the one who begins; whether the app counts the lives, and
+ * how many each has; and the house rules, each a switch with its picture. Nothing more.
  */
 export function MeyerSetup({ game, players, onChange }: Props) {
   const t = useMessages(text);
   const locale = useLocale();
-  const keeps = game.startLives !== null;
+  const counts = game.startLives !== null;
   const lives = game.startLives ?? firstLives;
   return (
-    <div className="meyer-setup">
-      <h2 className="meyer-setup-title">{t.setupTitle}</h2>
-      <p className="meyer-note">{t.setupIntro}</p>
+    <>
+      <h2 className="meyer-section">{t.setupTitle}</h2>
       <ol className="meyer-seats">
         {game.seats.map((id, index) => {
           const player = players.find((one) => one.id === id) as Profile;
           return (
             <li key={id} className="meyer-seat">
-              <span className="meyer-seat-number" aria-hidden="true">
-                {formatNumber(locale, index + 1)}
-              </span>
               <Avatar profile={player} size="small" />
-              <span className="meyer-seat-name">{player.name}</span>
+              <span className="meyer-seat-name">
+                {player.name}
+                {index === 0 && (
+                  <small className="meyer-begins">
+                    <Icon name="play" size="small" />
+                    {t.begins}
+                  </small>
+                )}
+              </span>
               <button
                 type="button"
-                className="meyer-step"
+                className="stepper-button"
                 aria-label={t.moveUp(player.name)}
                 disabled={index === 0}
                 onClick={() => {
                   onChange(moveSeat(game, id, -1));
                 }}
               >
-                ↑
+                <Icon name="up" />
               </button>
               <button
                 type="button"
-                className="meyer-step"
+                className="stepper-button"
                 aria-label={t.moveDown(player.name)}
                 disabled={index === game.seats.length - 1}
                 onClick={() => {
                   onChange(moveSeat(game, id, 1));
                 }}
               >
-                ↓
+                <Icon name="down" />
               </button>
             </li>
           );
         })}
       </ol>
+
       <Switch
-        label={t.keepLives}
-        note={t.keepLivesNote}
-        on={keeps}
+        icon="heart"
+        label={t.countLives}
+        on={counts}
         onChange={(on) => {
           onChange(withLives(game, on ? firstLives : null));
         }}
       />
-      {keeps && (
-        <div className="meyer-lives-count" role="group" aria-label={t.livesEach}>
+      {counts && (
+        <div className="meyer-lives-count">
           <span>{t.livesEach}</span>
-          <button
-            type="button"
-            className="meyer-step"
-            aria-label={t.fewerLives}
-            disabled={lives <= fewestLives}
-            onClick={() => {
-              onChange(withLives(game, lives - 1));
-            }}
+          <Stepper
+            label={t.livesEach}
+            fewer={t.fewerLives}
+            more={t.moreLives}
+            onFewer={
+              lives > fewestLives
+                ? () => {
+                    onChange(withLives(game, lives - 1));
+                  }
+                : undefined
+            }
+            onMore={
+              lives < mostLives
+                ? () => {
+                    onChange(withLives(game, lives + 1));
+                  }
+                : undefined
+            }
           >
-            −
-          </button>
-          <output aria-live="polite">{formatNumber(locale, lives)}</output>
-          <button
-            type="button"
-            className="meyer-step"
-            aria-label={t.moreLives}
-            disabled={lives >= mostLives}
-            onClick={() => {
-              onChange(withLives(game, lives + 1));
-            }}
-          >
-            +
-          </button>
+            {formatNumber(locale, lives)}
+          </Stepper>
         </div>
       )}
-      <button
-        type="button"
-        className="btn btn-primary btn-block"
-        onClick={() => {
-          onChange(begin(game));
-        }}
-      >
-        {t.begin}
-      </button>
-    </div>
+
+      <h2 className="meyer-section">{t.rulesTitle}</h2>
+      <div className="meyer-rules">
+        {ruleNames.map((rule) => (
+          <Switch
+            key={rule}
+            icon={ruleIcons[rule]}
+            label={t.rules[rule]}
+            on={game.rules[rule]}
+            onChange={(on) => {
+              onChange(withRule(game, rule, on));
+            }}
+          />
+        ))}
+      </div>
+
+      <div className="play-actions">
+        <button
+          type="button"
+          className="btn btn-primary btn-block"
+          onClick={() => {
+            onChange(begin(game));
+          }}
+        >
+          <Icon name="play" />
+          {t.begin}
+        </button>
+      </div>
+    </>
   );
 }

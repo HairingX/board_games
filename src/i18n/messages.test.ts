@@ -87,28 +87,35 @@ describe('the messages that are made from values', () => {
     expect(t.fresh('Mille')).toBe('No game is going for Mille, so a new one begins.');
     expect(coinText.en.landed('Heads')).toBe('Heads!');
     expect(diceText.en.die(2, 6)).toBe('Die 2 shows 6');
-    expect(meyerText.en.turn('Mille')).toBe('Mille’s turn');
-    expect(meyerText.en.onlyYou('Mille')).toBe('Only Mille may look.');
-    expect(meyerText.en.shookBy('Mille')).toBe('Shaken by Mille');
-    expect(meyerText.en.dice(6, 2)).toBe('The dice show 6 and 2');
-    expect(meyerText.en.livesLeft(1)).toBe('1 life left');
-    expect(meyerText.en.livesOf('Mille', 3)).toBe('Mille: 3 lives');
-    expect(meyerText.en.begins('Mille')).toBe('Next round – Mille begins');
-    expect(meyerText.en.wins('Mille')).toBe('Mille wins!');
+    const m = meyerText.en;
     expect(
       [
-        meyerText.en.moveUp('Mille'),
-        meyerText.en.moveDown('Mille'),
-        meyerText.en.passedFrom('Mille'),
-        meyerText.en.passOn('Mille'),
-        meyerText.en.coverAndPass('Mille'),
-        meyerText.en.losesLife('Mille'),
-        meyerText.en.isOut('Mille'),
+        m.turn('Mille'),
+        m.moveUp('Mille'),
+        m.moveDown('Mille'),
+        m.passedFrom('Mille'),
+        m.onlyYou('Mille'),
+        m.coverAndPass('Mille'),
+        m.shookBy('Mille'),
+        m.pair(4),
+        m.plain(6, 2),
+        m.hadIt('Mille'),
+        m.loses('Mille', 1),
+        m.loses('Mille', 2),
+        m.livesLeft(1),
+        m.isOut('Mille'),
+        m.startsNext('Mille'),
+        m.nextRound('Mille'),
+        m.wins('Mille'),
+        m.livesOf('Mille', 3),
+        m.dice(6, 2),
       ].join(' / '),
     ).toBe(
-      'Move Mille one seat earlier / Move Mille one seat later / Mille passed the cup on. / ' +
-        'Pass it on to Mille / Put the lid on – give it to Mille / Mille loses a life / ' +
-        'Mille is out',
+      'Mille’s turn / Move Mille one seat earlier / Move Mille one seat later / From Mille / ' +
+        'Only Mille may look / Put the lid on – give it to Mille / Shaken by Mille / ' +
+        'Pair of 4s / 62 / Did Mille have it? / Mille loses a life / Mille loses two lives / ' +
+        '1 life left / Mille is out / Mille begins the next round / Next round – Mille begins / ' +
+        'Mille wins! / Mille: 3 lives / The dice show 6 and 2',
     );
     expect(diceText.en.rolls(3)).toBe('Roll 3');
     expect(diceText.en.landed('1 and 6', 7)).toBe('1 and 6. Sum 7.');

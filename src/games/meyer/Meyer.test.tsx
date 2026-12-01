@@ -16,7 +16,7 @@ describe('Meyer', () => {
     });
     render(<Meyer players={[far, mor]} saveKey="meyer/far+mor" place={[]} go={() => undefined} />);
     expect(await screen.findByRole('heading', { name: 'Mors tur' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /^Løft bægeret/ })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Løft' })).toBeInTheDocument();
     await saves.remove('meyer/far+mor');
   });
 });

@@ -1,7 +1,11 @@
-/* Meyer's screen: whose turn it is, the cup or the dice on the table, the choices, the lives. */
-.meyer {
+/* Meyer's screen lays out as every game's own (`.play-screen`): the header, whose turn it is,
+   the cup or the dice, the lives, and the choices at the foot. */
+
+.meyer-top {
   display: grid;
-  gap: var(--space-4);
+  gap: var(--space-1);
+  justify-items: center;
+  text-align: center;
 }
 
 /* Whose turn it is, or what happened, in large, as the phone lies on the table. */
@@ -15,14 +19,23 @@
   font-family: var(--font-display);
   font-size: 2.1rem;
   line-height: 1.1;
-  text-align: center;
+}
+
+.meyer-note {
+  min-height: 1lh;
+  margin: 0;
+  color: var(--text-muted);
+}
+
+.meyer-crown {
+  color: var(--game-chosen);
 }
 
 /* The table: the cup in the middle, or, lifted off them, the dice in large. */
 .meyer-stage {
   display: grid;
   place-items: center;
-  min-height: min(68vw, 290px);
+  min-height: min(56vw, 240px);
 }
 
 .meyer-cup,
@@ -31,8 +44,8 @@
 }
 
 .meyer-cup {
-  width: min(56vw, 230px);
-  transform-origin: 50% 90%;
+  width: min(46vw, 190px);
+  transform-origin: 50% 60%;
 }
 
 .cup-art {
@@ -48,55 +61,77 @@
 
 /* The dice large, so everyone round the table sees them on a phone lying there. */
 .meyer-die {
-  width: min(38vw, 170px);
+  width: min(36vw, 160px);
   aspect-ratio: 1;
   border-radius: 18%;
   box-shadow: var(--shadow-card);
 }
 
-.meyer-actions {
+/* What the roll is called, as Meyer reads it. */
+.meyer-roll {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.9rem;
+  font-weight: 600;
+  text-align: center;
+  font-variant-numeric: lining-nums;
+}
+
+/* The holder's choices: large pictures with a short word, side by side. */
+.meyer-choices {
   display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
   gap: var(--space-2);
 }
 
-.meyer-note {
-  min-height: 1lh;
-  margin: 0 0 var(--space-2);
-  color: var(--text-muted);
+.meyer-choice {
+  flex-direction: column;
+  gap: var(--space-1);
+  min-height: 96px;
+  padding: var(--space-3) var(--space-2);
+  line-height: 1.15;
   text-align: center;
 }
 
-/* A choice: what it does, and below it, small, why one would. */
-.meyer-choice {
-  display: grid;
-  gap: 2px;
-  justify-items: center;
-  min-height: var(--touch-lg);
-}
-
-.meyer-choice small {
-  font-size: 0.78rem;
-  font-weight: 500;
-  opacity: 0.8;
-}
-
-/* Who lost the round: the two who could have, side by side, large to tap. */
+/* Whether the one who passed the cup on had it: each answer shows who loses. */
 .meyer-question {
   margin: 0;
   font-family: var(--font-display);
-  font-size: 1.5rem;
+  font-size: 1.6rem;
   text-align: center;
 }
 
-.meyer-suspects {
+.meyer-said {
+  display: inline-flex;
+  gap: var(--space-2);
+  align-items: center;
+  justify-self: center;
+  min-height: var(--touch);
+  padding: 0 var(--space-4);
+  font: inherit;
+  font-weight: 600;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--surface-border);
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+}
+
+.meyer-said[aria-pressed='true'] {
+  color: var(--bg);
+  background: var(--game-chosen);
+  border-color: var(--game-chosen);
+}
+
+.meyer-answers {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: var(--space-3);
 }
 
-.meyer-suspect {
+.meyer-answer {
   display: grid;
-  gap: var(--space-1);
+  gap: var(--space-2);
   justify-items: center;
   padding: var(--space-4) var(--space-2);
   font: inherit;
@@ -109,20 +144,44 @@
   transition: transform var(--duration-press) var(--ease-spring);
 }
 
-.meyer-suspect:active {
+.meyer-answer:active {
   transform: scale(var(--press-scale));
 }
 
-.meyer-suspect strong {
+.meyer-answer-word {
+  display: inline-flex;
+  gap: var(--space-2);
+  align-items: center;
   font-family: var(--font-display);
-  font-size: 1.4rem;
+  font-size: 1.7rem;
+  font-weight: 600;
 }
 
-.meyer-suspect small {
+.meyer-answer[data-had='true'] .meyer-answer-word {
+  color: var(--right);
+}
+
+.meyer-answer[data-had='false'] .meyer-answer-word {
+  color: var(--far);
+}
+
+/* Who loses: their picture, and a broken heart for each life it costs. */
+.meyer-answer-loser {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+}
+
+.meyer-answer-hearts {
+  display: flex;
+  color: var(--far);
+}
+
+.meyer-answer small {
   color: var(--text-muted);
 }
 
-/* Everyone's lives, in their order round the table. */
+/* Everyone's lives, in their order round the table, as hearts. */
 .meyer-lives {
   display: grid;
   gap: var(--space-2);
@@ -149,41 +208,36 @@
   opacity: 0.45;
 }
 
-.meyer-pips {
+.meyer-hearts {
   display: flex;
-  gap: var(--space-1);
+  gap: 2px;
   font-size: 0.85rem;
+  color: var(--far);
+}
+
+.meyer-heart .icon {
+  width: 16px;
+  height: 16px;
+}
+
+.meyer-heart[data-left='true'] .icon {
+  fill: currentColor;
+}
+
+.meyer-heart[data-left='false'] {
   color: var(--text-muted);
+  opacity: 0.5;
 }
 
-.meyer-pip {
-  width: 10px;
-  height: 10px;
-  border: 1.5px solid var(--game-chosen);
-  border-radius: 50%;
-}
-
-.meyer-pip[data-left='true'] {
-  background: var(--game-chosen);
-}
-
-/* The setup: the order round the table, and the lives. */
-.meyer-setup {
-  display: grid;
-  gap: var(--space-4);
-}
-
-.meyer-setup-title {
+/* The setup: the order round the table, the lives, and the rules. */
+.meyer-section {
   margin: var(--space-2) 0 0;
   font-family: var(--font-display);
-  font-size: 1.7rem;
+  font-size: 1.5rem;
 }
 
-.meyer-setup .meyer-note {
-  text-align: left;
-}
-
-.meyer-seats {
+.meyer-seats,
+.meyer-rules {
   display: grid;
   gap: var(--space-2);
   margin: 0;
@@ -193,7 +247,7 @@
 
 .meyer-seat {
   display: grid;
-  grid-template-columns: 1.5em auto 1fr auto auto;
+  grid-template-columns: auto 1fr auto auto;
   gap: var(--space-3);
   align-items: center;
   padding: var(--space-2) var(--space-3);
@@ -202,52 +256,24 @@
   border-radius: var(--radius-md);
 }
 
-.meyer-seat-number {
-  font-family: var(--font-display);
-  font-size: 1.2rem;
-  color: var(--text-muted);
-  font-variant-numeric: lining-nums;
-}
-
 .meyer-seat-name {
+  display: grid;
   font-weight: 600;
 }
 
-.meyer-step {
-  display: grid;
-  place-items: center;
-  width: var(--touch);
-  height: var(--touch);
-  font: inherit;
-  font-size: 1.2rem;
-  color: var(--text);
-  background: var(--surface);
-  border: 1px solid var(--surface-border);
-  border-radius: 50%;
-  cursor: pointer;
-}
-
-.meyer-step:disabled {
-  opacity: 0.35;
-  cursor: default;
+.meyer-begins {
+  display: inline-flex;
+  gap: var(--space-1);
+  align-items: center;
+  font-size: 0.78rem;
+  color: var(--text-muted);
 }
 
 .meyer-lives-count {
   display: flex;
   gap: var(--space-3);
   align-items: center;
-}
-
-.meyer-lives-count span {
-  margin-right: auto;
+  justify-content: space-between;
+  padding-left: var(--space-4);
   color: var(--text-muted);
-}
-
-.meyer-lives-count output {
-  min-width: 2ch;
-  font-family: var(--font-display);
-  font-size: 1.6rem;
-  font-weight: 600;
-  text-align: center;
-  font-variant-numeric: lining-nums tabular-nums;
 }
