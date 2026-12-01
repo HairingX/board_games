@@ -350,7 +350,7 @@ describe('MeyerTable', () => {
       lives: { far: 6, mor: 0, mille: 6, a: 6, b: 6, c: 6 },
     };
     const { container } = open(game, false, many);
-    expect(container.querySelector('.meyer-strip')).toHaveAttribute('data-compact', 'true');
+    expect(container.querySelector('.turn-strip')).toHaveAttribute('data-compact', 'true');
     expect(container.querySelector('.meyer-count[data-out="true"]')).toHaveTextContent('–');
     expect(within(strip()).getByLabelText('Mor, ude')).toBeInTheDocument();
   });

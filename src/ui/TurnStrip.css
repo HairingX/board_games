@@ -1,0 +1,145 @@
+/*
+ * The players round the table, at the top of a game's screen, in turn order: each one's face,
+ * name and what the game shows under it (lives, points). Whose turn it is shows as one printed
+ * card in the game's colour that slides from seat to seat, with a badge on their face. Its
+ * height is set by the game and never changes in play.
+ */
+.turn-strip {
+  display: grid;
+  grid-template-columns: repeat(var(--seats), minmax(0, 1fr));
+  grid-auto-rows: minmax(0, 1fr);
+  gap: 6px;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  background: var(--surface);
+  border: 1px solid var(--surface-border);
+  border-radius: var(--radius-md);
+}
+
+.turn-seat {
+  position: relative;
+  display: grid;
+  gap: 3px;
+  justify-items: center;
+  align-content: center;
+  min-width: 0;
+  padding: 8px 4px 6px;
+  border-radius: 14px;
+  isolation: isolate;
+}
+
+/* Whose turn it is: one printed card in the game's colour, sliding from seat to seat. */
+.turn-card {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--game);
+  border: 1px solid var(--game-accent);
+  border-radius: 14px;
+  box-shadow: var(--shadow);
+}
+
+.turn-card::after {
+  content: '';
+  position: absolute;
+  inset: 3px;
+  border: 1px solid var(--frame-line);
+  border-radius: 11px;
+}
+
+/* The one who goes next, marked while the phone is about to be handed on. */
+.turn-seat[data-next='true'] {
+  box-shadow: inset 0 0 0 1px var(--game-accent);
+}
+
+.turn-face {
+  position: relative;
+  display: grid;
+}
+
+/* The game's badge on the active player's face (a cup, a die, a crown), an arrow on the next one's. */
+.turn-badge {
+  position: absolute;
+  right: -5px;
+  bottom: -4px;
+  display: grid;
+  place-items: center;
+  width: 21px;
+  height: 21px;
+  color: var(--game);
+  background: var(--game-accent);
+  border: 2px solid var(--game);
+  border-radius: 50%;
+}
+
+.turn-badge[data-kind='next'] {
+  color: var(--tile-ink);
+  background: var(--bg);
+  border-color: var(--game-accent);
+}
+
+.turn-badge .icon {
+  width: 13px;
+  height: 13px;
+}
+
+.turn-seat-name {
+  min-height: 16px;
+  max-width: 100%;
+  overflow: hidden;
+  font-size: 13px;
+  font-weight: 650;
+  line-height: 16px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.turn-seat[data-active='true'] .turn-seat-name {
+  color: var(--on-game);
+}
+
+/* Out: faded, and saying so, never by colour alone. */
+.turn-seat[data-out='true'] .avatar {
+  opacity: 0.4;
+  filter: grayscale(1);
+}
+
+.turn-seat[data-out='true'] .turn-seat-name {
+  color: var(--text-muted);
+}
+
+.turn-out {
+  height: 32px;
+  font-family: var(--font-small-caps);
+  font-size: 15px;
+  line-height: 32px;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+}
+
+/* The winner's face wears a crown. */
+.turn-badge[data-kind='crown'] .icon {
+  width: 14px;
+  height: 14px;
+  fill: var(--game);
+  stroke: var(--game);
+}
+
+/* Many players: two rows of larger faces. */
+.turn-strip[data-compact='true'] .turn-seat {
+  gap: 2px;
+  padding: 4px 2px;
+}
+
+.turn-strip[data-compact='true'] .turn-seat-name {
+  min-height: 14px;
+  font-size: 11.5px;
+  line-height: 14px;
+}
+
+.turn-strip[data-compact='true'] .avatar {
+  width: 34px;
+  height: 34px;
+  font-size: 0.95rem;
+}

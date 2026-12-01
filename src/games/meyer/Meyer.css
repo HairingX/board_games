@@ -4,10 +4,6 @@
  * phone; nothing in play changes size, and motion moves and fades things, never resizes them.
  */
 .meyer {
-  /* The ink of icons on paper tiles: the game's green on light, its brass on dark. */
-  --tile-ink: light-dark(var(--game), var(--game-accent));
-  /* The fine line just inside a printed card or tile, its accent half seen. */
-  --frame-line: color-mix(in oklab, var(--game-accent) 45%, transparent);
   /* The players' strip's height, set for the whole game by how its lives are shown. */
   --strip-h: 128px;
 }
@@ -27,102 +23,7 @@
   --strip-h: 84px;
 }
 
-/* ---------- The players round the table ---------- */
-
-.meyer-strip {
-  display: grid;
-  grid-template-columns: repeat(var(--seats), minmax(0, 1fr));
-  grid-auto-rows: minmax(0, 1fr);
-  gap: 6px;
-  margin: 0;
-  padding: 6px;
-  list-style: none;
-  background: var(--surface);
-  border: 1px solid var(--surface-border);
-  border-radius: var(--radius-md);
-}
-
-.meyer-seat {
-  position: relative;
-  display: grid;
-  gap: 3px;
-  justify-items: center;
-  align-content: center;
-  min-width: 0;
-  padding: 8px 4px 6px;
-  border-radius: 14px;
-  isolation: isolate;
-}
-
-/* Whose turn it is: one printed green card, sliding from seat to seat. */
-.meyer-turn {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: var(--game);
-  border: 1px solid var(--game-accent);
-  border-radius: 14px;
-  box-shadow: var(--shadow);
-}
-
-.meyer-turn::after {
-  content: '';
-  position: absolute;
-  inset: 3px;
-  border: 1px solid var(--frame-line);
-  border-radius: 11px;
-}
-
-/* The one who gets the cup next, while the holder is about to hand it on. */
-.meyer-seat[data-next='true'] {
-  box-shadow: inset 0 0 0 1px var(--game-accent);
-}
-
-.meyer-face {
-  position: relative;
-  display: grid;
-}
-
-/* A cup on the holder's face, an arrow on the next one's. */
-.meyer-badge {
-  position: absolute;
-  right: -5px;
-  bottom: -4px;
-  display: grid;
-  place-items: center;
-  width: 21px;
-  height: 21px;
-  color: var(--game);
-  background: var(--game-accent);
-  border: 2px solid var(--game);
-  border-radius: 50%;
-}
-
-.meyer-badge[data-kind='next'] {
-  color: var(--tile-ink);
-  background: var(--bg);
-  border-color: var(--game-accent);
-}
-
-.meyer-badge .icon {
-  width: 13px;
-  height: 13px;
-}
-
-.meyer-seat-name {
-  min-height: 16px;
-  max-width: 100%;
-  overflow: hidden;
-  font-size: 13px;
-  font-weight: 650;
-  line-height: 16px;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.meyer-seat[data-active='true'] .meyer-seat-name {
-  color: var(--on-game);
-}
+/* ---------- Lives in the players' strip ---------- */
 
 /* Lives as hearts, on a little paper plate, so they keep their colour on the green card. */
 .meyer-hearts {
@@ -152,11 +53,11 @@
   color: var(--text-muted);
 }
 
-.meyer-seat[data-active='true'] .meyer-heart {
+.turn-seat[data-active='true'] .meyer-heart {
   color: var(--paper);
 }
 
-.meyer-seat[data-active='true'] .meyer-heart[data-left='false'] {
+.turn-seat[data-active='true'] .meyer-heart[data-left='false'] {
   color: color-mix(in oklab, var(--paper) 45%, transparent);
 }
 
@@ -164,53 +65,8 @@
   color: var(--far);
 }
 
-.meyer-seat[data-active='true'] .meyer-heart[data-broken='true'] {
+.turn-seat[data-active='true'] .meyer-heart[data-broken='true'] {
   color: var(--game-accent);
-}
-
-/* Out: faded, and saying so, never by colour alone. */
-.meyer-seat[data-out='true'] .avatar {
-  opacity: 0.4;
-  filter: grayscale(1);
-}
-
-.meyer-seat[data-out='true'] .meyer-seat-name {
-  color: var(--text-muted);
-}
-
-.meyer-out {
-  height: 32px;
-  font-family: var(--font-small-caps);
-  font-size: 15px;
-  line-height: 32px;
-  letter-spacing: 0.08em;
-  color: var(--text-muted);
-}
-
-/* The winner's face wears a crown instead of the cup. */
-.meyer-badge[data-kind='crown'] .icon {
-  width: 14px;
-  height: 14px;
-  fill: var(--game);
-  stroke: var(--game);
-}
-
-/* Many players, or many lives: two rows, the lives a number in a heart on the face. */
-.meyer-strip[data-compact='true'] .meyer-seat {
-  gap: 2px;
-  padding: 4px 2px;
-}
-
-.meyer-strip[data-compact='true'] .meyer-seat-name {
-  min-height: 14px;
-  font-size: 11.5px;
-  line-height: 14px;
-}
-
-.meyer-strip[data-compact='true'] .avatar {
-  width: 34px;
-  height: 34px;
-  font-size: 0.95rem;
 }
 
 .meyer-count {

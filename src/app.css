@@ -254,6 +254,10 @@ a {
   --game-accent-ink: color-mix(in oklab, var(--game-accent), black 40%);
   /* What is chosen, clear in both themes: the game's colour on light, its accent on dark. */
   --game-chosen: light-dark(var(--game), var(--game-accent));
+  /* The ink of icons on paper tiles: the game's colour on light, its accent on dark. */
+  --tile-ink: light-dark(var(--game), var(--game-accent));
+  /* The fine line just inside a printed card or tile, its accent half seen. */
+  --frame-line: color-mix(in oklab, var(--game-accent) 45%, transparent);
 }
 
 /* Said to screen readers, not shown. */

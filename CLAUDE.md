@@ -168,8 +168,8 @@ game builds on them, and everything must stay smooth on a phone.
   designer's spec and mockups, reviewed by a usability and a visual critic before it was built.
   The screen is five fixed zones that never change size in play (`.meyer-play`): the header
   (only "Skift", no faces, as the game shows its players itself: `ownPlayers` on `GameHeader`);
-  the players round the table at the top (`TurnStrip.tsx`), which is the turn indicator, as the
-  owner asked; the table (`MeyerStage.tsx`), a printed green baize card with a brass frame;
+  the players round the table at the top (`TurnStrip.tsx` on the shared `src/ui/TurnStrip.tsx`,
+  which every turn-based game uses), which is the turn indicator, as the owner asked; the table (`MeyerStage.tsx`), a printed green baize card with a brass frame;
   one line saying what happens; and the choices, 108 px, in fixed places. Motion moves and
   fades things, never resizes them.
 - The strip: everyone in seat order, face, name and hearts. Whose turn it is is one printed
