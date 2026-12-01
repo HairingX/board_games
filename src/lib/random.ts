@@ -23,6 +23,24 @@ export function seeded(seed: number): Random {
 export const fair: Random = () =>
   (crypto.getRandomValues(new Uint32Array(1))[0] as number) / 2 ** 32;
 
+/** How many times a draw is made again before the last is taken; never reached in play. */
+const redraws = 16;
+
+/**
+ * A whole number from 0 up to, not including, `count` (at most 2³²), every one exactly as
+ * likely, as a die of any size needs. The 32 bits of a draw are cut into `count` equal parts;
+ * the few draws left over above the last whole part would favour some numbers, so they are
+ * drawn again. A source that is not fair, as a test's, gives what it points at.
+ */
+export function below(count: number, random: Random = fair): number {
+  const part = Math.floor(2 ** 32 / count);
+  let word = Math.floor(random() * 2 ** 32);
+  for (let drawn = 1; word >= part * count && drawn < redraws; drawn++) {
+    word = Math.floor(random() * 2 ** 32);
+  }
+  return Math.min(count - 1, Math.floor(word / part));
+}
+
 /** A shuffled copy of the items (Fisher–Yates). */
 export function shuffle<T>(items: readonly T[], random: Random = Math.random): T[] {
   const result = [...items];

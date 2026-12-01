@@ -127,7 +127,8 @@ game builds on them, and everything must stay smooth on a phone.
 - Dice on the table (`src/games/dice/`), for one, so they open at once: from one to ten
   (`fewest`, `most`), two to begin with, as for Meyer. "Slå" rolls them: they rattle (tones
   made in the phone, `diceRattle`), tumble and show other sides as they turn, and land on the
-  sides chosen fairly as they began (`fair`); the sum and the roll's number show, and the
+  sides chosen fairly as they began (`below` in `src/lib/random.ts` on `fair`, exactly even for
+  a die of any size, drawing again where a draw would favour some sides); the sum and the roll's number show, and the
   sides and sum are said to screen readers. A die tapped after a roll is locked: lifted,
   ringed in the game's chosen colour and wearing a lock with "Låst", never colour alone; "Slå
   de ulåste" rolls the rest, and "Ny runde" lets them all go. Changing how many begins a new

@@ -1,4 +1,4 @@
-import { fair, type Random } from './random';
+import { below, fair, type Random } from './random';
 
 /** A die on the table: the side up, and whether it is kept, so the next roll leaves it be. */
 export interface Die {
@@ -9,9 +9,9 @@ export interface Die {
 /** How many sides a die has. */
 export const dieSides = 6;
 
-/** A die rolled: a side from 1 to 6, as fair as the phone can make it. */
+/** A die rolled: a side from 1 to 6, each exactly as likely. */
 export function rollOne(random: Random = fair): number {
-  return 1 + Math.floor(random() * dieSides);
+  return 1 + below(dieSides, random);
 }
 
 /** The dice after a roll: those kept stay as they are, the rest come up anew. */
