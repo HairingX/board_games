@@ -20,7 +20,7 @@
 }
 
 .meyer-play[data-strip='compact'] {
-  --strip-h: 136px;
+  --strip-h: 140px;
 }
 
 .meyer-play[data-strip='plain'] {
@@ -49,7 +49,7 @@
   justify-items: center;
   align-content: center;
   min-width: 0;
-  padding: 4px 2px;
+  padding: 8px 4px 6px;
   border-radius: 14px;
   isolation: isolate;
 }
@@ -110,6 +110,7 @@
 }
 
 .meyer-seat-name {
+  min-height: 16px;
   max-width: 100%;
   overflow: hidden;
   font-size: 13px;
@@ -129,13 +130,7 @@
   grid-template-columns: repeat(var(--per-row), 14px);
   gap: 4px;
   align-content: start;
-  height: 40px;
-  padding: 3px 5px;
-  border-radius: 8px;
-}
-
-.meyer-seat[data-active='true'] .meyer-hearts {
-  background: var(--paper);
+  height: 32px;
 }
 
 .meyer-heart {
@@ -157,13 +152,20 @@
   color: var(--text-muted);
 }
 
-.meyer-seat[data-active='true'] .meyer-heart[data-left='false'] {
-  color: color-mix(in oklab, var(--paper-ink) 55%, var(--paper));
+.meyer-seat[data-active='true'] .meyer-heart {
+  color: var(--paper);
 }
 
-.meyer-heart[data-broken='true'],
-.meyer-seat[data-active='true'] .meyer-heart[data-broken='true'] {
+.meyer-seat[data-active='true'] .meyer-heart[data-left='false'] {
+  color: color-mix(in oklab, var(--paper) 45%, transparent);
+}
+
+.meyer-heart[data-broken='true'] {
   color: var(--far);
+}
+
+.meyer-seat[data-active='true'] .meyer-heart[data-broken='true'] {
+  color: var(--game-accent);
 }
 
 /* Out: faded, and saying so, never by colour alone. */
@@ -177,57 +179,48 @@
 }
 
 .meyer-out {
-  height: 40px;
+  height: 32px;
   font-family: var(--font-small-caps);
   font-size: 15px;
-  line-height: 40px;
+  line-height: 32px;
   letter-spacing: 0.08em;
   color: var(--text-muted);
 }
 
-/* The winner's crown, standing on the card's top edge. */
-.meyer-crown {
-  position: absolute;
-  top: -14px;
-  left: 50%;
-  display: grid;
-  padding: 0 2px;
-  color: var(--game);
-  background: var(--bg);
-  border-radius: var(--radius-sm);
-  translate: -50% 0;
-}
-
-.meyer-crown .icon {
-  width: 20px;
-  height: 20px;
-  fill: var(--game-accent);
+/* The winner's face wears a crown instead of the cup. */
+.meyer-badge[data-kind='crown'] .icon {
+  width: 14px;
+  height: 14px;
+  fill: var(--game);
+  stroke: var(--game);
 }
 
 /* Many players, or many lives: two rows, the lives a number in a heart on the face. */
 .meyer-strip[data-compact='true'] .meyer-seat {
   gap: 2px;
+  padding: 4px 2px;
 }
 
 .meyer-strip[data-compact='true'] .meyer-seat-name {
+  min-height: 14px;
   font-size: 11.5px;
   line-height: 14px;
 }
 
-.meyer-strip[data-compact='true'] .meyer-out {
-  height: 14px;
-  font-size: 12px;
-  line-height: 14px;
+.meyer-strip[data-compact='true'] .avatar {
+  width: 34px;
+  height: 34px;
+  font-size: 0.95rem;
 }
 
 .meyer-count {
   position: absolute;
-  right: -10px;
-  bottom: -6px;
+  top: -6px;
+  right: -12px;
   display: grid;
   place-items: center;
-  width: 24px;
-  height: 22px;
+  width: 22px;
+  height: 20px;
   color: var(--far);
 }
 
@@ -236,8 +229,8 @@
 }
 
 .meyer-count .icon {
-  width: 24px;
-  height: 22px;
+  width: 22px;
+  height: 20px;
   fill: currentColor;
   stroke: var(--bg);
 }
@@ -363,13 +356,45 @@
 .meyer-stage[data-mode='looking'] .meyer-roll {
   --die-size: min(96px, calc((100cqw - 64px) / 2));
 
-  translate: 0 calc(var(--cup-w) * 0.32);
+  translate: 0 calc(var(--cup-w) * 0.36);
 }
 
 .meyer-stage[data-pill='true'][data-mode='lifted'] .meyer-roll {
   --die-size: min(148px, calc((100cqw - 64px) / 2), calc(100cqh - 168px));
 
   margin-bottom: 56px;
+}
+
+/*
+ * On a low table the Meyer control folds into a square in its corner, its words said to
+ * screen readers only, so the dice keep their size.
+ */
+@container (max-height: 360px) {
+  .meyer-stage[data-pill='true'][data-mode='lifted'] .meyer-roll {
+    --die-size: min(148px, calc((100cqw - 64px) / 2), calc(100cqh - 112px));
+
+    margin-bottom: 0;
+  }
+
+  .meyer-said {
+    top: var(--space-4);
+    right: var(--space-4);
+    bottom: auto;
+    left: auto;
+    justify-content: center;
+    width: var(--touch);
+    padding: 0;
+    translate: none;
+  }
+
+  .meyer-said-words {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
 }
 
 .meyer-dice {
@@ -444,16 +469,11 @@
   width: 22px;
   height: 22px;
   color: var(--paper);
-  border: 1.5px solid var(--paper-ink);
+  border: 1.5px solid color-mix(in oklab, var(--paper-ink) 55%, transparent);
   border-radius: 6px;
 }
 
-.meyer-said[aria-pressed='true'] .meyer-peek .icon {
-  width: 20px;
-  height: 20px;
-}
-
-.meyer-said-box {
+.meyer-said[aria-pressed='true'] .meyer-said-box {
   background: var(--game);
   border-color: var(--game);
 }
@@ -469,34 +489,48 @@
 }
 
 .meyer-rosette {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: min(176px, 52cqh);
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: min(184px, 56cqh);
   aspect-ratio: 1;
-  border: 1px solid var(--game-accent);
-  border-radius: 50%;
-  box-shadow:
-    0 0 0 5px var(--game),
-    0 0 0 6px var(--game-accent);
-  translate: -50% -72%;
+}
+
+.meyer-rosette > * {
+  grid-area: 1 / 1;
+}
+
+/* A printed rosette: two brass rings and ticks round them. */
+.meyer-rays {
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: var(--game-accent);
+  stroke-width: 1.25;
 }
 
 .meyer-medal-crown {
-  position: relative;
+  position: absolute;
+  top: -6%;
+  left: 50%;
+  display: grid;
   color: var(--game);
+  translate: -50% 0;
 }
 
 .meyer-medal-crown .icon {
+  width: 40px;
+  height: 40px;
   fill: var(--game-accent);
 }
 
 .meyer-medal .avatar {
-  position: relative;
-  width: min(112px, 32cqh);
-  height: min(112px, 32cqh);
+  width: 61%;
+  height: 61%;
   font-size: 3rem;
-  box-shadow: 0 0 0 3px var(--game-accent);
+  box-shadow:
+    0 0 0 3px var(--game-accent),
+    0 0 0 7px var(--game);
 }
 
 .meyer-medal-name {
@@ -662,9 +696,9 @@
 .meyer-wide {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
-  gap: var(--space-3);
+  gap: var(--space-2);
   align-items: center;
-  padding: 0 var(--space-4);
+  padding: 0 var(--space-3);
   text-align: start;
 }
 
@@ -707,6 +741,15 @@
   height: 20px;
 }
 
+/* Beside another tile there is no room for the arrow; the face says whom it concerns. */
+.meyer-split .meyer-wide-who .icon {
+  display: none;
+}
+
+.meyer-split .meyer-tile-label {
+  font-size: 13px;
+}
+
 /* Handing over takes the whole width, so the next one's name is never cut short. */
 .meyer-actions > .meyer-wide {
   width: 100%;
@@ -715,7 +758,7 @@
 /* Whether the one who passed it had it: each answer led by who loses. */
 .meyer-answer {
   display: grid;
-  gap: 4px;
+  gap: 6px;
   justify-items: center;
   align-content: center;
   padding: var(--space-2);
@@ -726,7 +769,7 @@
   gap: var(--space-1);
   align-items: center;
   font-family: var(--font-display);
-  font-size: 22px;
+  font-size: 26px;
   font-weight: 600;
   line-height: 1;
 }
@@ -818,5 +861,8 @@
 /* "Start spillet" stays in reach as the list scrolls under it. */
 .meyer-start {
   position: sticky;
-  bottom: calc(var(--safe-bottom) + var(--space-3));
+  bottom: 0;
+  padding: var(--space-3) 0 calc(var(--safe-bottom) + var(--space-3));
+  background: var(--bg);
+  box-shadow: 0 -1px 0 var(--surface-border);
 }

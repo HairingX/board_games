@@ -52,7 +52,7 @@
 }
 
 .switch[aria-checked='true'] .switch-track {
-  background: var(--success);
+  background: var(--game-chosen);
 }
 
 .switch[aria-checked='true'] .switch-knob {

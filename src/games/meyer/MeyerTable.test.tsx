@@ -268,12 +268,41 @@ describe('MeyerTable', () => {
     expect(table()).toHaveAccessibleName('Terningerne viser 6 og 2: 62');
   });
 
+  it('remembers a Meyer said when a judgement is taken back', () => {
+    open(mors);
+    click('Løft bægeret – du tror ikke på det');
+    click('Der blev sagt Meyer');
+    click('Ja: Mor mister to liv');
+    click('Fortryd');
+    expect(screen.getByRole('button', { name: 'Der blev sagt Meyer' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    expect(screen.getByRole('button', { name: 'Ja: Mor mister to liv' })).toBeInTheDocument();
+  });
+
+  it('names whom to give the phone to, and lets the holder cover the dice again', async () => {
+    open(begin(newGame(seats)));
+    click('Ryst bægeret');
+    await wait(shaken);
+    expect(document.querySelector('.meyer-wide-sub')).toHaveTextContent('og giv telefonen til Mor');
+    click('Skjul');
+    expect(table()).toHaveAccessibleName('Bægeret står på bordet');
+    click('Kig');
+    expect(table()).toHaveAccessibleName('Terningerne viser 6 og 6: Par 6');
+    click('Læg låget på og giv telefonen til Mor');
+    // The choices do not grey while the phone is handed on; they only wait.
+    const shake = document.querySelector('[aria-label="Ryst bægeret"]');
+    expect(shake).toHaveAttribute('data-dim', 'false');
+    await wait(settleMs);
+  });
+
   it('opens a shaken cup closed, until its holder looks again', () => {
     open({ ...begin(newGame(seats)), dice: [5, 2], shookBy: 'far', phase: 'looking' });
     expect(table()).toHaveAccessibleName('Bægeret står på bordet');
     click('Kig');
     expect(table()).toHaveAccessibleName('Terningerne viser 5 og 2: 52');
-    expect(screen.queryByRole('button', { name: 'Kig' })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Skjul' })).toBeInTheDocument();
   });
 
   it('shows lives as a number in a heart for many players, and those out', () => {

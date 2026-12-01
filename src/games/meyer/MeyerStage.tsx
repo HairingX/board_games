@@ -19,8 +19,8 @@ interface Props {
   /** Whether a Meyer was said, where it costs two, and how to say so. */
   meyerSaid: boolean;
   onMeyerSaid: (said: boolean) => void;
-  /** Looks under a shaken cup again, as its holder may. */
-  onPeek: () => void;
+  /** Looks under a shaken cup, or covers it again, as its holder may. */
+  onPeek: (peek: boolean) => void;
   /** The winner, once the game is won. */
   winner: Profile | null;
 }
@@ -69,11 +69,29 @@ export function MeyerStage({
     return (
       <div className="meyer-stage">
         <div className="meyer-medal meyer-picture" role="img" aria-label={t.wins(winner.name)}>
-          <span className="meyer-rosette" aria-hidden="true" />
-          <span className="meyer-medal-crown" aria-hidden="true">
-            <Icon name="crown" size="large" />
+          <span className="meyer-rosette" aria-hidden="true">
+            <svg className="meyer-rays" viewBox="-100 -100 200 200">
+              <circle r="78" />
+              <circle r="73" />
+              {Array.from({ length: 48 }, (_, index) => {
+                const turn = (index / 48) * Math.PI * 2;
+                const outer = index % 4 === 0 ? 96 : 92;
+                return (
+                  <line
+                    key={index}
+                    x1={Math.cos(turn) * 82}
+                    y1={Math.sin(turn) * 82}
+                    x2={Math.cos(turn) * outer}
+                    y2={Math.sin(turn) * outer}
+                  />
+                );
+              })}
+            </svg>
+            <span className="meyer-medal-crown">
+              <Icon name="crown" size="large" />
+            </span>
+            <Avatar profile={winner} />
           </span>
-          <Avatar profile={winner} />
           <p className="meyer-medal-name">{t.wins(winner.name)}</p>
           {game.startLives !== null && (
             <span className="meyer-medal-hearts" aria-hidden="true">
@@ -106,7 +124,7 @@ export function MeyerStage({
                 : t.covered
         }
       >
-        <span className="meyer-shadow" data-hidden={lifted} aria-hidden="true" />
+        <span className="meyer-shadow" data-hidden={lifted || looking} aria-hidden="true" />
         <motion.div
           className="meyer-cup"
           aria-hidden="true"
@@ -116,7 +134,7 @@ export function MeyerStage({
               : lifted
                 ? { x: 0, rotate: 0, y: '-70%', scale: 1, opacity: 0 }
                 : looking
-                  ? { x: 0, rotate: -12, y: '-46%', scale: 0.72, opacity: 1 }
+                  ? { x: 0, rotate: -16, y: '-64%', scale: 0.72, opacity: 1 }
                   : { x: 0, rotate: 0, y: 0, scale: 1, opacity: 1 }
           }
           transition={
@@ -162,10 +180,16 @@ export function MeyerStage({
           </div>
         )}
       </div>
-      {game.phase === 'looking' && !peeking && !shaking && (
-        <button type="button" className="meyer-peek" onClick={onPeek}>
-          <Icon name="peek" />
-          {t.peek}
+      {game.phase === 'looking' && !shaking && (
+        <button
+          type="button"
+          className="meyer-peek"
+          onClick={() => {
+            onPeek(!peeking);
+          }}
+        >
+          <Icon name={peeking ? 'lid' : 'peek'} />
+          {peeking ? t.hide : t.peek}
         </button>
       )}
       {pill && game.phase === 'lifted' && (
@@ -180,7 +204,7 @@ export function MeyerStage({
           <span className="meyer-said-box" aria-hidden="true">
             {meyerSaid && <Icon name="check" size="small" />}
           </span>
-          {t.meyerSaid}
+          <span className="meyer-said-words">{t.meyerSaid}</span>
         </button>
       )}
     </div>

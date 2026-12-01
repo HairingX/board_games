@@ -17,7 +17,7 @@ interface Props {
   active: string;
   /** Who the phone goes to next, marked while the holder is about to hand it on. */
   next: string | null;
-  /** Whether the game is won, the card then crowned. */
+  /** Whether the game is won, the winner's face then crowned. */
   won: boolean;
 }
 
@@ -77,19 +77,13 @@ export function TurnStrip({ game, players, active, next, won }: Props) {
                 className="meyer-turn"
                 transition={motionTokens.arrive}
                 aria-hidden="true"
-              >
-                {won && (
-                  <span className="meyer-crown">
-                    <Icon name="crown" />
-                  </span>
-                )}
-              </motion.span>
+              ></motion.span>
             )}
             <span className="meyer-face" aria-hidden="true">
               <Avatar profile={player} size={compact ? 'tiny' : 'small'} />
-              {holds && !won && (
-                <span className="meyer-badge">
-                  <CupEmblem size={13} />
+              {holds && (
+                <span className="meyer-badge" data-kind={won ? 'crown' : 'cup'}>
+                  {won ? <Icon name="crown" /> : <CupEmblem size={13} />}
                 </span>
               )}
               {isNext && (
@@ -107,7 +101,7 @@ export function TurnStrip({ game, players, active, next, won }: Props) {
             <span className="meyer-seat-name" aria-hidden="true">
               {player.name}
             </span>
-            {out ? (
+            {out && !compact ? (
               <span className="meyer-out" aria-hidden="true">
                 {t.out}
               </span>
@@ -117,7 +111,11 @@ export function TurnStrip({ game, players, active, next, won }: Props) {
                 <span
                   className="meyer-hearts"
                   aria-hidden="true"
-                  style={{ '--per-row': String(perRow) } as CSSProperties}
+                  style={
+                    {
+                      '--per-row': String(Math.min(perRow, game.startLives as number)),
+                    } as CSSProperties
+                  }
                 >
                   {Array.from({ length: game.startLives as number }, (_, index) => (
                     <span

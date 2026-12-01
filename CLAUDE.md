@@ -171,10 +171,14 @@ game builds on them, and everything must stay smooth on a phone.
   the dice named as Meyer reads them ("Meyer!", "Lille Meyer", "Par 4", "Kosteskaft!", "62").
   "Læg låget på / og giv telefonen til → [face]" across the width hands it on with a knock: the
   card slides to the next one still in (`nextAfter`), and input waits `settleMs` so a stray
-  tap in the hand-over does nothing. "Det eller derover" rattles the cup unseen and hands it
-  on. Opened again, a shaken cup stands closed with "Kig" on the table.
+  tap in the hand-over does nothing (the choices wait, without greying). "Det eller derover",
+  as the owner and the table agree, is a real shake: the cup rattles unseen while "det eller
+  derover" is said, and it goes on; it is never a plain passing on, which is the separate
+  "Send videre" rule. While looking, the holder can cover the dice again ("Skjul") before laying
+  the phone down; opened again, a shaken cup stands closed with "Kig" on the table.
 - Lifted: the dice large on the baize, named, "Rystet af …", and, where a Meyer costs two, a
-  quiet "Der blev sagt Meyer" check on the table. The line asks "Havde Patrick det?"; the two
+  quiet "Der blev sagt Meyer" check on the table (folded into a square in its corner on a low
+  table, so the dice keep their size; "Fortryd" keeps it as it was). The line asks "Havde Patrick det?"; the two
   answers lead with who loses, as the owner asked that no one marks the winner by mistake: "✓
   Ja" / "✕ Nej" in ink, only the marks coloured, the loser's face with one or two broken hearts,
   and "Bo mister et liv" (`judged`, `loserIf`, `costOf`). A heart cracks with a soft sound; the

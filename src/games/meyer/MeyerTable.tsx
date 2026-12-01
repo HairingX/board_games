@@ -83,6 +83,8 @@ export function MeyerTable({
   const [peeking, setPeeking] = useState(false);
   /** Whether input waits while the turn moves on. */
   const [settling, setSettling] = useState(false);
+  /** Whether the cup was empty as the shake began, so the choices keep their look meanwhile. */
+  const [fromEmpty, setFromEmpty] = useState(false);
   /** Whether a Meyer was said, where it costs two lives. */
   const [meyerSaid, setMeyerSaid] = useState(false);
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
@@ -144,6 +146,7 @@ export function MeyerTable({
 
   const shakeCup = () => {
     if (busy) return;
+    setFromEmpty(game.dice === null);
     onChange(shake(game, random));
     rattle();
     setShaking('shake');
@@ -191,7 +194,8 @@ export function MeyerTable({
 
   /** The choices for a cup in someone's hands, each in its fixed slot. */
   const slots = 2 + Number(game.rules.blind) + Number(game.rules.unshaken);
-  const received = game.dice !== null;
+  /** Whether a cup was passed on: as it was when a shake began, while the cup still rattles. */
+  const received = shaking === 'shake' ? !fromEmpty : game.dice !== null;
   const choices = (
     <div className="meyer-slots" style={{ '--slots': String(slots) } as CSSProperties}>
       <Tile
@@ -199,7 +203,7 @@ export function MeyerTable({
         label={t.lift}
         name={t.liftLabel}
         shown={received}
-        dim={busy}
+        dim={shaking !== null}
         onClick={() => {
           if (busy) return;
           sound.chime(tableSounds.flick);
@@ -213,7 +217,7 @@ export function MeyerTable({
         shown
         primary={!received}
         pressed={shaking === 'shake'}
-        dim={busy && shaking !== 'shake'}
+        dim={shaking !== null && shaking !== 'shake'}
         onClick={shakeCup}
       />
       {game.rules.blind && (
@@ -223,7 +227,7 @@ export function MeyerTable({
           name={t.blindLabel}
           shown={received}
           pressed={shaking === 'blind'}
-          dim={busy && shaking !== 'blind'}
+          dim={shaking !== null && shaking !== 'blind'}
           onClick={shakeUnseen}
         />
       )}
@@ -233,7 +237,7 @@ export function MeyerTable({
           label={t.passOn}
           name={t.passOnLabel}
           shown={received}
-          dim={busy}
+          dim={shaking !== null}
           onClick={() => {
             if (busy) return;
             handOn(passUnshaken(game));
@@ -266,7 +270,7 @@ export function MeyerTable({
           {word}
         </span>
         <span className="meyer-answer-loser" aria-hidden="true">
-          <Avatar profile={loser} size="small" />
+          <Avatar profile={loser} size="tiny" />
           <span className="meyer-answer-mark">
             {counts ? (
               Array.from({ length: cost }, (_, index) => <Icon key={index} name="heartBroken" />)
@@ -291,7 +295,7 @@ export function MeyerTable({
       <Wide
         icon="lid"
         title={t.lid}
-        sub={t.giveTo}
+        sub={`${t.giveTo} ${next.name}`}
         name={t.handOver(next.name)}
         who={next}
         onClick={() => {
@@ -308,6 +312,7 @@ export function MeyerTable({
           name={t.undo}
           shown
           onClick={() => {
+            setMeyerSaid(game.cost === 2);
             onChange(undoLost(game));
           }}
         />
@@ -378,9 +383,7 @@ export function MeyerTable({
         peeking={peeking}
         meyerSaid={meyerSaid}
         onMeyerSaid={setMeyerSaid}
-        onPeek={() => {
-          setPeeking(true);
-        }}
+        onPeek={setPeeking}
         winner={won ? winner : null}
       />
       <p className="meyer-line" aria-live="polite">
