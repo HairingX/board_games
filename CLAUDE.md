@@ -86,8 +86,10 @@ game builds on them, and everything must stay smooth on a phone.
    next. The owner wants it made now ("we must make Yatzy") and chose plain Danish Yatzy: five
    dice, three rolls a turn, fifteen boxes (ones to sixes with 50 for 63 or more, one pair,
    two pairs, three and four of a kind, small and large straight, full house, chance and
-   yatzy); Maxi Yatzy may come later as a choice. A box the dice score nothing in is grey and
-   shows 0, and can still be chosen to strike it, after "Stryg 4 ens?" is asked first.
+   yatzy); Maxi Yatzy may come later as a choice. How boxes that would score nothing are shown
+   and struck is not set: the owner wants it designed to best practice, by a designer, "so it
+   is truly a good experience"; one sees at a glance what each box would give, and a mistaken
+   tap never ruins the game.
 
 ## Parkort
 
