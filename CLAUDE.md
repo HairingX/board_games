@@ -152,10 +152,12 @@ game builds on them, and everything must stay smooth on a phone.
   fades things, never resizes them.
 - The strip: everyone in seat order, face, name and hearts. Whose turn it is is one printed
   green card that slides from seat to seat (a shared layout animation), a cup badge on the
-  face; the name keeps its typeface, only its colour changes; hearts sit on a paper plate so
-  they keep their colour. While the holder looks, the next seat is marked with an arrow badge.
+  face; the name keeps its typeface, only its colour changes; on the card the hearts turn
+  paper, those lost a faint outline, as the critics found a paper plate under them looked
+  like a blank sticker. While the holder looks, the next seat is marked with an arrow badge.
   Out is greyed and says "ude". With six players or more, or more than six lives, the strip is
-  compact: two rows, lives a number in a heart. The winner's card wears a brass crown.
+  compact: two rows of larger faces, lives a number in a heart at the face's top corner (a "–"
+  for those out). The winner's face wears a crown in place of the cup.
 - Before the game (`MeyerSetup.tsx`): the seats moved with arrows, the first marked
   "Begynder" with the cup; "Appen tæller liv" and how many each (six, as a die has, one to
   nine); and the house rules as switches with icons, defaulting as the owner chose and Danish
