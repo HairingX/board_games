@@ -90,3 +90,16 @@ export function CarEmblem({ size = 32 }: { size?: number }) {
     </Emblem>
   );
 }
+
+/** A score pad with a die over its corner. */
+export function YatzyEmblem({ size = 32 }: { size?: number }) {
+  return (
+    <Emblem size={size}>
+      <path d="M21 42H11a3 3 0 0 1-3-3V9a3 3 0 0 1 3-3h17a3 3 0 0 1 3 3v10M13.5 13h12M13.5 19.5h9M13.5 26h4.5M13.5 32.5h3" />
+      <rect x="23" y="23" width="18" height="18" rx="4.5" />
+      {pip(28, 28)}
+      {pip(32, 32)}
+      {pip(36, 36)}
+    </Emblem>
+  );
+}

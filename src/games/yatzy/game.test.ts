@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
   begin,
+  bestsAfter,
+  bestsBack,
   canRoll,
   choose,
   gameGoing,
@@ -11,6 +13,7 @@ import {
   nextAfter,
   offers,
   playAgain,
+  reviveBests,
   reviveGame,
   roll,
   setUpAgain,
@@ -134,6 +137,35 @@ describe('Yatzy', () => {
     expect(again.phase).toBe('play');
     expect(again.cards.far).toEqual({});
     expect(setUpAgain(ending)).toMatchObject({ phase: 'setup', seats });
+  });
+
+  it('keeps each player’s best, and puts it back when the last write is taken back', () => {
+    const almost: Game = {
+      ...begin(newGame(['far', 'mor'])),
+      cards: {
+        far: Object.fromEntries(boxes.map((box) => [box, 2])),
+        mor: Object.fromEntries(boxes.slice(1).map((box) => [box, 3])),
+      },
+      turn: { ...rolled.turn, player: 'mor', dice: [1, 1, 1, 2, 2], chosen: 'ettere' },
+    };
+    const bests = { far: 40, mille: 99 };
+    // Not over yet: the bests are as they were.
+    expect(bestsAfter(bests, almost)).toBe(bests);
+    expect(bestsBack(bests, almost)).toBe(bests);
+    expect(write(almost, bests).bestsBefore).toEqual({ far: 40 });
+    expect(write(almost).bestsBefore).toEqual({});
+    const over = write(almost, bests);
+    const raised = bestsAfter(bests, over);
+    expect(raised).toEqual({ far: 40, mor: 45, mille: 99 });
+    expect(bestsBack(raised, over)).toEqual({ mille: 99, far: 40 });
+    expect(undo(over).bestsBefore).toBeNull();
+  });
+
+  it('revives the bests, only the players asked for and only whole points', () => {
+    expect(reviveBests(undefined)).toBeNull();
+    expect(reviveBests([3])).toBeNull();
+    expect(reviveBests({ far: 40, mor: -1, mille: 1.5, bo: '9' })).toEqual({ far: 40 });
+    expect(reviveBests({ far: 40, mille: 30 }, ['mille'])).toEqual({ mille: 30 });
   });
 
   it('plays by the house rule that five the same counts as hus', () => {

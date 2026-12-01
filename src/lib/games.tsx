@@ -3,8 +3,16 @@ import type { Audience, Profile } from '../family/family';
 import { about as coin } from '../games/coin/about';
 import { about as dice } from '../games/dice/about';
 import { about as meyer } from '../games/meyer/about';
+import { about as yatzy } from '../games/yatzy/about';
 import { about as regnespil } from '../games/regnespil/about';
-import { AbacusEmblem, CarEmblem, CoinEmblem, CupEmblem, DieEmblem } from '../ui/GameEmblems';
+import {
+  AbacusEmblem,
+  CarEmblem,
+  CoinEmblem,
+  CupEmblem,
+  DieEmblem,
+  YatzyEmblem,
+} from '../ui/GameEmblems';
 import { about as parkort, languages as parkortLanguages } from '../games/parkort/about';
 import { Emblem } from '../games/parkort/Emblem';
 import { locales, type Locale, type Translations } from '../i18n/locales';
@@ -176,6 +184,19 @@ export const games: readonly GameInfo[] = [
     going: async (read, saveKey, players) =>
       (await import('../games/meyer/game')).gameGoing(read, saveKey, players),
     Screen: lazy(() => import('../games/meyer/Meyer')),
+  },
+  {
+    id: 'yatzy',
+    about: yatzy,
+    languages: locales,
+    icon: <YatzyEmblem />,
+    audience: 'alle',
+    players: { min: 1, max: 6, progress: 'sammen' },
+    guests: true,
+    colors: { card: '#34316b', accent: '#e5c987' },
+    going: async (read, saveKey, players) =>
+      (await import('../games/yatzy/game')).gameGoing(read, saveKey, players),
+    Screen: lazy(() => import('../games/yatzy/Yatzy')),
   },
   {
     id: 'koretur',

@@ -15,7 +15,7 @@ import { CupEmblem } from '../../ui/GameEmblems';
 import { GameHeader } from '../../ui/GameHeader';
 import { GameName } from '../../ui/GameName';
 import { Icon, type IconName } from '../../ui/Icon';
-import { motionTokens } from '../../ui/motion';
+import { motionTokens, settleMs } from '../../ui/motion';
 import { SoundMenu } from '../../ui/SoundMenu';
 import {
   costOf,
@@ -51,9 +51,6 @@ interface Props {
   /** Where the dice come from; fair unless a test gives its own. */
   random?: Random;
 }
-
-/** How long, in milliseconds, input waits after the cup is handed on, while the turn moves. */
-export const settleMs = 700;
 
 /**
  * Meyer on the phone, the dice cup passed round the table, as the owner described it, laid out

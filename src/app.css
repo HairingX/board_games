@@ -58,6 +58,18 @@
   /* The inside of an empty cup, seen from above through its mouth. */
   --cup-inside: #241008;
 
+  /*
+   * A score pad is paper in both themes, a shade deeper on a dark page so it does not glare:
+   * its paper, its open boxes a little lighter, the boxes written sunk a little darker, the
+   * numbers written, the quiet words and noughts, and the printed names.
+   */
+  --pad: light-dark(#f3ecdf, #ece4d4);
+  --pad-open: light-dark(#faf6ee, #f4eee2);
+  --pad-sunk: light-dark(#e8dfcc, #dfd5c1);
+  --pad-written: rgb(42 34 48 / 85%);
+  --pad-quiet: #73695f;
+  --pad-label: #4f463e;
+
   /* Printed cards are paper in both themes. */
   --paper: #f3ecdf;
   --paper-ink: #2a2230;

@@ -40,6 +40,8 @@ export const motionTokens = {
    * pixels and degrees; and how far it rises, in pixels, as it is lifted off the dice.
    */
   cup: { shake: 0.8, rock: 10, tilt: 8, rise: 80 },
+  /** Yatzy: how long, in seconds, the points just written rise beside the total and fade. */
+  yatzy: { gain: 1.2 },
   /** How much something gives way under the finger. */
   press: { scale: 0.97 },
   /**
@@ -113,3 +115,9 @@ export const motionTokens = {
   /** How long a fight waits after an answer before the next sum: shorter when it was right. */
   fightPause: { right: 0.9, wrong: 1.8 },
 } as const;
+
+/**
+ * How long, in milliseconds, input waits after the phone is handed on or a turn passes, while
+ * the turn card moves, so a second tap of the hand-over does nothing to the next player's turn.
+ */
+export const settleMs = 700;

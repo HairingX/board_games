@@ -133,6 +133,29 @@ const drawings = {
       <path d="M3.5 20a6.5 6.5 0 0 1 13 0M19 8v6M16 11h6" />
     </>
   ),
+  /** Roll again: an open circular arrow, nothing like a lock. */
+  reroll: <path d="M18.5 8.25A7.5 7.5 0 1 1 12 4.5M9.4 1.9 12.1 4.5 9.4 7.1" />,
+  star: <path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.8l-5.2 2.8 1-5.8-4.3-4.1 5.9-.8z" />,
+  starLost: (
+    <path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.8l-5.2 2.8 1-5.8-4.3-4.1 5.9-.8zM4 20 20 4" />
+  ),
+  /** A score pad with a die on its corner. */
+  scorecard: (
+    <>
+      <path d="M14 21H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v5M8.5 7.5h6M8.5 11h4M8.5 14.5h2" />
+      <rect x="13" y="13" width="8" height="8" rx="1.8" />
+      {dot(17, 17, 1.2)}
+    </>
+  ),
+  /** Choose below: an arrow down onto three boxes. */
+  pickDown: (
+    <>
+      <path d="M12 2.5v8.5M8.5 7.5 12 11l3.5-3.5" />
+      <rect x="2.5" y="15" width="5.5" height="5.5" rx="1.2" />
+      <rect x="9.25" y="15" width="5.5" height="5.5" rx="1.2" />
+      <rect x="16" y="15" width="5.5" height="5.5" rx="1.2" />
+    </>
+  ),
 } satisfies Record<string, ReactNode>;
 
 export type IconName = keyof typeof drawings;

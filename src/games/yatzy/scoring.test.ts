@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  bonusLost,
   bonusOf,
   boxes,
   counting,
@@ -93,6 +94,16 @@ describe('Yatzy scoring', () => {
     expect(bonusOf(above)).toBe(50);
     expect(total(above)).toBe(63 + 20 + 50);
     expect(pace({ seksere: 24, ettere: 1 })).toBe(6 - 2);
+  });
+
+  it('knows when the bonus can no longer be reached', () => {
+    expect(bonusLost({})).toBe(false);
+    // Sixes struck: 5 · (1 + 2 + 3 + 4 + 5) = 75, still enough.
+    expect(bonusLost({ seksere: 0 })).toBe(false);
+    expect(bonusLost({ seksere: 0, femmere: 0 })).toBe(true);
+    expect(bonusLost({ ettere: 1, toere: 2, treere: 3, firere: 4, femmere: 5, seksere: 6 })).toBe(
+      true,
+    );
   });
 
   it('knows when a card is full', () => {

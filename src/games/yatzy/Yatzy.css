@@ -1,0 +1,1407 @@
+/*
+ * Yatzy, in five fixed zones that never move between states: the header, the players round the
+ * table, the dice on their felt, the player's own score pad, and two slots of choices. Only the
+ * pad's row grows or shrinks with the phone; motion moves and fades, never resizes.
+ */
+.yatzy {
+  /* The pad's hairlines, in the game's ink. */
+  --pad-line: color-mix(in oklab, var(--game) 25%, transparent);
+  /* A box offering points: a tint of the game's colour. */
+  --offer: color-mix(in oklab, var(--game) 9%, white);
+  --zero-line: color-mix(in oklab, var(--pad-quiet) 55%, transparent);
+  --on-chosen: light-dark(var(--paper), var(--game));
+  /* The dice's size, and the label row's under them. */
+  --d: 54px;
+  --fs: 12px;
+}
+
+.yatzy-play {
+  display: grid;
+  grid-template-rows: auto 90px 112px minmax(0, 1fr) 60px;
+  gap: var(--space-3);
+  height: calc(100dvh - var(--safe-top) - var(--safe-bottom) - var(--space-3) - var(--space-6));
+}
+
+.yatzy-header-aside {
+  display: flex;
+  gap: var(--space-2);
+}
+
+/* ---------- The players round the table, with their points ---------- */
+
+.yatzy-strip {
+  position: relative;
+}
+
+.yatzy-strip .turn-strip {
+  height: 100%;
+}
+
+.yatzy-strip .turn-seat {
+  gap: 1px;
+  padding: 4px 2px 2px;
+}
+
+.yatzy-strip .avatar {
+  width: 32px;
+  height: 32px;
+  font-size: 0.95rem;
+}
+
+.yatzy-strip .turn-seat[data-active='true'] .avatar {
+  box-shadow:
+    0 0 0 2px var(--game),
+    0 0 0 3.5px var(--game-accent);
+}
+
+.yatzy-strip .turn-seat[data-active='true'] .turn-seat-name {
+  font-family: var(--font-display);
+  font-size: 16px;
+}
+
+/* The turn card points down at the dice. */
+.yatzy-strip .turn-card::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: -12px;
+  width: 14px;
+  height: 8px;
+  margin-left: -7px;
+  background: var(--game-accent);
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+}
+
+.yatzy-strip[data-over='true'] .turn-card::before {
+  display: none;
+}
+
+.yatzy-total {
+  position: relative;
+  font-family: var(--font-display);
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 20px;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.turn-seat[data-active='true'] .yatzy-total {
+  color: var(--game-accent);
+}
+
+/* Points just written rise beside the total, and fade. */
+.yatzy-gain {
+  position: absolute;
+  left: calc(100% + 3px);
+  top: 0;
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-style: italic;
+  font-weight: 600;
+  line-height: 16px;
+  color: var(--game-chosen);
+  white-space: nowrap;
+}
+
+.turn-seat[data-active='true'] .yatzy-gain {
+  color: var(--game-accent);
+}
+
+/* The whole strip opens the whole card; the header's button says so to screen readers. */
+.yatzy-strip-open {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+}
+
+/* ---------- The dice on the game's felt ---------- */
+
+.yatzy-tray {
+  position: relative;
+  color: var(--on-game);
+  background: var(--game);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow);
+  isolation: isolate;
+}
+
+.yatzy-tray::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--grain);
+  opacity: var(--grain-strength);
+  mix-blend-mode: soft-light;
+}
+
+.yatzy-tray::after {
+  content: '';
+  position: absolute;
+  inset: var(--space-2);
+  pointer-events: none;
+  border: 1px solid var(--frame-line);
+  border-radius: calc(var(--radius-lg) - var(--space-2));
+}
+
+.yatzy-dice {
+  position: absolute;
+  top: 21px;
+  right: 0;
+  left: 0;
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.yatzy-slot {
+  position: relative;
+  width: var(--d);
+  height: var(--d);
+}
+
+.yatzy-die {
+  position: absolute;
+  inset: 0;
+  display: block;
+  padding: 0;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  transition: opacity var(--duration-press) ease;
+}
+
+.yatzy-die .die-face {
+  overflow: visible;
+  filter: drop-shadow(0 calc(var(--d) * 0.04) calc(var(--d) * 0.05) rgb(10 8 30 / 45%));
+}
+
+.yatzy-die[data-faded='true'] {
+  opacity: 0.55;
+}
+
+.yatzy-die:disabled {
+  cursor: default;
+}
+
+/* Marked to roll again: lifted, with a dashed ring round it, a picture and a word under it. */
+.yatzy-ring {
+  position: absolute;
+  inset: -5px;
+  width: calc(100% + 10px);
+  height: calc(100% + 10px);
+  overflow: visible;
+  pointer-events: none;
+  fill: none;
+  stroke: var(--game-accent);
+  stroke-width: 1.5;
+  stroke-dasharray: 6 4;
+}
+
+.yatzy-label {
+  position: absolute;
+  top: calc(100% + 5px);
+  left: 50%;
+  z-index: 3;
+  display: inline-flex;
+  gap: 0.25em;
+  align-items: center;
+  height: calc(var(--fs) * 1.55);
+  padding: 0 0.6em 0 0.45em;
+  font-size: var(--fs);
+  font-weight: 750;
+  white-space: nowrap;
+  border-radius: 999px;
+  translate: -50% 0;
+  pointer-events: none;
+}
+
+.yatzy-label .icon {
+  width: calc(var(--fs) + 2px);
+  height: calc(var(--fs) + 2px);
+  stroke-width: 2.2;
+}
+
+.yatzy-label[data-kind='marked'] {
+  color: var(--game);
+  background: var(--game-accent);
+}
+
+.yatzy-label[data-kind='hint'] {
+  padding: 0;
+  color: var(--game-accent);
+  opacity: 0.8;
+}
+
+.yatzy-label[data-kind='hint'] .icon {
+  width: calc(var(--fs) + 4px);
+  height: calc(var(--fs) + 4px);
+  stroke-width: 2;
+}
+
+/* A die rolled again wears the arrow on its shoulder until the next tap. */
+.yatzy-badge {
+  position: absolute;
+  top: -8px;
+  left: -8px;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  color: var(--game-accent);
+  background: var(--game);
+  border: 1.5px solid var(--game-accent);
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.yatzy-badge .icon {
+  width: 14px;
+  height: 14px;
+  stroke-width: 2.4;
+}
+
+.yatzy-last {
+  position: absolute;
+  top: calc(21px + var(--d) + 4px);
+  left: 50%;
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 18px;
+  font-variant-caps: all-small-caps;
+  letter-spacing: 0.08em;
+  color: var(--game-accent);
+  white-space: nowrap;
+  translate: -50% 0;
+}
+
+/* Before a turn's first roll: whose turn it is, on the felt. */
+.yatzy-turn-line {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+}
+
+.yatzy-turn-line .avatar {
+  width: 36px;
+  height: 36px;
+  font-size: 1.05rem;
+  box-shadow:
+    0 0 0 2px var(--game),
+    0 0 0 3.5px var(--game-accent);
+}
+
+.yatzy-turn-words {
+  display: grid;
+  gap: 4px;
+}
+
+.yatzy-turn-words strong {
+  font-family: var(--font-display);
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.yatzy-turn-words small {
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1;
+  font-variant-caps: all-small-caps;
+  font-variant-numeric: lining-nums;
+  letter-spacing: 0.08em;
+  color: var(--game-accent);
+}
+
+/* Five the same: a small printed stamp on the felt's edge. */
+.yatzy-stamp {
+  position: absolute;
+  top: -9px;
+  left: calc(50% + 40px);
+  z-index: 4;
+  display: inline-flex;
+  gap: 5px;
+  align-items: center;
+  height: 22px;
+  padding: 0 11px 0 8px;
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 650;
+  line-height: 1;
+  color: var(--game);
+  background: var(--game-accent);
+  border: 1.5px solid var(--game);
+  border-radius: 7px;
+  outline: 1px solid var(--game-accent);
+  box-shadow: var(--shadow);
+  rotate: -2deg;
+  translate: -50% 0;
+}
+
+.yatzy-stamp .icon {
+  width: 14px;
+  height: 14px;
+  fill: currentColor;
+}
+
+/* ---------- The player's own score pad, printed ---------- */
+
+.yatzy-pad {
+  position: relative;
+  display: grid;
+  grid-template-rows: minmax(0, 2fr) 28px minmax(0, 3fr);
+  gap: 6px;
+  min-height: 0;
+  padding: 10px;
+  color: var(--paper-ink);
+  background: var(--pad);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+  isolation: isolate;
+}
+
+.yatzy-pad::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--grain);
+  opacity: var(--grain-strength);
+  mix-blend-mode: soft-light;
+}
+
+.yatzy-pad::after {
+  content: '';
+  position: absolute;
+  inset: 5px;
+  z-index: -1;
+  pointer-events: none;
+  border: 1px solid color-mix(in oklab, var(--game) 35%, transparent);
+  border-radius: calc(var(--radius-lg) - 5px);
+}
+
+/* Whose pad it is: their face on its top edge. */
+.yatzy-pad-face {
+  position: absolute;
+  top: -10px;
+  right: 16px;
+  z-index: 2;
+  display: grid;
+}
+
+.yatzy-pad-face .avatar {
+  width: 20px;
+  height: 20px;
+  font-size: 0.68rem;
+  box-shadow:
+    0 0 0 2px var(--pad),
+    0 0 0 3px var(--game);
+}
+
+.yatzy-boxes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-auto-rows: minmax(0, 1fr);
+  gap: 6px;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.yatzy-box {
+  --art: 27px;
+
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: minmax(0, 1fr) 14px;
+  column-gap: 4px;
+  row-gap: 1px;
+  align-items: center;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  padding: 3px 6px 4px 8px;
+  font: inherit;
+  color: var(--paper-ink);
+  text-align: left;
+  background: var(--pad-open);
+  border: 1px solid var(--pad-line);
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.yatzy-box .box-art {
+  grid-row: 1;
+  grid-column: 1;
+  justify-self: start;
+  color: var(--game);
+}
+
+.yatzy-box-name {
+  grid-row: 2;
+  grid-column: 1 / -1;
+  overflow: hidden;
+  font-family: var(--font-display);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 14px;
+  font-variant-caps: all-small-caps;
+  font-variant-numeric: lining-nums;
+  letter-spacing: 0.06em;
+  color: var(--pad-label);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.yatzy-value {
+  display: grid;
+  grid-row: 1;
+  grid-column: 2;
+  place-items: center;
+  width: 40px;
+  height: 28px;
+  font-family: var(--font-display);
+  line-height: 1;
+  font-variant-numeric: lining-nums tabular-nums;
+  border-radius: 6px;
+}
+
+/* What the dice would give here: a filled box, the number large in the game's ink. */
+.yatzy-value[data-kind='offer'] {
+  font-size: 22px;
+  font-weight: 650;
+  color: var(--game);
+  background: var(--offer);
+  border: 1.5px solid var(--game);
+}
+
+/* Nothing to give: a quiet nought in a dashed box, the only dashes on the pad. Still choosable. */
+.yatzy-value[data-kind='zero'] {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--pad-quiet);
+  border: 1.5px dashed var(--zero-line);
+}
+
+/* Written: sunk into the paper, the number smaller and quieter. */
+.yatzy-box[data-state='written'] {
+  background: var(--pad-sunk);
+  border-color: transparent;
+  cursor: default;
+}
+
+.yatzy-box[data-state='written'] .box-art {
+  opacity: 0.45;
+}
+
+.yatzy-box[data-state='written'] .yatzy-box-name {
+  color: var(--pad-quiet);
+}
+
+.yatzy-value[data-kind='written'] {
+  font-size: 19px;
+  font-weight: 500;
+  color: var(--pad-written);
+}
+
+.yatzy-value[data-kind='struck'] {
+  font-size: 19px;
+  font-weight: 500;
+  color: var(--pad-quiet);
+}
+
+/* Chosen: the game's colour, a fine frame and a tick on its corner. */
+.yatzy-box[data-chosen='true'] {
+  color: var(--paper);
+  background: var(--game);
+  border-color: var(--game);
+  box-shadow:
+    0 0 0 2px var(--pad),
+    0 0 0 3px var(--game),
+    var(--shadow);
+}
+
+.yatzy-box[data-chosen='true']::after {
+  content: '';
+  position: absolute;
+  inset: 3px;
+  pointer-events: none;
+  border: 1px solid var(--frame-line);
+  border-radius: 4px;
+}
+
+.yatzy-box[data-chosen='true'] .box-art {
+  color: var(--game-accent);
+}
+
+.yatzy-box[data-chosen='true'] .yatzy-box-name {
+  color: var(--paper);
+}
+
+.yatzy-box[data-chosen='true'] .yatzy-value {
+  color: var(--game);
+  background: var(--game-accent);
+  border-color: var(--game-accent);
+}
+
+.yatzy-box[data-chosen='true'] .yatzy-value .box-art {
+  --art: 20px;
+
+  color: var(--game);
+}
+
+.yatzy-tick {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  color: var(--game);
+  background: var(--game-accent);
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px var(--pad);
+}
+
+.yatzy-tick .icon {
+  width: 13px;
+  height: 13px;
+  stroke-width: 2.6;
+}
+
+/* A box's picture, struck through for a strike: the one sign for it, on the box and the button. */
+.box-art {
+  position: relative;
+  display: grid;
+  flex: none;
+}
+
+.box-art svg {
+  display: block;
+  height: var(--art, 27px);
+  overflow: visible;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.box-art .box-art-strike {
+  position: absolute;
+  inset: -2px;
+  width: calc(100% + 4px);
+  height: calc(100% + 4px);
+  stroke: var(--far);
+  stroke-width: 2.4;
+}
+
+/* The bonus: a fine rule towards 63, the pace of three of each as a tick. */
+.yatzy-bonus {
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr) auto auto;
+  gap: 9px;
+  align-items: center;
+  padding: 0 4px;
+}
+
+.yatzy-bonus > .icon {
+  width: 18px;
+  height: 18px;
+  color: var(--game);
+  stroke-width: 1.7;
+}
+
+.yatzy-bar {
+  position: relative;
+  height: 4px;
+  background: color-mix(in oklab, var(--game) 15%, transparent);
+  border-radius: 2px;
+}
+
+.yatzy-bar-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: var(--game);
+  border-radius: 2px;
+}
+
+.yatzy-bar-pace {
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  width: 1px;
+  background: var(--paper-ink);
+}
+
+.yatzy-bonus-count {
+  font-family: var(--font-display);
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.yatzy-bonus-plus {
+  display: inline-flex;
+  gap: 2px;
+  align-items: center;
+  height: 20px;
+  padding: 0 7px;
+  font-family: var(--font-display);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1;
+  font-variant-numeric: lining-nums;
+  color: var(--pad-quiet);
+  border: 1px solid color-mix(in oklab, var(--game) 30%, transparent);
+  border-radius: 999px;
+}
+
+.yatzy-bonus[data-state='won'] .yatzy-bonus-plus {
+  color: var(--game);
+  background: var(--game-accent);
+  border-color: var(--game-accent);
+}
+
+.yatzy-bonus[data-state='lost'] .yatzy-bonus-plus {
+  text-decoration: line-through;
+}
+
+.yatzy-bonus-plus .icon {
+  width: 12px;
+  height: 12px;
+  stroke-width: 2.6;
+}
+
+/* ---------- Two fixed slots of choices ---------- */
+
+.yatzy-actions {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr);
+  gap: var(--space-2);
+}
+
+.yatzy-count {
+  display: grid;
+  gap: 5px;
+  place-items: center;
+  align-content: center;
+  margin: 0;
+  border: 1px solid var(--surface-border);
+  border-radius: var(--radius-md);
+}
+
+.yatzy-count-words {
+  font-size: 13px;
+  font-weight: 650;
+  color: var(--text-muted);
+  white-space: nowrap;
+  font-variant-numeric: lining-nums;
+}
+
+.yatzy-count-dice {
+  display: inline-flex;
+  gap: 4px;
+}
+
+.yatzy-count-die {
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: var(--text-muted);
+  stroke-width: 1.3;
+  stroke-dasharray: 2 2;
+  opacity: 0.7;
+}
+
+.yatzy-count-die[data-left='true'] {
+  stroke: var(--tile-ink);
+  stroke-width: 1.6;
+  stroke-dasharray: none;
+  opacity: 1;
+}
+
+.yatzy-count-die[data-left='true'] circle {
+  fill: var(--tile-ink);
+  stroke: none;
+}
+
+.yatzy-tile,
+.yatzy-wide {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  padding: 0 10px;
+  font: inherit;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--surface-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow);
+  cursor: pointer;
+  transition:
+    transform var(--duration-press) var(--ease-spring),
+    opacity var(--duration-press) ease;
+}
+
+.yatzy-tile::after,
+.yatzy-wide::after {
+  content: '';
+  position: absolute;
+  inset: 4px;
+  pointer-events: none;
+  border: 1px solid var(--frame-line);
+  border-radius: calc(var(--radius-md) - 4px);
+}
+
+.yatzy-tile:active,
+.yatzy-wide:active {
+  transform: scale(var(--press-scale));
+}
+
+.yatzy-tile {
+  flex-direction: column;
+  gap: 4px;
+  padding: 0 6px;
+}
+
+.yatzy-undo-what {
+  --art: 20px;
+
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+  color: var(--tile-ink);
+}
+
+.yatzy-undo-what .avatar {
+  width: 20px;
+  height: 20px;
+  font-size: 0.68rem;
+}
+
+.yatzy-undo-what b {
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1;
+  font-variant-numeric: lining-nums;
+  color: var(--text);
+}
+
+.yatzy-undo-word {
+  display: inline-flex;
+  gap: 3px;
+  align-items: center;
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.yatzy-undo-word .icon {
+  width: 15px;
+  height: 15px;
+  color: var(--tile-ink);
+  stroke-width: 2;
+}
+
+.yatzy-wide {
+  --art: 27px;
+
+  gap: 12px;
+  color: var(--on-game);
+  background: var(--game);
+  border-color: var(--game-accent);
+}
+
+.yatzy-wide > .icon,
+.yatzy-wide > .box-art {
+  width: 28px;
+  height: 28px;
+  color: var(--game-accent);
+}
+
+.yatzy-wide > .icon {
+  stroke-width: 1.6;
+}
+
+.yatzy-wide-words {
+  font-family: var(--font-display);
+  font-size: 23px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+/* Striking a box: paper, not the game's colour, the box's picture struck through. */
+.yatzy-wide[data-kind='strike'] {
+  color: var(--text);
+  background: var(--surface);
+  border-color: var(--surface-border);
+}
+
+.yatzy-wide[data-kind='strike'] > .box-art {
+  color: var(--tile-ink);
+}
+
+/* Nothing to roll: a quiet pointer down at the pad. */
+.yatzy-wide[data-kind='pick'] {
+  color: var(--text-muted);
+  background: transparent;
+  box-shadow: none;
+  cursor: default;
+}
+
+.yatzy-wide[data-kind='pick']::after {
+  display: none;
+}
+
+.yatzy-wide[data-kind='pick'] > .icon {
+  width: 26px;
+  height: 26px;
+  color: var(--tile-ink);
+  opacity: 0.8;
+}
+
+.yatzy-wide[data-kind='pick'] .yatzy-wide-words {
+  font-size: 21px;
+  font-weight: 500;
+  font-style: italic;
+}
+
+.yatzy-wide[data-kind='again'] {
+  justify-content: flex-start;
+  padding-left: 22px;
+}
+
+.yatzy-wide-two {
+  display: grid;
+  gap: 4px;
+  justify-items: start;
+}
+
+.yatzy-wide-two small {
+  font-size: 13px;
+  font-weight: 650;
+  line-height: 1;
+  color: var(--game-accent);
+}
+
+.yatzy-wide-who {
+  margin-left: auto;
+  margin-right: 6px;
+}
+
+.yatzy-wide-who .avatar {
+  box-shadow: 0 0 0 1.5px var(--game-accent);
+}
+
+.yatzy-actions [data-dim='true'] {
+  opacity: 0.35;
+}
+
+/* ---------- The end ---------- */
+
+.yatzy-over {
+  display: grid;
+  grid-row: 3 / 5;
+  gap: 2px;
+  justify-items: center;
+  align-content: center;
+  min-height: 0;
+  --rosette-size: 196px;
+}
+
+.yatzy-over .rosette-crown {
+  color: var(--game-chosen);
+}
+
+.yatzy-over .rosette-crown .icon {
+  fill: light-dark(var(--game-accent), var(--game));
+}
+
+.yatzy-win-name {
+  margin: 8px 0 0;
+  font-family: var(--font-display);
+  font-size: 34px;
+  font-weight: 600;
+  line-height: 1.1;
+  text-align: center;
+}
+
+.yatzy-win-points {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+  margin: 2px 0 12px;
+  font-family: var(--font-display);
+  font-size: 19px;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+.yatzy-record {
+  display: inline-flex;
+  gap: 3px;
+  align-items: center;
+  height: 22px;
+  padding: 0 8px 0 6px;
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--game);
+  background: var(--game-accent);
+  border-radius: 999px;
+}
+
+.yatzy-record .icon {
+  width: 12px;
+  height: 12px;
+  fill: currentColor;
+}
+
+.yatzy-best {
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-style: italic;
+  font-variant-numeric: lining-nums;
+}
+
+.yatzy-ranks {
+  width: 100%;
+  margin: 0;
+  padding: 2px 6px;
+  list-style: none;
+  background: var(--surface);
+  border: 1px solid var(--surface-border);
+  border-radius: var(--radius-md);
+}
+
+.yatzy-ranks li {
+  display: grid;
+  grid-template-columns: 22px 24px minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: center;
+  height: 38px;
+  padding: 0 10px;
+}
+
+.yatzy-ranks li + li {
+  border-top: 1px solid var(--surface-border);
+}
+
+.yatzy-ranks .avatar {
+  width: 24px;
+  height: 24px;
+  font-size: 0.75rem;
+}
+
+.yatzy-rank {
+  font-family: var(--font-display);
+  font-size: 17px;
+  font-weight: 600;
+  text-align: center;
+  font-variant-numeric: lining-nums;
+  color: var(--text-muted);
+}
+
+.yatzy-rank-name {
+  font-size: 15px;
+  font-weight: 650;
+}
+
+.yatzy-rank-points {
+  font-family: var(--font-display);
+  font-size: 21px;
+  font-weight: 600;
+  line-height: 1;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+/* ---------- The whole card, as a sheet over the game ---------- */
+
+.yatzy-sheet {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+}
+
+.yatzy-sheet-scrim {
+  position: absolute;
+  inset: 0;
+  background: rgb(14 10 30 / 40%);
+}
+
+.yatzy-sheet-pane {
+  position: absolute;
+  inset: max(var(--safe-top), 60px) 0 0;
+  overflow: auto;
+  padding: 10px 14px calc(var(--safe-bottom) + 24px);
+  color: var(--text);
+  background: var(--bg);
+  border-radius: 28px 28px 0 0;
+  box-shadow: 0 -18px 40px -20px rgb(0 0 0 / 45%);
+}
+
+.yatzy-sheet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0 4px 8px;
+}
+
+.yatzy-sheet-head h2 {
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.yatzy-sheet-head h2 .icon {
+  align-self: center;
+  color: var(--tile-ink);
+}
+
+.yatzy-sheet-head small {
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-variant-caps: all-small-caps;
+  font-variant-numeric: lining-nums;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+}
+
+.yatzy-table {
+  width: 100%;
+  overflow: hidden;
+  color: var(--paper-ink);
+  font-variant-numeric: lining-nums tabular-nums;
+  background: var(--pad);
+  border-collapse: separate;
+  border-spacing: 0;
+  border-radius: 18px;
+  box-shadow: var(--shadow-card);
+  table-layout: fixed;
+}
+
+.yatzy-table thead th {
+  height: 52px;
+  padding: 6px 0 4px;
+  font-size: 12px;
+  font-weight: 650;
+  line-height: 1.1;
+  vertical-align: bottom;
+}
+
+.yatzy-table-names {
+  width: 112px;
+}
+
+.yatzy-table thead .avatar {
+  width: 24px;
+  height: 24px;
+  margin: 0 auto 3px;
+  font-size: 0.75rem;
+}
+
+.yatzy-table thead span {
+  display: block;
+  overflow: hidden;
+  padding: 0 2px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.yatzy-table tbody th {
+  --art: 19px;
+
+  height: 28.5px;
+  overflow: hidden;
+  padding: 0 0 0 10px;
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1;
+  font-variant-caps: all-small-caps;
+  letter-spacing: 0.06em;
+  color: var(--pad-label);
+  text-align: left;
+  white-space: nowrap;
+  border-top: 1px solid rgb(43 36 32 / 9%);
+}
+
+.yatzy-row-name {
+  display: inline-flex;
+  gap: 7px;
+  align-items: center;
+}
+
+.yatzy-row-name .box-art,
+.yatzy-row-name > .icon {
+  color: var(--game);
+}
+
+.yatzy-row-name > .icon {
+  width: 19px;
+  height: 19px;
+}
+
+.yatzy-table td {
+  font-family: var(--font-display);
+  font-size: 17px;
+  font-weight: 500;
+  line-height: 1;
+  color: var(--pad-written);
+  text-align: center;
+  border-top: 1px solid rgb(43 36 32 / 9%);
+}
+
+.yatzy-table [data-active='true'] {
+  background: var(--pad-open);
+  box-shadow:
+    inset 1.5px 0 0 var(--game),
+    inset -1.5px 0 0 var(--game);
+}
+
+.yatzy-table thead th[data-active='true'] {
+  color: var(--paper);
+  background: var(--game);
+  box-shadow: none;
+}
+
+.yatzy-table tr[data-sub='true'] > * {
+  font-size: 15px;
+  background-color: rgb(43 36 32 / 4%);
+}
+
+.yatzy-table td small {
+  font-size: 14px;
+  font-style: italic;
+  color: var(--pad-quiet);
+}
+
+.yatzy-table td .icon {
+  width: 17px;
+  height: 17px;
+  color: var(--pad-quiet);
+}
+
+.yatzy-table tr[data-total='true'] > * {
+  height: 40px;
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 650;
+  color: var(--paper-ink);
+  border-top: 1.5px solid rgb(43 36 32 / 35%);
+}
+
+.yatzy-table tr[data-total='true'] th {
+  font-size: 19px;
+  font-style: italic;
+  font-variant-caps: normal;
+  letter-spacing: 0;
+}
+
+.yatzy-table tr[data-total='true'] td[data-active='true'] {
+  color: var(--paper);
+  background: var(--game);
+}
+
+/* ---------- Before the game ---------- */
+
+.yatzy-section {
+  margin: var(--space-2) 0 0;
+  font-family: var(--font-display);
+  font-size: 1.4rem;
+}
+
+/* ---------- Short phones: the same zones, smaller ---------- */
+
+@media (max-height: 700px) {
+  .yatzy {
+    --d: 48px;
+  }
+
+  .yatzy-play {
+    grid-template-rows: auto 64px 94px minmax(0, 1fr) 56px;
+    gap: var(--space-2);
+  }
+
+  .yatzy-play[data-many='true'] {
+    grid-template-rows: auto 80px 94px minmax(0, 1fr) 56px;
+  }
+
+  .yatzy-strip .turn-strip:not([data-compact='true']) {
+    gap: 4px;
+    padding: 4px;
+  }
+
+  .yatzy-strip .turn-strip:not([data-compact='true']) .turn-seat {
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-rows: 15px 18px;
+    column-gap: 5px;
+    row-gap: 1px;
+    justify-items: start;
+    padding: 0 3px 0 6px;
+  }
+
+  .yatzy-strip .turn-strip:not([data-compact='true']) .turn-face {
+    grid-row: 1 / 3;
+    align-self: center;
+  }
+
+  .yatzy-strip .avatar {
+    width: 24px;
+    height: 24px;
+    font-size: 0.75rem;
+  }
+
+  .yatzy-strip .turn-seat-name {
+    font-size: 12px;
+    line-height: 15px;
+  }
+
+  .yatzy-strip .turn-seat[data-active='true'] .turn-seat-name {
+    font-size: 13.5px;
+    line-height: 15px;
+  }
+
+  .yatzy-total {
+    font-size: 17px;
+    line-height: 18px;
+  }
+
+  /* The turn's badge on the card's outer corner, never on a face. */
+  .yatzy-strip .turn-face {
+    position: static;
+  }
+
+  .yatzy-strip .turn-badge {
+    top: -7px;
+    right: -7px;
+    bottom: auto;
+    z-index: 2;
+    width: 16px;
+    height: 16px;
+  }
+
+  .yatzy-strip .turn-badge .icon,
+  .yatzy-strip .turn-badge .emblem {
+    width: 11px;
+    height: 11px;
+  }
+
+  .yatzy-dice {
+    top: 23px;
+  }
+
+  /* No room for a label row: a marked die wears the arrow on its shoulder instead. */
+  .yatzy-label[data-kind='hint'],
+  .yatzy-last {
+    display: none;
+  }
+
+  .yatzy-label[data-kind='marked'] {
+    top: -8px;
+    right: -8px;
+    left: auto;
+    width: 22px;
+    height: 22px;
+    padding: 0;
+    justify-content: center;
+    translate: none;
+  }
+
+  .yatzy-label[data-kind='marked'] span {
+    display: none;
+  }
+
+  .yatzy-turn-words strong {
+    font-size: 22px;
+  }
+
+  .yatzy-pad {
+    grid-template-rows: minmax(0, 2fr) 24px minmax(0, 3fr);
+    gap: 5px;
+    padding: 9px;
+  }
+
+  .yatzy-boxes {
+    gap: 5px;
+  }
+
+  .yatzy-box {
+    --art: 22px;
+
+    grid-template-rows: minmax(0, 1fr) 12px;
+    padding: 2px 5px 3px 7px;
+  }
+
+  .yatzy-play[data-many='true'] .yatzy-box {
+    --art: 19px;
+  }
+
+  .yatzy-box-name {
+    font-size: 13px;
+    line-height: 12px;
+  }
+
+  .yatzy-value {
+    width: 36px;
+    height: 23px;
+  }
+
+  .yatzy-value[data-kind='offer'] {
+    font-size: 20px;
+  }
+
+  .yatzy-wide-words {
+    font-size: 22px;
+  }
+
+  .yatzy-over {
+    --rosette-size: 146px;
+  }
+
+  .yatzy-win-name {
+    margin-top: 4px;
+    font-size: 28px;
+  }
+
+  .yatzy-ranks li {
+    height: 34px;
+  }
+}

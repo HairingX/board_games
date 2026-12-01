@@ -267,6 +267,10 @@ describe('App', () => {
     expect(await screen.findByRole('button', { name: 'Slå' })).toBeInTheDocument();
     goTo('#/spil/meyer/far+mor');
     expect(await screen.findByRole('heading', { name: 'Rundt om bordet' })).toBeInTheDocument();
+    goTo('#/spil/yatzy/far+mor');
+    expect(
+      await screen.findByRole('switch', { name: 'Yatzy tæller som hus og 2 par' }),
+    ).toBeInTheDocument();
   });
 
   it('starts Parkort at once for the only two grown-ups, with the deck played before', async () => {

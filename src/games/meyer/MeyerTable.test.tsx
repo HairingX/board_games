@@ -8,10 +8,10 @@ import type { Profile } from '../../family/family';
 import { chimes } from '../../lib/sound/chimes';
 import { SoundEngine } from '../../lib/sound/engine';
 import { cupDown, diceRattle, heartCrack } from '../../lib/sound/table';
-import { motionTokens } from '../../ui/motion';
+import { motionTokens, settleMs } from '../../ui/motion';
 import { about } from './about';
 import { begin, defaultRules, newGame, type Game } from './game';
-import { MeyerTable, settleMs } from './MeyerTable';
+import { MeyerTable } from './MeyerTable';
 
 beforeEach(() => {
   vi.useFakeTimers();

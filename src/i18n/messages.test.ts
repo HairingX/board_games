@@ -4,6 +4,7 @@ import { familyText } from '../family/text';
 import { text as coinText } from '../games/coin/text';
 import { text as diceText } from '../games/dice/text';
 import { text as meyerText } from '../games/meyer/text';
+import { text as yatzyText } from '../games/yatzy/text';
 import { about as parkortAbout } from '../games/parkort/about';
 import { text as parkortText } from '../games/parkort/text';
 import { games } from '../lib/games';
@@ -22,6 +23,7 @@ const all: Record<string, Translations<object>> = {
   coinText,
   diceText,
   meyerText,
+  yatzyText,
   ...Object.fromEntries(games.map((game) => [game.id, game.about])),
 };
 
@@ -118,6 +120,51 @@ describe('the messages that are made from values', () => {
         'Mille is out / Mille begins / Put the lid on and give the phone to Mille / ' +
         'Yes: Mille loses a life / The dice show 6 and 2: 62 / Shaken by Mille / Pair of 4s / ' +
         '62 / Mille wins!',
+    );
+    const y = yatzyText.en;
+    expect(
+      [
+        y.moveUp('Mille'),
+        y.moveDown('Mille'),
+        y.seat('Mille', 1, true),
+        y.seat('Mille', 21, false),
+        y.turnOf('Mille'),
+        y.round(2, 15),
+        y.die(5, true),
+        y.die(5, false),
+        y.dice([1, 6]),
+        y.card('Mille'),
+        y.bonusSaid(26, 63),
+        y.toGo(21),
+        y.offers('House', 21),
+        y.offers('House', 0),
+        y.written('House', 21),
+        y.written('House', 0),
+        y.open('House'),
+        y.rolls(3),
+        y.rollOf(2, 3),
+        y.reroll(2),
+        y.write(21),
+        y.writeSaid(21, 'House'),
+        y.strike('House'),
+        y.strikeSaid('House'),
+        y.undoSaid('Mille', 21, 'House'),
+        y.wrote('Mille', 21, 'House', 'Oscar'),
+        y.wins(['Mille']),
+        y.wins(['Mille', 'Oscar']),
+        y.withPoints(280),
+        y.best(287),
+        y.startsNext('Mille'),
+      ].join(' / '),
+    ).toBe(
+      'Move Mille one seat earlier / Move Mille one seat later / Mille, 1 points, has the turn / ' +
+        'Mille, 21 points / It’s Mille’s turn / Round 2 of 15 / Die, 5, to reroll / Die, 5 / ' +
+        'The dice show 1 and 6 / Mille’s card / Bonus: 26 of 63 / 21 to go / House, scores 21 / ' +
+        'House, scores 0, strike / House, written 21 / House, struck / House, open / 3 rolls / ' +
+        'Roll 2 of 3 / Reroll 2 / Write 21 / Write 21 in House / Strike House / ' +
+        'Strike House: scores 0 / Undo Mille’s 21 in House / ' +
+        'Mille wrote 21 in House. It’s Oscar’s turn. / Mille wins! / Mille and Oscar win! / ' +
+        'with 280 points / Your best: 287 / Mille starts',
     );
     expect(diceText.en.rolls(3)).toBe('Roll 3');
     expect(diceText.en.landed('1 and 6', 7)).toBe('1 and 6. Sum 7.');

@@ -169,6 +169,12 @@ export function pace(card: Card): number {
   }, 0);
 }
 
+/** Whether the bonus can no longer be reached, even with five of each in the boxes still open. */
+export function bonusLost(card: Card): boolean {
+  const best = upperBoxes.reduce((sum, box, at) => sum + (card[box] ?? diceCount * (at + 1)), 0);
+  return best < bonus.at;
+}
+
 /** Whether every box on a card is written. */
 export function full(card: Card): boolean {
   return boxes.every((box) => card[box] !== undefined);

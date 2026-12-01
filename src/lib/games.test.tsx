@@ -3,6 +3,7 @@ import { far, mille, mor } from '../../tests/family';
 import { cards } from '../games/parkort/cards';
 import { newDeck } from '../games/parkort/deck';
 import { journeySaveKey, startJourney } from '../games/regnespil/journey';
+import { newGame as newYatzy } from '../games/yatzy/game';
 import { gameSaveKey, games, playerSaveKey, type GameInfo } from './games';
 
 const parkort = games.find((game) => game.id === 'parkort') as GameInfo;
@@ -60,5 +61,15 @@ describe('Meyer going', () => {
     const cup = { holder: 'mor', dice: [4, 1], shookBy: 'far', phase: 'turn' };
     expect(await going(() => Promise.resolve(cup), 'meyer/far+mor', [far, mor])).toBe(true);
     expect(await going(() => Promise.resolve(undefined), 'meyer/far+mor', [far, mor])).toBe(false);
+  });
+});
+
+describe('Yatzy going', () => {
+  it('is a group’s game begun and not yet over', async () => {
+    const yatzy = games.find((game) => game.id === 'yatzy') as GameInfo;
+    const going = yatzy.going as NonNullable<GameInfo['going']>;
+    const begun = { ...newYatzy(['far', 'mor']), phase: 'play' };
+    expect(await going(() => Promise.resolve(begun), 'yatzy/far+mor', [far, mor])).toBe(true);
+    expect(await going(() => Promise.resolve(undefined), 'yatzy/far+mor', [far, mor])).toBe(false);
   });
 });

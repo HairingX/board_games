@@ -42,7 +42,15 @@ export interface Game {
   turn: Turn;
   /** The last write, so it can be taken back until the next player rolls. */
   last: { turn: Turn; box: Box } | null;
+  /**
+   * Once the game is over, each player's best result as it was before this game, so the end can
+   * say whether a record was set, and the bests be put back if the last write is taken back.
+   */
+  bestsBefore: Readonly<Record<string, number>> | null;
 }
+
+/** Each player's best result, by id: the highest total they have reached in a game. */
+export type Bests = Readonly<Record<string, number>>;
 
 const none = (): boolean[] => Array.from({ length: diceCount }, () => false);
 
@@ -60,6 +68,7 @@ export function newGame(seats: readonly string[], rules: HouseRules = defaultHou
     cards: Object.fromEntries(seats.map((id) => [id, {}])),
     turn: freshTurn(seats[0] as string),
     last: null,
+    bestsBefore: null,
   };
 }
 
@@ -171,17 +180,43 @@ export function nextAfter(game: Game, id: string): string {
   return game.seats[(at + 1) % game.seats.length] as string;
 }
 
-/** The dice written into the box chosen (a nought strikes it), and the turn passed on. */
-export function write(game: Game): Game {
+/**
+ * The dice written into the box chosen (a nought strikes it), and the turn passed on. The last
+ * write of the game keeps the players' bests as they were before it.
+ */
+export function write(game: Game, bests: Bests = {}): Game {
   const { dice, chosen, player } = game.turn;
   if (dice === null || chosen === null) return game;
   const card = { ...game.cards[player], [chosen]: score(chosen, dice, game.rules) };
-  return {
+  const written = {
     ...game,
     cards: { ...game.cards, [player]: card },
     turn: freshTurn(nextAfter(game, player)),
     last: { turn: game.turn, box: chosen },
   };
+  if (!isOver(written)) return written;
+  const before = game.seats.flatMap((id) => {
+    const best = bests[id];
+    return best === undefined ? [] : [[id, best] as const];
+  });
+  return { ...written, bestsBefore: Object.fromEntries(before) };
+}
+
+/** The bests with this game's totals, once it is over: each player's best, raised where beaten. */
+export function bestsAfter(bests: Bests, game: Game): Bests {
+  if (!isOver(game)) return bests;
+  const raised = game.seats.map((id) => {
+    const reached = total(game.cards[id] as Card);
+    return [id, Math.max(reached, bests[id] ?? 0)] as const;
+  });
+  return { ...bests, ...Object.fromEntries(raised) };
+}
+
+/** The bests as they were before a game that is over, put back as its last write is taken back. */
+export function bestsBack(bests: Bests, game: Game): Bests {
+  if (game.bestsBefore === null) return bests;
+  const kept = Object.entries(bests).filter(([id]) => !game.seats.includes(id));
+  return { ...Object.fromEntries(kept), ...game.bestsBefore };
 }
 
 /** The last write taken back, the turn as it was, while the next player has not rolled. */
@@ -191,7 +226,13 @@ export function undo(game: Game): Game {
   const card = Object.fromEntries(
     Object.entries(game.cards[turn.player] as Card).filter(([written]) => written !== box),
   ) as Card;
-  return { ...game, cards: { ...game.cards, [turn.player]: card }, turn, last: null };
+  return {
+    ...game,
+    cards: { ...game.cards, [turn.player]: card },
+    turn,
+    last: null,
+    bestsBefore: null,
+  };
 }
 
 /** The players with the highest total; more than one when they share the win. */
@@ -204,6 +245,19 @@ export function winners(game: Game): string[] {
 export function playAgain(game: Game): Game {
   const [first, ...rest] = game.seats;
   return begin(newGame([...rest, first as string], game.rules));
+}
+
+/** The bests saved, for these players only; anything else is let go. */
+export function reviveBests(saved: unknown, only?: readonly string[]): Bests | null {
+  if (typeof saved !== 'object' || saved === null || Array.isArray(saved)) return null;
+  return Object.fromEntries(
+    Object.entries(saved).filter(
+      ([id, best]) =>
+        (only === undefined || only.includes(id)) &&
+        Number.isInteger(best) &&
+        (best as number) >= 0,
+    ),
+  );
 }
 
 const isFlags = (value: unknown): value is boolean[] =>
@@ -246,7 +300,10 @@ function reviveTurn(value: unknown, seats: readonly string[]): Turn | null {
  */
 export function reviveGame(saved: unknown, players: readonly string[]): Game {
   if (typeof saved === 'object' && saved !== null) {
-    const { phase, rules, seats, cards, turn, last } = saved as Record<string, unknown>;
+    const { phase, rules, seats, cards, turn, last, bestsBefore } = saved as Record<
+      string,
+      unknown
+    >;
     const sameSeats =
       Array.isArray(seats) &&
       seats.length === players.length &&
@@ -278,6 +335,7 @@ export function reviveGame(saved: unknown, players: readonly string[]): Game {
           ),
           turn: revivedTurn,
           last: lastTurn && isBox(lastBox) ? { turn: lastTurn, box: lastBox } : null,
+          bestsBefore: reviveBests(bestsBefore, order),
         };
       }
     }

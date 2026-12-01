@@ -83,7 +83,7 @@ game builds on them, and everything must stay smooth on a phone.
    as the owner wants once the dice table is grown: Yatzy as a game of its own, with the
    scorecard on the phone: a player rolls their turn, and chooses where the dice go on the
    card, the boxes they cannot score in clearly greyed out; then the phone goes on to the
-   next. The owner wants it made now ("we must make Yatzy") and chose plain Danish Yatzy: five
+   next. Done: Yatzy (see its section). The owner wanted it made at once and chose plain Danish Yatzy: five
    dice, three rolls a turn, fifteen boxes (ones to sixes with 50 for 63 or more, one pair,
    two pairs, three and four of a kind, small and large straight, full house, chance and
    yatzy); Maxi Yatzy may come later as a choice. How boxes that would score nothing are shown
@@ -216,6 +216,37 @@ game builds on them, and everything must stay smooth on a phone.
   and against turning the screen (the phone lies on the table). The cup is our own leather cup
   in flat tones, its closed end a solid disc, every line round it bowing with the perspective
   (`CupArt`, `down` and `open`, `--cup-*` tokens).
+
+## Yatzy
+
+- Plain Danish Yatzy (`src/games/yatzy/`), as the owner asked ("we must make Yatzy"), on one
+  phone passed round, 1–6 players with guests, saved per group after every roll, mark, choice
+  and write. Designed before it was built, as Meyer was: a designer's spec and mockups, a
+  usability and a visual critic, then the build.
+- The scoring is data (`scoring.ts`), so Maxi or forced Yatzy can come as variants: ones to
+  sixes with 50 for 63 or more, one pair the highest pair, two pairs and hus of different
+  values, the straights 1–5 for 15 and 2–6 for 20, chance and yatzy (50); any open box may be
+  struck. A house rule, off by default, lets five the same count as hus and two pairs too.
+- A turn (`game.ts`): the first roll throws all five, then only the dice marked, three times
+  at most; with nothing marked the button does not roll but says "Vælg på kortet", so a habit
+  tap never throws a yatzy away. A box is chosen, then written with the big button ("Skriv 21"
+  with the box's picture, or "Stryg 4 ens" on paper with the picture struck through), and the
+  turn passes with a knock and a light "Nu er det Idas tur" on the felt; input then waits
+  `settleMs` (`src/ui/motion.ts`, shared with Meyer), motion reduced or not. "Fortryd" with the
+  writer's face and the box takes the last write back until the next player rolls, on the
+  winner's screen too.
+- The screen (`YatzyTable.tsx`) is five fixed zones: the header (only "Skift", and the whole
+  card's button), the shared players' strip with everyone's points (`src/ui/TurnStrip.tsx`, the
+  turn card in the game's indigo pointing at the dice), the dice on the felt, the player's own
+  pad (`Pad.tsx`), and two slots of choices. The pad is a printed score pad, paper in both
+  themes (`--pad*` tokens): after a roll every open box shows what it would give, a score in a
+  solid box, a nought quiet in a dashed one, the boxes written sunk into the paper; nothing is
+  greyed, as the owner asked it designed to best practice. Every box has a picture
+  (`BoxArt.tsx`) for a child who cannot read. The bonus is a fine rule towards 63 with a tick
+  where three of each so far would be. The whole card is a sheet over the game
+  (`CardSheet.tsx`). The winner stands on the shared rosette on an indigo disc
+  (`src/ui/Rosette.tsx`), with the rest in order, and "Ny rekord" or "Din bedste" from each
+  player's best, kept apart under `yatzy/bedste` and put back if the last write is undone.
 
 ## Regnespil
 
