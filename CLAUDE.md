@@ -143,7 +143,9 @@ game builds on them, and everything must stay smooth on a phone.
   D&D, a plus or minus per group, advantage and disadvantage, keeping the highest few, and a
   natural highest and lowest marked, never colour alone; glass and amber may be partly
   see-through on the dice, the number always on a solid plate (the rule against glass holds
-  for the app's own surfaces); sets of dice saved by name belong to each player.
+  for the app's own surfaces); sets of dice saved by name belong to each player; and one way to
+  roll again for every game, replacing the lock: a tap marks a die to be rolled again, shown by
+  a picture on it, and the button says what it rolls ("Slå alle", "Slå 2 om").
 
 ## Meyer
 

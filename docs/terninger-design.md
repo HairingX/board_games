@@ -95,6 +95,12 @@ The table holds groups of dice ("bunker"), each a few dice of one kind with a me
    surfaces.
 4. Sets belong to each player, as the table does now.
 
+5. One way to roll again, for every game: a tap on a die marks it to be rolled again (a
+   picture on the die shows it), a second tap unmarks it, and the roll button says what it
+   rolls, "Slå alle" with none marked or "Slå 2 om" with two. The marks go with the roll. In
+   Yatzy one marks the dice to roll again; the rest simply stay. The owner: "It is simply
+   flipped upside down" from locking, so there is no lock and no mode per game.
+
 Still open: whether the coin game stays as it is beside the dice (proposed: yes, with the
 coin also on the table).
 
