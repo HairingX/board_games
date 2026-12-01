@@ -137,7 +137,12 @@ game builds on them, and everything must stay smooth on a phone.
 - The owner wants it to grow into the one place for anything random at the table: dice of
   every kind for Dungeons & Dragons and the like, groups of dice by meaning, a coin or a
   two-sided die among them, and dice of glass or amber. `docs/terninger-design.md` holds the
-  owner's wishes, the research and the proposal, to be decided with the owner.
+  owner's wishes, the research and the proposal. Decided by the owner: dice lie in groups,
+  each with a name, an icon, a colour and its own total, rolled alone or with the rest; of
+  D&D, a plus or minus per group, advantage and disadvantage, keeping the highest few, and a
+  natural highest and lowest marked, never colour alone; glass and amber may be partly
+  see-through on the dice, the number always on a solid plate (the rule against glass holds
+  for the app's own surfaces); sets of dice saved by name belong to each player.
 
 ## Meyer
 

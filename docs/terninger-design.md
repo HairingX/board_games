@@ -78,14 +78,21 @@ The table holds groups of dice ("bunker"), each a few dice of one kind with a me
   the owner decides.
 - Fair for any die: one exact `fairInt(sides)` in `src/lib/random.ts` for every game.
 
-## To be decided with the owner
+## Decided by the owner
 
-1. Groups as proposed, or one row of mixed dice, each marked on its own.
-2. How far into D&D: modifiers, advantage, keep the highest and the critical marks as above;
-   no character sheets or targets.
-3. Whether sets are per player (as the table now is) or shared by the family.
-4. The looks, and whether see-through glass and amber are welcome on the dice.
-5. Whether the coin game stays as it is beside the dice, with the coin also on the table.
+1. Groups, as proposed: each with a name, an icon, a colour and its own total, rolled alone
+   or with the rest.
+2. The most important of D&D: a plus or minus on a group, advantage and disadvantage (two
+   d20s, the higher or lower kept), keeping the highest few (4d6, keep 3), and a natural
+   highest and lowest clearly marked. No critical doubling, exploding dice, success counts or
+   Fate dice for now, and no character sheets or targets.
+3. Glass and amber may be partly see-through on the dice, with a printed highlight and the
+   number always on a solid plate; the rule against glass still holds for the app's own
+   surfaces.
+4. Sets belong to each player, as the table does now.
+
+Still open: whether the coin game stays as it is beside the dice (proposed: yes, with the
+coin also on the table).
 
 ## Sources
 
