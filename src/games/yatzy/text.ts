@@ -76,6 +76,8 @@ const da = {
   bonus: 'Bonus',
   bonusSaid: (have: number, need: number) =>
     `Bonus: ${formatNumber('da', have)} af ${formatNumber('da', need)}`,
+  bonusWould: (have: number, would: number, need: number, then: 'won' | 'lost' | 'open') =>
+    `Bonus: ${formatNumber('da', have)} af ${formatNumber('da', need)}, ${formatNumber('da', would)} hvis den skrives${then === 'won' ? ', og bonussen er nået' : then === 'lost' ? ', og bonussen kan ikke nås' : ''}`,
   sum: 'Sum',
   total: 'I alt',
   toGo: (points: number) => `${formatNumber('da', points)} til`,
@@ -183,6 +185,8 @@ export const text: Translations<typeof da> = {
     cardTitle: 'The card',
     bonus: 'Bonus',
     bonusSaid: (have, need) => `Bonus: ${formatNumber('en', have)} of ${formatNumber('en', need)}`,
+    bonusWould: (have, would, need, then) =>
+      `Bonus: ${formatNumber('en', have)} of ${formatNumber('en', need)}, ${formatNumber('en', would)} if written${then === 'won' ? ', and the bonus is reached' : then === 'lost' ? ', and the bonus can no longer be reached' : ''}`,
     sum: 'Sum',
     total: 'Total',
     toGo: (points) => `${formatNumber('en', points)} to go`,

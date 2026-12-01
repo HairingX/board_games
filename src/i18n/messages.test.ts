@@ -134,6 +134,9 @@ describe('the messages that are made from values', () => {
         y.dice([1, 6]),
         y.card('Mille'),
         y.bonusSaid(26, 63),
+        y.bonusWould(48, 66, 63, 'won'),
+        y.bonusWould(45, 45, 63, 'lost'),
+        y.bonusWould(2, 6, 63, 'open'),
         y.toGo(21),
         y.offers('House', 21),
         y.offers('House', 0),
@@ -158,7 +161,10 @@ describe('the messages that are made from values', () => {
     ).toBe(
       'Move Mille one seat earlier / Move Mille one seat later / Mille, 1 points, has the turn / ' +
         'Mille, 21 points / It’s Mille’s turn / Round 2 of 15 / Die, 5, to reroll / Die, 5 / ' +
-        'The dice show 1 and 6 / Mille’s card / Bonus: 26 of 63 / 21 to go / House, scores 21 / ' +
+        'The dice show 1 and 6 / Mille’s card / Bonus: 26 of 63 / ' +
+        'Bonus: 48 of 63, 66 if written, and the bonus is reached / ' +
+        'Bonus: 45 of 63, 45 if written, and the bonus can no longer be reached / ' +
+        'Bonus: 2 of 63, 6 if written / 21 to go / House, scores 21 / ' +
         'House, scores 0, strike / House, written 21 / House, struck / House, open / 3 rolls / ' +
         'Roll 2 of 3 / Reroll 2 / Write 21 / Write 21 in House / Strike House / ' +
         'Strike House: scores 0 / Undo Mille’s 21 in House / ' +

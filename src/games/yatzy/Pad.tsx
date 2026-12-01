@@ -27,7 +27,11 @@ const lowerBoxes = boxes.slice(6);
  * score in a solid box, a quiet nought in a dashed box (it can still be chosen, to strike it),
  * and the boxes written, sunk into the paper with their number quieter. The chosen box takes
  * the game's colour and a tick. Between the upper and lower boxes, the bonus: a fine rule
- * towards 63, a tick where three of each so far would be, and the +50 waiting.
+ * towards 63, a tick where three of each so far would be, and the +50 waiting. While an upper
+ * box is chosen, the bonus shows what writing it would bring, as the owner asked, so no one
+ * has to add it up in their head: a pale stretch of the rule, "48 → 66" with the new sum in a
+ * dashed box, and the +50 dashed where it would be won or lost; dashed, as an offer is, so it
+ * is never taken for points already written.
  */
 export function Pad({ owner, card, offers, chosen, open, onChoose }: Props) {
   const t = useMessages(text);
@@ -39,6 +43,16 @@ export function Pad({ owner, card, offers, chosen, open, onChoose }: Props) {
     0,
   );
   const state = have >= bonus.at ? 'won' : bonusLost(card) ? 'lost' : 'open';
+  /** What the upper boxes would hold if the chosen one were written, while one is chosen. */
+  const offered = chosen === null ? undefined : offers[chosen];
+  const after =
+    chosen !== null && offered !== undefined && upperBoxes.includes(chosen)
+      ? { ...card, [chosen]: offered }
+      : null;
+  const would = after === null ? have : upper(after);
+  const wouldState =
+    after === null ? state : would >= bonus.at ? 'won' : bonusLost(after) ? 'lost' : 'open';
+  const share = (points: number) => Math.min(100, (points / bonus.at) * 100);
 
   const boxButton = (box: Box) => {
     const written = card[box];
@@ -103,25 +117,41 @@ export function Pad({ owner, card, offers, chosen, open, onChoose }: Props) {
       <div
         className="yatzy-bonus"
         data-state={state}
+        data-would={wouldState === state ? undefined : wouldState}
         role="img"
-        aria-label={t.bonusSaid(have, bonus.at)}
+        aria-label={
+          would === have && wouldState === state
+            ? t.bonusSaid(have, bonus.at)
+            : t.bonusWould(have, would, bonus.at, wouldState)
+        }
       >
         <Icon name={state === 'lost' ? 'starLost' : 'star'} />
         <span className="yatzy-bar">
-          <span
-            className="yatzy-bar-fill"
-            style={{ width: `${String(Math.min(100, (have / bonus.at) * 100))}%` }}
-          />
-          <span
-            className="yatzy-bar-pace"
-            style={{ left: `${String(Math.min(100, (pace / bonus.at) * 100))}%` }}
-          />
+          <span className="yatzy-bar-fill" style={{ width: `${String(share(have))}%` }} />
+          {would > have && share(have) < 100 && (
+            <span
+              className="yatzy-bar-would"
+              style={{
+                left: `${String(share(have))}%`,
+                width: `${String(share(would) - share(have))}%`,
+              }}
+            />
+          )}
+          <span className="yatzy-bar-pace" style={{ left: `${String(share(pace))}%` }} />
         </span>
         <span className="yatzy-bonus-count">
-          {formatNumber(locale, have)}/{formatNumber(locale, bonus.at)}
+          {formatNumber(locale, have)}
+          {would > have && (
+            <>
+              {' → '}
+              <span className="yatzy-bonus-would">{formatNumber(locale, would)}</span>
+            </>
+          )}
+          /{formatNumber(locale, bonus.at)}
         </span>
         <span className="yatzy-bonus-plus">
-          {state === 'won' && <Icon name="check" />}+{formatNumber(locale, bonus.worth)}
+          {(state === 'won' || wouldState === 'won') && <Icon name="check" />}+
+          {formatNumber(locale, bonus.worth)}
         </span>
       </div>
       <ul className="yatzy-boxes">{lowerBoxes.map(boxButton)}</ul>

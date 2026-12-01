@@ -648,10 +648,14 @@
   stroke-width: 2.4;
 }
 
-/* The bonus: a fine rule towards 63, the pace of three of each as a tick. */
+/*
+ * The bonus: a fine rule towards 63, the pace of three of each as a tick. The count has room
+ * for what a chosen box would bring ("48 → 66/63"), and the +50 for its tick, so the rule never
+ * shrinks as they come.
+ */
 .yatzy-bonus {
   display: grid;
-  grid-template-columns: 18px minmax(0, 1fr) auto auto;
+  grid-template-columns: 18px minmax(0, 1fr) 100px 56px;
   gap: 9px;
   align-items: center;
   padding: 0 4px;
@@ -678,6 +682,15 @@
   border-radius: 2px;
 }
 
+/* What writing the chosen upper box would add: pale, never taken for points written. */
+.yatzy-bar-would {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background: color-mix(in oklab, var(--game) 40%, transparent);
+  border-radius: 0 2px 2px 0;
+}
+
 .yatzy-bar-pace {
   position: absolute;
   top: -3px;
@@ -687,6 +700,8 @@
 }
 
 .yatzy-bonus-count {
+  justify-self: end;
+  white-space: nowrap;
   font-family: var(--font-display);
   font-size: 17px;
   font-weight: 600;
@@ -695,6 +710,7 @@
 }
 
 .yatzy-bonus-plus {
+  justify-self: end;
   display: inline-flex;
   gap: 2px;
   align-items: center;
@@ -714,6 +730,26 @@
   color: var(--game);
   background: var(--game-accent);
   border-color: var(--game-accent);
+}
+
+/* The sum the chosen box would bring, dashed as an offer is. */
+.yatzy-bonus-would {
+  display: inline-block;
+  padding: 1px 4px;
+  margin-right: 1px;
+  color: var(--game);
+  border: 1px dashed var(--game);
+  border-radius: 5px;
+}
+
+.yatzy-bonus[data-would='won'] .yatzy-bonus-plus {
+  color: var(--game);
+  border: 1px dashed var(--game);
+}
+
+.yatzy-bonus[data-would='lost'] .yatzy-bonus-plus {
+  text-decoration: line-through;
+  border-style: dashed;
 }
 
 .yatzy-bonus[data-state='lost'] .yatzy-bonus-plus {
