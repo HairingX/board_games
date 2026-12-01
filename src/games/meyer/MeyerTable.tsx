@@ -38,7 +38,7 @@ import {
 } from './game';
 import { MeyerSetup } from './MeyerSetup';
 import { MeyerStage } from './MeyerStage';
-import { isCompact, TurnStrip } from './TurnStrip';
+import { stripMode, TurnStrip } from './TurnStrip';
 import { text } from './text';
 import './Meyer.css';
 
@@ -388,7 +388,7 @@ export function MeyerTable({
   return (
     <section
       className="meyer meyer-play play-screen"
-      data-strip={counts ? (isCompact(game) ? 'compact' : 'hearts') : 'plain'}
+      data-strip={counts ? stripMode(game) : 'plain'}
     >
       {header}
       <TurnStrip

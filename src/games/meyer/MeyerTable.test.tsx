@@ -10,7 +10,7 @@ import { SoundEngine } from '../../lib/sound/engine';
 import { cupDown, diceRattle, heartCrack } from '../../lib/sound/table';
 import { motionTokens, settleMs } from '../../ui/motion';
 import { about } from './about';
-import { begin, defaultRules, newGame, type Game } from './game';
+import { begin, defaultRules, newGame, withLives, type Game } from './game';
 import { MeyerTable } from './MeyerTable';
 
 beforeEach(() => {
@@ -338,16 +338,40 @@ describe('MeyerTable', () => {
     expect(screen.getByRole('button', { name: 'Skjul' })).toBeInTheDocument();
   });
 
-  it('shows lives as a number in a heart for many players, and those out', () => {
+  it('keeps five or six players on one line, their lives a number under each name', () => {
+    const five = [...family, { ...far, id: 'a', name: 'Anna' }, { ...far, id: 'b', name: 'Bjørn' }];
+    const game = {
+      ...begin(newGame(seatsOf(five))),
+      lives: { far: 6, mor: 0, mille: 4, a: 6, b: 6 },
+    };
+    const { container } = open(game, false, five);
+    expect(container.querySelector('.meyer-play')).toHaveAttribute('data-strip', 'count');
+    expect(container.querySelector('.turn-strip')).toHaveAttribute('data-compact', 'false');
+    expect([...container.querySelectorAll('.meyer-lives')].map((one) => one.textContent)).toEqual([
+      '6',
+      '4',
+      '6',
+      '6',
+    ]);
+    expect(within(strip()).getByLabelText('Mor, ude')).toBeInTheDocument();
+  });
+
+  it('shows many lives as a number too, for few players', () => {
+    const { container } = open({ ...withLives(newGame(seats), 9), phase: 'turn' as const });
+    expect(container.querySelector('.meyer-play')).toHaveAttribute('data-strip', 'count');
+  });
+
+  it('shows lives as a number in a heart for seven players or more, and those out', () => {
     const many = [
       ...family,
       { ...far, id: 'a', name: 'Anna' },
       { ...far, id: 'b', name: 'Bjørn' },
       { ...far, id: 'c', name: 'Carl' },
+      { ...far, id: 'd', name: 'Dorte' },
     ];
     const game = {
       ...begin(newGame(seatsOf(many))),
-      lives: { far: 6, mor: 0, mille: 6, a: 6, b: 6, c: 6 },
+      lives: { far: 6, mor: 0, mille: 6, a: 6, b: 6, c: 6, d: 6 },
     };
     const { container } = open(game, false, many);
     expect(container.querySelector('.turn-strip')).toHaveAttribute('data-compact', 'true');

@@ -188,9 +188,11 @@ game builds on them, and everything must stay smooth on a phone.
   face; the name keeps its typeface, only its colour changes; on the card the hearts turn
   paper, those lost a faint outline, as the critics found a paper plate under them looked
   like a blank sticker. While the holder looks, the next seat is marked with an arrow badge.
-  Out is greyed and says "ude". With six players or more, or more than six lives, the strip is
-  compact: two rows of larger faces, lives a number in a heart at the face's top corner (a "–"
-  for those out). The winner's face wears a crown in place of the cup.
+  Out is greyed and says "ude". So everyone stays on one line on a phone, as the owner chose
+  over a sliding window of three: with five or six players, or more than six lives, the lives
+  are "♥ 5" under each name, as Yatzy shows points, the faces smaller; only seven or more,
+  whose names one line cannot hold, go compact: two rows of faces, lives a number in a heart
+  at the face's top corner (a "–" for those out) (`stripMode`). The winner's face wears a crown in place of the cup.
 - Before the game (`MeyerSetup.tsx`): the seats moved with arrows, the first marked
   "Begynder" with the cup; "Appen tæller liv" and how many each (six, as a die has, one to
   nine); and the house rules as switches with icons, defaulting as the owner chose and Danish

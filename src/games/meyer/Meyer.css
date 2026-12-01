@@ -19,6 +19,10 @@
   --strip-h: 140px;
 }
 
+.meyer-play[data-strip='count'] {
+  --strip-h: 96px;
+}
+
 .meyer-play[data-strip='plain'] {
   --strip-h: 84px;
 }
@@ -105,6 +109,50 @@
 
 .meyer-count[data-out='true'] span {
   color: var(--text-muted);
+}
+
+/* Five or six on one line: smaller faces, so the names have room. */
+.meyer-play[data-strip='count'] .turn-seat {
+  gap: 1px;
+  padding: 5px 2px 3px;
+}
+
+.meyer-play[data-strip='count'] .turn-seat .avatar {
+  width: 36px;
+  height: 36px;
+  font-size: 1.05rem;
+}
+
+.meyer-play[data-strip='count'] .turn-seat-name {
+  font-size: 12.5px;
+}
+
+/* Lives as a number beside a heart, under the name, for five or six players or many lives. */
+.meyer-lives {
+  display: inline-flex;
+  gap: 3px;
+  align-items: center;
+  font-family: var(--font-display);
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 20px;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.meyer-lives .icon {
+  width: 14px;
+  height: 14px;
+  color: var(--far);
+  fill: currentColor;
+  stroke-width: 1.5;
+}
+
+.turn-seat[data-active='true'] .meyer-lives {
+  color: var(--game-accent);
+}
+
+.turn-seat[data-active='true'] .meyer-lives .icon {
+  color: var(--paper);
 }
 
 /* ---------- The table: a printed green baize card with a brass frame ---------- */

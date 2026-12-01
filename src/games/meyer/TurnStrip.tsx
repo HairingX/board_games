@@ -19,9 +19,17 @@ interface Props {
   won: boolean;
 }
 
-/** Whether the strip is compact: lives as a number in a heart, as many hearts can't be read. */
-export function isCompact(game: Game): boolean {
-  return game.seats.length >= 6 || (game.startLives ?? 0) > 6;
+/**
+ * How the strip shows the lives, as the owner chose, so everyone stays on one line on a phone:
+ * as hearts under each name for up to four players and six lives, which a child can count; as
+ * "♥ 5" under the name for five or six players or more lives, as Yatzy shows points; and, for
+ * seven or more, two rows of faces with the lives in a heart on each, as one line cannot hold
+ * their names.
+ */
+export type StripMode = 'hearts' | 'count' | 'compact';
+export function stripMode(game: Game): StripMode {
+  if (game.seats.length >= 7) return 'compact';
+  return game.seats.length >= 5 || (game.startLives ?? 0) > 6 ? 'count' : 'hearts';
 }
 
 /**
@@ -33,7 +41,8 @@ export function isCompact(game: Game): boolean {
 export function TurnStrip({ game, players, active, next, won }: Props) {
   const t = useMessages(text);
   const locale = useLocale();
-  const compact = isCompact(game);
+  const mode = stripMode(game);
+  const compact = mode === 'compact';
   const counts = game.startLives !== null;
   const perRow = game.seats.length <= 2 ? 6 : 3;
   const seats = game.seats.map((id) => {
@@ -42,7 +51,7 @@ export function TurnStrip({ game, players, active, next, won }: Props) {
     const out = !isIn(game, id);
     /** Lives lost this round, shown broken until the next round begins. */
     const broken = game.phase === 'lost' && game.loser === id ? game.cost : 0;
-    const hearts = counts && !compact && (
+    const hearts = counts && mode === 'hearts' && (
       <span
         className="meyer-hearts"
         aria-hidden="true"
@@ -72,6 +81,11 @@ export function TurnStrip({ game, players, active, next, won }: Props) {
         out && !compact ? (
           <span className="turn-out" aria-hidden="true">
             {t.out}
+          </span>
+        ) : counts && mode === 'count' ? (
+          <span className="meyer-lives" aria-hidden="true">
+            <Icon name="heart" />
+            {formatNumber(locale, left)}
           </span>
         ) : (
           hearts
