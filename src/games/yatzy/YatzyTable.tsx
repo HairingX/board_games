@@ -289,7 +289,11 @@ export function YatzyTable({
       ) : (
         <>
           {isYatzy(turn.dice) && !rolling && (
-            <span className="yatzy-stamp" aria-hidden="true">
+            <span
+              className="yatzy-stamp"
+              data-side={game.seats.indexOf(turn.player) < game.seats.length / 2 ? 'right' : 'left'}
+              aria-hidden="true"
+            >
               <Icon name="star" />
               {t.yatzy}
             </span>
@@ -333,11 +337,6 @@ export function YatzyTable({
                       </svg>
                     )}
                   </motion.button>
-                  {turn.rerolled[at] === true && !rolling && (
-                    <span className="yatzy-badge" aria-hidden="true">
-                      <Icon name="reroll" />
-                    </span>
-                  )}
                   {!rolling && turn.rolls < rollsPerTurn && turn.chosen === null && (
                     <span
                       className="yatzy-label"
@@ -426,7 +425,7 @@ export function YatzyTable({
             <span className="yatzy-undo-what" aria-hidden="true">
               <Avatar profile={writer} size="tiny" />
               <BoxArt box={box} />
-              <b>{formatNumber(locale, points)}</b>
+              <b>{points === 0 ? '–' : formatNumber(locale, points)}</b>
             </span>
             <span className="yatzy-undo-word" aria-hidden="true">
               <Icon name="undo" />
@@ -526,11 +525,11 @@ export function YatzyTable({
     <button
       type="button"
       className="yatzy-wide"
-      data-dim={busy}
+      data-dim={rolling}
       aria-label={rolling ? rollWords : turn.dice === null ? t.roll : t.reroll(marked)}
       onClick={rollDice}
     >
-      <Icon name={turn.dice === null || rollWords === t.roll ? 'roll' : 'reroll'} />
+      <Icon name={(rolling ? rollWords === t.roll : turn.dice === null) ? 'roll' : 'reroll'} />
       <span className="yatzy-wide-words">
         {rolling ? rollWords : turn.dice === null ? t.roll : t.reroll(marked)}
       </span>
@@ -540,14 +539,13 @@ export function YatzyTable({
   return (
     <section className="yatzy yatzy-play play-screen" data-many={game.seats.length >= 5}>
       {header}
-      <div className="yatzy-strip" data-over={over}>
+      <div className="yatzy-strip" data-over={over} data-alone={game.seats.length === 1}>
         <TurnStrip
           label={t.players}
           seats={seats}
           active={over ? (best[0] as string) : turn.player}
           badge={<Icon name="roll" />}
           won={over}
-          compact={game.seats.length >= 5}
         />
         <button
           type="button"

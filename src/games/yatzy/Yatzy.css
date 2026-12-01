@@ -49,9 +49,28 @@
 }
 
 .yatzy-strip .turn-seat[data-active='true'] .avatar {
-  box-shadow:
-    0 0 0 2px var(--game),
-    0 0 0 3.5px var(--game-accent);
+  box-shadow: 0 0 0 1.5px var(--game-accent);
+}
+
+/* Five or six round the table: one row of smaller faces. */
+.yatzy-play[data-many='true'] .yatzy-strip .avatar {
+  width: 28px;
+  height: 28px;
+  font-size: 0.85rem;
+}
+
+.yatzy-play[data-many='true'] .yatzy-strip .turn-seat-name {
+  font-size: 12px;
+}
+
+.yatzy-play[data-many='true'] .yatzy-strip .turn-seat[data-active='true'] .turn-seat-name {
+  font-size: 14px;
+}
+
+/* Alone at the table: the turn card no wider than one of six would be. */
+.yatzy-strip[data-alone='true'] .turn-strip {
+  grid-template-columns: minmax(0, 96px);
+  justify-content: center;
 }
 
 .yatzy-strip .turn-seat[data-active='true'] .turn-seat-name {
@@ -356,6 +375,10 @@
   translate: -50% 0;
 }
 
+.yatzy-stamp[data-side='left'] {
+  left: calc(50% - 40px);
+}
+
 .yatzy-stamp .icon {
   width: 14px;
   height: 14px;
@@ -566,9 +589,14 @@
   border-color: var(--game-accent);
 }
 
+.yatzy-box[data-chosen='true'] {
+  padding-bottom: 7px;
+}
+
 .yatzy-box[data-chosen='true'] .yatzy-value .box-art {
   --art: 20px;
 
+  justify-self: center;
   color: var(--game);
 }
 
@@ -613,9 +641,9 @@
 
 .box-art .box-art-strike {
   position: absolute;
-  inset: -2px;
-  width: calc(100% + 4px);
-  height: calc(100% + 4px);
+  inset: 0;
+  width: 100%;
+  height: 100%;
   stroke: var(--far);
   stroke-width: 2.4;
 }
@@ -744,6 +772,10 @@
   stroke-width: 1.6;
   stroke-dasharray: none;
   opacity: 1;
+}
+
+.yatzy-count-die[data-left='false'] circle {
+  display: none;
 }
 
 .yatzy-count-die[data-left='true'] circle {
@@ -1064,7 +1096,8 @@
 .yatzy-sheet-pane {
   position: absolute;
   inset: max(var(--safe-top), 60px) 0 0;
-  overflow: auto;
+  overflow-y: auto;
+  overscroll-behavior: contain;
   padding: 10px 14px calc(var(--safe-bottom) + 24px);
   color: var(--text);
   background: var(--bg);
@@ -1104,16 +1137,28 @@
   color: var(--text-muted);
 }
 
+.yatzy-sheet-grabber {
+  width: 40px;
+  height: 5px;
+  margin: 0 auto 8px;
+  background: var(--text-muted);
+  border-radius: 3px;
+  opacity: 0.45;
+}
+
+.yatzy-table-wrap {
+  overflow: hidden;
+  border-radius: 18px;
+  box-shadow: var(--shadow-card);
+}
+
 .yatzy-table {
   width: 100%;
-  overflow: hidden;
   color: var(--paper-ink);
   font-variant-numeric: lining-nums tabular-nums;
   background: var(--pad);
   border-collapse: separate;
   border-spacing: 0;
-  border-radius: 18px;
-  box-shadow: var(--shadow-card);
   table-layout: fixed;
 }
 
@@ -1171,6 +1216,8 @@
 
 .yatzy-row-name .box-art,
 .yatzy-row-name > .icon {
+  justify-items: center;
+  width: 26px;
   color: var(--game);
 }
 
@@ -1264,12 +1311,13 @@
     grid-template-rows: auto 80px 94px minmax(0, 1fr) 56px;
   }
 
-  .yatzy-strip .turn-strip:not([data-compact='true']) {
+  /* Up to four: each seat sideways, the face beside the name and points. */
+  .yatzy-play:not([data-many='true']) .yatzy-strip .turn-strip {
     gap: 4px;
     padding: 4px;
   }
 
-  .yatzy-strip .turn-strip:not([data-compact='true']) .turn-seat {
+  .yatzy-play:not([data-many='true']) .yatzy-strip .turn-seat {
     grid-template-columns: auto minmax(0, 1fr);
     grid-template-rows: 15px 18px;
     column-gap: 5px;
@@ -1278,12 +1326,13 @@
     padding: 0 3px 0 6px;
   }
 
-  .yatzy-strip .turn-strip:not([data-compact='true']) .turn-face {
+  .yatzy-play:not([data-many='true']) .yatzy-strip .turn-face {
     grid-row: 1 / 3;
     align-self: center;
   }
 
-  .yatzy-strip .avatar {
+  .yatzy-strip .avatar,
+  .yatzy-play[data-many='true'] .yatzy-strip .avatar {
     width: 24px;
     height: 24px;
     font-size: 0.75rem;
@@ -1297,6 +1346,11 @@
   .yatzy-strip .turn-seat[data-active='true'] .turn-seat-name {
     font-size: 13.5px;
     line-height: 15px;
+  }
+
+  .yatzy-play[data-many='true'] .yatzy-strip .turn-seat-name {
+    font-size: 11px;
+    line-height: 14px;
   }
 
   .yatzy-total {
@@ -1402,6 +1456,29 @@
   }
 
   .yatzy-ranks li {
+    height: 34px;
+  }
+
+  .yatzy-sheet-pane {
+    inset: max(var(--safe-top), 32px) 0 0;
+  }
+
+  .yatzy-table thead th {
+    height: 46px;
+  }
+
+  .yatzy-table tbody th {
+    --art: 16px;
+
+    height: 24px;
+    font-size: 14px;
+  }
+
+  .yatzy-table td {
+    font-size: 16px;
+  }
+
+  .yatzy-table tr[data-total='true'] > * {
     height: 34px;
   }
 }

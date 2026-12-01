@@ -130,7 +130,6 @@ function lastWrite(farPoints: number, morPoints = 1): Game {
       player: 'mor',
       dice: [5, 5, 5, 5, 6],
       marked: [false, false, false, false, false],
-      rerolled: [false, false, false, false, false],
       rolls: 1,
       chosen: 'chance',
     },
@@ -185,10 +184,16 @@ describe('YatzyTable', () => {
     expect(dice()[2]).toHaveAttribute('aria-pressed', 'true');
     expect(dice()[2]).toHaveAccessibleName('Terning, 2, slås om');
     expect(screen.getAllByText('Slå om')).toHaveLength(2);
+    // The button rolling the dice marked shows the arrow of rolling again, not the die.
+    expect(
+      screen.getByRole('button', { name: 'Slå 2 om' }).querySelector('.icon path'),
+    ).toHaveAttribute('d', 'M18.5 8.25A7.5 7.5 0 1 1 12 4.5M9.4 1.9 12.1 4.5 9.4 7.1');
     click('Slå 2 om');
+    expect(
+      screen.getByRole('button', { name: 'Slå 2 om' }).querySelector('.icon path'),
+    ).toHaveAttribute('d', 'M18.5 8.25A7.5 7.5 0 1 1 12 4.5M9.4 1.9 12.1 4.5 9.4 7.1');
     await wait(rolled);
     expect(last(onChange).turn.dice).toEqual([5, 5, 5, 5, 3]);
-    expect(document.querySelectorAll('.yatzy-badge')).toHaveLength(2);
 
     click('Tre ens, giver 15 point');
     expect(screen.getByRole('button', { name: 'Tre ens, giver 15 point, valgt' })).toHaveAttribute(
@@ -243,7 +248,19 @@ describe('YatzyTable', () => {
     click('Slå');
     expect(said()).toBe('Yatzy!');
     expect(chime).toHaveBeenCalledWith(chimes.right);
-    expect(screen.getByText('Yatzy!', { selector: '.yatzy-stamp' })).toBeInTheDocument();
+    const stamp = screen.getByText('Yatzy!', { selector: '.yatzy-stamp' });
+    expect(stamp).toHaveAttribute('data-side', 'right');
+  });
+
+  it('stamps a yatzy on the side away from the turn card', () => {
+    open({
+      ...playing,
+      turn: { ...playing.turn, player: 'mille', dice: [2, 2, 2, 2, 2], rolls: 1 },
+    });
+    expect(screen.getByText('Yatzy!', { selector: '.yatzy-stamp' })).toHaveAttribute(
+      'data-side',
+      'left',
+    );
   });
 
   it('says the last roll is the last, with no more marks to make', () => {
@@ -255,6 +272,9 @@ describe('YatzyTable', () => {
     expect(screen.queryByText('Slå om')).not.toBeInTheDocument();
     expect(dice()[0]).toBeDisabled();
     expect(screen.getByLabelText('Kast 3 af 3')).toBeInTheDocument();
+    // Before any upper box is written, the card says nothing of the bonus yet.
+    fireEvent.click(screen.getAllByRole('button', { name: 'Hele kortet' })[0] as HTMLElement);
+    expect(within(screen.getByRole('dialog')).queryByText(/til$/)).not.toBeInTheDocument();
   });
 
   it('shows the whole card from the header or the strip, and closes it', () => {
@@ -413,6 +433,7 @@ describe('YatzyTable', () => {
       people: many,
     });
     expect(container.querySelector('.yatzy-play')).toHaveAttribute('data-many', 'true');
-    expect(container.querySelector('.turn-strip')).toHaveAttribute('data-compact', 'true');
+    // One row of faces, never Meyer's two.
+    expect(container.querySelector('.turn-strip')).toHaveAttribute('data-compact', 'false');
   });
 });

@@ -26,8 +26,6 @@ export interface Turn {
   player: string;
   dice: readonly number[] | null;
   marked: readonly boolean[];
-  /** Which dice the last roll threw again, so they can show it until the next tap. */
-  rerolled: readonly boolean[];
   rolls: number;
   chosen: Box | null;
 }
@@ -56,7 +54,7 @@ const none = (): boolean[] => Array.from({ length: diceCount }, () => false);
 
 /** A turn not begun: no dice yet. */
 function freshTurn(player: string): Turn {
-  return { player, dice: null, marked: none(), rerolled: none(), rolls: 0, chosen: null };
+  return { player, dice: null, marked: none(), rolls: 0, chosen: null };
 }
 
 /** A new game for these players, being set up, the first in the list beginning. */
@@ -124,7 +122,6 @@ export function roll(game: Game, random: Random = fair): Game {
       ...game.turn,
       dice: thrown.map((again, at) => (again ? rollOne(random) : (dice?.[at] as number))),
       marked: none(),
-      rerolled: dice === null ? none() : thrown,
       rolls: rolls + 1,
       chosen: null,
     },
@@ -141,7 +138,6 @@ export function toggleMark(game: Game, at: number): Game {
     turn: {
       ...game.turn,
       marked: marked.map((mark, place) => (place === at ? !mark : mark)),
-      rerolled: none(),
       chosen: null,
     },
   };
@@ -276,7 +272,7 @@ function isCard(value: unknown): value is Card {
 
 function reviveTurn(value: unknown, seats: readonly string[]): Turn | null {
   if (typeof value !== 'object' || value === null) return null;
-  const { player, dice, marked, rerolled, rolls, chosen } = value as Record<string, unknown>;
+  const { player, dice, marked, rolls, chosen } = value as Record<string, unknown>;
   const valid =
     typeof player === 'string' &&
     seats.includes(player) &&
@@ -285,13 +281,12 @@ function reviveTurn(value: unknown, seats: readonly string[]): Turn | null {
         dice.length === diceCount &&
         dice.every((side: unknown) => isDie({ value: side, kept: false })))) &&
     isFlags(marked) &&
-    isFlags(rerolled) &&
     typeof rolls === 'number' &&
     Number.isInteger(rolls) &&
     rolls >= (dice === null ? 0 : 1) &&
     rolls <= (dice === null ? 0 : rollsPerTurn) &&
     (chosen === null || isBox(chosen));
-  return valid ? { player, dice, marked, rerolled, rolls, chosen } : null;
+  return valid ? { player, dice, marked, rolls, chosen } : null;
 }
 
 /**

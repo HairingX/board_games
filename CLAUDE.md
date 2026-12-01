@@ -243,7 +243,9 @@ game builds on them, and everything must stay smooth on a phone.
   solid box, a nought quiet in a dashed one, the boxes written sunk into the paper; nothing is
   greyed, as the owner asked it designed to best practice. Every box has a picture
   (`BoxArt.tsx`) for a child who cannot read. The bonus is a fine rule towards 63 with a tick
-  where three of each so far would be. The whole card is a sheet over the game
+  where three of each so far would be. Up to six players sit in one row of the strip, never
+  Meyer's two; with motion reduced the hand-over still waits, as the wait is for a second tap.
+  The whole card is a sheet over the game
   (`CardSheet.tsx`). The winner stands on the shared rosette on an indigo disc
   (`src/ui/Rosette.tsx`), with the rest in order, and "Ny rekord" or "Din bedste" from each
   player's best, kept apart under `yatzy/bedste` and put back if the last write is undone.

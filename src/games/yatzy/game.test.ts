@@ -57,7 +57,6 @@ describe('Yatzy', () => {
 
   it('rolls all five first, then only the dice marked, three times at most', () => {
     expect(rolled.turn).toMatchObject({ dice: [5, 5, 2, 5, 6], rolls: 1 });
-    expect(rolled.turn.rerolled).toEqual([false, false, false, false, false]);
     // Nothing marked: nothing to roll, so a habit tap does not throw the dice away.
     expect(canRoll(rolled)).toBe(false);
     expect(roll(rolled)).toBe(rolled);
@@ -67,9 +66,6 @@ describe('Yatzy', () => {
     const second = roll(marked, sides(5, 3));
     expect(second.turn).toMatchObject({ dice: [5, 5, 5, 5, 3], rolls: 2 });
     expect(second.turn.marked).toEqual([false, false, false, false, false]);
-    expect(second.turn.rerolled).toEqual([false, false, true, false, true]);
-    // A tap after the roll lets the marks of the roll go.
-    expect(toggleMark(second, 0).turn.rerolled).toEqual([false, false, false, false, false]);
     const third = roll(toggleMark(second, 4), sides(5));
     expect(third.turn).toMatchObject({ dice: [5, 5, 5, 5, 5], rolls: 3 });
     // No rolls left: dice can be neither marked nor rolled.
@@ -191,7 +187,6 @@ describe('Yatzy', () => {
     expect(broken({ turn: { ...playing.turn, dice: [1, 2, 3] } })).toEqual(fresh);
     expect(broken({ turn: { ...playing.turn, dice: [1, 2, 3, 4, 9] } })).toEqual(fresh);
     expect(broken({ turn: { ...playing.turn, marked: [true] } })).toEqual(fresh);
-    expect(broken({ turn: { ...playing.turn, rerolled: 'no' } })).toEqual(fresh);
     expect(broken({ turn: { ...playing.turn, rolls: 1.5 } })).toEqual(fresh);
     expect(broken({ turn: { ...playing.turn, rolls: 2 } })).toEqual(fresh);
     expect(broken({ turn: { ...rolled.turn, rolls: 4 } })).toEqual(fresh);

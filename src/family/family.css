@@ -112,6 +112,7 @@
   place-items: center;
   font-family: var(--font-display);
   font-weight: 600;
+  line-height: 1;
   color: var(--paper);
   border-radius: 50%;
 }

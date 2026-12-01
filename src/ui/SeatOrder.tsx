@@ -3,6 +3,7 @@ import { Avatar } from '../family/Avatar';
 import type { Profile } from '../family/family';
 import { Icon } from './Icon';
 import './SeatOrder.css';
+import './Stepper.css';
 
 interface Props {
   /** The players' ids in their order round the table. */

@@ -83,6 +83,7 @@ export function CardSheet({ players, cards, active, round, onClose }: Props) {
         aria-modal="true"
         aria-labelledby="yatzy-sheet-title"
       >
+        <span className="yatzy-sheet-grabber" aria-hidden="true" />
         <header className="yatzy-sheet-head">
           <h2 id="yatzy-sheet-title">
             <Icon name="scorecard" />
@@ -99,60 +100,64 @@ export function CardSheet({ players, cards, active, round, onClose }: Props) {
             <Icon name="close" />
           </button>
         </header>
-        <table className="yatzy-table">
-          <colgroup>
-            <col className="yatzy-table-names" />
-            {players.map((player) => (
-              <col key={player.id} />
-            ))}
-          </colgroup>
-          <thead>
-            <tr>
-              <td />
+        <div className="yatzy-table-wrap">
+          <table className="yatzy-table">
+            <colgroup>
+              <col className="yatzy-table-names" />
               {players.map((player) => (
-                <th key={player.id} scope="col" data-active={player.id === active}>
-                  <Avatar profile={player} size="tiny" />
-                  <span>{player.name}</span>
-                </th>
+                <col key={player.id} />
               ))}
-            </tr>
-          </thead>
-          <tbody>
-            {upperBoxes.map(boxRow)}
-            <tr data-sub="true">
-              <th scope="row">{t.sum}</th>
-              {players.map((player) => cell(player, formatNumber(locale, upper(cardOf(player)))))}
-            </tr>
-            <tr data-sub="true">
-              <th scope="row">
-                <span className="yatzy-row-name">
-                  <Icon name="star" />
-                  {t.bonus}
-                </span>
-              </th>
-              {players.map((player) => {
-                const card = cardOf(player);
-                return cell(
-                  player,
-                  bonusOf(card) > 0 ? (
-                    formatNumber(locale, bonus.worth)
-                  ) : bonusLost(card) ? (
-                    <span role="img" aria-label={t.noBonus}>
-                      <Icon name="starLost" />
-                    </span>
-                  ) : (
-                    <small>{t.toGo(bonus.at - upper(card))}</small>
-                  ),
-                );
-              })}
-            </tr>
-            {boxes.slice(upperBoxes.length).map(boxRow)}
-            <tr data-total="true">
-              <th scope="row">{t.total}</th>
-              {players.map((player) => cell(player, formatNumber(locale, total(cardOf(player)))))}
-            </tr>
-          </tbody>
-        </table>
+            </colgroup>
+            <thead>
+              <tr>
+                <td />
+                {players.map((player) => (
+                  <th key={player.id} scope="col" data-active={player.id === active}>
+                    <Avatar profile={player} size="tiny" />
+                    <span>{player.name}</span>
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {upperBoxes.map(boxRow)}
+              <tr data-sub="true">
+                <th scope="row">{t.sum}</th>
+                {players.map((player) => cell(player, formatNumber(locale, upper(cardOf(player)))))}
+              </tr>
+              <tr data-sub="true">
+                <th scope="row">
+                  <span className="yatzy-row-name">
+                    <Icon name="star" />
+                    {t.bonus}
+                  </span>
+                </th>
+                {players.map((player) => {
+                  const card = cardOf(player);
+                  return cell(
+                    player,
+                    bonusOf(card) > 0 ? (
+                      formatNumber(locale, bonus.worth)
+                    ) : bonusLost(card) ? (
+                      <span role="img" aria-label={t.noBonus}>
+                        <Icon name="starLost" />
+                      </span>
+                    ) : upperBoxes.some((box) => card[box] !== undefined) ? (
+                      <small>{t.toGo(bonus.at - upper(card))}</small>
+                    ) : (
+                      ''
+                    ),
+                  );
+                })}
+              </tr>
+              {boxes.slice(upperBoxes.length).map(boxRow)}
+              <tr data-total="true">
+                <th scope="row">{t.total}</th>
+                {players.map((player) => cell(player, formatNumber(locale, total(cardOf(player)))))}
+              </tr>
+            </tbody>
+          </table>
+        </div>
       </section>
     </div>
   );
