@@ -116,7 +116,7 @@ describe('the messages that are made from values', () => {
       'Move Mille one seat earlier / Move Mille one seat later / Mille, 1 life, has the cup / ' +
         'Mille, 3 lives / Mille, has the cup / Mille, out / From Mille / ' +
         'Only Mille may look / Did Mille have it? / Mille loses a life / Mille loses two lives / ' +
-        'Mille is out / Mille begins / Put the lid on and give the phone to Mille / ' +
+        'Mille is out / Mille begins / Hand it on to Mille / ' +
         'Yes: Mille loses a life / The dice show 6 and 2: 62 / Shaken by Mille / Pair of 4s / ' +
         '62 / Mille wins!',
     );

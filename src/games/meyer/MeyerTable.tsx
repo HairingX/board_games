@@ -288,9 +288,9 @@ export function MeyerTable({
   const handOver = (
     <Wide
       icon="lid"
-      title={t.lid}
-      // Beside the second chance it is narrower, so it says it shorter and the name stays whole.
-      sub={`${secondChance ? t.giveShort : t.giveTo} ${next.name}`}
+      // "Giv videre", as the table says it: "Send videre" is the house rule of passing unshaken.
+      title={t.handOn}
+      sub={`${t.giveTo} ${next.name}`}
       name={t.handOver(next.name)}
       who={next}
       dim={shaking !== null}

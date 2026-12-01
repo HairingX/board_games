@@ -156,7 +156,7 @@ describe('MeyerTable', () => {
     expect(table()).toHaveAccessibleName('Terningerne viser 6 og 6: Par 6');
     // Only the holder is marked; the next to get the cup is named on the button.
     expect(within(strip()).getByLabelText('Mor, 6 liv')).toBeInTheDocument();
-    click('Læg låget på og giv telefonen til Mor');
+    click('Giv videre til Mor');
     expect(chime).toHaveBeenCalledWith(cupDown);
     expect(turn()).toHaveAccessibleName('Mor, 6 liv, har bægeret');
     expect(line()).toBe('Fra Far');
@@ -187,9 +187,9 @@ describe('MeyerTable', () => {
     click('Det eller derover – ryst uden at kigge og send videre');
     expect(line()).toBe('Ryster …');
     expect(table()).toHaveAccessibleName('Bægeret rystes');
-    // While it rattles, the lid cannot be put on as well.
+    // While it rattles, it cannot be handed on as well.
     const handOver = screen.getByRole('button', {
-      name: 'Læg låget på og giv telefonen til Mille',
+      name: 'Giv videre til Mille',
     });
     expect(handOver).toHaveAttribute('data-dim', 'true');
     fireEvent.click(handOver);
@@ -205,9 +205,7 @@ describe('MeyerTable', () => {
     click('Ryst bægeret');
     await wait(shaken);
     expect(screen.queryByRole('button', { name: /Det eller derover/ })).not.toBeInTheDocument();
-    expect(
-      screen.getByRole('button', { name: 'Læg låget på og giv telefonen til Mille' }),
-    ).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Giv videre til Mille' })).toBeInTheDocument();
   });
 
   it('passes a cup on unshaken where the table plays so', async () => {
@@ -318,12 +316,12 @@ describe('MeyerTable', () => {
     open(begin(newGame(seats)));
     click('Ryst bægeret');
     await wait(shaken);
-    expect(document.querySelector('.meyer-wide-sub')).toHaveTextContent('og giv telefonen til Mor');
+    expect(document.querySelector('.meyer-wide-sub')).toHaveTextContent('til Mor');
     click('Skjul');
     expect(table()).toHaveAccessibleName('Bægeret står på bordet');
     click('Kig');
     expect(table()).toHaveAccessibleName('Terningerne viser 6 og 6: Par 6');
-    click('Læg låget på og giv telefonen til Mor');
+    click('Giv videre til Mor');
     // The choices do not grey while the phone is handed on; they only wait.
     const shake = document.querySelector('[aria-label="Ryst bægeret"]');
     expect(shake).toHaveAttribute('data-dim', 'false');
@@ -384,7 +382,7 @@ describe('MeyerTable', () => {
     click('Ryst bægeret');
     await wait(0);
     expect(line()).toBe('Kun Far må kigge');
-    click('Læg låget på og giv telefonen til Mor');
+    click('Giv videre til Mor');
     await wait(0);
     unmount();
     const again = open(begin(newGame(seats)));

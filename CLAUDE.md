@@ -210,15 +210,16 @@ game builds on them, and everything must stay smooth on a phone.
   shadow stays on the table) and is saved at once, so it can be neither made twice nor taken
   back; then the cup lifts and tips back, smaller, for the holder alone ("Kun Ida må kigge"),
   the dice named as Meyer reads them ("Meyer!", "Lille Meyer", "Par 4", "Kosteskaft!", "62").
-  "Læg låget på / og giv telefonen til → [face]" across the width hands it on with a knock: the
+  "Giv videre / til → [face]" across the width hands it on with a knock, worded as the table
+  says it, as the owner found "Læg låget på" was not what one does (and "Send videre" is the
+  house rule): the
   card slides to the next one still in (`nextAfter`), and input waits `settleMs` so a stray
   tap in the hand-over does nothing (the choices wait, without greying). "Det eller derover",
   as the owner and the table agree, is a real shake: the cup rattles unseen while "det eller
   derover" is said, and it goes on; it is never a plain passing on, which is the separate
   "Send videre" rule. As the owner plays it, it is mostly a second chance: a holder who shook,
   looked and got less than was said, and will not lie, shakes again unseen and passes it on
-  (the tile beside the hand-over, which then says "giv den til …" shorter, so the name stays
-  whole); a round's first cup has nothing to beat, so it is only handed over. Shaking unseen at
+  (the tile beside the hand-over); a round's first cup has nothing to beat, so it is only handed over. Shaking unseen at
   once, without looking first, stays on the cup passed on, as the owner chose to keep it. While looking, the holder can cover the dice again ("Skjul") before laying
   the phone down; opened again, a shaken cup stands closed with "Kig" on the table.
 - Lifted: the dice large on the baize, named, "Rystet af …", and, where a Meyer costs two, a
