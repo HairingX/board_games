@@ -165,7 +165,9 @@ game builds on them, and everything must stay smooth on a phone.
   minus first, then kind, name, colour, look, rule, advantage, whether it joins the total. The
   latest twenty throws are kept, each with "Igen"; "Nyt" makes a set of the table as it lies or
   of one the app comes with. Every side is drawn exactly as likely (`below` in
-  `src/lib/random.ts` on `fair`). The die's face of every kind and look is `src/ui/Die.tsx`;
+  `src/lib/random.ts` on `fair`). The die's face of every kind and look is `src/ui/Die.tsx`, each
+  kind drawn as it truly looks (a d10 face on: a long kite with a sharp top, as the owner
+  found a square-ish one odd);
   the kinds and their throws are `src/lib/dice.ts`; the coin's face is `src/ui/CoinFace.tsx`.
 - `docs/terninger-design.md` holds the owner's wishes, the research and the decisions.
 

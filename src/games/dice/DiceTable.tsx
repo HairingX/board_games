@@ -66,10 +66,10 @@ const shoulders: Readonly<Record<Kind, readonly [number, number]>> = {
   d4: [73, 46],
   d6: [96, 4],
   d8: [74, 27],
-  d10: [74, 21],
+  d10: [78, 17],
   d12: [78, 13],
   d20: [90, 26],
-  d100: [74, 21],
+  d100: [78, 17],
 };
 
 /** The tray's room before it is measured: a tall phone's. */
