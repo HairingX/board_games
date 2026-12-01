@@ -371,12 +371,12 @@
  */
 @container (max-height: 360px) {
   .meyer-stage[data-pill='true'][data-mode='lifted'] .meyer-roll {
-    --die-size: min(148px, calc((100cqw - 64px) / 2), calc(100cqh - 112px));
+    --die-size: min(148px, calc((100cqw - 136px) / 2), calc(100cqh - 112px));
 
     margin-bottom: 0;
   }
 
-  .meyer-said {
+  .meyer-stage .meyer-said {
     top: var(--space-4);
     right: var(--space-4);
     bottom: auto;
@@ -384,6 +384,15 @@
     justify-content: center;
     width: var(--touch);
     padding: 0;
+    translate: none;
+  }
+
+  /* While its holder looks, the dice take the low table alone; the cup steps aside. */
+  .meyer-stage[data-mode='looking'] .meyer-cup {
+    visibility: hidden;
+  }
+
+  .meyer-stage[data-mode='looking'] .meyer-roll {
     translate: none;
   }
 
@@ -456,6 +465,14 @@
   border-radius: var(--radius-pill);
   cursor: pointer;
   translate: -50% 0;
+}
+
+.meyer-stage .meyer-peek {
+  top: var(--space-4);
+  right: var(--space-4);
+  bottom: auto;
+  left: auto;
+  translate: none;
 }
 
 .meyer-peek .icon {
