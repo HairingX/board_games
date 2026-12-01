@@ -134,6 +134,10 @@ game builds on them, and everything must stay smooth on a phone.
   round. The table is kept per player as it lies. The rules every dice game shares are in
   `src/lib/dice.ts` (roll, keep, release, total, the pips' places) and the die's face, ivory
   with ink pips (`--die*` tokens), in `src/ui/Die.tsx`.
+- The owner wants it to grow into the one place for anything random at the table: dice of
+  every kind for Dungeons & Dragons and the like, groups of dice by meaning, a coin or a
+  two-sided die among them, and dice of glass or amber. `docs/terninger-design.md` holds the
+  owner's wishes, the research and the proposal, to be decided with the owner.
 
 ## Meyer
 
