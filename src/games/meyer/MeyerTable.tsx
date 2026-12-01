@@ -136,8 +136,7 @@ export function MeyerTable({
     ? { x: [0, -rock, rock, -rock, rock, 0], rotate: [0, -tilt, tilt, -tilt, tilt, 0] }
     : shown
       ? { x: 0, rotate: 0, y: -rise, opacity: 0 }
-      : // An empty cup stands open side up; a cup over dice stands upside down on them.
-        { x: 0, rotate: empty ? 180 : 0, y: 0, opacity: 1 };
+      : { x: 0, rotate: 0, y: 0, opacity: 1 };
   const name = dice && rollName(dice, game.rules);
   const called =
     name === null
@@ -250,7 +249,8 @@ export function MeyerTable({
             animate={cupMotion}
             transition={shaking ? { duration: shakeFor, ease: 'easeInOut' } : motionTokens.arrive}
           >
-            <CupArt />
+            {/* An empty cup stands open side up; a cup over dice stands upside down on them. */}
+            <CupArt variant={empty ? 'open' : 'down'} />
           </motion.div>
           {dice && (
             <div className="meyer-dice">

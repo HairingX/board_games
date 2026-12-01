@@ -78,6 +78,10 @@ const drawings = {
     </>
   ),
   pass: <path d="M4 17a8 8 0 0 1 14-6.5M18.5 4.5v6h-6" />,
+  /** "Det eller derover": a cup, and an arrow up beside it. */
+  higher: <path d="M5 7.5h7.5l1.6 10.5H3.4zM2 20.5h14M19.5 18.5V6.5M16.5 9.5l3-3 3 3" />,
+  undo: <path d="M9 13.5 4.5 9 9 4.5M4.5 9H14a5.5 5.5 0 0 1 0 11h-3.5" />,
+  arrow: <path d="M4 12h15M13 6l6 6-6 6" />,
   peek: (
     <>
       <path d="M2.5 12s3.5-6.5 9.5-6.5S21.5 12 21.5 12s-3.5 6.5-9.5 6.5S2.5 12 2.5 12z" />
