@@ -17,7 +17,7 @@ import { motionTokens } from '../../ui/motion';
 import { Sheet } from '../../ui/Sheet';
 import { SoundMenu } from '../../ui/SoundMenu';
 import { useBoxSize } from '../../ui/useBoxSize';
-import { labelSize, layout } from './layout';
+import { labelRow, labelSize, layout } from './layout';
 import {
   addSet,
   anyMarked,
@@ -64,7 +64,7 @@ interface Props {
 const shoulders: Readonly<Record<Kind, readonly [number, number]>> = {
   d2: [84, 16],
   d4: [73, 46],
-  d6: [88, 12],
+  d6: [96, 4],
   d8: [74, 27],
   d10: [74, 21],
   d12: [78, 13],
@@ -103,6 +103,7 @@ export function DiceTable({
   const [openedAt, setOpenedAt] = useState(0);
   const [said, setSaid] = useState('');
   const [tray, setTray] = useState<HTMLDivElement | null>(null);
+  const chips = useRef<HTMLUListElement>(null);
   const room = useBoxSize(tray, firstRoom);
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
   const set = chosenSet(player);
@@ -116,6 +117,15 @@ export function DiceTable({
     },
     [],
   );
+
+  // The chosen set's chip is brought into view, wherever the row of chips was scrolled.
+  const chosenId = set.id;
+  useEffect(() => {
+    // The chosen set always has its chip.
+    const row = chips.current as HTMLUListElement;
+    const chip = row.querySelector('[aria-checked="true"]') as HTMLElement;
+    row.scrollLeft = chip.offsetLeft - (row.clientWidth - chip.offsetWidth) / 2;
+  }, [chosenId]);
   const later = (ms: number, then: () => void) => {
     timers.current.push(setTimeout(then, ms));
   };
@@ -204,11 +214,12 @@ export function DiceTable({
   );
 
   const single = set.groups.length === 1;
-  const hints = !lay.compact && set.groups.reduce((sum, g) => sum + diceIn(g), 0) >= 2;
+  const hints = !lay.compact && set.groups.reduce((sum, g) => sum + g.count, 0) >= 2;
   const style = {
     '--d': `${String(lay.die)}px`,
     '--gap': `${String(lay.gap)}px`,
     '--fs': `${String(labelSize(lay.die))}px`,
+    '--label': `${String(labelRow(lay.die))}px`,
   } as CSSProperties;
 
   const lane = (g: Group, at: number) => {
@@ -318,15 +329,26 @@ export function DiceTable({
     at: number,
   ) => {
     const value = flicker ?? die.value;
-    const dropped = !(result.kept[place] as boolean);
+    // With advantage offered but neither chosen, the second d20's place waits, empty.
+    const waiting = g.advantage && place === 1 && set.lanes[at]?.edge === 'normal';
+    const dropped = !waiting && !(result.kept[place] as boolean);
     const turning = flicker !== null;
-    const natural = !dropped && result.natural !== null && !rolling ? result.natural : null;
+    const natural =
+      (result.kept[place] as boolean) && result.natural !== null && !rolling
+        ? result.natural
+        : null;
     const [x, y] = shoulders[g.kind];
     const way = place % 2 === 0 ? 1 : -1;
-    const { hop, turn } = motionTokens.dice;
-    const big = single ? 1 : 0.25;
+    const { hop, turn, laneHop, laneTurn } = motionTokens.dice;
     return (
-      <li key={place} className="dice-slot" data-kind={g.kind} data-dropped={dropped}>
+      <li
+        key={place}
+        className="dice-slot"
+        data-kind={g.kind}
+        data-dropped={dropped}
+        data-waiting={waiting}
+        aria-hidden={waiting || undefined}
+      >
         <motion.button
           type="button"
           className="dice-die"
@@ -335,7 +357,7 @@ export function DiceTable({
             t.die(groupName(g), t.kinds[g.kind], sideWord(g, die.value), die.marked, !dropped) +
             (natural === null ? '' : `, ${natural === 'highest' ? t.natural : t.naturalLow}`)
           }
-          disabled={rolling || spent(set)}
+          disabled={rolling || spent(set) || waiting}
           onClick={() => {
             sound.chime(tableSounds.flick);
             onChange(toggleMark(player, at, place));
@@ -343,8 +365,8 @@ export function DiceTable({
           animate={
             turning
               ? {
-                  rotate: [0, way * turn * big, way * (single ? 360 : 15)],
-                  y: [0, -hop * big, 0],
+                  rotate: single ? [0, way * turn, way * 360] : [0, way * laneTurn, 0],
+                  y: [0, -(single ? hop : laneHop), 0],
                 }
               : { rotate: 0, y: die.marked ? -6 : 0 }
           }
@@ -370,7 +392,15 @@ export function DiceTable({
           <span
             className="dice-mark"
             data-hidden={turning}
-            style={{ left: `${String(x)}%`, top: `${String(y)}%` }}
+            style={
+              // On the percentile die's pair, on the shoulder of the ones die, the second.
+              g.kind === 'd100'
+                ? {
+                    left: `calc(var(--d) + var(--gap) + var(--d) * ${String(x / 100)})`,
+                    top: `calc(var(--d) * ${String(y / 100)})`,
+                  }
+                : { left: `${String(x)}%`, top: `${String(y)}%` }
+            }
             aria-hidden="true"
           >
             <Icon name={g.icon} />
@@ -402,6 +432,7 @@ export function DiceTable({
             ) : (
               hints &&
               !rolling &&
+              !die.rerolled &&
               !spent(set) && (
                 <span className="dice-label" data-kind="hint">
                   <Icon name="reroll" />
@@ -483,7 +514,7 @@ export function DiceTable({
     <section className="dice play-screen">
       {header}
       <nav className="dice-sets" aria-label={t.sets}>
-        <ul className="dice-set-chips" role="radiogroup" aria-label={t.sets}>
+        <ul ref={chips} className="dice-set-chips" role="radiogroup" aria-label={t.sets}>
           {player.sets.map((one) => (
             <li key={one.id}>
               <button
@@ -547,7 +578,16 @@ export function DiceTable({
           <Icon name="history" />
         </button>
         <span className="dice-rolls">
-          {limited && t.rollOf(set.rolls, set.rollsPerRound as number)}
+          {limited && (
+            <>
+              {t.rollOf(set.rolls, set.rollsPerRound as number)}
+              <span className="dice-rolls-rings" aria-hidden="true">
+                {Array.from({ length: set.rollsPerRound as number }, (_, at) => (
+                  <i key={at} data-used={at < set.rolls} />
+                ))}
+              </span>
+            </>
+          )}
         </span>
         <span className="dice-result" aria-hidden="true">
           {result}
@@ -611,21 +651,47 @@ export function DiceTable({
                             <span className="dice-chip" aria-hidden="true">
                               <Icon name={g.icon} />
                             </span>
-                            {lying.dice.map((die, place) => (
-                              <span
-                                key={place}
-                                className="dice-history-side"
-                                data-dropped={!(r.kept[place] as boolean)}
-                              >
-                                {sideWord(g, die.value)}
-                              </span>
-                            ))}
+                            {lying.dice.map((die, place) => {
+                              const before = one.was[at]?.[place];
+                              return (
+                                <span
+                                  key={place}
+                                  className="dice-history-side"
+                                  data-dropped={!(r.kept[place] as boolean)}
+                                >
+                                  {die.rerolled && (
+                                    <span className="dice-history-was">
+                                      <Icon name="reroll" />
+                                      {/* A die rolled again was thrown, so what it was is known. */}
+                                      {sideWord(g, before as number)} →{' '}
+                                    </span>
+                                  )}
+                                  {sideWord(g, die.value)}
+                                </span>
+                              );
+                            })}
                             {totalWord(g, lying, r) !== null && (
                               <span className="dice-history-total">= {totalWord(g, lying, r)}</span>
                             )}
                           </span>
                         );
                       })}
+                      {one.groups.length > 1 &&
+                        ((whole) =>
+                          whole === null ? null : (
+                            <span className="dice-history-whole">
+                              {t.total} {formatNumber(locale, whole)}
+                            </span>
+                          ))(
+                          tableTotal({
+                            id: one.setId,
+                            name: one.set,
+                            groups: one.groups,
+                            lanes: one.lanes,
+                            rollsPerRound: null,
+                            rolls: 0,
+                          }),
+                        )}
                     </span>
                     {still && (
                       <button

@@ -339,6 +339,7 @@ export function GroupSetup({
               <DieFace value={kindValue(kind)} kind={kind} faces={kind === 'd2' ? g.faces : '12'} />
             </span>
             <span aria-hidden="true">{kind}</span>
+            {g.kind === kind && <Tick />}
           </button>
         ))}
       </div>
@@ -376,6 +377,7 @@ export function GroupSetup({
           >
             <Icon name={icon} />
             {t.names[key]}
+            {!own && 'key' in g.name && g.name.key === key && <Tick />}
           </button>
         ))}
         <button
@@ -389,6 +391,7 @@ export function GroupSetup({
         >
           <Icon name="pencil" />
           {t.ownWord}
+          {own && <Tick />}
         </button>
       </div>
       {own && (
@@ -420,6 +423,7 @@ export function GroupSetup({
                 }}
               >
                 <Icon name={icon} />
+                {g.icon === icon && <Tick />}
               </button>
             ))}
           </div>
@@ -465,11 +469,12 @@ export function GroupSetup({
               </span>
             </span>
             {t.looks[look]}
+            {g.look === look && <Tick />}
           </button>
         ))}
       </div>
 
-      {g.kind !== 'd2' && (
+      {g.kind !== 'd2' && !g.advantage && (
         <>
           <h3 className="dice-setup-section">{t.rule}</h3>
           <div className="segmented" role="radiogroup" aria-label={t.rule}>
@@ -557,5 +562,14 @@ export function GroupSetup({
         </button>
       </div>
     </section>
+  );
+}
+
+/** The tick on a choice made, so it never rests on colour alone. */
+function Tick() {
+  return (
+    <span className="dice-tick" aria-hidden="true">
+      <Icon name="check" />
+    </span>
   );
 }

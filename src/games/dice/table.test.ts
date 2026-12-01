@@ -79,7 +79,8 @@ describe('the dice table', () => {
     const player = only(newSet({ key: 'dice' }, [group({ count: 3 })], null, sides(1, 2, 3)));
     const all = rollAll(player, sides(4, 5, 6), 10);
     expect(chosenSet(all).lanes[0]?.dice.map((die) => die.value)).toEqual([4, 5, 6]);
-    expect(chosenSet(all).rolls).toBe(1);
+    // The set lay thrown: this is its second roll.
+    expect(chosenSet(all).rolls).toBe(2);
     expect(all.history[0]).toMatchObject({ at: 10, was: [[1, 2, 3]] });
     const marked = toggleMark(all, 0, 1);
     expect(anyMarked(chosenSet(marked))).toBe(true);
@@ -279,7 +280,7 @@ describe('setting a set up', () => {
   it('renames, sets the rolls of a round, copies, adds and takes out sets', () => {
     expect(renameSet(two, '  Min troldmand  ').name).toEqual({ own: 'Min troldmand' });
     expect(renameSet(two, '   ')).toBe(two);
-    expect(withRolls(two, 3)).toMatchObject({ rollsPerRound: 3, rolls: 0 });
+    expect(withRolls(two, 3)).toMatchObject({ rollsPerRound: 3, rolls: 1 });
     expect(withRolls(two, 9).rollsPerRound).toBe(5);
     expect(withRolls(two, 0).rollsPerRound).toBeNull();
     expect(withRolls(two, null).rollsPerRound).toBeNull();

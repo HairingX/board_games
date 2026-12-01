@@ -169,6 +169,7 @@
 }
 
 .dice-lane-head {
+  position: relative;
   display: flex;
   gap: var(--space-2);
   align-items: center;
@@ -182,25 +183,35 @@
   cursor: pointer;
 }
 
+/* 44 px to the finger, beyond the head's 32. */
+.dice-lane-head::after {
+  content: '';
+  position: absolute;
+  inset: -6px 0;
+}
+
+/* A long name gives way; the notation never does. */
 .dice-lane-name {
+  min-width: 0;
+  overflow: hidden;
   font-family: var(--font-display);
   font-size: 19px;
   font-weight: 600;
-  line-height: 1;
+  line-height: 1.1;
+  text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 /* The notation: a lowercase d, lining figures, one typeface everywhere. */
 .dice-lane-note {
+  flex: none;
   margin-left: 2px;
-  overflow: hidden;
   font-family: var(--font-display);
   font-size: 15px;
   font-weight: 500;
   line-height: 1;
   font-variant-numeric: lining-nums;
   color: var(--tray-muted);
-  text-overflow: ellipsis;
   white-space: nowrap;
 }
 
@@ -264,17 +275,23 @@
   min-width: 0;
 }
 
+/*
+ * The dice in rows of as many places as the layout gives (a percentile die takes two), the words
+ * under each in the row below: the sizes are those layout.ts measures with.
+ */
 .dice-row {
-  display: grid;
-  grid-template-columns: repeat(var(--per-row), var(--d));
-  gap: calc(var(--fs) * 1.55 + 12px) var(--gap);
-  justify-content: start;
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--label) + 4px) var(--gap);
+  align-content: center;
+  width: calc(var(--per-row) * var(--d) + (var(--per-row) - 1) * var(--gap));
   margin: 0;
-  padding: 6px 0 calc(var(--fs) * 1.55 + 8px);
+  padding: 6px 0 var(--label);
   list-style: none;
 }
 
 .dice-tray[data-single='true'] .dice-row {
+  row-gap: calc(var(--label) + 12px);
   justify-content: center;
   padding-top: 0;
 }
@@ -284,12 +301,31 @@
   padding-bottom: 6px;
 }
 
+/* Compact lanes: a shorter head, no words under the dice. */
+.dice-tray[data-compact='true'] .dice-lane {
+  grid-template-rows: 20px auto;
+}
+
+.dice-tray[data-compact='true'] .dice-lane-name {
+  font-size: 17px;
+}
+
+.dice-tray[data-compact='true'] .dice-chip {
+  width: 20px;
+  height: 20px;
+}
+
+.dice-tray[data-compact='true'] .dice-chip .icon {
+  width: 13px;
+  height: 13px;
+}
+
 /* The total, 24 px after the last die. */
 .dice-lane-total {
   flex: none;
   min-width: 1.2ch;
   margin-left: 24px;
-  padding-bottom: calc(var(--fs) * 1.55 + 8px);
+  padding-bottom: var(--label);
   font-family: var(--font-display);
   font-size: 38px;
   font-weight: 600;
@@ -314,10 +350,15 @@
   gap: 6px;
   width: 88px;
   margin-left: 10px;
-  padding-bottom: calc(var(--fs) * 1.55 + 8px);
+  padding-bottom: var(--label);
+}
+
+.dice-tray[data-compact='true'] .dice-edges {
+  padding-bottom: 6px;
 }
 
 .dice-edge {
+  position: relative;
   display: inline-flex;
   gap: 4px;
   align-items: center;
@@ -332,6 +373,13 @@
   border: 1px solid var(--frame-line);
   border-radius: 999px;
   cursor: pointer;
+}
+
+/* The finger's room, the pills' halves of their column. */
+.dice-edge::after {
+  content: '';
+  position: absolute;
+  inset: -3px -4px;
 }
 
 .dice-edge .icon {
@@ -357,6 +405,11 @@
 
 .dice-slot[data-kind='d100'] {
   width: calc(var(--d) * 2 + var(--gap));
+}
+
+/* Advantage offered but not chosen: the second d20's place waits, empty. */
+.dice-slot[data-waiting='true'] {
+  visibility: hidden;
 }
 
 .dice-die {
@@ -408,7 +461,7 @@
 
 /* The group's mark on the die's upper-right shoulder, never over a quarter of the die. */
 .dice-mark {
-  --m: clamp(14px, calc(var(--d) * 0.24), 22px);
+  --m: min(22px, calc(var(--d) * 0.26));
 
   position: absolute;
   z-index: 2;
@@ -528,6 +581,24 @@
   grid-template-columns: var(--touch) minmax(0, 1fr) auto;
   gap: 10px;
   align-items: center;
+}
+
+.dice-rolls-rings {
+  display: inline-flex;
+  gap: 4px;
+  margin-left: 8px;
+  vertical-align: -1px;
+}
+
+.dice-rolls-rings i {
+  width: 9px;
+  height: 9px;
+  border: 1.5px solid var(--tile-ink);
+  border-radius: 50%;
+}
+
+.dice-rolls-rings i[data-used='true'] {
+  background: var(--tile-ink);
 }
 
 .dice-rolls {
@@ -722,6 +793,7 @@
 
 .dice-history-group {
   display: inline-flex;
+  flex-wrap: nowrap;
   gap: 4px;
   align-items: center;
 }
@@ -749,6 +821,32 @@
 .dice-history-side[data-dropped='true'] {
   color: var(--text-muted);
   text-decoration: line-through;
+}
+
+.dice-history-group + .dice-history-group::before {
+  content: '·';
+  margin-right: 4px;
+  color: var(--text-muted);
+}
+
+.dice-history-was {
+  display: inline-flex;
+  gap: 2px;
+  align-items: center;
+  margin-right: 3px;
+  color: var(--text-muted);
+}
+
+.dice-history-was .icon {
+  width: 12px;
+  height: 12px;
+}
+
+.dice-history-whole {
+  font-family: var(--font-display);
+  font-size: 17px;
+  font-style: italic;
+  font-weight: 600;
 }
 
 .dice-history-total {
@@ -958,6 +1056,30 @@
 .dice-tile-choice[aria-checked='true'] {
   outline: 2px solid var(--game-chosen);
   outline-offset: -2px;
+}
+
+/* The tick on a choice made, so it never rests on colour alone. */
+.dice-tick {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  color: light-dark(var(--paper), var(--game));
+  background: var(--game-chosen);
+  border-radius: 50%;
+}
+
+.dice-tick .icon {
+  width: 13px;
+  height: 13px;
+  stroke-width: 2.6;
+}
+
+.dice-icon-choice {
+  position: relative;
 }
 
 .dice-tile-die {

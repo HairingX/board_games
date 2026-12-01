@@ -24,20 +24,35 @@ export interface Layout {
 /** The smallest a die is drawn, and the largest in lanes. */
 export const smallest = 36;
 const largest = 104;
-/** The lane's head, the advantage pills beside the dice, the total after them. */
+/** The lane's head (shorter when compact), the rule above a lane, the advantage pills beside
+ * the dice, and the total after them. */
 const head = 32;
+const compactHead = 20;
+const laneRule = 5;
 const pillsWide = 98;
 const totalWide = 72;
 
 /** The size of the words under a die, which grow with it, and the row they take. */
 export const labelSize = (die: number) => Math.round(Math.max(12, Math.min(16, die * 0.11)));
-const labelRow = (die: number) => Math.round(labelSize(die) * 1.55) + 8;
+export const labelRow = (die: number) => Math.round(labelSize(die) * 1.55) + 8;
 const gapFor = (die: number) => Math.max(8, Math.min(16, Math.round(die * 0.16)));
 
 /** How many places a group's dice take in a row: two for a percentile die, and for advantage. */
 export function slotsOf(group: Group): number {
   if (group.advantage) return 2;
   return group.kind === 'd100' ? group.count * 2 : group.count;
+}
+
+/**
+ * A lane's height, as Dice.css lays it: the rule and space above all but the first, the head,
+ * the space above the dice, the rows of dice with the words under each (none when compact), and
+ * the space below.
+ */
+export function laneHeight(rows: number, die: number, compact: boolean, first: boolean): number {
+  const above = first ? 0 : laneRule;
+  if (compact) return above + compactHead + 6 + rows * die + (rows - 1) * 10 + 6 + 6;
+  const words = labelRow(die);
+  return above + head + 6 + rows * die + (rows - 1) * (words + 4) + words + 6;
 }
 
 /** The largest dice that let these lanes fit, normal or compact. */
@@ -47,18 +62,17 @@ function lanes(
   height: number,
   compact: boolean,
 ): Layout & { fits: boolean } {
-  const laneHead = compact ? 26 : head + 6;
   const available = width - 8 - (compact ? 76 : totalWide);
   for (let die = largest; die >= smallest; die--) {
-    const words = compact ? 6 : labelRow(die);
     const gap = gapFor(die);
     const perRow = groups.map((g) =>
       Math.max(1, Math.floor((available - (g.advantage ? pillsWide : 0) + gap) / (die + gap))),
     );
     const rows = groups.map((g, at) => Math.ceil(slotsOf(g) / (perRow[at] as number)));
-    const tall =
-      rows.reduce((sum, count) => sum + laneHead + count * (die + words) + (count - 1) * 4, 0) +
-      groups.length * 6;
+    const tall = rows.reduce(
+      (sum, count, at) => sum + laneHeight(count, die, compact, at === 0),
+      0,
+    );
     if (tall <= height) return { die, gap, single: false, compact, perRow, fits: true };
   }
   return {

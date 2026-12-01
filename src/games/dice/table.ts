@@ -117,7 +117,7 @@ export interface DiceSet {
   rollsPerRound: number | null;
   /** The dice as they lie, one lane per group; never blank. */
   lanes: readonly Lane[];
-  /** How many rolls this round. */
+  /** How many rolls this round; a set lies thrown, so its first throw is the first roll. */
   rolls: number;
 }
 
@@ -199,7 +199,7 @@ export function newSet(
     groups,
     rollsPerRound,
     lanes: groups.map((g) => throwLane(g, random)),
-    rolls: 0,
+    rolls: 1,
   };
 }
 
@@ -529,7 +529,8 @@ export function renameSet(set: DiceSet, name: string): DiceSet {
 /** How many rolls a round has: none for free rolls, or one to five. */
 export function withRolls(set: DiceSet, rolls: number | null): DiceSet {
   const limit = rolls === null || rolls < 1 ? null : Math.min(mostRolls, rolls);
-  return { ...set, rollsPerRound: limit, rolls: 0 };
+  // The dice lie thrown, so the round counts them as its first roll.
+  return { ...set, rollsPerRound: limit, rolls: 1 };
 }
 
 /** A set added to the player's list and chosen. */

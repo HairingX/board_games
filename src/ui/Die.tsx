@@ -262,8 +262,8 @@ export function DieFace({
           const cy = across[Math.floor(place / 3)] as number;
           return see(look) ? (
             <g key={place}>
-              <circle className="die-pip-plate" cx={cx} cy={cy} r="9.5" />
-              <circle className="die-ink" cx={cx} cy={cy} r="6.6" />
+              <circle className="die-pip-plate" cx={cx} cy={cy} r="10.5" />
+              <circle className="die-ink" cx={cx} cy={cy} r="8" />
             </g>
           ) : (
             <circle key={place} className="die-ink" cx={cx} cy={cy} r="8.5" />

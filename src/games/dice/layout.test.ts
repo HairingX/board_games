@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { labelSize, layout, slotsOf, smallest } from './layout';
+import { labelSize, laneHeight, layout, slotsOf, smallest } from './layout';
 import { group } from './table';
 
 /** The tray on a tall phone, and on a short one. */
@@ -46,7 +46,7 @@ describe('the dice layout', () => {
   });
 
   it('keeps the words under the dice where going compact gives no larger dice', () => {
-    expect(layout([group({ count: 2 }), group({ count: 2 })], 160, 215)).toMatchObject({
+    expect(layout([group({ count: 2 }), group({ count: 2 })], 160, 220)).toMatchObject({
       compact: false,
       die: smallest,
     });
@@ -61,5 +61,14 @@ describe('the dice layout', () => {
     expect(labelSize(50)).toBe(12);
     expect(labelSize(120)).toBe(13);
     expect(labelSize(200)).toBe(16);
+  });
+});
+
+describe('a lane’s height', () => {
+  it('is measured as the styles lay it out', () => {
+    // The head, the space above, one row of 60 px dice, the words under them, the space below.
+    expect(laneHeight(1, 60, false, true)).toBe(32 + 6 + 60 + 27 + 6);
+    expect(laneHeight(2, 60, false, false)).toBe(5 + 32 + 6 + 120 + 31 + 27 + 6);
+    expect(laneHeight(2, 40, true, false)).toBe(5 + 20 + 6 + 80 + 10 + 6 + 6);
   });
 });

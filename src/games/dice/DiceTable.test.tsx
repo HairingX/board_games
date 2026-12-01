@@ -178,6 +178,10 @@ describe('DiceTable', () => {
       [...document.querySelectorAll('.dice-lane-total')].map((one) => one.textContent),
     ).toEqual(['', '4']);
     expect(result()).toBe('');
+    // Nor in the history.
+    click('Slå alle');
+    click('Seneste slag');
+    expect(screen.queryByText(/^I alt/)).not.toBeInTheDocument();
   });
 
   it('does nothing with taps while the dice tumble', async () => {
@@ -205,9 +209,13 @@ describe('DiceTable', () => {
     const { onChange, onEditGroup } = open(dnd, { random: of(6, 5, 5) });
     expect(screen.getByRole('region', { name: 'Angreb' })).toBeInTheDocument();
     expect(result()).toBe('I alt+=13');
-    // The second d20 does not count until advantage is chosen.
-    expect(dice()[1]).toHaveAccessibleName('Angreb, tyvesidet terning, 3, tæller ikke');
+    // The second d20's place waits, empty, until advantage or disadvantage is chosen.
+    expect(document.querySelector('.dice-slot[data-waiting="true"]')).not.toBeNull();
+    expect(dice()[1]).toBeDisabled();
     click('Fordel');
+    expect(document.querySelector('.dice-slot[data-waiting="true"]')).toBeNull();
+    expect(dice()[0]).toHaveAccessibleName('Angreb, tyvesidet terning, 14');
+    expect(dice()[1]).toHaveAccessibleName('Angreb, tyvesidet terning, 3, tæller ikke');
     expect(screen.getByRole('button', { name: 'Fordel' })).toHaveAttribute('aria-pressed', 'true');
     click('Ulempe');
     expect(last(onChange).sets[0]?.lanes[0]?.edge).toBe('disadvantage');
@@ -263,8 +271,9 @@ describe('DiceTable', () => {
   it('counts the rolls of a round, and begins a new round in their place', async () => {
     const yatzy = only(shippedSet('yatzy', sides(1, 1, 1, 1, 1)));
     const { onChange } = open(yatzy, { still: true });
-    expect(screen.getByText('Kast 0 af 3')).toBeInTheDocument();
-    click('Slå');
+    // The set lies thrown: that is its first roll.
+    expect(screen.getByText('Kast 1 af 3')).toBeInTheDocument();
+    expect(document.querySelectorAll('.dice-rolls-rings i[data-used="true"]')).toHaveLength(1);
     click('Slå');
     click('Slå');
     expect(screen.getByText('Kast 3 af 3')).toBeInTheDocument();
@@ -300,6 +309,18 @@ describe('DiceTable', () => {
     fireEvent.click(within(sheet).getByRole('button', { name: 'Slå Meyer igen' }));
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     expect(last(onChange).history).toHaveLength(2);
+  });
+
+  it('remembers a die rolled again, and the table’s total', async () => {
+    const dnd = only({ ...shippedSet('dnd'), lanes: [lane(14, 3), lane(6), lane(1, 3)] });
+    open(dnd, { still: true, random: of(6, 5) });
+    fireEvent.click(dice()[3] as HTMLButtonElement);
+    click('Slå 1 om');
+    click('Seneste slag');
+    const sheet = screen.getByRole('dialog', { name: 'Seneste slag' });
+    expect(within(sheet).getByText('1 →')).toBeInTheDocument();
+    expect(within(sheet).getByText('I alt 17')).toBeInTheDocument();
+    await wait(0);
   });
 
   it('leaves out "Igen" for a throw whose set is gone', () => {

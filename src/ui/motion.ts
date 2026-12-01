@@ -32,9 +32,10 @@ export const motionTokens = {
   coin: { seconds: 1.5, height: 130, bounce: 12, turns: 6, lands: 0.8 },
   /**
    * Dice rolled: how long they tumble, in seconds, how often a tumbling die shows another side
-   * meanwhile, and how high they hop and how far they turn, in pixels and degrees.
+   * meanwhile, and how high they hop and how far they turn, in pixels and degrees; in a lane
+   * of a crowded table only a little, so they never reach the lane's head or the next lane.
    */
-  dice: { seconds: 0.6, flicker: 0.07, hop: 18, turn: 200 },
+  dice: { seconds: 0.6, flicker: 0.07, hop: 18, turn: 200, laneHop: 4, laneTurn: 15 },
   /**
    * Meyer's cup: how long it is shaken, in seconds, and how far it rocks as it shakes, in
    * pixels and degrees; and how far it rises, in pixels, as it is lifted off the dice.

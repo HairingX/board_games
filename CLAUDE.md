@@ -144,7 +144,7 @@ game builds on them, and everything must stay smooth on a phone.
   see-through, the number always on a solid plate), a kind (d2 to d20 and d100, thrown as two
   ten-sided dice), how many, a plus or minus, and how it counts: the sum, the best or lowest
   few, or no sum (two d6 then read as Meyer reads them). One d20 may offer advantage and
-  disadvantage, two pills at the table. A natural highest is marked on any group keeping one
+  disadvantage, two pills at the table; until one is lit, the second d20's place waits, empty. A natural highest is marked on any group keeping one
   die, a natural lowest only on a d20, with a star and a word, never colour alone. A
   two-sided die is the app's brass coin (Krone/Plat), or a disc with Ja/Nej, 0/1 or 1/2.
 - A set (Meyer, Yatzy with three rolls a round, Ludo, a D&D attack, and the player's own) is
@@ -157,7 +157,8 @@ game builds on them, and everything must stay smooth on a phone.
 - Rolling again, as the owner decided for every game: a tap marks a die (lifted, a dashed ring,
   "↻ Slå om"), the big button says what it rolls ("Slå alle", "Slå 2 om"), the marks go with
   the roll, and a die rolled again wears a ↻ until the next tap; while any is marked a group's
-  own "Slå" waits. No locks. A set with a number of rolls counts "Kast 2 af 3", and its spent
+  own "Slå" waits. No locks. A set with a number of rolls counts "Kast 2 af 3" (it lies thrown,
+  so that throw is its first roll), and its spent
   round's big button starts a new one, which throws at once, so no die lies blank.
 - Setting up is a step apart (places `saet` and `saet/<group>`): the set's name, its groups, a
   group more, rolls per round, and taking it out (asking first); a group's count and plus or
