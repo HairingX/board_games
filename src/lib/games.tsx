@@ -3,7 +3,7 @@ import type { Audience, Profile } from '../family/family';
 import { about as coin } from '../games/coin/about';
 import { about as dice } from '../games/dice/about';
 import { about as meyer } from '../games/meyer/about';
-import { CupArt } from '../games/meyer/CupArt';
+import { AbacusEmblem, CarEmblem, CoinEmblem, CupEmblem, DieEmblem } from '../ui/GameEmblems';
 import { about as parkort, languages as parkortLanguages } from '../games/parkort/about';
 import { Emblem } from '../games/parkort/Emblem';
 import { locales, type Locale, type Translations } from '../i18n/locales';
@@ -132,7 +132,7 @@ export const games: readonly GameInfo[] = [
       en: { title: 'Sum Quest', description: 'An adventure where sums defeat monsters.' },
     },
     languages: locales,
-    icon: '🧮',
+    icon: <AbacusEmblem />,
     audience: 'alle',
     players: { min: 1, max: 6, progress: 'hver' },
     colors: { card: '#1f4e5a', accent: '#e9c46a' },
@@ -145,7 +145,7 @@ export const games: readonly GameInfo[] = [
     id: 'plat-eller-krone',
     about: coin,
     languages: locales,
-    icon: '🪙',
+    icon: <CoinEmblem />,
     audience: 'alle',
     players: { min: 1, max: 1, progress: 'hver' },
     colors: { card: '#2c3a4f', accent: '#d2b06a' },
@@ -155,7 +155,7 @@ export const games: readonly GameInfo[] = [
     id: 'terninger',
     about: dice,
     languages: locales,
-    icon: '🎲',
+    icon: <DieEmblem />,
     audience: 'alle',
     players: { min: 1, max: 1, progress: 'hver' },
     colors: { card: '#5a2d2a', accent: '#e8d3b0' },
@@ -165,7 +165,7 @@ export const games: readonly GameInfo[] = [
     id: 'meyer',
     about: meyer,
     languages: locales,
-    icon: <CupArt size={34} />,
+    icon: <CupEmblem />,
     audience: 'alle',
     players: { min: 2, max: 10, progress: 'sammen' },
     colors: { card: '#2f4a3a', accent: '#d9b98a' },
@@ -180,7 +180,7 @@ export const games: readonly GameInfo[] = [
       en: { title: 'Road Trip Quiz', description: 'General knowledge for the whole car.' },
     },
     languages: ['da'],
-    icon: '🚗',
+    icon: <CarEmblem />,
     audience: 'alle',
     players: { min: 1, max: 6, progress: 'hver' },
     colors: { card: '#9e4a30', accent: '#eed9b7' },

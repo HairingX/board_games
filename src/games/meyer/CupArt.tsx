@@ -18,20 +18,15 @@ const band = (top: number, bottom: number) =>
 
 /**
  * A dice cup of leather, upside down on the table, drawn as SVG in its own box so it scales as
- * one, also as the game's icon, `size` pixels square: our own cup, in flat tones rather than
+ * one: our own cup, in flat tones rather than
  * gradients, as the app's look asks, a lighter panel where the light falls and a darker one in
  * the shade; its closed top with a stitched ring, a brass band with studs, a stitched diamond
  * on its front, and a rolled, stitched rim at its mouth on the table, a soft shadow under it.
  * Its colours are set on it (`--cup-*`), so it needs no style sheet.
  */
-export function CupArt({ size }: { size?: number }) {
+export function CupArt() {
   return (
-    <svg
-      className="cup-art"
-      viewBox="0 0 120 132"
-      aria-hidden="true"
-      {...(size === undefined ? {} : { width: size, height: size })}
-    >
+    <svg className="cup-art" viewBox="0 0 120 132" aria-hidden="true">
       <ellipse cx="60" cy="122" rx="54" ry="7" style={fill('--shadow-far')} />
       <path d="M30 16 H90 L104 112 H16 Z" style={fill('--cup-leather')} />
       <path d="M30 16 H43 L33 112 H16 Z" style={fill('--cup-light')} />

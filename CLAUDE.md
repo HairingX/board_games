@@ -700,7 +700,12 @@ gradients, glow or glass.
   `src/lib/games.tsx`), set as `--game`, `--game-accent` and `--on-game`; buttons and tiles use
   them. Whatever is chosen is marked with `--game-chosen`, the game's colour in the
   light theme and its accent in the dark, as a dark game colour vanishes on a dark page, and
-  with a tick, so it never rests on colour alone. The home screen's tiles look like the backs of the game's cards.
+  with a tick, so it never rests on colour alone. The home screen's tiles look like the backs
+  of the game's cards, two by two, each with only its emblem and name (the description is said
+  to screen readers), so a child finds a game by its picture; the app's name is on the start
+  screen, not again at home. Every game's emblem is a line drawing in its accent
+  (`src/ui/GameEmblems.tsx`, and Parkort's rings), never an emoji, which looks different on
+  every phone. Children see only games they can open, not those still to come.
 - Cards are real card proportions and drawn as SVG in the card's own box, with sizes in `cqw`
   so they scale as one. Parkort's cards (`src/games/parkort/CardFaces.tsx`) are 7:12, like
   tarot cards: an aubergine back with a brass double frame, rays and a medallion with the

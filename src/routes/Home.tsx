@@ -22,11 +22,14 @@ interface Props {
 }
 
 /**
- * The games the player may play, who is playing, and a note when a new version of the app is
- * ready. Grown-ups open the settings from here; children never see them.
+ * The games the player may play, as the backs of their cards two by two, each with its emblem
+ * and name, so a child who cannot read finds a game by its picture; and who is playing.
+ * Grown-ups open the settings from here; children never see them, nor games still to come.
  */
 export function Home({ games, player, onSwitch, onSettings }: Props) {
   const t = useMessages(appText);
+  /** A child sees only the games they can open: a tile that cannot be opened only frustrates. */
+  const shown = player.role === 'barn' ? games.filter((game) => game.Screen) : games;
   return (
     <>
       <div className="player">
@@ -50,16 +53,13 @@ export function Home({ games, player, onSwitch, onSettings }: Props) {
           </button>
         )}
       </div>
-      <header className="home-header">
-        <h1 className="home-title">{appMeta.name}</h1>
-        <p>{t.tagline}</p>
-      </header>
+      <h1 className="visually-hidden">{appMeta.name}</h1>
 
-      {games.length === 0 ? (
+      {shown.length === 0 ? (
         <p className="home-empty">{t.noGames}</p>
       ) : (
         <ul className="home-games">
-          {games.map((game, index) => (
+          {shown.map((game, index) => (
             <li
               key={game.id}
               style={{ ...gameTheme(game), '--delay': `${String(index * 60)}ms` } as CSSProperties}
@@ -96,7 +96,7 @@ function TileContent({ game }: { game: GameInfo }) {
         <strong>
           <GameName about={game.about} />
         </strong>
-        <span>{description}</span>
+        <span className="visually-hidden">{description}</span>
         {!game.languages.includes(locale) && (
           <span className="tile-language">
             {writtenIn(formatLanguages(locale, game.languages))}

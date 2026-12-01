@@ -65,6 +65,19 @@ describe('Home', () => {
     expect(screen.queryByRole('link')).not.toBeInTheDocument();
   });
 
+  it('shows a child only the games they can open', () => {
+    render(
+      <Home
+        games={[playable, { ...upcoming, audience: 'alle' }]}
+        player={mille}
+        onSwitch={() => undefined}
+        onSettings={() => undefined}
+      />,
+    );
+    expect(screen.getByRole('link', { name: /Regnespil/ })).toBeInTheDocument();
+    expect(screen.queryByText('Kommer snart')).not.toBeInTheDocument();
+  });
+
   it('greets the player, lets them switch, and offers grown-ups the settings only', () => {
     const onSwitch = vi.fn();
     const onSettings = vi.fn();
