@@ -134,28 +134,39 @@ game builds on them, and everything must stay smooth on a phone.
 
 ## Terninger
 
-- Dice on the table (`src/games/dice/`), for one, so they open at once: from one to ten
-  (`fewest`, `most`), two to begin with, as for Meyer. "Slå" rolls them: they rattle (tones
-  made in the phone, `diceRattle`), tumble and show other sides as they turn, and land on the
-  sides chosen fairly as they began (`below` in `src/lib/random.ts` on `fair`, exactly even for
-  a die of any size, drawing again where a draw would favour some sides); the sum and the roll's number show, and the
-  sides and sum are said to screen readers. A die tapped after a roll is locked: lifted,
-  ringed in the game's chosen colour and wearing a lock with "Låst", never colour alone; "Slå
-  de ulåste" rolls the rest, and "Ny runde" lets them all go. Changing how many begins a new
-  round. The table is kept per player as it lies. The rules every dice game shares are in
-  `src/lib/dice.ts` (roll, keep, release, total, the pips' places) and the die's face, ivory
-  with ink pips (`--die*` tokens), in `src/ui/Die.tsx`.
-- The owner wants it to grow into the one place for anything random at the table: dice of
-  every kind for Dungeons & Dragons and the like, groups of dice by meaning, a coin or a
-  two-sided die among them, and dice of glass or amber. `docs/terninger-design.md` holds the
-  owner's wishes, the research and the proposal. Decided by the owner: dice lie in groups,
-  each with a name, an icon, a colour and its own total, rolled alone or with the rest; of
-  D&D, a plus or minus per group, advantage and disadvantage, keeping the highest few, and a
-  natural highest and lowest marked, never colour alone; glass and amber may be partly
-  see-through on the dice, the number always on a solid plate (the rule against glass holds
-  for the app's own surfaces); sets of dice saved by name belong to each player; and one way to
-  roll again for every game, replacing the lock: a tap marks a die to be rolled again, shown by
-  a picture on it, and the button says what it rolls ("Slå alle", "Slå 2 om").
+- The dice table (`src/games/dice/`), the one place for anything random at the table, as the
+  owner asked, designed (a designer's spec and mockups, a usability and a visual critic) before
+  it was built. For one, so it opens at once; each player's sets kept on the phone
+  (`revivePlayer`, which keeps dice saved before there were sets as a set of their own).
+- Dice lie in groups (`table.ts`), each with a name (offered, as Angreb with a sword, or the
+  player's own word and picture), a colour (eight, `--group-*`, differing in lightness too), a
+  look (ivory, glass, amber, stone, brass, wood, `--die-<look>*`; glass and amber partly
+  see-through, the number always on a solid plate), a kind (d2 to d20 and d100, thrown as two
+  ten-sided dice), how many, a plus or minus, and how it counts: the sum, the best or lowest
+  few, or no sum (two d6 then read as Meyer reads them). One d20 may offer advantage and
+  disadvantage, two pills at the table. A natural highest is marked on any group keeping one
+  die, a natural lowest only on a d20, with a star and a word, never colour alone. A
+  two-sided die is the app's brass coin (Krone/Plat), or a disc with Ja/Nej, 0/1 or 1/2.
+- A set (Meyer, Yatzy with three rolls a round, Ludo, a D&D attack, and the player's own) is
+  chosen with one tap from the chips under the header and lies as it was left; at most four
+  groups and twelve dice. One group lies large in the middle; several lie in lanes, each with
+  its chip, name, notation ("1d20 + 5"), its own "Slå", and its total; crowded lanes go compact
+  (`layout.ts`: one die size per set and phone, worked out from the tray's room, never in play).
+  Each die wears its group's icon on its shoulder. Under the tray, one group's sum or word, or
+  the groups' sum written out with their chips ("I alt [Skade] + [Ild] = 18").
+- Rolling again, as the owner decided for every game: a tap marks a die (lifted, a dashed ring,
+  "↻ Slå om"), the big button says what it rolls ("Slå alle", "Slå 2 om"), the marks go with
+  the roll, and a die rolled again wears a ↻ until the next tap; while any is marked a group's
+  own "Slå" waits. No locks. A set with a number of rolls counts "Kast 2 af 3", and its spent
+  round's big button starts a new one, which throws at once, so no die lies blank.
+- Setting up is a step apart (places `saet` and `saet/<group>`): the set's name, its groups, a
+  group more, rolls per round, and taking it out (asking first); a group's count and plus or
+  minus first, then kind, name, colour, look, rule, advantage, whether it joins the total. The
+  latest twenty throws are kept, each with "Igen"; "Nyt" makes a set of the table as it lies or
+  of one the app comes with. Every side is drawn exactly as likely (`below` in
+  `src/lib/random.ts` on `fair`). The die's face of every kind and look is `src/ui/Die.tsx`;
+  the kinds and their throws are `src/lib/dice.ts`; the coin's face is `src/ui/CoinFace.tsx`.
+- `docs/terninger-design.md` holds the owner's wishes, the research and the decisions.
 
 ## Meyer
 

@@ -14,7 +14,7 @@ import { SoundMenu } from '../../ui/SoundMenu';
 import type { GameAbout } from '../../lib/games';
 import type { Translations } from '../../i18n/locales';
 import { counts, sides, streak, toss, tossed, type Side, type Tosses } from './coin';
-import { CoinFace } from './CoinFace';
+import { CoinFace } from '../../ui/CoinFace';
 import { text } from './text';
 import './Coin.css';
 

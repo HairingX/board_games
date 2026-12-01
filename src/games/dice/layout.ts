@@ -1,0 +1,107 @@
+import type { Group } from './table';
+
+/*
+ * How large the dice are drawn: one size for the whole tray, worked out from the room the tray
+ * has when a set is chosen or changed or the phone turns, never while playing, so nothing jumps.
+ * One group lies large in the middle in balanced rows; several lie in lanes, one under the
+ * other, each with its name above; crowded lanes go compact, without the row of words under
+ * the dice, where that gives larger dice.
+ */
+
+export interface Layout {
+  /** The size of a die, in pixels. */
+  die: number;
+  /** The space between dice in a row. */
+  gap: number;
+  /** One group, without lanes. */
+  single: boolean;
+  /** Crowded lanes: no row of words under the dice. */
+  compact: boolean;
+  /** How many dice a row holds, one group's or each lane's. */
+  perRow: readonly number[];
+}
+
+/** The smallest a die is drawn, and the largest in lanes. */
+export const smallest = 36;
+const largest = 104;
+/** The lane's head, the advantage pills beside the dice, the total after them. */
+const head = 32;
+const pillsWide = 98;
+const totalWide = 72;
+
+/** The size of the words under a die, which grow with it, and the row they take. */
+export const labelSize = (die: number) => Math.round(Math.max(12, Math.min(16, die * 0.11)));
+const labelRow = (die: number) => Math.round(labelSize(die) * 1.55) + 8;
+const gapFor = (die: number) => Math.max(8, Math.min(16, Math.round(die * 0.16)));
+
+/** How many places a group's dice take in a row: two for a percentile die, and for advantage. */
+export function slotsOf(group: Group): number {
+  if (group.advantage) return 2;
+  return group.kind === 'd100' ? group.count * 2 : group.count;
+}
+
+/** The largest dice that let these lanes fit, normal or compact. */
+function lanes(
+  groups: readonly Group[],
+  width: number,
+  height: number,
+  compact: boolean,
+): Layout & { fits: boolean } {
+  const laneHead = compact ? 26 : head + 6;
+  const available = width - 8 - (compact ? 76 : totalWide);
+  for (let die = largest; die >= smallest; die--) {
+    const words = compact ? 6 : labelRow(die);
+    const gap = gapFor(die);
+    const perRow = groups.map((g) =>
+      Math.max(1, Math.floor((available - (g.advantage ? pillsWide : 0) + gap) / (die + gap))),
+    );
+    const rows = groups.map((g, at) => Math.ceil(slotsOf(g) / (perRow[at] as number)));
+    const tall =
+      rows.reduce((sum, count) => sum + laneHead + count * (die + words) + (count - 1) * 4, 0) +
+      groups.length * 6;
+    if (tall <= height) return { die, gap, single: false, compact, perRow, fits: true };
+  }
+  return {
+    die: smallest,
+    gap: 8,
+    single: false,
+    compact,
+    perRow: groups.map(() => 1),
+    fits: false,
+  };
+}
+
+/** How a set's dice lie in a tray of this size. */
+export function layout(groups: readonly Group[], width: number, height: number): Layout {
+  if (groups.length === 1) {
+    // One group: balanced rows (3 + 2, never 2 + 2 + 1), fewer rows unless that costs over 12 %.
+    const count = slotsOf(groups[0] as Group);
+    const cap = count <= 2 ? 136 : count <= 4 ? 120 : count <= 6 ? 100 : 84;
+    let best: Layout | null = null;
+    for (let rows = 1; rows <= count; rows++) {
+      const perRow = Math.ceil(count / rows);
+      let die = cap;
+      while (
+        die > smallest &&
+        (perRow * die + (perRow - 1) * gapFor(die) > width - 28 ||
+          rows * (die + labelRow(die)) + (rows - 1) * 12 > height - 16)
+      ) {
+        die--;
+      }
+      if (best === null || die > best.die * 1.12) {
+        best = { die, gap: gapFor(die), single: true, compact: false, perRow: [perRow] };
+      }
+    }
+    return best as Layout;
+  }
+  const normal = lanes(groups, width, height, false);
+  const compact = lanes(groups, width, height, true);
+  const pick = normal.fits && (normal.die >= 56 || compact.die <= normal.die) ? normal : compact;
+  return {
+    die: pick.die,
+    gap: pick.gap,
+    single: false,
+    compact: pick.compact,
+    perRow: pick.perRow,
+  };
+}

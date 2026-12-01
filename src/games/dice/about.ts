@@ -5,7 +5,10 @@ import type { GameAbout } from '../../lib/games';
 export const about: Translations<GameAbout> = {
   da: {
     title: 'Terninger',
-    description: 'Slå med terningerne, lås dem I vil beholde, og slå igen.',
+    description: 'Alle slags terninger og mønter, i bunker med hver sin betydning.',
   },
-  en: { title: 'Dice', description: 'Roll the dice, lock the ones to keep, and roll again.' },
+  en: {
+    title: 'Dice',
+    description: 'Every kind of die and coin, in groups that each mean something.',
+  },
 };

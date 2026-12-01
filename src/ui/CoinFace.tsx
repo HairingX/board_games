@@ -1,4 +1,7 @@
-import type { Side } from './coin';
+import './CoinFace.css';
+
+/** A coin's two sides: the crown, and the value ("plat"). */
+export type CoinSide = 'krone' | 'plat';
 
 /** The beads round a coin's rim, evenly spaced. */
 const beads = Array.from({ length: 40 }, (_, index) => (index / 40) * Math.PI * 2);
@@ -8,7 +11,7 @@ const beads = Array.from({ length: 40 }, (_, index) => (index / 40) * Math.PI * 
  * real one, in brass, with a beaded rim and a fine ring; the crown on one side, and on the
  * other the value, a "1", as a coin's "plat" side shows it.
  */
-export function CoinFace({ side }: { side: Side }) {
+export function CoinFace({ side }: { side: CoinSide }) {
   return (
     <svg className="coin-art" viewBox="0 0 100 100" aria-hidden="true">
       <circle cx="50" cy="50" r="49" className="coin-metal" />

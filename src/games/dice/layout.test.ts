@@ -1,0 +1,65 @@
+import { describe, expect, it } from 'vitest';
+import { labelSize, layout, slotsOf, smallest } from './layout';
+import { group } from './table';
+
+/** The tray on a tall phone, and on a short one. */
+const tall = [326, 413] as const;
+const short = [311, 297] as const;
+
+describe('the dice layout', () => {
+  it('lays one group large, in balanced rows', () => {
+    expect(layout([group({ count: 2 })], ...tall)).toMatchObject({
+      die: 136,
+      single: true,
+      perRow: [2],
+    });
+    const yatzy = layout([group({ count: 5 })], ...tall);
+    expect(yatzy.perRow).toEqual([3]);
+    expect(yatzy.die).toBeGreaterThan(80);
+    expect(layout([group({ count: 12 })], ...short).perRow[0]).toBeGreaterThanOrEqual(4);
+    expect(layout([group({ count: 4 })], ...tall).die).toBeLessThanOrEqual(120);
+  });
+
+  it('counts two places for a percentile die and for advantage', () => {
+    expect(slotsOf(group({ kind: 'd100', count: 2 }))).toBe(4);
+    expect(slotsOf(group({ kind: 'd20', count: 1, advantage: true }))).toBe(2);
+    expect(slotsOf(group({ count: 3 }))).toBe(3);
+  });
+
+  it('lays several groups in lanes, going compact only when that gives larger dice', () => {
+    const dnd = [
+      group({ kind: 'd20', count: 1, advantage: true }),
+      group({ kind: 'd8', count: 1 }),
+      group({ count: 2 }),
+    ];
+    const roomy = layout(dnd, ...tall);
+    expect(roomy).toMatchObject({ single: false, compact: false });
+    expect(roomy.die).toBeGreaterThanOrEqual(56);
+    const crowded = [
+      group({ count: 4, rule: 'best', keep: 3 }),
+      group({ kind: 'd8', count: 5 }),
+      group({ kind: 'd12', count: 1 }),
+      group({ kind: 'd100', count: 1 }),
+    ];
+    expect(layout(crowded, ...tall).compact).toBe(true);
+    expect(layout(crowded, ...short).die).toBeGreaterThanOrEqual(smallest);
+  });
+
+  it('keeps the words under the dice where going compact gives no larger dice', () => {
+    expect(layout([group({ count: 2 }), group({ count: 2 })], 160, 215)).toMatchObject({
+      compact: false,
+      die: smallest,
+    });
+  });
+
+  it('draws the smallest dice where nothing fits', () => {
+    const many = Array.from({ length: 4 }, () => group({ count: 3 }));
+    expect(layout(many, 200, 100)).toMatchObject({ die: smallest, compact: true });
+  });
+
+  it('grows the words under a die with it, within limits', () => {
+    expect(labelSize(50)).toBe(12);
+    expect(labelSize(120)).toBe(13);
+    expect(labelSize(200)).toBe(16);
+  });
+});

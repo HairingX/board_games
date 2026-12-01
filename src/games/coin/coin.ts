@@ -1,7 +1,8 @@
+import type { CoinSide } from '../../ui/CoinFace';
 import { fair, type Random } from '../../lib/random';
 
 /** The two sides of a coin: the crown, and the side with its value, "plat" in Danish. */
-export type Side = 'krone' | 'plat';
+export type Side = CoinSide;
 export const sides: readonly Side[] = ['krone', 'plat'];
 
 /** The tosses so far, the latest last; only the latest few are kept. */

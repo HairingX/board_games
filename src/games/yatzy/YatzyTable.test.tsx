@@ -306,7 +306,7 @@ describe('YatzyTable', () => {
     click('Luk');
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     fireEvent.click(strip as HTMLElement);
-    fireEvent.click(document.querySelector('.yatzy-sheet-scrim') as HTMLElement);
+    fireEvent.click(document.querySelector('.sheet-scrim') as HTMLElement);
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 

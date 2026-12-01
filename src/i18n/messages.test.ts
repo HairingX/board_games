@@ -88,7 +88,6 @@ describe('the messages that are made from values', () => {
     );
     expect(t.fresh('Mille')).toBe('No game is going for Mille, so a new one begins.');
     expect(coinText.en.landed('Heads')).toBe('Heads!');
-    expect(diceText.en.die(2, 6)).toBe('Die 2 shows 6');
     const m = meyerText.en;
     expect(
       [
@@ -166,8 +165,36 @@ describe('the messages that are made from values', () => {
         'Mille wrote 21 in House. It’s Oscar’s turn. / Mille wins! / Mille and Oscar win! / ' +
         'with 280 points / Your best: 287 / Mille starts',
     );
-    expect(diceText.en.rolls(3)).toBe('Roll 3');
-    expect(diceText.en.landed('1 and 6', 7)).toBe('1 and 6. Sum 7.');
+    const d = diceText.en;
+    expect(
+      [
+        d.editSet('Mine'),
+        d.reroll(2),
+        d.rollGroup('Fire'),
+        d.rollOf(2, 3),
+        d.editGroup('Fire', '2d6'),
+        d.die('Fire', 'six-sided die', '6', true, false),
+        d.die('Fire', 'six-sided die', '6', false, true),
+        d.landed(['Fire: 6, 6', 'Total 12']),
+        d.groupSaid('Fire', '6', null),
+        d.groupSaid('Fire', '6', '6'),
+        d.rerolled('Fire', 1, 6),
+        d.list(['1', '2']),
+        d.rollAgain('Mine'),
+        d.groupsAndDice(1, 1),
+        d.groupsAndDice(2, 3),
+        d.removeSetQuestion('Mine'),
+      ].join(' / '),
+    ).toBe(
+      'Edit the set Mine / Reroll 2 / Roll Fire / Roll 2 of 3 / Edit Fire, 2d6 / ' +
+        'Fire, six-sided die, 6, to reroll, not counted / Fire, six-sided die, 6 / ' +
+        'Fire: 6, 6. Total 12 / Fire: 6 / Fire: 6, 6 / Fire: 1 rerolled to 6 / 1 and 2 / ' +
+        'Roll Mine again / 1 group · 1 die / 2 groups · 3 dice / ' +
+        'Do you want to remove the set Mine?',
+    );
+    expect(diceText.da.groupSaid('Ild', '6', null)).toBe('Ild: 6');
+    expect(diceText.da.groupsAndDice(1, 1)).toBe('1 bunke · 1 terning');
+    expect(diceText.da.groupsAndDice(2, 3)).toBe('2 bunker · 3 terninger');
     expect(coinText.en.inARow('Tails', 1)).toBe('Tails 1 time in a row');
     expect(coinText.en.inARow('Tails', 3)).toBe('Tails 3 times in a row');
 

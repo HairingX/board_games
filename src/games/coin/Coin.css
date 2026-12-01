@@ -53,34 +53,6 @@
   border-radius: 50%;
 }
 
-.coin-art {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-
-.coin-metal {
-  fill: var(--coin-metal);
-  stroke: var(--coin-edge);
-  stroke-width: 2;
-}
-
-.coin-line {
-  fill: none;
-  stroke: var(--coin-ink);
-  stroke-width: 0.8;
-}
-
-.coin-ink {
-  fill: var(--coin-ink);
-}
-
-.coin-value {
-  font-family: var(--font-display);
-  font-size: 46px;
-  font-weight: 600;
-}
-
 /* The coin's shadow on the table, smaller and fainter as it rises. */
 .coin-shadow {
   grid-area: 1 / 1;

@@ -41,10 +41,73 @@
   --coin-edge: #a98944;
   --coin-ink: #7a5f27;
 
-  /* A die is ivory in both themes, with ink pips. */
+  /*
+   * Dice in their looks, the same in both themes, as things on a table: each look's body, its
+   * edges and facets, the solid plate a number or pip is printed on, the plate's line, and the
+   * ink; glass and amber are partly see-through, with a printed shine; stone has flecks and wood
+   * its grain. Ivory is the dice every game began with: --die, --die-edge and --die-pip.
+   */
   --die: #f6efe1;
   --die-edge: #cdbfa6;
   --die-pip: #2a2230;
+  --die-ivory: var(--die);
+  --die-ivory-edge: var(--die-edge);
+  --die-ivory-plate: #fbf6ec;
+  --die-ivory-plate-line: var(--die-edge);
+  --die-ivory-ink: var(--die-pip);
+  --die-glass: rgb(176 214 212 / 40%);
+  --die-glass-edge: #d9efec;
+  --die-glass-plate: #eaf4f2;
+  --die-glass-plate-line: #3f6f6c;
+  --die-glass-ink: #133634;
+  --die-glass-shine: rgb(255 255 255 / 80%);
+  --die-amber: rgb(228 148 36 / 80%);
+  --die-amber-edge: #7c4509;
+  --die-amber-plate: #fbe4b0;
+  --die-amber-plate-line: #7c4509;
+  --die-amber-ink: #42230a;
+  --die-amber-shine: rgb(255 240 205 / 85%);
+  --die-stone: #8e8a83;
+  --die-stone-edge: #55524d;
+  --die-stone-plate: #d8d4cb;
+  --die-stone-plate-line: #55524d;
+  --die-stone-ink: #24221f;
+  --die-stone-fleck: #6c6862;
+  --die-brass: #d6b56c;
+  --die-brass-edge: #96773a;
+  --die-brass-plate: #efdcaa;
+  --die-brass-plate-line: #96773a;
+  --die-brass-ink: #46350f;
+  --die-brass-shine: rgb(255 249 225 / 80%);
+  --die-wood: #b07a46;
+  --die-wood-edge: #6c431f;
+  --die-wood-plate: #f0dcb9;
+  --die-wood-plate-line: #6c431f;
+  --die-wood-ink: #3a2310;
+  --die-wood-grain: #8c5a2b;
+  /* A die's shadow on the felt. */
+  --die-shadow: rgb(20 6 4 / 45%);
+
+  /*
+   * The colours of groups of dice, which differ in lightness as well as hue, so they are told
+   * apart in grey too; each with the ink of the icon on it. Never the only sign of a group.
+   */
+  --group-sky: #8ec5e8;
+  --on-group-sky: #1d2b38;
+  --group-forest: #2f6b4a;
+  --on-group-forest: var(--paper);
+  --group-saffron: #e3b23c;
+  --on-group-saffron: #2e2108;
+  --group-violet: #6c4f9c;
+  --on-group-violet: var(--paper);
+  --group-coral: #e2775c;
+  --on-group-coral: #2e130b;
+  --group-teal: #1f6470;
+  --on-group-teal: var(--paper);
+  --group-mint: #a5dcb6;
+  --on-group-mint: #17301f;
+  --group-navy: #2d3f73;
+  --on-group-navy: var(--paper);
 
   /*
    * A dice cup is leather in both themes: its leather, lighter where the light falls and darker

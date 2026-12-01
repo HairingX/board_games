@@ -1,4 +1,4 @@
-import { isDie, rollOne } from '../../lib/dice';
+import { isSide, rollOne } from '../../lib/dice';
 import { fair, type Random } from '../../lib/random';
 
 /*
@@ -281,9 +281,7 @@ const among = (seats: readonly string[], id: unknown): id is string =>
   typeof id === 'string' && seats.includes(id);
 
 const twoDice = (dice: unknown): dice is [number, number] =>
-  Array.isArray(dice) &&
-  dice.length === 2 &&
-  dice.every((value: unknown) => isDie({ value, kept: false }));
+  Array.isArray(dice) && dice.length === 2 && dice.every((value: unknown) => isSide('d6', value));
 
 /** The house rules saved, each one not saved as it is by default. */
 function reviveRules(saved: unknown): Rules {

@@ -1,4 +1,4 @@
-import { isDie, rollOne } from '../../lib/dice';
+import { isSide, rollOne } from '../../lib/dice';
 import { fair, type Random } from '../../lib/random';
 import {
   boxes,
@@ -279,7 +279,7 @@ function reviveTurn(value: unknown, seats: readonly string[]): Turn | null {
     (dice === null ||
       (Array.isArray(dice) &&
         dice.length === diceCount &&
-        dice.every((side: unknown) => isDie({ value: side, kept: false })))) &&
+        dice.every((side: unknown) => isSide('d6', side)))) &&
     isFlags(marked) &&
     typeof rolls === 'number' &&
     Number.isInteger(rolls) &&

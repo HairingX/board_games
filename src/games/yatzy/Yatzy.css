@@ -1081,71 +1081,6 @@
 
 /* ---------- The whole card, as a sheet over the game ---------- */
 
-.yatzy-sheet {
-  position: fixed;
-  inset: 0;
-  z-index: 20;
-}
-
-.yatzy-sheet-scrim {
-  position: absolute;
-  inset: 0;
-  background: rgb(14 10 30 / 40%);
-}
-
-.yatzy-sheet-pane {
-  position: absolute;
-  inset: max(var(--safe-top), 60px) 0 0;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  padding: 10px 14px calc(var(--safe-bottom) + 24px);
-  color: var(--text);
-  background: var(--bg);
-  border-radius: 28px 28px 0 0;
-  box-shadow: 0 -18px 40px -20px rgb(0 0 0 / 45%);
-}
-
-.yatzy-sheet-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin: 0 4px 8px;
-}
-
-.yatzy-sheet-head h2 {
-  display: flex;
-  gap: 10px;
-  align-items: baseline;
-  margin: 0;
-  font-family: var(--font-display);
-  font-size: 24px;
-  font-weight: 600;
-  line-height: 1;
-}
-
-.yatzy-sheet-head h2 .icon {
-  align-self: center;
-  color: var(--tile-ink);
-}
-
-.yatzy-sheet-head small {
-  font-family: var(--font-display);
-  font-size: 15px;
-  font-variant-caps: all-small-caps;
-  font-variant-numeric: lining-nums;
-  letter-spacing: 0.08em;
-  color: var(--text-muted);
-}
-
-.yatzy-sheet-grabber {
-  width: 40px;
-  height: 5px;
-  margin: 0 auto 8px;
-  background: var(--text-muted);
-  border-radius: 3px;
-  opacity: 0.45;
-}
-
 .yatzy-table-wrap {
   overflow: hidden;
   border-radius: 18px;
@@ -1457,10 +1392,6 @@
 
   .yatzy-ranks li {
     height: 34px;
-  }
-
-  .yatzy-sheet-pane {
-    inset: max(var(--safe-top), 32px) 0 0;
   }
 
   .yatzy-table thead th {

@@ -1,22 +1,173 @@
-/* A die is ivory in both themes, as a printed card is paper: its body, its line, its pips. */
+/*
+ * A die in its look, drawn from the look's tokens in app.css: its body, edges and facets, the
+ * solid plate its number or pips are printed on, and the ink. The same in both themes, as a
+ * thing on a table is.
+ */
 .die-face {
+  --body: var(--die-ivory);
+  --edge: var(--die-ivory-edge);
+  --plate: var(--die-ivory-plate);
+  --plate-line: var(--die-ivory-plate-line);
+  --ink: var(--die-ivory-ink);
+  --shine: transparent;
+
   display: block;
   width: 100%;
   height: 100%;
+  overflow: visible;
+}
+
+.die-face[data-look='glass'] {
+  --body: var(--die-glass);
+  --edge: var(--die-glass-edge);
+  --plate: var(--die-glass-plate);
+  --plate-line: var(--die-glass-plate-line);
+  --ink: var(--die-glass-ink);
+  --shine: var(--die-glass-shine);
+}
+
+.die-face[data-look='amber'] {
+  --body: var(--die-amber);
+  --edge: var(--die-amber-edge);
+  --plate: var(--die-amber-plate);
+  --plate-line: var(--die-amber-plate-line);
+  --ink: var(--die-amber-ink);
+  --shine: var(--die-amber-shine);
+}
+
+.die-face[data-look='stone'] {
+  --body: var(--die-stone);
+  --edge: var(--die-stone-edge);
+  --plate: var(--die-stone-plate);
+  --plate-line: var(--die-stone-plate-line);
+  --ink: var(--die-stone-ink);
+}
+
+.die-face[data-look='brass'] {
+  --body: var(--die-brass);
+  --edge: var(--die-brass-edge);
+  --plate: var(--die-brass-plate);
+  --plate-line: var(--die-brass-plate-line);
+  --ink: var(--die-brass-ink);
+  --shine: var(--die-brass-shine);
+}
+
+.die-face[data-look='wood'] {
+  --body: var(--die-wood);
+  --edge: var(--die-wood-edge);
+  --plate: var(--die-wood-plate);
+  --plate-line: var(--die-wood-plate-line);
+  --ink: var(--die-wood-ink);
 }
 
 .die-body {
-  fill: var(--die);
-  stroke: var(--die-edge);
-  stroke-width: 2;
+  fill: var(--body);
+  stroke: var(--edge);
+  stroke-width: 2.6;
+  stroke-linejoin: round;
 }
 
-.die-line {
+.die-plate {
+  fill: var(--plate);
+  stroke: var(--edge);
+  stroke-width: 1.2;
+}
+
+/* A polyhedron's plate takes its own line, as the number is printed on it. */
+.die-plate-edge {
+  stroke: var(--plate-line);
+  stroke-width: 1.4;
+  stroke-linejoin: round;
+}
+
+/* On glass and amber the d6's plate is only a line, the pips each on a disc of their own. */
+.die-plate-line {
   fill: none;
-  stroke: var(--die-edge);
-  stroke-width: 1;
+  stroke: var(--edge);
+  stroke-width: 1.2;
 }
 
-.die-pip {
-  fill: var(--die-pip);
+.die-pip-plate {
+  fill: var(--plate);
+}
+
+.die-ink {
+  fill: var(--ink);
+}
+
+.die-number {
+  font-family: var(--font-display);
+  font-weight: 650;
+  font-variant-numeric: lining-nums;
+  text-anchor: middle;
+  dominant-baseline: central;
+  fill: var(--ink);
+}
+
+.die-mark {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.die-facets {
+  fill: none;
+  stroke: var(--edge);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  opacity: 0.85;
+}
+
+/* Glass and amber: the far edges seen faintly through the body. */
+.die-far {
+  fill: none;
+  stroke: var(--edge);
+  stroke-width: 1.1;
+  opacity: 0.45;
+}
+
+.die-shine path {
+  fill: none;
+  stroke: var(--shine);
+  stroke-width: 5.5;
+  stroke-linecap: round;
+}
+
+.die-shine circle {
+  fill: var(--shine);
+}
+
+.die-fleck {
+  fill: var(--die-stone-fleck);
+}
+
+.die-grain {
+  fill: none;
+  stroke: var(--die-wood-grain);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  opacity: 0.6;
+}
+
+/* Marked to roll again: a fine dashed ring just outside the die, whatever its size. */
+.die-ring {
+  fill: none;
+  stroke: var(--die-ring, var(--game-accent));
+  stroke-width: 1.5;
+  stroke-dasharray: 6 4;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+/* The coin as a two-sided die: the app's own brass coin. */
+.die-coin {
+  position: relative;
+  border-radius: 50%;
+}
+
+.die-coin[data-ring='true'] {
+  outline: 1.5px dashed var(--die-ring, var(--game-accent));
+  outline-offset: 4px;
 }

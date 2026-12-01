@@ -1,50 +1,51 @@
 import { below, fair, type Random } from './random';
 
-/** A die on the table: the side up, and whether it is kept, so the next roll leaves it be. */
-export interface Die {
-  value: number;
-  kept: boolean;
+/*
+ * The dice every game shares: their kinds, from a two-sided die (a coin, yes or no) to a d20 and
+ * the percentile die, d100, thrown as two ten-sided dice, one for the tens and one for the ones.
+ * Every side is drawn exactly as likely (`below` on the browser's cryptographic randomness).
+ */
+
+/** The kinds of dice, by their number of sides. */
+export const kinds = ['d2', 'd4', 'd6', 'd8', 'd10', 'd12', 'd20', 'd100'] as const;
+export type Kind = (typeof kinds)[number];
+
+/** How many sides each kind has. */
+export const sidesOf: Readonly<Record<Kind, number>> = {
+  d2: 2,
+  d4: 4,
+  d6: 6,
+  d8: 8,
+  d10: 10,
+  d12: 12,
+  d20: 20,
+  d100: 100,
+};
+
+/** A die of a kind thrown: a side from 1 to its number of sides, each exactly as likely. */
+export function rollKind(kind: Kind, random: Random = fair): number {
+  return 1 + below(sidesOf[kind], random);
 }
 
-/** How many sides a die has. */
-export const dieSides = 6;
-
-/** A die rolled: a side from 1 to 6, each exactly as likely. */
+/** A six-sided die thrown, as Meyer and Yatzy throw theirs. */
 export function rollOne(random: Random = fair): number {
-  return 1 + below(dieSides, random);
+  return rollKind('d6', random);
 }
 
-/** The dice after a roll: those kept stay as they are, the rest come up anew. */
-export function roll(dice: readonly Die[], random: Random = fair): Die[] {
-  return dice.map((die) => (die.kept ? die : { value: rollOne(random), kept: false }));
-}
-
-/** The dice with one kept, or let go again. */
-export function toggleKept(dice: readonly Die[], index: number): Die[] {
-  return dice.map((die, at) => (at === index ? { ...die, kept: !die.kept } : die));
-}
-
-/** The dice with every one let go again, as a new round begins. */
-export function release(dice: readonly Die[]): Die[] {
-  return dice.map((die) => ({ ...die, kept: false }));
-}
-
-/** The pips on the dice added up. */
-export function total(dice: readonly Die[]): number {
-  return dice.reduce((sum, die) => sum + die.value, 0);
-}
-
-/** Whether something saved is a die. */
-export function isDie(value: unknown): value is Die {
-  if (typeof value !== 'object' || value === null) return false;
-  const { value: side, kept } = value as Record<string, unknown>;
+/** Whether something is a side a die of this kind can show. */
+export function isSide(kind: Kind, value: unknown): value is number {
   return (
-    typeof side === 'number' &&
-    Number.isInteger(side) &&
-    side >= 1 &&
-    side <= dieSides &&
-    typeof kept === 'boolean'
+    typeof value === 'number' && Number.isInteger(value) && value >= 1 && value <= sidesOf[kind]
   );
+}
+
+/**
+ * The percentile die read as its two ten-sided dice: the tens ("00" to "90") and the ones ("0" to
+ * "9"), "00" and "0" together being 100.
+ */
+export function percentile(value: number): readonly [tens: number, ones: number] {
+  const within = value % 100;
+  return [within - (within % 10), within % 10];
 }
 
 /**

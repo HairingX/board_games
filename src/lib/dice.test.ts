@@ -1,45 +1,37 @@
 import { describe, expect, it } from 'vitest';
-import { isDie, pips, release, roll, rollOne, toggleKept, total, type Die } from './dice';
-
-const dice: Die[] = [
-  { value: 2, kept: false },
-  { value: 5, kept: true },
-  { value: 6, kept: false },
-];
+import { isSide, kinds, percentile, pips, rollKind, rollOne, sidesOf } from './dice';
 
 describe('dice', () => {
-  it('come up from 1 to 6, as the random source says, and fairly without one', () => {
+  it('come up from 1 to their sides, as the random source says, and fairly without one', () => {
     expect(rollOne(() => 0)).toBe(1);
     expect(rollOne(() => 0.999)).toBe(6);
-    const sides = new Set(Array.from({ length: 300 }, () => rollOne()));
-    expect([...sides].sort()).toEqual([1, 2, 3, 4, 5, 6]);
+    expect(rollKind('d20', () => 0.999)).toBe(20);
+    expect(rollKind('d2', () => 0.5)).toBe(2);
+    for (const kind of kinds) {
+      const sides = new Set(Array.from({ length: 2000 }, () => rollKind(kind)));
+      expect(Math.min(...sides), kind).toBe(1);
+      expect(Math.max(...sides), kind).toBeLessThanOrEqual(sidesOf[kind]);
+    }
+    const six = new Set(Array.from({ length: 300 }, () => rollOne()));
+    expect([...six].sort()).toEqual([1, 2, 3, 4, 5, 6]);
   });
 
-  it('roll again only those not kept', () => {
-    expect(roll(dice, () => 0)).toEqual([
-      { value: 1, kept: false },
-      { value: 5, kept: true },
-      { value: 1, kept: false },
-    ]);
-    expect(roll(dice).every((die) => die.value >= 1 && die.value <= 6)).toBe(true);
+  it('tell a side a die can show', () => {
+    expect(isSide('d6', 6)).toBe(true);
+    expect(isSide('d6', 7)).toBe(false);
+    expect(isSide('d6', 0)).toBe(false);
+    expect(isSide('d20', 1.5)).toBe(false);
+    expect(isSide('d100', '50')).toBe(false);
   });
 
-  it('are kept and let go, and added up', () => {
-    expect(toggleKept(dice, 0)[0]?.kept).toBe(true);
-    expect(toggleKept(dice, 1)[1]?.kept).toBe(false);
-    expect(release(dice).some((die) => die.kept)).toBe(false);
-    expect(total(dice)).toBe(13);
+  it('read the percentile die as its tens and ones', () => {
+    expect(percentile(37)).toEqual([30, 7]);
+    expect(percentile(5)).toEqual([0, 5]);
+    expect(percentile(10)).toEqual([10, 0]);
+    expect(percentile(100)).toEqual([0, 0]);
   });
 
-  it('are known from what was saved', () => {
-    expect(isDie({ value: 3, kept: false })).toBe(true);
-    expect(isDie({ value: 7, kept: false })).toBe(false);
-    expect(isDie({ value: 2.5, kept: false })).toBe(false);
-    expect(isDie({ value: 3, kept: 'yes' })).toBe(false);
-    expect(isDie(null)).toBe(false);
-  });
-
-  it('have their pips where dice have them, as many as the side says', () => {
-    for (let side = 1; side <= 6; side++) expect(pips[side]).toHaveLength(side);
+  it('have their pips where dice have them', () => {
+    expect(pips[5]).toEqual([0, 2, 4, 6, 8]);
   });
 });
