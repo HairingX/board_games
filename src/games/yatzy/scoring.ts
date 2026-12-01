@@ -91,22 +91,47 @@ const uses: Readonly<Record<Box, (dice: readonly number[]) => number[] | null>> 
   yatzy: (dice) => (sidesWith(dice, 5).length > 0 ? [...dice] : null),
 };
 
+/**
+ * The house rules a table may play by: whether five the same also counts as a full house and as
+ * two pairs, as some families play it; off by default, as the rules have it.
+ */
+export interface HouseRules {
+  yatzyCounts: boolean;
+}
+export const defaultHouseRules: HouseRules = { yatzyCounts: false };
+
+/** The dice a box uses, by the table's house rules. */
+function used(box: Box, dice: readonly number[], rules: HouseRules): number[] | null {
+  const own = uses[box](dice);
+  if (own !== null || !rules.yatzyCounts || uses.yatzy(dice) === null) return own;
+  if (box === 'hus') return [...dice];
+  return box === 'par2' ? dice.slice(0, 4) : null;
+}
+
 /** What a box gives that is not the dice's sum. */
 const fixed: Partial<Record<Box, number>> = { lille: 15, stor: 20, yatzy: 50 };
 
 /** What the dice would give in a box: nought where they do not make it. */
-export function score(box: Box, dice: readonly number[]): number {
-  const used = uses[box](dice);
-  if (used === null || used.length === 0) return 0;
-  return fixed[box] ?? used.reduce((sum, die) => sum + die, 0);
+export function score(
+  box: Box,
+  dice: readonly number[],
+  rules: HouseRules = defaultHouseRules,
+): number {
+  const counted = used(box, dice, rules);
+  if (counted === null || counted.length === 0) return 0;
+  return fixed[box] ?? counted.reduce((sum, die) => sum + die, 0);
 }
 
 /**
  * Which of the dice count in a box, by place, so the others can be faded as the box is chosen.
  * Where the same side shows more often than the box uses, the first ones count.
  */
-export function counting(box: Box, dice: readonly number[]): boolean[] {
-  const left = [...(uses[box](dice) ?? [])];
+export function counting(
+  box: Box,
+  dice: readonly number[],
+  rules: HouseRules = defaultHouseRules,
+): boolean[] {
+  const left = [...(used(box, dice, rules) ?? [])];
   return dice.map((die) => {
     const at = left.indexOf(die);
     if (at < 0) return false;

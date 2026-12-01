@@ -64,6 +64,17 @@ describe('Yatzy scoring', () => {
     expect(score('yatzy', [6, 6, 6, 6, 5])).toBe(0);
   });
 
+  it('counts five the same as hus and two pairs too, where the table plays so', () => {
+    const rules = { yatzyCounts: true };
+    expect(score('hus', [4, 4, 4, 4, 4], rules)).toBe(20);
+    expect(score('par2', [4, 4, 4, 4, 4], rules)).toBe(16);
+    expect(counting('par2', [4, 4, 4, 4, 4], rules)).toEqual([true, true, true, true, false]);
+    // Other boxes, and dice that are not five the same, are as ever.
+    expect(score('stor', [4, 4, 4, 4, 4], rules)).toBe(0);
+    expect(score('hus', [4, 4, 4, 2, 2], rules)).toBe(16);
+    expect(score('hus', [4, 4, 4, 2, 1], rules)).toBe(0);
+  });
+
   it('says which dice count in a box, by place', () => {
     expect(counting('par1', [5, 4, 5, 4, 2])).toEqual([true, false, true, false, false]);
     expect(counting('par2', [5, 4, 5, 4, 2])).toEqual([true, true, true, true, false]);
