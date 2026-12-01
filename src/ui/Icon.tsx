@@ -67,19 +67,26 @@ const drawings = {
       <path d="M3 8.5l1.8 1M2.8 12.5h2M21 8.5l-1.8 1M21.2 12.5h-2" />
     </>
   ),
+  /** "Løft": the cup floating clear above two dice, rising. */
   lift: (
     <>
-      <path d="M8.5 2.5h7l1.5 7h-10z" />
-      <path d="M12 11.5v1.5" />
-      <rect x="3.5" y="15" width="7" height="6.5" rx="1.5" />
-      <rect x="13.5" y="15" width="7" height="6.5" rx="1.5" />
-      {dot(7, 18.25, 1.1)}
-      {dot(17, 18.25, 1.1)}
+      <path d="M8.5 2.5h7l1.4 7H7.1z" />
+      <path d="M4.5 9V5.5M19.5 9V5.5" />
+      <rect x="3.5" y="14" width="7" height="7" rx="1.5" />
+      <rect x="13.5" y="14" width="7" height="7" rx="1.5" />
+      {dot(7, 17.5, 1.1)}
+      {dot(17, 17.5, 1.1)}
     </>
   ),
   pass: <path d="M4 17a8 8 0 0 1 14-6.5M18.5 4.5v6h-6" />,
-  /** "Det eller derover": a cup, and an arrow up beside it. */
-  higher: <path d="M5 7.5h7.5l1.6 10.5H3.4zM2 20.5h14M19.5 18.5V6.5M16.5 9.5l3-3 3 3" />,
+  /** "Det eller derover": the cup shaken, and passed on. */
+  higher: (
+    <>
+      <path d="M4.5 6.5h6l1.4 9.5H3.1z" />
+      <path d="M1.2 9.5l1.3.6M1.2 13h1.6" />
+      <path d="M13 19a6.5 6.5 0 0 1 8-7.5M21.5 7.5v4h-4" />
+    </>
+  ),
   undo: <path d="M9 13.5 4.5 9 9 4.5M4.5 9H14a5.5 5.5 0 0 1 0 11h-3.5" />,
   arrow: <path d="M4 12h15M13 6l6 6-6 6" />,
   peek: (

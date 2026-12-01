@@ -90,32 +90,34 @@ describe('the messages that are made from values', () => {
     const m = meyerText.en;
     expect(
       [
-        m.turn('Mille'),
         m.moveUp('Mille'),
         m.moveDown('Mille'),
+        m.seat('Mille', 1, true, false),
+        m.seat('Mille', 3, false, true),
+        m.seat('Mille', null, true, false),
+        m.outSeat('Mille'),
         m.passedFrom('Mille'),
         m.onlyYou('Mille'),
-        m.coverAndPass('Mille'),
-        m.shookBy('Mille'),
-        m.pair(4),
-        m.plain(6, 2),
         m.hadIt('Mille'),
         m.loses('Mille', 1),
         m.loses('Mille', 2),
-        m.livesLeft(1),
         m.isOut('Mille'),
         m.startsNext('Mille'),
-        m.nextRound('Mille'),
+        m.handOver('Mille'),
+        m.answer('Yes', 'Mille loses a life'),
+        m.dice(6, 2, '62'),
+        m.shookBy('Mille'),
+        m.pair(4),
+        m.plain(6, 2),
         m.wins('Mille'),
-        m.livesOf('Mille', 3),
-        m.dice(6, 2),
       ].join(' / '),
     ).toBe(
-      'Mille’s turn / Move Mille one seat earlier / Move Mille one seat later / From Mille / ' +
-        'Only Mille may look / Put the lid on – give it to Mille / Shaken by Mille / ' +
-        'Pair of 4s / 62 / Did Mille have it? / Mille loses a life / Mille loses two lives / ' +
-        '1 life left / Mille is out / Mille begins the next round / Next round – Mille begins / ' +
-        'Mille wins! / Mille: 3 lives / The dice show 6 and 2',
+      'Move Mille one seat earlier / Move Mille one seat later / Mille, 1 life, has the cup / ' +
+        'Mille, 3 lives, next / Mille, has the cup / Mille, out / From Mille / ' +
+        'Only Mille may look / Did Mille have it? / Mille loses a life / Mille loses two lives / ' +
+        'Mille is out / Mille begins / Put the lid on and give the phone to Mille / ' +
+        'Yes: Mille loses a life / The dice show 6 and 2: 62 / Shaken by Mille / Pair of 4s / ' +
+        '62 / Mille wins!',
     );
     expect(diceText.en.rolls(3)).toBe('Roll 3');
     expect(diceText.en.landed('1 and 6', 7)).toBe('1 and 6. Sum 7.');

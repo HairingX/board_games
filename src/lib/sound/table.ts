@@ -64,3 +64,14 @@ export const cupDown = {
     { at: 0.05, length: 0.06, step: -5 },
   ],
 } as const satisfies Chime;
+
+/** A heart cracking as a life is lost: a short, soft fall of two dry notes, never harsh. */
+export const heartCrack = {
+  wave: 'triangle',
+  pitch: 880,
+  volume: 0.4,
+  notes: [
+    { at: 0, length: 0.05, step: 0 },
+    { at: 0.06, length: 0.16, step: -5, slide: -3 },
+  ],
+} as const satisfies Chime;

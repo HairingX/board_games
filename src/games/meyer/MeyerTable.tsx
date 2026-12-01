@@ -1,5 +1,5 @@
-import { motion, useReducedMotionConfig } from 'motion/react';
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useReducedMotionConfig } from 'motion/react';
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { Avatar } from '../../family/Avatar';
 import type { Profile } from '../../family/family';
 import { useMessages } from '../../i18n/I18n';
@@ -9,15 +9,14 @@ import type { Random } from '../../lib/random';
 import { chimes } from '../../lib/sound/chimes';
 import { sound as defaultSound, type SoundEngine } from '../../lib/sound/engine';
 import { useSoundLevels } from '../../lib/sound/settings';
-import { cupDown, diceRattle, tableSounds } from '../../lib/sound/table';
+import { cupDown, diceRattle, heartCrack, tableSounds } from '../../lib/sound/table';
 import { useWakeLock } from '../../lib/wakeLock';
-import { DieFace } from '../../ui/Die';
+import { CupEmblem } from '../../ui/GameEmblems';
 import { GameHeader } from '../../ui/GameHeader';
 import { GameName } from '../../ui/GameName';
 import { Icon, type IconName } from '../../ui/Icon';
 import { motionTokens } from '../../ui/motion';
 import { SoundMenu } from '../../ui/SoundMenu';
-import { CupArt } from './CupArt';
 import {
   costOf,
   coverAndPass,
@@ -29,7 +28,6 @@ import {
   nextRound,
   passUnshaken,
   playAgain,
-  rollName,
   setUpAgain,
   shake,
   shakeBlind,
@@ -38,8 +36,9 @@ import {
   undoLost,
   type Game,
 } from './game';
-import { Lives } from './Lives';
 import { MeyerSetup } from './MeyerSetup';
+import { MeyerStage } from './MeyerStage';
+import { isCompact, TurnStrip } from './TurnStrip';
 import { text } from './text';
 import './Meyer.css';
 
@@ -53,15 +52,19 @@ interface Props {
   random?: Random;
 }
 
+/** How long, in milliseconds, input waits after the cup is handed on, while the turn moves. */
+export const settleMs = 700;
+
 /**
- * Meyer on the phone, the dice cup passed round the table, as the owner described it. Whoever
- * holds it sees their name in large at the top, and their choices as large pictures: shake
- * (once, saved at once, so it can be neither made twice nor taken back), lift a cup passed to
- * them, and, where the table plays so, shake again unseen ("det eller derover") or pass it on
- * unshaken. The lid put on, the next one's name is at the top, so it is plain whom to give the
- * phone to. A lifted cup shows the dice large, named as Meyer reads them, and asks whether the
- * one who passed it on had it; each answer shows who loses, with a broken heart, so no one
- * marks the winner by mistake. The loser begins the next round; the last one in wins.
+ * Meyer on the phone, the dice cup passed round the table, as the owner described it, laid out
+ * in fixed zones that never move: the header; everyone round the table at the top, the turn a
+ * green card on the holder's seat that slides on as the cup does; the table with the cup or the
+ * dice; one line saying what happens; and the choices in fixed places at the foot. A shake is
+ * saved at once, so it can be neither made twice nor taken back. The lid put on, the turn card
+ * slides to the next one, so it is plain whom to give the phone to, and input waits a moment so
+ * a stray tap in the hand-over does nothing. Lifted, the table says whether the one who passed
+ * it had it, each answer showing who loses; the loser begins the next round; the last one in
+ * wins.
  */
 export function MeyerTable({
   about,
@@ -74,45 +77,35 @@ export function MeyerTable({
   const t = useMessages(text);
   const still = useReducedMotionConfig() === true;
   const [levels, setLevels] = useSoundLevels(sound);
-  const [shaking, setShaking] = useState(false);
+  /** The cup rocking: for a shake the holder sees, or one passed on unseen. */
+  const [shaking, setShaking] = useState<'shake' | 'blind' | null>(null);
   /** Whether the holder looks under the cup they shook; never when the screen opens. */
   const [peeking, setPeeking] = useState(false);
-  /** Whether a Meyer was said, when the table plays that it costs two lives. */
+  /** Whether input waits while the turn moves on. */
+  const [settling, setSettling] = useState(false);
+  /** Whether a Meyer was said, where it costs two lives. */
   const [meyerSaid, setMeyerSaid] = useState(false);
-  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-  const { shake: shakeFor, rock, tilt, rise } = motionTokens.cup;
+  const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
+  const shakeFor = still ? 0 : motionTokens.cup.shake * 1000;
   useWakeLock(game.phase !== 'setup' && game.phase !== 'over');
 
   useEffect(
     () => () => {
-      clearTimeout(timer.current);
+      timers.current.forEach(clearTimeout);
     },
     [],
   );
 
+  const later = (ms: number, then: () => void) => {
+    timers.current.push(setTimeout(then, ms));
+  };
   const person = (id: string) => players.find((player) => player.id === id) as Profile;
-  const holder = person(game.holder);
-  const next = person(nextAfter(game, game.holder));
-  const counts = game.startLives !== null;
-
-  function shakeCup(): void {
-    onChange(shake(game, random));
-    sound.chime(diceRattle);
-    sound.chime(diceRattle, undefined, shakeFor / 2);
-    setShaking(true);
-    timer.current = setTimeout(
-      () => {
-        setShaking(false);
-        setPeeking(true);
-      },
-      still ? 0 : shakeFor * 1000,
-    );
-  }
 
   const header = (
     <GameHeader
       title={<GameName about={about} />}
       aside={levels && <SoundMenu settings={levels} onChange={setLevels} music={false} />}
+      ownPlayers
     />
   );
 
@@ -125,322 +118,359 @@ export function MeyerTable({
     );
   }
 
-  /** The dice shown large, for the holder alone or the whole table. */
-  const shown =
-    (game.phase === 'looking' && peeking && !shaking) ||
-    game.phase === 'lifted' ||
-    game.phase === 'lost';
-  const dice = shown ? game.dice : null;
-  const empty = game.dice === null && !shaking;
-  const cupMotion = shaking
-    ? { x: [0, -rock, rock, -rock, rock, 0], rotate: [0, -tilt, tilt, -tilt, tilt, 0] }
-    : shown
-      ? { x: 0, rotate: 0, y: -rise, opacity: 0 }
-      : { x: 0, rotate: 0, y: 0, opacity: 1 };
-  const name = dice && rollName(dice, game.rules);
-  const called =
-    name === null
-      ? ''
-      : name.kind === 'pair'
-        ? t.pair(name.of)
-        : name.kind === 'plain'
-          ? t.plain(name.high, name.low)
-          : t[name.kind];
-
+  const busy = shaking !== null || settling;
+  const counts = game.startLives !== null;
+  const won = game.phase === 'over';
   const winner = person(stillIn(game)[0] as string);
-  const loser = game.loser === null ? null : person(game.loser);
+  const holder = person(game.holder);
+  const next = person(nextAfter(game, game.holder));
+  const active = won ? winner.id : game.phase === 'lost' ? starter(game) : game.holder;
 
-  /** The large line at the top: whose turn it is, what happened, or who won. */
-  const top: ReactNode =
-    game.phase === 'over' ? (
-      t.wins(winner.name)
-    ) : game.phase === 'lifted' ? (
-      t.lifted
-    ) : game.phase === 'lost' && loser ? (
-      <>
-        <Avatar profile={loser} size="small" />
-        {counts
-          ? isIn(game, loser.id)
-            ? t.loses(loser.name, game.cost)
-            : t.isOut(loser.name)
-          : t.startsNext(person(starter(game)).name)}
-      </>
-    ) : (
-      <>
-        <Avatar profile={holder} size="small" />
-        {t.turn(holder.name)}
-      </>
-    );
+  /** The cup handed on: the turn card slides, and input waits until it has. */
+  const handOn = (after: Game) => {
+    sound.chime(cupDown);
+    setPeeking(false);
+    setSettling(true);
+    onChange(after);
+    later(still ? 0 : settleMs, () => {
+      setSettling(false);
+    });
+  };
 
-  /** The small line under it. */
-  const under =
-    game.phase === 'turn'
-      ? game.passedBy === null
-        ? t.newRound
-        : t.passedFrom(person(game.passedBy).name)
-      : game.phase === 'looking'
-        ? shaking
-          ? t.shaking
-          : t.onlyYou(holder.name)
-        : game.phase === 'lifted' && game.shookBy
-          ? t.shookBy(person(game.shookBy).name)
-          : game.phase === 'lost' && counts && loser && isIn(game, loser.id)
-            ? t.livesLeft(game.lives[loser.id] as number)
-            : '';
+  const rattle = () => {
+    sound.chime(diceRattle);
+    sound.chime(diceRattle, undefined, motionTokens.cup.shake / 2);
+  };
 
-  /** An answer to whether the one who passed the cup on had it, showing who loses. */
+  const shakeCup = () => {
+    if (busy) return;
+    onChange(shake(game, random));
+    rattle();
+    setShaking('shake');
+    later(shakeFor, () => {
+      setShaking(null);
+      setPeeking(true);
+    });
+  };
+
+  const shakeUnseen = () => {
+    if (busy) return;
+    rattle();
+    setShaking('blind');
+    later(shakeFor, () => {
+      setShaking(null);
+      handOn(shakeBlind(game, random));
+    });
+  };
+
+  /** The one line under the table: what happens, or what is asked. */
+  const line = ((): { lead: ReactNode; words: string } => {
+    if (shaking !== null) return { lead: <Icon name="shake" />, words: t.shaking };
+    if (game.phase === 'turn') {
+      if (game.passedBy === null) return { lead: <CupEmblem size={20} />, words: t.newRound };
+      const from = person(game.passedBy);
+      return { lead: <Avatar profile={from} size="tiny" />, words: t.passedFrom(from.name) };
+    }
+    if (game.phase === 'looking') {
+      return { lead: <Icon name="peek" />, words: t.onlyYou(holder.name) };
+    }
+    if (game.phase === 'lifted') {
+      const from = person(game.passedBy as string);
+      return { lead: <Avatar profile={from} size="tiny" />, words: t.hadIt(from.name) };
+    }
+    if (game.phase === 'lost') {
+      const loser = person(game.loser as string);
+      if (!counts) return { lead: <CupEmblem size={20} />, words: t.startsNext(loser.name) };
+      return {
+        lead: <Icon name="heartBroken" />,
+        words: isIn(game, loser.id) ? t.loses(loser.name, game.cost) : t.isOut(loser.name),
+      };
+    }
+    return { lead: <Icon name="crown" />, words: t.goodGame };
+  })();
+
+  /** The choices for a cup in someone's hands, each in its fixed slot. */
+  const slots = 2 + Number(game.rules.blind) + Number(game.rules.unshaken);
+  const received = game.dice !== null;
+  const choices = (
+    <div className="meyer-slots" style={{ '--slots': String(slots) } as CSSProperties}>
+      <Tile
+        icon="lift"
+        label={t.lift}
+        name={t.liftLabel}
+        shown={received}
+        dim={busy}
+        onClick={() => {
+          if (busy) return;
+          sound.chime(tableSounds.flick);
+          onChange(lift(game));
+        }}
+      />
+      <Tile
+        icon="shake"
+        label={t.shake}
+        name={t.shakeLabel}
+        shown
+        primary={!received}
+        pressed={shaking === 'shake'}
+        dim={busy && shaking !== 'shake'}
+        onClick={shakeCup}
+      />
+      {game.rules.blind && (
+        <Tile
+          icon="higher"
+          label={t.blind}
+          name={t.blindLabel}
+          shown={received}
+          pressed={shaking === 'blind'}
+          dim={busy && shaking !== 'blind'}
+          onClick={shakeUnseen}
+        />
+      )}
+      {game.rules.unshaken && (
+        <Tile
+          icon="pass"
+          label={t.passOn}
+          name={t.passOnLabel}
+          shown={received}
+          dim={busy}
+          onClick={() => {
+            if (busy) return;
+            handOn(passUnshaken(game));
+          }}
+        />
+      )}
+    </div>
+  );
+
+  /** The answer to whether the one who passed the cup on had it, showing who loses. */
   const answer = (had: boolean) => {
-    const who = person(loserIf(game, had));
+    const loser = person(loserIf(game, had));
     const cost = costOf(game, meyerSaid);
+    const consequence = counts ? t.loses(loser.name, cost) : t.startsNext(loser.name);
+    const word = had ? t.yes : t.no;
     return (
       <button
         key={String(had)}
         type="button"
         className="meyer-answer"
-        data-had={had}
+        aria-label={t.answer(word, consequence)}
         onClick={() => {
+          if (counts) sound.chime(heartCrack);
           setMeyerSaid(false);
           onChange(judged(game, had, meyerSaid));
         }}
       >
-        <span className="meyer-answer-word">
+        <span className="meyer-answer-word" data-had={had} aria-hidden="true">
           <Icon name={had ? 'check' : 'close'} />
-          {had ? t.yes : t.no}
+          {word}
         </span>
-        <span className="meyer-answer-loser">
-          <Avatar profile={who} size="small" />
-          <span className="meyer-answer-hearts" aria-hidden="true">
+        <span className="meyer-answer-loser" aria-hidden="true">
+          <Avatar profile={loser} size="small" />
+          <span className="meyer-answer-mark">
             {counts ? (
               Array.from({ length: cost }, (_, index) => <Icon key={index} name="heartBroken" />)
             ) : (
-              <Icon name="play" />
+              <CupEmblem size={20} />
             )}
           </span>
         </span>
-        <small>{counts ? t.loses(who.name, cost) : t.startsNext(who.name)}</small>
+        <span className="meyer-answer-foot" aria-hidden="true">
+          {consequence}
+        </span>
       </button>
     );
   };
 
-  return (
-    <section className="meyer play-screen">
-      {header}
-      <div className="meyer-top">
-        {game.phase === 'over' && (
-          <span className="meyer-crown" aria-hidden="true">
-            <Icon name="crown" size="large" />
-          </span>
-        )}
-        {game.phase === 'over' && <Avatar profile={winner} />}
-        <h2 className="meyer-holder" aria-live="polite">
-          {top}
-        </h2>
-        <p className="meyer-note">{under}</p>
-      </div>
-
-      {game.phase !== 'over' && (
-        <div
-          className="meyer-stage"
-          role="img"
-          aria-label={dice ? t.dice(dice[0], dice[1]) : empty ? t.empty : t.covered}
-        >
-          <motion.div
-            className="meyer-cup"
-            animate={cupMotion}
-            transition={shaking ? { duration: shakeFor, ease: 'easeInOut' } : motionTokens.arrive}
-          >
-            {/* An empty cup stands open side up; a cup over dice stands upside down on them. */}
-            <CupArt variant={empty ? 'open' : 'down'} />
-          </motion.div>
-          {dice && (
-            <div className="meyer-dice">
-              {dice.map((value, index) => (
-                <motion.span
-                  key={index}
-                  className="meyer-die"
-                  initial={{ scale: 0.5, opacity: 0 }}
-                  animate={{ scale: 1, opacity: 1 }}
-                  transition={motionTokens.arrive}
-                >
-                  <DieFace value={value} />
-                </motion.span>
-              ))}
-            </div>
-          )}
-        </div>
-      )}
-      {called && (
-        <p className="meyer-roll" aria-hidden="true">
-          {called}
-        </p>
-      )}
-
-      {counts && game.phase !== 'lifted' && <Lives game={game} players={players} />}
-
-      <div className="play-actions">
-        {shaking ? null : game.phase === 'turn' ? (
-          <div className="meyer-choices">
-            {game.dice && (
-              <Choice
-                icon="lift"
-                label={t.lift}
-                onClick={() => {
-                  sound.chime(tableSounds.flick);
-                  onChange(lift(game));
-                }}
-              />
-            )}
-            <Choice icon="shake" label={t.shake} onClick={shakeCup} primary />
-            {game.dice && game.rules.blind && (
-              <Choice
-                icon="pass"
-                label={t.blind}
-                onClick={() => {
-                  sound.chime(diceRattle);
-                  sound.chime(cupDown, undefined, shakeFor);
-                  onChange(shakeBlind(game, random));
-                }}
-              />
-            )}
-            {game.dice && game.rules.unshaken && (
-              <Choice
-                icon="pass"
-                label={t.passOn}
-                onClick={() => {
-                  sound.chime(cupDown);
-                  onChange(passUnshaken(game));
-                }}
-              />
-            )}
-          </div>
-        ) : game.phase === 'looking' ? (
-          <>
-            {!peeking && (
-              <button
-                type="button"
-                className="btn btn-ghost btn-block"
-                onClick={() => {
-                  setPeeking(true);
-                }}
-              >
-                <Icon name="peek" />
-                {t.peek}
-              </button>
-            )}
-            <button
-              type="button"
-              className="btn btn-primary btn-block"
-              onClick={() => {
-                sound.chime(cupDown);
-                setPeeking(false);
-                onChange(coverAndPass(game));
-              }}
-            >
-              <Icon name="lid" />
-              {t.coverAndPass(next.name)}
-            </button>
-          </>
-        ) : game.phase === 'lifted' ? (
-          <>
-            <h3 className="meyer-question">{t.hadIt(person(game.passedBy as string).name)}</h3>
-            {counts && game.rules.meyerTwo && (
-              <button
-                type="button"
-                className="meyer-said"
-                aria-pressed={meyerSaid}
-                onClick={() => {
-                  setMeyerSaid(!meyerSaid);
-                }}
-              >
-                <Icon name={meyerSaid ? 'check' : 'heartBroken'} size="small" />
-                {t.meyerSaid}
-              </button>
-            )}
-            <div className="meyer-answers">{[answer(true), answer(false)]}</div>
-          </>
-        ) : game.phase === 'lost' ? (
-          <>
-            <button
-              type="button"
-              className="btn btn-primary btn-block"
-              onClick={() => {
-                const after = nextRound(game);
-                if (after.phase === 'over') sound.chime(chimes.right);
-                onChange(after);
-              }}
-            >
-              {stillIn(game).length <= 1 ? (
-                <>
-                  <Icon name="crown" />
-                  {t.seeWinner}
-                </>
-              ) : (
-                <>
-                  <Icon name="play" />
-                  {t.nextRound(person(starter(game)).name)}
-                </>
-              )}
-            </button>
-            <button
-              type="button"
-              className="btn btn-ghost btn-block"
-              onClick={() => {
-                onChange(undoLost(game));
-              }}
-            >
-              <Icon name="back" />
-              {t.undo}
-            </button>
-          </>
+  const starts = person(starter(game));
+  const first = person(game.seats[0] as string);
+  const actions: ReactNode =
+    game.phase === 'turn' || shaking !== null ? (
+      choices
+    ) : game.phase === 'looking' ? (
+      <Wide
+        icon="lid"
+        title={t.lid}
+        sub={t.giveTo}
+        name={t.handOver(next.name)}
+        who={next}
+        onClick={() => {
+          handOn(coverAndPass(game));
+        }}
+      />
+    ) : game.phase === 'lifted' ? (
+      <div className="meyer-answers">{[answer(true), answer(false)]}</div>
+    ) : game.phase === 'lost' ? (
+      <div className="meyer-split">
+        <Tile
+          icon="undo"
+          label={t.undo}
+          name={t.undo}
+          shown
+          onClick={() => {
+            onChange(undoLost(game));
+          }}
+        />
+        {stillIn(game).length <= 1 ? (
+          <Wide
+            icon="crown"
+            title={t.seeWinner}
+            name={t.seeWinner}
+            onClick={() => {
+              sound.chime(chimes.right);
+              onChange(nextRound(game));
+            }}
+          />
         ) : (
-          <>
-            <button
-              type="button"
-              className="btn btn-primary btn-block"
-              onClick={() => {
-                onChange(playAgain(game));
-              }}
-            >
-              <Icon name="restart" />
-              {t.playAgain}
-            </button>
-            <button
-              type="button"
-              className="btn btn-ghost btn-block"
-              onClick={() => {
-                onChange(setUpAgain(game));
-              }}
-            >
-              <Icon name="settings" />
-              {t.setUpAgain}
-            </button>
-          </>
+          <Wide
+            icon="play"
+            title={t.nextRound}
+            sub={t.startsNext(starts.name)}
+            name={`${t.nextRound}: ${t.startsNext(starts.name)}`}
+            who={starts}
+            onClick={() => {
+              onChange(nextRound(game));
+            }}
+          />
         )}
       </div>
+    ) : (
+      <div className="meyer-split">
+        <Tile
+          icon="settings"
+          label={t.setUp}
+          name={t.setUp}
+          shown
+          onClick={() => {
+            onChange(setUpAgain(game));
+          }}
+        />
+        <Wide
+          icon="restart"
+          title={t.playAgain}
+          sub={t.startsNext(first.name)}
+          name={`${t.playAgain}: ${t.startsNext(first.name)}`}
+          who={first}
+          onClick={() => {
+            onChange(playAgain(game));
+          }}
+        />
+      </div>
+    );
+
+  return (
+    <section
+      className="meyer meyer-play play-screen"
+      data-strip={counts ? (isCompact(game) ? 'compact' : 'hearts') : 'plain'}
+    >
+      {header}
+      <TurnStrip
+        game={game}
+        players={players}
+        active={active}
+        next={game.phase === 'looking' ? next.id : null}
+        won={won}
+      />
+      <MeyerStage
+        game={game}
+        players={players}
+        shaking={shaking !== null}
+        peeking={peeking}
+        meyerSaid={meyerSaid}
+        onMeyerSaid={setMeyerSaid}
+        onPeek={() => {
+          setPeeking(true);
+        }}
+        winner={won ? winner : null}
+      />
+      <p className="meyer-line" aria-live="polite">
+        <span className="meyer-line-lead" aria-hidden="true">
+          {line.lead}
+        </span>
+        <span className="meyer-line-words">{line.words}</span>
+      </p>
+      <div className="meyer-actions">{actions}</div>
     </section>
   );
 }
 
-/** A choice of the holder's: a large picture with a short word under it. */
-function Choice({
+/**
+ * A choice in its fixed place: a large picture and a short word, on a paper tile, or green
+ * where it is the one thing to do. A tile not offered keeps its place, unseen, so the others
+ * never move; one held pressed shows what is happening, the rest fade while it does.
+ */
+function Tile({
   icon,
   label,
+  name,
+  shown,
   onClick,
   primary = false,
+  pressed = false,
+  dim = false,
 }: {
   icon: IconName;
   label: string;
+  /** What it does, said in full to screen readers. */
+  name: string;
+  shown: boolean;
   onClick: () => void;
   primary?: boolean;
+  pressed?: boolean;
+  dim?: boolean;
 }) {
   return (
     <button
       type="button"
-      className={primary ? 'btn btn-primary meyer-choice' : 'btn btn-ghost meyer-choice'}
+      className="meyer-tile"
+      data-primary={primary}
+      data-pressed={pressed}
+      data-dim={dim}
+      data-shown={shown}
+      aria-label={name}
+      aria-hidden={!shown}
+      tabIndex={shown ? undefined : -1}
       onClick={onClick}
     >
       <Icon name={icon} size="large" />
-      {label}
+      <span className="meyer-tile-label">{label}</span>
+    </button>
+  );
+}
+
+/**
+ * The one thing to do, across the width: a picture, what it does and, under it, to whom or
+ * what next, and the face of whoever it concerns, so it is plain whom to give the phone to.
+ */
+function Wide({
+  icon,
+  title,
+  sub,
+  name,
+  who,
+  onClick,
+}: {
+  icon: IconName;
+  title: string;
+  sub?: string;
+  /** What it does, said in full to screen readers. */
+  name: string;
+  who?: Profile;
+  onClick: () => void;
+}) {
+  return (
+    <button type="button" className="meyer-wide" aria-label={name} onClick={onClick}>
+      <Icon name={icon} size="large" />
+      <span className="meyer-wide-words">
+        <span className="meyer-wide-title">{title}</span>
+        {sub && <span className="meyer-wide-sub">{sub}</span>}
+      </span>
+      {who && (
+        <span className="meyer-wide-who">
+          <Icon name="arrow" />
+          <Avatar profile={who} size="tiny" />
+        </span>
+      )}
     </button>
   );
 }

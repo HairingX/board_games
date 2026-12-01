@@ -2,6 +2,7 @@ import { Avatar } from '../../family/Avatar';
 import type { Profile } from '../../family/family';
 import { formatNumber } from '../../i18n/format';
 import { useLocale, useMessages } from '../../i18n/I18n';
+import { CupEmblem } from '../../ui/GameEmblems';
 import { Icon, type IconName } from '../../ui/Icon';
 import { Stepper } from '../../ui/Stepper';
 import { Switch } from '../../ui/Switch';
@@ -27,7 +28,7 @@ interface Props {
 
 /** Each house rule's picture. */
 const ruleIcons: Readonly<Record<keyof Rules, IconName>> = {
-  blind: 'shake',
+  blind: 'higher',
   unshaken: 'pass',
   meyerTwo: 'heartBroken',
   broom: 'broom',
@@ -46,17 +47,17 @@ export function MeyerSetup({ game, players, onChange }: Props) {
   return (
     <>
       <h2 className="meyer-section">{t.setupTitle}</h2>
-      <ol className="meyer-seats">
+      <ol className="meyer-setup-seats">
         {game.seats.map((id, index) => {
           const player = players.find((one) => one.id === id) as Profile;
           return (
-            <li key={id} className="meyer-seat">
+            <li key={id} className="meyer-setup-seat">
               <Avatar profile={player} size="small" />
-              <span className="meyer-seat-name">
+              <span className="meyer-setup-name">
                 {player.name}
                 {index === 0 && (
                   <small className="meyer-begins">
-                    <Icon name="play" size="small" />
+                    <CupEmblem size={14} />
                     {t.begins}
                   </small>
                 )}
@@ -138,7 +139,7 @@ export function MeyerSetup({ game, players, onChange }: Props) {
         ))}
       </div>
 
-      <div className="play-actions">
+      <div className="play-actions meyer-start">
         <button
           type="button"
           className="btn btn-primary btn-block"

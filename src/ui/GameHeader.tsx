@@ -16,6 +16,11 @@ interface Props {
   onBack?: () => void;
   /** Shown at the right, such as the progress. */
   aside?: ReactNode;
+  /**
+   * Whether the game shows its players itself, as Meyer's strip round the table does: then the
+   * header offers only "Skift", without the faces, so no one is shown twice.
+   */
+  ownPlayers?: boolean;
 }
 
 /**
@@ -25,7 +30,7 @@ interface Props {
  * button at the left closes the game, as leaving it is what it does, and the players' pictures
  * open "Hvem er med?", so others can play instead.
  */
-export function GameHeader({ title, onBack, aside }: Props) {
+export function GameHeader({ title, onBack, aside, ownPlayers = false }: Props) {
   const t = useMessages(common);
   const locale = useLocale();
   const frame = useGameFrame();
@@ -70,13 +75,19 @@ export function GameHeader({ title, onBack, aside }: Props) {
               aria-label={`${t.changePlayers}. ${named}`}
               onClick={change}
             >
-              <span className="game-header-faces">{pictures}</span>
+              {ownPlayers ? (
+                <Icon name="people" size="small" />
+              ) : (
+                <span className="game-header-faces">{pictures}</span>
+              )}
               <span aria-hidden="true">{t.change}</span>
             </button>
           ) : (
-            <span className="game-header-players" role="img" aria-label={named}>
-              <span className="game-header-faces">{pictures}</span>
-            </span>
+            !ownPlayers && (
+              <span className="game-header-players" role="img" aria-label={named}>
+                <span className="game-header-faces">{pictures}</span>
+              </span>
+            )
           ))}
       </div>
       <span className="game-header-aside">{aside}</span>

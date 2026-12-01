@@ -140,42 +140,50 @@ game builds on them, and everything must stay smooth on a phone.
 - The phone is the dice cup passed round the table, as the owner described it
   (`src/games/meyer/`): what is claimed and the lies are said aloud, so the app never asks what
   was said. It keeps only what the table cannot: the dice under the cup, whose turn it is, who
-  passed it on, the house rules, and, as the owner decided, everyone's lives. Played by 2–10
-  together, saved per group after every move (`game.ts`, `reviveGame`, which upgrades older
-  saves: a game without rules plays by the common ones, a first-version cup gets six lives).
-- Before the game (`MeyerSetup.tsx`), nothing but pictures and short words: the players in
-  their order round the table, moved with arrows, the first marked "Begynder"; "Tæl liv" (on)
-  and how many each (`firstLives` six, as a die has, one to nine); and the house rules, each a
-  switch with its icon, the most common way by default as the owner chose and Danish rule books
-  agree (`defaultRules`): "Det eller derover" on (a cup passed on may be shaken again unseen and
-  passed on), "Send videre uden at ryste" off (the owner never played it), "Meyer koster to liv"
-  on, and "Kosteskaft (3-2) slår Meyer" off (3-2, as the owner's friends call it; the app names
-  it when it comes up, as the table judges it).
-- Whoever holds the phone sees their name large at the top and, under it, whom it came from.
-  Their choices are large pictures with one word, never a line of help, as the owner found
-  "Der kan ikke slås om" under "Ryst" pointless: "Løft", "Ryst", and where played "Det eller
-  derover" or "Send videre". An empty cup stands open side up and can only be shaken. A shake
-  rattles and rocks the cup and is saved the moment it is made, so it can be neither made twice
-  nor taken back, also by closing the app; the cup rises off the dice, shown large and named
-  as Meyer reads them ("Meyer!", "Lille Meyer", "Par 4", "Kosteskaft!", "62"), for the holder
-  alone ("Kun Ida må kigge"). "Læg låget på – giv til <næste>" puts it down with a knock, and
-  the next one's name is at the top at once, so it is plain whom to give the phone to. The next
-  is the next round the table who is still in (`nextAfter`). Opened again, a shaken cup stands
-  closed until its holder taps "Kig".
-- Lifted, the dice are shown large and named for everyone round the table, with who shook them,
-  and the app asks what the table asks: "Havde Patrick det?" (the one who passed it on). As
-  the owner asked that no one marks the winner by mistake, each answer shows who loses: "Ja"
-  with the lifter's picture and a broken heart, "Nej" with the passer's; "Der blev sagt Meyer"
-  makes it two hearts where a Meyer costs two (`judged`, `loserIf`, `costOf`). The loser loses
-  their lives ("Fortryd" takes a mistake back), begins the next round, and is out at none; the
-  last one in wins, with a crown and a chime, "Spil igen" and "Ret opsætning". Everyone's lives
-  show above the choices as hearts in seat order, those out faded and said to be out
-  (`Lives.tsx`), hidden while the cup is lifted so the question stands alone.
-- The owner decided against shaking the phone itself to roll, as it would be shaken by accident
-  as it is handed on, and against turning the screen, as the phone lies on the table. The cup
-  is shown because it is what everyone knows: our own leather cup drawn as SVG in flat tones,
-  with a brass band and stitching (`CupArt`, `--cup-*` tokens); the game's emblem is a cup in
-  line, as every game's.
+  passed it on, the house rules, and everyone's lives. Played by 2–10 together, saved per group
+  after every move (`game.ts`; `reviveGame` upgrades older saves).
+- Designed, not assembled, as the owner demanded after the first build "jumped about": a
+  designer's spec and mockups, reviewed by a usability and a visual critic before it was built.
+  The screen is five fixed zones that never change size in play (`.meyer-play`): the header
+  (only "Skift", no faces, as the game shows its players itself: `ownPlayers` on `GameHeader`);
+  the players round the table at the top (`TurnStrip.tsx`), which is the turn indicator, as the
+  owner asked; the table (`MeyerStage.tsx`), a printed green baize card with a brass frame;
+  one line saying what happens; and the choices, 108 px, in fixed places. Motion moves and
+  fades things, never resizes them.
+- The strip: everyone in seat order, face, name and hearts. Whose turn it is is one printed
+  green card that slides from seat to seat (a shared layout animation), a cup badge on the
+  face; the name keeps its typeface, only its colour changes; hearts sit on a paper plate so
+  they keep their colour. While the holder looks, the next seat is marked with an arrow badge.
+  Out is greyed and says "ude". With six players or more, or more than six lives, the strip is
+  compact: two rows, lives a number in a heart. The winner's card wears a brass crown.
+- Before the game (`MeyerSetup.tsx`): the seats moved with arrows, the first marked
+  "Begynder" with the cup; "Appen tæller liv" and how many each (six, as a die has, one to
+  nine); and the house rules as switches with icons, defaulting as the owner chose and Danish
+  rule books agree (`defaultRules`): "Det eller derover" on, "Send videre uden at ryste" off,
+  "Meyer koster to liv" on, "Kosteskaft (3-2) slår Meyer" off (3-2, as the owner's friends call
+  it; the app names it as it comes up). No line of help anywhere: icons and one word.
+- A turn: an empty cup stands open side up with two dice beside it, and only "Ryst" is offered
+  (green: the one thing to do). A cup passed on offers equal paper tiles, Løft · Ryst · Det
+  eller derover · (Send videre), the slots set by the rules for the whole game, so none moves;
+  green favours none, as a child would always shake. A shake rattles and rocks the cup (its
+  shadow stays on the table) and is saved at once, so it can be neither made twice nor taken
+  back; then the cup lifts and tips back, smaller, for the holder alone ("Kun Ida må kigge"),
+  the dice named as Meyer reads them ("Meyer!", "Lille Meyer", "Par 4", "Kosteskaft!", "62").
+  "Læg låget på / og giv telefonen til → [face]" across the width hands it on with a knock: the
+  card slides to the next one still in (`nextAfter`), and input waits `settleMs` so a stray
+  tap in the hand-over does nothing. "Det eller derover" rattles the cup unseen and hands it
+  on. Opened again, a shaken cup stands closed with "Kig" on the table.
+- Lifted: the dice large on the baize, named, "Rystet af …", and, where a Meyer costs two, a
+  quiet "Der blev sagt Meyer" check on the table. The line asks "Havde Patrick det?"; the two
+  answers lead with who loses, as the owner asked that no one marks the winner by mistake: "✓
+  Ja" / "✕ Nej" in ink, only the marks coloured, the loser's face with one or two broken hearts,
+  and "Bo mister et liv" (`judged`, `loserIf`, `costOf`). A heart cracks with a soft sound; the
+  card goes to the loser, who begins ("Fortryd" · "Ny runde – Ida begynder"); out at none; the
+  last one in wins, on a printed rosette with a crown ("Opsætning" · "Spil igen – … begynder").
+- The owner decided against shaking the phone itself (it would be shaken as it is handed on)
+  and against turning the screen (the phone lies on the table). The cup is our own leather cup
+  in flat tones, its closed end a solid disc, every line round it bowing with the perspective
+  (`CupArt`, `down` and `open`, `--cup-*` tokens).
 
 ## Regnespil
 

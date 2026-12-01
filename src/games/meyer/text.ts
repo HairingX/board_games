@@ -1,17 +1,18 @@
-import { formatNumber, genitive, plural } from '../../i18n/format';
+import { formatNumber, plural } from '../../i18n/format';
 import type { Translations } from '../../i18n/locales';
 import type { Rules } from './game';
 
 const da = {
+  // Before the game.
   setupTitle: 'Rundt om bordet',
   moveUp: (name: string) => `Flyt ${name} en plads frem`,
   moveDown: (name: string) => `Flyt ${name} en plads tilbage`,
   begins: 'Begynder',
-  countLives: 'Tæl liv',
+  countLives: 'Appen tæller liv',
   livesEach: 'Liv hver',
   fewerLives: 'Ét liv færre',
   moreLives: 'Ét liv mere',
-  rulesTitle: 'Regler',
+  rulesTitle: 'Husregler',
   rules: {
     blind: 'Det eller derover',
     unshaken: 'Send videre uden at ryste',
@@ -19,45 +20,68 @@ const da = {
     broom: 'Kosteskaft (3-2) slår Meyer',
   } satisfies Record<keyof Rules, string>,
   begin: 'Start spillet',
-  turn: (name: string) => `${genitive('da', name)} tur`,
+
+  // The players round the table.
+  players: 'Spillerne rundt om bordet',
+  seat: (name: string, lives: number | null, holds: boolean, next: boolean) =>
+    [
+      name,
+      lives === null ? null : `${formatNumber('da', lives)} liv`,
+      holds ? 'har bægeret' : null,
+      next ? 'næste' : null,
+    ]
+      .filter((part) => part !== null)
+      .join(', '),
+  out: 'ude',
+  outSeat: (name: string) => `${name}, ude`,
+
+  // The one line under the table.
   newRound: 'Ny runde',
   passedFrom: (name: string) => `Fra ${name}`,
+  shaking: 'Ryster …',
+  onlyYou: (name: string) => `Kun ${name} må kigge`,
+  hadIt: (name: string) => `Havde ${name} det?`,
+  loses: (name: string, cost: number) => `${name} mister ${cost === 2 ? 'to liv' : 'et liv'}`,
+  isOut: (name: string) => `${name} er ude`,
+  startsNext: (name: string) => `${name} begynder`,
+  goodGame: 'Godt spillet',
+
+  // The choices.
   lift: 'Løft',
   shake: 'Ryst',
   blind: 'Det eller derover',
   passOn: 'Send videre',
-  shaking: 'Bægeret rystes …',
-  onlyYou: (name: string) => `Kun ${name} må kigge`,
   peek: 'Kig',
-  coverAndPass: (name: string) => `Læg låget på – giv til ${name}`,
-  lifted: 'Bægeret er løftet',
+  liftLabel: 'Løft bægeret – du tror ikke på det',
+  shakeLabel: 'Ryst bægeret',
+  blindLabel: 'Det eller derover – ryst uden at kigge og send videre',
+  passOnLabel: 'Send videre uden at ryste',
+  lid: 'Læg låget på',
+  giveTo: 'og giv telefonen til',
+  handOver: (name: string) => `Læg låget på og giv telefonen til ${name}`,
+  yes: 'Ja',
+  no: 'Nej',
+  answer: (word: string, consequence: string) => `${word}: ${consequence}`,
+  meyerSaid: 'Der blev sagt Meyer',
+  undo: 'Fortryd',
+  nextRound: 'Ny runde',
+  seeWinner: 'Se vinderen',
+  playAgain: 'Spil igen',
+  setUp: 'Opsætning',
+
+  // The table.
+  covered: 'Bægeret står på bordet',
+  empty: 'Bægeret står tomt',
+  rattling: 'Bægeret rystes',
+  dice: (high: number, low: number, called: string) =>
+    `Terningerne viser ${formatNumber('da', high)} og ${formatNumber('da', low)}: ${called}`,
   shookBy: (name: string) => `Rystet af ${name}`,
   meyer: 'Meyer!',
   littleMeyer: 'Lille Meyer',
   broom: 'Kosteskaft!',
   pair: (of: number) => `Par ${formatNumber('da', of)}`,
   plain: (high: number, low: number) => `${formatNumber('da', high)}${formatNumber('da', low)}`,
-  hadIt: (name: string) => `Havde ${name} det?`,
-  yes: 'Ja',
-  no: 'Nej',
-  meyerSaid: 'Der blev sagt Meyer',
-  loses: (name: string, cost: number) => `${name} mister ${cost === 2 ? 'to liv' : 'et liv'}`,
-  livesLeft: (count: number) => `${formatNumber('da', count)} liv tilbage`,
-  isOut: (name: string) => `${name} er ude`,
-  startsNext: (name: string) => `${name} begynder næste runde`,
-  nextRound: (name: string) => `Næste runde – ${name} begynder`,
-  undo: 'Fortryd',
-  seeWinner: 'Se vinderen',
   wins: (name: string) => `${name} vinder!`,
-  playAgain: 'Spil igen',
-  setUpAgain: 'Ret opsætning',
-  lives: 'Livene',
-  livesOf: (name: string, count: number) => `${name}: ${formatNumber('da', count)} liv`,
-  out: 'ude',
-  dice: (high: number, low: number) =>
-    `Terningerne viser ${formatNumber('da', high)} og ${formatNumber('da', low)}`,
-  covered: 'Bægeret står på bordet',
-  empty: 'Bægeret står tomt',
 };
 
 export const text: Translations<typeof da> = {
@@ -67,11 +91,11 @@ export const text: Translations<typeof da> = {
     moveUp: (name) => `Move ${name} one seat earlier`,
     moveDown: (name) => `Move ${name} one seat later`,
     begins: 'Begins',
-    countLives: 'Count lives',
+    countLives: 'The app counts lives',
     livesEach: 'Lives each',
     fewerLives: 'One life fewer',
     moreLives: 'One life more',
-    rulesTitle: 'Rules',
+    rulesTitle: 'House rules',
     rules: {
       blind: 'That or higher',
       unshaken: 'Pass on without shaking',
@@ -79,45 +103,65 @@ export const text: Translations<typeof da> = {
       broom: 'Broomstick (3-2) beats Meyer',
     },
     begin: 'Start the game',
-    turn: (name) => `${genitive('en', name)} turn`,
+
+    players: 'The players round the table',
+    seat: (name, lives, holds, next) =>
+      [
+        name,
+        lives === null
+          ? null
+          : `${formatNumber('en', lives)} ${plural('en', lives, { one: 'life', other: 'lives' })}`,
+        holds ? 'has the cup' : null,
+        next ? 'next' : null,
+      ]
+        .filter((part) => part !== null)
+        .join(', '),
+    out: 'out',
+    outSeat: (name) => `${name}, out`,
+
     newRound: 'New round',
     passedFrom: (name) => `From ${name}`,
+    shaking: 'Shaking …',
+    onlyYou: (name) => `Only ${name} may look`,
+    hadIt: (name) => `Did ${name} have it?`,
+    loses: (name, cost) => `${name} loses ${cost === 2 ? 'two lives' : 'a life'}`,
+    isOut: (name) => `${name} is out`,
+    startsNext: (name) => `${name} begins`,
+    goodGame: 'Well played',
+
     lift: 'Lift',
     shake: 'Shake',
     blind: 'That or higher',
     passOn: 'Pass on',
-    shaking: 'The cup is shaking …',
-    onlyYou: (name) => `Only ${name} may look`,
     peek: 'Look',
-    coverAndPass: (name) => `Put the lid on – give it to ${name}`,
-    lifted: 'The cup is lifted',
+    liftLabel: 'Lift the cup – you do not believe it',
+    shakeLabel: 'Shake the cup',
+    blindLabel: 'That or higher – shake without looking and pass on',
+    passOnLabel: 'Pass on without shaking',
+    lid: 'Put the lid on',
+    giveTo: 'and give the phone to',
+    handOver: (name) => `Put the lid on and give the phone to ${name}`,
+    yes: 'Yes',
+    no: 'No',
+    answer: (word, consequence) => `${word}: ${consequence}`,
+    meyerSaid: 'Meyer was said',
+    undo: 'Undo',
+    nextRound: 'New round',
+    seeWinner: 'See the winner',
+    playAgain: 'Play again',
+    setUp: 'Setup',
+
+    covered: 'The cup stands on the table',
+    empty: 'The cup stands empty',
+    rattling: 'The cup is shaking',
+    dice: (high, low, called) =>
+      `The dice show ${formatNumber('en', high)} and ${formatNumber('en', low)}: ${called}`,
     shookBy: (name) => `Shaken by ${name}`,
     meyer: 'Meyer!',
     littleMeyer: 'Little Meyer',
     broom: 'Broomstick!',
     pair: (of) => `Pair of ${formatNumber('en', of)}s`,
     plain: (high, low) => `${formatNumber('en', high)}${formatNumber('en', low)}`,
-    hadIt: (name) => `Did ${name} have it?`,
-    yes: 'Yes',
-    no: 'No',
-    meyerSaid: 'Meyer was said',
-    loses: (name, cost) => `${name} loses ${cost === 2 ? 'two lives' : 'a life'}`,
-    livesLeft: (count) =>
-      `${formatNumber('en', count)} ${plural('en', count, { one: 'life', other: 'lives' })} left`,
-    isOut: (name) => `${name} is out`,
-    startsNext: (name) => `${name} begins the next round`,
-    nextRound: (name) => `Next round – ${name} begins`,
-    undo: 'Undo',
-    seeWinner: 'See the winner',
     wins: (name) => `${name} wins!`,
-    playAgain: 'Play again',
-    setUpAgain: 'Change the setup',
-    lives: 'The lives',
-    livesOf: (name, count) =>
-      `${name}: ${formatNumber('en', count)} ${plural('en', count, { one: 'life', other: 'lives' })}`,
-    out: 'out',
-    dice: (high, low) => `The dice show ${formatNumber('en', high)} and ${formatNumber('en', low)}`,
-    covered: 'The cup stands on the table',
-    empty: 'The cup stands empty',
   },
 };
