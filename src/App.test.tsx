@@ -214,7 +214,7 @@ describe('App', () => {
     goTo('#/spil/terninger');
     expect(await screen.findByRole('button', { name: 'Slå' })).toBeInTheDocument();
     goTo('#/spil/meyer/far+mor');
-    expect(await screen.findByRole('heading', { name: 'Fars tur' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Rundt om bordet' })).toBeInTheDocument();
   });
 
   it('starts Parkort at once for the only two grown-ups, with the deck played before', async () => {

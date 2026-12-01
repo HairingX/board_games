@@ -46,10 +46,15 @@
   --die-edge: #cdbfa6;
   --die-pip: #2a2230;
 
-  /* A dice cup is leather in both themes: its leather, its rim, and the stitches in it. */
-  --cup-leather: #6b3a24;
-  --cup-rim: #4a2616;
-  --cup-stitch: #d9b98a;
+  /*
+   * A dice cup is leather in both themes: its leather, lighter where the light falls and darker
+   * in the shade, its rims, and the stitches in it; its band is brass, as the coin.
+   */
+  --cup-leather: #7a4128;
+  --cup-light: #95593a;
+  --cup-shade: #5a2e1b;
+  --cup-rim: #3f1f10;
+  --cup-stitch: #e2c596;
 
   /* Printed cards are paper in both themes. */
   --paper: #f3ecdf;

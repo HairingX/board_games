@@ -36,11 +36,10 @@ export const motionTokens = {
    */
   dice: { seconds: 0.6, flicker: 0.07, hop: 18, turn: 200 },
   /**
-   * Meyer's cup: how long it is shaken, in seconds, how far it rocks as it shakes, in pixels
-   * and degrees, and how high it is tipped up for its holder to look under, as a share of its
-   * height.
+   * Meyer's cup: how long it is shaken, in seconds, and how far it rocks as it shakes, in
+   * pixels and degrees; and how far it rises, in pixels, as it is lifted off the dice.
    */
-  cup: { shake: 0.8, rock: 10, tilt: 8, peek: 0.55 },
+  cup: { shake: 0.8, rock: 10, tilt: 8, rise: 80 },
   /** How much something gives way under the finger. */
   press: { scale: 0.97 },
   /**

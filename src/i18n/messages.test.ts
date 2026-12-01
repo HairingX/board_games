@@ -91,6 +91,25 @@ describe('the messages that are made from values', () => {
     expect(meyerText.en.onlyYou('Mille')).toBe('Only Mille may look.');
     expect(meyerText.en.shookBy('Mille')).toBe('Shaken by Mille');
     expect(meyerText.en.dice(6, 2)).toBe('The dice show 6 and 2');
+    expect(meyerText.en.livesLeft(1)).toBe('1 life left');
+    expect(meyerText.en.livesOf('Mille', 3)).toBe('Mille: 3 lives');
+    expect(meyerText.en.begins('Mille')).toBe('Next round – Mille begins');
+    expect(meyerText.en.wins('Mille')).toBe('Mille wins!');
+    expect(
+      [
+        meyerText.en.moveUp('Mille'),
+        meyerText.en.moveDown('Mille'),
+        meyerText.en.passedFrom('Mille'),
+        meyerText.en.passOn('Mille'),
+        meyerText.en.coverAndPass('Mille'),
+        meyerText.en.losesLife('Mille'),
+        meyerText.en.isOut('Mille'),
+      ].join(' / '),
+    ).toBe(
+      'Move Mille one seat earlier / Move Mille one seat later / Mille passed the cup on. / ' +
+        'Pass it on to Mille / Put the lid on – give it to Mille / Mille loses a life / ' +
+        'Mille is out',
+    );
     expect(diceText.en.rolls(3)).toBe('Roll 3');
     expect(diceText.en.landed('1 and 6', 7)).toBe('1 and 6. Sum 7.');
     expect(coinText.en.inARow('Tails', 1)).toBe('Tails 1 time in a row');

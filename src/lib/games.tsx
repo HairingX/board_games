@@ -170,7 +170,7 @@ export const games: readonly GameInfo[] = [
     players: { min: 2, max: 10, progress: 'sammen' },
     colors: { card: '#2f4a3a', accent: '#d9b98a' },
     going: async (read, saveKey, players) =>
-      (await import('../games/meyer/cup')).roundGoing(read, saveKey, players),
+      (await import('../games/meyer/game')).gameGoing(read, saveKey, players),
     Screen: lazy(() => import('../games/meyer/Meyer')),
   },
   {

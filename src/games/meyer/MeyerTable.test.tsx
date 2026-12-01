@@ -1,15 +1,16 @@
-import { act, fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { MotionConfig } from 'motion/react';
 import { useState } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fakeSoundBrowser } from '../../../tests/audio';
 import { far, mille, mor } from '../../../tests/family';
 import type { Profile } from '../../family/family';
+import { chimes } from '../../lib/sound/chimes';
 import { SoundEngine } from '../../lib/sound/engine';
 import { cupDown, diceRattle } from '../../lib/sound/table';
 import { motionTokens } from '../../ui/motion';
 import { about } from './about';
-import { startRound, type Cup } from './cup';
+import { begin, newGame, type Game } from './game';
 import { MeyerTable } from './MeyerTable';
 
 beforeEach(() => {
@@ -22,26 +23,28 @@ afterEach(() => {
 });
 
 const shaken = motionTokens.cup.shake * 1000;
+const players = [far, mor, mille];
+const seats = players.map((player) => player.id);
 
 function Table({
   start,
-  players,
+  people,
   engine,
   onChange,
 }: {
-  start: Cup;
-  players: readonly Profile[];
+  start: Game;
+  people: readonly Profile[];
   engine: SoundEngine;
-  onChange: (cup: Cup) => void;
+  onChange: (game: Game) => void;
 }) {
-  const [cup, setCup] = useState(start);
+  const [game, setGame] = useState(start);
   return (
     <MeyerTable
       about={about}
-      players={players}
-      cup={cup}
+      players={people}
+      game={game}
       onChange={(next) => {
-        setCup(next);
+        setGame(next);
         onChange(next);
       }}
       sound={engine}
@@ -50,13 +53,13 @@ function Table({
   );
 }
 
-function open(start: Cup = startRound('far'), players = [far, mor, mille], still = false) {
+function open(start: Game, still = false, people: readonly Profile[] = players) {
   const engine = new SoundEngine(fakeSoundBrowser().browser);
   const chime = vi.spyOn(engine, 'chime');
-  const onChange = vi.fn<(cup: Cup) => void>();
+  const onChange = vi.fn<(game: Game) => void>();
   const view = render(
     <MotionConfig reducedMotion={still ? 'always' : 'never'}>
-      <Table start={start} players={players} engine={engine} onChange={onChange} />
+      <Table start={start} people={people} engine={engine} onChange={onChange} />
     </MotionConfig>,
   );
   return { ...view, chime, onChange };
@@ -72,89 +75,154 @@ async function wait(ms: number): Promise<void> {
   });
 }
 
-const table = () => screen.getByRole('img', { name: /Terningerne|Bægeret står/ });
+const heading = () => screen.getByRole('heading', { level: 2 });
+const stage = () => screen.getByRole('img', { name: /Terningerne|Bægeret står/ });
 
 describe('MeyerTable', () => {
-  it('lets its holder shake once, look alone, and pass it on covered', async () => {
-    const { chime, onChange } = open();
-    expect(screen.getByRole('heading', { name: 'Fars tur' })).toBeInTheDocument();
-    expect(screen.getByText('Bægeret er tomt. Ryst for at begynde runden.')).toBeInTheDocument();
-    // An empty cup cannot be lifted or passed on.
+  it('sets the table up: the order round it, and the lives', () => {
+    const { onChange } = open(newGame(seats));
+    expect(screen.getByRole('heading', { name: 'Rundt om bordet' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Flyt Far en plads frem' })).toBeDisabled();
+    click('Flyt Mille en plads frem');
+    expect(onChange.mock.lastCall?.[0].seats).toEqual(['far', 'mille', 'mor']);
+    click('Flyt Far en plads tilbage');
+    expect(onChange.mock.lastCall?.[0].seats).toEqual(['mille', 'far', 'mor']);
+    click('Ét liv færre');
+    expect(onChange.mock.lastCall?.[0].startLives).toBe(5);
+    click('Ét liv mere');
+    click('Ét liv mere');
+    expect(onChange.mock.lastCall?.[0].startLives).toBe(7);
+    fireEvent.click(screen.getByRole('switch', { name: /Appen holder styr på livene/ }));
+    expect(onChange.mock.lastCall?.[0].startLives).toBeNull();
+    expect(screen.queryByRole('group', { name: 'Liv hver' })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('switch', { name: /Appen holder styr på livene/ }));
+    expect(onChange.mock.lastCall?.[0].startLives).toBe(6);
+    click('Start spillet');
+    expect(heading()).toHaveTextContent('Milles tur');
+  });
+
+  it('stops the lives at their limits', () => {
+    open({ ...newGame(seats), startLives: 1 });
+    expect(screen.getByRole('button', { name: 'Ét liv færre' })).toBeDisabled();
+    act(() => undefined);
+  });
+
+  it('lets its holder shake once and look alone, then names the next to give it to', async () => {
+    const { chime, onChange } = open(begin(newGame(seats)));
+    expect(heading()).toHaveTextContent('Fars tur');
+    expect(screen.getByText('Ny runde. Ryst bægeret for at begynde.')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Løft/ })).not.toBeInTheDocument();
     click(/^Ryst/);
-    // Saved at once, so it cannot be shaken again or taken back.
-    expect(onChange).toHaveBeenLastCalledWith({
-      holder: 'far',
-      dice: [6, 6],
-      shookBy: 'far',
-      phase: 'looking',
-    });
+    // Saved at once, so it can be neither made twice nor taken back.
+    expect(onChange).toHaveBeenLastCalledWith(
+      expect.objectContaining({ dice: [6, 6], phase: 'looking' }) as Game,
+    );
     expect(chime).toHaveBeenCalledWith(diceRattle);
     expect(screen.getByText('Bægeret rystes …')).toBeInTheDocument();
-    expect(table()).toHaveAccessibleName('Bægeret står over terningerne');
+    expect(stage()).toHaveAccessibleName('Bægeret står på bordet');
     await wait(shaken);
     expect(screen.getByText('Kun Far må kigge.')).toBeInTheDocument();
-    expect(table()).toHaveAccessibleName('Terningerne viser 6 og 6');
-    expect(screen.queryByRole('button', { name: /^Ryst/ })).not.toBeInTheDocument();
-    click('Læg låget på og giv videre');
+    expect(stage()).toHaveAccessibleName('Terningerne viser 6 og 6');
+    click('Læg låget på – giv til Mor');
     expect(chime).toHaveBeenCalledWith(cupDown);
-    expect(screen.getByRole('heading', { name: 'Giv telefonen til' })).toBeInTheDocument();
-    // The next round the table is offered first, anyone else if need be.
-    click('Til en anden');
-    click('Mille');
-    expect(onChange).toHaveBeenLastCalledWith(
-      expect.objectContaining({ holder: 'mille', phase: 'turn' }) as Cup,
-    );
-    expect(screen.getByRole('heading', { name: 'Milles tur' })).toBeInTheDocument();
+    // The next one's name is at the top at once: whom to give the phone to.
+    expect(heading()).toHaveTextContent('Mors tur');
+    expect(screen.getByText('Far sendte bægeret videre.')).toBeInTheDocument();
+    expect(stage()).toHaveAccessibleName('Bægeret står på bordet');
+    click(/^Send videre til Mille/);
+    expect(heading()).toHaveTextContent('Milles tur');
+    expect(screen.getByText('Mor sendte bægeret videre.')).toBeInTheDocument();
   });
 
-  it('lets the next lift the cup for all to see, and begin a new round', () => {
-    const { onChange } = open({ holder: 'mor', dice: [3, 1], shookBy: 'far', phase: 'turn' });
-    expect(screen.getByText('Bægeret er sendt videre til dig.')).toBeInTheDocument();
-    expect(table()).toHaveAccessibleName('Bægeret står over terningerne');
-    click(/^Løft bægeret/);
-    expect(table()).toHaveAccessibleName('Terningerne viser 3 og 1');
-    expect(screen.getByText(/Rystet af Far/)).toBeInTheDocument();
-    click('Ny runde');
-    expect(screen.getByRole('heading', { name: 'Hvem begynder?' })).toBeInTheDocument();
-    const choices = screen.getAllByRole('button', { name: /^(Far|Mor|Mille)$/ });
-    expect(choices.map((button) => button.textContent)).toEqual(['MMor', 'FFar', 'MMille']);
-    click('Far');
-    expect(onChange).toHaveBeenLastCalledWith(startRound('far'));
-  });
-
-  it('lets the cup be passed on without shaking, to the next', () => {
-    const { onChange } = open({ holder: 'mor', dice: [3, 1], shookBy: 'far', phase: 'turn' }, [
-      far,
-      mor,
-    ]);
-    click(/^Send videre uden at ryste/);
-    // With two players there is no one else to give it to.
-    expect(screen.queryByRole('button', { name: 'Til en anden' })).not.toBeInTheDocument();
-    click('Far');
-    expect(onChange).toHaveBeenLastCalledWith({
-      holder: 'far',
+  it('lifts the cup for all, asks who lost, takes a life, and lets it be undone', () => {
+    const { onChange, chime } = open({
+      ...begin(newGame(seats)),
+      holder: 'mor',
       dice: [3, 1],
       shookBy: 'far',
-      phase: 'turn',
+      passedBy: 'far',
     });
+    click(/^Løft bægeret/);
+    expect(chime).toHaveBeenCalled();
+    expect(heading()).toHaveTextContent('Bægeret er løftet');
+    expect(stage()).toHaveAccessibleName('Terningerne viser 3 og 1');
+    expect(screen.getByText('Rystet af Far')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Hvem tabte runden?' })).toBeInTheDocument();
+    click(/^Fsendte videre|Far/);
+    expect(heading()).toHaveTextContent('Far mister et liv');
+    expect(screen.getByText('5 liv tilbage')).toBeInTheDocument();
+    const lives = screen.getByRole('list', { name: 'Livene' });
+    expect(within(lives).getByLabelText('Far: 5 liv')).toBeInTheDocument();
+    click('Fortryd');
+    expect(heading()).toHaveTextContent('Bægeret er løftet');
+    click(/Mor/);
+    click('Næste runde – Mor begynder');
+    expect(onChange.mock.lastCall?.[0]).toMatchObject({ holder: 'mor', phase: 'turn' });
+  });
+
+  it('puts a player out, and crowns the last one in', () => {
+    const { chime, onChange } = open({
+      ...begin(newGame(seats)),
+      lives: { far: 1, mor: 1, mille: 0 },
+      holder: 'mor',
+      dice: [3, 1],
+      shookBy: 'far',
+      passedBy: 'far',
+      phase: 'lifted',
+    });
+    expect(
+      within(screen.getByRole('list', { name: 'Livene' })).getByLabelText('Mille: ude'),
+    ).toBeInTheDocument();
+    click(/^Far/);
+    expect(heading()).toHaveTextContent('Far er ude');
+    click('Mor vinder!');
+    expect(chime).toHaveBeenCalledWith(chimes.right);
+    expect(heading()).toHaveTextContent('Mor vinder!');
+    expect(screen.queryByRole('img', { name: /Bægeret/ })).not.toBeInTheDocument();
+    click('Spil igen');
+    expect(onChange.mock.lastCall?.[0]).toMatchObject({ phase: 'turn', holder: 'far' });
+  });
+
+  it('sets the table up again after a game', () => {
+    const { onChange } = open({
+      ...begin(newGame(seats)),
+      lives: { far: 0, mor: 2, mille: 0 },
+      phase: 'over',
+    });
+    click('Ret rækkefølge og liv');
+    expect(onChange.mock.lastCall?.[0].phase).toBe('setup');
+  });
+
+  it('shows no lives when the table keeps them, and says only who begins', () => {
+    open({
+      ...begin({ ...newGame(seats), startLives: null }),
+      holder: 'mor',
+      dice: [3, 1],
+      shookBy: 'far',
+      passedBy: 'far',
+      phase: 'lifted',
+    });
+    expect(screen.queryByRole('list', { name: 'Livene' })).not.toBeInTheDocument();
+    click(/^Far/);
+    expect(heading()).toHaveTextContent('Næste runde – Far begynder');
+    expect(screen.queryByText(/liv tilbage/)).not.toBeInTheDocument();
   });
 
   it('opens a shaken cup closed, until its holder looks again', () => {
-    open({ holder: 'far', dice: [5, 2], shookBy: 'far', phase: 'looking' });
-    expect(table()).toHaveAccessibleName('Bægeret står over terningerne');
+    open({ ...begin(newGame(seats)), dice: [5, 2], shookBy: 'far', phase: 'looking' });
+    expect(stage()).toHaveAccessibleName('Bægeret står på bordet');
     click('Kig under bægeret');
-    expect(table()).toHaveAccessibleName('Terningerne viser 5 og 2');
+    expect(stage()).toHaveAccessibleName('Terningerne viser 5 og 2');
     expect(screen.queryByRole('button', { name: 'Kig under bægeret' })).not.toBeInTheDocument();
   });
 
   it('shows the dice at once with reduced motion, and lets a shake end in peace if left', async () => {
-    const { unmount } = open(startRound('far'), [far, mor], true);
+    const { unmount } = open(begin(newGame(seats)), true);
     click(/^Ryst/);
     await wait(0);
     expect(screen.getByText('Kun Far må kigge.')).toBeInTheDocument();
     unmount();
-    const again = open();
+    const again = open(begin(newGame(seats)));
     click(/^Ryst/);
     again.unmount();
     await wait(shaken);
