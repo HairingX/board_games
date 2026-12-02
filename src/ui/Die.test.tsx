@@ -14,12 +14,15 @@ describe('DieFace', () => {
     }
   });
 
-  it('draws the coin with its crown and its value, ringed by an outline', () => {
+  it('draws the coin with its crown and its wreath, ringed by an outline', () => {
     const { container, rerender } = render(<DieFace value={1} kind="d2" faces="krone" />);
     expect(container.querySelector('.die-coin')).toHaveAttribute('data-ring', 'false');
     rerender(<DieFace value={2} kind="d2" faces="krone" ring />);
     expect(container.querySelector('.die-coin')).toHaveAttribute('data-ring', 'true');
-    expect(container.querySelector('.coin-value')).toHaveTextContent('1');
+    // The plat side is a wreath round a star, two branches of seven pairs of leaves, no number.
+    expect(container.querySelectorAll('.coin-wreath .coin-stem')).toHaveLength(2);
+    expect(container.querySelectorAll('.coin-wreath ellipse')).toHaveLength(28);
+    expect(container.querySelector('.coin-wreath')).toHaveTextContent('');
   });
 
   it('writes a two-sided die’s words and numbers, and the percentile die’s tens and ones', () => {

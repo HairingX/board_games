@@ -21,8 +21,10 @@
   fill: var(--coin-ink);
 }
 
-.coin-value {
-  font-family: var(--font-display);
-  font-size: 46px;
-  font-weight: 600;
+/* The wreath's stems, on the plat side. */
+.coin-stem {
+  fill: none;
+  stroke: var(--coin-ink);
+  stroke-width: 1.4;
+  stroke-linecap: round;
 }

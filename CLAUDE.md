@@ -123,8 +123,9 @@ game builds on them, and everything must stay smooth on a phone.
 
 - A coin to toss whenever something is to be decided (`src/games/coin/`), for one, so it opens
   at once for whoever is on the home screen. Our own coin, not a real one, drawn as SVG in
-  brass (`--coin-*` tokens): a crown on one side, the value "1" on the other ("plat"); in
-  English, heads and tails. Tapped, it is flicked up with a ting, turns over and over in the
+  brass (`--coin-*` tokens): a crown on one side, and on the other ("plat") a wreath of two
+  leafy branches round a star, as the owner chose over a "1" that sat low; in English, heads
+  and tails. Tapped, it is flicked up with a ting, turns over and over in the
   air, lands with a ring and a bounce, and only then says which side ("Krone!") and counts it.
   The side is chosen fairly before it rises (`fair` in `src/lib/random.ts`, the browser's
   cryptographic randomness, which dice use too). Its sounds are tones made in the phone like
