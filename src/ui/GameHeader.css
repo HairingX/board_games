@@ -1,8 +1,13 @@
+/*
+ * The way back, the game's emblem and name, and the sound stand on one line at the top; who is
+ * playing sits under the name. Centred on the whole, the buttons stood lower than the name, as
+ * the owner found.
+ */
 .game-header {
   display: grid;
   grid-template-columns: var(--touch) 1fr auto;
   gap: var(--space-3);
-  align-items: center;
+  align-items: start;
   min-height: 56px;
 }
 
@@ -30,6 +35,7 @@
   display: flex;
   gap: var(--space-3);
   align-items: center;
+  min-height: var(--touch);
   min-width: 0;
   max-width: 100%;
   margin: 0;
@@ -38,6 +44,9 @@
 }
 
 .game-header-aside {
+  display: flex;
+  align-items: center;
+  min-height: var(--touch);
   font-size: 0.9rem;
   font-weight: 700;
   color: var(--text-muted);

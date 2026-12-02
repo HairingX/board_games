@@ -865,7 +865,9 @@ gradients, glow or glass.
   on each die after a roll, the coin itself to tap).
 - A game's header always has the same shape: the cross or the back arrow, the game's emblem
   and name, and under the name the players in a pill (with "Skift" where others could play),
-  and the sound at the right.
+  and the sound at the right. The way back, the emblem and name, and the sound stand on one
+  line at the top, the pill under it, as the owner found the name pushed up when the buttons
+  were centred on the whole.
 
 ## Conventions
 
