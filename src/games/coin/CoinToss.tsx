@@ -30,6 +30,9 @@ interface Props {
 /** How many of the latest tosses are shown as small coins. */
 const shownLatest = 12;
 
+/** A height or bounce, a share of the coin's size, as the move upward it makes. */
+const share = (part: number) => `${String(part * 100)}%`;
+
 /** The coin's edge, as layers between its faces, in pixels from its middle, so it has thickness. */
 const edge = [-2.5, -1.5, -0.5, 0.5, 1.5, 2.5];
 
@@ -108,7 +111,7 @@ export function CoinToss({ about, tosses, onChange, sound = defaultSound, random
           onClick={tossCoin}
           animate={{
             rotateX: angle,
-            y: flying ? [0, -height, 0, -bounce, 0] : 0,
+            y: flying ? ['0%', share(-height), '0%', share(-bounce), '0%'] : '0%',
           }}
           transition={{
             rotateX: { duration: seconds * lands, ease: [0.15, 0.6, 0.35, 1] },
@@ -139,33 +142,31 @@ export function CoinToss({ about, tosses, onChange, sound = defaultSound, random
         {!flying && inARow >= 2 ? t.inARow(t.sides[tosses.history.at(-1) as Side], inARow) : ''}
       </p>
 
-      {tosses.history.length > 0 && (
-        <section className="coin-tally" aria-label={t.tally}>
-          <dl className="coin-counts">
-            {sides.map((side) => (
-              <div key={side} className="coin-count">
-                <dt>
-                  <span className="coin-mini" aria-hidden="true">
-                    <CoinFace side={side} />
-                  </span>
-                  {t.sides[side]}
-                </dt>
-                <dd>{formatNumber(locale, tally[side])}</dd>
-              </div>
-            ))}
-          </dl>
-          <ol className="coin-latest" aria-label={t.latest}>
-            {latest.map((side, index) => (
-              <li key={tosses.history.length - index} className="coin-mini" title={t.sides[side]}>
-                <CoinFace side={side} />
-                <span className="visually-hidden">{t.sides[side]}</span>
-              </li>
-            ))}
-          </ol>
-        </section>
-      )}
+      <section className="coin-tally" aria-label={t.tally}>
+        <dl className="coin-counts">
+          {sides.map((side) => (
+            <div key={side} className="coin-count">
+              <dt>
+                <span className="coin-mini" aria-hidden="true">
+                  <CoinFace side={side} />
+                </span>
+                {t.sides[side]}
+              </dt>
+              <dd>{formatNumber(locale, tally[side])}</dd>
+            </div>
+          ))}
+        </dl>
+        <ol className="coin-latest" aria-label={t.latest}>
+          {latest.map((side, index) => (
+            <li key={tosses.history.length - index} className="coin-mini" title={t.sides[side]}>
+              <CoinFace side={side} />
+              <span className="visually-hidden">{t.sides[side]}</span>
+            </li>
+          ))}
+        </ol>
+      </section>
 
-      <div className="play-actions">
+      <div className="play-actions coin-actions">
         <button
           type="button"
           className="btn btn-primary btn-block"
@@ -175,20 +176,18 @@ export function CoinToss({ about, tosses, onChange, sound = defaultSound, random
           <Icon name="toss" />
           {t.toss}
         </button>
-        {tosses.history.length > 0 && (
-          <button
-            type="button"
-            className="btn btn-ghost btn-block"
-            disabled={flying !== null}
-            onClick={() => {
-              setLanded(null);
-              onChange({ history: [] });
-            }}
-          >
-            <Icon name="restart" />
-            {t.reset}
-          </button>
-        )}
+        <button
+          type="button"
+          className="btn btn-ghost"
+          disabled={flying !== null || tosses.history.length === 0}
+          onClick={() => {
+            setLanded(null);
+            onChange({ history: [] });
+          }}
+        >
+          <Icon name="restart" />
+          {t.reset}
+        </button>
       </div>
     </section>
   );

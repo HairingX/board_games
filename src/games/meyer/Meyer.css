@@ -12,7 +12,7 @@
   display: grid;
   grid-template-rows: auto var(--strip-h) minmax(0, 1fr) 32px 108px;
   gap: var(--space-3);
-  height: calc(100dvh - var(--safe-top) - var(--safe-bottom) - var(--space-3) - var(--space-6));
+  height: var(--play-height);
 }
 
 .meyer-play[data-strip='compact'] {

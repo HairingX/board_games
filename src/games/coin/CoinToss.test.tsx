@@ -70,8 +70,14 @@ async function wait(ms: number): Promise<void> {
 describe('CoinToss', () => {
   it('tosses the coin with a ting, and says and counts the side only as it lands with a ring', async () => {
     const { chime, onChange } = open(['plat', 'plat', 'krone']);
-    // Nothing to reset before the first toss.
-    expect(screen.queryByRole('button', { name: 'Nulstil' })).not.toBeInTheDocument();
+    // The count keeps its room from the start, so the coin never changes size as it comes, and
+    // there is nothing to reset before the first toss.
+    expect(
+      within(screen.getByRole('region', { name: 'Indtil nu' }))
+        .getAllByRole('definition')
+        .map((count) => count.textContent),
+    ).toEqual(['0', '0']);
+    expect(screen.getByRole('button', { name: 'Nulstil' })).toBeDisabled();
     fireEvent.click(coin());
     expect(chime).toHaveBeenCalledWith(tableSounds.flick);
     expect(chime).toHaveBeenCalledWith(tableSounds.land, undefined, landsAfter / 1000);
@@ -105,7 +111,12 @@ describe('CoinToss', () => {
     expect(screen.getByText('Plat 2 gange i træk')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Nulstil' }));
     expect(onChange).toHaveBeenLastCalledWith({ history: [] });
-    expect(screen.queryByRole('region', { name: 'Indtil nu' })).not.toBeInTheDocument();
+    expect(
+      within(screen.getByRole('region', { name: 'Indtil nu' }))
+        .getAllByRole('definition')
+        .map((count) => count.textContent),
+    ).toEqual(['0', '0']);
+    expect(screen.getByRole('button', { name: 'Nulstil' })).toBeDisabled();
     fireEvent.click(coin());
     // A tap while the coin is in the air does nothing.
     fireEvent.click(coin());

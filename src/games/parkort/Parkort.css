@@ -140,7 +140,7 @@
 .pk-play {
   display: flex;
   flex-direction: column;
-  height: calc(100dvh - var(--safe-top) - var(--safe-bottom) - var(--space-3) - var(--space-6));
+  height: var(--play-height);
 }
 
 .pk-table {

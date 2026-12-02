@@ -17,7 +17,7 @@
   display: grid;
   grid-template-rows: auto 44px minmax(0, 1fr) 44px 72px;
   gap: var(--space-3);
-  height: calc(100dvh - var(--safe-top) - var(--safe-bottom) - var(--space-3) - var(--space-6));
+  height: var(--play-height);
 }
 
 /* A group's chip: its colour, its picture, never the colour alone. */

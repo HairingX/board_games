@@ -131,6 +131,14 @@ game builds on them, and everything must stay smooth on a phone.
   the answers' chimes (`src/lib/sound/table.ts`: a struck disc's partials), to suit the printed
   look. The count, how many in a row, and the latest twelve are kept per player
   (`reviveTosses`, the last hundred) until "Nulstil".
+- Its screen fills the phone's height exactly, as the owner found "Nulstil" below the screen
+  on an iPhone: the header, the table, what it landed on, the count and the buttons each keep
+  their room, and the coin on the table takes what is left (at most three fifths of the
+  table's height, `cqh`), rising by its own size (`motionTokens.coin`), so a low phone gets a
+  smaller coin, never a page to scroll. The count is there from the start, with noughts, so
+  nothing changes size after the first toss; the latest tosses keep to one line, the oldest
+  left out rather than cut; and "Nulstil" sits beside "Kast mønten", waiting until there is
+  something to reset.
 
 ## Terninger
 
@@ -781,6 +789,8 @@ game builds on them, and everything must stay smooth on a phone.
   each screen. Browsers look for a new version only
   when a page loads, and phones keep the app running, so the app asks itself each time it comes
   back on screen and every hour (`src/lib/updates.ts`); the owner never has to close it.
+- A game's own screen that must fit the phone fills `--play-height` (`src/app.css`), the
+  phone's height less its safe areas and the page's padding, defined once for every game.
 - A game keeps the screen on while it is played with `useWakeLock` (`src/lib/wakeLock.ts`).
 - The browser's install dialog is offered where there is one (`src/lib/install.ts`); elsewhere
   the home screen explains how to add the app. Browsers are never told apart by their name.

@@ -1,13 +1,27 @@
 /* The coin's screen: the coin on the table in the middle, what it landed on, and the count. */
-/* The coin's screen lays out as every game's own (`.play-screen`). */
+/*
+ * The coin's screen lays out as every game's own (`.play-screen`), and fills the phone's height
+ * exactly: the header, the table, what it landed on, the count and the buttons each keep their
+ * room, and the table takes what is left, so nothing falls below the screen on a low phone.
+ */
+.coin-game.play-screen {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto auto auto auto;
+  gap: var(--space-3);
+  height: var(--play-height);
+}
 
-/* The table the coin lies on, with room above for it to rise into. */
+/*
+ * The table the coin lies on. The coin sits low on it, at most three fifths of its height, so
+ * the rest is room for it to rise into (it rises by its own size, `motionTokens.coin`).
+ */
 .coin-table {
   position: relative;
   display: grid;
-  place-items: center;
-  /* Room above the coin for it to rise into, under the header. */
-  padding-top: calc(var(--space-8) * 4);
+  place-items: end center;
+  min-height: 0;
+  padding-bottom: var(--space-4);
+  container-type: size;
   perspective: 900px;
 }
 
@@ -15,7 +29,7 @@
 .coin {
   position: relative;
   grid-area: 1 / 1;
-  width: min(58vw, 230px);
+  width: min(58vw, 230px, 60cqh);
   aspect-ratio: 1;
   padding: 0;
   background: none;
@@ -57,7 +71,7 @@
 .coin-shadow {
   grid-area: 1 / 1;
   align-self: end;
-  width: min(46vw, 180px);
+  width: min(46vw, 180px, 47cqh);
   height: var(--space-4);
   margin-bottom: calc(-1 * var(--space-4));
   background: var(--shadow-far);
@@ -68,7 +82,7 @@
 /* What it landed on, said large, and how many times in a row; their room is kept. */
 .coin-result {
   min-height: 1.3lh;
-  margin: var(--space-5) 0 0;
+  margin: 0;
   font-family: var(--font-display);
   font-size: 2rem;
   font-weight: 600;
@@ -127,12 +141,23 @@
   height: 26px;
 }
 
+/*
+ * The latest tosses, newest first, on one line: those that do not fit, the oldest, wrap onto a
+ * line that is never shown, so no coin is ever cut in half.
+ */
 .coin-latest {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-1);
   justify-content: center;
+  height: 26px;
+  overflow: hidden;
   margin: 0;
   padding: 0;
   list-style: none;
+}
+
+/* Tossing takes the width; putting the count back to nought sits beside it. */
+.coin-actions {
+  grid-template-columns: minmax(0, 1fr) auto;
 }

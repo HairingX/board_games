@@ -19,7 +19,7 @@
   display: grid;
   grid-template-rows: auto 90px 112px minmax(0, 1fr) 60px;
   gap: var(--space-3);
-  height: calc(100dvh - var(--safe-top) - var(--safe-bottom) - var(--space-3) - var(--space-6));
+  height: var(--play-height);
 }
 
 .yatzy-header-aside {

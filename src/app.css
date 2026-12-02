@@ -216,6 +216,10 @@
   /* The phone's notch and home indicator */
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
+  /* The height a game's own screen fills: the phone's, less its safe areas and the page's padding. */
+  --play-height: calc(
+    100dvh - var(--safe-top) - var(--safe-bottom) - var(--space-3) - var(--space-6)
+  );
 
   --content-width: 600px;
 
@@ -401,7 +405,7 @@ a {
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
-  min-height: calc(100dvh - var(--safe-top) - var(--safe-bottom) - var(--space-3) - var(--space-6));
+  min-height: var(--play-height);
 }
 
 .play-actions {

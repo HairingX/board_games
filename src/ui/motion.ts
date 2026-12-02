@@ -26,10 +26,11 @@ export const motionTokens = {
   toast: { rise: 80 },
   /**
    * A coin tossed: how long it is in the air and on the table, in seconds; how high it rises
-   * and how high it bounces, in pixels; how many whole turns it makes; and the share of the
-   * time at which it lands, when its turning ends and its ring is heard.
+   * and how high it bounces, as shares of the coin's own size, so a coin made smaller on a low
+   * phone rises in proportion; how many whole turns it makes; and the share of the time at
+   * which it lands, when its turning ends and its ring is heard.
    */
-  coin: { seconds: 1.5, height: 130, bounce: 12, turns: 6, lands: 0.8 },
+  coin: { seconds: 1.5, height: 0.56, bounce: 0.05, turns: 6, lands: 0.8 },
   /**
    * Dice rolled: how long they tumble, in seconds, how often a tumbling die shows another side
    * meanwhile, and how high they hop and how far they turn, in pixels and degrees; in a lane
