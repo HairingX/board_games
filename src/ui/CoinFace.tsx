@@ -36,7 +36,7 @@ const stems = ([1, -1] as const).map((side) => {
   const [x0, y0] = onWreath(wreath.from, side);
   const [x1, y1] = onWreath(wreath.to, side);
   const r = String(wreath.radius);
-  return `M${x0.toFixed(2)} ${y0.toFixed(2)} A${r} ${r} 0 0 ${side === 1 ? 1 : 0} ${x1.toFixed(2)} ${y1.toFixed(2)}`;
+  return `M${x0.toFixed(2)} ${y0.toFixed(2)} A${r} ${r} 0 0 ${side === 1 ? '1' : '0'} ${x1.toFixed(2)} ${y1.toFixed(2)}`;
 });
 
 /** A five-pointed star in the wreath. */
