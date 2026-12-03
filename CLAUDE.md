@@ -101,7 +101,7 @@ game builds on them, and everything must stay smooth on a phone.
    `docs/diktat-research.md` the fifteen levels and the research behind them. The owner chose
    paper cards at night too (the dark theme's paper dimmed for every game), missed words tried
    again only at the end of the same game, a level up offered (never automatic), and walnut
-   sepia with pencil yellow and a pen nib for its look. Next: build it, in beta.
+   sepia with pencil yellow and a pen nib for its look. Built, in beta (see its section).
 
 ## Parkort
 
@@ -293,6 +293,47 @@ game builds on them, and everything must stay smooth on a phone.
   (`CardSheet.tsx`). The winner stands on the shared rosette on an indigo disc
   (`src/ui/Rosette.tsx`), with the rest in order, and "Ny rekord" or "Din bedste" from each
   player's best, kept apart under `yatzy/bedste` and put back if the last write is undone.
+
+## Diktat
+
+- A dictation on one phone (`src/games/diktat/`), as the owner asked: a grown-up reads a short
+  sentence aloud and a child spells its marked word aloud, 1–6 players with guests, each at
+  their own level, a word to each in turn order, round by round; built to the spec
+  (`docs/diktat-spec.md`) and its mock-ups, in beta. Saved per group after every step
+  (`game.ts`, pure rules, `reviveGame`); each player's level, the words dealt them lately (the
+  last 200, `recentKept`) and their run of perfect games are kept on their profile under
+  `diktat/spiller/<id>` (`players.ts`), whichever group they play with, suggested the first time
+  from their age (a grown-up level 14, a child the first level for their grade, level 1 without
+  a birthday); a guest's level is kept in the game only.
+- The words (`lists.ts`): fifteen levels (`levels.ts`, names, grades and two examples each that
+  are never dealt), at least forty words a level to 12 and thirty above, each in an original,
+  calm sentence from family life, short for its level, the word in brackets and never first.
+  A word is its own id, never at two levels. Its hard part (in braces) is dotted on the reader's
+  card, and a word over ten letters breaks into two rows where a bar says. Words
+  Retskrivningsordbogen spells two ways, and accents, are left out; pairs that sound alike only
+  in sentences that leave no doubt. `words.test.ts` checks all of this.
+- Setup (`DiktatSetup.tsx`): who spells, numbered, moved with the shared `SeatOrder`, each with
+  their level, grade and examples; who reads aloud, any player or "En anden"; when the reader
+  plays, who reads their words, never assumed ("Vælg" until answered), or "Far staver ikke"; and
+  words each, 3–10, 5 by default. "Start diktaten" brings an unanswered question into view.
+- Play (`DiktatTable.tsx`, `Card.tsx`): four fixed zones, the header, the shared strip with
+  points (the pencil badge beside the face), the card, and the actions. The card is the shared
+  `TurnCard` (`src/ui/TurnCard.tsx`): face down until "Vend kortet", never a button itself, face
+  down again with "Skjul", whenever the app leaves the screen, and on reopening. Its back names
+  the speller, the round and the reader; when the next reader does not hold the phone, a paper
+  note says "Giv telefonen til Mor" and the button "Mor har telefonen" confirms it. Its face has
+  the sentence, the word marked, and the letters on writing lines. "Rigtigt" (a point, the stamp,
+  the right chime) or "Forkert" (the pencil, "Sådan staves det", the close chime, nothing red);
+  "Fortryd" takes the last judgement back until the next card is turned or the phone changes
+  hands; "Næste ord" with a knock. Every change waits `settleMs` for a second tap, written once
+  in `src/ui/useSettle.ts` for every turn-based game to come.
+- The end (`DiktatEnd.tsx`): the winners on the shared rosette (up to six faces), one player
+  alone praised without a rank, and a corrected dictation sheet of everyone's words. "Prøv dem
+  igen" deals the missed words again, one to each speller a pass, without points, those put right
+  marked "igen"; the back arrow leaves a retry part-way. After every word right twice running at
+  their level, a player is offered the next level for next time, never moved by itself.
+- Danish words, sentences and letters carry `lang="da"`, so they are read as Danish when the app
+  speaks English.
 
 ## Regnespil
 
