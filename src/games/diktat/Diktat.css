@@ -1401,3 +1401,15 @@
     font-size: 17px;
   }
 }
+
+/* A question "Start diktaten" found unanswered: the group outlined, and what to choose said. */
+.diktat-group[data-missing='true'] {
+  border-color: var(--game-chosen);
+  box-shadow: 0 0 0 1px var(--game-chosen);
+}
+
+.diktat-answer-first {
+  margin: var(--space-2) 0 0;
+  font-weight: 650;
+  color: var(--game-chosen);
+}

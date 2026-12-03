@@ -1,4 +1,4 @@
-import { useRef, type ReactNode } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
 import { Avatar } from '../../family/Avatar';
 import type { Profile } from '../../family/family';
 import { formatNumber } from '../../i18n/format';
@@ -131,7 +131,9 @@ const otherDisc = (
 /**
  * Before the dictation: who spells, in turn order, each with their own level; who reads aloud,
  * any player or someone else; who reads the reader's own words, never assumed; and how many
- * words each gets. "Start diktaten" brings any question still unanswered into view.
+ * words each gets. "Start diktaten" brings any question still unanswered into view and says
+ * plainly what to choose, as the owner tapped it and saw nothing happen while the question
+ * already stood on the screen.
  */
 export function DiktatSetup({ header, game, players, levelOf, onLevel, onChange, onStart }: Props) {
   const t = useMessages(text);
@@ -141,14 +143,18 @@ export function DiktatSetup({ header, game, players, levelOf, onLevel, onChange,
   const person = (id: string) => players.find((player) => player.id === id) as Profile;
   const reader = game.reader !== null && readerPlays(game) ? person(game.reader) : null;
   const count = spellers(game).length;
+  /** The question "Start diktaten" found unanswered, said until it is answered. */
+  const [asked, setAsked] = useState<'reader' | 'standIn' | null>(null);
+  const missing = asked !== null && unanswered(game) === asked ? asked : null;
 
   const start = () => {
-    const asked = unanswered(game);
-    if (asked === null) {
+    const open = unanswered(game);
+    if (open === null) {
       onStart();
       return;
     }
-    const group = (asked === 'reader' ? readerRef : standInRef).current as HTMLDivElement;
+    setAsked(open);
+    const group = (open === 'reader' ? readerRef : standInRef).current as HTMLDivElement;
     group.scrollIntoView({ behavior: 'smooth', block: 'center' });
     (group.querySelector('button') as HTMLButtonElement).focus({ preventScroll: true });
   };
@@ -188,7 +194,7 @@ export function DiktatSetup({ header, game, players, levelOf, onLevel, onChange,
       />
 
       <h2 className="diktat-section">{t.readerTitle}</h2>
-      <div className="diktat-group">
+      <div className="diktat-group" data-missing={missing !== null}>
         <div className="diktat-pick" role="radiogroup" aria-label={t.readerTitle} ref={readerRef}>
           {readerChoices(game).map((id) =>
             id === someoneElse ? (
@@ -214,6 +220,11 @@ export function DiktatSetup({ header, game, players, levelOf, onLevel, onChange,
             ),
           )}
         </div>
+        {missing === 'reader' && (
+          <p className="diktat-answer-first" role="alert">
+            {t.answerFirst.reader}
+          </p>
+        )}
         {reader && (
           <>
             <p className="diktat-pick-head" id="diktat-stand-in">
@@ -241,6 +252,11 @@ export function DiktatSetup({ header, game, players, levelOf, onLevel, onChange,
                 />
               ))}
             </div>
+            {missing === 'standIn' && (
+              <p className="diktat-answer-first" role="alert">
+                {t.answerFirst.standIn(reader.name)}
+              </p>
+            )}
           </>
         )}
       </div>

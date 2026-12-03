@@ -80,6 +80,19 @@ describe('setting up', () => {
     expect(unanswered(game)).toBe('reader');
   });
 
+  it('has someone else read when only children play, as no child reads to another', () => {
+    // The owner tapped "Start diktaten" for two children and nothing seemed to happen, as who
+    // reads had not been chosen; a grown-up holding the phone reads, so nothing need be asked.
+    expect(newGame(['milas', 'mille'], ['milas', 'mille']).reader).toBe(someoneElse);
+    expect(newGame(['milas', 'far'], ['milas']).reader).toBeNull();
+    const saved = JSON.parse(JSON.stringify(newGame(['milas', 'mille']))) as unknown;
+    expect(reviveGame(saved, ['milas', 'mille'], ['milas', 'mille']).reader).toBe(someoneElse);
+    expect(reviveGame(undefined, ['milas', 'mille'], ['milas', 'mille']).reader).toBe(someoneElse);
+    expect(reviveGame({ seats: ['bo'] }, ['milas', 'mille'], ['milas', 'mille']).reader).toBe(
+      someoneElse,
+    );
+  });
+
   it('asks who reads the reader’s own words, never assuming anyone', () => {
     const game = withReader(newGame(['ida', 'bo', 'far']), 'far');
     expect(readerPlays(game)).toBe(true);

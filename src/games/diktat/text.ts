@@ -26,12 +26,19 @@ const da = {
   whenSpells: (name: string) => `Når ${name} selv staver`,
   notSpelling: (name: string) => `${name} staver ikke`,
   choose: 'Vælg',
-  roundTitle: 'Runden',
+  roundTitle: 'Antal ord',
   wordsEach: 'Ord til hver',
   fewerWords: 'Et ord færre',
   moreWords: 'Et ord mere',
   inAll: (spellers: number, words: number) =>
-    `${formatNumber('da', spellers)} ${plural('da', spellers, { one: 'spiller', other: 'spillere' })} · ${formatNumber('da', words)} ord`,
+    spellers === 1
+      ? `Ét ord ad gangen · ${formatNumber('da', words)} ord i alt`
+      : `På skift, ét ord ad gangen · ${formatNumber('da', words)} ord i alt`,
+  /** Said when "Start diktaten" is tapped before who reads aloud is chosen. */
+  answerFirst: {
+    reader: 'Vælg først, hvem der læser op.',
+    standIn: (name: string) => `Vælg først, hvem der læser op, når ${name} staver.`,
+  },
   start: 'Start diktaten',
 
   // The players round the table.
@@ -43,7 +50,7 @@ const da = {
 
   // The card's back.
   round: (round: number, rounds: number) =>
-    `Runde ${formatNumber('da', round)} af ${formatNumber('da', rounds)}`,
+    `Ord ${formatNumber('da', round)} af ${formatNumber('da', rounds)}`,
   again: 'Igen',
   againOf: (at: number, count: number) =>
     `Igen · ${formatNumber('da', at)} af ${formatNumber('da', count)}`,
@@ -140,12 +147,16 @@ export const text: Translations<typeof da> = {
     whenSpells: (name) => `When ${name} spells`,
     notSpelling: (name) => `${name} does not spell`,
     choose: 'Choose',
-    roundTitle: 'The round',
+    roundTitle: 'How many words',
     wordsEach: 'Words each',
     fewerWords: 'One word fewer',
     moreWords: 'One word more',
     inAll: (spellers, words) =>
-      `${formatNumber('en', spellers)} ${plural('en', spellers, { one: 'player', other: 'players' })} · ${formatNumber('en', words)} ${plural('en', words, { one: 'word', other: 'words' })}`,
+      `${spellers === 1 ? 'One word at a time' : 'Taking turns, one word at a time'} · ${formatNumber('en', words)} ${plural('en', words, { one: 'word', other: 'words' })} in all`,
+    answerFirst: {
+      reader: 'First choose who reads aloud.',
+      standIn: (name) => `First choose who reads aloud when ${name} spells.`,
+    },
     start: 'Start the dictation',
 
     players: 'The players',
@@ -158,7 +169,7 @@ export const text: Translations<typeof da> = {
         .filter((part) => part !== null)
         .join(', '),
 
-    round: (round, rounds) => `Round ${formatNumber('en', round)} of ${formatNumber('en', rounds)}`,
+    round: (round, rounds) => `Word ${formatNumber('en', round)} of ${formatNumber('en', rounds)}`,
     again: 'Again',
     againOf: (at, count) => `Again · ${formatNumber('en', at)} of ${formatNumber('en', count)}`,
     whose: (name) => `${genitive('en', name)} word`,

@@ -20,7 +20,7 @@ describe('Diktat', () => {
       <Diktat players={[mille, far]} saveKey="diktat/far+mille" place={[]} go={() => undefined} />,
     );
     expect(
-      await screen.findByRole('img', { name: 'Milles ord, runde 1 af 5. En anden læser op.' }),
+      await screen.findByRole('img', { name: 'Milles ord, ord 1 af 5. En anden læser op.' }),
     ).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Vend kortet' })).toBeInTheDocument();
     await saves.remove('diktat/far+mille');

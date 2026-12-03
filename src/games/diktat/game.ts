@@ -71,13 +71,17 @@ export const nobody = '+ingen';
 /** How many words each speller gets: as few, as many, and as many unless chosen. */
 export const wordsEach = { fewest: 3, most: 10, usual: 5 } as const;
 
-/** A new game for these players, being set up; with one player, someone else reads. */
-export function newGame(seats: readonly string[]): Game {
+/**
+ * A new game for these players, being set up. With one player, or only children, someone else
+ * reads, as a grown-up holding the phone does, so nothing need be asked; where a grown-up plays,
+ * who reads is asked, never assumed, as the reader may be driving.
+ */
+export function newGame(seats: readonly string[], children: readonly string[] = []): Game {
   return {
     phase: 'setup',
     seats,
     levels: {},
-    reader: seats.length === 1 ? someoneElse : null,
+    reader: seats.length === 1 || seats.every((id) => children.includes(id)) ? someoneElse : null,
     standIn: null,
     each: wordsEach.usual,
     cards: [],
@@ -477,17 +481,21 @@ function reviveBegun(
  * A game saved for these players, checked as it is read; a new game when nothing fitting was
  * saved, so a group whose players changed begins afresh.
  */
-export function reviveGame(saved: unknown, players: readonly string[]): Game {
-  if (typeof saved !== 'object' || saved === null) return newGame(players);
+export function reviveGame(
+  saved: unknown,
+  players: readonly string[],
+  children: readonly string[] = [],
+): Game {
+  if (typeof saved !== 'object' || saved === null) return newGame(players, children);
   const fields = saved as Record<string, unknown>;
   const { phase, seats, levels, reader, standIn, each } = fields;
   const sameSeats =
     Array.isArray(seats) &&
     seats.length === players.length &&
     players.every((id) => seats.includes(id));
-  if (!sameSeats) return newGame(players);
+  if (!sameSeats) return newGame(players, children);
   const order = seats as string[];
-  const base = newGame(order);
+  const base = newGame(order, children);
   const setUp: Game = {
     ...base,
     levels: reviveLevels(levels, order),

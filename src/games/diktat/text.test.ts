@@ -25,7 +25,7 @@ describe('Diktat’s messages', () => {
         t.whose('Jonas'),
         t.reads('Far'),
         t.giveTo('Mor'),
-        t.backSaid('Idas ord', 'runde 2 af 5', 'Far læser op'),
+        t.backSaid('Idas ord', 'ord 2 af 5', 'Far læser op'),
         t.wordSaid('mus', t.letters(['m', 'u', 's'])),
         t.plusOne('Ida'),
         t.fixedBy('Bo'),
@@ -59,9 +59,9 @@ describe('Diktat’s messages', () => {
     ).toBe(
       'Flyt Ida en plads frem / Flyt Ida en plads tilbage / Niveau 14 / Jonas’ niveau / ' +
         'ca. 1. klasse / ca. 0.–1. klasse / Når Far selv staver / Far staver ikke / ' +
-        '1 spiller · 5 ord / 4 spillere · 20 ord / Ida, 2 point, staver / Bo, 1 point / ' +
-        'Runde 2 af 5 / Igen · 1 af 6 / Idas ord / Jonas’ ord / Far læser op / ' +
-        'Giv telefonen til Mor / Idas ord, runde 2 af 5. Far læser op. / ' +
+        'Ét ord ad gangen · 5 ord i alt / På skift, ét ord ad gangen · 20 ord i alt / Ida, 2 point, staver / Bo, 1 point / ' +
+        'Ord 2 af 5 / Igen · 1 af 6 / Idas ord / Jonas’ ord / Far læser op / ' +
+        'Giv telefonen til Mor / Idas ord, ord 2 af 5. Far læser op. / ' +
         'Ordet: mus. Staves m, u, s. / +1 til Ida / Bo har rettet det / ' +
         'Rigtigt: Ida får et point / Forkert: Ida kan prøve ordet igen til sidst / ' +
         'Rigtigt: Bo har rettet det / Forkert: Bo kan øve ordet til næste gang / ' +
@@ -89,6 +89,7 @@ describe('Diktat’s messages', () => {
         t.notSpelling('Dad'),
         t.inAll(1, 1),
         t.inAll(4, 20),
+        t.answerFirst.standIn('Dad'),
         t.seat('Ida', 1, true),
         t.seat('Bo', 2, false),
         t.round(2, 5),
@@ -96,7 +97,7 @@ describe('Diktat’s messages', () => {
         t.whose('Ida'),
         t.reads('Dad'),
         t.giveTo('Mum'),
-        t.backSaid('Ida’s word', 'round 2 of 5', 'Dad reads aloud'),
+        t.backSaid('Ida’s word', 'word 2 of 5', 'Dad reads aloud'),
         t.wordSaid('mus', t.letters(['m', 'u', 's'])),
         t.plusOne('Ida'),
         t.fixedBy('Bo'),
@@ -132,9 +133,9 @@ describe('Diktat’s messages', () => {
     ).toBe(
       'Move Ida one place earlier / Move Ida one place later / Level 14 / Ida’s level / ' +
         'about age 7–8 / about age 6–8 / When Dad spells / Dad does not spell / ' +
-        '1 player · 1 word / 4 players · 20 words / Ida, 1 point, spelling / Bo, 2 points / ' +
-        'Round 2 of 5 / Again · 1 of 6 / Ida’s word / Dad reads aloud / Give the phone to Mum / ' +
-        'Ida’s word, round 2 of 5. Dad reads aloud. / The word: mus. Spelt m, u, s. / ' +
+        'One word at a time · 1 word in all / Taking turns, one word at a time · 20 words in all / First choose who reads aloud when Dad spells. / Ida, 1 point, spelling / Bo, 2 points / ' +
+        'Word 2 of 5 / Again · 1 of 6 / Ida’s word / Dad reads aloud / Give the phone to Mum / ' +
+        'Ida’s word, word 2 of 5. Dad reads aloud. / The word: mus. Spelt m, u, s. / ' +
         '+1 to Ida / Bo put it right / Right: Ida gets a point / ' +
         'Wrong: Ida can try the word again at the end / Right: Bo put it right / ' +
         'Wrong: Bo can practise the word for next time / Right. Ida has 1 point. / ' +

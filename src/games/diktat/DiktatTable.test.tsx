@@ -206,19 +206,25 @@ describe('setting up', () => {
     fireEvent.click(start);
     expect(scrollIntoView).toHaveBeenCalledTimes(1);
     expect(screen.getAllByRole('radio', { name: 'Ida' })[0]).toHaveFocus();
+    // It says plainly what to choose, as the question may already stand on the screen.
+    expect(screen.getByRole('alert')).toHaveTextContent('Vælg først, hvem der læser op.');
     expect(onChange).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole('radio', { name: 'Far' }));
     const standIn = screen.getByRole('radiogroup', { name: /Når Far selv staver/ });
     expect(screen.getByText('Vælg')).toBeInTheDocument();
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
     fireEvent.click(start);
     expect(within(standIn).getAllByRole('radio')[0]).toHaveFocus();
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      'Vælg først, hvem der læser op, når Far staver.',
+    );
     fireEvent.click(within(standIn).getByRole('radio', { name: 'Far staver ikke' }));
     expect(last(onChange).standIn).toBe(nobody);
     expect(screen.queryByText('Vælg')).not.toBeInTheDocument();
     expect(screen.getByText('Læser kun op')).toBeInTheDocument();
-    expect(screen.getByText('2 spillere · 10 ord')).toBeInTheDocument();
+    expect(screen.getByText('På skift, ét ord ad gangen · 10 ord i alt')).toBeInTheDocument();
     fireEvent.click(within(standIn).getByRole('radio', { name: 'Bo' }));
-    expect(screen.getByText('3 spillere · 15 ord')).toBeInTheDocument();
+    expect(screen.getByText('På skift, ét ord ad gangen · 15 ord i alt')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('radio', { name: 'En anden' }));
     expect(last(onChange).reader).toBe(someoneElse);
     expect(screen.queryByRole('radiogroup', { name: /selv staver/ })).not.toBeInTheDocument();
@@ -230,7 +236,7 @@ describe('setting up', () => {
     fireEvent.click(fewer);
     expect(last(onChange).each).toBe(3);
     expect(fewer).toBeDisabled();
-    expect(screen.getByText('1 spiller · 3 ord')).toBeInTheDocument();
+    expect(screen.getByText('Ét ord ad gangen · 3 ord i alt')).toBeInTheDocument();
     for (let more = 0; more < 7; more++) click('Et ord mere');
     expect(last(onChange).each).toBe(10);
     expect(screen.getByRole('button', { name: 'Et ord mere' })).toBeDisabled();
@@ -270,7 +276,7 @@ describe('playing', () => {
   it('turns the card for the reader, with the sentence and the word’s letters', () => {
     const { chime, onChange } = open(playing());
     expect(
-      screen.getByRole('img', { name: 'Idas ord, runde 1 af 3. Far læser op.' }),
+      screen.getByRole('img', { name: 'Idas ord, ord 1 af 3. Far læser op.' }),
     ).toBeInTheDocument();
     expect(screen.getByRole('listitem', { name: 'Ida, 0 point, staver' })).toBeInTheDocument();
     click('Vend kortet');
@@ -367,7 +373,7 @@ describe('playing', () => {
     spell('missed');
     tap('Næste ord: Bos tur');
     expect(chime).toHaveBeenCalledWith(cupDown);
-    expect(screen.getByRole('img', { name: /^Bos ord, runde 1 af 3/ })).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: /^Bos ord, ord 1 af 3/ })).toBeInTheDocument();
     tap('Fortryd: Idas ord var forkert');
     expect(last(onChange).at).toBe(0);
     expect(screen.getByRole('heading', { name: 'Idas ord' })).toBeInTheDocument();
@@ -380,7 +386,7 @@ describe('playing', () => {
     spell('missed');
     tap('Næste ord: Fars tur');
     expect(
-      screen.getByRole('img', { name: 'Fars ord, runde 1 af 3. Giv telefonen til Ida.' }),
+      screen.getByRole('img', { name: 'Fars ord, ord 1 af 3. Giv telefonen til Ida.' }),
     ).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Vend kortet' })).not.toBeInTheDocument();
     // The one who judged can still take it back until the phone has moved.
