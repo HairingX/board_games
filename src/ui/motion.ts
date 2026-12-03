@@ -45,11 +45,11 @@ export const motionTokens = {
   /** Yatzy: how long, in seconds, the points just written rise beside the total and fade. */
   yatzy: { gain: 1.2 },
   /**
-   * Diktat: how long, in seconds, a point just won rises over the seat and fades, and how far, in
-   * pixels; how much larger the stamp is as it presses in; and how long after the winner
-   * everyone's words follow.
+   * Diktat: how small a new star or mark starts as it grows into its place under a player's name;
+   * how much larger the stamp is as it presses in; and how long, in seconds, after the heading
+   * everyone's words follow at the end.
    */
-  diktat: { gain: 1.2, rise: 12, press: 1.15, follow: 0.15 },
+  diktat: { mark: 0.3, press: 1.15, follow: 0.15 },
   /** How much something gives way under the finger. */
   press: { scale: 0.97 },
   /**

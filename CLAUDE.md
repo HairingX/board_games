@@ -94,7 +94,7 @@ game builds on them, and everything must stay smooth on a phone.
 8. Diktat, as the owner asked: a grown-up reads a short sentence aloud from the phone and a
    child spells the marked word aloud; levels, not school grades (each saying roughly which
    grade), from the first easy words up to grown-ups' "xylofon" and "psykolog"; each player at
-   their own level, taking turns, points for words right, and the words missed tried again.
+   their own level, taking turns, and the words missed tried again.
    A later mode the child plays alone is an idea, not decided. Designed first, as Yatzy was:
    `docs/diktat-design.md` holds the owner's wishes and decisions, `docs/diktat-spec.md` the
    interface design (revised after a usability and a visual critic), and
@@ -102,7 +102,10 @@ game builds on them, and everything must stay smooth on a phone.
    paper cards at night too (the dark theme's paper dimmed for every game), missed words tried
    again only at the end of the same game, a level up offered (never automatic), and walnut
    sepia with pencil yellow and a pen nib for its look; once it was built, that no one chooses
-   who reads aloud, as it is just one of the others. Built, in beta (see its section).
+   who reads aloud, as it is just one of the others, and that it is practice, not a contest:
+   "Ikke en konkurrence. Stjerner for hvert korrekt i den runde, et andet for en fejl...
+   nulstillet efter runden." No points and no winner; a star for each word right and another
+   mark for one missed, for that game only. Built, in beta (see its section).
 
 ## Parkort
 
@@ -320,21 +323,38 @@ game builds on them, and everything must stay smooth on a phone.
   decided: "Vi er ligeglade med, hvem der læser op. Det er bare en af de andre, der ikke skal
   stave det." So "Start diktaten" always starts. A game saved while a reader could be chosen is
   read without it, and one in which the reader only read is set up again.
+- Practice, not a contest, as the owner decided: "Ikke en konkurrence. Stjerner for hvert
+  korrekt i den runde, et andet for en fejl... nulstillet efter runden." (Not a competition.
+  Stars for each correct one in the round, something else for a mistake, reset after the
+  round.) A round is one game, every player's words in turn. No points, no winner, no ranking
+  anywhere; the owner had asked "Hvorfor plus en?" of the "+1 til Ida" under "Rigtigt". Each
+  player's marks (`Marks.tsx`, `marksOf` in `game.ts`) are a filled star for each word right
+  and an open star for each word missed, in the order they came, nothing for words still to
+  come, never red and never colour alone; they are read from the words judged, so nothing is
+  kept across games and a game saved while it counted points opens with stars. A word put right
+  in "Prøv dem igen" gets no star.
 - Play (`DiktatTable.tsx`, `Card.tsx`): four fixed zones, the header, the shared strip with
-  points (the pencil badge beside the face), the card, and the actions. The card is the shared
-  `TurnCard` (`src/ui/TurnCard.tsx`): face down until "Vend kortet", never a button itself, face
+  each player's marks under their name (the pencil badge beside the face), the card, and the
+  actions. The marks lie in a fixed grid with a place for every word the player was dealt, one
+  row up to five and two even rows above, as large as the seat lets them be (7–8 px for six
+  players of ten words on a 375 px phone), so the strip never grows or jumps; a new mark grows
+  into its place (`motionTokens.diktat.mark`), simply there with reduced motion. To screen
+  readers a seat is "Ida, 3 rigtige, 1 forkert". On a low phone up to four seats have the face
+  beside the name and the marks under both, and five or six stack them in a strip a little
+  taller. The card is the shared `TurnCard` (`src/ui/TurnCard.tsx`): face down until "Vend kortet", never a button itself, face
   down again with "Skjul", whenever the app leaves the screen, and on reopening. Its back names
   only the speller, in a medallion, and the round ("Idas ord", "Ord 2 af 5"), so the speller
   leaves it and one of the others turns it; no reader is named anywhere, not on the back and not
   on "Vend kortet". Its face has the sentence, the word marked, and the letters on writing
-  lines. "Rigtigt" (a point, the stamp, the right chime) or "Forkert" (the pencil, "Sådan staves
-  det", the close chime, nothing red); "Fortryd" takes the last judgement back until the next
+  lines. "✓ Rigtigt" (a star, the stamp, the right chime) or "✕ Forkert" (the pencil, "Sådan
+  staves det", the close chime, nothing red), plain, with nothing under them; "Fortryd" takes the last judgement back until the next
   card is turned; "Næste ord" with a knock. Every change waits `settleMs` for a second tap, written once
   in `src/ui/useSettle.ts` for every turn-based game to come.
-- The end (`DiktatEnd.tsx`): the winners on the shared rosette (up to six faces), one player
-  alone praised without a rank, and a corrected dictation sheet of everyone's words. "Prøv dem
-  igen" deals the missed words again, one to each speller a pass, without points, those put right
-  marked "igen"; the back arrow leaves a retry part-way. After every word right twice running at
+- The end (`DiktatEnd.tsx`): "Godt gået!" for everyone under a printed star, with how many
+  words they spelled together, never a winner or a rank; then a corrected dictation sheet in
+  seat order, each player with their stars and their words. "Prøv dem igen" (only when words
+  were missed) deals the missed words again, one to each speller a pass, without stars, those
+  put right marked "igen"; "Spil igen" begins a new game with no stars yet; the back arrow leaves a retry part-way. After every word right twice running at
   their level, a player is offered the next level for next time, never moved by itself.
 - Danish words, sentences and letters carry `lang="da"`, so they are read as Danish when the app
   speaks English.

@@ -13,9 +13,8 @@ import {
   moveSeat,
   newGame,
   next,
+  marksOf,
   playAgain,
-  points,
-  rank,
   reviveGame,
   roundOf,
   setUpAgain,
@@ -23,7 +22,6 @@ import {
   tryAgain,
   turned,
   undo,
-  winners,
   withEach,
   withLevel,
   type Game,
@@ -117,15 +115,17 @@ describe('playing', () => {
     expect(dealtTo(game, 'bo')).toBe(3);
   });
 
-  it('judges a word, a right one a point, and goes on to the next', () => {
+  it('judges a word, marking it for its speller, and goes on to the next', () => {
     let game = judge(family(), 'right');
-    expect(points(game, 'ida')).toBe(1);
+    expect(marksOf(game, 'ida')).toEqual(['right']);
+    expect(marksOf(game, 'bo')).toEqual([]);
     expect(judge(game, 'missed')).toBe(game);
     game = next(game);
     expect(current(game)?.card.word).toBe('hjem');
     expect(next(game)).toBe(game);
     game = judge(game, 'missed');
-    expect(points(game, 'bo')).toBe(0);
+    expect(marksOf(game, 'bo')).toEqual(['missed']);
+    expect(allRight(game, 'ida')).toBe(false);
     expect(game.last).toBe(1);
   });
 
@@ -139,7 +139,7 @@ describe('playing', () => {
   it('takes the last judgement back until the next card is turned', () => {
     const judged = judge(family(), 'right');
     const undone = undo(judged);
-    expect(points(undone, 'ida')).toBe(0);
+    expect(marksOf(undone, 'ida')).toEqual([]);
     expect(current(undone)?.result).toBeNull();
     expect(undo(undone)).toBe(undone);
     const onward = undo(next(judged));
@@ -170,32 +170,12 @@ describe('playing', () => {
     expect(game.phase).toBe('over');
     expect(current(game)).toBeNull();
     expect(isLastCard(game)).toBe(false);
-    expect(points(game, 'ida')).toBe(3);
-    expect(points(game, 'bo')).toBe(2);
-    expect(points(game, 'far')).toBe(2);
-    expect(winners(game)).toEqual(['ida']);
-    expect(rank(game, 'ida')).toBe(1);
-    expect(rank(game, 'far')).toBe(2);
+    expect(marksOf(game, 'ida')).toEqual(['right', 'right', 'right']);
+    expect(marksOf(game, 'bo')).toEqual(['right', 'missed', 'right']);
+    expect(marksOf(game, 'far')).toEqual(['missed', 'right', 'right']);
     expect(allRight(game, 'ida')).toBe(true);
     expect(allRight(game, 'bo')).toBe(false);
     expect(allRight(game, 'mor')).toBe(false);
-  });
-
-  it('shares the win between those with the most points', () => {
-    const game = finish(
-      playAll(family(), [
-        'right',
-        'right',
-        'right',
-        'missed',
-        'missed',
-        'missed',
-        'right',
-        'right',
-        'right',
-      ]),
-    );
-    expect(winners(game)).toEqual(['ida', 'bo', 'far']);
   });
 });
 
@@ -226,11 +206,11 @@ describe('trying the missed words again', () => {
     expect(tryAgain(again)).toBe(again);
   });
 
-  it('fixes a word spelled right without a point, and undoes it', () => {
+  it('fixes a word spelled right without a star, and undoes it', () => {
     let game = tryAgain(missed());
     game = judge(game, 'right');
     expect(game.fixed).toEqual([0]);
-    expect(points(game, 'ida')).toBe(1);
+    expect(marksOf(game, 'ida')).toEqual(['missed', 'missed', 'right']);
     const undone = undo(game);
     expect(undone.fixed).toEqual([]);
     expect(undone.retry?.results[0]).toBeNull();
@@ -280,7 +260,7 @@ describe('again', () => {
     const again = playAgain(over, dealt, levels);
     expect(again.seats).toEqual(['bo', 'far', 'ida']);
     expect(again.cards[0]?.speller).toBe('bo');
-    expect(points(again, 'ida')).toBe(0);
+    expect(again.seats.map((id) => marksOf(again, id))).toEqual([[], [], []]);
   });
 
   it('sets up again as it was set up', () => {
@@ -319,6 +299,36 @@ describe('saving', () => {
     expect(reviveGame(JSON.parse(JSON.stringify(older)), ['ida', 'bo', 'far'])).toEqual(game);
     const setUp = { ...withEach(newGame(['ida', 'far']), 4), reader: '+anden', standIn: null };
     expect(reviveGame(setUp, ['ida', 'far'])).toEqual(withEach(newGame(['ida', 'far']), 4));
+  });
+
+  it('reads a game saved while it was a contest, its points now stars', () => {
+    // Before the owner made it practice ("Ikke en konkurrence"), a game counted points and
+    // crowned a winner; the words judged are what the stars are read from, so it opens as it
+    // stood, with each player's marks in the order their words came.
+    const contest = {
+      ...finish(
+        playAll(family(), [
+          'right',
+          'missed',
+          'right',
+          'right',
+          'right',
+          'missed',
+          'missed',
+          'right',
+          'right',
+        ]),
+      ),
+      reader: 'far',
+      holder: 'far',
+    };
+    const read = reviveGame(JSON.parse(JSON.stringify(contest)), ['ida', 'bo', 'far']);
+    expect(read.phase).toBe('over');
+    expect(read).not.toHaveProperty('reader');
+    expect(marksOf(read, 'ida')).toEqual(['right', 'right', 'missed']);
+    expect(marksOf(read, 'bo')).toEqual(['missed', 'right', 'right']);
+    expect(marksOf(read, 'far')).toEqual(['right', 'missed', 'right']);
+    expect(stillMissed(read)).toEqual([1, 5, 6]);
   });
 
   it('sets up again a game saved while a reader only read, as everyone now spells', () => {

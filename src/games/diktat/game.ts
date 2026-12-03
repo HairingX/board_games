@@ -6,9 +6,10 @@ import { wordOf } from './words';
  * child spells the word marked in it, each player at their own level, a word to each in turn,
  * round and round. The phone is a pile of dictation cards, one per word, each marked with its
  * speller. Everyone chosen spells; whoever reads a card aloud is simply one of the others, so
- * the game never asks who, as the owner decided. A right word is a point; a word missed can be
- * tried again at the end, without points. The last judgement can be taken back until the next
- * card is turned.
+ * the game never asks who, as the owner decided. It is practice, not a contest, as the owner
+ * decided: each player gathers a star for a word right and a quiet mark for a word missed, for
+ * this game only; no points, no winner. A word missed can be tried again at the end, without
+ * stars. The last judgement can be taken back until the next card is turned.
  */
 
 /** How a word went: spelled right, or missed, to try again. */
@@ -176,7 +177,7 @@ export function turned(game: Game): Game {
   return game.last === null ? game : { ...game, last: null };
 }
 
-/** The card judged: a right word is a point; a word right on a retry is fixed, without one. */
+/** The card judged: a word right on a retry is fixed, without a star. */
 export function judge(game: Game, verdict: Verdict): Game {
   const now = current(game);
   if (now === null || now.result !== null) return game;
@@ -244,9 +245,14 @@ export function leaveRetry(game: Game): Game {
   return game.phase === 'retry' ? { ...game, phase: 'over', retry: null, last: null } : game;
 }
 
-/** A player's points: their words spelled right in the game, not on a retry. */
-export function points(game: Game, id: string): number {
-  return game.cards.filter((card) => card.speller === id && card.result === 'right').length;
+/**
+ * A player's marks in this game, in the order their words came: how each word judged went, not
+ * counting a retry. A word not yet had has no mark.
+ */
+export function marksOf(game: Game, id: string): Verdict[] {
+  return game.cards.flatMap((card) =>
+    card.speller === id && card.result !== null ? [card.result] : [],
+  );
 }
 
 /** How many words a player was dealt. */
@@ -256,7 +262,8 @@ export function dealtTo(game: Game, id: string): number {
 
 /** Whether a player spelled every one of their words right in the game. */
 export function allRight(game: Game, id: string): boolean {
-  return dealtTo(game, id) > 0 && points(game, id) === dealtTo(game, id);
+  const marks = marksOf(game, id);
+  return marks.length === dealtTo(game, id) && marks.length > 0 && !marks.includes('missed');
 }
 
 /** The cards missed and not yet fixed, by their place in the game. */
@@ -292,18 +299,6 @@ export function doneTrying(game: Game, id: string): boolean {
   if (game.retry === null) return false;
   const { cards, at } = game.retry;
   return !cards.slice(at).some((place) => game.cards[place]?.speller === id);
-}
-
-/** The spellers with the most points; more than one when they share the win. */
-export function winners(game: Game): string[] {
-  const best = Math.max(...game.seats.map((id) => points(game, id)));
-  return game.seats.filter((id) => points(game, id) === best);
-}
-
-/** A speller's place in the end: one more than those with more points. */
-export function rank(game: Game, id: string): number {
-  const own = points(game, id);
-  return game.seats.filter((other) => points(game, other) > own).length + 1;
 }
 
 /** The round the card on the table is in, counted from one. */

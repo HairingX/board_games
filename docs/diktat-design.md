@@ -52,14 +52,16 @@ and someone else turns it; "Vend kortet" shows the reader a short sentence with 
 marked, and the word's letters one by one on writing lines; "✓ Rigtigt" or "✕ Forkert" judges
 it, the word then shown large for the speller, a stamp for right and a pencil on a line for
 wrong ("Sådan staves det"), with "Fortryd" until the next card is turned; "Næste ord" goes on.
-Each player has their own level, a right word is one point, 3–10 words each (5 by default),
-turns round and round, the winner on the shared rosette, and every player's words on a
-corrected dictation sheet; "Prøv dem igen" tries the missed words again without points.
+Each player has their own level, 3–10 words each (5 by default), turns round and round, a star
+for each word right and an open star for each word missed under each name, "Godt gået!" for
+everyone at the end with every player's stars and words on a corrected dictation sheet, and no
+winner; "Prøv dem igen" tries the missed words again without stars.
 
 ## Decided (December 2026)
 
 - One word in a sentence, read aloud by a grown-up holding the phone; the child spells aloud.
-- Each player has their own level; a right word is one point at any level; most points wins.
+- Each player has their own level. (First decided: a right word is one point at any level, and
+  most points wins; replaced below, as it is practice, not a contest.)
 - Designed first, then built (this file, the spec and the research).
 - At night the card stays paper, and the dark theme's paper is dimmed for every game.
 - Missed words are tried again only in "Prøv dem igen" at the end of the same game, not
@@ -79,3 +81,14 @@ corrected dictation sheet; "Prøv dem igen" tries the missed words again without
   player's level and the words each; the card back names only the speller, with no hand-over
   note and no "Mor har telefonen"; and "Fortryd" lasts until the next card is turned. This
   replaces the reader chosen once per group, and the stand-in asked when the reader spells.
+- Practice, not a contest, as the owner decided once the game was played: "Ikke en
+  konkurrence. Stjerner for hvert korrekt i den runde, et andet for en fejl... nulstillet
+  efter runden." (Not a competition. Stars for each correct one in the round, something else
+  for a mistake… reset after the round.) The owner had also asked "Hvorfor plus en?" of the
+  "+1 til Ida" under "Rigtigt". A round is one game, every player's words in turn. So there are
+  no points, no winner and no ranking: under each name in the strip, a filled star for each word
+  right and an open star for each word missed, in the order they came, and nothing for words
+  still to come; "✓ Rigtigt" and "✕ Forkert" plain, with nothing under them; the end says "Godt
+  gået!" to everyone and shows each player's stars and words; the stars belong to that game
+  only, and a new game begins with none. "Prøv dem igen" gives no stars. This replaces the
+  points, the winner on the rosette and the ranked sheet.

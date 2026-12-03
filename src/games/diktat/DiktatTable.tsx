@@ -1,10 +1,9 @@
-import { AnimatePresence, motion, useReducedMotionConfig } from 'motion/react';
+import { AnimatePresence } from 'motion/react';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Avatar } from '../../family/Avatar';
 import type { Profile } from '../../family/family';
 import { isGuest } from '../../family/guests';
-import { formatNumber } from '../../i18n/format';
-import { useLocale, useMessages } from '../../i18n/I18n';
+import { useMessages } from '../../i18n/I18n';
 import type { Translations } from '../../i18n/locales';
 import type { GameAbout } from '../../lib/games';
 import type { Random } from '../../lib/random';
@@ -16,7 +15,6 @@ import { useWakeLock } from '../../lib/wakeLock';
 import { GameHeader } from '../../ui/GameHeader';
 import { GameName } from '../../ui/GameName';
 import { Icon } from '../../ui/Icon';
-import { motionTokens } from '../../ui/motion';
 import { SoundMenu } from '../../ui/SoundMenu';
 import { TurnCard } from '../../ui/TurnCard';
 import { TurnStrip } from '../../ui/TurnStrip';
@@ -28,14 +26,15 @@ import {
   allRight,
   begin,
   current,
+  dealtTo,
   doneTrying,
   finish,
   isLastCard,
   judge,
   leaveRetry,
+  marksOf,
   next,
   playAgain,
-  points,
   roundOf,
   setUpAgain,
   tryAgain,
@@ -48,6 +47,7 @@ import {
   type Verdict,
 } from './game';
 import type { Level } from './levels';
+import { Marks } from './Marks';
 import { afterGame, deal, withDealt, withLevel, type PlayerSettings } from './players';
 import { text } from './text';
 import { lettersOf, wordOf, type Word } from './words';
@@ -72,10 +72,11 @@ const keyOf = (game: Game, now: Current) => `${game.phase}-${String(now.place)}`
 
 /**
  * Diktat on one phone, as a pile of dictation cards: the setup; then the play in four fixed
- * zones (the header, everyone in the strip with their points, the card on the table, and the
- * actions where the thumb is); and the end, with the winner and everyone's words. A word is
- * three taps: "Vend kortet", "Rigtigt" or "Forkert", and "Næste ord". Each card comes face down,
- * its back naming the speller, so they leave it and one of the others turns it and reads aloud.
+ * zones (the header, everyone in the strip with their stars for this game, the card on the
+ * table, and the actions where the thumb is); and the end, with everyone's words. It is
+ * practice, not a contest, as the owner decided: no points, no winner. A word is three taps:
+ * "Vend kortet", "Rigtigt" or "Forkert", and "Næste ord". Each card comes face down, its back
+ * naming the speller, so they leave it and one of the others turns it and reads aloud.
  * Whenever the actions or the card's side change, input waits a moment, so a second tap does
  * nothing to what comes next.
  */
@@ -90,14 +91,10 @@ export function DiktatTable({
   random,
 }: Props) {
   const t = useMessages(text);
-  const locale = useLocale();
-  const still = useReducedMotionConfig() === true;
   const [levels, setLevels] = useSoundLevels(sound);
   const act = useSettle();
   /** The card turned face up, by its key; none when the game opens, so it opens face down. */
   const [upFor, setUpFor] = useState<string | null>(null);
-  /** Who just won a point, shown rising over their seat. */
-  const [gain, setGain] = useState<{ id: string; at: number } | null>(null);
   const [said, setSaid] = useState('');
   const headingRef = useRef<HTMLHeadingElement>(null);
   useWakeLock(game.phase === 'play' || game.phase === 'retry');
@@ -212,16 +209,10 @@ export function DiktatTable({
 
   const judgeAs = (verdict: Verdict) => {
     act(() => {
-      const after = judge(game, verdict);
-      onChange(after);
+      onChange(judge(game, verdict));
       if (verdict === 'right') {
         sound.chime(chimes.right);
-        if (!retry) setGain({ id: speller.id, at: Date.now() });
-        setSaid(
-          retry
-            ? t.judgedAgain(speller.name)
-            : t.judgedRight(speller.name, points(after, speller.id)),
-        );
+        setSaid(retry ? t.judgedAgain(speller.name) : t.judgedRight(speller.name));
       } else {
         sound.chime(chimes.close);
         setSaid(t.judgedWrong(t.letters(lettersOf(word.word))));
@@ -248,7 +239,6 @@ export function DiktatTable({
           onChange(undone);
           const back = current(undone) as Current;
           setUpFor(keyOf(undone, back));
-          setGain(null);
           setSaid('');
         });
       }}
@@ -298,14 +288,13 @@ export function DiktatTable({
   const actions = (() => {
     if (judged) {
       if (isLastCard(game)) {
-        const words = retry ? t.seeWords : t.whoWon;
         return (
           <div className="diktat-actions">
             {undoTile}
             <button
               type="button"
               className="diktat-wide"
-              aria-label={words}
+              aria-label={t.seeWords}
               onClick={() => {
                 act(() => {
                   if (!retry) {
@@ -324,7 +313,7 @@ export function DiktatTable({
                 });
               }}
             >
-              {wide(<Icon name={retry ? 'arrow' : 'crown'} />, words, null, null)}
+              {wide(<Icon name="arrow" />, t.seeWords, null, null)}
             </button>
           </div>
         );
@@ -342,7 +331,6 @@ export function DiktatTable({
                 sound.chime(cupDown);
                 onChange(next(game));
                 setUpFor(null);
-                setGain(null);
                 setSaid('');
               });
             }}
@@ -388,9 +376,6 @@ export function DiktatTable({
             <Icon name="check" />
             {t.right}
           </span>
-          <small aria-hidden="true">
-            {retry ? t.fixedBy(speller.name) : t.plusOne(speller.name)}
-          </small>
         </button>
         <button
           type="button"
@@ -405,7 +390,6 @@ export function DiktatTable({
             <Icon name="close" />
             {t.wrong}
           </span>
-          <small aria-hidden="true">{retry ? t.nextTime : t.atTheEnd}</small>
         </button>
       </div>
     );
@@ -414,29 +398,13 @@ export function DiktatTable({
   const order = game.seats;
   const seats = order.map((id) => {
     const player = person(id);
-    const own = points(game, id);
+    const marks = marksOf(game, id);
+    const right = marks.filter((mark) => mark === 'right').length;
     return {
       player,
-      label: t.seat(player.name, own, id === speller.id),
+      label: t.seat(player.name, right, marks.length - right, id === speller.id),
       resting: retry && doneTrying(game, id) && id !== speller.id,
-      under: (
-        <span className="diktat-points" aria-hidden="true">
-          {formatNumber(locale, own)}
-        </span>
-      ),
-      corner:
-        gain?.id === id ? (
-          <motion.span
-            key={gain.at}
-            className="diktat-gain"
-            aria-hidden="true"
-            initial={{ opacity: 0, y: 0 }}
-            animate={{ opacity: [0, 1, 1, 0], y: still ? 0 : -motionTokens.diktat.rise }}
-            transition={{ duration: motionTokens.diktat.gain }}
-          >
-            +{formatNumber(locale, 1)}
-          </motion.span>
-        ) : undefined,
+      under: <Marks marks={marks} of={dealtTo(game, id)} />,
     };
   });
 

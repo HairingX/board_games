@@ -1,5 +1,13 @@
-import { formatList, formatNumber, genitive, plural } from '../../i18n/format';
+import { formatNumber, genitive, plural } from '../../i18n/format';
 import type { Translations } from '../../i18n/locales';
+
+/** A player's words this game, as said to screen readers: "3 rigtige, 1 forkert". */
+const tallyDa = (right: number, missed: number) =>
+  `${formatNumber('da', right)} ${plural('da', right, { one: 'rigtigt', other: 'rigtige' })}, ` +
+  `${formatNumber('da', missed)} ${plural('da', missed, { one: 'forkert', other: 'forkerte' })}`;
+
+const tallyEn = (right: number, missed: number) =>
+  `${formatNumber('en', right)} right, ${formatNumber('en', missed)} missed`;
 
 const da = {
   // Before the game.
@@ -32,8 +40,9 @@ const da = {
 
   // The players round the table.
   players: 'Spillerne',
-  seat: (name: string, points: number, spells: boolean) =>
-    [name, `${formatNumber('da', points)} point`, spells ? 'staver' : null]
+  /** A seat, with the player's words so far this game, once they have had one. */
+  seat: (name: string, right: number, missed: number, spells: boolean) =>
+    [name, right + missed > 0 ? tallyDa(right, missed) : null, spells ? 'staver' : null]
       .filter((part) => part !== null)
       .join(', '),
 
@@ -54,11 +63,7 @@ const da = {
   // The answers.
   right: 'Rigtigt',
   wrong: 'Forkert',
-  plusOne: (name: string) => `+1 til ${name}`,
-  atTheEnd: 'Igen til sidst',
-  fixedBy: (name: string) => `${name} har rettet det`,
-  nextTime: 'Til næste gang',
-  rightSaid: (name: string) => `Rigtigt: ${name} får et point`,
+  rightSaid: (name: string) => `Rigtigt: en stjerne til ${name}`,
   wrongSaid: (name: string) => `Forkert: ${name} kan prøve ordet igen til sidst`,
   rightAgainSaid: (name: string) => `Rigtigt: ${name} har rettet det`,
   wrongAgainSaid: (name: string) => `Forkert: ${name} kan øve ordet til næste gang`,
@@ -66,8 +71,7 @@ const da = {
   // The result.
   rightResult: 'Rigtigt!',
   howSpelled: 'Sådan staves det',
-  judgedRight: (name: string, points: number) =>
-    `Rigtigt. ${name} har ${formatNumber('da', points)} point.`,
+  judgedRight: (name: string) => `Rigtigt. En stjerne til ${name}.`,
   judgedAgain: (name: string) => `Rigtigt. ${name} har rettet det.`,
   judgedWrong: (letters: string) => `Sådan staves det: ${letters}.`,
 
@@ -78,23 +82,18 @@ const da = {
   undo: 'Fortryd',
   undoSaid: (name: string, right: boolean) =>
     `Fortryd: ${genitive('da', name)} ord var ${right ? 'rigtigt' : 'forkert'}`,
-  whoWon: 'Hvem vandt?',
   seeWords: 'Se ordene',
 
-  // The end.
-  wins: (names: readonly string[]) => `${formatList('da', names)} vinder!`,
-  well: (name: string) => `Flot, ${name}!`,
-  withWords: (right: number, of: number) =>
-    `med ${formatNumber('da', right)} af ${formatNumber('da', of)} ord`,
-  wordsRight: (right: number, of: number) =>
-    `${formatNumber('da', right)} af ${formatNumber('da', of)} ord`,
+  // The end: for everyone, never a winner.
+  wellDone: 'Godt gået!',
+  spelledTogether: (words: number) => `I har stavet ${formatNumber('da', words)} ord sammen`,
+  spelledAlone: (name: string, words: number) =>
+    `${name} har stavet ${formatNumber('da', words)} ord`,
   sheetTitle: 'Ordene',
   levelSmall: (level: number) => `niveau ${formatNumber('da', level)}`,
-  /** After a player's points on the sheet: "af 5". */
-  outOf: (of: number) => `af ${formatNumber('da', of)}`,
   againMark: 'igen',
-  sheetSaid: (name: string, level: number, right: number, of: number, words: string) =>
-    `${name}, niveau ${formatNumber('da', level)}, ${formatNumber('da', right)} af ${formatNumber('da', of)}: ${words}`,
+  sheetSaid: (name: string, level: number, right: number, missed: number, words: string) =>
+    `${name}, niveau ${formatNumber('da', level)}, ${tallyDa(right, missed)}: ${words}`,
   wordRight: (word: string) => `${word} rigtigt`,
   wordMissed: (word: string) => `${word} øves`,
   wordFixed: (word: string) => `${word} rigtigt igen`,
@@ -136,12 +135,8 @@ export const text: Translations<typeof da> = {
     start: 'Start the dictation',
 
     players: 'The players',
-    seat: (name, points, spells) =>
-      [
-        name,
-        `${formatNumber('en', points)} ${plural('en', points, { one: 'point', other: 'points' })}`,
-        spells ? 'spelling' : null,
-      ]
+    seat: (name, right, missed, spells) =>
+      [name, right + missed > 0 ? tallyEn(right, missed) : null, spells ? 'spelling' : null]
         .filter((part) => part !== null)
         .join(', '),
 
@@ -157,19 +152,14 @@ export const text: Translations<typeof da> = {
 
     right: 'Right',
     wrong: 'Wrong',
-    plusOne: (name) => `+1 to ${name}`,
-    atTheEnd: 'Again at the end',
-    fixedBy: (name) => `${name} put it right`,
-    nextTime: 'For next time',
-    rightSaid: (name) => `Right: ${name} gets a point`,
+    rightSaid: (name) => `Right: a star for ${name}`,
     wrongSaid: (name) => `Wrong: ${name} can try the word again at the end`,
     rightAgainSaid: (name) => `Right: ${name} put it right`,
     wrongAgainSaid: (name) => `Wrong: ${name} can practise the word for next time`,
 
     rightResult: 'Right!',
     howSpelled: 'This is how it’s spelt',
-    judgedRight: (name, points) =>
-      `Right. ${name} has ${formatNumber('en', points)} ${plural('en', points, { one: 'point', other: 'points' })}.`,
+    judgedRight: (name) => `Right. A star for ${name}.`,
     judgedAgain: (name) => `Right. ${name} put it right.`,
     judgedWrong: (letters) => `This is how it’s spelt: ${letters}.`,
 
@@ -179,21 +169,18 @@ export const text: Translations<typeof da> = {
     undo: 'Undo',
     undoSaid: (name, right) =>
       `Undo: ${genitive('en', name)} word was ${right ? 'right' : 'wrong'}`,
-    whoWon: 'Who won?',
     seeWords: 'See the words',
 
-    wins: (names) => `${formatList('en', names)} ${names.length === 1 ? 'wins' : 'win'}!`,
-    well: (name) => `Well done, ${name}!`,
-    withWords: (right, of) =>
-      `with ${formatNumber('en', right)} of ${formatNumber('en', of)} ${plural('en', of, { one: 'word', other: 'words' })}`,
-    wordsRight: (right, of) =>
-      `${formatNumber('en', right)} of ${formatNumber('en', of)} ${plural('en', of, { one: 'word', other: 'words' })}`,
+    wellDone: 'Well done!',
+    spelledTogether: (words) =>
+      `You spelt ${formatNumber('en', words)} ${plural('en', words, { one: 'word', other: 'words' })} together`,
+    spelledAlone: (name, words) =>
+      `${name} spelt ${formatNumber('en', words)} ${plural('en', words, { one: 'word', other: 'words' })}`,
     sheetTitle: 'The words',
     levelSmall: (level) => `level ${formatNumber('en', level)}`,
-    outOf: (of) => `of ${formatNumber('en', of)}`,
     againMark: 'again',
-    sheetSaid: (name, level, right, of, words) =>
-      `${name}, level ${formatNumber('en', level)}, ${formatNumber('en', right)} of ${formatNumber('en', of)}: ${words}`,
+    sheetSaid: (name, level, right, missed, words) =>
+      `${name}, level ${formatNumber('en', level)}, ${tallyEn(right, missed)}: ${words}`,
     wordRight: (word) => `${word} right`,
     wordMissed: (word) => `${word} to practise`,
     wordFixed: (word) => `${word} right again`,

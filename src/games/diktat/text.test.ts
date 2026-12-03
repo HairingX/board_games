@@ -15,34 +15,29 @@ describe('Diktat’s messages', () => {
         t.grade(0, 1),
         t.inAll(1, 5),
         t.inAll(4, 20),
-        t.seat('Ida', 2, true),
-        t.seat('Bo', 1, false),
+        t.seat('Ida', 3, 1, true),
+        t.seat('Bo', 1, 2, false),
+        t.seat('Mor', 0, 0, true),
         t.round(2, 5),
         t.againOf(1, 6),
         t.whose('Ida'),
         t.whose('Jonas'),
         t.backSaid('Idas ord', 'ord 2 af 5'),
         t.wordSaid('mus', t.letters(['m', 'u', 's'])),
-        t.plusOne('Ida'),
-        t.fixedBy('Bo'),
         t.rightSaid('Ida'),
         t.wrongSaid('Ida'),
         t.rightAgainSaid('Bo'),
         t.wrongAgainSaid('Bo'),
-        t.judgedRight('Ida', 2),
+        t.judgedRight('Ida'),
         t.judgedAgain('Bo'),
         t.judgedWrong('h, j, e, m'),
         t.turnOf('Bo'),
         t.undoSaid('Bo', false),
         t.undoSaid('Ida', true),
-        t.wins(['Ida']),
-        t.wins(['Ida', 'Bo', 'Mor']),
-        t.well('Ida'),
-        t.withWords(4, 5),
-        t.wordsRight(4, 5),
+        t.spelledTogether(15),
+        t.spelledAlone('Ida', 5),
         t.levelSmall(2),
-        t.outOf(5),
-        t.sheetSaid('Ida', 2, 4, 5, 'sol rigtigt'),
+        t.sheetSaid('Ida', 2, 4, 1, 'sol rigtigt'),
         t.wordRight('sol'),
         t.wordMissed('bil'),
         t.wordFixed('bil'),
@@ -54,16 +49,17 @@ describe('Diktat’s messages', () => {
     ).toBe(
       'Flyt Ida en plads frem / Flyt Ida en plads tilbage / Niveau 14 / Jonas’ niveau / ' +
         'ca. 1. klasse / ca. 0.–1. klasse / ' +
-        'Ét ord ad gangen · 5 ord i alt / På skift, ét ord ad gangen · 20 ord i alt / Ida, 2 point, staver / Bo, 1 point / ' +
+        'Ét ord ad gangen · 5 ord i alt / På skift, ét ord ad gangen · 20 ord i alt / ' +
+        'Ida, 3 rigtige, 1 forkert, staver / Bo, 1 rigtigt, 2 forkerte / Mor, staver / ' +
         'Ord 2 af 5 / Igen · 1 af 6 / Idas ord / Jonas’ ord / Idas ord, ord 2 af 5. / ' +
-        'Ordet: mus. Staves m, u, s. / +1 til Ida / Bo har rettet det / ' +
-        'Rigtigt: Ida får et point / Forkert: Ida kan prøve ordet igen til sidst / ' +
+        'Ordet: mus. Staves m, u, s. / ' +
+        'Rigtigt: en stjerne til Ida / Forkert: Ida kan prøve ordet igen til sidst / ' +
         'Rigtigt: Bo har rettet det / Forkert: Bo kan øve ordet til næste gang / ' +
-        'Rigtigt. Ida har 2 point. / Rigtigt. Bo har rettet det. / ' +
+        'Rigtigt. En stjerne til Ida. / Rigtigt. Bo har rettet det. / ' +
         'Sådan staves det: h, j, e, m. / Bos tur / ' +
-        'Fortryd: Bos ord var forkert / Fortryd: Idas ord var rigtigt / Ida vinder! / ' +
-        'Ida, Bo og Mor vinder! / Flot, Ida! / med 4 af 5 ord / 4 af 5 ord / niveau 2 / af 5 / ' +
-        'Ida, niveau 2, 4 af 5: sol rigtigt / sol rigtigt / bil øves / bil rigtigt igen / ' +
+        'Fortryd: Bos ord var forkert / Fortryd: Idas ord var rigtigt / ' +
+        'I har stavet 15 ord sammen / Ida har stavet 5 ord / niveau 2 / ' +
+        'Ida, niveau 2, 4 rigtige, 1 forkert: sol rigtigt / sol rigtigt / bil øves / bil rigtigt igen / ' +
         '6 ord / Niveau 3 næste gang? / Niveau 3 næste gang / ' +
         'Ida stavede alle ord rigtigt to gange i træk. Prøv niveau 3 næste gang',
     );
@@ -81,34 +77,28 @@ describe('Diktat’s messages', () => {
         t.grade(0, 1),
         t.inAll(1, 1),
         t.inAll(4, 20),
-        t.seat('Ida', 1, true),
-        t.seat('Bo', 2, false),
+        t.seat('Ida', 3, 1, true),
+        t.seat('Bo', 1, 0, false),
+        t.seat('Mor', 0, 0, false),
         t.round(2, 5),
         t.againOf(1, 6),
         t.whose('Ida'),
         t.backSaid('Ida’s word', 'word 2 of 5'),
         t.wordSaid('mus', t.letters(['m', 'u', 's'])),
-        t.plusOne('Ida'),
-        t.fixedBy('Bo'),
         t.rightSaid('Ida'),
         t.wrongSaid('Ida'),
         t.rightAgainSaid('Bo'),
         t.wrongAgainSaid('Bo'),
-        t.judgedRight('Ida', 1),
-        t.judgedRight('Ida', 2),
+        t.judgedRight('Ida'),
         t.judgedAgain('Bo'),
         t.judgedWrong('h, j, e, m'),
         t.turnOf('Bo'),
         t.undoSaid('Bo', false),
         t.undoSaid('Ida', true),
-        t.wins(['Ida']),
-        t.wins(['Ida', 'Bo']),
-        t.well('Ida'),
-        t.withWords(1, 1),
-        t.wordsRight(4, 5),
+        t.spelledTogether(15),
+        t.spelledAlone('Ida', 1),
         t.levelSmall(2),
-        t.outOf(5),
-        t.sheetSaid('Ida', 2, 4, 5, 'sol right'),
+        t.sheetSaid('Ida', 2, 4, 1, 'sol right'),
         t.wordRight('sol'),
         t.wordMissed('bil'),
         t.wordFixed('bil'),
@@ -121,17 +111,18 @@ describe('Diktat’s messages', () => {
     ).toBe(
       'Move Ida one place earlier / Move Ida one place later / Level 14 / Ida’s level / ' +
         'about age 7–8 / about age 6–8 / ' +
-        'One word at a time · 1 word in all / Taking turns, one word at a time · 20 words in all / Ida, 1 point, spelling / Bo, 2 points / ' +
+        'One word at a time · 1 word in all / Taking turns, one word at a time · 20 words in all / ' +
+        'Ida, 3 right, 1 missed, spelling / Bo, 1 right, 0 missed / Mor / ' +
         'Word 2 of 5 / Again · 1 of 6 / Ida’s word / ' +
         'Ida’s word, word 2 of 5. / The word: mus. Spelt m, u, s. / ' +
-        '+1 to Ida / Bo put it right / Right: Ida gets a point / ' +
+        'Right: a star for Ida / ' +
         'Wrong: Ida can try the word again at the end / Right: Bo put it right / ' +
-        'Wrong: Bo can practise the word for next time / Right. Ida has 1 point. / ' +
-        'Right. Ida has 2 points. / Right. Bo put it right. / ' +
+        'Wrong: Bo can practise the word for next time / Right. A star for Ida. / ' +
+        'Right. Bo put it right. / ' +
         'This is how it’s spelt: h, j, e, m. / Bo’s turn / ' +
-        'Undo: Bo’s word was wrong / Undo: Ida’s word was right / Ida wins! / Ida and Bo win! / ' +
-        'Well done, Ida! / with 1 of 1 word / 4 of 5 words / level 2 / of 5 / ' +
-        'Ida, level 2, 4 of 5: sol right / sol right / bil to practise / bil right again / ' +
+        'Undo: Bo’s word was wrong / Undo: Ida’s word was right / ' +
+        'You spelt 15 words together / Ida spelt 1 word / level 2 / ' +
+        'Ida, level 2, 4 right, 1 missed: sol right / sol right / bil to practise / bil right again / ' +
         '1 word / 6 words / Level 3 next time? / Level 3 next time / ' +
         'Ida spelt every word right twice running. Try level 3 next time',
     );

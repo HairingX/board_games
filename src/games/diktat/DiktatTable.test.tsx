@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { MotionConfig } from 'motion/react';
 import { useState } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi, type Mock } from 'vitest';
@@ -243,7 +243,9 @@ describe('playing', () => {
     // Face down, its back names only the speller, so they leave it for one of the others.
     const back = screen.getByRole('img', { name: 'Idas ord, ord 1 af 3.' });
     expect(back).toHaveTextContent(/^Ord 1 af 3.*Idas ord$/);
-    expect(screen.getByRole('listitem', { name: 'Ida, 0 point, staver' })).toBeInTheDocument();
+    // No marks yet: nothing under anyone's name until their first word is judged.
+    expect(screen.getByRole('listitem', { name: 'Ida, staver' })).toBeInTheDocument();
+    expect(document.querySelector('.diktat-mark')).toBeNull();
     // "Vend kortet" names no reader, so it shows no face.
     const turn = screen.getByRole('button', { name: 'Vend kortet' });
     expect(turn.querySelector('.avatar')).toBeNull();
@@ -297,14 +299,28 @@ describe('playing', () => {
     expect(screen.getByRole('button', { name: 'Vend kortet' })).toBeInTheDocument();
   });
 
-  it('judges a word right: a point, the stamp, and a glad chime', () => {
+  it('offers plain answers, with nothing about points or what comes later', () => {
+    open(playing());
+    tap('Vend kortet');
+    // The owner asked "Hvorfor plus en?": no "+1 til Ida", and no "Igen til sidst".
+    expect(screen.getByRole('button', { name: 'Rigtigt: en stjerne til Ida' })).toHaveTextContent(
+      /^Rigtigt$/,
+    );
+    expect(
+      screen.getByRole('button', { name: 'Forkert: Ida kan prøve ordet igen til sidst' }),
+    ).toHaveTextContent(/^Forkert$/);
+    expect(screen.queryByText(/\+1|point|til sidst/)).not.toBeInTheDocument();
+  });
+
+  it('judges a word right: a star, the stamp, and a glad chime', () => {
     const { chime, onChange } = open(playing());
     spell('right');
     expect(chime).toHaveBeenCalledWith(chimes.right);
     expect(screen.getByText('Rigtigt!')).toBeInTheDocument();
-    expect(said()).toBe('Rigtigt. Ida har 1 point.');
-    expect(screen.getByRole('listitem', { name: 'Ida, 1 point, staver' })).toBeInTheDocument();
-    expect(document.querySelector('.diktat-gain')).toHaveTextContent('+1');
+    expect(said()).toBe('Rigtigt. En stjerne til Ida.');
+    const seat = screen.getByRole('listitem', { name: 'Ida, 1 rigtigt, 0 forkerte, staver' });
+    expect(seat.querySelectorAll('.diktat-mark[data-mark="right"]')).toHaveLength(1);
+    expect(document.querySelectorAll('.diktat-mark')).toHaveLength(1);
     expect(last(onChange).cards[0]?.result).toBe('right');
     expect(
       screen.getByRole('button', { name: 'Fortryd: Idas ord var rigtigt' }),
@@ -317,7 +333,8 @@ describe('playing', () => {
     expect(chime).toHaveBeenCalledWith(chimes.close);
     expect(screen.getByText('Sådan staves det')).toBeInTheDocument();
     expect(said()).toBe('Sådan staves det: m, u, s.');
-    expect(screen.getByRole('listitem', { name: 'Ida, 0 point, staver' })).toBeInTheDocument();
+    const seat = screen.getByRole('listitem', { name: 'Ida, 0 rigtige, 1 forkert, staver' });
+    expect(seat.querySelectorAll('.diktat-mark[data-mark="missed"]')).toHaveLength(1);
   });
 
   it('takes the judgement back, the card face up again with the same word', () => {
@@ -325,6 +342,7 @@ describe('playing', () => {
     spell('right');
     tap('Fortryd: Idas ord var rigtigt');
     expect(last(onChange).cards[0]?.result).toBeNull();
+    expect(screen.getByRole('listitem', { name: 'Ida, staver' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Idas ord' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Skjul' })).toBeInTheDocument();
     expect(said()).toBe('');
@@ -361,19 +379,20 @@ describe('playing', () => {
     expect(document.querySelector('.diktat-sentence')).toHaveAttribute('data-long', 'true');
   });
 
-  it('shows who won after the last word, keeping each player’s run of perfect games', () => {
+  it('shows everyone’s words after the last word, keeping each one’s run of perfect games', () => {
     let game = playing();
     for (let card = 0; card < 5; card++) game = next(judge(game, 'right'));
     const { chime, onChange, onSettings } = open(game, {
       settings: [own(1, 1), own(6), own(14)],
     });
     spell('right');
-    tap('Hvem vandt?');
+    expect(screen.queryByRole('button', { name: /vandt/ })).not.toBeInTheDocument();
+    tap('Se ordene');
     expect(chime).toHaveBeenLastCalledWith(chimes.right);
     expect(last(onChange).phase).toBe('over');
     expect(onSettings).toHaveBeenCalledWith(0, own(1, 2));
     expect(onSettings).toHaveBeenCalledWith(2, own(14, 1));
-    expect(screen.getByRole('heading', { name: 'Ida, Bo og Far vinder!' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Godt gået!' })).toBeInTheDocument();
   });
 
   it('keeps nothing for a guest when the game is won', () => {
@@ -381,17 +400,34 @@ describe('playing', () => {
     for (let card = 0; card < 3; card++) game = next(judge(game, 'right'));
     const { onSettings } = open(game, { people: [ida, anna], settings: [own(1, 1), own(14, 1)] });
     spell('right');
-    tap('Hvem vandt?');
+    tap('Se ordene');
     expect(onSettings).toHaveBeenCalledTimes(1);
     expect(onSettings).toHaveBeenCalledWith(0, own(1, 2));
     expect(screen.getByRole('button', { name: /^Ida stavede/ })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /^Anna stavede/ })).not.toBeInTheDocument();
   });
 
-  it('marks the turn only, with points rising only for motion', () => {
+  it('grows a new mark into its place, and with reduced motion simply shows it', () => {
+    open(playing());
+    spell('right');
+    expect(document.querySelector<HTMLElement>('.diktat-mark')?.style.opacity).toBe('0');
+    cleanup();
     open(playing(), { still: true });
     spell('right');
-    expect(document.querySelector('.diktat-gain')).toHaveTextContent('+1');
+    expect(document.querySelector<HTMLElement>('.diktat-mark')?.style.opacity).toBe('1');
+  });
+
+  it('keeps a place for every word, in two even rows above five', () => {
+    open(playing());
+    const one = document.querySelector<HTMLElement>('.diktat-marks');
+    expect(one?.dataset.rows).toBe('1');
+    expect(one?.style.getPropertyValue('--columns')).toBe('2');
+    cleanup();
+    const seven = ['mus', 'ko', 'is', 'bus', 'hus', 'ål', 'bål'];
+    open(begin(withEach(newGame(['ida']), 7), { ida: seven }, levels), { people: [ida] });
+    const two = document.querySelector<HTMLElement>('.diktat-marks');
+    expect(two?.dataset.rows).toBe('2');
+    expect(two?.style.getPropertyValue('--columns')).toBe('4');
   });
 });
 
@@ -406,15 +442,21 @@ describe('the end', () => {
     return finish(game);
   };
 
-  it('shows every word on a corrected sheet, and the winner on the rosette', () => {
+  it('says well done to everyone, with each one’s stars and words in seat order', () => {
     open(over(['right', 'missed', 'right', 'right', 'right', 'missed']));
-    expect(screen.getByRole('heading', { name: 'Ida vinder!' })).toBeInTheDocument();
-    expect(screen.getByText('med 2 af 2 ord')).toBeInTheDocument();
-    expect(
-      screen.getByRole('listitem', {
-        name: 'Bo, niveau 6, 1 af 2: hjem øves, bold rigtigt',
-      }),
-    ).toBeInTheDocument();
+    // Practice, not a contest: no winner, no rosette with a crown, no ranks.
+    expect(screen.getByRole('heading', { name: 'Godt gået!' })).toBeInTheDocument();
+    expect(screen.getByText('I har stavet 6 ord sammen')).toBeInTheDocument();
+    expect(screen.queryByText(/vinder/)).not.toBeInTheDocument();
+    expect(document.querySelector('.rosette')).toBeNull();
+    const rows = within(screen.getByRole('region', { name: 'Ordene' })).getAllByRole('listitem');
+    expect(rows.map((row) => row.getAttribute('aria-label'))).toEqual([
+      'Ida, niveau 1, 2 rigtige, 0 forkerte: mus rigtigt, ko rigtigt',
+      'Bo, niveau 6, 1 rigtigt, 1 forkert: hjem øves, bold rigtigt',
+      'Far, niveau 14, 1 rigtigt, 1 forkert: rekonvalescens rigtigt, niveau øves',
+    ]);
+    const bo = [...(rows[1] as HTMLElement).querySelectorAll<HTMLElement>('.diktat-mark')];
+    expect(bo.map((mark) => mark.dataset.mark)).toEqual(['missed', 'right']);
     expect(document.querySelector('.diktat-words')).toHaveAttribute('lang', 'da');
   });
 
@@ -423,15 +465,17 @@ describe('the end', () => {
     tap('Prøv dem igen: 2 ord');
     expect(last(onChange).phase).toBe('retry');
     expect(screen.getByRole('img', { name: /^Bos ord, igen · 1 af 2/ })).toBeInTheDocument();
-    expect(screen.getByRole('listitem', { name: 'Ida, 2 point' })).toHaveAttribute(
+    expect(screen.getByRole('listitem', { name: 'Ida, 2 rigtige, 0 forkerte' })).toHaveAttribute(
       'data-resting',
       'true',
     );
     tap('Vend kortet');
-    expect(screen.getByText('Bo har rettet det')).toBeInTheDocument();
     tap('Rigtigt: Bo har rettet det');
     expect(said()).toBe('Rigtigt. Bo har rettet det.');
-    expect(screen.getByRole('listitem', { name: 'Bo, 1 point, staver' })).toBeInTheDocument();
+    // A word put right is marked "igen" on the sheet, without a star.
+    expect(
+      screen.getByRole('listitem', { name: 'Bo, 1 rigtigt, 1 forkert, staver' }),
+    ).toBeInTheDocument();
     tap('Næste ord: Fars tur');
     tap('Vend kortet');
     tap('Forkert: Far kan øve ordet til næste gang');
@@ -440,7 +484,9 @@ describe('the end', () => {
     tap('Se ordene');
     expect(last(onChange).phase).toBe('over');
     expect(
-      screen.getByRole('listitem', { name: /^Bo, niveau 6, 1 af 2: hjem rigtigt igen/ }),
+      screen.getByRole('listitem', {
+        name: /^Bo, niveau 6, 1 rigtigt, 1 forkert: hjem rigtigt igen/,
+      }),
     ).toBeInTheDocument();
     expect(screen.getByText('igen')).toBeInTheDocument();
     tap('Prøv igen: 1 ord');
@@ -455,6 +501,9 @@ describe('the end', () => {
     const game = last(onChange);
     expect(game.phase).toBe('play');
     expect(game.seats).toEqual(['bo', 'far', 'ida']);
+    // The stars were of the game before: the new one begins with none.
+    expect(document.querySelector('.diktat-mark')).toBeNull();
+    expect(screen.getByRole('listitem', { name: 'Ida' })).toBeInTheDocument();
   });
 
   it('with nothing missed, goes back to the setup or plays again', () => {
@@ -475,13 +524,17 @@ describe('the end', () => {
     expect(screen.getByText('Niveau 2 næste gang')).toBeInTheDocument();
   });
 
-  it('praises one player alone, without a rank or a winner', () => {
+  it('says well done to one player alone too', () => {
     let game = begin(withEach(newGame(['ida']), 3), { ida: ['mus', 'ko', 'is'] }, { ida: 1 });
     game = finish(next(judge(next(judge(next(judge(game, 'right')), 'missed')), 'right')));
     open(game, { people: [ida], settings: [own(1)] });
-    expect(screen.getByRole('heading', { name: 'Flot, Ida!' })).toBeInTheDocument();
-    expect(screen.getByText('2 af 3 ord')).toBeInTheDocument();
-    expect(document.querySelector('.diktat-rank')).toHaveTextContent('');
+    expect(screen.getByRole('heading', { name: 'Godt gået!' })).toBeInTheDocument();
+    expect(screen.getByText('Ida har stavet 3 ord')).toBeInTheDocument();
+    expect(
+      screen.getByRole('listitem', {
+        name: 'Ida, niveau 1, 2 rigtige, 1 forkert: mus rigtigt, ko øves, is rigtigt',
+      }),
+    ).toBeInTheDocument();
   });
 
   it('opens a retry where it was, the strip on the one spelling', () => {
@@ -519,6 +572,6 @@ describe('in English', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Turn the card' }));
     expect(screen.getByRole('heading', { name: 'Ida’s word' })).toBeInTheDocument();
     expect(document.querySelector('.diktat-sentence')).toHaveAttribute('lang', 'da');
-    expect(screen.getByRole('button', { name: 'Right: Ida gets a point' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Right: a star for Ida' })).toBeInTheDocument();
   });
 });
