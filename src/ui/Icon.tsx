@@ -96,6 +96,14 @@ const drawings = {
       {dot(12, 12, 1.2)}
     </>
   ),
+  /** Struck through: what is shown is hidden again. */
+  hide: (
+    <path d="M2.5 12s3.5-6.5 9.5-6.5S21.5 12 21.5 12s-3.5 6.5-9.5 6.5S2.5 12 2.5 12zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM4 20 20 4" />
+  ),
+  /** A speech bubble with two lines: someone reads aloud. */
+  speak: (
+    <path d="M5 4.5h14A1.5 1.5 0 0 1 20.5 6v9a1.5 1.5 0 0 1-1.5 1.5h-7.5L7 20v-3.5H5A1.5 1.5 0 0 1 3.5 15V6A1.5 1.5 0 0 1 5 4.5zM7.5 9h9M7.5 12h5.5" />
+  ),
   lid: (
     <>
       <path d="M8.5 4.5h7l2 13h-11z" />

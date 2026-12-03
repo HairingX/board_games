@@ -53,24 +53,28 @@
   display: grid;
 }
 
-/* The game's badge on the active player's face (a cup, a die, a crown). */
+/*
+ * The game's badge beside the active player's face (a cup, a die, a pencil, a crown): over the
+ * face's rim only, never over a face, an initial, a name or the points.
+ */
 .turn-badge {
   position: absolute;
-  right: -5px;
-  bottom: -4px;
+  left: calc(100% - 4px);
+  bottom: -2px;
   display: grid;
   place-items: center;
-  width: 21px;
-  height: 21px;
+  width: 18px;
+  height: 18px;
   color: var(--game);
   background: var(--game-accent);
-  border: 2px solid var(--game);
   border-radius: 50%;
+  box-shadow: 0 0 0 2px var(--game);
 }
 
 .turn-badge .icon {
-  width: 13px;
-  height: 13px;
+  width: 12px;
+  height: 12px;
+  stroke-width: 2.3;
 }
 
 .turn-seat-name {
@@ -105,6 +109,11 @@
   line-height: 32px;
   letter-spacing: 0.08em;
   color: var(--text-muted);
+}
+
+/* Nothing left to do for now, as in a retry: faded, and the turn passes them by. */
+.turn-seat[data-resting='true'] {
+  opacity: 0.45;
 }
 
 /* The winner's face wears a crown. */

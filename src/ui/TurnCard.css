@@ -1,0 +1,46 @@
+/*
+ * A card dealt to a player, filling the box the game gives it: its two sides back to back,
+ * turning on the vertical axis. Each side is a size container, so a game sizes what is printed
+ * on it in cqw and cqh and nothing on it can widen the card.
+ */
+.turn-card-table {
+  position: absolute;
+  inset: 0;
+  min-width: 0;
+  perspective: 1400px;
+}
+
+.turn-card-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+}
+
+.turn-card-side {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  container-type: size;
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.turn-card-front {
+  transform: rotateY(180deg);
+}
+
+/* With motion reduced the card does not turn: the side not shown fades away. */
+.turn-card-table[data-still='true'] .turn-card-front {
+  transform: none;
+}
+
+.turn-card-table[data-still='true'] .turn-card-side {
+  transition: opacity var(--duration-reveal) ease;
+}
+
+.turn-card-table[data-still='true'] .turn-card-side[data-shown='false'] {
+  opacity: 0;
+}

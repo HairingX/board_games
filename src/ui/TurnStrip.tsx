@@ -13,6 +13,8 @@ export interface Seat {
   label: string;
   /** Whether they are out of the game, faded. */
   out?: boolean;
+  /** Whether they have nothing left to do for now, as in a retry, faded and skipped. */
+  resting?: boolean;
   /** What shows under the name: hearts, points, or "ude". */
   under?: ReactNode;
   /** What sits on the face's corner, as lives as a number in a compact strip. */
@@ -49,7 +51,7 @@ export function TurnStrip({ label, seats, active, badge, won = false, compact = 
       data-compact={compact}
       style={{ '--seats': String(Math.ceil(seats.length / (compact ? 2 : 1))) } as CSSProperties}
     >
-      {seats.map(({ player, label: said, out = false, under, corner }) => {
+      {seats.map(({ player, label: said, out = false, resting = false, under, corner }) => {
         const holds = player.id === active;
         return (
           <li
@@ -57,6 +59,7 @@ export function TurnStrip({ label, seats, active, badge, won = false, compact = 
             className="turn-seat"
             data-active={holds}
             data-out={out}
+            data-resting={resting}
             aria-current={holds ? 'true' : undefined}
             aria-label={said}
           >

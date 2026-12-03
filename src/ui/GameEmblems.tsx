@@ -103,3 +103,18 @@ export function YatzyEmblem({ size = 32 }: { size?: number }) {
     </Emblem>
   );
 }
+
+/** A pen nib writing on two ruled lines, for spelling. */
+export function DiktatEmblem({ size = 32 }: { size?: number }) {
+  return (
+    <Emblem size={size}>
+      <path d="M5 38.5h38M5 44.5h38" />
+      <path d="M6 38c1.4-3.6 3.2-3.6 4.1-.5s2.7 2.9 4-.3" />
+      <g transform="translate(17.5 38) rotate(34) scale(1.32)" strokeWidth="1.8">
+        <path d="M0 0 L-7.2 -14.5 C-7.2 -20.5 -4 -23.5 0 -27 C4 -23.5 7.2 -20.5 7.2 -14.5 Z" />
+        <path d="M0 0 V-11" />
+        <circle cx="0" cy="-13.6" r="2" />
+      </g>
+    </Emblem>
+  );
+}
