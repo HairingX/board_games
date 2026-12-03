@@ -4,6 +4,7 @@ import { about as coin } from '../games/coin/about';
 import { about as dice } from '../games/dice/about';
 import { about as meyer } from '../games/meyer/about';
 import { about as yatzy } from '../games/yatzy/about';
+import { about as diktat } from '../games/diktat/about';
 import { about as regnespil } from '../games/regnespil/about';
 import {
   AbacusEmblem,
@@ -11,6 +12,7 @@ import {
   CoinEmblem,
   CupEmblem,
   DieEmblem,
+  DiktatEmblem,
   YatzyEmblem,
 } from '../ui/GameEmblems';
 import { about as parkort, languages as parkortLanguages } from '../games/parkort/about';
@@ -197,6 +199,21 @@ export const games: readonly GameInfo[] = [
     going: async (read, saveKey, players) =>
       (await import('../games/yatzy/game')).gameGoing(read, saveKey, players),
     Screen: lazy(() => import('../games/yatzy/Yatzy')),
+  },
+  {
+    id: 'diktat',
+    about: diktat,
+    // Its screens are translated; its words and sentences are Danish.
+    languages: ['da'],
+    icon: <DiktatEmblem />,
+    audience: 'alle',
+    players: { min: 1, max: 6, progress: 'sammen' },
+    guests: true,
+    beta: true,
+    colors: { card: '#634420', accent: '#f0cf7a' },
+    going: async (read, saveKey, players) =>
+      (await import('../games/diktat/game')).gameGoing(read, saveKey, players),
+    Screen: lazy(() => import('../games/diktat/Diktat')),
   },
   {
     id: 'koretur',

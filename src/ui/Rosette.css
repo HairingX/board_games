@@ -68,3 +68,38 @@
   aspect-ratio: 1;
   font-size: 1.8rem;
 }
+
+/* Three or more who share the win: smaller faces, two over one, or in rows. */
+.rosette[data-faces='3'] .rosette-faces,
+.rosette[data-faces='4'] .rosette-faces,
+.rosette[data-faces='5'] .rosette-faces,
+.rosette[data-faces='6'] .rosette-faces {
+  flex-wrap: wrap;
+  gap: 2% 4%;
+  align-content: center;
+  align-items: center;
+  width: 70%;
+  height: 70%;
+}
+
+.rosette[data-faces='3'] .avatar,
+.rosette[data-faces='4'] .avatar {
+  width: 42%;
+  height: auto;
+  aspect-ratio: 1;
+  font-size: 1.4rem;
+  box-shadow:
+    0 0 0 2px var(--game-accent),
+    0 0 0 4px var(--game);
+}
+
+.rosette[data-faces='5'] .avatar,
+.rosette[data-faces='6'] .avatar {
+  width: 29%;
+  height: auto;
+  aspect-ratio: 1;
+  font-size: 1rem;
+  box-shadow:
+    0 0 0 1.5px var(--game-accent),
+    0 0 0 3px var(--game);
+}

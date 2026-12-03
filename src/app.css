@@ -23,6 +23,8 @@
   --text: light-dark(#2b2420, #f1ebe1);
   --text-muted: light-dark(#6f655b, #a79e93);
   --success: #5f8a4e;
+  /* Words in the success colour on paper, dark enough to read: "Rigtigt!" on Diktat's card. */
+  --success-ink: #44683a;
   /* How an answer went, never by colour alone: right, close to right, and far off. */
   --right: var(--success);
   --close: light-dark(#a8740f, #e0b45c);
@@ -185,6 +187,8 @@
   --radius-control: 16px;
   --radius-md: 20px;
   --radius-lg: 24px;
+  /* A card dealt on the table, as Diktat's dictation card. */
+  --radius-card: 22px;
   --radius-pill: 999px;
 
   /* Touch targets: the least a finger needs, and a main button. */
