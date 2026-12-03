@@ -46,15 +46,15 @@ levels from "Lydrette småord" (ca. 0.–1. klasse) to "Mestre", what Danish sch
 how the sentences are written, and how to practise spelling without making children anxious.
 
 In short: the phone is a pile of dictation cards, one per word, each marked with its speller
-("Idas ord"). A card arrives face down; "Vend kortet" shows the reader a short sentence with the
-word marked, and the word's letters one by one on writing lines; "✓ Rigtigt" or "✕ Forkert"
-judges it, the word then shown large for the speller, a stamp for right and a pencil on a line
-for wrong ("Sådan staves det"), with "Fortryd" until the phone changes hands; "Næste ord" goes
-on. When the reader must change, as when a grown-up spells, the card back says "Giv telefonen
-til Mor" and the button "Mor har telefonen". Each player has their own level, a right word is
-one point, 3–10 words each (5 by default), turns round and round, the winner on the shared
-rosette, and every player's words on a corrected dictation sheet; "Prøv dem igen" tries the
-missed words again without points.
+("Idas ord"). Everyone chosen spells, and whoever reads a card aloud is one of the others, never
+chosen in the app. A card arrives face down, its back naming only the speller, so they leave it
+and someone else turns it; "Vend kortet" shows the reader a short sentence with the word
+marked, and the word's letters one by one on writing lines; "✓ Rigtigt" or "✕ Forkert" judges
+it, the word then shown large for the speller, a stamp for right and a pencil on a line for
+wrong ("Sådan staves det"), with "Fortryd" until the next card is turned; "Næste ord" goes on.
+Each player has their own level, a right word is one point, 3–10 words each (5 by default),
+turns round and round, the winner on the shared rosette, and every player's words on a
+corrected dictation sheet; "Prøv dem igen" tries the missed words again without points.
 
 ## Decided (December 2026)
 
@@ -69,6 +69,13 @@ missed words again without points.
 - The colour is walnut sepia `#634420` with pencil yellow `#f0cf7a`; the emblem a pen nib on
   ruled lines.
 - Taken as proposed, open to change: the pencil and the gentle "close" chime for a wrong word,
-  three taps a word, no points on retry, the hard part of a word dotted for the reader, the
-  reader chosen once per group and remembered, guests allowed, words with two accepted
-  spellings left out.
+  three taps a word, no points on retry, the hard part of a word dotted for the reader, guests
+  allowed, words with two accepted spellings left out.
+- No one chooses who reads aloud, as the owner decided once the game was built: "Vi er
+  ligeglade med, hvem der læser op. Det er bare en af de andre, der ikke skal stave det. Så
+  derfor behøver man ikke vælge, hvem der læser op. Det er der bare en, der gør." (We don't care
+  who reads aloud; it is just one of the others, who is not spelling it, so there is no need to
+  choose; someone just does.) So everyone chosen spells; the setup asks only the order, each
+  player's level and the words each; the card back names only the speller, with no hand-over
+  note and no "Mor har telefonen"; and "Fortryd" lasts until the next card is turned. This
+  replaces the reader chosen once per group, and the stand-in asked when the reader spells.

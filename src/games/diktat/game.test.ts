@@ -7,37 +7,25 @@ import {
   doneTrying,
   finish,
   gameGoing,
-  handOver,
   isLastCard,
   judge,
   leaveRetry,
   moveSeat,
-  needsHandOver,
   newGame,
   next,
-  nobody,
   playAgain,
   points,
   rank,
-  readerChoices,
-  readerOf,
-  readerPlays,
   reviveGame,
   roundOf,
   setUpAgain,
-  someoneElse,
-  spellers,
-  standInChoices,
   stillMissed,
   tryAgain,
   turned,
   undo,
-  unanswered,
   winners,
   withEach,
   withLevel,
-  withReader,
-  withStandIn,
   type Game,
   type Verdict,
 } from './game';
@@ -49,75 +37,39 @@ const dealt = {
 };
 const levels = { ida: 1, bo: 6, far: 14 } as const;
 
-/** Ida, Bo and Far, Far reading and Ida reading Far's words, three words each. */
+/** Ida, Bo and Far, every one of them spelling, three words each. */
 function family(): Game {
-  const setUp = withEach(withStandIn(withReader(newGame(['ida', 'bo', 'far']), 'far'), 'ida'), 3);
-  return begin(setUp, dealt, levels);
-}
-
-/** Judges the card on the table, handing the phone over first where it must be. */
-function play(game: Game, verdict: Verdict): Game {
-  return judge(handOver(game), verdict);
+  return begin(withEach(newGame(['ida', 'bo', 'far']), 3), dealt, levels);
 }
 
 /** Plays every card with these verdicts in turn, ending on the last card judged. */
 function playAll(game: Game, verdicts: readonly Verdict[]): Game {
   let now = game;
   verdicts.forEach((verdict, at) => {
-    now = play(now, verdict);
+    now = judge(now, verdict);
     if (at < verdicts.length - 1) now = next(now);
   });
   return now;
 }
 
 describe('setting up', () => {
-  it('begins with someone else reading for one player alone, and no one chosen for more', () => {
-    expect(newGame(['ida']).reader).toBe(someoneElse);
-    expect(readerChoices(newGame(['ida']))).toEqual([someoneElse]);
-    const game = newGame(['ida', 'far']);
-    expect(game.reader).toBeNull();
-    expect(readerChoices(game)).toEqual(['ida', 'far', someoneElse]);
-    expect(unanswered(game)).toBe('reader');
-  });
-
-  it('has someone else read when only children play, as no child reads to another', () => {
-    // The owner tapped "Start diktaten" for two children and nothing seemed to happen, as who
-    // reads had not been chosen; a grown-up holding the phone reads, so nothing need be asked.
-    expect(newGame(['milas', 'mille'], ['milas', 'mille']).reader).toBe(someoneElse);
-    expect(newGame(['milas', 'far'], ['milas']).reader).toBeNull();
-    const saved = JSON.parse(JSON.stringify(newGame(['milas', 'mille']))) as unknown;
-    expect(reviveGame(saved, ['milas', 'mille'], ['milas', 'mille']).reader).toBe(someoneElse);
-    expect(reviveGame(undefined, ['milas', 'mille'], ['milas', 'mille']).reader).toBe(someoneElse);
-    expect(reviveGame({ seats: ['bo'] }, ['milas', 'mille'], ['milas', 'mille']).reader).toBe(
-      someoneElse,
-    );
-  });
-
-  it('asks who reads the reader’s own words, never assuming anyone', () => {
-    const game = withReader(newGame(['ida', 'bo', 'far']), 'far');
-    expect(readerPlays(game)).toBe(true);
-    expect(unanswered(game)).toBe('standIn');
-    expect(standInChoices(game)).toEqual(['ida', 'bo', nobody]);
-    expect(unanswered(withStandIn(game, 'bo'))).toBeNull();
-    expect(withStandIn(game, 'far')).toBe(game);
-    expect(withStandIn(newGame(['ida', 'far']), 'ida').standIn).toBeNull();
-    const other = withReader(newGame(['ida', 'far']), someoneElse);
-    expect(readerPlays(other)).toBe(false);
-    expect(unanswered(other)).toBeNull();
-  });
-
-  it('asks again when the stand-in becomes the reader, and forgets them for someone else', () => {
-    const game = withStandIn(withReader(newGame(['ida', 'bo', 'far']), 'far'), 'bo');
-    expect(withReader(game, 'ida').standIn).toBe('bo');
-    expect(withReader(game, 'bo').standIn).toBeNull();
-    expect(withReader(game, someoneElse).standIn).toBeNull();
-    expect(withReader(game, 'mor')).toBe(game);
-  });
-
-  it('leaves out the reader who only reads', () => {
-    const game = withStandIn(withReader(newGame(['ida', 'bo', 'far']), 'far'), nobody);
-    expect(spellers(game)).toEqual(['ida', 'bo']);
-    expect(spellers(withStandIn(game, 'bo'))).toEqual(['ida', 'bo', 'far']);
+  it('has every player spell, and asks nothing about who reads aloud', () => {
+    const game = newGame(['milas', 'far']);
+    expect(game).toEqual({
+      phase: 'setup',
+      seats: ['milas', 'far'],
+      levels: {},
+      each: 5,
+      cards: [],
+      at: 0,
+      fixed: [],
+      retry: null,
+      tried: false,
+      last: null,
+    });
+    const begun = begin(game, { milas: ['mus'], far: ['niveau'] }, { milas: 1, far: 14 });
+    expect(begun.phase).toBe('play');
+    expect(begun.cards.map((card) => card.speller)).toEqual(['milas', 'far']);
   });
 
   it('moves seats, keeps the words each within bounds, and keeps guests’ levels', () => {
@@ -135,23 +87,19 @@ describe('setting up', () => {
   it('changes nothing once begun', () => {
     const game = family();
     expect(moveSeat(game, 'bo', -1)).toBe(game);
-    expect(withReader(game, 'bo')).toBe(game);
-    expect(withStandIn(game, 'bo')).toBe(game);
     expect(withEach(game, 4)).toBe(game);
     expect(withLevel(game, 'bo', 4)).toBe(game);
     expect(begin(game, dealt, levels)).toBe(game);
   });
 
-  it('begins only once every question is answered, and with words to deal', () => {
-    const asked = newGame(['ida', 'far']);
-    expect(begin(asked, dealt, levels)).toBe(asked);
-    const ready = withReader(asked, someoneElse);
+  it('begins only with words to deal', () => {
+    const ready = newGame(['ida', 'far']);
     expect(begin(ready, {}, levels)).toBe(ready);
   });
 });
 
 describe('playing', () => {
-  it('deals a word to each in turn, round by round, the phone with the first reader', () => {
+  it('deals a word to each in turn, round by round', () => {
     const game = family();
     expect(game.phase).toBe('play');
     expect(game.cards.map((card) => card.word)).toEqual([
@@ -165,9 +113,6 @@ describe('playing', () => {
       'hvid',
       'niveau',
     ]);
-    expect(game.holder).toBe('far');
-    expect(readerOf(game, 'far')).toBe('ida');
-    expect(readerOf(game, 'bo')).toBe('far');
     expect(roundOf(game)).toBe(1);
     expect(dealtTo(game, 'bo')).toBe(3);
   });
@@ -184,21 +129,14 @@ describe('playing', () => {
     expect(game.last).toBe(1);
   });
 
-  it('asks the phone to change hands when the next reader does not hold it', () => {
-    let game = next(judge(next(judge(family(), 'right')), 'right'));
-    expect(current(game)?.card.word).toBe('xylofon');
-    expect(needsHandOver(game)).toBe(true);
-    expect(judge(game, 'right')).toBe(game);
-    game = handOver(game);
-    expect(game.holder).toBe('ida');
-    expect(game.last).toBeNull();
-    expect(handOver(game)).toBe(game);
-    game = next(judge(game, 'right'));
-    expect(needsHandOver(game)).toBe(true);
+  it('goes on round by round, the card on the table judged by whoever holds the phone', () => {
+    const game = next(judge(next(judge(next(judge(family(), 'right')), 'right')), 'right'));
+    expect(current(game)?.card.word).toBe('is');
     expect(roundOf(game)).toBe(2);
+    expect(judge(game, 'right').last).toBe(3);
   });
 
-  it('takes the last judgement back until the next card is turned or the phone changes hands', () => {
+  it('takes the last judgement back until the next card is turned', () => {
     const judged = judge(family(), 'right');
     const undone = undo(judged);
     expect(points(undone, 'ida')).toBe(0);
@@ -231,7 +169,6 @@ describe('playing', () => {
     game = finish(game);
     expect(game.phase).toBe('over');
     expect(current(game)).toBeNull();
-    expect(needsHandOver(game)).toBe(false);
     expect(isLastCard(game)).toBe(false);
     expect(points(game, 'ida')).toBe(3);
     expect(points(game, 'bo')).toBe(2);
@@ -259,13 +196,6 @@ describe('playing', () => {
       ]),
     );
     expect(winners(game)).toEqual(['ida', 'bo', 'far']);
-  });
-
-  it('never needs the phone handed over when someone else reads', () => {
-    let game = begin(withReader(newGame(['ida', 'bo']), someoneElse), dealt, levels);
-    expect(game.holder).toBe(someoneElse);
-    game = next(judge(game, 'right'));
-    expect(needsHandOver(game)).toBe(false);
   });
 });
 
@@ -298,13 +228,13 @@ describe('trying the missed words again', () => {
 
   it('fixes a word spelled right without a point, and undoes it', () => {
     let game = tryAgain(missed());
-    game = play(game, 'right');
+    game = judge(game, 'right');
     expect(game.fixed).toEqual([0]);
     expect(points(game, 'ida')).toBe(1);
     const undone = undo(game);
     expect(undone.fixed).toEqual([]);
     expect(undone.retry?.results[0]).toBeNull();
-    game = play(next(game), 'missed');
+    game = judge(next(game), 'missed');
     expect(game.fixed).toEqual([0]);
     expect(undo(next(game)).retry?.at).toBe(1);
   });
@@ -322,7 +252,7 @@ describe('trying the missed words again', () => {
   });
 
   it('can be left part-way, keeping what was done', () => {
-    const game = leaveRetry(play(tryAgain(missed()), 'right'));
+    const game = leaveRetry(judge(tryAgain(missed()), 'right'));
     expect(game.phase).toBe('over');
     expect(game.fixed).toEqual([0]);
     expect(leaveRetry(game)).toBe(game);
@@ -340,7 +270,7 @@ describe('trying the missed words again', () => {
 });
 
 describe('again', () => {
-  it('plays again with the same readers and new words, the next seat beginning', () => {
+  it('plays again with new words, the next seat beginning', () => {
     const over = finish(
       playAll(
         family(),
@@ -349,8 +279,6 @@ describe('again', () => {
     );
     const again = playAgain(over, dealt, levels);
     expect(again.seats).toEqual(['bo', 'far', 'ida']);
-    expect(again.reader).toBe('far');
-    expect(again.standIn).toBe('ida');
     expect(again.cards[0]?.speller).toBe('bo');
     expect(points(again, 'ida')).toBe(0);
   });
@@ -358,7 +286,6 @@ describe('again', () => {
   it('sets up again as it was set up', () => {
     const game = setUpAgain(family());
     expect(game.phase).toBe('setup');
-    expect(game.reader).toBe('far');
     expect(game.each).toBe(3);
     expect(game.cards).toEqual([]);
   });
@@ -366,9 +293,9 @@ describe('again', () => {
 
 describe('saving', () => {
   it('reads a game as it was saved', () => {
-    const game = handOver(next(judge(family(), 'missed')));
+    const game = next(judge(family(), 'missed'));
     expect(reviveGame(JSON.parse(JSON.stringify(game)), ['far', 'bo', 'ida'])).toEqual(game);
-    const trying = play(
+    const trying = judge(
       tryAgain(
         finish(
           playAll(
@@ -382,6 +309,30 @@ describe('saving', () => {
     expect(reviveGame(JSON.parse(JSON.stringify(trying)), ['ida', 'bo', 'far'])).toEqual(trying);
     const over = leaveRetry(trying);
     expect(reviveGame(over, ['ida', 'bo', 'far'])).toEqual(over);
+  });
+
+  it('reads a game saved while who read aloud was chosen, letting that go', () => {
+    // The owner has games saved from before they decided the game need not ask who reads
+    // aloud; those carry a reader, a stand-in and who held the phone.
+    const game = next(judge(family(), 'right'));
+    const older = { ...game, reader: 'far', standIn: 'ida', holder: 'far' };
+    expect(reviveGame(JSON.parse(JSON.stringify(older)), ['ida', 'bo', 'far'])).toEqual(game);
+    const setUp = { ...withEach(newGame(['ida', 'far']), 4), reader: '+anden', standIn: null };
+    expect(reviveGame(setUp, ['ida', 'far'])).toEqual(withEach(newGame(['ida', 'far']), 4));
+  });
+
+  it('sets up again a game saved while a reader only read, as everyone now spells', () => {
+    // Before, a reader could choose not to spell ("Far staver ikke"), so Far has no words.
+    const older = {
+      ...begin(withEach(newGame(['ida', 'bo']), 3), dealt, levels),
+      seats: ['ida', 'bo', 'far'],
+      levels,
+      reader: 'far',
+      standIn: '+ingen',
+      holder: 'far',
+    };
+    const read = reviveGame(older, ['ida', 'bo', 'far']);
+    expect(read).toEqual({ ...withEach(newGame(['ida', 'bo', 'far']), 3), levels });
   });
 
   it('begins afresh for other players or nothing usable', () => {
@@ -411,22 +362,17 @@ describe('saving', () => {
       reviveGame({ ...game, phase: 'retry', retry: { cards: [], results: [], at: 0 } }, game.seats)
         .phase,
     ).toBe('setup');
-    expect(reviveGame({ ...game, reader: 'mor', each: 40 }, game.seats)).toEqual({
+    expect(reviveGame({ ...setUp, each: 40 }, game.seats)).toEqual({
       ...newGame(game.seats),
       levels,
     });
-    expect(reviveGame({ ...game, standIn: 5 }, game.seats).standIn).toBeNull();
   });
 
   it('lets go of what does not fit in a game otherwise sound', () => {
     const game = family();
-    const read = reviveGame(
-      { ...game, fixed: 'none', holder: 'mor', last: 50, tried: 'yes' },
-      game.seats,
-    );
+    const read = reviveGame({ ...game, fixed: 'none', last: 50, tried: 'yes' }, game.seats);
     expect(read.phase).toBe('play');
     expect(read.fixed).toEqual([]);
-    expect(read.holder).toBeNull();
     expect(read.last).toBeNull();
     expect(read.tried).toBe(false);
     expect(reviveGame({ ...game, fixed: [0, 30] }, game.seats).fixed).toEqual([0]);

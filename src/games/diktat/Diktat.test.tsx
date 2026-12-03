@@ -3,25 +3,19 @@ import { describe, expect, it } from 'vitest';
 import { far, mille } from '../../../tests/family';
 import { saves } from '../../lib/saves';
 import Diktat from './Diktat';
-import { begin, newGame, someoneElse, withReader } from './game';
+import { begin, newGame } from './game';
 import { playerKey } from './players';
 
 describe('Diktat', () => {
   it('opens the group’s game face down, on the same word, as it was saved', async () => {
     await saves.write(
       'diktat/far+mille',
-      begin(
-        withReader(newGame(['mille', 'far']), someoneElse),
-        { mille: ['mus'], far: ['niveau'] },
-        { mille: 1, far: 14 },
-      ),
+      begin(newGame(['mille', 'far']), { mille: ['mus'], far: ['niveau'] }, { mille: 1, far: 14 }),
     );
     render(
       <Diktat players={[mille, far]} saveKey="diktat/far+mille" place={[]} go={() => undefined} />,
     );
-    expect(
-      await screen.findByRole('img', { name: 'Milles ord, ord 1 af 5. En anden læser op.' }),
-    ).toBeInTheDocument();
+    expect(await screen.findByRole('img', { name: 'Milles ord, ord 1 af 5.' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Vend kortet' })).toBeInTheDocument();
     await saves.remove('diktat/far+mille');
   });

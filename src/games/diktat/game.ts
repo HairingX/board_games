@@ -5,10 +5,10 @@ import { wordOf } from './words';
  * A dictation on one phone, as the owner asked: a grown-up reads a short sentence aloud and a
  * child spells the word marked in it, each player at their own level, a word to each in turn,
  * round and round. The phone is a pile of dictation cards, one per word, each marked with its
- * speller. Whoever reads the card holds the phone; when the next card's reader is another, the
- * phone is handed over, and the new holder confirms it. A right word is a point; a word missed
- * can be tried again at the end, without points. The last judgement can be taken back until the
- * next card is turned or the phone changes hands.
+ * speller. Everyone chosen spells; whoever reads a card aloud is simply one of the others, so
+ * the game never asks who, as the owner decided. A right word is a point; a word missed can be
+ * tried again at the end, without points. The last judgement can be taken back until the next
+ * card is turned.
  */
 
 /** How a word went: spelled right, or missed, to try again. */
@@ -38,13 +38,6 @@ export interface Game {
    * one on; once begun, everyone's level as played.
    */
   levels: Readonly<Record<string, Level>>;
-  /** Who reads aloud: a player, someone who does not play (`someoneElse`), or not yet chosen. */
-  reader: string | null;
-  /**
-   * Who reads when the reader spells: another player, or `nobody` when the reader does not
-   * spell; not yet chosen while null. Asked only when the reader plays, never assumed.
-   */
-  standIn: string | null;
   /** How many words each speller gets. */
   each: number;
   /** Every word of the game, in turn order, round by round. */
@@ -56,54 +49,32 @@ export interface Game {
   retry: Retry | null;
   /** Whether the missed words have been tried again since the game was won. */
   tried: boolean;
-  /** Who holds the phone, which is whoever read the last card. */
-  holder: string | null;
   /** Where the last judgement is, while it can be taken back. */
   last: number | null;
 }
 
-/** The reader who does not play: "En anden". Never a profile's id, which has no "+". */
-export const someoneElse = '+anden';
-
-/** The stand-in when the reader does not spell: "Far staver ikke". */
-export const nobody = '+ingen';
-
 /** How many words each speller gets: as few, as many, and as many unless chosen. */
 export const wordsEach = { fewest: 3, most: 10, usual: 5 } as const;
 
-/**
- * A new game for these players, being set up. With one player, or only children, someone else
- * reads, as a grown-up holding the phone does, so nothing need be asked; where a grown-up plays,
- * who reads is asked, never assumed, as the reader may be driving.
- */
-export function newGame(seats: readonly string[], children: readonly string[] = []): Game {
+/** A new game for these players, being set up: every one of them spells. */
+export function newGame(seats: readonly string[]): Game {
   return {
     phase: 'setup',
     seats,
     levels: {},
-    reader: seats.length === 1 || seats.every((id) => children.includes(id)) ? someoneElse : null,
-    standIn: null,
     each: wordsEach.usual,
     cards: [],
     at: 0,
     fixed: [],
     retry: null,
     tried: false,
-    holder: null,
     last: null,
   };
 }
 
-/** The game back to being set up, as it was set up: the same order, readers, words and levels. */
+/** The game back to being set up, as it was set up: the same order, words and levels. */
 export function setUpAgain(game: Game): Game {
-  const fresh = newGame(game.seats);
-  return {
-    ...fresh,
-    levels: game.levels,
-    reader: game.reader,
-    standIn: game.standIn,
-    each: game.each,
-  };
+  return { ...newGame(game.seats), levels: game.levels, each: game.each };
 }
 
 /** A player moved one seat earlier or later, while the game is set up. */
@@ -114,36 +85,6 @@ export function moveSeat(game: Game, id: string, by: -1 | 1): Game {
   const seats = [...game.seats];
   [seats[at], seats[to]] = [seats[to] as string, seats[at] as string];
   return { ...game, seats };
-}
-
-/** Who may read aloud: any player, children too, or someone else; alone, only someone else. */
-export function readerChoices(game: Game): readonly string[] {
-  return game.seats.length === 1 ? [someoneElse] : [...game.seats, someoneElse];
-}
-
-/** Who may read when the reader spells: the other players, or no one, as the reader does not spell. */
-export function standInChoices(game: Game): readonly string[] {
-  return [...game.seats.filter((id) => id !== game.reader), nobody];
-}
-
-/** Whether the reader is one of the players, so it must be asked who reads their words. */
-export function readerPlays(game: Game): boolean {
-  return game.reader !== null && game.seats.includes(game.reader);
-}
-
-/** The reader chosen, while set up; a stand-in who is now the reader is asked again. */
-export function withReader(game: Game, reader: string): Game {
-  if (game.phase !== 'setup' || !readerChoices(game).includes(reader)) return game;
-  const standIn = reader === someoneElse || game.standIn === reader ? null : game.standIn;
-  return { ...game, reader, standIn };
-}
-
-/** Who reads when the reader spells, or that the reader does not spell, while set up. */
-export function withStandIn(game: Game, standIn: string): Game {
-  if (game.phase !== 'setup' || !readerPlays(game) || !standInChoices(game).includes(standIn)) {
-    return game;
-  }
-  return { ...game, standIn };
 }
 
 /** How many words each speller gets, while set up, within the fewest and the most. */
@@ -158,41 +99,23 @@ export function withLevel(game: Game, id: string, level: Level): Game {
   return { ...game, levels: { ...game.levels, [id]: level } };
 }
 
-/** What is still to be answered before the game can begin: who reads, or who reads for them. */
-export function unanswered(game: Game): 'reader' | 'standIn' | null {
-  if (game.reader === null) return 'reader';
-  return readerPlays(game) && game.standIn === null ? 'standIn' : null;
-}
-
-/** The players who spell, in turn order: everyone, unless the reader only reads. */
-export function spellers(game: Game): readonly string[] {
-  return game.seats.filter((id) => !(id === game.reader && game.standIn === nobody));
-}
-
-/** Who reads a speller's words: the reader, or, for the reader's own, their stand-in. */
-export function readerOf(game: Game, speller: string): string {
-  return (speller === game.reader ? game.standIn : game.reader) as string;
-}
-
 /**
  * The game begun, as set up, with the words dealt to each speller and everyone's level: a word
- * to each in turn order, round by round. The phone is with the first card's reader.
+ * to each in turn order, round by round.
  */
 export function begin(
   game: Game,
   dealt: Readonly<Record<string, readonly string[]>>,
   levels: Readonly<Record<string, Level>>,
 ): Game {
-  if (game.phase !== 'setup' || unanswered(game) !== null) return game;
-  const order = spellers(game);
+  if (game.phase !== 'setup') return game;
   const cards = Array.from({ length: game.each }, (_, round) =>
-    order.flatMap((speller) => {
+    game.seats.flatMap((speller) => {
       const word = dealt[speller]?.[round];
       return word === undefined ? [] : [{ speller, word, result: null }];
     }),
   ).flat();
-  const first = cards[0];
-  if (first === undefined) return game;
+  if (cards.length === 0) return game;
   return {
     ...game,
     phase: 'play',
@@ -202,12 +125,11 @@ export function begin(
     fixed: [],
     retry: null,
     tried: false,
-    holder: readerOf(game, first.speller),
     last: null,
   };
 }
 
-/** A new game for the same players, readers and levels, with new words; the next seat begins. */
+/** A new game for the same players and levels, with new words; the next seat begins. */
 export function playAgain(
   game: Game,
   dealt: Readonly<Record<string, readonly string[]>>,
@@ -249,19 +171,6 @@ export function current(game: Game): Current | null {
   return null;
 }
 
-/** Whether the phone must change hands before the card is turned: its reader does not hold it. */
-export function needsHandOver(game: Game): boolean {
-  const now = current(game);
-  return now !== null && now.result === null && game.holder !== readerOf(game, now.card.speller);
-}
-
-/** The phone handed to the card's reader, who confirms it; the last judgement stays as it is. */
-export function handOver(game: Game): Game {
-  if (!needsHandOver(game)) return game;
-  const now = current(game) as Current;
-  return { ...game, holder: readerOf(game, now.card.speller), last: null };
-}
-
 /** The card turned face up to be read: the last judgement can no longer be taken back. */
 export function turned(game: Game): Game {
   return game.last === null ? game : { ...game, last: null };
@@ -270,7 +179,7 @@ export function turned(game: Game): Game {
 /** The card judged: a right word is a point; a word right on a retry is fixed, without one. */
 export function judge(game: Game, verdict: Verdict): Game {
   const now = current(game);
-  if (now === null || now.result !== null || needsHandOver(game)) return game;
+  if (now === null || now.result !== null) return game;
   if (game.retry === null) {
     const cards = game.cards.map((card, at) =>
       at === now.place ? { ...card, result: verdict } : card,
@@ -364,7 +273,7 @@ export function stillMissed(game: Game): number[] {
 export function tryAgain(game: Game): Game {
   const missed = stillMissed(game);
   if (game.phase !== 'over' || missed.length === 0) return game;
-  const each = spellers(game).map((id) => missed.filter((at) => game.cards[at]?.speller === id));
+  const each = game.seats.map((id) => missed.filter((at) => game.cards[at]?.speller === id));
   const passes = Math.max(...each.map((own) => own.length));
   const cards = Array.from({ length: passes }, (_, pass) =>
     each.flatMap((own) => (own[pass] === undefined ? [] : [own[pass]])),
@@ -387,20 +296,19 @@ export function doneTrying(game: Game, id: string): boolean {
 
 /** The spellers with the most points; more than one when they share the win. */
 export function winners(game: Game): string[] {
-  const order = spellers(game);
-  const best = Math.max(...order.map((id) => points(game, id)));
-  return order.filter((id) => points(game, id) === best);
+  const best = Math.max(...game.seats.map((id) => points(game, id)));
+  return game.seats.filter((id) => points(game, id) === best);
 }
 
 /** A speller's place in the end: one more than those with more points. */
 export function rank(game: Game, id: string): number {
   const own = points(game, id);
-  return spellers(game).filter((other) => points(game, other) > own).length + 1;
+  return game.seats.filter((other) => points(game, other) > own).length + 1;
 }
 
 /** The round the card on the table is in, counted from one. */
 export function roundOf(game: Game): number {
-  return Math.floor(game.at / Math.max(1, spellers(game).length)) + 1;
+  return Math.floor(game.at / game.seats.length) + 1;
 }
 
 const isString = (value: unknown): value is string => typeof value === 'string';
@@ -448,18 +356,22 @@ function reviveLevels(value: unknown, seats: readonly string[]): Record<string, 
   );
 }
 
-/** A game played or over, its cards checked as they are read; null when they do not fit. */
+/**
+ * A game played or over, its cards checked as they are read; null when they do not fit, as in a
+ * game saved while a reader could choose not to spell, where someone has no words.
+ */
 function reviveBegun(
   saved: Record<string, unknown>,
   setUp: Game,
   phase: Game['phase'],
 ): Game | null {
   const cards = reviveCards(saved.cards, setUp.seats);
-  if (cards === null || cards.length === 0) return null;
-  if (!spellers(setUp).every((id) => setUp.levels[id] !== undefined)) return null;
+  if (cards === null) return null;
+  const spells = (id: string) =>
+    setUp.levels[id] !== undefined && cards.some((card) => card.speller === id);
+  if (!setUp.seats.every(spells)) return null;
   const retry = phase === 'retry' ? reviveRetry(saved.retry, cards.length) : null;
-  const holders = [...setUp.seats, someoneElse];
-  const { at, fixed, tried, holder, last } = saved;
+  const { at, fixed, tried, last } = saved;
   if ((phase === 'retry' && retry === null) || (phase === 'play' && !isPlace(at, cards.length))) {
     return null;
   }
@@ -472,34 +384,28 @@ function reviveBegun(
     fixed: Array.isArray(fixed) ? fixed.filter((place) => isPlace(place, cards.length)) : [],
     retry,
     tried: tried === true,
-    holder: isString(holder) && holders.includes(holder) ? holder : null,
     last: phase !== 'over' && isPlace(last, playing) ? last : null,
   };
 }
 
 /**
  * A game saved for these players, checked as it is read; a new game when nothing fitting was
- * saved, so a group whose players changed begins afresh.
+ * saved, so a group whose players changed begins afresh. Who read aloud, and who held the phone,
+ * as games saved before the owner left that to the table carry, are let go.
  */
-export function reviveGame(
-  saved: unknown,
-  players: readonly string[],
-  children: readonly string[] = [],
-): Game {
-  if (typeof saved !== 'object' || saved === null) return newGame(players, children);
+export function reviveGame(saved: unknown, players: readonly string[]): Game {
+  if (typeof saved !== 'object' || saved === null) return newGame(players);
   const fields = saved as Record<string, unknown>;
-  const { phase, seats, levels, reader, standIn, each } = fields;
+  const { phase, seats, levels, each } = fields;
   const sameSeats =
     Array.isArray(seats) &&
     seats.length === players.length &&
     players.every((id) => seats.includes(id));
-  if (!sameSeats) return newGame(players, children);
+  if (!sameSeats) return newGame(players);
   const order = seats as string[];
-  const base = newGame(order, children);
   const setUp: Game = {
-    ...base,
+    ...newGame(order),
     levels: reviveLevels(levels, order),
-    reader: isString(reader) && readerChoices(base).includes(reader) ? reader : base.reader,
     each:
       Number.isInteger(each) &&
       (each as number) >= wordsEach.fewest &&
@@ -507,10 +413,8 @@ export function reviveGame(
         ? (each as number)
         : wordsEach.usual,
   };
-  const withStand = isString(standIn) ? withStandIn(setUp, standIn) : setUp;
-  if (phase !== 'play' && phase !== 'over' && phase !== 'retry') return withStand;
-  if (unanswered(withStand) !== null) return withStand;
-  return reviveBegun(fields, withStand, phase) ?? withStand;
+  if (phase !== 'play' && phase !== 'over' && phase !== 'retry') return setUp;
+  return reviveBegun(fields, setUp, phase) ?? setUp;
 }
 
 /** Whether a group has a game going: saved, and being played or tried again. */
