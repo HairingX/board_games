@@ -74,6 +74,11 @@ export function wordOf(id: string): Word | undefined {
   return byId.get(id);
 }
 
+/** A word's letters, one by one: the words are Danish letters only. */
+export function lettersOf(word: string): string[] {
+  return Array.from(word);
+}
+
 /** The word's letters in rows: one row, or two where it breaks. */
 export function rowsOf(word: Word): string[] {
   return word.breakAt === null

@@ -4,6 +4,7 @@ import { cards } from '../games/parkort/cards';
 import { newDeck } from '../games/parkort/deck';
 import { journeySaveKey, startJourney } from '../games/regnespil/journey';
 import { newGame as newYatzy } from '../games/yatzy/game';
+import { begin as beginDiktat, newGame as newDiktat } from '../games/diktat/game';
 import { gameSaveKey, games, playerSaveKey, type GameInfo } from './games';
 
 const parkort = games.find((game) => game.id === 'parkort') as GameInfo;
@@ -61,6 +62,17 @@ describe('Meyer going', () => {
     const cup = { holder: 'mor', dice: [4, 1], shookBy: 'far', phase: 'turn' };
     expect(await going(() => Promise.resolve(cup), 'meyer/far+mor', [far, mor])).toBe(true);
     expect(await going(() => Promise.resolve(undefined), 'meyer/far+mor', [far, mor])).toBe(false);
+  });
+});
+
+describe('Diktat going', () => {
+  it('is a group’s dictation begun and not yet over', async () => {
+    const diktat = games.find((game) => game.id === 'diktat') as GameInfo;
+    const going = diktat.going as NonNullable<GameInfo['going']>;
+    const setUp = { ...newDiktat(['far', 'mor']), reader: '+anden' };
+    const begun = beginDiktat(setUp, { far: ['niveau'], mor: ['genre'] }, { far: 14, mor: 14 });
+    expect(await going(() => Promise.resolve(begun), 'diktat/far+mor', [far, mor])).toBe(true);
+    expect(await going(() => Promise.resolve(setUp), 'diktat/far+mor', [far, mor])).toBe(false);
   });
 });
 
