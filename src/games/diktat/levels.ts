@@ -44,7 +44,7 @@ export const levelInfo: Readonly<Record<Level, LevelInfo>> = {
   11: { name: 'Svære hverdagsord', guide: [6, 7], examples: ['egentlig', 'vejr'] },
   12: { name: 'Fremmedord fra skolefagene', guide: [8, 9], examples: ['fysik', 'rytme'] },
   13: { name: 'Gymnasiet', guide: 'upper', examples: ['succes', 'nuance'] },
-  14: { name: 'Voksne', guide: 'adult', examples: ['bureau', 'chauffør'] },
+  14: { name: 'Voksne', guide: 'adult', examples: ['refræn', 'chauffør'] },
   15: { name: 'Mestre', guide: 'master', examples: ['rododendron', 'jalousi'] },
 };
 

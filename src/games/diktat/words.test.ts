@@ -57,6 +57,18 @@ describe('the word lists', () => {
     for (const example of examples) expect(wordOf(example), example).toBeUndefined();
   });
 
+  it('never show an example that is the stem of a word dealt at its level, as "bureau" was of "bureaukrati"', () => {
+    // Short words such as "og" begin longer ones ("også") without giving their spelling away.
+    for (const level of levels) {
+      for (const example of levelInfo[level].examples.filter((word) => word.length >= 4)) {
+        expect(
+          words[level].filter((word) => word.word.startsWith(example)).map((word) => word.word),
+          example,
+        ).toEqual([]);
+      }
+    }
+  });
+
   it('break only words over ten letters, into two rows of at most ten', () => {
     for (const word of all) {
       const rows = rowsOf(word);
