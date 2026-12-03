@@ -2,6 +2,7 @@ import type { Plugin } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
 import { defineConfig } from 'vitest/config';
 import { appMeta } from './src/appMeta';
+import { earlyTheme } from './src/lib/theme';
 
 /** Puts the app's title, description and theme colours from appMeta into the page's head. */
 function appHead(): Plugin {
@@ -32,6 +33,8 @@ function appHead(): Plugin {
         },
         injectTo: 'head',
       },
+      // A theme chosen in the app, shown before anything is drawn, so it never flashes.
+      { tag: 'script', children: earlyTheme(), injectTo: 'head' },
     ],
   };
 }

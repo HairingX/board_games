@@ -1,3 +1,9 @@
+/* The phone's own choices: the language and how the app looks. */
+.settings-looks {
+  display: grid;
+  gap: var(--space-4);
+}
+
 .settings-beta {
   margin-top: var(--space-8);
 }

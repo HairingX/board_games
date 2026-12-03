@@ -8,6 +8,7 @@ import type { OfflineStatus } from '../lib/offline';
 import type { SettingsPage } from '../lib/router';
 import { GameHeader } from '../ui/GameHeader';
 import { LanguageSelect } from '../ui/LanguageSelect';
+import { ThemeSelect } from '../ui/ThemeSelect';
 import { Switch } from '../ui/Switch';
 import { SavedGames } from './SavedGames';
 import { appText } from './text';
@@ -70,8 +71,9 @@ export function Settings({
   return (
     <section className="family">
       <GameHeader title={t.settings} onBack={onBack} />
-      <div className="panel">
+      <div className="panel settings-looks">
         <LanguageSelect />
+        <ThemeSelect />
       </div>
       <ul className="family-list">
         <li>

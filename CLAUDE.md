@@ -634,7 +634,7 @@ game builds on them, and everything must stay smooth on a phone.
 - Who is on the home screen decides what is offered. Each game says who may play it
   (`audience` in `src/lib/games.tsx`: `voksne`, `børn` or `alle`); children see and open only
   games for children and everyone. Grown-ups open the settings (`src/routes/Settings.tsx`) with
-  the cog on the home screen: the language, the family (`src/family/ManageFamily.tsx`, where
+  the cog on the home screen: the language, how the app looks, the family (`src/family/ManageFamily.tsx`, where
   each person opens to change their name, colour and picture, or be taken out), the grown-ups'
   lock, the saved games and backups, "Om Småspil" (that it works offline, and the credits for
   the art and sound), and beta. Children never see the settings.
@@ -830,9 +830,18 @@ rather than a web page. It follows research on premium conversation decks and 20
 paper and ink, one colour per game, a fine frame, a classic serif, a faint grain, and no
 gradients, glow or glass.
 
-- Light and dark themes follow the phone's setting. Every colour, space, corner, touch size and
-  CSS duration is a token in `src/app.css`; colours give both themes at once with
-  `light-dark()`. Styles use the tokens, not literal values. Printed cards stay paper in both.
+- Light and dark themes follow the phone's setting until a grown-up chooses one in the
+  settings, as the owner asked ("Udseende": Som telefonen, Lyst, Mørkt; `src/lib/theme.ts`,
+  `src/ui/ThemeSelect.tsx`). The choice is kept per phone under `tema` in localStorage, the one
+  choice not in the saves, as it must be read before the page is first drawn: a few lines in
+  the page's head (`earlyTheme`, put there by `vite.config.ts`) set it, the phone's bar colour
+  too, so it never flashes. `src/app.css` says a chosen theme as `color-scheme` for
+  `:root[data-theme]`, never from script, as the build carries `light-dark()` to older phones by
+  rewriting `color-scheme` rules. Every colour, space, corner, touch size and CSS duration is a
+  token in `src/app.css`; colours give both themes at once with `light-dark()`. Styles use the
+  tokens, not literal values. Printed cards stay paper in both, the paper dimmed in the dark
+  theme for every game (`--paper`, `--pad`), as the owner chose for a dark car at night, with
+  the quiet inks on it darker there (`--pad-quiet`, `--game-accent-ink`) to keep 4.5:1.
 - Type: EB Garamond for headings and card text, Cormorant SC for small-caps labels, Plus
   Jakarta Sans for the app's own text, all bundled with Fontsource so they work offline.
 - Each game has a card colour and an accent for its fine lines (`colors` in

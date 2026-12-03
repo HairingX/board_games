@@ -5,7 +5,7 @@
 /*
  * The design tokens: every colour, size, space and curve the app uses is named here once.
  * Colours are given for the light and the dark theme together with light-dark(), which follows
- * the phone's setting through color-scheme. The look is printed paper and ink: no gradients,
+ * the phone's setting through color-scheme, or the theme chosen in the app. The look is printed paper and ink: no gradients,
  * one colour per game, and a faint grain.
  */
 :root {
@@ -126,15 +126,18 @@
    * its paper, its open boxes a little lighter, the boxes written sunk a little darker, the
    * numbers written, the quiet words and noughts, and the printed names.
    */
-  --pad: light-dark(#f3ecdf, #ece4d4);
-  --pad-open: light-dark(#faf6ee, #f4eee2);
-  --pad-sunk: light-dark(#e8dfcc, #dfd5c1);
+  --pad: light-dark(#f3ecdf, #d8cebb);
+  --pad-open: light-dark(#faf6ee, #e0d7c5);
+  --pad-sunk: light-dark(#e8dfcc, #cbc0aa);
   --pad-written: rgb(42 34 48 / 85%);
-  --pad-quiet: #73695f;
+  --pad-quiet: light-dark(#73695f, #564d45);
   --pad-label: #4f463e;
 
-  /* Printed cards are paper in both themes. */
-  --paper: #f3ecdf;
+  /*
+   * Printed cards are paper in both themes, dimmed on a dark page, as the owner chose for a dark
+   * car at night, so a card never glares; for every game alike.
+   */
+  --paper: light-dark(#f3ecdf, #d8cebb);
   --paper-ink: #2a2230;
 
   /*
@@ -259,6 +262,19 @@
   -webkit-tap-highlight-color: transparent;
 }
 
+/*
+ * A theme chosen in the app instead of the phone's own (src/lib/theme.ts). Said as color-scheme
+ * in CSS, not on the page from script, as the build carries light-dark() to older phones by
+ * rewriting color-scheme rules, which it can only do here.
+ */
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+}
+
 *,
 *::before,
 *::after {
@@ -330,7 +346,11 @@ a {
 :root,
 .game,
 .tile {
-  --game-accent-ink: color-mix(in oklab, var(--game-accent), black 40%);
+  /* Darker on the dark theme's dimmed paper, so small caps keep 4.5:1 for every game. */
+  --game-accent-ink: light-dark(
+    color-mix(in oklab, var(--game-accent), black 40%),
+    color-mix(in oklab, var(--game-accent), black 52%)
+  );
   /* What is chosen, clear in both themes: the game's colour on light, its accent on dark. */
   --game-chosen: light-dark(var(--game), var(--game-accent));
   /* The ink of icons on paper tiles: the game's colour on light, its accent on dark. */
