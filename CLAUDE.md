@@ -91,6 +91,13 @@ game builds on them, and everything must stay smooth on a phone.
    is truly a good experience"; one sees at a glance what each box would give, and a mistaken
    tap never ruins the game.
 
+8. Diktat, as the owner asked: a grown-up reads a short sentence aloud from the phone and a
+   child spells the marked word aloud; levels, not school grades (each saying roughly which
+   grade), from the first easy words up to grown-ups' "xylofon" and "psykolog"; each player at
+   their own level, taking turns, points for words right, and the words missed tried again.
+   A later mode the child plays alone is an idea, not decided. Being designed first, as Yatzy
+   was: `docs/diktat-design.md` holds the owner's wishes, the research and the decisions.
+
 ## Parkort
 
 - Kind questions that get a couple talking about what matters in their everyday life, without
