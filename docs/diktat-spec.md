@@ -11,6 +11,10 @@ It is revised after two reviews:
 Every must-fix and should-fix in both is folded in, with the coordinator's rulings where the
 two disagree.
 
+Since it was built, the owner decided that no one chooses who reads aloud (see "Decided" in
+`docs/diktat-design.md`): what this spec says of choosing the reader, the stand-in, the
+hand-over note and "Mor har telefonen" no longer holds, and everyone chosen spells.
+
 It reuses the app's shared pieces:
 
 - `GameHeader`;

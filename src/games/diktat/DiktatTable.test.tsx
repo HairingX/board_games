@@ -15,16 +15,11 @@ import { DiktatTable } from './DiktatTable';
 import {
   begin,
   finish,
-  handOver,
   judge,
   newGame,
   next,
-  nobody,
-  someoneElse,
   tryAgain,
   withEach,
-  withReader,
-  withStandIn,
   type Game,
   type Verdict,
 } from './game';
@@ -48,21 +43,11 @@ const dealt = {
 };
 const levels = { ida: 1, bo: 6, far: 14, 'gaest-anna': 14 } as const;
 
-/** Ida, Bo and Far, Far reading and Ida reading his words, two words each. */
-const playing = (): Game =>
-  begin(
-    withEach(withStandIn(withReader(newGame(['ida', 'bo', 'far']), 'far'), 'ida'), 3),
-    dealt,
-    levels,
-  );
-
-/** Where a question still to answer is brought into view; jsdom has no scrolling. */
-const scrollIntoView = vi.fn();
+/** Ida, Bo and Far, every one spelling, two words dealt each. */
+const playing = (): Game => begin(withEach(newGame(['ida', 'bo', 'far']), 3), dealt, levels);
 
 beforeEach(() => {
   vi.useFakeTimers();
-  Element.prototype.scrollIntoView = scrollIntoView;
-  scrollIntoView.mockClear();
 });
 
 afterEach(() => {
@@ -200,34 +185,16 @@ describe('setting up', () => {
     expect(within(guest).getByRole('button', { name: 'Sværere niveau' })).toBeDisabled();
   });
 
-  it('asks who reads, and who reads the reader’s own words, before it begins', () => {
+  it('begins at once with everyone spelling, never asking who reads aloud', () => {
+    // The owner decided it does not matter who reads: it is one of the others, not spelling.
     const { onChange } = open(newGame(['ida', 'bo', 'far']));
-    const start = screen.getByRole('button', { name: 'Start diktaten' });
-    fireEvent.click(start);
-    expect(scrollIntoView).toHaveBeenCalledTimes(1);
-    expect(screen.getAllByRole('radio', { name: 'Ida' })[0]).toHaveFocus();
-    // It says plainly what to choose, as the question may already stand on the screen.
-    expect(screen.getByRole('alert')).toHaveTextContent('Vælg først, hvem der læser op.');
-    expect(onChange).not.toHaveBeenCalled();
-    fireEvent.click(screen.getByRole('radio', { name: 'Far' }));
-    const standIn = screen.getByRole('radiogroup', { name: /Når Far selv staver/ });
-    expect(screen.getByText('Vælg')).toBeInTheDocument();
-    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
-    fireEvent.click(start);
-    expect(within(standIn).getAllByRole('radio')[0]).toHaveFocus();
-    expect(screen.getByRole('alert')).toHaveTextContent(
-      'Vælg først, hvem der læser op, når Far staver.',
-    );
-    fireEvent.click(within(standIn).getByRole('radio', { name: 'Far staver ikke' }));
-    expect(last(onChange).standIn).toBe(nobody);
-    expect(screen.queryByText('Vælg')).not.toBeInTheDocument();
-    expect(screen.getByText('Læser kun op')).toBeInTheDocument();
-    expect(screen.getByText('På skift, ét ord ad gangen · 10 ord i alt')).toBeInTheDocument();
-    fireEvent.click(within(standIn).getByRole('radio', { name: 'Bo' }));
+    expect(screen.queryByRole('radiogroup')).not.toBeInTheDocument();
+    expect(screen.queryByText(/læser/)).not.toBeInTheDocument();
     expect(screen.getByText('På skift, ét ord ad gangen · 15 ord i alt')).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('radio', { name: 'En anden' }));
-    expect(last(onChange).reader).toBe(someoneElse);
-    expect(screen.queryByRole('radiogroup', { name: /selv staver/ })).not.toBeInTheDocument();
+    click('Start diktaten');
+    const game = last(onChange);
+    expect(game.phase).toBe('play');
+    expect(game.cards.slice(0, 3).map((card) => card.speller)).toEqual(['ida', 'bo', 'far']);
   });
 
   it('sets the words each between three and ten', () => {
@@ -242,12 +209,11 @@ describe('setting up', () => {
     expect(screen.getByRole('button', { name: 'Et ord mere' })).toBeDisabled();
   });
 
-  it('begins for one alone, someone else reading, with words not had lately', () => {
+  it('begins for one alone, with words not had lately', () => {
     const { onChange, onSettings } = open(newGame(['ida']), {
       people: [ida],
       settings: [{ level: 1, recent: ['is'], perfect: 0 }],
     });
-    expect(screen.getByRole('radio', { name: 'En anden' })).toHaveAttribute('aria-checked', 'true');
     click('Start diktaten');
     const game = last(onChange);
     expect(game.phase).toBe('play');
@@ -257,12 +223,11 @@ describe('setting up', () => {
       'is',
       ...game.cards.map((card) => card.word),
     ]);
-    expect(screen.getByRole('img', { name: /En anden læser op/ })).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: 'Idas ord, ord 1 af 5.' })).toBeInTheDocument();
   });
 
   it('deals a guest words without keeping them', () => {
-    const setUp = withReader(newGame(['ida', 'gaest-anna']), someoneElse);
-    const { onChange, onSettings } = open(setUp, {
+    const { onChange, onSettings } = open(newGame(['ida', 'gaest-anna']), {
       people: [ida, anna],
       settings: [own(1), own(14)],
     });
@@ -273,12 +238,15 @@ describe('setting up', () => {
 });
 
 describe('playing', () => {
-  it('turns the card for the reader, with the sentence and the word’s letters', () => {
+  it('turns the card for whoever reads, with the sentence and the word’s letters', () => {
     const { chime, onChange } = open(playing());
-    expect(
-      screen.getByRole('img', { name: 'Idas ord, ord 1 af 3. Far læser op.' }),
-    ).toBeInTheDocument();
+    // Face down, its back names only the speller, so they leave it for one of the others.
+    const back = screen.getByRole('img', { name: 'Idas ord, ord 1 af 3.' });
+    expect(back).toHaveTextContent(/^Ord 1 af 3.*Idas ord$/);
     expect(screen.getByRole('listitem', { name: 'Ida, 0 point, staver' })).toBeInTheDocument();
+    // "Vend kortet" names no reader, so it shows no face.
+    const turn = screen.getByRole('button', { name: 'Vend kortet' });
+    expect(turn.querySelector('.avatar')).toBeNull();
     click('Vend kortet');
     expect(chime).toHaveBeenCalledWith(tableSounds.flick);
     expect(last(onChange).last).toBeNull();
@@ -315,12 +283,6 @@ describe('playing', () => {
     settle();
     tap(/^Rigtigt:/);
     click('Næste ord: Bos tur');
-    click('Vend kortet');
-    expect(screen.getByRole('button', { name: 'Vend kortet' })).toBeInTheDocument();
-    settle();
-    spell('missed');
-    tap('Næste ord: Fars tur');
-    click('Ida har telefonen');
     click('Vend kortet');
     expect(screen.getByRole('button', { name: 'Vend kortet' })).toBeInTheDocument();
   });
@@ -368,7 +330,7 @@ describe('playing', () => {
     expect(said()).toBe('');
   });
 
-  it('goes on to the next word, which can still be undone while the reader stays', () => {
+  it('goes on to the next word, the last judgement undone until its card is turned', () => {
     const { chime, onChange } = open(playing());
     spell('missed');
     tap('Næste ord: Bos tur');
@@ -379,24 +341,19 @@ describe('playing', () => {
     expect(screen.getByRole('heading', { name: 'Idas ord' })).toBeInTheDocument();
   });
 
-  it('has the phone handed over when the next reader does not hold it', () => {
-    const { onChange } = open(playing());
+  it('names no reader, and keeps the judgement to undo until the next card is turned', () => {
+    open(playing());
     spell('right');
     tap('Næste ord: Bos tur');
     spell('missed');
     tap('Næste ord: Fars tur');
-    expect(
-      screen.getByRole('img', { name: 'Fars ord, ord 1 af 3. Giv telefonen til Ida.' }),
-    ).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Vend kortet' })).not.toBeInTheDocument();
-    // The one who judged can still take it back until the phone has moved.
+    expect(screen.getByRole('img', { name: 'Fars ord, ord 1 af 3.' })).toBeInTheDocument();
+    expect(screen.queryByText(/telefonen/)).not.toBeInTheDocument();
     expect(
       screen.getByRole('button', { name: 'Fortryd: Bos ord var forkert' }),
     ).toBeInTheDocument();
-    tap('Ida har telefonen');
-    expect(last(onChange).holder).toBe('ida');
-    expect(screen.queryByRole('button', { name: /^Fortryd/ })).not.toBeInTheDocument();
     tap('Vend kortet');
+    expect(screen.queryByRole('button', { name: /^Fortryd/ })).not.toBeInTheDocument();
     // A long word breaks into two rows, its hard part dotted for the reader.
     const letters = screen.getByRole('img', { name: /^Ordet: rekonvalescens/ });
     expect(letters.querySelectorAll('[data-hard="true"]')).toHaveLength(2);
@@ -406,8 +363,7 @@ describe('playing', () => {
 
   it('shows who won after the last word, keeping each player’s run of perfect games', () => {
     let game = playing();
-    for (let card = 0; card < 5; card++) game = next(judge(handOver(game), 'right'));
-    game = handOver(game);
+    for (let card = 0; card < 5; card++) game = next(judge(game, 'right'));
     const { chime, onChange, onSettings } = open(game, {
       settings: [own(1, 1), own(6), own(14)],
     });
@@ -421,11 +377,7 @@ describe('playing', () => {
   });
 
   it('keeps nothing for a guest when the game is won', () => {
-    let game = begin(
-      withEach(withReader(newGame(['ida', 'gaest-anna']), someoneElse), 3),
-      dealt,
-      levels,
-    );
+    let game = begin(withEach(newGame(['ida', 'gaest-anna']), 3), dealt, levels);
     for (let card = 0; card < 3; card++) game = next(judge(game, 'right'));
     const { onSettings } = open(game, { people: [ida, anna], settings: [own(1, 1), own(14, 1)] });
     spell('right');
@@ -448,7 +400,7 @@ describe('the end', () => {
   const over = (verdicts: readonly Verdict[]): Game => {
     let game = playing();
     verdicts.forEach((verdict, at) => {
-      game = judge(handOver(game), verdict);
+      game = judge(game, verdict);
       if (at < verdicts.length - 1) game = next(game);
     });
     return finish(game);
@@ -475,14 +427,12 @@ describe('the end', () => {
       'data-resting',
       'true',
     );
-    tap('Far har telefonen');
     tap('Vend kortet');
     expect(screen.getByText('Bo har rettet det')).toBeInTheDocument();
     tap('Rigtigt: Bo har rettet det');
     expect(said()).toBe('Rigtigt. Bo har rettet det.');
     expect(screen.getByRole('listitem', { name: 'Bo, 1 point, staver' })).toBeInTheDocument();
     tap('Næste ord: Fars tur');
-    tap('Ida har telefonen');
     tap('Vend kortet');
     tap('Forkert: Far kan øve ordet til næste gang');
     tap('Fortryd: Fars ord var forkert');
@@ -512,7 +462,7 @@ describe('the end', () => {
     expect(screen.queryByRole('button', { name: /Prøv/ })).not.toBeInTheDocument();
     tap('Opsætning');
     expect(last(onChange).phase).toBe('setup');
-    expect(last(onChange).reader).toBe('far');
+    expect(last(onChange).each).toBe(3);
   });
 
   it('offers the next level after every word right twice running, never by itself', () => {

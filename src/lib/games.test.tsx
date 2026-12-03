@@ -69,7 +69,7 @@ describe('Diktat going', () => {
   it('is a group’s dictation begun and not yet over', async () => {
     const diktat = games.find((game) => game.id === 'diktat') as GameInfo;
     const going = diktat.going as NonNullable<GameInfo['going']>;
-    const setUp = { ...newDiktat(['far', 'mor']), reader: '+anden' };
+    const setUp = newDiktat(['far', 'mor']);
     const begun = beginDiktat(setUp, { far: ['niveau'], mor: ['genre'] }, { far: 14, mor: 14 });
     expect(await going(() => Promise.resolve(begun), 'diktat/far+mor', [far, mor])).toBe(true);
     expect(await going(() => Promise.resolve(setUp), 'diktat/far+mor', [far, mor])).toBe(false);

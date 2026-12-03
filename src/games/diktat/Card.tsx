@@ -9,8 +9,6 @@ import { RosetteRays } from '../../ui/Rosette';
 import { text } from './text';
 import { lettersOf, rowsOf, type Word } from './words';
 
-const { drop, tilt } = motionTokens.diktat;
-
 /** A sentence longer than this many characters is set a size smaller, so it keeps its lines. */
 const longSentence = 45;
 
@@ -170,23 +168,17 @@ interface FaceProps {
 }
 
 /**
- * The card's back, in the game's colour: the round, the speller's face in a medallion and
- * "Idas ord", and under it who reads, or, as the phone must change hands, a paper note laid
- * over it saying whom to give it to. Never a button.
+ * The card's back, in the game's colour: the round, and the speller's face in a medallion with
+ * "Idas ord", so the speller leaves it and one of the others turns it. Nothing names a reader,
+ * as anyone not spelling reads. Never a button.
  */
 export function CardBack({
   speller,
   where,
-  reader,
-  handTo,
 }: {
   speller: Profile;
   /** The round, or how far the retry is. */
   where: string;
-  /** Who reads: their name, or "En anden". */
-  reader: string;
-  /** Whom the phone must be given to, while it must. */
-  handTo: Profile | null;
 }) {
   const t = useMessages(text);
   const locale = useLocale();
@@ -194,11 +186,7 @@ export function CardBack({
     <div
       className="diktat-card diktat-back"
       role="img"
-      aria-label={t.backSaid(
-        t.whose(speller.name),
-        where.toLocaleLowerCase(locale),
-        handTo ? t.giveTo(handTo.name) : t.reads(reader),
-      )}
+      aria-label={t.backSaid(t.whose(speller.name), where.toLocaleLowerCase(locale))}
     >
       <p className="diktat-top diktat-back-where">{where}</p>
       <div className="diktat-back-middle">
@@ -208,30 +196,13 @@ export function CardBack({
         </span>
         <p className="diktat-back-whose">{t.whose(speller.name)}</p>
       </div>
-      {handTo ? (
-        <motion.div
-          className="diktat-note"
-          key={handTo.id}
-          initial={{ y: -drop, opacity: 0, rotate: tilt }}
-          animate={{ y: 0, opacity: 1, rotate: tilt }}
-          transition={motionTokens.arrive}
-        >
-          <Avatar profile={handTo} size="small" />
-          <p>{t.giveTo(handTo.name)}</p>
-        </motion.div>
-      ) : (
-        <p className="diktat-reader">
-          <Icon name="speak" />
-          {t.reads(reader)}
-        </p>
-      )}
     </div>
   );
 }
 
 /**
- * The card's face, for the reader: the sentence to read aloud with its word marked, and the
- * word's letters on writing lines to follow the spelling by; "Skjul" turns it face down again.
+ * The card's face, for whoever reads it aloud: the sentence with its word marked, and the word's
+ * letters on writing lines to follow the spelling by; "Skjul" turns it face down again.
  */
 export function CardFace({
   headingRef,

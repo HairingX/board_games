@@ -101,7 +101,8 @@ game builds on them, and everything must stay smooth on a phone.
    `docs/diktat-research.md` the fifteen levels and the research behind them. The owner chose
    paper cards at night too (the dark theme's paper dimmed for every game), missed words tried
    again only at the end of the same game, a level up offered (never automatic), and walnut
-   sepia with pencil yellow and a pen nib for its look. Built, in beta (see its section).
+   sepia with pencil yellow and a pen nib for its look; once it was built, that no one chooses
+   who reads aloud, as it is just one of the others. Built, in beta (see its section).
 
 ## Parkort
 
@@ -313,24 +314,22 @@ game builds on them, and everything must stay smooth on a phone.
   Retskrivningsordbogen spells two ways, and accents, are left out; pairs that sound alike only
   in sentences that leave no doubt. `words.test.ts` checks all of this.
 - Setup (`DiktatSetup.tsx`): who spells, numbered, moved with the shared `SeatOrder`, each with
-  their level, grade and examples; who reads aloud, any player or "En anden", which is chosen
-  already where one player or only children play (a grown-up holding the phone reads), as the
-  owner tapped "Start diktaten" for two children and saw nothing happen; when the reader plays,
-  who reads their words, never assumed ("Vælg" until answered), or "Far staver ikke"; and "Antal
-  ord", words each, 3–10, 5 by default, said as "På skift, ét ord ad gangen · 10 ord i alt", as
-  the owner found "Runden" unclear (the card's back says "Ord 2 af 5"). "Start diktaten" with a
-  question unanswered brings it into view, outlines it and says what to choose ("Vælg først,
-  hvem der læser op.").
+  their level, grade and examples; and "Antal ord", words each, 3–10, 5 by default, said as "På
+  skift, ét ord ad gangen · 10 ord i alt", as the owner found "Runden" unclear (the card's back
+  says "Ord 2 af 5"). Everyone chosen spells, and who reads aloud is never asked, as the owner
+  decided: "Vi er ligeglade med, hvem der læser op. Det er bare en af de andre, der ikke skal
+  stave det." So "Start diktaten" always starts. A game saved while a reader could be chosen is
+  read without it, and one in which the reader only read is set up again.
 - Play (`DiktatTable.tsx`, `Card.tsx`): four fixed zones, the header, the shared strip with
   points (the pencil badge beside the face), the card, and the actions. The card is the shared
   `TurnCard` (`src/ui/TurnCard.tsx`): face down until "Vend kortet", never a button itself, face
   down again with "Skjul", whenever the app leaves the screen, and on reopening. Its back names
-  the speller, the round and the reader; when the next reader does not hold the phone, a paper
-  note says "Giv telefonen til Mor" and the button "Mor har telefonen" confirms it. Its face has
-  the sentence, the word marked, and the letters on writing lines. "Rigtigt" (a point, the stamp,
-  the right chime) or "Forkert" (the pencil, "Sådan staves det", the close chime, nothing red);
-  "Fortryd" takes the last judgement back until the next card is turned or the phone changes
-  hands; "Næste ord" with a knock. Every change waits `settleMs` for a second tap, written once
+  only the speller, in a medallion, and the round ("Idas ord", "Ord 2 af 5"), so the speller
+  leaves it and one of the others turns it; no reader is named anywhere, not on the back and not
+  on "Vend kortet". Its face has the sentence, the word marked, and the letters on writing
+  lines. "Rigtigt" (a point, the stamp, the right chime) or "Forkert" (the pencil, "Sådan staves
+  det", the close chime, nothing red); "Fortryd" takes the last judgement back until the next
+  card is turned; "Næste ord" with a knock. Every change waits `settleMs` for a second tap, written once
   in `src/ui/useSettle.ts` for every turn-based game to come.
 - The end (`DiktatEnd.tsx`): the winners on the shared rosette (up to six faces), one player
   alone praised without a rank, and a corrected dictation sheet of everyone's words. "Prøv dem

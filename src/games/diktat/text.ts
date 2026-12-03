@@ -20,12 +20,6 @@ const da = {
   beyond: { upper: 'gymnasieniveau', adult: 'for voksne', master: 'for mestre' },
   /** Before a level's two examples: "fx ko · tre". */
   forExample: 'fx',
-  onlyReads: 'Læser kun op',
-  readerTitle: 'Hvem læser op',
-  someoneElse: 'En anden',
-  whenSpells: (name: string) => `Når ${name} selv staver`,
-  notSpelling: (name: string) => `${name} staver ikke`,
-  choose: 'Vælg',
   roundTitle: 'Antal ord',
   wordsEach: 'Ord til hver',
   fewerWords: 'Et ord færre',
@@ -34,11 +28,6 @@ const da = {
     spellers === 1
       ? `Ét ord ad gangen · ${formatNumber('da', words)} ord i alt`
       : `På skift, ét ord ad gangen · ${formatNumber('da', words)} ord i alt`,
-  /** Said when "Start diktaten" is tapped before who reads aloud is chosen. */
-  answerFirst: {
-    reader: 'Vælg først, hvem der læser op.',
-    standIn: (name: string) => `Vælg først, hvem der læser op, når ${name} staver.`,
-  },
   start: 'Start diktaten',
 
   // The players round the table.
@@ -55,9 +44,7 @@ const da = {
   againOf: (at: number, count: number) =>
     `Igen · ${formatNumber('da', at)} af ${formatNumber('da', count)}`,
   whose: (name: string) => `${genitive('da', name)} ord`,
-  reads: (name: string) => `${name} læser op`,
-  giveTo: (name: string) => `Giv telefonen til ${name}`,
-  backSaid: (whose: string, where: string, then: string) => `${whose}, ${where}. ${then}.`,
+  backSaid: (whose: string, where: string) => `${whose}, ${where}.`,
 
   // The card's face.
   hide: 'Skjul',
@@ -85,7 +72,6 @@ const da = {
   judgedWrong: (letters: string) => `Sådan staves det: ${letters}.`,
 
   // The actions.
-  hasPhone: (name: string) => `${name} har telefonen`,
   turnCard: 'Vend kortet',
   nextWord: 'Næste ord',
   turnOf: (name: string) => `${genitive('da', name)} tur`,
@@ -141,22 +127,12 @@ export const text: Translations<typeof da> = {
         : `about age ${formatNumber('en', from + 6)}–${formatNumber('en', to + 7)}`,
     beyond: { upper: 'upper secondary', adult: 'for grown-ups', master: 'for masters' },
     forExample: 'e.g.',
-    onlyReads: 'Only reads aloud',
-    readerTitle: 'Who reads aloud',
-    someoneElse: 'Someone else',
-    whenSpells: (name) => `When ${name} spells`,
-    notSpelling: (name) => `${name} does not spell`,
-    choose: 'Choose',
     roundTitle: 'How many words',
     wordsEach: 'Words each',
     fewerWords: 'One word fewer',
     moreWords: 'One word more',
     inAll: (spellers, words) =>
       `${spellers === 1 ? 'One word at a time' : 'Taking turns, one word at a time'} · ${formatNumber('en', words)} ${plural('en', words, { one: 'word', other: 'words' })} in all`,
-    answerFirst: {
-      reader: 'First choose who reads aloud.',
-      standIn: (name) => `First choose who reads aloud when ${name} spells.`,
-    },
     start: 'Start the dictation',
 
     players: 'The players',
@@ -173,9 +149,7 @@ export const text: Translations<typeof da> = {
     again: 'Again',
     againOf: (at, count) => `Again · ${formatNumber('en', at)} of ${formatNumber('en', count)}`,
     whose: (name) => `${genitive('en', name)} word`,
-    reads: (name) => `${name} reads aloud`,
-    giveTo: (name) => `Give the phone to ${name}`,
-    backSaid: (whose, where, then) => `${whose}, ${where}. ${then}.`,
+    backSaid: (whose, where) => `${whose}, ${where}.`,
 
     hide: 'Hide',
     wordSaid: (word, letters) => `The word: ${word}. Spelt ${letters}.`,
@@ -199,7 +173,6 @@ export const text: Translations<typeof da> = {
     judgedAgain: (name) => `Right. ${name} put it right.`,
     judgedWrong: (letters) => `This is how it’s spelt: ${letters}.`,
 
-    hasPhone: (name) => `${name} has the phone`,
     turnCard: 'Turn the card',
     nextWord: 'Next word',
     turnOf: (name) => `${genitive('en', name)} turn`,

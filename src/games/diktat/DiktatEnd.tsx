@@ -7,7 +7,7 @@ import { useLocale, useMessages } from '../../i18n/I18n';
 import { Icon } from '../../ui/Icon';
 import { motionTokens } from '../../ui/motion';
 import { Rosette } from '../../ui/Rosette';
-import { dealtTo, points, rank, spellers, stillMissed, winners, type Game } from './game';
+import { dealtTo, points, rank, stillMissed, winners, type Game } from './game';
 import type { Level } from './levels';
 import { nextLevel, type PlayerSettings } from './players';
 import { text } from './text';
@@ -50,7 +50,7 @@ export function DiktatEnd({
   /** The players who took the next level here, so it shows as taken. */
   const [taken, setTaken] = useState<readonly string[]>([]);
   const person = (id: string) => players.find((player) => player.id === id) as Profile;
-  const order = spellers(game);
+  const order = game.seats;
   const alone = order.length === 1;
   const best = winners(game).map(person);
   const top = best[0] as Profile;

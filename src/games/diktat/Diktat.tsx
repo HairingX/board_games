@@ -15,14 +15,7 @@ import { playerKey, reviveSettings, suggest } from './players';
  */
 export default function Diktat({ players, saveKey }: GameProps) {
   const ids = players.map((player) => player.id).join('+');
-  const children = players
-    .filter((player) => player.role === 'barn')
-    .map((player) => player.id)
-    .join('+');
-  const revive = useCallback(
-    (saved: unknown) => reviveGame(saved, ids.split('+'), children.split('+')),
-    [ids, children],
-  );
+  const revive = useCallback((saved: unknown) => reviveGame(saved, ids.split('+')), [ids]);
   const [game, setGame] = useSaved(saveKey, revive);
   const [settings, change] = useSavedEach(
     players.map((player) => playerKey(player.id)),

@@ -68,151 +68,11 @@
   color: var(--text-muted);
 }
 
-.diktat-only-reads {
-  display: flex;
-  gap: var(--space-2);
-  align-items: center;
-  justify-content: center;
-  min-height: var(--touch);
-  margin: 0;
-  font-size: 13.5px;
-  font-weight: 600;
-  color: var(--text-muted);
-}
-
-.diktat-only-reads .icon {
-  width: 18px;
-  height: 18px;
-  color: var(--tile-ink);
-}
-
 .diktat-group {
   padding: 0 var(--space-1);
   background: var(--surface);
   border: 1px solid var(--surface-border);
   border-radius: var(--radius-md);
-}
-
-/* Who reads: faces in a grid of five that wraps; the chosen face ringed and ticked. */
-.diktat-pick {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: var(--space-1) 2px;
-  padding: 10px 2px 12px;
-}
-
-.diktat-pick-one {
-  position: relative;
-  display: grid;
-  gap: 5px;
-  justify-items: center;
-  align-content: start;
-  min-height: 64px;
-  padding: var(--space-1) 0 2px;
-  font: inherit;
-  font-size: 12.5px;
-  font-weight: 650;
-  line-height: 1.15;
-  text-align: center;
-  color: var(--text);
-  background: transparent;
-  border: 0;
-  border-radius: var(--radius-sm);
-  cursor: pointer;
-}
-
-.diktat-pick-one[aria-checked='true'] {
-  font-weight: 750;
-}
-
-.diktat-pick-disc {
-  position: relative;
-  display: grid;
-}
-
-.diktat-pick .avatar {
-  width: 36px;
-  height: 36px;
-  font-size: 1rem;
-}
-
-.diktat-pick-one[aria-checked='true'] .avatar,
-.diktat-pick-one[aria-checked='true'] .diktat-other {
-  box-shadow:
-    0 0 0 2px var(--bg),
-    0 0 0 4.5px var(--game-chosen);
-}
-
-.diktat-tick {
-  position: absolute;
-  top: -4px;
-  right: -6px;
-  display: grid;
-  place-items: center;
-  width: 20px;
-  height: 20px;
-  color: var(--on-chosen);
-  background: var(--game-chosen);
-  border-radius: 50%;
-  box-shadow: 0 0 0 2px var(--bg);
-}
-
-.diktat-tick .icon {
-  width: 13px;
-  height: 13px;
-  stroke-width: 2.8;
-}
-
-/* Someone who does not play: a speech bubble in a dashed disc, never a "person more" plus. */
-.diktat-other {
-  display: grid;
-  place-items: center;
-  width: 36px;
-  height: 36px;
-  color: var(--tile-ink);
-  border: 1.5px dashed color-mix(in oklab, var(--tile-ink) 70%, transparent);
-  border-radius: 50%;
-}
-
-.diktat-other .icon {
-  width: 19px;
-  height: 19px;
-}
-
-.diktat-pick-head {
-  display: flex;
-  gap: var(--space-2);
-  align-items: center;
-  justify-content: space-between;
-  margin: 0;
-  padding: var(--space-3) 10px 0;
-  font-size: 13.5px;
-  font-weight: 650;
-  color: var(--text-muted);
-  border-top: 1px solid var(--surface-border);
-}
-
-.diktat-pick-head > span {
-  display: inline-flex;
-  gap: 6px;
-  align-items: center;
-}
-
-.diktat-pick-head .icon {
-  width: 17px;
-  height: 17px;
-  color: var(--tile-ink);
-}
-
-.diktat-ask {
-  height: 22px;
-  padding: 0 9px;
-  font-size: 11.5px;
-  font-weight: 700;
-  line-height: 22px;
-  color: var(--on-chosen);
-  background: var(--game-chosen);
-  border-radius: var(--radius-pill);
 }
 
 .diktat-words-each {
@@ -429,11 +289,12 @@
   stroke-width: 2.2;
 }
 
-/* Its back: the game's colour, the medallion always at one place, the reader or a note under it. */
+/*
+ * Its back: the game's colour, the round at the top and the medallion in the middle, an empty row
+ * as high as the top line's under it, so the medallion sits at the card's centre.
+ */
 .diktat-back {
-  --band: 118px;
-
-  grid-template-rows: 26px minmax(0, 1fr) var(--band);
+  grid-template-rows: 26px minmax(0, 1fr) 26px;
   justify-items: center;
   padding: 20px 22px 18px;
   color: var(--paper);
@@ -457,8 +318,7 @@
   display: grid;
   gap: var(--space-3);
   justify-items: center;
-  align-self: end;
-  padding-bottom: 6px;
+  align-self: center;
 }
 
 .diktat-medal {
@@ -496,52 +356,6 @@
   font-weight: 600;
   line-height: 1;
   text-align: center;
-}
-
-.diktat-reader {
-  display: inline-flex;
-  gap: var(--space-2);
-  align-items: center;
-  align-self: center;
-  margin: 0;
-  font-size: 16px;
-  font-weight: 600;
-  line-height: 1;
-  color: var(--game-accent);
-}
-
-.diktat-reader .icon {
-  width: 20px;
-  height: 20px;
-}
-
-/* The hand-over: a paper note laid over the lower third, where the reader is named. */
-.diktat-note {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  gap: var(--space-3);
-  align-items: center;
-  align-self: center;
-  justify-self: stretch;
-  margin: 0 -6px;
-  padding: 14px 16px;
-  color: var(--paper-ink);
-  background: var(--pad);
-  border-radius: var(--radius-control);
-  box-shadow: var(--shadow-card);
-}
-
-.diktat-note .avatar {
-  width: 40px;
-  height: 40px;
-}
-
-.diktat-note p {
-  margin: 0;
-  font-family: var(--font-display);
-  font-size: 24px;
-  font-weight: 600;
-  line-height: 1.1;
 }
 
 /* Its face: the pad's paper; the sentence, the letters' band, and "Skjul". */
@@ -928,10 +742,6 @@
   text-wrap: balance;
 }
 
-.diktat-wide[data-kind='confirm'] .diktat-wide-words {
-  font-size: 22px;
-}
-
 .diktat-wide-two {
   display: grid;
   gap: 5px;
@@ -1274,9 +1084,7 @@
   }
 
   .diktat-back {
-    --band: 96px;
-
-    grid-template-rows: 22px minmax(0, 1fr) var(--band);
+    grid-template-rows: 22px minmax(0, 1fr) 22px;
     padding: 16px 18px 14px;
   }
 
@@ -1292,14 +1100,6 @@
 
   .diktat-back-whose {
     font-size: 32px;
-  }
-
-  .diktat-note {
-    padding: 10px 12px;
-  }
-
-  .diktat-note p {
-    font-size: 21px;
   }
 
   .diktat-face {
@@ -1368,10 +1168,6 @@
     height: 32px;
   }
 
-  .diktat-wide[data-kind='confirm'] .diktat-wide-words {
-    font-size: 21px;
-  }
-
   .diktat-tile-word {
     font-size: 13px;
   }
@@ -1400,16 +1196,4 @@
   .diktat-words {
     font-size: 17px;
   }
-}
-
-/* A question "Start diktaten" found unanswered: the group outlined, and what to choose said. */
-.diktat-group[data-missing='true'] {
-  border-color: var(--game-chosen);
-  box-shadow: 0 0 0 1px var(--game-chosen);
-}
-
-.diktat-answer-first {
-  margin: var(--space-2) 0 0;
-  font-weight: 650;
-  color: var(--game-chosen);
 }

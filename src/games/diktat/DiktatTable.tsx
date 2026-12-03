@@ -30,19 +30,14 @@ import {
   current,
   doneTrying,
   finish,
-  handOver,
   isLastCard,
   judge,
   leaveRetry,
-  needsHandOver,
   next,
   playAgain,
   points,
-  readerOf,
   roundOf,
   setUpAgain,
-  someoneElse,
-  spellers,
   tryAgain,
   turned,
   undo,
@@ -79,9 +74,10 @@ const keyOf = (game: Game, now: Current) => `${game.phase}-${String(now.place)}`
  * Diktat on one phone, as a pile of dictation cards: the setup; then the play in four fixed
  * zones (the header, everyone in the strip with their points, the card on the table, and the
  * actions where the thumb is); and the end, with the winner and everyone's words. A word is
- * three taps: "Vend kortet", "Rigtigt" or "Forkert", and "Næste ord"; when the phone changes
- * hands, one more confirms it. Whenever the actions or the card's side change, input waits a
- * moment, so a second tap does nothing to what comes next.
+ * three taps: "Vend kortet", "Rigtigt" or "Forkert", and "Næste ord". Each card comes face down,
+ * its back naming the speller, so they leave it and one of the others turns it and reads aloud.
+ * Whenever the actions or the card's side change, input waits a moment, so a second tap does
+ * nothing to what comes next.
  */
 export function DiktatTable({
   about,
@@ -143,7 +139,7 @@ export function DiktatTable({
   const dealFor = (setUp: Game) => {
     const levelsNow = Object.fromEntries(setUp.seats.map((id) => [id, levelOf(id)]));
     const dealt = Object.fromEntries(
-      spellers(setUp).map((id) => [
+      setUp.seats.map((id) => [
         id,
         deal(levelOf(id), setUp.each, isGuest(id) ? [] : settingsOf(id).recent, random),
       ]),
@@ -209,9 +205,6 @@ export function DiktatTable({
   const retry = game.phase === 'retry';
   const speller = person(now.card.speller);
   const word = wordOf(now.card.word) as Word;
-  const readerId = readerOf(game, speller.id);
-  const readerName = readerId === someoneElse ? t.someoneElse : person(readerId).name;
-  const handing = needsHandOver(game);
   const where = retry
     ? t.againOf(now.place + 1, (game.retry as Retry).cards.length)
     : t.round(roundOf(game), game.each);
@@ -316,7 +309,7 @@ export function DiktatTable({
               onClick={() => {
                 act(() => {
                   if (!retry) {
-                    for (const id of spellers(game)) {
+                    for (const id of game.seats) {
                       if (!isGuest(id)) {
                         keep(
                           id,
@@ -359,27 +352,6 @@ export function DiktatTable({
         </div>
       );
     }
-    if (handing) {
-      const to = person(readerId);
-      return (
-        <div className="diktat-actions">
-          {undoTile}
-          <button
-            type="button"
-            className="diktat-wide"
-            data-kind="confirm"
-            onClick={() => {
-              act(() => {
-                onChange(handOver(game));
-              });
-            }}
-          >
-            <Icon name="pass" />
-            <span className="diktat-wide-words">{t.hasPhone(to.name)}</span>
-          </button>
-        </div>
-      );
-    }
     if (!up) {
       return (
         <div className="diktat-actions">
@@ -396,12 +368,7 @@ export function DiktatTable({
               });
             }}
           >
-            {wide(
-              <Icon name="peek" />,
-              t.turnCard,
-              null,
-              readerId === someoneElse ? null : person(readerId),
-            )}
+            {wide(<Icon name="peek" />, t.turnCard, null, null)}
           </button>
         </div>
       );
@@ -444,7 +411,7 @@ export function DiktatTable({
     );
   })();
 
-  const order = spellers(game);
+  const order = game.seats;
   const seats = order.map((id) => {
     const player = person(id);
     const own = points(game, id);
@@ -496,14 +463,7 @@ export function DiktatTable({
             onHide={() => {
               setUpFor(null);
             }}
-            back={
-              <CardBack
-                speller={speller}
-                where={where}
-                reader={readerName}
-                handTo={handing ? person(readerId) : null}
-              />
-            }
+            back={<CardBack speller={speller} where={where} />}
             front={
               judged ? (
                 <CardResult {...face} right={now.result === 'right'} />
