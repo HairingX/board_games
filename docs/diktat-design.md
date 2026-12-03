@@ -37,3 +37,38 @@ research found, and the proposal; what the owner decides moves into `CLAUDE.md`.
 - Several players: each their own level, so a child gets easy words and a grown-up hard ones.
 - How to go on: design first, as with Yatzy and Meyer: research, a designer's spec and
   mock-ups, a usability and a visual critic, then the owner decides before it is built.
+
+## The design
+
+`docs/diktat-spec.md` is the interface design, made by a designer and revised after a usability
+and a visual critic, and `docs/diktat-research.md` the research behind the levels: fifteen
+levels from "Lydrette småord" (ca. 0.–1. klasse) to "Mestre", what Danish schools teach when,
+how the sentences are written, and how to practise spelling without making children anxious.
+
+In short: the phone is a pile of dictation cards, one per word, each marked with its speller
+("Idas ord"). A card arrives face down; "Vend kortet" shows the reader a short sentence with the
+word marked, and the word's letters one by one on writing lines; "✓ Rigtigt" or "✕ Forkert"
+judges it, the word then shown large for the speller, a stamp for right and a pencil on a line
+for wrong ("Sådan staves det"), with "Fortryd" until the phone changes hands; "Næste ord" goes
+on. When the reader must change, as when a grown-up spells, the card back says "Giv telefonen
+til Mor" and the button "Mor har telefonen". Each player has their own level, a right word is
+one point, 3–10 words each (5 by default), turns round and round, the winner on the shared
+rosette, and every player's words on a corrected dictation sheet; "Prøv dem igen" tries the
+missed words again without points.
+
+## Decided (December 2026)
+
+- One word in a sentence, read aloud by a grown-up holding the phone; the child spells aloud.
+- Each player has their own level; a right word is one point at any level; most points wins.
+- Designed first, then built (this file, the spec and the research).
+- At night the card stays paper, and the dark theme's paper is dimmed for every game.
+- Missed words are tried again only in "Prøv dem igen" at the end of the same game, not
+  brought back in later games.
+- When a player gets every word right twice running, the end screen offers the next level for
+  next time; never automatically, never a level down.
+- The colour is walnut sepia `#634420` with pencil yellow `#f0cf7a`; the emblem a pen nib on
+  ruled lines.
+- Taken as proposed, open to change: the pencil and the gentle "close" chime for a wrong word,
+  three taps a word, no points on retry, the hard part of a word dotted for the reader, the
+  reader chosen once per group and remembered, guests allowed, words with two accepted
+  spellings left out.

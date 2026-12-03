@@ -95,8 +95,13 @@ game builds on them, and everything must stay smooth on a phone.
    child spells the marked word aloud; levels, not school grades (each saying roughly which
    grade), from the first easy words up to grown-ups' "xylofon" and "psykolog"; each player at
    their own level, taking turns, points for words right, and the words missed tried again.
-   A later mode the child plays alone is an idea, not decided. Being designed first, as Yatzy
-   was: `docs/diktat-design.md` holds the owner's wishes, the research and the decisions.
+   A later mode the child plays alone is an idea, not decided. Designed first, as Yatzy was:
+   `docs/diktat-design.md` holds the owner's wishes and decisions, `docs/diktat-spec.md` the
+   interface design (revised after a usability and a visual critic), and
+   `docs/diktat-research.md` the fifteen levels and the research behind them. The owner chose
+   paper cards at night too (the dark theme's paper dimmed for every game), missed words tried
+   again only at the end of the same game, a level up offered (never automatic), and walnut
+   sepia with pencil yellow and a pen nib for its look. Next: build it, in beta.
 
 ## Parkort
 
