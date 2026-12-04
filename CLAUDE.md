@@ -311,8 +311,9 @@ game builds on them, and everything must stay smooth on a phone.
   from their age (a grown-up level 14, a child the first level for their grade, level 1 without
   a birthday); a guest's level is kept in the game only.
 - The words (`lists.ts`): fifteen levels (`levels.ts`, names, grades and two examples each that
-  are never dealt), a hundred words a level at 1–10 (99 at level 1, which has no more honest words), as the owner asked once the children used it a lot, at least forty to 12 and thirty above, each in an original,
-  calm sentence from family life, short for its level, the word in brackets and never first.
+  are never dealt), a hundred words a level at 1–10, as the owner asked once the children used
+  it a lot (99 at level 1, which has no more honest words), at least forty to 12 and thirty
+  above, each in an original, calm sentence from family life, short for its level, the word in brackets and never first.
   A word is its own id, never at two levels. Its hard part (in braces) is dotted on the reader's
   card, and a word over ten letters breaks into two rows where a bar says. Words
   Retskrivningsordbogen spells two ways, and accents, are left out; pairs that sound alike only
