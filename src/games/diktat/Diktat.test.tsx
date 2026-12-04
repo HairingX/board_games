@@ -58,7 +58,7 @@ describe('Diktat', () => {
   });
 
   it('reads each player’s level from their profile, or suggests one from their age', async () => {
-    await saves.write(playerKey('mille'), { level: 4, recent: [], perfect: 0 });
+    await saves.write(playerKey('mille'), { level: 4, recent: [], spelled: ['hus'] });
     render(
       <Diktat players={[mille, far]} saveKey="diktat/far+mille" place={[]} go={() => undefined} />,
     );

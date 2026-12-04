@@ -7,6 +7,7 @@ import { SeatOrder } from '../../ui/SeatOrder';
 import { Stepper } from '../../ui/Stepper';
 import { moveSeat, withEach, wordsEach, type Game } from './game';
 import { levelInfo, levels, type Level } from './levels';
+import type { Progress } from './players';
 import { text } from './text';
 
 interface Props {
@@ -15,6 +16,8 @@ interface Props {
   players: readonly Profile[];
   /** Each player's level, as kept on their profile, or for a guest in the game. */
   levelOf: (id: string) => Level;
+  /** How far a player is through a level, or null for a guest, who has nothing kept. */
+  progressOf: (id: string, level: Level) => Progress | null;
   onLevel: (id: string, level: Level) => void;
   onChange: (game: Game) => void;
   /** Begins the dictation. */
@@ -25,10 +28,12 @@ interface Props {
 function LevelStepper({
   name,
   level,
+  through,
   onChange,
 }: {
   name: string;
   level: Level;
+  through: Progress | null;
   onChange: (level: Level) => void;
 }) {
   const t = useMessages(text);
@@ -68,6 +73,17 @@ function LevelStepper({
             {examples[0]} · {examples[1]}
           </span>
         </i>
+        {through !== null &&
+          (through.all ? (
+            <b className="diktat-level-done">
+              <span className="diktat-seal" aria-hidden="true">
+                <Icon name="check" />
+              </span>
+              {t.levelDone}
+            </b>
+          ) : (
+            <small className="diktat-level-through">{t.progress(through.done, through.of)}</small>
+          ))}
       </span>
     </Stepper>
   );
@@ -78,7 +94,16 @@ function LevelStepper({
  * each gets. Everyone chosen spells; who reads aloud is never asked, as the owner decided: it is
  * just one of the others, whoever is not spelling.
  */
-export function DiktatSetup({ header, game, players, levelOf, onLevel, onChange, onStart }: Props) {
+export function DiktatSetup({
+  header,
+  game,
+  players,
+  levelOf,
+  progressOf,
+  onLevel,
+  onChange,
+  onStart,
+}: Props) {
   const t = useMessages(text);
   const locale = useLocale();
   const person = (id: string) => players.find((player) => player.id === id) as Profile;
@@ -104,6 +129,7 @@ export function DiktatSetup({ header, game, players, levelOf, onLevel, onChange,
           <LevelStepper
             name={person(id).name}
             level={levelOf(id)}
+            through={progressOf(id, levelOf(id))}
             onChange={(level) => {
               onLevel(id, level);
             }}

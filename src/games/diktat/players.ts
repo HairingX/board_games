@@ -6,16 +6,18 @@ import { wordOf, words } from './words';
 
 /**
  * What each player has in Diktat, kept on their profile, apart from any one group's game: their
- * level, the words they were dealt lately, so none comes back until the level's list runs out,
- * and how many games in a row they spelled every word right at their level, so the end can
- * offer the next level after two, as the owner decided: offered, never automatic.
+ * level, the words they were dealt lately, so none comes back soon, and the words they have
+ * spelled right the first time, as the owner asked: a word spelled right in a game, never on a
+ * retry, is ticked for that player for good, the words not yet ticked are dealt first, and once
+ * every word of their level is ticked, the end says so and offers the next level, never
+ * automatically.
  */
 export interface PlayerSettings {
   level: Level;
   /** The ids of the words dealt to them lately, the oldest first. */
   recent: readonly string[];
-  /** Games in a row at this level with every word right. */
-  perfect: number;
+  /** The ids of the words they have spelled right the first time, at any level. */
+  spelled: readonly string[];
 }
 
 /** Where a player's settings are kept: on their profile, whichever group they play with. */
@@ -26,38 +28,43 @@ export function playerKey(id: string): string {
 /** How many of the words dealt to a player are remembered, so none comes back soon. */
 export const recentKept = 200;
 
-/** How many games in a row with every word right before the next level is offered. */
-export const perfectForNext = 2;
-
 /**
  * Where a player starts before anything was chosen: a grown-up at the grown-ups' level, a child
  * at the first level that suits their school grade, by their birthday, and level 1 without
  * one. Only a suggestion: it is changed on the setup.
  */
 export function suggest(player: Profile, today: Date): PlayerSettings {
-  const fresh = { recent: [], perfect: 0 };
+  const fresh = { recent: [], spelled: [] };
   if (player.role === 'voksen') return { level: grownUpLevel, ...fresh };
   if (player.born === undefined) return { level: 1, ...fresh };
   return { level: levelForGrade(schoolGrade(player.born, today)), ...fresh };
 }
 
-/** A player's settings as saved, or undefined when nothing usable was. */
+const known = (value: unknown): string[] =>
+  Array.isArray(value)
+    ? value.filter(
+        (id: unknown): id is string => typeof id === 'string' && wordOf(id) !== undefined,
+      )
+    : [];
+
+/**
+ * A player's settings as saved, or undefined when nothing usable was. Words no longer in the
+ * lists are let go, and the run of perfect games kept before the ticks is forgotten.
+ */
 export function reviveSettings(saved: unknown): PlayerSettings | undefined {
   if (typeof saved !== 'object' || saved === null) return undefined;
-  const { level, recent, perfect } = saved as Record<string, unknown>;
+  const { level, recent, spelled } = saved as Record<string, unknown>;
   if (!isLevel(level)) return undefined;
   return {
     level,
-    recent: Array.isArray(recent)
-      ? recent.filter((id: unknown): id is string => typeof id === 'string').slice(-recentKept)
-      : [],
-    perfect: Number.isSafeInteger(perfect) && (perfect as number) >= 0 ? (perfect as number) : 0,
+    recent: known(recent).slice(-recentKept),
+    spelled: [...new Set(known(spelled))],
   };
 }
 
-/** A level chosen by hand: the run of perfect games starts again. */
+/** A level chosen by hand, or the next level taken. */
 export function withLevel(settings: PlayerSettings, level: Level): PlayerSettings {
-  return level === settings.level ? settings : { ...settings, level, perfect: 0 };
+  return level === settings.level ? settings : { ...settings, level };
 }
 
 /** The words just dealt remembered, the oldest let go. */
@@ -66,44 +73,61 @@ export function withDealt(settings: PlayerSettings, dealt: readonly string[]): P
   return { ...settings, recent: [...kept, ...dealt].slice(-recentKept) };
 }
 
-/**
- * A game finished at a level: one more perfect game in a row if every word was right, or none.
- * A game at another level than the player's own now changes nothing.
- */
-export function afterGame(
-  settings: PlayerSettings,
-  level: Level,
-  allRight: boolean,
-): PlayerSettings {
-  if (level !== settings.level) return settings;
-  return { ...settings, perfect: allRight ? settings.perfect + 1 : 0 };
+/** The words spelled right the first time in a game ticked, for good. */
+export function withSpelled(settings: PlayerSettings, right: readonly string[]): PlayerSettings {
+  const fresh = right.filter(
+    (id, at) => !settings.spelled.includes(id) && right.indexOf(id) === at,
+  );
+  return fresh.length === 0 ? settings : { ...settings, spelled: [...settings.spelled, ...fresh] };
 }
 
-/** The next level, offered when every word was right twice running at the level just played. */
+/** How far a player is through a level: the words ticked, of all its words, and whether all. */
+export interface Progress {
+  done: number;
+  of: number;
+  all: boolean;
+}
+
+/** How far a player is through a level. */
+export function progress(settings: PlayerSettings, level: Level): Progress {
+  const all = words[level];
+  const done = all.filter((word) => settings.spelled.includes(word.word)).length;
+  return { done, of: all.length, all: done === all.length };
+}
+
+/** The next level, offered once every word of the level played, the player's own, is ticked. */
 export function nextLevel(settings: PlayerSettings, played: Level): Level | null {
   const next = levels[levels.indexOf(played) + 1];
-  return settings.level === played && settings.perfect >= perfectForNext && next !== undefined
+  return settings.level === played && progress(settings, played).all && next !== undefined
     ? next
     : null;
 }
 
 /**
- * The words to deal to a player at a level: those they have not had lately, drawn at random;
- * once the level's list runs out, those they had longest ago.
+ * The words to deal to a player at a level, so they get through all of them: first those not
+ * yet ticked and not had lately, drawn at random, then those not yet ticked that they had
+ * longest ago; only then the words already ticked, the same way.
  */
 export function deal(
   level: Level,
   count: number,
-  recent: readonly string[],
+  kept: Pick<PlayerSettings, 'recent' | 'spelled'>,
   random: Random = fair,
 ): string[] {
+  const { recent, spelled } = kept;
   const all = words[level].map((word) => word.word);
-  const fresh = all.filter((id) => !recent.includes(id));
   const drawn: string[] = [];
-  while (drawn.length < count && fresh.length > 0) {
-    const [id] = fresh.splice(below(fresh.length, random), 1);
-    drawn.push(id as string);
-  }
-  const oldest = recent.filter((id) => wordOf(id)?.level === level && !drawn.includes(id));
-  return [...drawn, ...oldest].slice(0, count);
+  const take = (ids: string[]) => {
+    const fresh = ids.filter((id) => !recent.includes(id));
+    while (drawn.length < count && fresh.length > 0) {
+      const [id] = fresh.splice(below(fresh.length, random), 1);
+      drawn.push(id as string);
+    }
+    for (const id of recent) {
+      if (drawn.length < count && ids.includes(id)) drawn.push(id);
+    }
+  };
+  take(all.filter((id) => !spelled.includes(id)));
+  take(all.filter((id) => spelled.includes(id)));
+  return drawn;
 }

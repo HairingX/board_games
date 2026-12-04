@@ -45,6 +45,9 @@ describe('Diktat’s messages', () => {
         t.nextLevel(3),
         t.nextLevelTaken(3),
         t.nextLevelSaid('Ida', 3),
+        t.progress(37, 100),
+        t.levelDone,
+        t.allDone(100, 2),
       ].join(' / '),
     ).toBe(
       'Flyt Ida en plads frem / Flyt Ida en plads tilbage / Niveau 14 / Jonas’ niveau / ' +
@@ -61,7 +64,8 @@ describe('Diktat’s messages', () => {
         'I har stavet 15 ord sammen / Ida har stavet 5 ord / niveau 2 / ' +
         'Ida, niveau 2, 4 rigtige, 1 forkert: sol rigtigt / sol rigtigt / bil øves / bil rigtigt igen / ' +
         '6 ord / Niveau 3 næste gang? / Niveau 3 næste gang / ' +
-        'Ida stavede alle ord rigtigt to gange i træk. Prøv niveau 3 næste gang',
+        'Ida har klaret alle ord på sit niveau. Prøv niveau 3 næste gang / ' +
+        '37 af 100 ord klaret / Alle ord klaret / Alle 100 ord på niveau 2 klaret',
     );
   });
 
@@ -107,6 +111,9 @@ describe('Diktat’s messages', () => {
         t.nextLevel(3),
         t.nextLevelTaken(3),
         t.nextLevelSaid('Ida', 3),
+        t.progress(37, 100),
+        t.levelDone,
+        t.allDone(100, 2),
       ].join(' / '),
     ).toBe(
       'Move Ida one place earlier / Move Ida one place later / Level 14 / Ida’s level / ' +
@@ -124,7 +131,8 @@ describe('Diktat’s messages', () => {
         'You spelt 15 words together / Ida spelt 1 word / level 2 / ' +
         'Ida, level 2, 4 right, 1 missed: sol right / sol right / bil to practise / bil right again / ' +
         '1 word / 6 words / Level 3 next time? / Level 3 next time / ' +
-        'Ida spelt every word right twice running. Try level 3 next time',
+        'Ida has done every word at their level. Try level 3 next time / ' +
+        '37 of 100 words done / Every word done / All 100 words at level 2 done',
     );
   });
 

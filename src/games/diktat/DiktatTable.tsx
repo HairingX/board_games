@@ -23,7 +23,6 @@ import { CardBack, CardFace, CardResult } from './Card';
 import { DiktatEnd } from './DiktatEnd';
 import { DiktatSetup } from './DiktatSetup';
 import {
-  allRight,
   begin,
   current,
   dealtTo,
@@ -37,6 +36,7 @@ import {
   playAgain,
   roundOf,
   setUpAgain,
+  spelledRight,
   tryAgain,
   turned,
   undo,
@@ -48,10 +48,13 @@ import {
 } from './game';
 import type { Level } from './levels';
 import { Marks } from './Marks';
-import { afterGame, deal, withDealt, withLevel, type PlayerSettings } from './players';
+import { deal, progress, withDealt, withLevel, withSpelled, type PlayerSettings } from './players';
 import { text } from './text';
 import { lettersOf, wordOf, type Word } from './words';
 import './Diktat.css';
+
+/** A guest has had no words and ticked none: nothing is kept for them. */
+const newcomer = { recent: [], spelled: [] } as const;
 
 interface Props {
   about: Translations<GameAbout>;
@@ -138,7 +141,7 @@ export function DiktatTable({
     const dealt = Object.fromEntries(
       setUp.seats.map((id) => [
         id,
-        deal(levelOf(id), setUp.each, isGuest(id) ? [] : settingsOf(id).recent, random),
+        deal(levelOf(id), setUp.each, isGuest(id) ? newcomer : settingsOf(id), random),
       ]),
     );
     for (const [id, words] of Object.entries(dealt)) keep(id, withDealt(settingsOf(id), words));
@@ -152,6 +155,7 @@ export function DiktatTable({
         game={game}
         players={players}
         levelOf={levelOf}
+        progressOf={(id, level) => (isGuest(id) ? null : progress(settingsOf(id), level))}
         onLevel={(id, level) => {
           if (isGuest(id)) onChange(gameWithLevel(game, id, level));
           else keep(id, withLevel(settingsOf(id), level));
@@ -300,10 +304,7 @@ export function DiktatTable({
                   if (!retry) {
                     for (const id of game.seats) {
                       if (!isGuest(id)) {
-                        keep(
-                          id,
-                          afterGame(settingsOf(id), game.levels[id] as Level, allRight(game, id)),
-                        );
+                        keep(id, withSpelled(settingsOf(id), spelledRight(game, id)));
                       }
                     }
                     sound.chime(chimes.right);

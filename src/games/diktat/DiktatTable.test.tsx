@@ -24,16 +24,19 @@ import {
   type Verdict,
 } from './game';
 import type { PlayerSettings } from './players';
+import { words } from './words';
 
 const ida: Profile = { id: 'ida', name: 'Ida', role: 'barn', color: 'ochre' };
 const bo: Profile = { id: 'bo', name: 'Bo', role: 'barn', color: 'terracotta' };
 const anna: Profile = { id: 'gaest-anna', name: 'Anna', role: 'voksen', color: 'olive' };
 const family = [ida, bo, far];
-const own = (level: PlayerSettings['level'], perfect = 0): PlayerSettings => ({
+const own = (level: PlayerSettings['level'], spelled: readonly string[] = []): PlayerSettings => ({
   level,
   recent: [],
-  perfect,
+  spelled,
 });
+/** Every word of a level, as if all were spelled right the first time. */
+const every = (level: PlayerSettings['level']) => words[level].map((word) => word.word);
 
 const dealt = {
   ida: ['mus', 'ko'],
@@ -183,6 +186,23 @@ describe('setting up', () => {
     expect(guest).toHaveTextContent('Niveau 15');
     expect(guest).toHaveTextContent('for mestre');
     expect(within(guest).getByRole('button', { name: 'Sværere niveau' })).toBeDisabled();
+    // A guest has nothing kept, so no words done are counted.
+    expect(guest).not.toHaveTextContent('klaret');
+  });
+
+  it('shows on each level how far a player is through it, and a gold tick once all is done', () => {
+    const { onSettings } = open(newGame(['ida', 'bo']), {
+      people: [ida, bo],
+      settings: [own(1, every(1)), own(2, ['mus', 'hjem'])],
+    });
+    const done = screen.getByRole('group', { name: 'Idas niveau' });
+    expect(done).toHaveTextContent('Alle ord klaret');
+    expect(done.querySelector('.diktat-seal')).not.toBeNull();
+    const going = screen.getByRole('group', { name: 'Bos niveau' });
+    expect(going).toHaveTextContent(`0 af ${String(words[2].length)} ord klaret`);
+    // A level stepped to shows how far they are there.
+    fireEvent.click(within(going).getByRole('button', { name: 'Lettere niveau' }));
+    expect(onSettings).toHaveBeenLastCalledWith(1, own(1, ['mus', 'hjem']));
   });
 
   it('begins at once with everyone spelling, never asking who reads aloud', () => {
@@ -212,7 +232,7 @@ describe('setting up', () => {
   it('begins for one alone, with words not had lately', () => {
     const { onChange, onSettings } = open(newGame(['ida']), {
       people: [ida],
-      settings: [{ level: 1, recent: ['is'], perfect: 0 }],
+      settings: [{ level: 1, recent: ['is'], spelled: [] }],
     });
     click('Start diktaten');
     const game = last(onChange);
@@ -385,32 +405,36 @@ describe('playing', () => {
     expect(document.querySelector('.diktat-sentence')).toHaveAttribute('data-long', 'true');
   });
 
-  it('shows everyone’s words after the last word, keeping each one’s run of perfect games', () => {
+  it('shows everyone’s words after the last word, ticking each one spelled right', () => {
     let game = playing();
     for (let card = 0; card < 5; card++) game = next(judge(game, 'right'));
     const { chime, onChange, onSettings } = open(game, {
-      settings: [own(1, 1), own(6), own(14)],
+      settings: [own(1, ['mus']), own(6), own(14)],
     });
     spell('right');
     expect(screen.queryByRole('button', { name: /vandt/ })).not.toBeInTheDocument();
     tap('Se ordene');
     expect(chime).toHaveBeenLastCalledWith(chimes.right);
     expect(last(onChange).phase).toBe('over');
-    expect(onSettings).toHaveBeenCalledWith(0, own(1, 2));
-    expect(onSettings).toHaveBeenCalledWith(2, own(14, 1));
+    expect(onSettings).toHaveBeenCalledWith(0, own(1, ['mus', 'ko']));
+    expect(onSettings).toHaveBeenCalledWith(2, own(14, ['rekonvalescens', 'niveau']));
     expect(screen.getByRole('heading', { name: 'Godt gået!' })).toBeInTheDocument();
   });
 
   it('keeps nothing for a guest when the game is won', () => {
     let game = begin(withEach(newGame(['ida', 'gaest-anna']), 3), dealt, levels);
     for (let card = 0; card < 3; card++) game = next(judge(game, 'right'));
-    const { onSettings } = open(game, { people: [ida, anna], settings: [own(1, 1), own(14, 1)] });
+    const { onSettings } = open(game, {
+      people: [ida, anna],
+      settings: [own(1, every(1)), own(14, every(14))],
+    });
     spell('right');
     tap('Se ordene');
     expect(onSettings).toHaveBeenCalledTimes(1);
-    expect(onSettings).toHaveBeenCalledWith(0, own(1, 2));
-    expect(screen.getByRole('button', { name: /^Ida stavede/ })).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: /^Anna stavede/ })).not.toBeInTheDocument();
+    expect(onSettings).toHaveBeenCalledWith(0, own(1, every(1)));
+    expect(screen.getByRole('button', { name: /^Ida har klaret/ })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /^Anna har klaret/ })).not.toBeInTheDocument();
+    expect(document.querySelectorAll('.diktat-through')).toHaveLength(1);
   });
 
   it('grows a new mark into its place, and with reduced motion simply shows it', () => {
@@ -520,13 +544,20 @@ describe('the end', () => {
     expect(last(onChange).each).toBe(3);
   });
 
-  it('offers the next level after every word right twice running, never by itself', () => {
+  it('says how far each is through their level, and offers the next once all is done', () => {
     const { onSettings } = open(over(Array.from({ length: 6 }, () => 'right' as const)), {
-      settings: [own(1, 2), own(6, 1), own(15, 2)],
+      settings: [own(1, every(1)), own(6, ['hjem']), own(15, every(15))],
     });
-    expect(screen.queryByRole('button', { name: /Bo stavede/ })).not.toBeInTheDocument();
-    tap('Ida stavede alle ord rigtigt to gange i træk. Prøv niveau 2 næste gang');
-    expect(onSettings).toHaveBeenLastCalledWith(0, own(2));
+    const bo = words[6].length;
+    expect(screen.getByText(`1 af ${String(bo)} ord klaret`)).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Bo har klaret/ })).not.toBeInTheDocument();
+    expect(
+      screen.getByText(`Alle ${String(words[1].length)} ord på niveau 1 klaret`),
+    ).toBeInTheDocument();
+    // Far played level 14, not his own 15: how far he is there, and nothing offered.
+    expect(screen.queryByRole('button', { name: /Far har klaret/ })).not.toBeInTheDocument();
+    tap('Ida har klaret alle ord på sit niveau. Prøv niveau 2 næste gang');
+    expect(onSettings).toHaveBeenLastCalledWith(0, own(2, every(1)));
     expect(screen.getByText('Niveau 2 næste gang')).toBeInTheDocument();
   });
 

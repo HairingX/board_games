@@ -106,7 +106,15 @@ const da = {
   nextLevel: (level: number) => `Niveau ${formatNumber('da', level)} næste gang?`,
   nextLevelTaken: (level: number) => `Niveau ${formatNumber('da', level)} næste gang`,
   nextLevelSaid: (name: string, level: number) =>
-    `${name} stavede alle ord rigtigt to gange i træk. Prøv niveau ${formatNumber('da', level)} næste gang`,
+    `${name} har klaret alle ord på sit niveau. Prøv niveau ${formatNumber('da', level)} næste gang`,
+  /** How far a player is through a level: the words spelled right the first time, of all. */
+  progress: (done: number, of: number) =>
+    `${formatNumber('da', done)} af ${formatNumber('da', of)} ord klaret`,
+  /** Every word of a level spelled right the first time. */
+  levelDone: 'Alle ord klaret',
+  /** On the corrected sheet, once a player has every word of their level. */
+  allDone: (of: number, level: number) =>
+    `Alle ${formatNumber('da', of)} ord på niveau ${formatNumber('da', level)} klaret`,
 };
 
 export const text: Translations<typeof da> = {
@@ -194,6 +202,11 @@ export const text: Translations<typeof da> = {
     nextLevel: (level) => `Level ${formatNumber('en', level)} next time?`,
     nextLevelTaken: (level) => `Level ${formatNumber('en', level)} next time`,
     nextLevelSaid: (name, level) =>
-      `${name} spelt every word right twice running. Try level ${formatNumber('en', level)} next time`,
+      `${name} has done every word at their level. Try level ${formatNumber('en', level)} next time`,
+    progress: (done, of) =>
+      `${formatNumber('en', done)} of ${formatNumber('en', of)} ${plural('en', of, { one: 'word', other: 'words' })} done`,
+    levelDone: 'Every word done',
+    allDone: (of, level) =>
+      `All ${formatNumber('en', of)} ${plural('en', of, { one: 'word', other: 'words' })} at level ${formatNumber('en', level)} done`,
   },
 };

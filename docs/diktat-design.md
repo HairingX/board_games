@@ -65,9 +65,11 @@ winner; "Prøv dem igen" tries the missed words again without stars.
 - Designed first, then built (this file, the spec and the research).
 - At night the card stays paper, and the dark theme's paper is dimmed for every game.
 - Missed words are tried again only in "Prøv dem igen" at the end of the same game, not
-  brought back in later games.
+  brought back in later games. (Once levels are gone through, below, a word missed comes round
+  again only after every word not yet had, so the child still gets through the level.)
 - When a player gets every word right twice running, the end screen offers the next level for
-  next time; never automatically, never a level down.
+  next time; never automatically, never a level down. (Replaced below by getting through every
+  word of the level.)
 - The colour is walnut sepia `#634420` with pencil yellow `#f0cf7a`; the emblem a pen nib on
   ruled lines.
 - Taken as proposed, open to change: the pencil and the gentle "close" chime for a wrong word,
@@ -92,3 +94,14 @@ winner; "Prøv dem igen" tries the missed words again without stars.
   gået!" to everyone and shows each player's stars and words; the stars belong to that game
   only, and a new game begins with none. "Prøv dem igen" gives no stars. This replaces the
   points, the winner on the rosette and the ranked sheet.
+- Getting through a level, as the owner asked once the children used the game a lot: remember
+  for each child whether they spelled a word right the first time, or needed the retry. "Hvis de
+  gættede rigtigt første gang, så får det ord et flueben for det barn." Once every word of their
+  level has a tick, the end says so, and the level shows it, as "en lille guld-checkmark": "at
+  den har ungen klaret 100%". The next level is offered then, never forced: "Selvfølgelig skal
+  det ikke være noget med tvinges til. Det er bare, vi vil lige informere om, at barnet har
+  klaret alle ordene." So both children can start at level 1, go through every word, and move up
+  when all are done, rather than going round the same words. The retry gives no star and no
+  tick ("der sidder vi og tager på de samme ord igen og igen"), and can be played as many times
+  as the table likes, until every word is right. So the words not yet ticked are dealt first;
+  this replaces the offer after every word right twice running.

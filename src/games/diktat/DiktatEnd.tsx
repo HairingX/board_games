@@ -9,7 +9,7 @@ import { RosetteRays } from '../../ui/Rosette';
 import { dealtTo, marksOf, stillMissed, type Game } from './game';
 import type { Level } from './levels';
 import { Marks } from './Marks';
-import { nextLevel, type PlayerSettings } from './players';
+import { nextLevel, progress, type PlayerSettings } from './players';
 import { text } from './text';
 
 interface Props {
@@ -34,8 +34,9 @@ type Mark = 'right' | 'missed' | 'fixed';
  * then a corrected dictation sheet in seat order, each player with their stars for this game,
  * filled for right and open for missed, and their words in a line, a tick for right, a dotted
  * pencil line for those to practise, and "igen" for those put right on a retry, nothing boxed and
- * nothing red. A player who spelled every word right twice running is offered the next level for
- * next time. The missed words can be tried again, or a new game begun with no stars yet.
+ * nothing red. Under each player, how many words of their level they have spelled right the
+ * first time, in any game; once that is all of them, a gold tick says so and the next level is
+ * offered for next time, never taken by itself. The missed words can be tried again, or a new game begun with no stars yet.
  */
 export function DiktatEnd({
   header,
@@ -168,6 +169,7 @@ export function DiktatEnd({
                 .join(', ');
               const kept = settings(id);
               const up = kept === null ? null : nextLevel(kept, level);
+              const through = kept === null ? null : progress(kept, level);
               const took = taken.includes(id);
               return (
                 <li
@@ -197,6 +199,17 @@ export function DiktatEnd({
                       );
                     })}
                   </p>
+                  {through !== null &&
+                    (through.all ? (
+                      <p className="diktat-through" data-all="true">
+                        <span className="diktat-seal" aria-hidden="true">
+                          <Icon name="check" />
+                        </span>
+                        {t.allDone(through.of, level)}
+                      </p>
+                    ) : (
+                      <p className="diktat-through">{t.progress(through.done, through.of)}</p>
+                    ))}
                   {took ? (
                     <p className="diktat-level-up" data-taken="true">
                       <Icon name="check" />

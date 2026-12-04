@@ -260,10 +260,14 @@ export function dealtTo(game: Game, id: string): number {
   return game.cards.filter((card) => card.speller === id).length;
 }
 
-/** Whether a player spelled every one of their words right in the game. */
-export function allRight(game: Game, id: string): boolean {
-  const marks = marksOf(game, id);
-  return marks.length === dealtTo(game, id) && marks.length > 0 && !marks.includes('missed');
+/**
+ * The words a player spelled right the first time in the game, never counting a retry: each is
+ * ticked for them for good.
+ */
+export function spelledRight(game: Game, id: string): string[] {
+  return game.cards.flatMap((card) =>
+    card.speller === id && card.result === 'right' ? [card.word] : [],
+  );
 }
 
 /** The cards missed and not yet fixed, by their place in the game. */

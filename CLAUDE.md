@@ -305,7 +305,8 @@ game builds on them, and everything must stay smooth on a phone.
   their own level, a word to each in turn order, round by round; built to the spec
   (`docs/diktat-spec.md`) and its mock-ups, in beta. Saved per group after every step
   (`game.ts`, pure rules, `reviveGame`); each player's level, the words dealt them lately (the
-  last 200, `recentKept`) and their run of perfect games are kept on their profile under
+  last 200, `recentKept`) and the words they have spelled right the first time are kept on
+  their profile under
   `diktat/spiller/<id>` (`players.ts`), whichever group they play with, suggested the first time
   from their age (a grown-up level 14, a child the first level for their grade, level 1 without
   a birthday); a guest's level is kept in the game only.
@@ -355,8 +356,19 @@ game builds on them, and everything must stay smooth on a phone.
   words they spelled together, never a winner or a rank; then a corrected dictation sheet in
   seat order, each player with their stars and their words. "Prøv dem igen" (only when words
   were missed) deals the missed words again, one to each speller a pass, without stars, those
-  put right marked "igen"; "Spil igen" begins a new game with no stars yet; the back arrow leaves a retry part-way. After every word right twice running at
-  their level, a player is offered the next level for next time, never moved by itself.
+  put right marked "igen"; "Prøv igen" tries those still missed again, as often as the table
+  likes, until all are right; "Spil igen" begins a new game with no stars yet; the back arrow
+  leaves a retry part-way.
+- Getting through a level, as the owner asked, so the children go through every word of their
+  level and the family knows when they can spell them all: a word spelled right in a game, the
+  first time it is tried there, is ticked for that player for good (`spelled`, `withSpelled`);
+  one put right on a retry is not, as the retry goes over the same words again and again. The
+  words not yet ticked are dealt first, then those missed longest ago, and only then the words
+  already ticked (`deal`). The setup shows on each level how far the player is ("37 af 100 ord
+  klaret"), a small gold seal with a tick once all are ("Alle ord klaret"); the end shows it
+  under each player, and once every word of the level they play is ticked, says so ("Alle 100
+  ord på niveau 2 klaret") and offers the next level for next time, never moved by itself.
+  Guests have nothing ticked. Words added to a level later count as not yet ticked.
 - Danish words, sentences and letters carry `lang="da"`, so they are read as Danish when the app
   speaks English.
 

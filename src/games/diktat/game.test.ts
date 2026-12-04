@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import {
-  allRight,
   begin,
   current,
   dealtTo,
@@ -18,6 +17,7 @@ import {
   reviveGame,
   roundOf,
   setUpAgain,
+  spelledRight,
   stillMissed,
   tryAgain,
   turned,
@@ -125,7 +125,7 @@ describe('playing', () => {
     expect(next(game)).toBe(game);
     game = judge(game, 'missed');
     expect(marksOf(game, 'bo')).toEqual(['missed']);
-    expect(allRight(game, 'ida')).toBe(false);
+    expect(spelledRight(game, 'ida')).toEqual(['mus']);
     expect(game.last).toBe(1);
   });
 
@@ -173,9 +173,8 @@ describe('playing', () => {
     expect(marksOf(game, 'ida')).toEqual(['right', 'right', 'right']);
     expect(marksOf(game, 'bo')).toEqual(['right', 'missed', 'right']);
     expect(marksOf(game, 'far')).toEqual(['missed', 'right', 'right']);
-    expect(allRight(game, 'ida')).toBe(true);
-    expect(allRight(game, 'bo')).toBe(false);
-    expect(allRight(game, 'mor')).toBe(false);
+    expect(spelledRight(game, 'bo')).toEqual([game.cards[1]?.word, game.cards[7]?.word]);
+    expect(spelledRight(game, 'mor')).toEqual([]);
   });
 });
 
