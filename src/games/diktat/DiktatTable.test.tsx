@@ -205,6 +205,36 @@ describe('setting up', () => {
     expect(onSettings).toHaveBeenLastCalledWith(1, own(1, ['mus', 'hjem']));
   });
 
+  it('counts a level afresh once asked, keeping the other levels’ ticks', () => {
+    const { onSettings } = open(newGame(['ida', 'bo']), {
+      people: [ida, bo],
+      settings: [own(1, ['mus', 'ko', 'hjem']), own(2)],
+    });
+    // Nothing to reset where nothing is ticked.
+    const going = screen.getByRole('group', { name: 'Bos niveau' });
+    expect(within(going).queryByRole('button', { name: /klaret/ })).not.toBeInTheDocument();
+    const of = String(words[1].length);
+    click(`2 af ${of} ord klaret Tryk for at nulstille`);
+    const ask = screen.getByRole('alertdialog', {
+      name: 'Nulstil Idas 2 flueben på niveau 1? Så tæller alle ordene forfra.',
+    });
+    fireEvent.click(within(ask).getByRole('button', { name: 'Annullér' }));
+    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
+    expect(onSettings).not.toHaveBeenCalled();
+    // Asking, then choosing another level, asks no more.
+    click(`2 af ${of} ord klaret Tryk for at nulstille`);
+    const seat = screen.getByRole('group', { name: 'Idas niveau' });
+    fireEvent.click(within(seat).getByRole('button', { name: 'Sværere niveau' }));
+    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
+    fireEvent.click(within(seat).getByRole('button', { name: 'Lettere niveau' }));
+    click(`2 af ${of} ord klaret Tryk for at nulstille`);
+    fireEvent.click(
+      within(screen.getByRole('alertdialog')).getByRole('button', { name: 'Nulstil' }),
+    );
+    expect(onSettings).toHaveBeenLastCalledWith(0, own(1, ['hjem']));
+    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
+  });
+
   it('begins at once with everyone spelling, never asking who reads aloud', () => {
     // The owner decided it does not matter who reads: it is one of the others, not spelling.
     const { onChange } = open(newGame(['ida', 'bo', 'far']));

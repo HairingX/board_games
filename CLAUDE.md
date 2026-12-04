@@ -369,7 +369,11 @@ game builds on them, and everything must stay smooth on a phone.
   klaret"), a small gold seal with a tick once all are ("Alle ord klaret"); the end shows it
   under each player, and once every word of the level they play is ticked, says so ("Alle 100
   ord på niveau 2 klaret") and offers the next level for next time, never moved by itself.
-  Guests have nothing ticked. Words added to a level later count as not yet ticked.
+  Guests have nothing ticked. Words added to a level later count as not yet ticked. A level
+  can be counted afresh, as the owner asked, for after trying it out or when a child played as
+  another: on the setup, the words done ("37 af 100 ord klaret", with a small turning arrow)
+  are a button that asks first ("Nulstil Milas' 37 flueben på niveau 2?") and then takes that
+  level's ticks off (`withoutLevel`), the other levels keeping theirs.
 - Danish words, sentences and letters carry `lang="da"`, so they are read as Danish when the app
   speaks English.
 

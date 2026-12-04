@@ -105,3 +105,8 @@ winner; "Prøv dem igen" tries the missed words again without stars.
   tick ("der sidder vi og tager på de samme ord igen og igen"), and can be played as many times
   as the table likes, until every word is right. So the words not yet ticked are dealt first;
   this replaces the offer after every word right twice running.
+- A level's ticks can be reset, as the owner asked: "Det skal jo også være muligt at nulstille
+  de der tæller, hvis nu jeg for eksempel tester", or when a child "er kommet til at bruge
+  Milas". On the setup, the words done under a player's level are a button that asks first and
+  then counts that level afresh; the other levels keep their ticks. Guests' words are never
+  kept.

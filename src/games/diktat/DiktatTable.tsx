@@ -48,7 +48,15 @@ import {
 } from './game';
 import type { Level } from './levels';
 import { Marks } from './Marks';
-import { deal, progress, withDealt, withLevel, withSpelled, type PlayerSettings } from './players';
+import {
+  deal,
+  progress,
+  withDealt,
+  withLevel,
+  withoutLevel,
+  withSpelled,
+  type PlayerSettings,
+} from './players';
 import { text } from './text';
 import { lettersOf, wordOf, type Word } from './words';
 import './Diktat.css';
@@ -159,6 +167,9 @@ export function DiktatTable({
         onLevel={(id, level) => {
           if (isGuest(id)) onChange(gameWithLevel(game, id, level));
           else keep(id, withLevel(settingsOf(id), level));
+        }}
+        onReset={(id, level) => {
+          keep(id, withoutLevel(settingsOf(id), level));
         }}
         onChange={onChange}
         onStart={() => {

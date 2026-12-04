@@ -46,6 +46,9 @@ describe('Diktat’s messages', () => {
         t.nextLevelTaken(3),
         t.nextLevelSaid('Ida', 3),
         t.progress(37, 100),
+        t.resetHint,
+        t.resetQuestion('Ida', 37, 2),
+        t.resetYes,
         t.levelDone,
         t.allDone(100, 2),
       ].join(' / '),
@@ -65,7 +68,9 @@ describe('Diktat’s messages', () => {
         'Ida, niveau 2, 4 rigtige, 1 forkert: sol rigtigt / sol rigtigt / bil øves / bil rigtigt igen / ' +
         '6 ord / Niveau 3 næste gang? / Niveau 3 næste gang / ' +
         'Ida har klaret alle ord på sit niveau. Prøv niveau 3 næste gang / ' +
-        '37 af 100 ord klaret / Alle ord klaret / Alle 100 ord på niveau 2 klaret',
+        '37 af 100 ord klaret / Tryk for at nulstille / ' +
+        'Nulstil Idas 37 flueben på niveau 2? Så tæller alle ordene forfra. / Nulstil / ' +
+        'Alle ord klaret / Alle 100 ord på niveau 2 klaret',
     );
   });
 
@@ -112,6 +117,9 @@ describe('Diktat’s messages', () => {
         t.nextLevelTaken(3),
         t.nextLevelSaid('Ida', 3),
         t.progress(37, 100),
+        t.resetHint,
+        t.resetQuestion('Ida', 37, 2),
+        t.resetYes,
         t.levelDone,
         t.allDone(100, 2),
       ].join(' / '),
@@ -132,7 +140,9 @@ describe('Diktat’s messages', () => {
         'Ida, level 2, 4 right, 1 missed: sol right / sol right / bil to practise / bil right again / ' +
         '1 word / 6 words / Level 3 next time? / Level 3 next time / ' +
         'Ida has done every word at their level. Try level 3 next time / ' +
-        '37 of 100 words done / Every word done / All 100 words at level 2 done',
+        '37 of 100 words done / Tap to reset / ' +
+        'Reset Ida’s 37 ticks at level 2? Then every word counts afresh. / Reset / ' +
+        'Every word done / All 100 words at level 2 done',
     );
   });
 

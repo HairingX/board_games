@@ -10,6 +10,7 @@ import {
   suggest,
   withDealt,
   withLevel,
+  withoutLevel,
   withSpelled,
   type PlayerSettings,
 } from './players';
@@ -67,6 +68,10 @@ describe('a player’s settings', () => {
     expect(nextLevel(done, 1)).toBeNull();
     const last = words[15].map((word) => word.word);
     expect(nextLevel({ level: 15, recent: [], spelled: last }, 15)).toBeNull();
+    // A level counted afresh: its ticks taken off, the other levels keeping theirs.
+    const afresh = withoutLevel({ ...done, spelled: ['mus', ...all] }, 2);
+    expect(afresh.spelled).toEqual(['mus']);
+    expect(withoutLevel(afresh, 2)).toBe(afresh);
     const raised = withLevel(done, 3);
     expect(raised).toEqual({ ...done, level: 3 });
     expect(withLevel(raised, 3)).toBe(raised);

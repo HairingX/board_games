@@ -81,6 +81,15 @@ export function withSpelled(settings: PlayerSettings, right: readonly string[]):
   return fresh.length === 0 ? settings : { ...settings, spelled: [...settings.spelled, ...fresh] };
 }
 
+/**
+ * A level's ticks taken off, as the owner asked, so a level can be counted afresh: after trying
+ * it out, or when someone played as another. The other levels keep theirs.
+ */
+export function withoutLevel(settings: PlayerSettings, level: Level): PlayerSettings {
+  const spelled = settings.spelled.filter((id) => wordOf(id)?.level !== level);
+  return spelled.length === settings.spelled.length ? settings : { ...settings, spelled };
+}
+
 /** How far a player is through a level: the words ticked, of all its words, and whether all. */
 export interface Progress {
   done: number;

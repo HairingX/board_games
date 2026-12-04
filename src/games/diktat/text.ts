@@ -110,6 +110,12 @@ const da = {
   /** How far a player is through a level: the words spelled right the first time, of all. */
   progress: (done: number, of: number) =>
     `${formatNumber('da', done)} af ${formatNumber('da', of)} ord klaret`,
+  /** Said after the words done, to screen readers: tapping them offers to count afresh. */
+  resetHint: 'Tryk for at nulstille',
+  /** Asked before a level's ticks are taken off. */
+  resetQuestion: (name: string, done: number, level: number) =>
+    `Nulstil ${genitive('da', name)} ${formatNumber('da', done)} flueben på niveau ${formatNumber('da', level)}? Så tæller alle ordene forfra.`,
+  resetYes: 'Nulstil',
   /** Every word of a level spelled right the first time. */
   levelDone: 'Alle ord klaret',
   /** On the corrected sheet, once a player has every word of their level. */
@@ -205,6 +211,10 @@ export const text: Translations<typeof da> = {
       `${name} has done every word at their level. Try level ${formatNumber('en', level)} next time`,
     progress: (done, of) =>
       `${formatNumber('en', done)} of ${formatNumber('en', of)} ${plural('en', of, { one: 'word', other: 'words' })} done`,
+    resetHint: 'Tap to reset',
+    resetQuestion: (name, done, level) =>
+      `Reset ${genitive('en', name)} ${formatNumber('en', done)} ${plural('en', done, { one: 'tick', other: 'ticks' })} at level ${formatNumber('en', level)}? Then every word counts afresh.`,
+    resetYes: 'Reset',
     levelDone: 'Every word done',
     allDone: (of, level) =>
       `All ${formatNumber('en', of)} ${plural('en', of, { one: 'word', other: 'words' })} at level ${formatNumber('en', level)} done`,

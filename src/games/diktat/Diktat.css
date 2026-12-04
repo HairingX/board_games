@@ -1062,22 +1062,54 @@
 }
 
 .diktat-level .diktat-level-through {
-  margin-top: 3px;
+  display: inline-flex;
+  gap: 5px;
+  align-items: center;
+  justify-self: center;
+  min-height: 28px;
+  margin-top: 1px;
+  padding: 0 var(--space-2);
+  font: inherit;
   font-family: var(--font-body);
   font-size: 12.5px;
   font-weight: 600;
   color: var(--text-muted);
   font-variant-numeric: lining-nums;
+  background: none;
+  border: 0;
+  border-radius: var(--radius-sm);
 }
 
-.diktat-level .diktat-level-done {
-  display: inline-flex;
-  gap: 5px;
-  align-items: center;
-  margin-top: 3px;
-  font-family: var(--font-body);
-  font-size: 12.5px;
+/* Tapped, the words done offer to count the level afresh: the small turning arrow says so. */
+button.diktat-level-through .icon {
+  width: 13px;
+  height: 13px;
+}
+
+.diktat-level .diktat-level-through[data-all='true'] {
   font-weight: 700;
+  color: var(--text);
+}
+
+/* Asked before a level's ticks are taken off. */
+.diktat-ask {
+  margin-top: var(--space-2);
+  padding: var(--space-4);
+  background: var(--surface);
+  border: 1px solid var(--surface-border);
+  border-radius: var(--radius-md);
+}
+
+.diktat-ask p {
+  margin: 0 0 var(--space-3);
+  font-size: 14px;
+  line-height: 1.35;
+}
+
+.diktat-ask-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-3);
 }
 
 .diktat-through {
