@@ -580,7 +580,7 @@ export const lists: Readonly<Record<Level, readonly string[]>> = {
     'Katten kan [{h}væse], når den er sur.',
     'Den lille gris kan [{h}vine] højt.',
     'Vi skal i skole på en [{h}verda{g}].',
-    'Jeg ved ikke, [{h}vilken] bog jeg skal læse.',
+    'Fuglen sidder på fars [skul{d}er].',
     'Fårene står i en [fol{d}] på marken.',
     'Ved skoven ligger en lille [kil{d}e].',
     'I år var vinteren [mil{d}].',
