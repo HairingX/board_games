@@ -346,8 +346,9 @@ game builds on them, and everything must stay smooth on a phone.
   only the speller, in a medallion, and the round ("Idas ord", "Ord 2 af 5"), so the speller
   leaves it and one of the others turns it; no reader is named anywhere, not on the back and not
   on "Vend kortet". Its face has the sentence, the word marked, and the letters on writing
-  lines. "✓ Rigtigt" (a star, the stamp, the right chime) or "✕ Forkert" (the pencil, "Sådan
-  staves det", the close chime, nothing red), plain, with nothing under them; "Fortryd" takes the last judgement back until the next
+  lines. "✕ Forkert" on the left (the pencil, "Sådan staves det", the close chime, nothing red)
+  and "✓ Rigtigt" on the right (a star, the stamp, the right chime), as the owner asked, plain,
+  with nothing under them; "Fortryd" takes the last judgement back until the next
   card is turned; "Næste ord" with a knock. Every change waits `settleMs` for a second tap, written once
   in `src/ui/useSettle.ts` for every turn-based game to come.
 - The end (`DiktatEnd.tsx`): "Godt gået!" for everyone under a printed star, with how many

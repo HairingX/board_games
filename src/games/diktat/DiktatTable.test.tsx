@@ -260,6 +260,12 @@ describe('playing', () => {
       'lang',
       'da',
     );
+    // "Forkert" stands left and "Rigtigt" right, as the owner asked.
+    expect(
+      screen
+        .getAllByRole('button', { name: /^(Rigtigt|Forkert):/ })
+        .map((answer) => answer.getAttribute('data-verdict')),
+    ).toEqual(['missed', 'right']);
     // A second tap meant for the turn does nothing to the answers that came under it.
     click(/^Rigtigt:/);
     expect(screen.queryByText('Rigtigt!')).not.toBeInTheDocument();

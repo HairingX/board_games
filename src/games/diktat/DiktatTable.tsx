@@ -362,21 +362,8 @@ export function DiktatTable({
       );
     }
     return (
+      // "Forkert" left and "Rigtigt" right, as the owner asked.
       <div className="diktat-actions" data-pair="true">
-        <button
-          type="button"
-          className="diktat-answer"
-          data-verdict="right"
-          aria-label={retry ? t.rightAgainSaid(speller.name) : t.rightSaid(speller.name)}
-          onClick={() => {
-            judgeAs('right');
-          }}
-        >
-          <span className="diktat-answer-word" aria-hidden="true">
-            <Icon name="check" />
-            {t.right}
-          </span>
-        </button>
         <button
           type="button"
           className="diktat-answer"
@@ -389,6 +376,20 @@ export function DiktatTable({
           <span className="diktat-answer-word" aria-hidden="true">
             <Icon name="close" />
             {t.wrong}
+          </span>
+        </button>
+        <button
+          type="button"
+          className="diktat-answer"
+          data-verdict="right"
+          aria-label={retry ? t.rightAgainSaid(speller.name) : t.rightSaid(speller.name)}
+          onClick={() => {
+            judgeAs('right');
+          }}
+        >
+          <span className="diktat-answer-word" aria-hidden="true">
+            <Icon name="check" />
+            {t.right}
           </span>
         </button>
       </div>
