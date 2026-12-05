@@ -42,23 +42,26 @@ designer's spec and mock-ups, reviewed by a usability and a visual critic, then 
 - The children's levels come first, each with about 200 questions, in beta; the higher levels
   follow one at a time.
 
-## Proposed, for the owner to decide
-
-- **The phone stays in the front seat.** The driver must not look, and children in the back
-  cannot read and get carsick from a screen, so a grown-up in the front holds the phone and
-  reads aloud, as in Diktat. The driver can play too, answering aloud, never touching the phone.
-- **The one reading can play too.** The answer is hidden until "Vis svaret" is tapped. When the
-  reader's own question comes, they read it with its three choices, say their answer aloud, and
-  only then tap to see it, so everyone in the car plays, even with one grown-up in the front.
-- **Kinds of questions:** three choices read aloud (most questions, children too); an open
-  answer for the youngest ("Hvad siger en ko?"), the reader tapping ✓ or ✕; and a number to
-  guess, nearest wins ("Hvor mange ben har en edderkop?").
-- **Short rounds,** such as ten questions, saved after every answer, so a stop at a petrol
-  station is a pause and not the end.
-- **The questions are written, not made up as the game goes:** trivia cannot be generated as
-  sums can. They are our own, in natural Danish, every fact checked, stored in the app so they
-  work offline. Only facts that do not change (animals, nature, the body, Denmark, the world,
-  space, language), never records, populations or famous people.
+- The interface is `docs/quiz-spec.md`, revised after a usability and a visual critic, and the
+  levels, topics and question rules are `docs/quiz-research.md`. The owner saw the mock-ups and
+  said yes ("Ja") to every recommendation in the spec's last section:
+  - the phone stays in the front seat and a grown-up reads aloud; the reader plays too, as the
+    answer is hidden until "Vis svaret", which waits for a choice ("Ved ikke" is one);
+  - the next question comes face up with a light "Nu er det Bos tur", three taps a question;
+  - choices said by their words, never by letter, and reshuffled each time;
+  - a "Vidste du?" line after the answer that explains it, from level 3, optional at 1–2;
+  - missed questions come back in later games; there is no retry at the end;
+  - "Alle gætter", a number the whole car guesses: off by default, only when everyone is at
+    level 5 or above, and no winner without a contest (in a contest, everyone within the
+    margin gets one right);
+  - "Ved ikke" for an answer not known, and "Det rigtige svar er …" with a bulb after a miss;
+  - 3–20 questions each, 10 by default;
+  - a lucky guess earns a tick, as it cannot be told apart;
+  - grown-ups always hear the choices for now; playing without them may come later;
+  - the next level is offered after 9 of the last 10 right across at least two games, as
+    well as when every question of the level is ticked; never forced.
+- Ten topics: Dyr, Natur og vejr, Kroppen, Rummet, Danmark, Verden, Opfindelser og teknik, Mad,
+  Sprog, Sport og leg.
 
 ## Ideas, as raised
 

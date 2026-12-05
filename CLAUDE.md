@@ -85,7 +85,10 @@ game builds on them, and everything must stay smooth on a phone.
    ticked on their profile, as Diktat's words are. Nine levels (about 3–5 years up to experts),
    topics mixed and any turned off at the setup, only trivia for now, and the children's levels
    first, in beta, the higher following one at a time. Designed before it is built, as
-   Diktat was: `docs/quiz-design.md` holds the owner's wishes, what is decided and the proposal.
+   Diktat was: `docs/quiz-design.md` holds the owner's wishes and decisions, `docs/quiz-spec.md`
+   the interface (revised after a usability and a visual critic, every recommendation in its
+   last section accepted by the owner), and `docs/quiz-research.md` the levels, topics and the
+   rules for questions. Its code is `src/games/koretur/`.
 6. A separate, more intimate card game for couples. It never mixes with Parkort, and nothing
    about it may be reachable by the children; how it is kept apart is decided with the owner.
 7. Coins and dice, as the owner asked ("først coin"): first a coin to toss (done: Plat eller
