@@ -32,6 +32,15 @@ designer's spec and mock-ups, reviewed by a usability and a visual critic, then 
   ticked; each level shows how far the player is ("37 af 200 klaret"), a gold seal once all
   are, and the next level is offered, never forced. A level's ticks can be reset. Guests have
   nothing kept.
+- Nine levels, as the owner chose: about 3–5 years, 5–6 years, grade 0–1, 2–3, 4–5, 6–7,
+  8–10, grown-ups and experts; each says roughly whom it suits, as guidance only. About 1,800
+  questions in all.
+- Topics are mixed by default, and any can be turned off at the setup (such as animals,
+  nature, the body, Denmark, the world, space, food, language and sport).
+- Only trivia for now. Things about the trip itself ("Hvad ser du?", number plates, car bingo)
+  may come later as a mode of their own.
+- The children's levels come first, each with about 200 questions, in beta; the higher levels
+  follow one at a time.
 
 ## Proposed, for the owner to decide
 
@@ -51,8 +60,7 @@ designer's spec and mock-ups, reviewed by a usability and a visual critic, then 
   work offline. Only facts that do not change (animals, nature, the body, Denmark, the world,
   space, language), never records, populations or famous people.
 
-## Open questions
+## Ideas, as raised
 
-- Topics: chosen at the setup (animals, Denmark, space, the body…), or simply mixed?
-- Anything about the trip itself ("Hvad ser du?", number plates, car bingo), or only trivia?
-- How many levels, and what each holds.
+- A mode about the trip itself: "Hvad ser du?", number plates, car bingo. (Not now; the owner
+  chose trivia first.)

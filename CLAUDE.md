@@ -82,7 +82,9 @@ game builds on them, and everything must stay smooth on a phone.
 5. Quiz på køreturen, trivia for the car: for the whole family, each player at their own level,
    as the owner decided, and a contest only when turned on; near 200 questions a level (at
    least 100), for a long drive, and each player's questions answered right the first time
-   ticked on their profile, as Diktat's words are. Designed before it is built, as
+   ticked on their profile, as Diktat's words are. Nine levels (about 3–5 years up to experts),
+   topics mixed and any turned off at the setup, only trivia for now, and the children's levels
+   first, in beta, the higher following one at a time. Designed before it is built, as
    Diktat was: `docs/quiz-design.md` holds the owner's wishes, what is decided and the proposal.
 6. A separate, more intimate card game for couples. It never mixes with Parkort, and nothing
    about it may be reachable by the children; how it is kept apart is decided with the owner.
