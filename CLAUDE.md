@@ -317,7 +317,10 @@ game builds on them, and everything must stay smooth on a phone.
   A word is its own id, never at two levels. Its hard part (in braces) is dotted on the reader's
   card, and a word over ten letters breaks into two rows where a bar says. Words
   Retskrivningsordbogen spells two ways, and accents, are left out; pairs that sound alike only
-  in sentences that leave no doubt. `words.test.ts` checks all of this.
+  in sentences that leave no doubt. `words.test.ts` checks all of this. Retskrivningsordbogen
+  cannot be reached from a cloud session, so new words are checked against Stavekontrolden's
+  list, which follows it (the npm package `dictionary-da`, read in a scratch folder, never a
+  dependency): each word there, with no second spelling.
 - Setup (`DiktatSetup.tsx`): who spells, numbered, moved with the shared `SeatOrder`, each with
   their level, grade and examples; and "Antal ord", words each, 3–10, 5 by default, said as "På
   skift, ét ord ad gangen · 10 ord i alt", as the owner found "Runden" unclear (the card's back
