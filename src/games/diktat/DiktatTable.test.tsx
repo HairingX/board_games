@@ -156,22 +156,44 @@ function hideApp() {
   });
 }
 
+/** A player's row on the setup, opened, as one taps it to change their level. */
+const row = (name: string) => {
+  const head = screen.getByRole('button', { name: new RegExp(`^${name}, `) });
+  if (head.getAttribute('aria-expanded') !== 'true') fireEvent.click(head);
+  return head.closest('li') as HTMLElement;
+};
+
 describe('setting up', () => {
   it('shows who spells in turn order, each at their own level with what it suits', () => {
     const { onChange, onSettings } = open(newGame(['ida', 'bo', 'far']));
-    const seat = screen.getByRole('group', { name: 'Idas niveau' });
+    // Each row says it all at once, folded, so every player fits the first screen.
+    expect(
+      screen.getByRole('button', {
+        name: `Ida, niveau 1, ca. 0.–1. klasse, 0 af ${String(words[1].length)} ord klaret`,
+      }),
+    ).toHaveAttribute('aria-expanded', 'false');
+    const seat = within(row('Ida')).getByRole('group', { name: 'Idas niveau' });
     expect(seat).toHaveTextContent('Niveau 1');
     expect(seat).toHaveTextContent('ca. 0.–1. klasse');
     expect(seat).toHaveTextContent('fx sol · bil');
     expect(within(seat).getByRole('button', { name: 'Lettere niveau' })).toBeDisabled();
     fireEvent.click(within(seat).getByRole('button', { name: 'Sværere niveau' }));
     expect(onSettings).toHaveBeenLastCalledWith(0, own(2));
-    const grownUp = screen.getByRole('group', { name: 'Fars niveau' });
+    // One row is open at a time.
+    const grownUp = within(row('Far')).getByRole('group', { name: 'Fars niveau' });
+    expect(screen.queryByRole('group', { name: 'Idas niveau' })).not.toBeInTheDocument();
     expect(grownUp).toHaveTextContent('for voksne');
     fireEvent.click(within(grownUp).getByRole('button', { name: 'Lettere niveau' }));
     expect(onSettings).toHaveBeenLastCalledWith(2, own(13));
+    row('Bo');
+    click('Flyt Bo en plads tilbage');
+    expect(last(onChange).seats).toEqual(['ida', 'far', 'bo']);
+    expect(screen.getByRole('button', { name: 'Flyt Bo en plads tilbage' })).toBeDisabled();
     click('Flyt Bo en plads frem');
-    expect(last(onChange).seats).toEqual(['bo', 'ida', 'far']);
+    expect(last(onChange).seats).toEqual(['ida', 'bo', 'far']);
+    // Tapped again, a row folds.
+    fireEvent.click(screen.getByRole('button', { name: /^Bo, / }));
+    expect(screen.queryByRole('group', { name: /niveau/ })).not.toBeInTheDocument();
   });
 
   it('keeps a guest’s level in the game only, starting at the grown-ups’ level', () => {
@@ -179,15 +201,16 @@ describe('setting up', () => {
       people: [ida, anna],
       settings: [own(1), own(14)],
     });
-    const guest = screen.getByRole('group', { name: 'Annas niveau' });
+    const guest = row('Anna');
     fireEvent.click(within(guest).getByRole('button', { name: 'Sværere niveau' }));
     expect(onSettings).not.toHaveBeenCalled();
     expect(last(onChange).levels).toEqual({ 'gaest-anna': 15 });
     expect(guest).toHaveTextContent('Niveau 15');
     expect(guest).toHaveTextContent('for mestre');
     expect(within(guest).getByRole('button', { name: 'Sværere niveau' })).toBeDisabled();
-    // A guest has nothing kept, so no words done are counted.
+    // A guest has nothing kept, so no words done are counted, and nothing can be reset.
     expect(guest).not.toHaveTextContent('klaret');
+    expect(within(guest).queryByRole('button', { name: 'Nulstil' })).not.toBeInTheDocument();
   });
 
   it('shows on each level how far a player is through it, and a gold tick once all is done', () => {
@@ -195,10 +218,10 @@ describe('setting up', () => {
       people: [ida, bo],
       settings: [own(1, every(1)), own(2, ['mus', 'hjem'])],
     });
-    const done = screen.getByRole('group', { name: 'Idas niveau' });
+    const done = row('Ida');
     expect(done).toHaveTextContent('Alle ord klaret');
-    expect(done.querySelector('.diktat-seal')).not.toBeNull();
-    const going = screen.getByRole('group', { name: 'Bos niveau' });
+    expect(done.querySelector('.seal')).not.toBeNull();
+    const going = row('Bo');
     expect(going).toHaveTextContent(`0 af ${String(words[2].length)} ord klaret`);
     // A level stepped to shows how far they are there.
     fireEvent.click(within(going).getByRole('button', { name: 'Lettere niveau' }));
@@ -211,23 +234,28 @@ describe('setting up', () => {
       settings: [own(1, ['mus', 'ko', 'hjem']), own(2)],
     });
     // Nothing to reset where nothing is ticked.
-    const going = screen.getByRole('group', { name: 'Bos niveau' });
-    expect(within(going).queryByRole('button', { name: /klaret/ })).not.toBeInTheDocument();
-    const of = String(words[1].length);
-    click(`2 af ${of} ord klaret Tryk for at nulstille`);
+    expect(within(row('Bo')).queryByRole('button', { name: 'Nulstil' })).not.toBeInTheDocument();
+    const seat = row('Ida');
+    expect(seat).toHaveTextContent(`2 af ${String(words[1].length)} ord klaret`);
+    fireEvent.click(within(seat).getByRole('button', { name: 'Nulstil' }));
     const ask = screen.getByRole('alertdialog', {
       name: 'Nulstil Idas 2 flueben på niveau 1? Niveauet begynder så forfra.',
     });
     fireEvent.click(within(ask).getByRole('button', { name: 'Annullér' }));
     expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
     expect(onSettings).not.toHaveBeenCalled();
-    // Asking, then choosing another level, asks no more.
-    click(`2 af ${of} ord klaret Tryk for at nulstille`);
-    const seat = screen.getByRole('group', { name: 'Idas niveau' });
+    // Asking, then choosing another level, asks no more; nor tapping it again, nor folding.
+    fireEvent.click(within(seat).getByRole('button', { name: 'Nulstil' }));
     fireEvent.click(within(seat).getByRole('button', { name: 'Sværere niveau' }));
     expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
     fireEvent.click(within(seat).getByRole('button', { name: 'Lettere niveau' }));
-    click(`2 af ${of} ord klaret Tryk for at nulstille`);
+    fireEvent.click(within(seat).getByRole('button', { name: 'Nulstil' }));
+    fireEvent.click(within(seat).getAllByRole('button', { name: 'Nulstil' })[0] as HTMLElement);
+    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
+    fireEvent.click(within(seat).getByRole('button', { name: 'Nulstil' }));
+    fireEvent.click(screen.getByRole('button', { name: /^Ida, / }));
+    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
+    fireEvent.click(within(row('Ida')).getByRole('button', { name: 'Nulstil' }));
     fireEvent.click(
       within(screen.getByRole('alertdialog')).getByRole('button', { name: 'Nulstil' }),
     );
@@ -310,7 +338,7 @@ describe('playing', () => {
     expect(back).toHaveTextContent(/^Ord 1 af 3.*Idas ord$/);
     // No marks yet: nothing under anyone's name until their first word is judged.
     expect(screen.getByRole('listitem', { name: 'Ida, staver' })).toBeInTheDocument();
-    expect(document.querySelector('.diktat-mark')).toBeNull();
+    expect(document.querySelector('.mark')).toBeNull();
     // "Vend kortet" names no reader, so it shows no face.
     const turn = screen.getByRole('button', { name: 'Vend kortet' });
     expect(turn.querySelector('.avatar')).toBeNull();
@@ -390,8 +418,8 @@ describe('playing', () => {
     expect(screen.getByText('Rigtigt!')).toBeInTheDocument();
     expect(said()).toBe('Rigtigt. En stjerne til Ida.');
     const seat = screen.getByRole('listitem', { name: 'Ida, 1 rigtigt, 0 forkerte, staver' });
-    expect(seat.querySelectorAll('.diktat-mark[data-mark="right"]')).toHaveLength(1);
-    expect(document.querySelectorAll('.diktat-mark')).toHaveLength(1);
+    expect(seat.querySelectorAll('.mark[data-mark="right"]')).toHaveLength(1);
+    expect(document.querySelectorAll('.mark')).toHaveLength(1);
     expect(last(onChange).cards[0]?.result).toBe('right');
     expect(
       screen.getByRole('button', { name: 'Fortryd: Idas ord var rigtigt' }),
@@ -405,7 +433,7 @@ describe('playing', () => {
     expect(screen.getByText('Sådan staves det')).toBeInTheDocument();
     expect(said()).toBe('Sådan staves det: m, u, s.');
     const seat = screen.getByRole('listitem', { name: 'Ida, 0 rigtige, 1 forkert, staver' });
-    expect(seat.querySelectorAll('.diktat-mark[data-mark="missed"]')).toHaveLength(1);
+    expect(seat.querySelectorAll('.mark[data-mark="missed"]')).toHaveLength(1);
   });
 
   it('takes the judgement back, the card face up again with the same word', () => {
@@ -479,28 +507,28 @@ describe('playing', () => {
     expect(onSettings).toHaveBeenCalledWith(0, own(1, every(1)));
     expect(screen.getByRole('button', { name: /^Ida har klaret/ })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /^Anna har klaret/ })).not.toBeInTheDocument();
-    expect(document.querySelectorAll('.diktat-through')).toHaveLength(1);
+    expect(document.querySelectorAll('.sheet-through')).toHaveLength(1);
   });
 
   it('grows a new mark into its place, and with reduced motion simply shows it', () => {
     open(playing());
     spell('right');
-    expect(document.querySelector<HTMLElement>('.diktat-mark')?.style.opacity).toBe('0');
+    expect(document.querySelector<HTMLElement>('.mark')?.style.opacity).toBe('0');
     cleanup();
     open(playing(), { still: true });
     spell('right');
-    expect(document.querySelector<HTMLElement>('.diktat-mark')?.style.opacity).toBe('1');
+    expect(document.querySelector<HTMLElement>('.mark')?.style.opacity).toBe('1');
   });
 
   it('keeps a place for every word, in two even rows above five', () => {
     open(playing());
-    const one = document.querySelector<HTMLElement>('.diktat-marks');
+    const one = document.querySelector<HTMLElement>('.marks');
     expect(one?.dataset.rows).toBe('1');
     expect(one?.style.getPropertyValue('--columns')).toBe('2');
     cleanup();
     const seven = ['mus', 'ko', 'is', 'bus', 'hus', 'ål', 'bål'];
     open(begin(withEach(newGame(['ida']), 7), { ida: seven }, levels), { people: [ida] });
-    const two = document.querySelector<HTMLElement>('.diktat-marks');
+    const two = document.querySelector<HTMLElement>('.marks');
     expect(two?.dataset.rows).toBe('2');
     expect(two?.style.getPropertyValue('--columns')).toBe('4');
   });
@@ -530,9 +558,9 @@ describe('the end', () => {
       'Bo, niveau 6, 1 rigtigt, 1 forkert: hjem øves, bold rigtigt',
       'Far, niveau 14, 1 rigtigt, 1 forkert: rekonvalescens rigtigt, niveau øves',
     ]);
-    const bo = [...(rows[1] as HTMLElement).querySelectorAll<HTMLElement>('.diktat-mark')];
+    const bo = [...(rows[1] as HTMLElement).querySelectorAll<HTMLElement>('.mark')];
     expect(bo.map((mark) => mark.dataset.mark)).toEqual(['missed', 'right']);
-    expect(document.querySelector('.diktat-words')).toHaveAttribute('lang', 'da');
+    expect(document.querySelector('.sheet-items')).toHaveAttribute('lang', 'da');
   });
 
   it('in a contest, crowns the most words right and puts the sheet in order of place', () => {
@@ -548,7 +576,7 @@ describe('the end', () => {
       'Nummer 2: Bo, niveau 6, 0 rigtige, 2 forkerte: hjem øves, bold øves',
     ]);
     expect(
-      [...document.querySelectorAll('.diktat-place')].map((place) => place.textContent),
+      [...document.querySelectorAll('.sheet-place')].map((place) => place.textContent),
     ).toEqual(['1', '2', '2']);
   });
 
@@ -600,7 +628,7 @@ describe('the end', () => {
     expect(game.phase).toBe('play');
     expect(game.seats).toEqual(['bo', 'far', 'ida']);
     // The stars were of the game before: the new one begins with none.
-    expect(document.querySelector('.diktat-mark')).toBeNull();
+    expect(document.querySelector('.mark')).toBeNull();
     expect(screen.getByRole('listitem', { name: 'Ida' })).toBeInTheDocument();
   });
 

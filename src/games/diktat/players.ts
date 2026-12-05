@@ -1,6 +1,7 @@
 import { schoolGrade } from '../../family/age';
 import type { Profile } from '../../family/family';
-import { below, fair, type Random } from '../../lib/random';
+import { fair, type Random } from '../../lib/random';
+import * as ticks from '../../lib/ticks';
 import { grownUpLevel, isLevel, levelForGrade, levels, type Level } from './levels';
 import { wordOf, words } from './words';
 
@@ -69,39 +70,30 @@ export function withLevel(settings: PlayerSettings, level: Level): PlayerSetting
 
 /** The words just dealt remembered, the oldest let go. */
 export function withDealt(settings: PlayerSettings, dealt: readonly string[]): PlayerSettings {
-  const kept = settings.recent.filter((id) => !dealt.includes(id));
-  return { ...settings, recent: [...kept, ...dealt].slice(-recentKept) };
+  return { ...settings, recent: ticks.withDealt(settings.recent, dealt, recentKept) };
 }
 
 /** The words spelled right the first time in a game ticked, for good. */
 export function withSpelled(settings: PlayerSettings, right: readonly string[]): PlayerSettings {
-  const fresh = right.filter(
-    (id, at) => !settings.spelled.includes(id) && right.indexOf(id) === at,
-  );
-  return fresh.length === 0 ? settings : { ...settings, spelled: [...settings.spelled, ...fresh] };
+  const spelled = ticks.withTicked(settings.spelled, right);
+  return spelled === settings.spelled ? settings : { ...settings, spelled };
 }
+
+/** A level's words, by their ids. */
+const idsOf = (level: Level) => words[level].map((word) => word.word);
 
 /**
  * A level's ticks taken off, as the owner asked, so a level can be counted afresh: after trying
  * it out, or when someone played as another. The other levels keep theirs.
  */
 export function withoutLevel(settings: PlayerSettings, level: Level): PlayerSettings {
-  const spelled = settings.spelled.filter((id) => wordOf(id)?.level !== level);
-  return spelled.length === settings.spelled.length ? settings : { ...settings, spelled };
-}
-
-/** How far a player is through a level: the words ticked, of all its words, and whether all. */
-export interface Progress {
-  done: number;
-  of: number;
-  all: boolean;
+  const spelled = ticks.withoutTicks(settings.spelled, idsOf(level));
+  return spelled === settings.spelled ? settings : { ...settings, spelled };
 }
 
 /** How far a player is through a level. */
-export function progress(settings: PlayerSettings, level: Level): Progress {
-  const all = words[level];
-  const done = all.filter((word) => settings.spelled.includes(word.word)).length;
-  return { done, of: all.length, all: done === all.length };
+export function progress(settings: PlayerSettings, level: Level): ticks.Progress {
+  return ticks.progress(settings.spelled, idsOf(level));
 }
 
 /** The next level, offered once every word of the level played, the player's own, is ticked. */
@@ -123,20 +115,5 @@ export function deal(
   kept: Pick<PlayerSettings, 'recent' | 'spelled'>,
   random: Random = fair,
 ): string[] {
-  const { recent, spelled } = kept;
-  const all = words[level].map((word) => word.word);
-  const drawn: string[] = [];
-  const take = (ids: string[]) => {
-    const fresh = ids.filter((id) => !recent.includes(id));
-    while (drawn.length < count && fresh.length > 0) {
-      const [id] = fresh.splice(below(fresh.length, random), 1);
-      drawn.push(id as string);
-    }
-    for (const id of recent) {
-      if (drawn.length < count && ids.includes(id)) drawn.push(id);
-    }
-  };
-  take(all.filter((id) => !spelled.includes(id)));
-  take(all.filter((id) => spelled.includes(id)));
-  return drawn;
+  return ticks.deal([idsOf(level)], count, { recent: kept.recent, ticked: kept.spelled }, random);
 }

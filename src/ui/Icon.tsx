@@ -199,6 +199,97 @@ const drawings = {
       {dot(17, 17, 1.2)}
     </>
   ),
+  /** Said aloud: a speech bubble with three dots, the quiz's turn badge. */
+  speak: (
+    <>
+      <path d="M5.5 4.5h13a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H11l-4.5 3.5v-3.5h-1a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2z" />
+      {dot(8.5, 10.5, 1.2)}
+      {dot(12, 10.5, 1.2)}
+      {dot(15.5, 10.5, 1.2)}
+    </>
+  ),
+  /** A quiz card with a question mark: questions each. */
+  qcard: (
+    <>
+      <rect x="5.5" y="3" width="13" height="18" rx="2" />
+      <path d="M9.8 9.6a2.2 2.2 0 1 1 3.2 2c-.7.3-1 .9-1 1.6v.4" />
+      {dot(12, 16.6, 1.2)}
+    </>
+  ),
+  /** Not known: a question mark in a broken ring. */
+  unknown: (
+    <>
+      <circle cx="12" cy="12" r="8.8" strokeDasharray="3.1 2.4" />
+      <path d="M9.6 9.7a2.4 2.4 0 1 1 3.5 2.1c-.7.4-1.1 1-1.1 1.8v.3" />
+      {dot(12, 16.8, 1.2)}
+    </>
+  ),
+  /** A light that came on: a question missed, now known. */
+  bulb: (
+    <path d="M9.3 17.5h5.4M10 20.5h4M12 3.5a6 6 0 0 0-3.7 10.7c.5.4.7 1 .7 1.6v1.7h6v-1.7c0-.6.2-1.2.7-1.6A6 6 0 0 0 12 3.5z" />
+  ),
+  /** The quiz's topics. Animals: a paw, its toes filled and apart, so they stay apart small. */
+  paw: (
+    <>
+      <path d="M8.2 16.2c0-2.4 1.7-4.2 3.8-4.2s3.8 1.8 3.8 4.2c0 1.9-1.6 3.4-3.8 3.4s-3.8-1.5-3.8-3.4z" />
+      {dot(4.9, 10.4, 1.75)}
+      {dot(8.9, 5.9, 1.75)}
+      {dot(15.1, 5.9, 1.75)}
+      {dot(19.1, 10.4, 1.75)}
+    </>
+  ),
+  /** Nature and weather: a leaf. */
+  leaf: <path d="M5 19.5c-.4-8.6 5-14 14.5-14.5.4 9.4-5 14.5-14.5 14.5zM5 19.5l8.5-8.5" />,
+  /** The body: a bust with a small heart. */
+  body: (
+    <>
+      <circle cx="12" cy="5.6" r="2.7" />
+      <path d="M5 21v-2.6a7 7 0 0 1 14 0V21" />
+      <path
+        d="M12 17.6l-1.9-1.8a1.15 1.15 0 0 1 1.9-1.3 1.15 1.15 0 0 1 1.9 1.3z"
+        className="icon-fill"
+      />
+    </>
+  ),
+  /** Space: a planet, its tilted ring broken where it passes behind. */
+  planet: (
+    <>
+      <circle cx="12" cy="12" r="5" />
+      <path
+        d="M6.06 9.36A10.5 3.2 0 0 0 1.5 12a10.5 3.2 0 0 0 21 0 10.5 3.2 0 0 0-4.56-2.64"
+        transform="rotate(-25 12 12)"
+      />
+    </>
+  ),
+  /** Denmark: a flag with an open, waving fly edge, the cross towards the hoist. */
+  flag: <path d="M5.5 21V3M5.5 4h14c-1.3 1.6-1.3 3.4 0 5s1.3 3.4 0 5H5.5M10.5 4v10M5.5 9h13.6" />,
+  /** The world: a globe. */
+  globe: (
+    <>
+      <circle cx="12" cy="12" r="8.5" />
+      <path d="M3.5 12h17M12 3.5c-2.5 2.4-3.7 5.2-3.7 8.5s1.2 6.1 3.7 8.5c2.5-2.4 3.7-5.2 3.7-8.5S14.5 5.9 12 3.5z" />
+    </>
+  ),
+  /** Inventions and technology: a wrench. */
+  wrench: (
+    <path d="M14.6 3.8a4.6 4.6 0 0 0-4.8 6.1l-5.6 5.6a2 2 0 0 0 2.9 2.9l5.6-5.6a4.6 4.6 0 0 0 6.1-4.8l-2.6 2.6-2.5-.6-.6-2.5z" />
+  ),
+  /** Food: an apple. */
+  apple: (
+    <path d="M12 7.6c-2-1.4-6.1-1.2-6.9 3-.8 4.3 1.9 9.6 4.7 9.6 1 0 1.3-.6 2.2-.6s1.2.6 2.2.6c2.8 0 5.5-5.3 4.7-9.6-.8-4.2-4.9-4.4-6.9-3zM12 7.6c0-2.1.9-3.4 2.6-4.1" />
+  ),
+  /** Language: "Aa". */
+  letters: (
+    <path d="M3 18.5 7.6 5.5l4.6 13M4.8 14h5.6M20.5 18.5v-6.3a2.9 2.9 0 0 0-5.4-1.4M20.5 15c-1.1-.9-5-1-5.2 1.4-.2 2.5 3.8 2.7 5.2.1" />
+  ),
+  /** Sport and play: a ball, its middle patch filled, five seams stopping short of the rim. */
+  ball: (
+    <>
+      <circle cx="12" cy="12" r="8.5" />
+      <path d="M12 8.9l2.95 2.14-1.13 3.47h-3.64l-1.13-3.47z" className="icon-fill" />
+      <path d="M12 8.9V5.8M14.95 11.04l2.95-.96M13.82 14.51l1.82 2.51M10.18 14.51l-1.82 2.51M9.05 11.04l-2.95-.96" />
+    </>
+  ),
   /** Choose below: an arrow down onto three boxes. */
   pickDown: (
     <>

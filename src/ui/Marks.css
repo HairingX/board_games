@@ -1,0 +1,76 @@
+/*
+ * A player's marks for this game: a place for every item they were dealt, in one row up to five
+ * and two even rows above, its height fixed, so nothing moves as marks come. Each mark is as
+ * large as its room lets it be, up to a largest size: a filled star for an item right, an open
+ * one for an item missed, never colour alone.
+ */
+.marks {
+  --mark-max: 13px;
+  --mark-gap: 2px;
+
+  display: grid;
+  grid-template-columns: repeat(var(--columns), minmax(0, var(--mark-max)));
+  gap: var(--mark-gap);
+  align-content: center;
+  justify-content: center;
+  justify-self: stretch;
+  height: 19px;
+}
+
+.marks[data-rows='2'] {
+  --mark-max: 9px;
+  --mark-gap: 1px;
+}
+
+.mark {
+  display: grid;
+  aspect-ratio: 1;
+}
+
+.mark .icon {
+  width: 100%;
+  height: auto;
+  stroke-width: 2.6;
+}
+
+.mark[data-mark='right'] {
+  color: var(--tile-ink);
+}
+
+.mark[data-mark='right'] .icon {
+  fill: currentColor;
+}
+
+.mark[data-mark='missed'] {
+  color: var(--text-muted);
+}
+
+/* Too many to see as stars: the stars right as a number, "★ 7". */
+.marks-count {
+  display: inline-flex;
+  gap: 3px;
+  align-items: center;
+  justify-content: center;
+  height: 19px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--tile-ink);
+  font-variant-numeric: lining-nums;
+}
+
+.marks-count .icon {
+  width: 12px;
+  height: 12px;
+  fill: currentColor;
+  stroke-width: 2.4;
+}
+
+/* On the turn card, in its accent. */
+.turn-seat[data-active='true'] .mark[data-mark='right'],
+.turn-seat[data-active='true'] .marks-count {
+  color: var(--game-accent);
+}
+
+.turn-seat[data-active='true'] .mark[data-mark='missed'] {
+  color: color-mix(in oklab, var(--on-game) 70%, transparent);
+}

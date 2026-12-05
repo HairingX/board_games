@@ -13,12 +13,7 @@ const da = {
   // Before the game.
   spellersTitle: 'Hvem staver',
   inOrder: 'i denne rækkefølge',
-  moveUp: (name: string) => `Flyt ${name} en plads frem`,
-  moveDown: (name: string) => `Flyt ${name} en plads tilbage`,
   level: (level: number) => `Niveau ${formatNumber('da', level)}`,
-  levelOf: (name: string) => `${genitive('da', name)} niveau`,
-  easier: 'Lettere niveau',
-  harder: 'Sværere niveau',
   /** Which grade a level suits, as guidance: "ca. 1.–2. klasse". */
   grade: (from: number, to: number) =>
     from === to
@@ -27,7 +22,6 @@ const da = {
   /** Whom the levels beyond school suit. */
   beyond: { upper: 'gymnasieniveau', adult: 'for voksne', master: 'for mestre' },
   /** Before a level's two examples: "fx ko · tre". */
-  forExample: 'fx',
   roundTitle: 'Antal ord',
   wordsEach: 'Ord til hver',
   fewerWords: 'Et ord færre',
@@ -64,8 +58,6 @@ const da = {
   letters: (letters: readonly string[]) => letters.join(', '),
 
   // The answers.
-  right: 'Rigtigt',
-  wrong: 'Forkert',
   rightSaid: (name: string) => `Rigtigt: en stjerne til ${name}`,
   wrongSaid: (name: string) => `Forkert: ${name} kan prøve ordet igen til sidst`,
   rightAgainSaid: (name: string) => `Rigtigt: ${name} har rettet det`,
@@ -82,7 +74,6 @@ const da = {
   turnCard: 'Vend kortet',
   nextWord: 'Næste ord',
   turnOf: (name: string) => `${genitive('da', name)} tur`,
-  undo: 'Fortryd',
   undoSaid: (name: string, right: boolean) =>
     `Fortryd: ${genitive('da', name)} ord var ${right ? 'rigtigt' : 'forkert'}`,
   seeWords: 'Se ordene',
@@ -93,7 +84,6 @@ const da = {
   spelledAlone: (name: string, words: number) =>
     `${name} har stavet ${formatNumber('da', words)} ord`,
   sheetTitle: 'Ordene',
-  levelSmall: (level: number) => `niveau ${formatNumber('da', level)}`,
   againMark: 'igen',
   sheetSaid: (name: string, level: number, right: number, missed: number, words: string) =>
     `${name}, niveau ${formatNumber('da', level)}, ${tallyDa(right, missed)}: ${words}`,
@@ -113,12 +103,9 @@ const da = {
   /** How far a player is through a level: the words spelled right the first time, of all. */
   progress: (done: number, of: number) =>
     `${formatNumber('da', done)} af ${formatNumber('da', of)} ord klaret`,
-  /** Said after the words done, to screen readers: tapping them offers to count afresh. */
-  resetHint: 'Tryk for at nulstille',
   /** Asked before a level's ticks are taken off. */
   resetQuestion: (name: string, done: number, level: number) =>
     `Nulstil ${genitive('da', name)} ${formatNumber('da', done)} flueben på niveau ${formatNumber('da', level)}? Niveauet begynder så forfra.`,
-  resetYes: 'Nulstil',
   /** Every word of a level spelled right the first time. */
   levelDone: 'Alle ord klaret',
   /** On the corrected sheet, once a player has every word of their level. */
@@ -138,18 +125,12 @@ export const text: Translations<typeof da> = {
   en: {
     spellersTitle: 'Who spells',
     inOrder: 'in this order',
-    moveUp: (name) => `Move ${name} one place earlier`,
-    moveDown: (name) => `Move ${name} one place later`,
     level: (level) => `Level ${formatNumber('en', level)}`,
-    levelOf: (name) => `${genitive('en', name)} level`,
-    easier: 'Easier level',
-    harder: 'Harder level',
     grade: (from, to) =>
       from === to
         ? `about age ${formatNumber('en', from + 6)}–${formatNumber('en', from + 7)}`
         : `about age ${formatNumber('en', from + 6)}–${formatNumber('en', to + 7)}`,
     beyond: { upper: 'upper secondary', adult: 'for grown-ups', master: 'for masters' },
-    forExample: 'e.g.',
     roundTitle: 'How many words',
     wordsEach: 'Words each',
     fewerWords: 'One word fewer',
@@ -176,8 +157,6 @@ export const text: Translations<typeof da> = {
     wordSaid: (word, letters) => `The word: ${word}. Spelt ${letters}.`,
     letters: (letters) => letters.join(', '),
 
-    right: 'Right',
-    wrong: 'Wrong',
     rightSaid: (name) => `Right: a star for ${name}`,
     wrongSaid: (name) => `Wrong: ${name} can try the word again at the end`,
     rightAgainSaid: (name) => `Right: ${name} put it right`,
@@ -192,7 +171,6 @@ export const text: Translations<typeof da> = {
     turnCard: 'Turn the card',
     nextWord: 'Next word',
     turnOf: (name) => `${genitive('en', name)} turn`,
-    undo: 'Undo',
     undoSaid: (name, right) =>
       `Undo: ${genitive('en', name)} word was ${right ? 'right' : 'wrong'}`,
     seeWords: 'See the words',
@@ -203,7 +181,6 @@ export const text: Translations<typeof da> = {
     spelledAlone: (name, words) =>
       `${name} spelt ${formatNumber('en', words)} ${plural('en', words, { one: 'word', other: 'words' })}`,
     sheetTitle: 'The words',
-    levelSmall: (level) => `level ${formatNumber('en', level)}`,
     againMark: 'again',
     sheetSaid: (name, level, right, missed, words) =>
       `${name}, level ${formatNumber('en', level)}, ${tallyEn(right, missed)}: ${words}`,
@@ -223,10 +200,8 @@ export const text: Translations<typeof da> = {
       `${name} has done every word at their level. Try level ${formatNumber('en', level)} next time`,
     progress: (done, of) =>
       `${formatNumber('en', done)} of ${formatNumber('en', of)} ${plural('en', of, { one: 'word', other: 'words' })} done`,
-    resetHint: 'Tap to reset',
     resetQuestion: (name, done, level) =>
       `Reset ${genitive('en', name)} ${formatNumber('en', done)} ${plural('en', done, { one: 'tick', other: 'ticks' })} at level ${formatNumber('en', level)}? The level then begins afresh.`,
-    resetYes: 'Reset',
     levelDone: 'Every word done',
     allDone: (of, level) =>
       `All ${formatNumber('en', of)} ${plural('en', of, { one: 'word', other: 'words' })} at level ${formatNumber('en', level)} done`,

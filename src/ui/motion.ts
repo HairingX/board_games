@@ -50,6 +50,14 @@ export const motionTokens = {
    * everyone's words follow at the end.
    */
   diktat: { mark: 0.3, press: 1.15, follow: 0.15 },
+  /**
+   * The quiz in the car, where nothing may sway while a question is up: the beat, in seconds,
+   * before a shown answer's marks come; how long the light "Nu er det Bos tur" stays on a new
+   * card; the rows' one nudge when "Vis svaret" is tapped with nothing chosen, in seconds and
+   * pixels; and how far, in pixels, a card answered moves aside and the next rises, a short way,
+   * as a large sweep in a moving car is a cue for car sickness.
+   */
+  quiz: { reveal: 0.3, handOver: 1.5, nudge: { seconds: 0.24, by: 4 }, aside: 24, rise: 12 },
   /** How much something gives way under the finger. */
   press: { scale: 0.97 },
   /**

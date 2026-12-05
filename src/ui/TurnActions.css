@@ -1,0 +1,269 @@
+/* The actions of a game played from a pile of cards, where the thumb is, in fixed places. */
+.turn-actions {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr);
+  gap: var(--space-2);
+}
+
+.turn-actions[data-pair='true'] {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+
+.turn-tile,
+.turn-wide,
+.turn-answer {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  padding: 0 10px;
+  font: inherit;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--surface-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow);
+  cursor: pointer;
+  transition: transform var(--duration-press) var(--ease-spring);
+}
+
+.turn-tile::after,
+.turn-wide::after,
+.turn-answer::after {
+  content: '';
+  position: absolute;
+  inset: 4px;
+  pointer-events: none;
+  border: 1px solid var(--frame-line);
+  border-radius: calc(var(--radius-md) - 4px);
+}
+
+.turn-tile:active,
+.turn-wide:active,
+.turn-answer:active {
+  transform: scale(var(--press-scale));
+}
+
+/* The two answers: paper tiles, neither favoured, only the tick coloured; nothing red. */
+.turn-answer {
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.turn-answer-word {
+  display: inline-flex;
+  gap: var(--space-2);
+  align-items: center;
+  font-family: var(--font-display);
+  font-size: 28px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.turn-answer-word .icon {
+  width: 30px;
+  height: 30px;
+  stroke-width: 2.4;
+}
+
+.turn-answer[data-verdict='right'] .icon {
+  color: var(--success);
+}
+
+/* The narrow tile: a verb with its icon, and whose and which mark smaller under it. */
+.turn-tile {
+  flex-direction: column;
+  gap: 6px;
+  padding: 0 6px;
+}
+
+.turn-tile-word {
+  display: inline-flex;
+  gap: var(--space-1);
+  align-items: center;
+  font-size: 14px;
+  font-weight: 750;
+  line-height: 1.1;
+  text-align: center;
+}
+
+.turn-tile-word .icon {
+  width: 17px;
+  height: 17px;
+  stroke-width: 2.1;
+  color: var(--tile-ink);
+}
+
+.turn-tile-what {
+  display: inline-flex;
+  gap: var(--space-1);
+  align-items: center;
+  color: var(--tile-ink);
+}
+
+.turn-tile-what .avatar {
+  width: 20px;
+  height: 20px;
+  font-size: 0.68rem;
+}
+
+.turn-tile-what .icon {
+  width: 15px;
+  height: 15px;
+  stroke-width: 2.2;
+}
+
+.turn-tile-what [data-right] {
+  display: grid;
+}
+
+.turn-tile-what [data-right='true'] {
+  color: var(--success);
+}
+
+.turn-tile-big {
+  display: grid;
+  place-items: center;
+  color: var(--tile-ink);
+}
+
+.turn-tile-big .icon {
+  width: 26px;
+  height: 26px;
+}
+
+.turn-tile small {
+  font-size: 11.5px;
+  font-weight: 650;
+  color: var(--text-muted);
+}
+
+/* The wide button: the one thing to do, in the game's colour. */
+.turn-wide {
+  gap: 10px;
+  color: var(--on-game);
+  background: var(--game);
+  border-color: var(--game-accent);
+}
+
+/* A wide button that only asks for something first: paper, not favoured. */
+.turn-wide[data-paper='true'] {
+  color: var(--text);
+  background: var(--surface);
+  border-color: var(--surface-border);
+}
+
+.turn-wide-inner {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-width: 0;
+}
+
+.turn-wide-inner:has(.turn-wide-who) {
+  justify-content: flex-start;
+  padding-left: 6px;
+}
+
+.turn-wide .icon {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  stroke-width: 1.6;
+  color: var(--game-accent);
+}
+
+.turn-wide[data-paper='true'] .icon {
+  color: var(--tile-ink);
+}
+
+/* One line where it fits, as in Danish; a longer translation wraps rather than being cut. */
+.turn-wide-words {
+  min-width: 0;
+  font-family: var(--font-display);
+  font-size: 23px;
+  font-weight: 600;
+  line-height: 1.05;
+  letter-spacing: 0.005em;
+  text-wrap: balance;
+}
+
+.turn-wide-two {
+  display: grid;
+  gap: 5px;
+  justify-items: start;
+  min-width: 0;
+  max-width: 100%;
+}
+
+/* The line under: one line, or two for a long answer, never cut mid-line. */
+.turn-wide-two small {
+  display: -webkit-box;
+  max-width: 100%;
+  overflow: hidden;
+  padding-bottom: 1px;
+  font-size: 13px;
+  font-weight: 650;
+  line-height: 1.2;
+  letter-spacing: 0.01em;
+  text-align: start;
+  text-wrap: balance;
+  color: var(--game-accent);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.turn-wide[data-paper='true'] .turn-wide-two small {
+  color: var(--text-muted);
+}
+
+.turn-wide-who {
+  display: grid;
+  margin-left: auto;
+  margin-right: var(--space-2);
+}
+
+.turn-wide-who .avatar {
+  width: 36px;
+  height: 36px;
+  box-shadow: 0 0 0 1.5px var(--game-accent);
+}
+
+@media (max-height: 700px) {
+  .turn-answer-word {
+    font-size: 25px;
+  }
+
+  .turn-wide-words {
+    font-size: 22px;
+  }
+
+  .turn-wide-inner {
+    gap: 10px;
+  }
+
+  .turn-wide-inner:has(.turn-wide-who) {
+    padding-left: 2px;
+  }
+
+  .turn-wide .icon {
+    width: 24px;
+    height: 24px;
+  }
+
+  .turn-wide-who {
+    margin-right: var(--space-1);
+  }
+
+  .turn-wide-who .avatar {
+    width: 32px;
+    height: 32px;
+  }
+
+  .turn-tile-word {
+    font-size: 13px;
+  }
+}

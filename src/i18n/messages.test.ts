@@ -68,6 +68,15 @@ describe('the messages that are made from values', () => {
     expect(t.restored(day)).toBe('Sikkerhedskopien fra 18. november 2026 er hentet.');
     expect(t.talkedAbout(1)).toBe('kort snakket om');
     expect(t.waiting(2)).toBe('2 kort venter til senere');
+    expect([t.level(4), t.levelSmall(4), t.levelOf('Jonas')]).toEqual([
+      'Niveau 4',
+      'niveau 4',
+      'Jonas’ niveau',
+    ]);
+    expect([t.moveUp('Ida'), t.moveDown('Ida')]).toEqual([
+      'Flyt Ida en plads frem',
+      'Flyt Ida en plads tilbage',
+    ]);
   });
 
   it('fill in the values in English', () => {
@@ -78,6 +87,15 @@ describe('the messages that are made from values', () => {
     expect(t.lockWhy('Who’s playing?')).toMatch(/is chosen on “Who’s playing\?”\./);
     expect(t.people(1)).toBe('1 person');
     expect(t.people(3)).toBe('3 people');
+    expect([t.level(4), t.levelSmall(4), t.levelOf('Ida')]).toEqual([
+      'Level 4',
+      'level 4',
+      'Ida’s level',
+    ]);
+    expect([t.moveUp('Ida'), t.moveDown('Ida')]).toEqual([
+      'Move Ida one place earlier',
+      'Move Ida one place later',
+    ]);
     expect(t.forgotSum(17, 23)).toBe('What is 17 × 23?');
     expect(t.remove('Mille')).toBe('Remove Mille');
     expect(t.editProfile('Mille')).toBe('Edit Mille');

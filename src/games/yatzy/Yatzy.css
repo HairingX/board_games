@@ -9,7 +9,6 @@
   /* A box offering points: a tint of the game's colour. */
   --offer: color-mix(in oklab, var(--game) 9%, white);
   --zero-line: color-mix(in oklab, var(--pad-quiet) 55%, transparent);
-  --on-chosen: light-dark(var(--paper), var(--game));
   /* The dice's size, and the label row's under them. */
   --d: 54px;
   --fs: 12px;

@@ -1,6 +1,5 @@
 import { AnimatePresence } from 'motion/react';
-import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { Avatar } from '../../family/Avatar';
+import { useEffect, useRef, useState } from 'react';
 import type { Profile } from '../../family/family';
 import { isGuest } from '../../family/guests';
 import { useMessages } from '../../i18n/I18n';
@@ -15,7 +14,9 @@ import { useWakeLock } from '../../lib/wakeLock';
 import { GameHeader } from '../../ui/GameHeader';
 import { GameName } from '../../ui/GameName';
 import { Icon } from '../../ui/Icon';
+import { Marks } from '../../ui/Marks';
 import { SoundMenu } from '../../ui/SoundMenu';
+import { AnswerPair, TurnActions, UndoTile, WideButton } from '../../ui/TurnActions';
 import { TurnCard } from '../../ui/TurnCard';
 import { TurnStrip } from '../../ui/TurnStrip';
 import { useSettle } from '../../ui/useSettle';
@@ -47,7 +48,6 @@ import {
   type Verdict,
 } from './game';
 import type { Level } from './levels';
-import { Marks } from './Marks';
 import {
   deal,
   progress,
@@ -59,6 +59,7 @@ import {
 } from './players';
 import { text } from './text';
 import { lettersOf, wordOf, type Word } from './words';
+import '../../ui/TurnTable.css';
 import './Diktat.css';
 
 /** A guest has had no words and ticked none: nothing is kept for them. */
@@ -244,10 +245,11 @@ export function DiktatTable({
   })();
 
   const undoTile = lastJudged ? (
-    <button
-      type="button"
-      className="diktat-tile"
-      aria-label={t.undoSaid(lastJudged.speller.name, lastJudged.result === 'right')}
+    <UndoTile
+      who={lastJudged.speller}
+      right={lastJudged.result === 'right'}
+      missed="pencil"
+      label={t.undoSaid(lastJudged.speller.name, lastJudged.result === 'right')}
       onClick={() => {
         act(() => {
           const undone = undo(game);
@@ -257,18 +259,7 @@ export function DiktatTable({
           setSaid('');
         });
       }}
-    >
-      <span className="diktat-tile-word" aria-hidden="true">
-        <Icon name="undo" />
-        {t.undo}
-      </span>
-      <span className="diktat-tile-what" aria-hidden="true">
-        <Avatar profile={lastJudged.speller} size="tiny" />
-        <span data-right={lastJudged.result === 'right'}>
-          <Icon name={lastJudged.result === 'right' ? 'check' : 'pencil'} />
-        </span>
-      </span>
-    </button>
+    />
   ) : (
     <span />
   );
@@ -281,35 +272,16 @@ export function DiktatTable({
     return card === undefined ? null : person(card.speller);
   })();
 
-  const wide = (icon: ReactNode, words: string, under: string | null, who: Profile | null) => (
-    <span className="diktat-wide-inner" aria-hidden="true">
-      {icon}
-      {under === null ? (
-        <span className="diktat-wide-words">{words}</span>
-      ) : (
-        <span className="diktat-wide-two">
-          <span className="diktat-wide-words">{words}</span>
-          <small>{under}</small>
-        </span>
-      )}
-      {who && (
-        <span className="diktat-wide-who">
-          <Avatar profile={who} size="tiny" />
-        </span>
-      )}
-    </span>
-  );
-
   const actions = (() => {
     if (judged) {
       if (isLastCard(game)) {
         return (
-          <div className="diktat-actions">
+          <TurnActions>
             {undoTile}
-            <button
-              type="button"
-              className="diktat-wide"
-              aria-label={t.seeWords}
+            <WideButton
+              icon="arrow"
+              words={t.seeWords}
+              label={t.seeWords}
               onClick={() => {
                 act(() => {
                   if (!retry) {
@@ -324,20 +296,20 @@ export function DiktatTable({
                   setSaid('');
                 });
               }}
-            >
-              {wide(<Icon name="arrow" />, t.seeWords, null, null)}
-            </button>
-          </div>
+            />
+          </TurnActions>
         );
       }
       const who = nextSpeller as Profile;
       return (
-        <div className="diktat-actions">
+        <TurnActions>
           {undoTile}
-          <button
-            type="button"
-            className="diktat-wide"
-            aria-label={`${t.nextWord}: ${t.turnOf(who.name)}`}
+          <WideButton
+            icon="arrow"
+            words={t.nextWord}
+            under={t.turnOf(who.name)}
+            who={who}
+            label={`${t.nextWord}: ${t.turnOf(who.name)}`}
             onClick={() => {
               act(() => {
                 sound.chime(cupDown);
@@ -346,20 +318,18 @@ export function DiktatTable({
                 setSaid('');
               });
             }}
-          >
-            {wide(<Icon name="arrow" />, t.nextWord, t.turnOf(who.name), who)}
-          </button>
-        </div>
+          />
+        </TurnActions>
       );
     }
     if (!up) {
       return (
-        <div className="diktat-actions">
+        <TurnActions>
           {undoTile}
-          <button
-            type="button"
-            className="diktat-wide"
-            aria-label={t.turnCard}
+          <WideButton
+            icon="peek"
+            words={t.turnCard}
+            label={t.turnCard}
             onClick={() => {
               act(() => {
                 sound.chime(tableSounds.flick);
@@ -367,44 +337,21 @@ export function DiktatTable({
                 setUpFor(nowKey);
               });
             }}
-          >
-            {wide(<Icon name="peek" />, t.turnCard, null, null)}
-          </button>
-        </div>
+          />
+        </TurnActions>
       );
     }
     return (
-      // "Forkert" left and "Rigtigt" right, as the owner asked.
-      <div className="diktat-actions" data-pair="true">
-        <button
-          type="button"
-          className="diktat-answer"
-          data-verdict="missed"
-          aria-label={retry ? t.wrongAgainSaid(speller.name) : t.wrongSaid(speller.name)}
-          onClick={() => {
-            judgeAs('missed');
-          }}
-        >
-          <span className="diktat-answer-word" aria-hidden="true">
-            <Icon name="close" />
-            {t.wrong}
-          </span>
-        </button>
-        <button
-          type="button"
-          className="diktat-answer"
-          data-verdict="right"
-          aria-label={retry ? t.rightAgainSaid(speller.name) : t.rightSaid(speller.name)}
-          onClick={() => {
-            judgeAs('right');
-          }}
-        >
-          <span className="diktat-answer-word" aria-hidden="true">
-            <Icon name="check" />
-            {t.right}
-          </span>
-        </button>
-      </div>
+      <AnswerPair
+        wrongLabel={retry ? t.wrongAgainSaid(speller.name) : t.wrongSaid(speller.name)}
+        rightLabel={retry ? t.rightAgainSaid(speller.name) : t.rightSaid(speller.name)}
+        onWrong={() => {
+          judgeAs('missed');
+        }}
+        onRight={() => {
+          judgeAs('right');
+        }}
+      />
     );
   })();
 
@@ -423,12 +370,12 @@ export function DiktatTable({
 
   return (
     <section
-      className="diktat diktat-play play-screen"
+      className="diktat turn-play play-screen"
       data-many={order.length >= 5}
       data-alone={order.length === 1}
     >
       {header}
-      <div className="diktat-strip">
+      <div className="turn-play-strip">
         <TurnStrip
           label={t.players}
           seats={seats}
@@ -436,7 +383,7 @@ export function DiktatTable({
           badge={<Icon name="pencil" />}
         />
       </div>
-      <div className="diktat-table">
+      <div className="turn-play-table">
         <AnimatePresence initial={false}>
           <TurnCard
             key={nowKey}

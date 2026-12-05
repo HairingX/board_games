@@ -1,8 +1,6 @@
 import type { ReactNode } from 'react';
 import { Avatar } from '../family/Avatar';
 import type { Profile } from '../family/family';
-import { formatNumber } from '../i18n/format';
-import { useLocale } from '../i18n/I18n';
 import { Icon } from './Icon';
 import './SeatOrder.css';
 import './Stepper.css';
@@ -13,10 +11,6 @@ interface Props {
   players: readonly Profile[];
   /** What marks the first as the one who begins: the game's badge and a word. */
   begins?: ReactNode;
-  /** Whether each seat shows its number in the order, instead of marking who begins. */
-  numbered?: boolean;
-  /** What each seat holds under the player, as their level. */
-  below?: (id: string) => ReactNode;
   /** What moving a player earlier or later is said as, to screen readers. */
   moveUp: (name: string) => string;
   moveDown: (name: string) => string;
@@ -25,31 +19,16 @@ interface Props {
 
 /**
  * Before a turn-based game: the players in their order round the table, which the turn follows,
- * each moved with arrows, the first marked as the one who begins, or each seat numbered; and
- * under each, what the game asks of each player, as their level.
+ * each moved with arrows, the first marked as the one who begins. A game played at levels has
+ * its own rows, numbered (`PlayerLevelRows`).
  */
-export function SeatOrder({
-  seats,
-  players,
-  begins,
-  numbered = false,
-  below,
-  moveUp,
-  moveDown,
-  onMove,
-}: Props) {
-  const locale = useLocale();
+export function SeatOrder({ seats, players, begins, moveUp, moveDown, onMove }: Props) {
   return (
-    <ol className="seat-order" data-numbered={numbered}>
+    <ol className="seat-order">
       {seats.map((id, index) => {
         const player = players.find((one) => one.id === id) as Profile;
         return (
           <li key={id} className="seat-order-seat">
-            {numbered && (
-              <span className="seat-order-number" aria-hidden="true">
-                {formatNumber(locale, index + 1)}
-              </span>
-            )}
             <Avatar profile={player} size="small" />
             <span className="seat-order-name">
               {player.name}
@@ -79,7 +58,6 @@ export function SeatOrder({
             >
               <Icon name="down" />
             </button>
-            {below && <div className="seat-order-below">{below(id)}</div>}
           </li>
         );
       })}

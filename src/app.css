@@ -23,12 +23,24 @@
   --text: light-dark(#2b2420, #f1ebe1);
   --text-muted: light-dark(#6f655b, #a79e93);
   --success: #5f8a4e;
-  /* Words in the success colour on paper, dark enough to read: "Rigtigt!" on Diktat's card. */
-  --success-ink: #44683a;
+  /*
+   * Words and marks in the success colour on paper, dark enough to read: "Rigtigt!" and the
+   * stamp on a card, darker on the dark theme's dimmed paper (5.4:1 there).
+   */
+  --success-ink: light-dark(#44683a, #355330);
   /* How an answer went, never by colour alone: right, close to right, and far off. */
   --right: var(--success);
   --close: light-dark(#a8740f, #e0b45c);
   --far: light-dark(#a8402e, #e07a5f);
+  /* The close amber dark enough for a mark on a card's paper in both themes: the quiz's bulb. */
+  --close-ink: #80570a;
+  /* One gold for "every one done" in every game, with an ink tick on it. */
+  --seal: #c9a227;
+  /*
+   * Text on any game's colour, the light paper in both themes, as the dark theme's dimmed paper
+   * is too faint on a mid-dark game colour (5.1:1 on the quiz's terracotta).
+   */
+  --on-game-fine: #f3ecdf;
 
   /* The colours a profile can have (profileColors in src/family/family.ts). */
   --profile-plum: #6b3f63;
@@ -352,11 +364,13 @@ a {
 .tile {
   /* Darker on the dark theme's dimmed paper, so small caps keep 4.5:1 for every game. */
   --game-accent-ink: light-dark(
-    color-mix(in oklab, var(--game-accent), black 40%),
+    color-mix(in oklab, var(--game-accent), black 44%),
     color-mix(in oklab, var(--game-accent), black 52%)
   );
   /* What is chosen, clear in both themes: the game's colour on light, its accent on dark. */
   --game-chosen: light-dark(var(--game), var(--game-accent));
+  /* Text on what is chosen: the paper on the game's colour, its colour darkened on its accent. */
+  --on-chosen: light-dark(var(--paper), color-mix(in oklab, var(--game), black 20%));
   /* The ink of icons on paper tiles: the game's colour on light, its accent on dark. */
   --tile-ink: light-dark(var(--game), var(--game-accent));
   /* The fine line just inside a printed card or tile, its accent half seen. */

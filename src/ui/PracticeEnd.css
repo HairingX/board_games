@@ -1,0 +1,296 @@
+/* The end of a game that is practice, or a contest where turned on: the well, the sheet, actions. */
+.practice-end {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) 96px;
+  gap: var(--space-3);
+  height: var(--play-height);
+}
+
+.practice-end .game-header {
+  min-height: 82px;
+}
+
+.practice-over {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: var(--space-3);
+  min-height: 0;
+}
+
+.practice-well {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--space-4);
+  align-items: center;
+  padding: 0 var(--space-1);
+}
+
+/* A printed star for everyone, on the game's disc with the rosette's rings. */
+.practice-medal {
+  display: grid;
+  place-items: center;
+  width: 92px;
+  aspect-ratio: 1;
+}
+
+.practice-medal > * {
+  grid-area: 1 / 1;
+}
+
+.practice-medal > .icon {
+  width: 40%;
+  height: 40%;
+  color: var(--game-accent);
+  fill: currentColor;
+  stroke-width: 1.4;
+}
+
+/* A contest's winner on the shared rosette, as large as the star it takes the place of. */
+.practice-medal .rosette {
+  --rosette-size: 100%;
+}
+
+.practice-medal .rosette-crown .icon {
+  width: 28px;
+  height: 28px;
+}
+
+.practice-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 30px;
+  font-weight: 600;
+  line-height: 1.08;
+  text-wrap: balance;
+}
+
+.practice-line {
+  margin: 6px 0 0;
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 1.2;
+  text-wrap: balance;
+  color: var(--text-muted);
+  font-variant-numeric: lining-nums;
+}
+
+/* Everyone's items, as a corrected sheet: it alone scrolls, fading at its foot. */
+.practice-sheet {
+  min-height: 0;
+  margin: 0;
+  padding: var(--space-3) var(--space-4) var(--space-1);
+  overflow-y: auto;
+  background: var(--surface);
+  border: 1px solid var(--surface-border);
+  border-radius: var(--radius-md);
+  mask-image: linear-gradient(#000 calc(100% - 28px), transparent);
+}
+
+.practice-sheet h3 {
+  margin: 0 0 2px;
+  font-family: var(--font-small-caps);
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.1em;
+  color: var(--text-muted);
+}
+
+.practice-sheet ol {
+  margin: 0;
+  padding: 0 0 var(--space-6);
+  list-style: none;
+}
+
+.practice-sheet li {
+  display: grid;
+  gap: var(--space-1);
+  padding: 10px 0 11px;
+}
+
+.practice-sheet li + li {
+  border-top: 1px solid var(--surface-border);
+}
+
+.sheet-who {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr) auto;
+  gap: 9px;
+  align-items: center;
+}
+
+/* In a contest each row begins with its place. */
+.sheet-who[data-placed='true'] {
+  grid-template-columns: 16px 24px minmax(0, 1fr) auto;
+}
+
+.sheet-place {
+  font-family: var(--font-display);
+  font-size: 17px;
+  font-weight: 600;
+  font-variant-numeric: lining-nums;
+  color: var(--tile-ink);
+  text-align: center;
+}
+
+/* On the sheet the marks keep to their own width, at the row's end. */
+.sheet-who .marks {
+  --mark-max: 14px;
+
+  grid-template-columns: repeat(var(--columns), var(--mark-max));
+  height: auto;
+}
+
+.sheet-who .marks[data-rows='2'] {
+  --mark-max: 12px;
+  --mark-gap: 2px;
+}
+
+.sheet-who .avatar {
+  width: 24px;
+  height: 24px;
+  font-size: 0.75rem;
+}
+
+.sheet-name {
+  overflow: hidden;
+  font-size: 15px;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sheet-name small {
+  margin-left: 6px;
+  font-family: var(--font-display);
+  font-size: 14px;
+  font-style: italic;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+.sheet-items {
+  margin: 0;
+  padding-left: 33px;
+  font-family: var(--font-display);
+  font-size: 19px;
+  font-weight: 500;
+  line-height: 1.55;
+  font-variant-numeric: lining-nums;
+}
+
+.sheet-item {
+  white-space: nowrap;
+}
+
+.sheet-dot {
+  margin: 0 2px 0 8px;
+  color: var(--text-muted);
+}
+
+.sheet-item sup {
+  position: relative;
+  top: -0.1em;
+  margin-left: 2px;
+}
+
+.sheet-item sup .icon {
+  width: 13px;
+  height: 13px;
+  stroke-width: 2.6;
+  vertical-align: 0.1em;
+}
+
+.sheet-item[data-mark='right'] sup .icon {
+  color: var(--success);
+}
+
+.sheet-item[data-mark='fixed'] sup .icon {
+  color: var(--tile-ink);
+}
+
+.sheet-item i {
+  margin-left: 3px;
+  font-size: 15px;
+  color: var(--text-muted);
+}
+
+/* Missed: quiet, with a dotted line and the game's small raised mark; nothing red. */
+.sheet-item[data-mark='missed'] .sheet-item-words {
+  color: var(--text-muted);
+  text-decoration: underline dotted var(--text-muted) 2px;
+  text-underline-offset: 4px;
+  text-decoration-skip-ink: none;
+}
+
+.sheet-item[data-mark='missed'] sup .icon {
+  stroke-width: 2;
+  color: var(--tile-ink);
+}
+
+/* How far a player is through their level, and the seal once every item is done. */
+.sheet-through {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  margin: var(--space-1) 0 0 33px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--tile-ink);
+  font-variant-numeric: lining-nums;
+}
+
+.sheet-through[data-all='true'] {
+  font-weight: 700;
+}
+
+/* The next level, offered for next time, never automatic. */
+.sheet-level-up {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  justify-self: start;
+  min-height: var(--touch);
+  margin: var(--space-1) 0 0 33px;
+  padding: 0 var(--space-4) 0 var(--space-3);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--on-chosen);
+  background: var(--game-chosen);
+  border: 0;
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+}
+
+.sheet-level-up[data-taken='true'] {
+  color: var(--tile-ink);
+  background: transparent;
+  border: 1px dashed color-mix(in oklab, var(--tile-ink) 60%, transparent);
+  cursor: default;
+}
+
+.sheet-level-up .icon {
+  width: 18px;
+  height: 18px;
+}
+
+@media (max-height: 700px) {
+  .practice-end {
+    grid-template-rows: auto minmax(0, 1fr) 84px;
+    gap: var(--space-2);
+  }
+
+  .practice-medal {
+    width: 76px;
+  }
+
+  .practice-title {
+    font-size: 26px;
+  }
+
+  .sheet-items {
+    font-size: 17px;
+  }
+}

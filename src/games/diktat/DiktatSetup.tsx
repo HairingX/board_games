@@ -1,15 +1,14 @@
-import { useState, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import type { Profile } from '../../family/family';
 import { formatNumber } from '../../i18n/format';
 import { useLocale, useMessages } from '../../i18n/I18n';
+import type { Progress } from '../../lib/ticks';
 import { Icon } from '../../ui/Icon';
-import { SeatOrder } from '../../ui/SeatOrder';
+import { PlayerLevelRows } from '../../ui/PlayerLevelRow';
 import { Stepper } from '../../ui/Stepper';
 import { Switch } from '../../ui/Switch';
-import { common } from '../../ui/text';
 import { moveSeat, withContest, withEach, wordsEach, type Game } from './game';
 import { levelInfo, levels, type Level } from './levels';
-import type { Progress } from './players';
 import { text } from './text';
 
 interface Props {
@@ -28,92 +27,11 @@ interface Props {
   onStart: () => void;
 }
 
-/** A player's level, one step easier or harder, with the grade it suits and two of its words. */
-function LevelStepper({
-  name,
-  level,
-  through,
-  onChange,
-  onAsk,
-}: {
-  name: string;
-  level: Level;
-  through: Progress | null;
-  onChange: (level: Level) => void;
-  /** Asks whether to take the level's ticks off. */
-  onAsk: () => void;
-}) {
-  const t = useMessages(text);
-  const { guide, examples, name: levelName } = levelInfo[level];
-  const at = levels.indexOf(level);
-  const easier = levels[at - 1];
-  const harder = levels[at + 1];
-  return (
-    <Stepper
-      label={t.levelOf(name)}
-      fewer={t.easier}
-      more={t.harder}
-      onFewer={
-        easier === undefined
-          ? undefined
-          : () => {
-              onChange(easier);
-            }
-      }
-      onMore={
-        harder === undefined
-          ? undefined
-          : () => {
-              onChange(harder);
-            }
-      }
-    >
-      <span className="diktat-level">
-        <strong>{t.level(level)}</strong>
-        <span className="visually-hidden" lang="da">
-          {levelName}
-        </span>
-        <span>{typeof guide === 'string' ? t.beyond[guide] : t.grade(...guide)}</span>
-        <i>
-          {t.forExample}{' '}
-          <span lang="da">
-            {examples[0]} · {examples[1]}
-          </span>
-        </i>
-        {through !== null &&
-          (through.done === 0 ? (
-            <small className="diktat-level-through">{t.progress(0, through.of)}</small>
-          ) : (
-            // Tapped, it asks whether to count the level afresh.
-            <button
-              type="button"
-              className="diktat-level-through"
-              data-all={through.all}
-              onClick={onAsk}
-            >
-              {through.all ? (
-                <>
-                  <span className="diktat-seal" aria-hidden="true">
-                    <Icon name="check" />
-                  </span>
-                  {t.levelDone}
-                </>
-              ) : (
-                t.progress(through.done, through.of)
-              )}
-              <Icon name="reroll" /> <span className="visually-hidden">{t.resetHint}</span>
-            </button>
-          ))}
-      </span>
-    </Stepper>
-  );
-}
-
 /**
- * Before the dictation: who spells, in turn order, each with their own level, how many words
- * each gets, and, for more than one, whether they compete, off unless turned on. Everyone chosen
- * spells; who reads aloud is never asked, as the owner decided: it is just one of the others,
- * whoever is not spelling.
+ * Before the dictation: who spells, in turn order, one compact row each that opens to change
+ * their level, how many words each gets, and, for more than one, whether they compete, off
+ * unless turned on. Everyone chosen spells; who reads aloud is never asked, as the owner
+ * decided: it is just one of the others, whoever is not spelling.
  */
 export function DiktatSetup({
   header,
@@ -127,82 +45,49 @@ export function DiktatSetup({
   onStart,
 }: Props) {
   const t = useMessages(text);
-  const c = useMessages(common);
-  /** Whose ticks it is asked whether to take off, at the level they are at. */
-  const [asking, setAsking] = useState<string | null>(null);
   const locale = useLocale();
-  const person = (id: string) => players.find((player) => player.id === id) as Profile;
   const count = game.seats.length;
 
   return (
     <section className="diktat diktat-setup play-screen">
       {header}
-      <h2 className="diktat-section">
+      <h2 className="setup-section">
         {t.spellersTitle}
         <small>{t.inOrder}</small>
       </h2>
-      <SeatOrder
+      <PlayerLevelRows
         seats={game.seats}
         players={players}
-        numbered
-        moveUp={t.moveUp}
-        moveDown={t.moveDown}
+        levelOf={(id) => {
+          const level = levelOf(id);
+          const { guide, examples, name } = levelInfo[level];
+          const at = levels.indexOf(level);
+          return {
+            level,
+            suits: typeof guide === 'string' ? t.beyond[guide] : t.grade(...guide),
+            name,
+            example: `${examples[0]} · ${examples[1]}`,
+            through: progressOf(id, level),
+            easier: levels[at - 1],
+            harder: levels[at + 1],
+          };
+        }}
+        words={{
+          progress: t.progress,
+          allDone: t.levelDone,
+          resetQuestion: t.resetQuestion,
+        }}
+        onLevel={onLevel}
         onMove={(id, by) => {
           onChange(moveSeat(game, id, by));
         }}
-        below={(id) => {
-          const level = levelOf(id);
-          const through = progressOf(id, level);
-          return (
-            <>
-              <LevelStepper
-                name={person(id).name}
-                level={level}
-                through={through}
-                onChange={(next) => {
-                  setAsking(null);
-                  onLevel(id, next);
-                }}
-                onAsk={() => {
-                  setAsking(id);
-                }}
-              />
-              {asking === id && through !== null && (
-                <div className="diktat-ask" role="alertdialog" aria-labelledby={`ask-${id}`}>
-                  <p id={`ask-${id}`}>{t.resetQuestion(person(id).name, through.done, level)}</p>
-                  <div className="diktat-ask-actions">
-                    <button
-                      type="button"
-                      className="btn btn-ghost"
-                      onClick={() => {
-                        setAsking(null);
-                      }}
-                    >
-                      {c.cancel}
-                    </button>
-                    <button
-                      type="button"
-                      className="btn btn-primary"
-                      onClick={() => {
-                        setAsking(null);
-                        onReset(id, level);
-                      }}
-                    >
-                      <Icon name="reroll" />
-                      {t.resetYes}
-                    </button>
-                  </div>
-                </div>
-              )}
-            </>
-          );
-        }}
+        onReset={onReset}
       />
 
-      <h2 className="diktat-section">{t.roundTitle}</h2>
-      <div className="diktat-group diktat-words-each">
+      <h2 className="setup-section">{t.roundTitle}</h2>
+      <div className="setup-count">
         <Icon name="pencil" />
-        <span className="diktat-words-each-text">
+        <span className="setup-count-text">
           <b>{t.wordsEach}</b>
           <small>{t.inAll(count, count * game.each)}</small>
         </span>

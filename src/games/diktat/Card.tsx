@@ -1,11 +1,10 @@
-import { motion } from 'motion/react';
 import type { CSSProperties, ReactNode, Ref } from 'react';
 import { Avatar } from '../../family/Avatar';
 import type { Profile } from '../../family/family';
 import { useLocale, useMessages } from '../../i18n/I18n';
 import { Icon } from '../../ui/Icon';
-import { motionTokens } from '../../ui/motion';
 import { RosetteRays } from '../../ui/Rosette';
+import { Stamp } from '../../ui/Stamp';
 import { text } from './text';
 import { lettersOf, rowsOf, type Word } from './words';
 
@@ -14,43 +13,6 @@ const longSentence = 45;
 
 /** With more than this many letters a row, the letters stand closer together. */
 const closeAfter = 8;
-
-/** The stamp's ring of dots: as many as the rosette's ticks are in each quarter, times nine. */
-const stampDots = 36;
-
-/**
- * Right: a stamp in the rosette's style, an outer ring, a ring of dots, an inner ring and a
- * heavy tick set off-centre, pressed in at a slant.
- */
-export function Stamp() {
-  return (
-    <motion.span
-      className="diktat-stamp"
-      aria-hidden="true"
-      initial={{ scale: motionTokens.diktat.press }}
-      animate={{ scale: 1 }}
-      transition={motionTokens.arrive}
-    >
-      <svg viewBox="-50 -50 100 100">
-        <circle r="46" strokeWidth="3" />
-        {Array.from({ length: stampDots }, (_, index) => {
-          const turn = (index / stampDots) * Math.PI * 2;
-          return (
-            <circle
-              key={index}
-              cx={Math.cos(turn) * 39}
-              cy={Math.sin(turn) * 39}
-              r="1.7"
-              className="diktat-stamp-dot"
-            />
-          );
-        })}
-        <circle r="32" strokeWidth="1.4" />
-        <path d="M-14 3 L-3 14 L21 -13" strokeWidth="7" />
-      </svg>
-    </motion.span>
-  );
-}
 
 /**
  * To practise: a pencil lying on a writing line, having just written a squiggle before its tip,
@@ -143,18 +105,18 @@ function TopLine({
 }) {
   const t = useMessages(text);
   return (
-    <div className="diktat-top">
-      <h2 className="diktat-top-whose" ref={headingRef} tabIndex={-1}>
+    <div className="paper-card-top">
+      <h2 className="paper-card-whose" ref={headingRef} tabIndex={-1}>
         <Avatar profile={speller} size="tiny" />
         {t.whose(speller.name)}
       </h2>
       {retry ? (
-        <span className="diktat-top-tag">
+        <span className="paper-card-tag">
           <Icon name="reroll" />
           {t.again}
         </span>
       ) : (
-        <span className="diktat-top-tag">{t.level(level)}</span>
+        <span className="paper-card-tag">{t.level(level)}</span>
       )}
     </div>
   );
@@ -184,11 +146,11 @@ export function CardBack({
   const locale = useLocale();
   return (
     <div
-      className="diktat-card diktat-back"
+      className="paper-card diktat-back"
       role="img"
       aria-label={t.backSaid(t.whose(speller.name), where.toLocaleLowerCase(locale))}
     >
-      <p className="diktat-top diktat-back-where">{where}</p>
+      <p className="paper-card-top diktat-back-where">{where}</p>
       <div className="diktat-back-middle">
         <span className="diktat-medal">
           <RosetteRays className="diktat-medal-rays" />
@@ -211,7 +173,7 @@ export function CardFace({
 }: FaceProps & { headingRef: Ref<HTMLHeadingElement>; onHide: () => void }) {
   const t = useMessages(text);
   return (
-    <div className="diktat-card diktat-face">
+    <div className="paper-card diktat-face">
       <TopLine {...face} headingRef={headingRef} />
       <Sentence word={face.word} className="diktat-sentence" />
       <Letters word={face.word} />
@@ -230,7 +192,7 @@ export function CardFace({
 export function CardResult({ right, ...face }: FaceProps & { right: boolean }): ReactNode {
   const t = useMessages(text);
   return (
-    <div className="diktat-card diktat-face diktat-result">
+    <div className="paper-card diktat-face diktat-result">
       <TopLine {...face} />
       {right ? (
         <div className="diktat-verdict" data-right="true">

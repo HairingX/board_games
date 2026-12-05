@@ -1,3 +1,4 @@
+import * as contests from '../../lib/contest';
 import { isLevel, type Level } from './levels';
 import { wordOf } from './words';
 
@@ -290,13 +291,17 @@ export function rightIn(game: Game, id: string): number {
  * time; players with as many share a place, and the next place is skipped (1, 1, 3).
  */
 export function placeOf(game: Game, id: string): number {
-  const right = rightIn(game, id);
-  return game.seats.filter((other) => rightIn(game, other) > right).length + 1;
+  return contests.placeOf(game.seats, (one) => rightIn(game, one), id);
 }
 
 /** Who won a contest: everyone at the first place, in seat order. */
 export function winnersOf(game: Game): string[] {
-  return game.seats.filter((id) => placeOf(game, id) === 1);
+  return contests.winnersOf(game.seats, (one) => rightIn(game, one));
+}
+
+/** The players by place, those sharing one in seat order. */
+export function byPlace(game: Game): string[] {
+  return contests.byPlace(game.seats, (one) => rightIn(game, one));
 }
 
 /** The cards missed and not yet fixed, by their place in the game. */

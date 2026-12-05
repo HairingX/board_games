@@ -23,6 +23,25 @@ const da = {
   /** Said of a score or progress: "3 af 10". */
   countOf: (count: number, total: number) =>
     `${formatNumber('da', count)} af ${formatNumber('da', total)}`,
+
+  // A turn-based game's actions.
+  undo: 'Fortryd',
+  right: 'Rigtigt',
+  wrong: 'Forkert',
+
+  // A player's row on the setup of a game played at levels.
+  level: (level: number) => `Niveau ${formatNumber('da', level)}`,
+  levelSmall: (level: number) => `niveau ${formatNumber('da', level)}`,
+  levelOf: (name: string) => `${genitive('da', name)} niveau`,
+  easier: 'Lettere niveau',
+  harder: 'Sværere niveau',
+  /** Before a level's example: "fx Hvor sidder lungerne?". */
+  forExample: 'fx',
+  move: 'Flyt',
+  moveUp: (name: string) => `Flyt ${name} en plads frem`,
+  moveDown: (name: string) => `Flyt ${name} en plads tilbage`,
+  /** Takes a level's ticks off, once asked. */
+  reset: 'Nulstil',
 };
 
 export const common: Translations<typeof da> = {
@@ -45,5 +64,18 @@ export const common: Translations<typeof da> = {
     players: (names) => `Players: ${names}`,
     turn: (name) => `It’s ${genitive('en', name)} turn`,
     countOf: (count, total) => `${formatNumber('en', count)} of ${formatNumber('en', total)}`,
+    undo: 'Undo',
+    right: 'Right',
+    wrong: 'Wrong',
+    level: (level) => `Level ${formatNumber('en', level)}`,
+    levelSmall: (level) => `level ${formatNumber('en', level)}`,
+    levelOf: (name) => `${genitive('en', name)} level`,
+    easier: 'Easier level',
+    harder: 'Harder level',
+    forExample: 'e.g.',
+    move: 'Move',
+    moveUp: (name) => `Move ${name} one place earlier`,
+    moveDown: (name) => `Move ${name} one place later`,
+    reset: 'Reset',
   },
 };

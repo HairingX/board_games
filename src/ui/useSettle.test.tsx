@@ -35,4 +35,20 @@ describe('useSettle', () => {
     unmount();
     expect(vi.getTimerCount()).toBe(0);
   });
+
+  it('lets a tap that settles nothing wait on the table, without making it wait', () => {
+    const { result } = renderHook(() => useSettle());
+    const mark = vi.fn();
+    act(() => {
+      result.current(() => undefined);
+      result.current(mark, false);
+    });
+    expect(mark).not.toHaveBeenCalled();
+    act(() => {
+      vi.advanceTimersByTime(settleMs);
+      result.current(mark, false);
+      result.current(mark, false);
+    });
+    expect(mark).toHaveBeenCalledTimes(2);
+  });
 });

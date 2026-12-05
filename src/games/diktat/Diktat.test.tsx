@@ -52,8 +52,8 @@ describe('Diktat', () => {
     expect(
       screen.getByRole('listitem', { name: 'Far, niveau 14, 0 rigtige, 1 forkert: niveau øves' }),
     ).toBeInTheDocument();
-    expect(document.querySelectorAll('.diktat-mark[data-mark="right"]')).toHaveLength(1);
-    expect(document.querySelectorAll('.diktat-mark[data-mark="missed"]')).toHaveLength(1);
+    expect(document.querySelectorAll('.mark[data-mark="right"]')).toHaveLength(1);
+    expect(document.querySelectorAll('.mark[data-mark="missed"]')).toHaveLength(1);
     await saves.remove('diktat/far+mille');
   });
 
@@ -62,9 +62,9 @@ describe('Diktat', () => {
     render(
       <Diktat players={[mille, far]} saveKey="diktat/far+mille" place={[]} go={() => undefined} />,
     );
-    const seat = await screen.findByRole('group', { name: 'Milles niveau' });
-    expect(within(seat).getByText('Niveau 4')).toBeInTheDocument();
-    expect(screen.getByRole('group', { name: 'Fars niveau' })).toHaveTextContent('Niveau 14');
+    const seat = await screen.findByRole('button', { name: /^Mille, niveau 4, / });
+    expect(within(seat).getByText(/^Niveau 4/)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /^Far, / })).toHaveTextContent('Niveau 14');
     await saves.remove(playerKey('mille'));
   });
 });
