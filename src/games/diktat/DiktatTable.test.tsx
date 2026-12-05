@@ -216,7 +216,7 @@ describe('setting up', () => {
     const of = String(words[1].length);
     click(`2 af ${of} ord klaret Tryk for at nulstille`);
     const ask = screen.getByRole('alertdialog', {
-      name: 'Nulstil Idas 2 flueben på niveau 1? Så tæller alle ordene forfra.',
+      name: 'Nulstil Idas 2 flueben på niveau 1? Niveauet begynder så forfra.',
     });
     fireEvent.click(within(ask).getByRole('button', { name: 'Annullér' }));
     expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();

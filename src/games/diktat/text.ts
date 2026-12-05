@@ -117,7 +117,7 @@ const da = {
   resetHint: 'Tryk for at nulstille',
   /** Asked before a level's ticks are taken off. */
   resetQuestion: (name: string, done: number, level: number) =>
-    `Nulstil ${genitive('da', name)} ${formatNumber('da', done)} flueben på niveau ${formatNumber('da', level)}? Så tæller alle ordene forfra.`,
+    `Nulstil ${genitive('da', name)} ${formatNumber('da', done)} flueben på niveau ${formatNumber('da', level)}? Niveauet begynder så forfra.`,
   resetYes: 'Nulstil',
   /** Every word of a level spelled right the first time. */
   levelDone: 'Alle ord klaret',
@@ -225,7 +225,7 @@ export const text: Translations<typeof da> = {
       `${formatNumber('en', done)} of ${formatNumber('en', of)} ${plural('en', of, { one: 'word', other: 'words' })} done`,
     resetHint: 'Tap to reset',
     resetQuestion: (name, done, level) =>
-      `Reset ${genitive('en', name)} ${formatNumber('en', done)} ${plural('en', done, { one: 'tick', other: 'ticks' })} at level ${formatNumber('en', level)}? Then every word counts afresh.`,
+      `Reset ${genitive('en', name)} ${formatNumber('en', done)} ${plural('en', done, { one: 'tick', other: 'ticks' })} at level ${formatNumber('en', level)}? The level then begins afresh.`,
     resetYes: 'Reset',
     levelDone: 'Every word done',
     allDone: (of, level) =>

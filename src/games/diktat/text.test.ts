@@ -69,7 +69,7 @@ describe('Diktat’s messages', () => {
         '6 ord / Niveau 3 næste gang? / Niveau 3 næste gang / ' +
         'Ida har klaret alle ord på sit niveau. Prøv niveau 3 næste gang / ' +
         '37 af 100 ord klaret / Tryk for at nulstille / ' +
-        'Nulstil Idas 37 flueben på niveau 2? Så tæller alle ordene forfra. / Nulstil / ' +
+        'Nulstil Idas 37 flueben på niveau 2? Niveauet begynder så forfra. / Nulstil / ' +
         'Alle ord klaret / Alle 100 ord på niveau 2 klaret',
     );
   });
@@ -146,7 +146,7 @@ describe('Diktat’s messages', () => {
         '1 word / 6 words / Level 3 next time? / Level 3 next time / ' +
         'Ida has done every word at their level. Try level 3 next time / ' +
         '37 of 100 words done / Tap to reset / ' +
-        'Reset Ida’s 37 ticks at level 2? Then every word counts afresh. / Reset / ' +
+        'Reset Ida’s 37 ticks at level 2? The level then begins afresh. / Reset / ' +
         'Every word done / All 100 words at level 2 done / ' +
         'Ida wins! / Ida and Bo win! / 1 of 1 word right / 2 of 3 words right / Number 2',
     );
