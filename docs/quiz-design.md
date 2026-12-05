@@ -13,6 +13,10 @@ designer's spec and mock-ups, reviewed by a usability and a visual critic, then 
   the quiz and the dictation, and the like, should be able to have a winner and a loser, but as
   an option to turn on; otherwise it is not a contest between the players, only against
   oneself.)
+- "Kan vi få 100-200 pr niveau? Så vi kan spille det på en lang køretur? Helst nær 200 hvis
+  ikke flere. Og så skal vi huske hvad man gættede korrekt på. Ligesom diktat." (Can we have
+  100–200 a level, so we can play it on a long drive? Preferably near 200, if not more. And we
+  must remember what each one guessed right, like Diktat.)
 
 ## Decided (December 2026)
 
@@ -21,6 +25,13 @@ designer's spec and mock-ups, reviewed by a usability and a visual critic, then 
 - A contest only when turned on ("Konkurrence" on the setup, off by default, for two or more):
   then a winner and places at the end. Off, each plays only against themselves.
 - No speech from the phone, as for every game: a grown-up reads aloud.
+- Near 200 questions a level, at least 100, so a long drive never runs out; more is welcome.
+- What each player answered right is remembered on their profile, as Diktat's ticks: a
+  question answered right the first time is ticked for that player for good; the questions not
+  yet ticked are asked first, then those missed longest ago, and only then those already
+  ticked; each level shows how far the player is ("37 af 200 klaret"), a gold seal once all
+  are, and the next level is offered, never forced. A level's ticks can be reset. Guests have
+  nothing kept.
 
 ## Proposed, for the owner to decide
 
@@ -38,9 +49,7 @@ designer's spec and mock-ups, reviewed by a usability and a visual critic, then 
 - **The questions are written, not made up as the game goes:** trivia cannot be generated as
   sums can. They are our own, in natural Danish, every fact checked, stored in the app so they
   work offline. Only facts that do not change (animals, nature, the body, Denmark, the world,
-  space, language), never records, populations or famous people. Many are needed, perhaps 50 to
-  100 a level, as families drive many trips; the app remembers which each player has had, as
-  Diktat does with words.
+  space, language), never records, populations or famous people.
 
 ## Open questions
 

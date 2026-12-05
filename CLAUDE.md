@@ -80,7 +80,9 @@ game builds on them, and everything must stay smooth on a phone.
      more than one player, it names a winner on the shared rosette and the others' places.
      Games that are a contest by nature, as Meyer and Yatzy, are unchanged.
 5. Quiz på køreturen, trivia for the car: for the whole family, each player at their own level,
-   as the owner decided, and a contest only when turned on. Designed before it is built, as
+   as the owner decided, and a contest only when turned on; near 200 questions a level (at
+   least 100), for a long drive, and each player's questions answered right the first time
+   ticked on their profile, as Diktat's words are. Designed before it is built, as
    Diktat was: `docs/quiz-design.md` holds the owner's wishes, what is decided and the proposal.
 6. A separate, more intimate card game for couples. It never mixes with Parkort, and nothing
    about it may be reachable by the children; how it is kept apart is decided with the owner.
