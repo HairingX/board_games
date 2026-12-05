@@ -842,7 +842,7 @@
   grid-area: 1 / 1;
 }
 
-.diktat-well-medal .icon {
+.diktat-well-medal > .icon {
   width: 40%;
   height: 40%;
   color: var(--game-accent);
@@ -867,6 +867,16 @@
   line-height: 1.2;
   color: var(--text-muted);
   font-variant-numeric: lining-nums;
+}
+
+/* A contest's winner on the shared rosette, as large as the star it takes the place of. */
+.diktat-well-medal .rosette {
+  --rosette-size: 100%;
+}
+
+.diktat-well-medal .rosette-crown .icon {
+  width: 28px;
+  height: 28px;
 }
 
 /* Everyone's words, as a corrected dictation sheet: it alone scrolls, fading at its foot. */
@@ -912,6 +922,20 @@
   grid-template-columns: 24px minmax(0, 1fr) auto;
   gap: 9px;
   align-items: center;
+}
+
+/* In a contest each row begins with its place. */
+.diktat-who[data-placed='true'] {
+  grid-template-columns: 16px 24px minmax(0, 1fr) auto;
+}
+
+.diktat-place {
+  font-family: var(--font-display);
+  font-size: 17px;
+  font-weight: 600;
+  font-variant-numeric: lining-nums;
+  color: var(--tile-ink);
+  text-align: center;
 }
 
 /* On the sheet the marks keep to their own width, at the row's end. */

@@ -518,3 +518,7 @@ Kept as close to the owner's words as possible, newest last, so none is forgotte
 - 1, go: make more of the pack we have. (Decided: built first in the film, with the camera's
   close-ups and pans, a dialog box with the old woman's portrait, the evening light, faint
   rays of sun and drifting leaves, for the owner to see before the fights and the map follow.)
+- Both the quiz and the dictation, "etc.", should be able to have a winner and a loser, as an
+  option to turn on; otherwise not a contest between the players, only against oneself.
+  (Decided for Diktat and the quiz; for Regnespil, where siblings play together against the
+  monsters, not yet: it is to be decided with the owner whether and how it applies here.)

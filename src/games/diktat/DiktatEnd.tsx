@@ -5,8 +5,9 @@ import type { Profile } from '../../family/family';
 import { useLocale, useMessages } from '../../i18n/I18n';
 import { Icon } from '../../ui/Icon';
 import { motionTokens } from '../../ui/motion';
-import { RosetteRays } from '../../ui/Rosette';
-import { dealtTo, marksOf, stillMissed, type Game } from './game';
+import { formatNumber } from '../../i18n/format';
+import { Rosette, RosetteRays } from '../../ui/Rosette';
+import { dealtTo, marksOf, placeOf, rightIn, stillMissed, winnersOf, type Game } from './game';
 import type { Level } from './levels';
 import { Marks } from './Marks';
 import { nextLevel, progress, type PlayerSettings } from './players';
@@ -30,8 +31,10 @@ type Mark = 'right' | 'missed' | 'fixed';
 
 /**
  * The end of a game, which is practice, not a contest, as the owner decided ("Ikke en
- * konkurrence"): no winner and no ranking, but "Godt gået!" for everyone, under a printed star;
- * then a corrected dictation sheet in seat order, each player with their stars for this game,
+ * konkurrence"): no winner and no ranking, but "Godt gået!" for everyone, under a printed star.
+ * Only where the table turned the contest on, as the owner later asked of every game, the winner
+ * stands on the rosette with how many words they got right, and the sheet is in order of place,
+ * each numbered. Then a corrected dictation sheet in seat order, each player with their stars for this game,
  * filled for right and open for missed, and their words in a line, a tick for right, a dotted
  * pencil line for those to practise, and "igen" for those put right on a retry, nothing boxed and
  * nothing red. Under each player, how many words of their level they have spelled right the
@@ -53,7 +56,12 @@ export function DiktatEnd({
   /** The players who took the next level here, so it shows as taken. */
   const [taken, setTaken] = useState<readonly string[]>([]);
   const person = (id: string) => players.find((player) => player.id === id) as Profile;
-  const order = game.seats;
+  const contest = game.contest && game.seats.length > 1;
+  // In a contest the sheet goes by place, those sharing one in seat order.
+  const order = contest
+    ? [...game.seats].sort((a, b) => placeOf(game, a) - placeOf(game, b))
+    : game.seats;
+  const winners = winnersOf(game);
   const alone = order.length === 1;
   const missed = stillMissed(game).length;
   const follow = { duration: 0.3, delay: motionTokens.diktat.follow };
@@ -126,18 +134,39 @@ export function DiktatEnd({
           animate={{ opacity: 1, y: 0 }}
           transition={motionTokens.arrive}
         >
-          <span className="diktat-well-medal" aria-hidden="true">
-            <RosetteRays className="rosette-rays" disc />
-            <Icon name="star" />
-          </span>
-          <div>
-            <h2 className="diktat-well-title">{t.wellDone}</h2>
-            <p className="diktat-well-words">
-              {alone
-                ? t.spelledAlone(person(order[0] as string).name, game.cards.length)
-                : t.spelledTogether(game.cards.length)}
-            </p>
-          </div>
+          {contest ? (
+            <>
+              <span className="diktat-well-medal" aria-hidden="true">
+                <Rosette winners={winners.map(person)} disc />
+              </span>
+              <div>
+                <h2 className="diktat-well-title">
+                  {t.wins(winners.map((id) => person(id).name))}
+                </h2>
+                <p className="diktat-well-words">
+                  {t.winsWith(
+                    rightIn(game, winners[0] as string),
+                    dealtTo(game, winners[0] as string),
+                  )}
+                </p>
+              </div>
+            </>
+          ) : (
+            <>
+              <span className="diktat-well-medal" aria-hidden="true">
+                <RosetteRays className="rosette-rays" disc />
+                <Icon name="star" />
+              </span>
+              <div>
+                <h2 className="diktat-well-title">{t.wellDone}</h2>
+                <p className="diktat-well-words">
+                  {alone
+                    ? t.spelledAlone(person(order[0] as string).name, game.cards.length)
+                    : t.spelledTogether(game.cards.length)}
+                </p>
+              </div>
+            </>
+          )}
         </motion.div>
         <motion.section
           className="diktat-sheet"
@@ -171,12 +200,15 @@ export function DiktatEnd({
               const up = kept === null ? null : nextLevel(kept, level);
               const through = kept === null ? null : progress(kept, level);
               const took = taken.includes(id);
+              const place = placeOf(game, id);
+              const sheetSaid = t.sheetSaid(player.name, level, right, marks.length - right, said);
               return (
                 <li
                   key={id}
-                  aria-label={t.sheetSaid(player.name, level, right, marks.length - right, said)}
+                  aria-label={contest ? `${t.placeSaid(place)}: ${sheetSaid}` : sheetSaid}
                 >
-                  <div className="diktat-who" aria-hidden="true">
+                  <div className="diktat-who" data-placed={contest} aria-hidden="true">
+                    {contest && <span className="diktat-place">{formatNumber(locale, place)}</span>}
                     <Avatar profile={player} size="tiny" />
                     <span className="diktat-who-name">
                       {player.name} <small>{t.levelSmall(level)}</small>

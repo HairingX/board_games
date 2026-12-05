@@ -13,6 +13,7 @@ import {
   newGame,
   next,
   marksOf,
+  placeOf,
   playAgain,
   reviveGame,
   roundOf,
@@ -22,6 +23,8 @@ import {
   tryAgain,
   turned,
   undo,
+  winnersOf,
+  withContest,
   withEach,
   withLevel,
   type Game,
@@ -58,6 +61,7 @@ describe('setting up', () => {
       seats: ['milas', 'far'],
       levels: {},
       each: 5,
+      contest: false,
       cards: [],
       at: 0,
       fixed: [],
@@ -270,6 +274,49 @@ describe('again', () => {
   });
 });
 
+describe('a contest', () => {
+  it('is off unless turned on, only for more than one, and only while set up', () => {
+    const game = newGame(['ida', 'bo']);
+    expect(game.contest).toBe(false);
+    const on = withContest(game, true);
+    expect(on.contest).toBe(true);
+    expect(withContest(on, false).contest).toBe(false);
+    expect(withContest(newGame(['ida']), true).contest).toBe(false);
+    expect(withContest(family(), true)).toEqual(family());
+  });
+
+  it('is kept when set up again and played again', () => {
+    const contest = begin(
+      withContest(withEach(newGame(['ida', 'bo', 'far']), 3), true),
+      dealt,
+      levels,
+    );
+    expect(setUpAgain(contest).contest).toBe(true);
+    expect(playAgain(contest, dealt, levels).contest).toBe(true);
+  });
+
+  it('places players by their words right the first time, sharing places', () => {
+    // Ida 2 right, Bo 2 right, Far 1 right; Far's word put right on a retry does not count.
+    const over = finish(
+      playAll(family(), [
+        'right',
+        'right',
+        'missed',
+        'right',
+        'missed',
+        'missed',
+        'missed',
+        'right',
+        'right',
+      ]),
+    );
+    expect(over.seats.map((id) => placeOf(over, id))).toEqual([1, 1, 3]);
+    expect(winnersOf(over)).toEqual(['ida', 'bo']);
+    const retried = finish(playAll(tryAgain(over), ['right', 'right', 'right', 'right']));
+    expect(retried.seats.map((id) => placeOf(retried, id))).toEqual([1, 1, 3]);
+  });
+});
+
 describe('saving', () => {
   it('reads a game as it was saved', () => {
     const game = next(judge(family(), 'missed'));
@@ -288,6 +335,10 @@ describe('saving', () => {
     expect(reviveGame(JSON.parse(JSON.stringify(trying)), ['ida', 'bo', 'far'])).toEqual(trying);
     const over = leaveRetry(trying);
     expect(reviveGame(over, ['ida', 'bo', 'far'])).toEqual(over);
+    const contest = withContest(newGame(['ida', 'bo']), true);
+    expect(reviveGame(JSON.parse(JSON.stringify(contest)), ['ida', 'bo'])).toEqual(contest);
+    // A contest is never read for one alone.
+    expect(reviveGame({ ...newGame(['ida']), contest: true }, ['ida']).contest).toBe(false);
   });
 
   it('reads a game saved while who read aloud was chosen, letting that go', () => {

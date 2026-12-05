@@ -73,7 +73,15 @@ game builds on them, and everything must stay smooth on a phone.
 4. Shared engine as games need it: a setup screen, presets such as Arkade, Party and Rolig, a
    school grade that picks the settings, players and their names, turns, points, a timer and a
    winner screen.
-5. Trivia for the car.
+   - A contest is an option, as the owner decided for Diktat, the quiz and the like: "både quiz
+     og diktat etc. skal kunne have vinder og taber, men det er en option man skal slå til ellers
+     er det ikke en konkurrence mellem deltagerne – kun mod sig selv". Off by default, so each
+     plays only against themselves; turned on at the setup ("Konkurrence", with a crown), for
+     more than one player, it names a winner on the shared rosette and the others' places.
+     Games that are a contest by nature, as Meyer and Yatzy, are unchanged.
+5. Quiz på køreturen, trivia for the car: for the whole family, each player at their own level,
+   as the owner decided, and a contest only when turned on. Designed before it is built, as
+   Diktat was: `docs/quiz-design.md` holds the owner's wishes, what is decided and the proposal.
 6. A separate, more intimate card game for couples. It never mixes with Parkort, and nothing
    about it may be reachable by the children; how it is kept apart is decided with the owner.
 7. Coins and dice, as the owner asked ("først coin"): first a coin to toss (done: Plat eller
@@ -105,7 +113,8 @@ game builds on them, and everything must stay smooth on a phone.
    who reads aloud, as it is just one of the others, and that it is practice, not a contest:
    "Ikke en konkurrence. Stjerner for hvert korrekt i den runde, et andet for en fejl...
    nulstillet efter runden." No points and no winner; a star for each word right and another
-   mark for one missed, for that game only. Built, in beta (see its section).
+   mark for one missed, for that game only; later, that a contest may be turned on (item 4).
+   Built, in beta (see its section).
 
 ## Parkort
 
@@ -338,6 +347,12 @@ game builds on them, and everything must stay smooth on a phone.
   come, never red and never colour alone; they are read from the words judged, so nothing is
   kept across games and a game saved while it counted points opens with stars. A word put right
   in "Prøv dem igen" gets no star.
+- A contest only when turned on, as the owner later decided for every such game: "Konkurrence"
+  on the setup (for two or more, off by default, kept with the group's game) makes the most
+  words right the first time win (`placeOf`, `winnersOf`), a retry never counting; the end then
+  shows the winner, or those who share the win, on the shared rosette with how many they got
+  right ("Ida vinder!", "2 af 2 rigtige"), and the sheet in order of place, each numbered,
+  those sharing a place in seat order.
 - Play (`DiktatTable.tsx`, `Card.tsx`): four fixed zones, the header, the shared strip with
   each player's marks under their name (the pencil badge beside the face), the card, and the
   actions. The marks lie in a fixed grid with a place for every word the player was dealt, one

@@ -8,8 +8,9 @@ import { wordOf } from './words';
  * speller. Everyone chosen spells; whoever reads a card aloud is simply one of the others, so
  * the game never asks who, as the owner decided. It is practice, not a contest, as the owner
  * decided: each player gathers a star for a word right and a quiet mark for a word missed, for
- * this game only; no points, no winner. A word missed can be tried again at the end, without
- * stars. The last judgement can be taken back until the next card is turned.
+ * this game only; no points, no winner, unless the table turns the contest on, as the owner
+ * later asked of every game, when the most words right the first time wins. A word missed can
+ * be tried again at the end, without stars. The last judgement can be taken back until the next card is turned.
  */
 
 /** How a word went: spelled right, or missed, to try again. */
@@ -41,6 +42,8 @@ export interface Game {
   levels: Readonly<Record<string, Level>>;
   /** How many words each speller gets. */
   each: number;
+  /** Whether the players compete, the most words right winning; off unless turned on. */
+  contest: boolean;
   /** Every word of the game, in turn order, round by round. */
   cards: readonly Card[];
   /** Where the game is in its cards, or in the cards tried again. */
@@ -64,6 +67,7 @@ export function newGame(seats: readonly string[]): Game {
     seats,
     levels: {},
     each: wordsEach.usual,
+    contest: false,
     cards: [],
     at: 0,
     fixed: [],
@@ -75,7 +79,7 @@ export function newGame(seats: readonly string[]): Game {
 
 /** The game back to being set up, as it was set up: the same order, words and levels. */
 export function setUpAgain(game: Game): Game {
-  return { ...newGame(game.seats), levels: game.levels, each: game.each };
+  return { ...newGame(game.seats), levels: game.levels, each: game.each, contest: game.contest };
 }
 
 /** A player moved one seat earlier or later, while the game is set up. */
@@ -92,6 +96,12 @@ export function moveSeat(game: Game, id: string, by: -1 | 1): Game {
 export function withEach(game: Game, each: number): Game {
   if (game.phase !== 'setup') return game;
   return { ...game, each: Math.min(wordsEach.most, Math.max(wordsEach.fewest, each)) };
+}
+
+/** The contest turned on or off, while set up; it is offered only to more than one speller. */
+export function withContest(game: Game, contest: boolean): Game {
+  if (game.phase !== 'setup' || (contest && game.seats.length < 2)) return game;
+  return { ...game, contest };
 }
 
 /** A guest's level chosen, while set up; it is kept with this group's game only. */
@@ -270,6 +280,25 @@ export function spelledRight(game: Game, id: string): string[] {
   );
 }
 
+/** How many words a player spelled right the first time in this game: what a contest counts. */
+export function rightIn(game: Game, id: string): number {
+  return spelledRight(game, id).length;
+}
+
+/**
+ * Each player's place in a contest, counted from one, by the words they spelled right the first
+ * time; players with as many share a place, and the next place is skipped (1, 1, 3).
+ */
+export function placeOf(game: Game, id: string): number {
+  const right = rightIn(game, id);
+  return game.seats.filter((other) => rightIn(game, other) > right).length + 1;
+}
+
+/** Who won a contest: everyone at the first place, in seat order. */
+export function winnersOf(game: Game): string[] {
+  return game.seats.filter((id) => placeOf(game, id) === 1);
+}
+
 /** The cards missed and not yet fixed, by their place in the game. */
 export function stillMissed(game: Game): number[] {
   return game.cards.flatMap((card, at) =>
@@ -395,7 +424,7 @@ function reviveBegun(
 export function reviveGame(saved: unknown, players: readonly string[]): Game {
   if (typeof saved !== 'object' || saved === null) return newGame(players);
   const fields = saved as Record<string, unknown>;
-  const { phase, seats, levels, each } = fields;
+  const { phase, seats, levels, each, contest } = fields;
   const sameSeats =
     Array.isArray(seats) &&
     seats.length === players.length &&
@@ -411,6 +440,7 @@ export function reviveGame(saved: unknown, players: readonly string[]): Game {
       (each as number) <= wordsEach.most
         ? (each as number)
         : wordsEach.usual,
+    contest: contest === true && order.length > 1,
   };
   if (phase !== 'play' && phase !== 'over' && phase !== 'retry') return setUp;
   return reviveBegun(fields, setUp, phase) ?? setUp;

@@ -122,6 +122,11 @@ describe('Diktat’s messages', () => {
         t.resetYes,
         t.levelDone,
         t.allDone(100, 2),
+        t.wins(['Ida']),
+        t.wins(['Ida', 'Bo']),
+        t.winsWith(1, 1),
+        t.winsWith(2, 3),
+        t.placeSaid(2),
       ].join(' / '),
     ).toBe(
       'Move Ida one place earlier / Move Ida one place later / Level 14 / Ida’s level / ' +
@@ -142,7 +147,8 @@ describe('Diktat’s messages', () => {
         'Ida has done every word at their level. Try level 3 next time / ' +
         '37 of 100 words done / Tap to reset / ' +
         'Reset Ida’s 37 ticks at level 2? Then every word counts afresh. / Reset / ' +
-        'Every word done / All 100 words at level 2 done',
+        'Every word done / All 100 words at level 2 done / ' +
+        'Ida wins! / Ida and Bo win! / 1 of 1 word right / 2 of 3 words right / Number 2',
     );
   });
 

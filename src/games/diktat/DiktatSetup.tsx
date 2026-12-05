@@ -5,8 +5,9 @@ import { useLocale, useMessages } from '../../i18n/I18n';
 import { Icon } from '../../ui/Icon';
 import { SeatOrder } from '../../ui/SeatOrder';
 import { Stepper } from '../../ui/Stepper';
+import { Switch } from '../../ui/Switch';
 import { common } from '../../ui/text';
-import { moveSeat, withEach, wordsEach, type Game } from './game';
+import { moveSeat, withContest, withEach, wordsEach, type Game } from './game';
 import { levelInfo, levels, type Level } from './levels';
 import type { Progress } from './players';
 import { text } from './text';
@@ -109,9 +110,10 @@ function LevelStepper({
 }
 
 /**
- * Before the dictation: who spells, in turn order, each with their own level, and how many words
- * each gets. Everyone chosen spells; who reads aloud is never asked, as the owner decided: it is
- * just one of the others, whoever is not spelling.
+ * Before the dictation: who spells, in turn order, each with their own level, how many words
+ * each gets, and, for more than one, whether they compete, off unless turned on. Everyone chosen
+ * spells; who reads aloud is never asked, as the owner decided: it is just one of the others,
+ * whoever is not spelling.
  */
 export function DiktatSetup({
   header,
@@ -226,6 +228,17 @@ export function DiktatSetup({
           {formatNumber(locale, game.each)}
         </Stepper>
       </div>
+      {count > 1 && (
+        <Switch
+          icon="crown"
+          label={t.contest}
+          note={t.contestNote}
+          on={game.contest}
+          onChange={(on) => {
+            onChange(withContest(game, on));
+          }}
+        />
+      )}
 
       <div className="play-actions play-start">
         <button type="button" className="btn btn-primary btn-block" onClick={onStart}>

@@ -110,3 +110,11 @@ winner; "Prøv dem igen" tries the missed words again without stars.
   Milas". On the setup, the words done under a player's level are a button that asks first and
   then counts that level afresh; the other levels keep their ticks. Guests' words are never
   kept.
+- A contest as an option, as the owner decided for the quiz and Diktat alike: "Synes både quiz
+  og diktat etc. skal kunne have vinder og taber, men det er en option man skal slå til ellers
+  er det ikke en konkurrence mellem deltagerne – kun mod sig selv." (Both the quiz and the
+  dictation, and the like, should be able to have a winner and a loser, but as an option to
+  turn on; otherwise it is not a contest between the players, only against oneself.) So
+  "Konkurrence" on the setup, off by default and only for two or more: the most words right the
+  first time wins, a retry never counting, and the end shows the winner on the rosette and the
+  sheet in order of place. Off, everything is as decided above.

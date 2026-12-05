@@ -247,6 +247,21 @@ describe('setting up', () => {
     expect(game.cards.slice(0, 3).map((card) => card.speller)).toEqual(['ida', 'bo', 'far']);
   });
 
+  it('offers a contest to more than one, off unless turned on', () => {
+    // The owner: a winner and a loser only as an option to turn on; otherwise each plays
+    // against themselves.
+    const { onChange } = open(newGame(['ida', 'bo', 'far']));
+    const contest = screen.getByRole('switch', { name: /Konkurrence/ });
+    expect(contest).toHaveAttribute('aria-checked', 'false');
+    expect(contest).toHaveTextContent('Flest rigtige vinder');
+    fireEvent.click(contest);
+    expect(last(onChange).contest).toBe(true);
+    expect(contest).toHaveAttribute('aria-checked', 'true');
+    cleanup();
+    open(newGame(['ida']));
+    expect(screen.queryByRole('switch')).not.toBeInTheDocument();
+  });
+
   it('sets the words each between three and ten', () => {
     const { onChange } = open(withEach(newGame(['ida']), 4));
     const fewer = screen.getByRole('button', { name: 'Et ord færre' });
@@ -518,6 +533,29 @@ describe('the end', () => {
     const bo = [...(rows[1] as HTMLElement).querySelectorAll<HTMLElement>('.diktat-mark')];
     expect(bo.map((mark) => mark.dataset.mark)).toEqual(['missed', 'right']);
     expect(document.querySelector('.diktat-words')).toHaveAttribute('lang', 'da');
+  });
+
+  it('in a contest, crowns the most words right and puts the sheet in order of place', () => {
+    open({ ...over(['missed', 'missed', 'right', 'missed', 'missed', 'right']), contest: true });
+    expect(screen.getByRole('heading', { name: 'Far vinder!' })).toBeInTheDocument();
+    expect(screen.getByText('2 af 2 rigtige')).toBeInTheDocument();
+    expect(document.querySelector('.rosette')).not.toBeNull();
+    expect(screen.queryByText('Godt gået!')).not.toBeInTheDocument();
+    const rows = within(screen.getByRole('region', { name: 'Ordene' })).getAllByRole('listitem');
+    expect(rows.map((row) => row.getAttribute('aria-label'))).toEqual([
+      'Nummer 1: Far, niveau 14, 2 rigtige, 0 forkerte: rekonvalescens rigtigt, niveau rigtigt',
+      'Nummer 2: Ida, niveau 1, 0 rigtige, 2 forkerte: mus øves, ko øves',
+      'Nummer 2: Bo, niveau 6, 0 rigtige, 2 forkerte: hjem øves, bold øves',
+    ]);
+    expect(
+      [...document.querySelectorAll('.diktat-place')].map((place) => place.textContent),
+    ).toEqual(['1', '2', '2']);
+  });
+
+  it('in a contest, lets those with as many right share the win', () => {
+    open({ ...over(['right', 'right', 'missed', 'missed', 'missed', 'missed']), contest: true });
+    expect(screen.getByRole('heading', { name: 'Ida og Bo vinder!' })).toBeInTheDocument();
+    expect(screen.getByText('1 af 2 rigtig')).toBeInTheDocument();
   });
 
   it('tries the missed words again, without points, and marks those put right', () => {

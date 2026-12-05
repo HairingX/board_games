@@ -1,4 +1,4 @@
-import { formatNumber, genitive, plural } from '../../i18n/format';
+import { formatList, formatNumber, genitive, plural } from '../../i18n/format';
 import type { Translations } from '../../i18n/locales';
 
 /** A player's words this game, as said to screen readers: "3 rigtige, 1 forkert". */
@@ -36,6 +36,9 @@ const da = {
     spellers === 1
       ? `Ét ord ad gangen · ${formatNumber('da', words)} ord i alt`
       : `På skift, ét ord ad gangen · ${formatNumber('da', words)} ord i alt`,
+  /** The contest, off unless the table turns it on, as the owner decided for every game. */
+  contest: 'Konkurrence',
+  contestNote: 'Flest rigtige vinder',
   start: 'Start diktaten',
 
   // The players round the table.
@@ -121,6 +124,13 @@ const da = {
   /** On the corrected sheet, once a player has every word of their level. */
   allDone: (of: number, level: number) =>
     `Alle ${formatNumber('da', of)} ord på niveau ${formatNumber('da', level)} klaret`,
+
+  // The end of a contest.
+  wins: (names: readonly string[]) => `${formatList('da', names)} vinder!`,
+  winsWith: (right: number, of: number) =>
+    `${formatNumber('da', right)} af ${formatNumber('da', of)} ${plural('da', right, { one: 'rigtig', other: 'rigtige' })}`,
+  /** A player's place on the sheet, as said to screen readers: "Nummer 2". */
+  placeSaid: (place: number) => `Nummer ${formatNumber('da', place)}`,
 };
 
 export const text: Translations<typeof da> = {
@@ -146,6 +156,8 @@ export const text: Translations<typeof da> = {
     moreWords: 'One word more',
     inAll: (spellers, words) =>
       `${spellers === 1 ? 'One word at a time' : 'Taking turns, one word at a time'} · ${formatNumber('en', words)} ${plural('en', words, { one: 'word', other: 'words' })} in all`,
+    contest: 'Contest',
+    contestNote: 'Most words right wins',
     start: 'Start the dictation',
 
     players: 'The players',
@@ -218,5 +230,9 @@ export const text: Translations<typeof da> = {
     levelDone: 'Every word done',
     allDone: (of, level) =>
       `All ${formatNumber('en', of)} ${plural('en', of, { one: 'word', other: 'words' })} at level ${formatNumber('en', level)} done`,
+    wins: (names) => `${formatList('en', names)} ${names.length > 1 ? 'win' : 'wins'}!`,
+    winsWith: (right, of) =>
+      `${formatNumber('en', right)} of ${formatNumber('en', of)} ${plural('en', of, { one: 'word', other: 'words' })} right`,
+    placeSaid: (place) => `Number ${formatNumber('en', place)}`,
   },
 };
