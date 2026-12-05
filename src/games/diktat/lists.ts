@@ -1013,7 +1013,7 @@ export const lists: Readonly<Record<Level, readonly string[]>> = {
     'Der er en lille [{sj}at] mælk tilbage.',
     'Vi kører i en stor [rut{sj}ebane].',
     'På lørdag tager vi i [{z}oo].',
-    'Haren løber i [{z}ig{z}ag] over marken.',
+    'Vi henter aftensmad på et [pi{zz}eria].',
     'Vi har [{qu}i{z}] i klassen i dag.',
     'Ude på sletten springer en [ga{z}e{ll}e].',
     'Hunden har brug for [mo{ti}on].',
