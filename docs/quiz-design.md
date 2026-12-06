@@ -80,3 +80,9 @@ designer's spec and mock-ups, reviewed by a usability and a visual critic, then 
 
 - A mode about the trip itself: "Hvad ser du?", number plates, car bingo. (Not now; the owner
   chose trivia first.)
+- The three choices as a hint, asked by the owner before trying the quiz in the car (December
+  2026): "hvad nu hvis børnene allerede kan svaret på forkant? Skal de så se de 3 svar? …
+  så kan de bede om et hint. Så nævner jeg de 3 muligheder. Og det er deres hint." A child
+  first answers freely; the reader taps "Rigtigt", or "Hint", which reads out the three
+  choices; a wrong free answer brings the choices too. An answer without the hint might earn
+  more than one with it. Not decided: the owner tries the quiz as built first.
