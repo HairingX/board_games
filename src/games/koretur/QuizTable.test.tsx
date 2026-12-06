@@ -1,0 +1,610 @@
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { MotionConfig } from 'motion/react';
+import { useState } from 'react';
+import { afterEach, beforeEach, describe, expect, it, vi, type Mock } from 'vitest';
+import { fakeSoundBrowser } from '../../../tests/audio';
+import { far } from '../../../tests/family';
+import type { Profile } from '../../family/family';
+import { chimes } from '../../lib/sound/chimes';
+import { SoundEngine } from '../../lib/sound/engine';
+import { cupDown } from '../../lib/sound/table';
+import { motionTokens, settleMs } from '../../ui/motion';
+import { about } from './about';
+import { newGame, withContest, withEach, type Card, type Game } from './game';
+import type { PlayerSettings } from './players';
+import { questionsAt } from './questions';
+import { QuizTable } from './QuizTable';
+
+const ida: Profile = { id: 'ida', name: 'Ida', role: 'barn', color: 'ochre' };
+const bo: Profile = { id: 'bo', name: 'Bo', role: 'barn', color: 'terracotta' };
+const anna: Profile = { id: 'gaest-anna', name: 'Anna', role: 'voksen', color: 'olive' };
+const family = [ida, bo, far];
+const own = (
+  level: PlayerSettings['level'],
+  change: Partial<PlayerSettings> = {},
+): PlayerSettings => ({ level, recent: [], ticked: [], lately: [], games: 0, ...change });
+const every = (level: PlayerSettings['level']) => questionsAt(level).map((question) => question.id);
+
+/** A card for a player, not yet answered; the choices shown in the question's order. */
+const card = (player: string, question: string, order: Card['order'] = null): Card => ({
+  player,
+  question,
+  order,
+  said: null,
+  result: null,
+});
+
+/**
+ * Ida and Bo, two questions each: Ida's with choices ("Hvilket dyr er et pattedyr?" as hajen,
+ * hvalen, laksen), Bo's an open answer, then Ida's rye and Bo's grass.
+ */
+const playing = (contest = false): Game => ({
+  ...newGame(['ida', 'bo']),
+  phase: 'play',
+  levels: { ida: 4, bo: 1 },
+  each: 2,
+  contest,
+  cards: [
+    card('ida', 'dyr-401', [1, 0, 2]),
+    card('bo', 'dyr-101'),
+    card('ida', 'mad-401', [0, 1, 2]),
+    card('bo', 'natur-101', [2, 1, 0]),
+  ],
+});
+
+beforeEach(() => {
+  vi.useFakeTimers();
+});
+
+afterEach(() => {
+  vi.useRealTimers();
+  vi.restoreAllMocks();
+});
+
+function Table({
+  start,
+  people,
+  firstSettings,
+  engine,
+  onChange,
+  onSettings,
+}: {
+  start: Game;
+  people: readonly Profile[];
+  firstSettings: readonly PlayerSettings[];
+  engine: SoundEngine;
+  onChange: (game: Game) => void;
+  onSettings: (index: number, settings: PlayerSettings) => void;
+}) {
+  const [game, setGame] = useState(start);
+  const [settings, setSettings] = useState(firstSettings);
+  return (
+    <QuizTable
+      about={about}
+      players={people}
+      game={game}
+      onChange={(after) => {
+        setGame(after);
+        onChange(after);
+      }}
+      settings={settings}
+      onSettings={(index, changed) => {
+        setSettings((all) => all.map((one, at) => (at === index ? changed : one)));
+        onSettings(index, changed);
+      }}
+      sound={engine}
+      random={() => 0}
+    />
+  );
+}
+
+function open(
+  start: Game,
+  {
+    people = [ida, bo],
+    settings = [own(4), own(1)],
+    still = false,
+  }: { people?: readonly Profile[]; settings?: readonly PlayerSettings[]; still?: boolean } = {},
+) {
+  const engine = new SoundEngine(fakeSoundBrowser().browser);
+  const chime = vi.spyOn(engine, 'chime');
+  const onChange = vi.fn<(game: Game) => void>();
+  const onSettings = vi.fn<(index: number, settings: PlayerSettings) => void>();
+  const view = render(
+    <MotionConfig reducedMotion={still ? 'always' : 'never'}>
+      <Table
+        start={start}
+        people={people}
+        firstSettings={settings}
+        engine={engine}
+        onChange={onChange}
+        onSettings={onSettings}
+      />
+    </MotionConfig>,
+  );
+  return { ...view, chime, onChange, onSettings };
+}
+
+const click = (name: string | RegExp) => {
+  fireEvent.click(screen.getByRole('button', { name }));
+};
+
+/** Lets the table settle, as a player waits before the next tap. */
+const settle = () => {
+  act(() => {
+    vi.advanceTimersByTime(settleMs);
+  });
+};
+
+/** Taps, then waits for the table to settle. */
+const tap = (name: string | RegExp) => {
+  click(name);
+  settle();
+};
+
+/** Marks a choice, then waits. */
+const choose = (name: string) => {
+  fireEvent.click(screen.getByRole('radio', { name }));
+  settle();
+};
+
+const said = () => document.querySelector('[aria-live="polite"]')?.textContent;
+const last = (onChange: Mock<(game: Game) => void>) => onChange.mock.lastCall?.[0] as Game;
+
+/** A player's row on the setup, opened, as one taps it to change their level. */
+const row = (name: string) => {
+  const head = screen.getByRole('button', { name: new RegExp(`^${name}, `) });
+  if (head.getAttribute('aria-expanded') !== 'true') fireEvent.click(head);
+  return head.closest('li') as HTMLElement;
+};
+
+describe('setting up the quiz', () => {
+  it('shows who answers in turn order, each at their own level with what it suits', () => {
+    const { onChange, onSettings } = open(newGame(['ida', 'bo', 'far']), {
+      people: family,
+      settings: [own(4), own(1), own(8)],
+    });
+    expect(
+      screen.getByRole('button', {
+        name: `Bo, niveau 1, ca. 3–5 år, 0 af ${String(every(1).length)}\u00a0spørgsmål klaret`,
+      }),
+    ).toHaveAttribute('aria-expanded', 'false');
+    const seat = within(row('Bo')).getByRole('group', { name: 'Bos niveau' });
+    expect(seat).toHaveTextContent('fx Hvad siger en gris?');
+    expect(within(seat).getByRole('button', { name: 'Lettere niveau' })).toBeDisabled();
+    fireEvent.click(within(seat).getByRole('button', { name: 'Sværere niveau' }));
+    expect(onSettings).toHaveBeenLastCalledWith(1, own(2));
+    // A grown-up's own level is not written yet, so they play at the nearest that is.
+    const grownUp = within(row('Far')).getByRole('group', { name: 'Fars niveau' });
+    expect(grownUp).toHaveTextContent('Niveau 4');
+    expect(grownUp).toHaveTextContent('ca. 2.–3. klasse');
+    fireEvent.click(within(grownUp).getByRole('button', { name: 'Lettere niveau' }));
+    expect(onSettings).toHaveBeenLastCalledWith(2, own(3));
+    row('Ida');
+    click('Flyt Ida en plads tilbage');
+    expect(last(onChange).seats).toEqual(['bo', 'ida', 'far']);
+  });
+
+  it('keeps a guest’s level in the game only', () => {
+    const { onChange, onSettings } = open(newGame(['ida', 'gaest-anna']), {
+      people: [ida, anna],
+      settings: [own(4), own(8)],
+    });
+    const guest = row('Anna');
+    fireEvent.click(within(guest).getByRole('button', { name: 'Lettere niveau' }));
+    expect(onSettings).not.toHaveBeenCalled();
+    expect(last(onChange).levels).toEqual({ 'gaest-anna': 3 });
+    expect(guest).not.toHaveTextContent('klaret');
+  });
+
+  it('counts a level afresh, once asked', () => {
+    const { onSettings } = open(newGame(['ida', 'bo']), {
+      settings: [own(4, { ticked: ['dyr-401', 'dyr-101'] }), own(1, { ticked: every(1) })],
+    });
+    expect(row('Bo')).toHaveTextContent('Alle spørgsmål klaret');
+    fireEvent.click(within(row('Ida')).getByRole('button', { name: 'Nulstil' }));
+    expect(
+      screen.getByRole('alertdialog', {
+        name: 'Nulstil Idas 1 flueben på niveau 4? Så begynder niveau 4 forfra for Ida.',
+      }),
+    ).toBeInTheDocument();
+    fireEvent.click(
+      within(screen.getByRole('alertdialog')).getByRole('button', { name: 'Nulstil' }),
+    );
+    expect(onSettings).toHaveBeenLastCalledWith(0, own(4, { ticked: ['dyr-101'] }));
+  });
+
+  it('turns topics off and on, keeping at least one', () => {
+    const { onChange } = open(newGame(['ida', 'bo']));
+    expect(screen.queryByRole('button', { name: 'Vælg alle' })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Sport og leg' }));
+    expect(last(onChange).topics).not.toContain('sport');
+    expect(screen.getByRole('checkbox', { name: 'Sport og leg' })).not.toBeChecked();
+    tap('Vælg alle');
+    expect(last(onChange).topics).toContain('sport');
+    for (const name of [
+      'Dyr',
+      'Natur og vejr',
+      'Kroppen',
+      'Rummet',
+      'Danmark',
+      'Verden',
+      'Opfindelser og teknik',
+      'Mad',
+      'Sprog',
+    ]) {
+      fireEvent.click(screen.getByRole('checkbox', { name }));
+    }
+    expect(last(onChange).topics).toEqual(['sport']);
+    const calls = onChange.mock.calls.length;
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Sport og leg' }));
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Sport og leg' }));
+    expect(onChange).toHaveBeenCalledTimes(calls);
+    expect(said()).toBe('Mindst ét emne');
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Mad' }));
+    expect(said()).toBe('');
+  });
+
+  it('sets how many questions each, within the fewest and the most', () => {
+    const { onChange } = open(withEach(newGame(['ida', 'bo']), 4));
+    expect(screen.getByText('På skift · 8 spørgsmål i alt')).toBeInTheDocument();
+    click('Færre spørgsmål');
+    expect(last(onChange).each).toBe(3);
+    expect(screen.getByRole('button', { name: 'Færre spørgsmål' })).toBeDisabled();
+    click('Flere spørgsmål');
+    expect(last(onChange).each).toBe(4);
+  });
+
+  it('stops at the most questions each', () => {
+    open(withEach(newGame(['ida']), 20), { people: [ida], settings: [own(4)] });
+    expect(screen.getByRole('button', { name: 'Flere spørgsmål' })).toBeDisabled();
+    expect(screen.getByText('20 spørgsmål i alt')).toBeInTheDocument();
+    // Alone, there is no one to compete with.
+    expect(screen.queryByRole('switch', { name: /Konkurrence/ })).not.toBeInTheDocument();
+  });
+
+  it('turns the contest on for more than one', () => {
+    const { onChange } = open(newGame(['ida', 'bo']));
+    fireEvent.click(screen.getByRole('switch', { name: /Konkurrence/ }));
+    expect(last(onChange).contest).toBe(true);
+  });
+
+  it('deals each player their questions and remembers them on their profile', () => {
+    const { onChange, onSettings } = open(withEach(newGame(['ida', 'gaest-anna']), 3), {
+      people: [ida, anna],
+      settings: [own(4), own(8)],
+    });
+    tap('Start quizzen');
+    const game = last(onChange);
+    expect(game.phase).toBe('play');
+    expect(game.levels).toEqual({ ida: 4, 'gaest-anna': 4 });
+    expect(onSettings).toHaveBeenCalledTimes(1);
+    expect(onSettings.mock.lastCall?.[1].recent).toEqual(
+      game.cards.filter((one) => one.player === 'ida').map((one) => one.question),
+    );
+    expect(
+      screen.getByRole('heading', { name: 'Idas spørgsmål, 1 af 3, Dyr' }),
+    ).toBeInTheDocument();
+  });
+});
+
+describe('a question with choices', () => {
+  it('asks for what was said before it shows the answer, and nudges the rows', () => {
+    const { onChange } = open(playing());
+    expect(screen.getByRole('radiogroup', { name: 'Idas svar' })).toBeInTheDocument();
+    expect(screen.getAllByRole('radio').map((one) => one.getAttribute('aria-label'))).toEqual([
+      'hajen',
+      'hvalen',
+      'laksen',
+      'Ved ikke',
+    ]);
+    tap('Vis svaret, vælg først Idas svar');
+    tap('Vis svaret, vælg først Idas svar');
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
+  it('shows a right answer after a moment of hope, with a star and its chime', () => {
+    const { onChange, chime } = open(playing());
+    // Taps among the choices never wait for one another; the latest wins.
+    fireEvent.click(screen.getByRole('radio', { name: 'laksen' }));
+    fireEvent.click(screen.getByRole('radio', { name: 'hvalen' }));
+    expect(screen.getByRole('radio', { name: 'hvalen' })).toBeChecked();
+    // Showing waits a moment after the first choice, so a quick second tap does nothing.
+    click('Vis svaret: Ida siger hvalen');
+    expect(onChange).not.toHaveBeenCalled();
+    settle();
+    click('Vis svaret: Ida siger hvalen');
+    expect(last(onChange).cards[0]).toMatchObject({ said: 0, result: 'right' });
+    expect(chime).toHaveBeenLastCalledWith(chimes.right, undefined, motionTokens.quiz.reveal);
+    // The beat: the result waits, the card still as it was, the next step already there.
+    expect(screen.queryByRole('heading', { name: 'Rigtigt!' })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Næste spørgsmål: Bos tur' })).toBeInTheDocument();
+    settle();
+    expect(screen.getByRole('heading', { name: 'Rigtigt!' })).toBeInTheDocument();
+    expect(screen.getByRole('radio', { name: 'hvalen, det rigtige svar' })).toHaveAttribute(
+      'aria-disabled',
+      'true',
+    );
+    expect(said()).toBe('Rigtigt. En stjerne til Ida. Svaret er hvalen.');
+    expect(
+      screen.getByRole('listitem', { name: 'Ida, 1 rigtigt, 0 forkerte, har tur' }),
+    ).toBeInTheDocument();
+  });
+
+  it('meets a wrong answer kindly, with the right one and the fact', () => {
+    const { onChange, chime } = open(playing(), { still: true });
+    choose('hajen');
+    tap('Vis svaret: Ida siger hajen');
+    expect(last(onChange).cards[0]).toMatchObject({ said: 1, result: 'missed' });
+    expect(chime).toHaveBeenLastCalledWith(chimes.close, undefined, 0);
+    expect(
+      screen.getByRole('heading', { name: 'Det rigtige svar er hvalen.' }),
+    ).toBeInTheDocument();
+    expect(screen.getByText('Vidste du?')).toBeInTheDocument();
+    expect(screen.getByRole('radio', { name: 'hajen, Idas svar' })).toBeInTheDocument();
+    // A row tapped once shown changes nothing.
+    fireEvent.click(screen.getByRole('radio', { name: 'laksen' }));
+    expect(screen.getByRole('radio', { name: 'laksen' })).not.toBeChecked();
+    expect(said()).toBe('Det rigtige svar er hvalen.');
+  });
+
+  it('takes "Ved ikke" as a choice, missed at once', () => {
+    const { onChange } = open(playing(), { still: true });
+    fireEvent.click(screen.getByRole('radio', { name: 'Ved ikke' }));
+    settle();
+    expect(screen.getByRole('radio', { name: 'Ved ikke' })).toBeChecked();
+    tap('Vis svaret: Ida ved det ikke');
+    expect(last(onChange).cards[0]).toMatchObject({ said: 'ved', result: 'missed' });
+  });
+
+  it('takes the answer back until "Næste", the choice still marked', () => {
+    const { onChange } = open(playing(), { still: true });
+    choose('hajen');
+    tap('Vis svaret: Ida siger hajen');
+    tap('Fortryd Idas svar');
+    expect(last(onChange).cards[0]).toMatchObject({ said: null, result: null });
+    expect(screen.getByRole('radio', { name: 'hajen' })).toBeChecked();
+    expect(said()).toBe('');
+    tap('Vis svaret: Ida siger hajen');
+    expect(last(onChange).cards[0]?.result).toBe('missed');
+  });
+
+  it('hands over with a knock and a light note that goes', async () => {
+    const { onChange, chime } = open(playing(), { still: true });
+    choose('hvalen');
+    tap('Vis svaret: Ida siger hvalen');
+    click('Næste spørgsmål: Bos tur');
+    expect(chime).toHaveBeenLastCalledWith(cupDown);
+    expect(last(onChange).at).toBe(1);
+    expect(document.querySelector('.quiz-turn-note')).toHaveTextContent('Nu er det Bos tur');
+    expect(said()).toBe('Nu er det Bos tur');
+    expect(document.activeElement).toBe(
+      screen.getByRole('heading', { name: 'Bos spørgsmål, 1 af 2, Dyr' }),
+    );
+    act(() => {
+      vi.advanceTimersByTime(motionTokens.quiz.handOver * 1000);
+    });
+    // The note fades on the page's own clock, so it is let go in real time.
+    vi.useRealTimers();
+    await waitFor(() => {
+      expect(document.querySelector('.quiz-turn-note')).toBeNull();
+    });
+  });
+});
+
+describe('one player alone', () => {
+  it('goes on to their next question without a note', () => {
+    const { onChange } = open(
+      {
+        ...newGame(['ida']),
+        phase: 'play',
+        levels: { ida: 4 },
+        each: 2,
+        cards: [card('ida', 'dyr-401', [1, 0, 2]), card('ida', 'mad-401', [0, 1, 2])],
+      },
+      { people: [ida], settings: [own(4)], still: true },
+    );
+    expect(document.querySelector('.turn-play')).toHaveAttribute('data-alone', 'true');
+    choose('hvalen');
+    tap('Vis svaret: Ida siger hvalen');
+    tap('Næste spørgsmål: Idas tur');
+    expect(last(onChange).at).toBe(1);
+    expect(document.querySelector('.quiz-turn-note')).toBeNull();
+    expect(said()).toBe('');
+  });
+});
+
+describe('an open answer', () => {
+  const atBo = (): Game => ({
+    ...playing(),
+    at: 1,
+    cards: [
+      { ...card('ida', 'dyr-401', [1, 0, 2]), said: 0, result: 'right' },
+      ...playing().cards.slice(1),
+    ],
+  });
+
+  it('is shown for the reader to judge, the others counted right with it', () => {
+    const { onChange, chime } = open(atBo(), { still: true });
+    expect(screen.getByText('Skjult')).toBeInTheDocument();
+    tap('Vis svaret');
+    expect(last(onChange).shown).toBe(true);
+    expect(screen.getByText('en hund')).toBeInTheDocument();
+    expect(screen.getByText('også: vovse, hvalp')).toBeInTheDocument();
+    tap('Rigtigt: en stjerne til Bo');
+    expect(last(onChange).cards[1]?.result).toBe('right');
+    expect(chime).toHaveBeenLastCalledWith(chimes.right, undefined, 0);
+    expect(screen.getByRole('heading', { name: 'Rigtigt!' })).toBeInTheDocument();
+    tap('Fortryd Bos svar');
+    expect(last(onChange).cards[1]).toMatchObject({ said: null, result: null });
+    expect(last(onChange).shown).toBe(false);
+    tap('Vis svaret');
+    tap('Forkert: Bo har lært noget nyt');
+    expect(last(onChange).cards[1]?.result).toBe('missed');
+  });
+
+  it('is missed at once on "Ved ikke", a toggle there', () => {
+    const { onChange } = open(atBo());
+    fireEvent.click(screen.getByRole('button', { name: 'Ved ikke' }));
+    settle();
+    expect(screen.getByRole('button', { name: 'Ved ikke' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    tap('Vis svaret: Bo ved det ikke');
+    expect(last(onChange).cards[1]).toMatchObject({ said: 'ved', result: 'missed' });
+    tap('Fortryd Bos svar');
+    expect(screen.getByRole('button', { name: 'Ved ikke' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+  });
+});
+
+describe('the last question', () => {
+  /** Every card judged but the last, on the table. */
+  const atLast = (contest = false): Game => {
+    const game = playing(contest);
+    return {
+      ...game,
+      at: 3,
+      cards: game.cards.map((one, at) =>
+        at === 0
+          ? { ...one, said: 0, result: 'right' }
+          : at === 1
+            ? { ...one, result: 'right' }
+            : at === 2
+              ? { ...one, said: 'ved', result: 'missed' }
+              : one,
+      ),
+    };
+  };
+
+  it('shows everyone’s answers, ticking those right on their profile', () => {
+    const { onChange, onSettings, chime } = open(atLast(), { still: true });
+    choose('grønt');
+    tap('Vis svaret: Bo siger grønt');
+    tap('Se svarene');
+    expect(last(onChange).phase).toBe('over');
+    expect(chime).toHaveBeenLastCalledWith(chimes.right);
+    expect(onSettings).toHaveBeenCalledWith(0, {
+      ...own(4),
+      ticked: ['dyr-401'],
+      lately: [
+        { right: true, game: 1 },
+        { right: false, game: 1 },
+      ],
+      games: 1,
+    });
+    expect(onSettings.mock.lastCall?.[1].ticked).toEqual(['dyr-101', 'natur-101']);
+    expect(screen.getByRole('heading', { name: 'Godt gået!' })).toBeInTheDocument();
+    expect(screen.getByText('I har svaret på 4 spørgsmål sammen')).toBeInTheDocument();
+    expect(document.querySelector('.rosette')).toBeNull();
+    expect(
+      screen.getByRole('listitem', {
+        name: 'Ida, niveau 4, 1 rigtigt, 1 forkert: hvalen rigtigt, rug, lært i dag',
+      }),
+    ).toBeInTheDocument();
+  });
+
+  it('names the winner when the contest is on', () => {
+    const { onChange } = open(atLast(true), { still: true });
+    choose('rødt');
+    tap('Vis svaret: Bo siger rødt');
+    tap('Hvem vandt?');
+    expect(last(onChange).phase).toBe('over');
+    expect(screen.getByRole('heading', { name: 'Ida og Bo vinder!' })).toBeInTheDocument();
+    expect(screen.getByText('1 af 2 rigtig')).toBeInTheDocument();
+    expect(screen.getByRole('listitem', { name: /^Nummer 1: Ida, niveau 4/ })).toBeInTheDocument();
+  });
+});
+
+describe('the end', () => {
+  const over = (game: Game): Game => ({
+    ...game,
+    phase: 'over',
+    at: game.cards.length - 1,
+    cards: game.cards.map((one) => ({
+      ...one,
+      said: one.order === null ? null : 0,
+      result: 'right',
+    })),
+  });
+
+  it('offers the next level once all of a level is done, never taking it by itself', () => {
+    const { onSettings } = open(over(playing()), {
+      settings: [own(4), own(1, { ticked: every(1) })],
+    });
+    expect(
+      screen.getByText(`Alle ${String(every(1).length)} spørgsmål på niveau 1 klaret`),
+    ).toBeInTheDocument();
+    tap('Bo klarer sit niveau godt. Prøv niveau 2 næste gang');
+    expect(onSettings).toHaveBeenLastCalledWith(1, own(2, { ticked: every(1) }));
+    expect(screen.getByText('Niveau 2 næste gang')).toBeInTheDocument();
+  });
+
+  it('plays again with new questions, the next seat beginning', () => {
+    const { onChange, onSettings } = open(over(playing()));
+    tap('Spil igen: Nye spørgsmål');
+    const game = last(onChange);
+    expect(game.phase).toBe('play');
+    expect(game.seats).toEqual(['bo', 'ida']);
+    expect(onSettings).toHaveBeenCalledTimes(2);
+    expect(said()).toBe('');
+  });
+
+  it('goes back to the setup as it was', () => {
+    const { onChange } = open(over(withContest(playing(), true)));
+    tap('Opsætning');
+    expect(last(onChange)).toMatchObject({ phase: 'setup', contest: false, each: 2 });
+  });
+
+  it('says how many questions one player answered alone, a guest with nothing kept', () => {
+    open(
+      over({
+        ...newGame(['gaest-anna']),
+        phase: 'play',
+        levels: { 'gaest-anna': 4 },
+        each: 1,
+        cards: [card('gaest-anna', 'dyr-401', [0, 1, 2])],
+      }),
+      { people: [anna], settings: [own(8)] },
+    );
+    expect(screen.getByText('Anna har svaret på 1 spørgsmål')).toBeInTheDocument();
+    expect(screen.queryByText(/klaret/)).not.toBeInTheDocument();
+  });
+});
+
+describe('the strip', () => {
+  it('counts the marks for many players with many questions each', () => {
+    const five = ['ida', 'bo', 'far', 'gaest-anna', 'gaest-bent'];
+    const bent: Profile = { id: 'gaest-bent', name: 'Bent', role: 'voksen', color: 'plum' };
+    open(
+      {
+        ...newGame(five),
+        phase: 'play',
+        levels: { ida: 4, bo: 1, far: 4, 'gaest-anna': 4, 'gaest-bent': 4 },
+        each: 11,
+        cards: five.map((id, at) =>
+          card(
+            id,
+            ['dyr-401', 'dyr-101', 'mad-401', 'natur-401', 'rummet-401'][at] as string,
+            id === 'bo' ? null : [0, 1, 2],
+          ),
+        ),
+      },
+      { people: [ida, bo, far, anna, bent], settings: [own(4), own(1), own(8), own(8), own(8)] },
+    );
+    expect(document.querySelector('.turn-play')).toHaveAttribute('data-many', 'true');
+    expect(document.querySelectorAll('.marks-count')).toHaveLength(5);
+  });
+
+  it('lets its timers go when the table closes', () => {
+    const { unmount } = open(playing(), {});
+    choose('hvalen');
+    click('Vis svaret: Ida siger hvalen');
+    expect(vi.getTimerCount()).toBeGreaterThan(0);
+    unmount();
+    expect(vi.getTimerCount()).toBe(0);
+  });
+});

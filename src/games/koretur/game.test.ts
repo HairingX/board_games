@@ -1,0 +1,413 @@
+import { describe, expect, it } from 'vitest';
+import {
+  answersOf,
+  begin,
+  byPlace,
+  countOf,
+  current,
+  dealtTo,
+  finish,
+  gameGoing,
+  groupRecentKept,
+  isLastCard,
+  judge,
+  marksOf,
+  moveSeat,
+  newGame,
+  next,
+  placeOf,
+  playAgain,
+  questionsEach,
+  questionsOf,
+  reviveGame,
+  rightIn,
+  setUpAgain,
+  show,
+  undo,
+  winnersOf,
+  withAllTopics,
+  withContest,
+  withEach,
+  withLevel,
+  withTopic,
+  type Card,
+  type Dealing,
+  type Game,
+} from './game';
+import { questionOf, questionsAt } from './questions';
+import { topics } from './topics';
+
+const first = () => 0;
+const fresh = { recent: [], ticked: [] };
+const players: Record<string, Dealing> = {
+  ida: { level: 4, kept: fresh },
+  bo: { level: 1, kept: fresh },
+};
+
+/** A card not yet answered. */
+const card = (player: string, question: string): Card => ({
+  player,
+  question,
+  order: questionOf(question)?.kind === 'valg' ? [2, 0, 1] : null,
+  said: null,
+  result: null,
+});
+
+/** A game being played with these cards, the first on the table. */
+const playing = (cards: Card[], seats = ['ida', 'bo']): Game => ({
+  ...newGame(seats),
+  phase: 'play',
+  levels: { ida: 4, bo: 1 },
+  cards,
+  each: 3,
+});
+
+/** Ida with a question with choices, Bo with an open answer. */
+const table = playing([card('ida', 'dyr-401'), card('bo', 'dyr-101')]);
+const open = { ...table, at: 1 };
+
+describe('setting up a quiz', () => {
+  it('starts with every topic on, ten questions each, and no contest', () => {
+    expect(newGame(['ida', 'bo'])).toEqual({
+      phase: 'setup',
+      seats: ['ida', 'bo'],
+      levels: {},
+      each: questionsEach.usual,
+      contest: false,
+      topics,
+      cards: [],
+      at: 0,
+      shown: false,
+      recent: [],
+    });
+  });
+
+  it('moves a player one seat, within the seats, only while set up', () => {
+    const game = newGame(['ida', 'bo', 'far']);
+    expect(moveSeat(game, 'bo', -1).seats).toEqual(['bo', 'ida', 'far']);
+    expect(moveSeat(game, 'bo', 1).seats).toEqual(['ida', 'far', 'bo']);
+    expect(moveSeat(game, 'ida', -1)).toBe(game);
+    expect(moveSeat(game, 'far', 1)).toBe(game);
+    expect(moveSeat(game, 'mor', 1)).toBe(game);
+    expect(moveSeat(table, 'ida', 1)).toBe(table);
+  });
+
+  it('keeps the count of questions within the fewest and the most', () => {
+    const game = newGame(['ida']);
+    expect(withEach(game, 5).each).toBe(5);
+    expect(withEach(game, 1).each).toBe(questionsEach.fewest);
+    expect(withEach(game, 40).each).toBe(questionsEach.most);
+    expect(withEach(table, 5)).toBe(table);
+  });
+
+  it('offers a contest only to more than one, while set up', () => {
+    expect(withContest(newGame(['ida', 'bo']), true).contest).toBe(true);
+    const alone = newGame(['ida']);
+    expect(withContest(alone, true)).toBe(alone);
+    expect(withContest(alone, false).contest).toBe(false);
+    expect(withContest(table, true)).toBe(table);
+  });
+
+  it('keeps a guest’s level with the game', () => {
+    expect(withLevel(newGame(['ida']), 'ida', 3).levels).toEqual({ ida: 3 });
+    expect(withLevel(table, 'ida', 3)).toBe(table);
+  });
+
+  it('turns topics on and off in their order, the last one staying on', () => {
+    const game = newGame(['ida']);
+    const fewer = withTopic(withTopic(game, 'dyr', false), 'mad', false);
+    expect(fewer.topics).not.toContain('dyr');
+    expect(withTopic(fewer, 'dyr', true).topics[0]).toBe('dyr');
+    expect(withTopic(game, 'dyr', true)).toBe(game);
+    const one = { ...game, topics: ['mad'] as const };
+    expect(withTopic(one, 'mad', false)).toBe(one);
+    expect(withTopic(table, 'dyr', false)).toBe(table);
+    expect(withAllTopics(fewer).topics).toEqual(topics);
+    expect(withAllTopics(table)).toBe(table);
+  });
+
+  it('is set up again as it was, without its cards', () => {
+    const game = { ...table, contest: true, recent: ['dyr-401'] };
+    expect(setUpAgain(game)).toEqual({
+      ...newGame(['ida', 'bo']),
+      levels: { ida: 4, bo: 1 },
+      each: 3,
+      contest: true,
+      recent: ['dyr-401'],
+    });
+  });
+});
+
+describe('dealing the questions', () => {
+  const setUp = { ...newGame(['ida', 'bo']), each: 3 };
+
+  it('deals each player questions at their level, a question to each in turn', () => {
+    const game = begin(setUp, players, first);
+    expect(game.phase).toBe('play');
+    expect(game.levels).toEqual({ ida: 4, bo: 1 });
+    expect(game.cards.map((one) => one.player)).toEqual(['ida', 'bo', 'ida', 'bo', 'ida', 'bo']);
+    for (const one of game.cards) {
+      expect(questionOf(one.question)?.level).toBe(one.player === 'ida' ? 4 : 1);
+    }
+    expect(game.recent).toEqual(game.cards.map((one) => one.question));
+  });
+
+  it('shuffles the choices of a question with them, and none for an open answer', () => {
+    const game = begin(setUp, players);
+    for (const one of game.cards) {
+      if (questionOf(one.question)?.kind === 'valg') {
+        expect([...(one.order ?? [])].sort()).toEqual([0, 1, 2]);
+      } else expect(one.order).toBeNull();
+    }
+  });
+
+  it('never deals a question twice in a game', () => {
+    const same = { ida: players.ida as Dealing, bo: players.ida as Dealing };
+    const game = begin(setUp, same, first);
+    expect(new Set(game.cards.map((one) => one.question)).size).toBe(6);
+  });
+
+  it('deals the chosen topics first, and what the group heard lately last', () => {
+    const level = questionsAt(4).map((question) => question.id);
+    const heard = level.filter((id) => !id.startsWith('dyr-'));
+    const game = begin(
+      { ...setUp, seats: ['ida'], topics: ['dyr'], recent: heard.slice(0, -1) },
+      players,
+      first,
+    );
+    const dealt = game.cards.map((one) => one.question);
+    expect(questionOf(dealt[0] as string)?.topic).toBe('dyr');
+    expect(dealt[1]).toBe(heard.at(-1));
+  });
+
+  it('keeps only the group’s latest questions', () => {
+    const recent = Array.from({ length: groupRecentKept }, (_, at) => `old-${String(at)}`);
+    const game = begin({ ...setUp, recent }, players, first);
+    expect(game.recent).toHaveLength(groupRecentKept);
+    expect(game.recent.at(-1)).toBe(game.cards.at(-1)?.question);
+  });
+
+  it('begins nothing without questions, or once begun', () => {
+    const none = { ida: { level: 9, kept: fresh } as const };
+    const alone = { ...setUp, seats: ['ida'] };
+    expect(begin(alone, none, first)).toBe(alone);
+    expect(begin(table, players, first)).toBe(table);
+  });
+
+  it('plays again with new questions, the next seat beginning', () => {
+    const game = begin(setUp, players, first);
+    const again = playAgain({ ...game, phase: 'over' }, players, first);
+    expect(again.seats).toEqual(['bo', 'ida']);
+    expect(again.cards[0]?.player).toBe('bo');
+    expect(again.cards.map((one) => one.question)).not.toContain(game.cards[1]?.question);
+    expect(playAgain({ ...game, phase: 'over' }, players).phase).toBe('play');
+  });
+});
+
+describe('a question on the table', () => {
+  it('is the card at hand, with its question, while played', () => {
+    expect(current(table)).toEqual({
+      place: 0,
+      card: table.cards[0],
+      question: questionOf('dyr-401'),
+    });
+    expect(current(newGame(['ida']))).toBeNull();
+    expect(current({ ...table, at: 5 })).toBeNull();
+  });
+
+  it('counts a card among its player’s own', () => {
+    const game = playing([card('ida', 'dyr-401'), card('bo', 'dyr-101'), card('ida', 'mad-401')]);
+    expect(countOf(game, 2)).toBe(2);
+    expect(countOf(game, 1)).toBe(1);
+  });
+
+  it('judges a choice at once, right only if it was the answer', () => {
+    expect(current(show(table, 0))?.card).toMatchObject({ said: 0, result: 'right' });
+    expect(current(show(table, 2))?.card).toMatchObject({ said: 2, result: 'missed' });
+    expect(current(show(table, 'ved'))?.card).toMatchObject({ said: 'ved', result: 'missed' });
+  });
+
+  it('never shows a question with choices before one is chosen', () => {
+    expect(show(table, null)).toBe(table);
+  });
+
+  it('shows an open answer for the reader to judge, or misses it on "Ved ikke"', () => {
+    expect(show(open, 1)).toBe(open);
+    const shown = show(open, null);
+    expect(shown.shown).toBe(true);
+    expect(show(shown, 'ved')).toBe(shown);
+    expect(current(judge(shown, 'right'))?.card.result).toBe('right');
+    expect(judge(shown, 'missed').shown).toBe(false);
+    expect(judge(open, 'right')).toBe(open);
+    expect(current(show(open, 'ved'))?.card).toMatchObject({ said: 'ved', result: 'missed' });
+  });
+
+  it('is shown once, and not before the game is played', () => {
+    const shown = show(table, 1);
+    expect(show(shown, 0)).toBe(shown);
+    const setUp = newGame(['ida']);
+    expect(show(setUp, 0)).toBe(setUp);
+  });
+
+  it('takes the last result back, until "Næste"', () => {
+    expect(undo(table)).toBe(table);
+    expect(current(undo(show(table, 1)))?.card).toMatchObject({ said: null, result: null });
+    expect(undo(show(open, null)).shown).toBe(false);
+    const setUp = newGame(['ida']);
+    expect(undo(setUp)).toBe(setUp);
+  });
+
+  it('goes on once judged, and is over after the last', () => {
+    expect(next(table)).toBe(table);
+    expect(next(show(table, 0)).at).toBe(1);
+    expect(isLastCard(table)).toBe(false);
+    expect(isLastCard(open)).toBe(true);
+    expect(isLastCard({ ...open, phase: 'over' })).toBe(false);
+    const last = show(open, 'ved');
+    expect(next(last)).toBe(last);
+    expect(finish(open)).toBe(open);
+    expect(finish(show(table, 0)).phase).toBe('play');
+    expect(finish(last).phase).toBe('over');
+    const setUp = newGame(['ida']);
+    expect(next(setUp)).toBe(setUp);
+    expect(finish(setUp)).toBe(setUp);
+  });
+});
+
+describe('the answers given', () => {
+  const answered = (result: Card['result'], said: Card['said'] = null) => ({
+    said,
+    result,
+  });
+  const game = playing(
+    [
+      { ...card('ida', 'dyr-401'), ...answered('right', 0) },
+      { ...card('bo', 'dyr-101'), ...answered('missed') },
+      { ...card('ida', 'mad-401'), ...answered('missed', 'ved') },
+      { ...card('bo', 'natur-101'), ...answered('right', 0) },
+      { ...card('ida', 'natur-401'), ...answered('right', 0) },
+      card('bo', 'kroppen-101'),
+    ],
+    ['ida', 'bo'],
+  );
+
+  it('marks each player’s questions judged, in order', () => {
+    expect(marksOf(game, 'ida')).toEqual(['right', 'missed', 'right']);
+    expect(marksOf(game, 'bo')).toEqual(['missed', 'right']);
+    expect(dealtTo(game, 'bo')).toBe(3);
+    expect(questionsOf(game, 'bo')).toEqual(['dyr-101', 'natur-101', 'kroppen-101']);
+    expect(answersOf(game, 'bo')).toEqual([
+      { question: 'dyr-101', right: false },
+      { question: 'natur-101', right: true },
+    ]);
+    expect(rightIn(game, 'ida')).toBe(2);
+  });
+
+  it('places the players by how many they got right', () => {
+    expect(placeOf(game, 'ida')).toBe(1);
+    expect(placeOf(game, 'bo')).toBe(2);
+    expect(winnersOf(game)).toEqual(['ida']);
+    expect(byPlace({ ...game, seats: ['bo', 'ida'] })).toEqual(['ida', 'bo']);
+  });
+});
+
+describe('a saved quiz', () => {
+  const seats = ['ida', 'bo'];
+
+  it('is new when nothing fitting was saved', () => {
+    expect(reviveGame(undefined, seats)).toEqual(newGame(seats));
+    expect(reviveGame('quiz', seats)).toEqual(newGame(seats));
+    expect(reviveGame({ seats: ['ida'] }, seats)).toEqual(newGame(seats));
+    expect(reviveGame({ seats: ['ida', 'far'] }, seats)).toEqual(newGame(seats));
+  });
+
+  it('keeps how it was set up, in the saved order, mending what does not fit', () => {
+    expect(
+      reviveGame(
+        {
+          phase: 'setup',
+          seats: ['bo', 'ida'],
+          levels: { bo: 2, ida: 12, far: 3 },
+          each: 5,
+          contest: true,
+          topics: ['mad', 'dyr', 'skak'],
+          recent: ['dyr-401', 7],
+        },
+        seats,
+      ),
+    ).toEqual({
+      ...newGame(['bo', 'ida']),
+      levels: { bo: 2 },
+      each: 5,
+      contest: true,
+      topics: ['dyr', 'mad'],
+      recent: ['dyr-401'],
+    });
+    const mended = reviveGame(
+      { seats, levels: null, each: 2, contest: 'yes', topics: [], recent: 'x' },
+      seats,
+    );
+    expect(mended).toEqual(newGame(seats));
+    expect(reviveGame({ seats, each: 3.5, topics: 'dyr' }, seats).each).toBe(questionsEach.usual);
+    expect(reviveGame({ seats, each: 21 }, seats).each).toBe(questionsEach.usual);
+    expect(reviveGame({ seats: ['ida'], contest: true }, ['ida']).contest).toBe(false);
+  });
+
+  it('keeps only the latest of the group’s questions', () => {
+    const recent = Array.from({ length: groupRecentKept + 5 }, (_, at) => `q-${String(at)}`);
+    expect(reviveGame({ seats, recent }, seats).recent).toHaveLength(groupRecentKept);
+  });
+
+  it('goes on where it was, played or over', () => {
+    const shown = show(open, null);
+    expect(reviveGame(JSON.parse(JSON.stringify(shown)), seats)).toEqual(shown);
+    const over = { ...show(open, 'ved'), phase: 'over' as const };
+    expect(reviveGame(JSON.parse(JSON.stringify(over)), seats)).toEqual(over);
+    const judged = show(table, 1);
+    expect(reviveGame(judged, seats)).toEqual(judged);
+    expect(reviveGame(judge(shown, 'right'), seats)).toEqual(judge(shown, 'right'));
+  });
+
+  it('shows an answer again only for an open card not yet judged', () => {
+    expect(reviveGame({ ...table, shown: true }, seats).shown).toBe(false);
+    expect(reviveGame({ ...show(open, 'ved'), shown: true }, seats).shown).toBe(false);
+  });
+
+  it('is set up again when its cards do not fit', () => {
+    const setUp = { ...newGame(seats), levels: { ida: 4, bo: 1 }, each: 3 };
+    const broken = (change: Record<string, unknown>) => reviveGame({ ...table, ...change }, seats);
+    const withFirst = (change: Record<string, unknown>) =>
+      broken({ cards: [{ ...table.cards[0], ...change }, table.cards[1]] });
+    expect(broken({ cards: [] })).toEqual(setUp);
+    expect(broken({ cards: 'cards' })).toEqual(setUp);
+    expect(broken({ cards: [null, table.cards[1]] })).toEqual(setUp);
+    expect(withFirst({ player: 'far' })).toEqual(setUp);
+    expect(withFirst({ player: 3 })).toEqual(setUp);
+    expect(withFirst({ question: 7 })).toEqual(setUp);
+    expect(withFirst({ question: 'dyr-999' })).toEqual(setUp);
+    expect(withFirst({ result: 'maybe' })).toEqual(setUp);
+    expect(withFirst({ order: null })).toEqual(setUp);
+    expect(withFirst({ order: [0, 1] })).toEqual(setUp);
+    expect(withFirst({ order: [0, 1, 3] })).toEqual(setUp);
+    expect(withFirst({ order: [0, 1, 1] })).toEqual(setUp);
+    expect(withFirst({ said: 'ja', result: 'right' })).toEqual(setUp);
+    expect(withFirst({ said: 0, result: null })).toEqual(setUp);
+    expect(withFirst({ said: null, result: 'right' })).toEqual(setUp);
+    const second = (change: Record<string, unknown>) =>
+      broken({ cards: [table.cards[0], { ...table.cards[1], ...change }] });
+    expect(second({ order: [0, 1, 2] })).toEqual(setUp);
+    expect(second({ said: 1, result: 'missed' })).toEqual(setUp);
+    expect(broken({ cards: [table.cards[0]] })).toEqual(setUp);
+    expect(broken({ levels: { ida: 4 } })).toEqual({ ...setUp, levels: { ida: 4 } });
+    expect(broken({ at: 2 })).toEqual(setUp);
+    expect(broken({ at: -1 })).toEqual(setUp);
+    expect(broken({ at: 'one' })).toEqual(setUp);
+  });
+
+  it('says whether a group has a game going', async () => {
+    const players = seats.map((id) => ({ id }));
+    expect(await gameGoing(() => Promise.resolve(undefined), 'koretur', players)).toBe(false);
+    expect(await gameGoing(() => Promise.resolve(table), 'koretur', players)).toBe(true);
+    expect(await gameGoing(() => Promise.resolve(newGame(seats)), 'koretur', players)).toBe(false);
+  });
+});

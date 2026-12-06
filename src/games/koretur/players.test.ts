@@ -1,0 +1,115 @@
+import { describe, expect, it } from 'vitest';
+import { far, mille } from '../../../tests/family';
+import { grownUpLevel, offered } from './levels';
+import {
+  nextLevel,
+  playerKey,
+  progress,
+  recentKept,
+  reviveSettings,
+  strongRecord,
+  suggest,
+  withDealt,
+  withLevel,
+  withoutLevel,
+  withPlayed,
+  type PlayerSettings,
+} from './players';
+import { questionsAt } from './questions';
+
+const today = new Date(2026, 11, 3);
+const fresh = { recent: [], ticked: [], lately: [], games: 0 };
+const at = (level: PlayerSettings['level']): PlayerSettings => ({ level, ...fresh });
+const ids = (level: PlayerSettings['level']) => questionsAt(level).map((question) => question.id);
+
+describe('a player’s quiz settings', () => {
+  it('are kept on the profile', () => {
+    expect(playerKey('mille')).toBe('koretur/spiller/mille');
+  });
+
+  it('suggest the grown-ups’ level, a child’s by their school grade, or the first', () => {
+    expect(suggest(far, today)).toEqual(at(grownUpLevel));
+    expect(suggest(mille, today)).toEqual(at(1));
+    expect(suggest({ ...mille, born: '2018-04-23' }, today).level).toBe(4);
+    expect(suggest({ ...mille, born: '2021-04-23' }, today).level).toBe(2);
+    expect(suggest({ ...mille, born: '2010-04-23' }, today).level).toBe(7);
+  });
+
+  it('are read as saved, letting go of what does not fit', () => {
+    expect(reviveSettings(undefined)).toBeUndefined();
+    expect(reviveSettings({ level: 10 })).toBeUndefined();
+    expect(
+      reviveSettings({
+        level: 3,
+        recent: ['dyr-301', 4, 'dyr-999'],
+        ticked: ['dyr-101', 'glemt'],
+        lately: [{ right: true, game: 2 }, { right: 'ja', game: 2 }, null, { right: false }],
+        games: 2,
+      }),
+    ).toEqual({
+      level: 3,
+      recent: ['dyr-301'],
+      ticked: ['dyr-101'],
+      lately: [{ right: true, game: 2 }],
+      games: 2,
+    });
+    expect(reviveSettings({ level: 3, recent: 'x', lately: 'x', games: -1 })).toEqual(at(3));
+    const many = Array.from({ length: 12 }, (_, game) => ({ right: true, game }));
+    expect(reviveSettings({ level: 1, lately: many })?.lately).toEqual(many.slice(-10));
+  });
+
+  it('let the record go when the level changes', () => {
+    const settings = { ...at(2), lately: [{ right: true, game: 1 }] };
+    expect(withLevel(settings, 2)).toBe(settings);
+    expect(withLevel(settings, 3)).toEqual(at(3));
+  });
+
+  it('remember the questions dealt lately, the oldest let go', () => {
+    const many = Array.from({ length: recentKept }, (_, n) => `q${String(n)}`);
+    const settings = withDealt({ ...at(1), recent: ['dyr-101', ...many] }, ['natur-101']);
+    expect(settings.recent).toHaveLength(recentKept);
+    expect(settings.recent.at(-1)).toBe('natur-101');
+    expect(settings.recent).not.toContain('dyr-101');
+  });
+
+  it('tick the questions answered right, and keep the record at their own level', () => {
+    const answers = [
+      { question: 'dyr-101', right: true },
+      { question: 'natur-101', right: false },
+    ];
+    const played = withPlayed(at(1), 1, answers);
+    expect(played.ticked).toEqual(['dyr-101']);
+    expect(played.games).toBe(1);
+    expect(played.lately).toEqual([
+      { right: true, game: 1 },
+      { right: false, game: 1 },
+    ]);
+    const elsewhere = withPlayed(at(2), 1, answers);
+    expect(elsewhere.ticked).toEqual(['dyr-101']);
+    expect(elsewhere.lately).toEqual([]);
+  });
+
+  it('say how far a player is, and count a level afresh when asked', () => {
+    const settings = { ...at(1), ticked: ['dyr-101', 'dyr-201'] };
+    expect(progress(settings, 1)).toEqual({ done: 1, of: ids(1).length, all: false });
+    expect(withoutLevel(settings, 1).ticked).toEqual(['dyr-201']);
+    expect(withoutLevel(settings, 3)).toBe(settings);
+  });
+
+  it('offer the next level written, once every question is ticked or on a strong record', () => {
+    expect(nextLevel(at(1), 1)).toBeNull();
+    expect(nextLevel({ ...at(1), ticked: ids(1) }, 1)).toBe(2);
+    expect(nextLevel({ ...at(2), ticked: ids(1) }, 1)).toBeNull();
+    const last = offered.at(-1) ?? 1;
+    expect(nextLevel({ ...at(last), ticked: ids(last) }, last)).toBeNull();
+    const record = (right: number, games: number) =>
+      Array.from({ length: strongRecord.of }, (_, n) => ({
+        right: n < right,
+        game: n % games,
+      }));
+    expect(nextLevel({ ...at(1), lately: record(9, 2) }, 1)).toBe(2);
+    expect(nextLevel({ ...at(1), lately: record(8, 2) }, 1)).toBeNull();
+    expect(nextLevel({ ...at(1), lately: record(10, 1) }, 1)).toBeNull();
+    expect(nextLevel({ ...at(1), lately: record(9, 2).slice(1) }, 1)).toBeNull();
+  });
+});

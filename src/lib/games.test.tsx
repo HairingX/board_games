@@ -5,6 +5,7 @@ import { newDeck } from '../games/parkort/deck';
 import { journeySaveKey, startJourney } from '../games/regnespil/journey';
 import { newGame as newYatzy } from '../games/yatzy/game';
 import { begin as beginDiktat, newGame as newDiktat } from '../games/diktat/game';
+import { newGame as newQuiz } from '../games/koretur/game';
 import { gameSaveKey, games, playerSaveKey, type GameInfo } from './games';
 
 const parkort = games.find((game) => game.id === 'parkort') as GameInfo;
@@ -73,6 +74,25 @@ describe('Diktat going', () => {
     const begun = beginDiktat(setUp, { far: ['niveau'], mor: ['genre'] }, { far: 14, mor: 14 });
     expect(await going(() => Promise.resolve(begun), 'diktat/far+mor', [far, mor])).toBe(true);
     expect(await going(() => Promise.resolve(setUp), 'diktat/far+mor', [far, mor])).toBe(false);
+  });
+});
+
+describe('the quiz going', () => {
+  it('is a group’s quiz begun and not yet over', async () => {
+    const quiz = games.find((game) => game.id === 'koretur') as GameInfo;
+    const going = quiz.going as NonNullable<GameInfo['going']>;
+    const setUp = newQuiz(['far', 'mor']);
+    const begun = {
+      ...setUp,
+      phase: 'play',
+      levels: { far: 4, mor: 4 },
+      cards: [
+        { player: 'far', question: 'dyr-401', order: [0, 1, 2], said: null, result: null },
+        { player: 'mor', question: 'mad-401', order: [0, 1, 2], said: null, result: null },
+      ],
+    };
+    expect(await going(() => Promise.resolve(begun), 'koretur/far+mor', [far, mor])).toBe(true);
+    expect(await going(() => Promise.resolve(setUp), 'koretur/far+mor', [far, mor])).toBe(false);
   });
 });
 

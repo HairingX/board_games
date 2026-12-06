@@ -456,6 +456,17 @@ describe('App, opened again', () => {
     ).toBeInTheDocument();
   });
 
+  it('opens the quiz where it was, once beta is known to be on', async () => {
+    await saves.write(betaSaveKey, true);
+    await reopen(
+      { player: 'mille', locked: false, place: '#/spil/koretur/mille', at: 0 },
+      '#/spil/koretur/mille',
+    );
+    expect(
+      await screen.findByRole('heading', { name: /Hvem svarer/ }, { timeout: 5000 }),
+    ).toBeInTheDocument();
+  });
+
   it('opens Meyer with its guests where it was, once the guests are read', async () => {
     await saves.write('gaester', [
       { id: 'gaest-anders', name: 'Anders', role: 'voksen', color: 'olive' },

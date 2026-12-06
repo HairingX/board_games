@@ -1,0 +1,751 @@
+/*
+ * Quiz på køreturen: a pile of quiz cards on the shared table of a turn-based game
+ * (src/ui/TurnTable.css, src/ui/TurnActions.css). Here only what is the quiz's own: the topics
+ * on the setup, the card's face with its question, choices and verdict, an open answer's line,
+ * the hand-over note, and "Ved ikke".
+ */
+
+/* The quiz's text on its colour: the light paper in both themes, 5.14 : 1 on terracotta. */
+.quiz {
+  --on-game: var(--on-game-fine);
+}
+
+/* The setup scrolls, and its sticky start never covers a focused control. */
+.quiz-setup {
+  scroll-padding-bottom: 96px;
+}
+
+/* ---------- Setup: the topics, as Parkort's category chips ---------- */
+.quiz-all-topics {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch);
+  margin: calc(var(--space-3) * -1) 0;
+  padding: 0 var(--space-2);
+  font-family: var(--font-body);
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--tile-ink);
+  background: none;
+  border: 0;
+}
+
+.quiz-topics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.quiz-topic {
+  display: inline-flex;
+  gap: var(--space-2);
+  align-items: center;
+  min-height: var(--touch);
+  padding: 0 var(--space-2) 0 var(--space-3);
+  font: inherit;
+  font-size: 14.5px;
+  font-weight: 600;
+  color: var(--text-muted);
+  background: var(--surface);
+  border: 1px solid var(--surface-border);
+  border-radius: var(--radius-pill);
+}
+
+.quiz-topic > .icon {
+  width: 20px;
+  height: 20px;
+  stroke-width: 1.8;
+  opacity: 0.6;
+}
+
+.quiz-topic[aria-checked='true'] {
+  color: var(--text);
+  background: color-mix(in oklab, var(--game) 12%, var(--surface));
+  border: 1.5px solid var(--tile-ink);
+}
+
+.quiz-topic[aria-checked='true'] > .icon {
+  color: var(--tile-ink);
+  opacity: 1;
+}
+
+/* On: a tick in a disc where Parkort has its count; off: an empty ring, so shape tells them apart. */
+.quiz-topic-tick {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  color: var(--on-chosen);
+  background: var(--tile-ink);
+  border-radius: 50%;
+}
+
+.quiz-topic[aria-checked='false'] .quiz-topic-tick {
+  background: none;
+  box-shadow: inset 0 0 0 1.5px color-mix(in oklab, var(--text-muted) 60%, transparent);
+}
+
+.quiz-topic-tick .icon {
+  width: 13px;
+  height: 13px;
+  stroke-width: 2.8;
+}
+/* ---------- The card's face ---------- */
+.quiz-face {
+  grid-template-rows: 26px minmax(0, 1fr) auto;
+  row-gap: 10px;
+  padding: 18px 18px 18px;
+  color: var(--paper-ink);
+  background: var(--pad);
+}
+
+/* The top line: whose question, and how far in their own questions. */
+.quiz-count {
+  font-variant-numeric: lining-nums;
+}
+
+/* The room for the question, or, once shown, the verdict. */
+.quiz-room {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 6px;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.quiz-topic-line {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  margin: 0;
+  font-family: var(--font-small-caps);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.08em;
+  color: var(--game-accent-ink);
+}
+
+.quiz-topic-line .icon {
+  width: 16px;
+  height: 16px;
+  stroke-width: 2.1;
+}
+
+.quiz-q {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 28px;
+  font-weight: 500;
+  line-height: 1.2;
+  text-align: center;
+  text-wrap: balance;
+  font-variant-numeric: lining-nums;
+}
+
+.quiz-q[data-size='m'] {
+  font-size: 26px;
+}
+
+.quiz-q[data-size='s'] {
+  font-size: 24px;
+}
+
+/* The choices: three radios on the card, read aloud as "Er det …, … eller …?". */
+.quiz-choices {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.quiz-choice {
+  position: relative;
+  display: grid;
+  grid-template-columns: 26px minmax(0, 1fr);
+  gap: 12px;
+  align-items: center;
+  height: 52px;
+  padding: 0 14px 0 13px;
+  font-family: var(--font-display);
+  font-size: 23px;
+  font-weight: 600;
+  line-height: 1.05;
+  text-align: start;
+  color: var(--paper-ink);
+  background: var(--pad-open);
+  border: 1.5px solid color-mix(in oklab, var(--game) 62%, transparent);
+  border-radius: var(--radius-sm);
+}
+
+/*
+ * A question whose longest choice is too wide for one line on a 375 px phone (measured from the
+ * font's advance widths when the lists are tested): all three of its choices smaller, two lines.
+ */
+.quiz-choices[data-long='true'] .quiz-choice {
+  font-size: 18.5px;
+  line-height: 1.08;
+}
+
+.quiz-choice-text {
+  min-width: 0;
+  overflow: hidden;
+  padding-block: 3px 6px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.quiz-choices[data-long='true'] .quiz-choice-text {
+  display: -webkit-box;
+  white-space: normal;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+/* The ring: a radio, filled when chosen, a tick once right. Never a letter. */
+.quiz-radio {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border: 2px solid var(--game);
+  border-radius: 50%;
+}
+
+.quiz-radio .icon {
+  width: 17px;
+  height: 17px;
+  stroke-width: 2.8;
+}
+
+/* The tag rides the row's top border, so it never takes the answer's width. */
+.quiz-tag {
+  position: absolute;
+  top: 0;
+  right: 14px;
+  padding: 2px 7px 3px;
+  font-family: var(--font-small-caps);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+  border: 1.5px solid;
+  border-radius: 6px;
+  translate: 0 -55%;
+}
+
+/* Chosen, before the answer shows: filled in the game's colour, named as what was said. */
+.quiz-choice[data-chosen='true'] {
+  color: var(--on-game-fine);
+  background: var(--game);
+  border-color: var(--game);
+  box-shadow: var(--shadow);
+}
+
+.quiz-choice[data-chosen='true'] .quiz-radio {
+  background: radial-gradient(circle, var(--game) 0 4.5px, var(--on-game-fine) 5px);
+  border-color: var(--on-game-fine);
+}
+
+.quiz-choice[data-chosen='true'] .quiz-tag {
+  color: var(--on-game-fine);
+  background: var(--game);
+  border-color: var(--on-game-fine);
+}
+
+/* Shown: the right answer ringed, tinted, at 700, with a tick in a filled disc. */
+.quiz-choice[data-right='true'] {
+  font-weight: 700;
+  color: var(--paper-ink);
+  background: color-mix(in oklab, var(--success) 13%, var(--pad-open));
+  border: 2.5px solid var(--success-ink);
+}
+
+.quiz-choice[data-right='true'] .quiz-radio {
+  color: var(--pad-open);
+  background: var(--success-ink);
+  border-color: var(--success-ink);
+}
+
+.quiz-choice[data-right='true'] .quiz-tag {
+  color: var(--success-ink);
+  background: color-mix(in oklab, var(--success) 13%, var(--pad-open));
+  border-color: var(--success-ink);
+}
+
+/* What was said, where it was not right: ink at 600, a dashed border, a dotted line. Nothing red. */
+.quiz-choices[data-shown='true'] .quiz-choice[data-said='true'][data-right='false'] {
+  color: var(--paper-ink);
+  background: var(--pad-open);
+  border: 1.5px dashed var(--pad-quiet);
+}
+
+.quiz-choices[data-shown='true'] .quiz-choice[data-said='true'][data-right='false'] .quiz-radio {
+  background: radial-gradient(circle, var(--pad-quiet) 0 4.5px, transparent 5px);
+  border-color: var(--pad-quiet);
+}
+
+.quiz-said-line {
+  padding-bottom: 1px;
+  border-bottom: 2px dotted var(--pad-quiet);
+}
+
+.quiz-choices[data-shown='true'] .quiz-choice[data-said='true'][data-right='false'] .quiz-tag {
+  color: var(--pad-label);
+  background: var(--pad-open);
+  border-color: var(--pad-quiet);
+  border-style: dashed;
+}
+
+/* The third: quiet, still readable, as the reader may read all three again. No opacity. */
+.quiz-choices[data-shown='true'] .quiz-choice[data-said='false'][data-right='false'] {
+  font-weight: 500;
+  color: var(--pad-quiet);
+  border-color: color-mix(in oklab, var(--pad-quiet) 35%, transparent);
+}
+
+.quiz-choices[data-shown='true'] .quiz-choice[data-said='false'][data-right='false'] .quiz-radio {
+  border-color: color-mix(in oklab, var(--pad-quiet) 35%, transparent);
+}
+
+/* ---------- The verdict, where the question stood ---------- */
+.quiz-asked {
+  display: -webkit-box;
+  margin: 0;
+  overflow: hidden;
+  font-family: var(--font-display);
+  font-size: 16.5px;
+  font-style: italic;
+  font-weight: 500;
+  line-height: 1.15;
+  text-align: center;
+  text-wrap: balance;
+  color: var(--pad-quiet);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  font-variant-numeric: lining-nums;
+}
+
+.quiz-verdict {
+  display: grid;
+  grid-template-columns: 44px auto;
+  gap: 12px;
+  align-items: center;
+  justify-content: center;
+  max-width: 100%;
+}
+
+.quiz-verdict h3 {
+  min-width: 0;
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 29px;
+  font-weight: 600;
+  line-height: 1.05;
+  text-wrap: balance;
+  font-variant-numeric: lining-nums;
+}
+
+.quiz-verdict[data-right='true'] h3 {
+  color: var(--success-ink);
+}
+
+/* Not known: "Det rigtige svar er …", calm and quieter than "Rigtigt!", the answer in ink. */
+.quiz-verdict[data-right='false'] h3 {
+  font-size: 21px;
+  font-weight: 500;
+  line-height: 1.15;
+  color: var(--pad-label);
+}
+
+.quiz-verdict[data-right='false'] h3 b {
+  font-weight: 650;
+  color: var(--paper-ink);
+}
+
+.quiz-fact {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 17.5px;
+  font-style: italic;
+  font-weight: 500;
+  line-height: 1.18;
+  text-align: center;
+  text-wrap: pretty;
+  color: var(--pad-label);
+  font-variant-numeric: lining-nums;
+}
+
+/* "Vidste du?" run in, in the card's small caps, so the fact takes no line of its own. */
+.quiz-fact-label {
+  margin-right: 5px;
+  font-family: var(--font-small-caps);
+  font-size: 15px;
+  font-style: normal;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: var(--game-accent-ink);
+}
+
+.quiz-verdict .stamp {
+  width: 44px;
+  height: 44px;
+}
+
+.quiz-bulb {
+  width: 44px;
+  height: 44px;
+  color: var(--close-ink);
+}
+
+.quiz-bulb svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* ---------- An open answer, or a number to guess: a line to write it on ---------- */
+.quiz-open {
+  grid-template-rows: 26px minmax(0, 1fr) 132px;
+}
+
+.quiz-open .quiz-q {
+  font-size: 34px;
+}
+
+.quiz-answer {
+  display: grid;
+  grid-template-rows: 18px 1fr 22px;
+  align-self: end;
+  padding: 0 10px 6px;
+}
+
+.quiz-answer-label {
+  font-family: var(--font-small-caps);
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--game-accent-ink);
+}
+
+.quiz-answer-line {
+  display: grid;
+  place-items: end center;
+  padding-bottom: 6px;
+  border-bottom: 2px solid var(--writing-line);
+}
+
+.quiz-answer-word {
+  font-family: var(--font-display);
+  font-size: 44px;
+  font-style: italic;
+  font-weight: 600;
+  line-height: 1;
+  font-variant-numeric: lining-nums;
+}
+
+.quiz-answer-word small {
+  margin-left: 8px;
+  font-size: 24px;
+  font-weight: 500;
+}
+
+.quiz-answer-hidden {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  padding-bottom: 6px;
+  font-size: 15px;
+  font-weight: 650;
+  color: var(--pad-quiet);
+}
+
+.quiz-answer-hidden .icon {
+  width: 22px;
+  height: 22px;
+  color: var(--game);
+}
+
+.quiz-answer-also {
+  padding-top: 5px;
+  font-family: var(--font-display);
+  font-size: 17px;
+  font-style: italic;
+  text-align: center;
+  color: var(--pad-label);
+}
+
+/* ---------- The hand-over: a light note on the new card, then gone ---------- */
+.quiz-turn-note {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  left: 12px;
+  z-index: 2;
+  display: flex;
+  gap: 9px;
+  margin: 0;
+  align-items: center;
+  justify-content: center;
+  padding: 5px 16px 5px 5px;
+  font-size: 16px;
+  font-weight: 650;
+  color: var(--on-game-fine);
+  white-space: nowrap;
+  background: var(--game);
+  border-radius: var(--radius-pill);
+  box-shadow: var(--shadow);
+}
+
+.quiz-turn-note .avatar {
+  width: 28px;
+  height: 28px;
+  box-shadow: 0 0 0 1.5px var(--game-accent);
+}
+
+/* ---------- The actions ---------- */
+/* "Vis svaret" with nothing chosen: a paper tile, not favoured; a tap only nudges the rows. */
+.turn-wide[data-paper='true'] {
+  color: var(--text);
+  background: var(--surface);
+  border-color: var(--surface-border);
+}
+
+.turn-wide[data-paper='true'] .icon {
+  color: var(--tile-ink);
+}
+
+.quiz .turn-wide[data-paper='true'] .turn-wide-two small {
+  color: var(--text-muted);
+}
+
+.quiz .turn-wide-two {
+  max-width: 100%;
+}
+
+.quiz .turn-wide-two small {
+  display: -webkit-box;
+  max-width: 100%;
+  overflow: hidden;
+  padding-bottom: 1px;
+  font-size: 14px;
+  line-height: 1.2;
+  text-align: start;
+  white-space: normal;
+  text-wrap: balance;
+  color: var(--on-game-fine);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.quiz .turn-wide-words {
+  font-size: 22px;
+}
+
+/* "Ved ikke": a choice of its own, in the narrow tile. */
+.quiz-dont-know {
+  position: relative;
+}
+
+.quiz-dont-know .turn-tile-big .icon {
+  width: 28px;
+  height: 28px;
+  stroke-width: 1.8;
+}
+
+.quiz-dont-know[data-chosen='true'] {
+  color: var(--on-game-fine);
+  background: var(--game);
+  border-color: var(--game);
+}
+
+.quiz-dont-know[data-chosen='true'] .turn-tile-big {
+  color: var(--on-game-fine);
+}
+
+.quiz-dont-know .quiz-tag {
+  right: 50%;
+  color: var(--on-game-fine);
+  background: var(--game);
+  border-color: var(--on-game-fine);
+  translate: 50% -55%;
+}
+
+/* What Fortryd undoes: not known shows the bulb in the close amber, on the page. */
+.quiz .turn-tile-what [data-right='false'] {
+  color: var(--close);
+}
+
+.quiz .turn-tile-what [data-right='true'] {
+  color: var(--success);
+}
+
+/* The card's place on the table: one card leaving and the next rising share it, each a card
+   with the rounding and shadow of a dealt card (src/ui/TurnCard.css). */
+.quiz-card-place {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+}
+
+/* A choice is a radio: it gives under the finger; once shown, it rests. */
+.quiz-choice {
+  width: 100%;
+  cursor: pointer;
+  transition:
+    scale var(--duration-press) ease,
+    background-color 0.12s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.quiz-choice:active:not([aria-disabled='true']) {
+  scale: var(--press-scale);
+}
+
+.quiz-choice[aria-disabled='true'] {
+  cursor: default;
+}
+
+/* An open answer is written as it is said, its first letter raised on the line. */
+.quiz-answer-word {
+  display: inline-block;
+}
+
+.quiz-answer-word::first-letter {
+  text-transform: uppercase;
+}
+
+/* On the sheet a missed answer's bulb, in the close amber, on the page. */
+.quiz-end .sheet-item[data-mark='missed'] sup .icon {
+  stroke-width: 1.9;
+  color: var(--close);
+}
+
+/* ---------- A small phone ---------- */
+@media (max-height: 700px) {
+  .quiz-face {
+    grid-template-rows: 22px minmax(0, 1fr) auto;
+    row-gap: 8px;
+    padding: 17px 17px 15px;
+  }
+
+  .quiz-topic-line {
+    font-size: 14px;
+  }
+
+  .quiz-q {
+    font-size: 25px;
+  }
+
+  .quiz-q[data-size='m'] {
+    font-size: 23px;
+  }
+
+  .quiz-q[data-size='s'] {
+    font-size: 22px;
+  }
+
+  .quiz-room {
+    gap: 5px;
+  }
+
+  .quiz-choices {
+    gap: 8px;
+  }
+
+  .quiz-choice {
+    grid-template-columns: 24px minmax(0, 1fr);
+    gap: 10px;
+    height: 44px;
+    padding: 0 12px 0 11px;
+    font-size: 21px;
+  }
+
+  .quiz-choices[data-long='true'] .quiz-choice {
+    font-size: 17px;
+  }
+
+  /* Two lines of a long choice fill the lower row, so the room under them narrows. */
+  .quiz-choices[data-long='true'] .quiz-choice-text {
+    padding-block: 1px 3px;
+  }
+
+  .quiz-radio {
+    width: 24px;
+    height: 24px;
+  }
+
+  .quiz-tag {
+    font-size: 12px;
+  }
+
+  .quiz-asked {
+    font-size: 15px;
+  }
+
+  .quiz-verdict {
+    grid-template-columns: 38px auto;
+    gap: 10px;
+  }
+
+  .quiz-verdict .stamp,
+  .quiz-bulb {
+    width: 38px;
+    height: 38px;
+  }
+
+  .quiz-verdict h3 {
+    font-size: 26px;
+  }
+
+  .quiz-verdict[data-right='false'] h3 {
+    font-size: 19px;
+  }
+
+  .quiz-fact {
+    font-size: 16px;
+  }
+
+  .quiz-fact-label {
+    font-size: 14px;
+  }
+
+  .quiz-open {
+    grid-template-rows: 22px minmax(0, 1fr) 108px;
+  }
+
+  .quiz-open .quiz-q {
+    font-size: 30px;
+  }
+
+  .quiz-answer-word {
+    font-size: 38px;
+  }
+
+  .quiz .turn-wide-words {
+    font-size: 21px;
+  }
+
+  .quiz .turn-wide-two small {
+    font-size: 13px;
+  }
+
+  .quiz-turn-note {
+    top: 11px;
+    font-size: 15px;
+  }
+}

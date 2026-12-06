@@ -5,6 +5,7 @@ import { about as dice } from '../games/dice/about';
 import { about as meyer } from '../games/meyer/about';
 import { about as yatzy } from '../games/yatzy/about';
 import { about as diktat } from '../games/diktat/about';
+import { about as koretur } from '../games/koretur/about';
 import { about as regnespil } from '../games/regnespil/about';
 import {
   AbacusEmblem,
@@ -217,14 +218,17 @@ export const games: readonly GameInfo[] = [
   },
   {
     id: 'koretur',
-    about: {
-      da: { title: 'Quiz på køreturen', description: 'Paratviden for hele bilen.' },
-      en: { title: 'Road Trip Quiz', description: 'General knowledge for the whole car.' },
-    },
+    about: koretur,
+    // Its screens are translated; its questions are Danish.
     languages: ['da'],
     icon: <CarEmblem />,
     audience: 'alle',
-    players: { min: 1, max: 6, progress: 'hver' },
+    players: { min: 1, max: 6, progress: 'sammen' },
+    guests: true,
+    beta: true,
     colors: { card: '#9e4a30', accent: '#eed9b7' },
+    going: async (read, saveKey, players) =>
+      (await import('../games/koretur/game')).gameGoing(read, saveKey, players),
+    Screen: lazy(() => import('../games/koretur/Koretur')),
   },
 ];

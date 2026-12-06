@@ -88,7 +88,8 @@ game builds on them, and everything must stay smooth on a phone.
    Diktat was: `docs/quiz-design.md` holds the owner's wishes and decisions, `docs/quiz-spec.md`
    the interface (revised after a usability and a visual critic, every recommendation in its
    last section accepted by the owner), and `docs/quiz-research.md` the levels, topics and the
-   rules for questions. Its code is `src/games/koretur/`.
+   rules for questions. Built, in beta (see its section), with the research's sample questions
+   for levels 1–4 while the lists are written.
 6. A separate, more intimate card game for couples. It never mixes with Parkort, and nothing
    about it may be reachable by the children; how it is kept apart is decided with the owner.
 7. Coins and dice, as the owner asked ("først coin"): first a coin to toss (done: Plat eller
@@ -337,70 +338,146 @@ game builds on them, and everything must stay smooth on a phone.
   cannot be reached from a cloud session, so new words are checked against Stavekontrolden's
   list, which follows it (the npm package `dictionary-da`, read in a scratch folder, never a
   dependency): each word there, with no second spelling.
-- Setup (`DiktatSetup.tsx`): who spells, numbered, moved with the shared `SeatOrder`, each with
-  their level, grade and examples; and "Antal ord", words each, 3–10, 5 by default, said as "På
+- Setup (`DiktatSetup.tsx`): who spells, numbered, each one compact row that says it all at once
+  (level, grade, how far through it), so every player fits the first screen, as the quiz's
+  usability review found; tapped, a row opens its level with grade and examples, the order's
+  arrows and the reset, one row at a time (the shared `src/ui/PlayerLevelRow.tsx`, which the
+  quiz uses too); and "Antal ord", words each, 3–10, 5 by default, said as "På
   skift, ét ord ad gangen · 10 ord i alt", as the owner found "Runden" unclear (the card's back
   says "Ord 2 af 5"). Everyone chosen spells, and who reads aloud is never asked, as the owner
   decided: "Vi er ligeglade med, hvem der læser op. Det er bare en af de andre, der ikke skal
   stave det." So "Start diktaten" always starts. A game saved while a reader could be chosen is
   read without it, and one in which the reader only read is set up again.
-- Practice, not a contest, as the owner decided: "Ikke en konkurrence. Stjerner for hvert
-  korrekt i den runde, et andet for en fejl... nulstillet efter runden." (Not a competition.
-  Stars for each correct one in the round, something else for a mistake, reset after the
-  round.) A round is one game, every player's words in turn. No points, no winner, no ranking
-  anywhere; the owner had asked "Hvorfor plus en?" of the "+1 til Ida" under "Rigtigt". Each
-  player's marks (`Marks.tsx`, `marksOf` in `game.ts`) are a filled star for each word right
-  and an open star for each word missed, in the order they came, nothing for words still to
-  come, never red and never colour alone; they are read from the words judged, so nothing is
-  kept across games and a game saved while it counted points opens with stars. A word put right
-  in "Prøv dem igen" gets no star.
+- Practice, not a contest, as the owner decided: "Ikke en konkurrence. Stjerner for hvert korrekt i
+  den runde, et andet for en fejl... nulstillet efter runden." (Not a competition. Stars for each
+  correct one in the round, something else for a mistake, reset after the round.) A round is one
+  game, every player's words in turn. No points, no winner, no ranking anywhere; the owner had asked
+  "Hvorfor plus en?" of the "+1 til Ida" under "Rigtigt". Each player's marks (the shared
+  `src/ui/Marks.tsx`, `marksOf` in `game.ts`) are a filled star for each word right and an open star
+  for each word missed, in the order they came, nothing for words still to come, never red and never
+  colour alone; they are read from the words judged, so nothing is kept across games and a game
+  saved while it counted points opens with stars. A word put right in "Prøv dem igen" gets no star.
 - A contest only when turned on, as the owner later decided for every such game: "Konkurrence"
   on the setup (for two or more, off by default, kept with the group's game) makes the most
   words right the first time win (`placeOf`, `winnersOf`), a retry never counting; the end then
   shows the winner, or those who share the win, on the shared rosette with how many they got
   right ("Ida vinder!", "2 af 2 rigtige"), and the sheet in order of place, each numbered,
   those sharing a place in seat order.
-- Play (`DiktatTable.tsx`, `Card.tsx`): four fixed zones, the header, the shared strip with
-  each player's marks under their name (the pencil badge beside the face), the card, and the
-  actions. The marks lie in a fixed grid with a place for every word the player was dealt, one
-  row up to five and two even rows above, as large as the seat lets them be (7–8 px for six
-  players of ten words on a 375 px phone), so the strip never grows or jumps; a new mark grows
-  into its place (`motionTokens.diktat.mark`), simply there with reduced motion. To screen
-  readers a seat is "Ida, 3 rigtige, 1 forkert". On a low phone up to four seats have the face
-  beside the name and the marks under both, and five or six stack them in a strip a little
-  taller. The card is the shared `TurnCard` (`src/ui/TurnCard.tsx`): face down until "Vend kortet", never a button itself, face
-  down again with "Skjul", whenever the app leaves the screen, and on reopening. Its back names
-  only the speller, in a medallion, and the round ("Idas ord", "Ord 2 af 5"), so the speller
-  leaves it and one of the others turns it; no reader is named anywhere, not on the back and not
-  on "Vend kortet". Its face has the sentence, the word marked, and the letters on writing
-  lines. "✕ Forkert" on the left (the pencil, "Sådan staves det", the close chime, nothing red)
-  and "✓ Rigtigt" on the right (a star, the stamp, the right chime), as the owner asked, plain,
-  with nothing under them; "Fortryd" takes the last judgement back until the next
-  card is turned; "Næste ord" with a knock. Every change waits `settleMs` for a second tap, written once
-  in `src/ui/useSettle.ts` for every turn-based game to come.
-- The end (`DiktatEnd.tsx`): "Godt gået!" for everyone under a printed star, with how many
-  words they spelled together, never a winner or a rank; then a corrected dictation sheet in
-  seat order, each player with their stars and their words. "Prøv dem igen" (only when words
-  were missed) deals the missed words again, one to each speller a pass, without stars, those
-  put right marked "igen"; "Prøv igen" tries those still missed again, as often as the table
-  likes, until all are right; "Spil igen" begins a new game with no stars yet; the back arrow
-  leaves a retry part-way.
-- Getting through a level, as the owner asked, so the children go through every word of their
-  level and the family knows when they can spell them all: a word spelled right in a game, the
-  first time it is tried there, is ticked for that player for good (`spelled`, `withSpelled`);
-  one put right on a retry is not, as the retry goes over the same words again and again. The
-  words not yet ticked are dealt first, then those missed longest ago, and only then the words
-  already ticked (`deal`). The setup shows on each level how far the player is ("37 af 100 ord
-  klaret"), a small gold seal with a tick once all are ("Alle ord klaret"); the end shows it
-  under each player, and once every word of the level they play is ticked, says so ("Alle 100
-  ord på niveau 2 klaret") and offers the next level for next time, never moved by itself.
-  Guests have nothing ticked. Words added to a level later count as not yet ticked. A level
-  can be counted afresh, as the owner asked, for after trying it out or when a child played as
-  another: on the setup, the words done ("37 af 100 ord klaret", with a small turning arrow)
-  are a button that asks first ("Nulstil Milas' 37 flueben på niveau 2?") and then takes that
-  level's ticks off (`withoutLevel`), the other levels keeping theirs.
+- Play (`DiktatTable.tsx`, `Card.tsx`): four fixed zones, the header, the shared strip with each
+  player's marks under their name (the pencil badge beside the face), the card, and the actions. The
+  marks lie in a fixed grid with a place for every word the player was dealt, one row up to five and
+  two even rows above, as large as the seat lets them be (7–8 px for six players of ten words on a
+  375 px phone), so the strip never grows or jumps; a new mark grows into its place
+  (`motionTokens.diktat.mark`), simply there with reduced motion. To screen readers a seat is "Ida,
+  3 rigtige, 1 forkert". On a low phone up to four seats have the face beside the name and the marks
+  under both, and five or six stack them in a strip a little taller. The card is the shared
+  `TurnCard` (`src/ui/TurnCard.tsx`): face down until "Vend kortet", never a button itself, face
+  down again with "Skjul", whenever the app leaves the screen, and on reopening. Its back names only
+  the speller, in a medallion, and the round ("Idas ord", "Ord 2 af 5"), so the speller leaves it
+  and one of the others turns it; no reader is named anywhere, not on the back and not on "Vend
+  kortet". Its face has the sentence, the word marked, and the letters on writing lines, on the
+  shared paper card and table (`src/ui/TurnTable.css`). "✕ Forkert" on the left (the pencil, "Sådan
+  staves det", the close chime, nothing red) and "✓ Rigtigt" on the right (a star, the stamp, the
+  right chime), as the owner asked, plain, with nothing under them (the shared
+  `src/ui/TurnActions.tsx`, the stamp `src/ui/Stamp.tsx`); "Fortryd" takes the last judgement back
+  until the next card is turned; "Næste ord" with a knock. Every change waits `settleMs` for a
+  second tap, written once in `src/ui/useSettle.ts` for every turn-based game to come.
+- The end (`DiktatEnd.tsx`, on the shared `src/ui/PracticeEnd.tsx`): "Godt gået!" for everyone under
+  a printed star, with how many words they spelled together, never a winner or a rank; then a
+  corrected dictation sheet in seat order, each player with their stars and their words. "Prøv dem
+  igen" (only when words were missed) deals the missed words again, one to each speller a pass,
+  without stars, those put right marked "igen"; "Prøv igen" tries those still missed again, as often
+  as the table likes, until all are right; "Spil igen" begins a new game with no stars yet; the back
+  arrow leaves a retry part-way.
+- Getting through a level, as the owner asked, so the children go through every word of their level
+  and the family knows when they can spell them all: a word spelled right in a game, the first time
+  it is tried there, is ticked for that player for good (`spelled`, `withSpelled`); one put right on
+  a retry is not, as the retry goes over the same words again and again. The words not yet ticked
+  are dealt first, then those missed longest ago, and only then the words already ticked (`deal` in
+  the shared `src/lib/ticks.ts`, which the quiz deals with too; a contest's places are
+  `src/lib/contest.ts`). The setup shows on each level how far the player is ("37 af 100 ord
+  klaret"), a small gold seal with a tick once all are ("Alle ord klaret"); the end shows it under
+  each player, and once every word of the level they play is ticked, says so ("Alle 100 ord på
+  niveau 2 klaret") and offers the next level for next time, never moved by itself. Guests have
+  nothing ticked. Words added to a level later count as not yet ticked. A level can be counted
+  afresh, as the owner asked, for after trying it out or when a child played as another: on the
+  setup, the words done ("37 af 100 ord klaret", with a small turning arrow) are a button that asks
+  first ("Nulstil Milas' 37 flueben på niveau 2?") and then takes that level's ticks off
+  (`withoutLevel`), the other levels keeping theirs.
 - Danish words, sentences and letters carry `lang="da"`, so they are read as Danish when the app
   speaks English.
+
+## Quiz på køreturen
+
+- Trivia for the car on one phone (`src/games/koretur/`), as the owner asked: a grown-up in the
+  front seat reads each question aloud from a pile of quiz cards, and the others answer aloud,
+  1–6 players with guests, each at their own level, a question to each in turn, round by round;
+  built to the spec (`docs/quiz-spec.md`, its Rulings first) and its mock-ups, in beta. Saved
+  per group after every step (`game.ts`, pure rules, `reviveGame`); each player's level, the
+  questions dealt them lately (the last 200), the questions they answered right in a game, and
+  their latest answers at their level are kept on their profile under `koretur/spiller/<id>`
+  (`players.ts`), suggested the first time from their age (a grown-up level 8, a child by the
+  research's grade table, `levelForGrade`, level 1 without a birthday); a guest's level is kept
+  in the game only.
+- The questions (`questions/`): one file a level (`level1.ts` …), each question with an id of
+  its topic and a number from its level's hundred ("dyr-137" at level 1), kept for good as ticks
+  are stored by it; a question whose meaning changes is retired (`retired` in
+  `questions/index.ts`) and added anew. Three kinds: an open answer (`aaben`, levels 1–4, the
+  reader judges, with others counted right, "også: vovse, hvalp"), three choices (`valg`, the
+  rule, shown by their words with a radio ring, never a letter, shuffled as dealt and saved with
+  the card), and a number to guess (`gaet`, from level 5, right within its `near`). A "Vidste
+  du?" fact explains the answer, from level 3 on every question, and every question names its
+  source. Nine levels (`levels.ts`), each with whom it suits and an example that is never dealt;
+  only levels with questions are offered, and a player whose own level is not yet written plays
+  at the nearest that is (`playable`), keeping their own. For now each of levels 1–4 holds the
+  research's samples; the lists grow to near 200 a level (at least 100) before a level leaves
+  beta, the children's first, and a new level is one line in `questions/index.ts`.
+- Lengths are measured, not counted, as the owner accepted: `questions.test.ts` sets every
+  question, choice, verdict, open answer and level example in the card of the narrowest phones,
+  375 × 812 and 375 × 667, with the bundled fonts' advance widths (`widths.json`, made once from
+  the font files; `fit.ts`, whose measures of the card are taken from the built app and must be
+  measured again when the card's layout changes), and fails anything that does not fit, so the
+  writer shortens it. A question with a choice too wide for one line has all three set smaller
+  on two lines (`isLong`). The test also holds the research's rules: the level's word limits,
+  no "ikke" in a question with choices, no "alle" or "ingen" as a choice, the wrong choices
+  different, a fact with a dash and never a colon, and the right answer not the longest choice
+  in more than 40 % of a level's choice questions, counted once a level has twenty.
+- Setup (`Setup.tsx`): who answers, numbered, the shared compact rows that open
+  (`PlayerLevelRow`); the topics as chips (`Topics.tsx`), all on by default, "Vælg alle" while
+  any is off, the last one on staying on with a shake and "Mindst ét emne"; questions each,
+  3–20, 10 by default; and "Konkurrence" for two or more, off by default.
+- The deal (`begin`): a question is never dealt twice in one game, as everyone in the car hears
+  every answer; the group keeps the last 200 questions it heard, skipped before anything else;
+  then, at each player's level and in the chosen topics, their questions not yet ticked first,
+  then those they had longest ago, then those ticked; only when the chosen topics hold too few
+  does it go outside them. "Spil igen" deals new questions, the next seat beginning.
+- Play (`QuizTable.tsx`, `Card.tsx`): four fixed zones, the header, the shared strip with each
+  player's stars for this game (a count, "★ 7", for five or six players of more than ten
+  questions), the card, and the actions. No card back: nothing on the face is secret, as the
+  answer waits behind "Vis svaret"; the next card comes face up with a light "Nu er det Bos tur"
+  over its top line. A question is three taps: what was said (a row, or "Ved ikke", a choice of
+  its own in the narrow tile), "Vis svaret", and "Næste". "Vis svaret" never shows with nothing
+  chosen: it says "Vælg Idas svar" on paper and nudges the rows. A tap on another row corrects
+  the choice at once; every other change waits `settleMs`. Shown, the answer has a moment of
+  hope (`motionTokens.quiz.reveal`), then the verdict where the question stood: the question in
+  quiet italic, the stamp and "Rigtigt!", or the bulb (never red) and "Det rigtige svar er …",
+  and the fact run in after "Vidste du?". An open answer is written on its line and judged with
+  "✕ Forkert" and "✓ Rigtigt". "Fortryd" takes the answer back until "Næste", the choice still
+  marked; the last card offers "Se svarene", or "Hvem vandt?" with a crown in a contest.
+- Practice, not a contest, unless turned on, as the owner decided for every such game: stars
+  for this game only; with "Konkurrence" the most right wins, on the shared rosette, the sheet
+  in order of place. The end (`End.tsx`, on the shared `PracticeEnd`) shows each player's right
+  answers as a corrected sheet, a tick for right and a bulb for missed. No "Prøv dem igen", as
+  the owner accepted: missed questions come back in later games instead.
+- Getting through a level, as Diktat: a question answered right in a game is ticked for good, a
+  lucky guess too, as the owner accepted; the setup shows how far ("37 af 200 spørgsmål
+  klaret", a gold seal once all are) and counts a level afresh when asked; the end offers the
+  next level written, never taking it by itself, once every question is ticked or on a strong
+  record, 9 of the last 10 right at their level over at least two games (`strongRecord`).
+- "Alle gætter" (spec §12), accepted by the owner, waits for levels 5–9 and their numbers to
+  guess: it is offered only when every player is at level 5 or above.
+- Its colours are terracotta and pale parchment; small text on them keeps 4.5 : 1 in every game,
+  checked by `src/contrast.test.ts` from the tokens in `src/app.css`.
 
 ## Regnespil
 

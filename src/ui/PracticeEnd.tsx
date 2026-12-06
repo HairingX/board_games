@@ -20,6 +20,8 @@ import './PracticeEnd.css';
  */
 
 interface EndProps {
+  /** The game's own classes, for what it styles of its end. */
+  className: string;
   header: ReactNode;
   /** The winners of a contest, on the rosette; null when it is practice, under the star. */
   winners: readonly Profile[] | null;
@@ -35,9 +37,18 @@ interface EndProps {
 }
 
 /** The end: the well, the corrected sheet scrolling alone with a fade at its foot, and actions. */
-export function PracticeEnd({ header, winners, title, line, sheet, children, actions }: EndProps) {
+export function PracticeEnd({
+  className,
+  header,
+  winners,
+  title,
+  line,
+  sheet,
+  children,
+  actions,
+}: EndProps) {
   return (
-    <section className="practice-end play-screen">
+    <section className={`${className} practice-end play-screen`}>
       {header}
       <div className="practice-over">
         <motion.div

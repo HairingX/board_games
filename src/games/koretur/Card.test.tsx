@@ -1,0 +1,97 @@
+import { fireEvent, render, screen } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
+import { mille } from '../../../tests/family';
+import { QuizCard } from './Card';
+import type { Card } from './game';
+import type { Question } from './questions';
+
+const guess: Question = {
+  id: 'verden-501',
+  level: 5,
+  topic: 'verden',
+  kind: 'gaet',
+  question: 'Hvor mange kilometer er der fra København til Rom i luftlinje?',
+  answer: 1500,
+  unit: 'kilometer',
+  near: 200,
+  source: 'A test',
+};
+
+const choice: Question = {
+  id: 'dyr-401',
+  level: 4,
+  topic: 'dyr',
+  kind: 'valg',
+  question: 'Hvilket dyr er et pattedyr?',
+  answer: 'hvalen',
+  wrong: ['hajen', 'laksen'],
+  source: 'A test',
+};
+
+const card = (question: Question, change: Partial<Card> = {}): Card => ({
+  player: 'mille',
+  question: question.id,
+  order: null,
+  said: null,
+  result: null,
+  ...change,
+});
+
+function show(question: Question, change: Partial<Card>, shown: boolean, chosen: Card['said']) {
+  const onChoose = vi.fn();
+  render(
+    <QuizCard
+      player={mille}
+      card={card(question, change)}
+      question={question}
+      count="1 af 3"
+      chosen={chosen}
+      shown={shown}
+      verdict={change.result !== undefined && change.result !== null}
+      nudges={0}
+      headingRef={null}
+      onChoose={onChoose}
+    />,
+  );
+  return onChoose;
+}
+
+describe('a quiz card', () => {
+  it('shows a number to guess with its unit and how near counts as right', () => {
+    show(guess, { result: 'right' }, true, null);
+    expect(document.querySelector('.quiz-answer-word')).toHaveTextContent('1.500kilometer');
+    expect(screen.getByText('inden for 200 er rigtigt')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Rigtigt!' })).toBeInTheDocument();
+  });
+
+  it('names the number and its unit as the right answer when it was missed', () => {
+    show(guess, { result: 'missed', said: 'ved' }, true, 'ved');
+    expect(
+      screen.getByRole('heading', { name: 'Det rigtige svar er 1.500 kilometer.' }),
+    ).toBeInTheDocument();
+  });
+
+  it('keeps a number hidden until it is shown', () => {
+    show(guess, {}, false, null);
+    expect(screen.getByText('Skjult')).toBeInTheDocument();
+    expect(document.querySelector('.quiz-answer-also')).toBeEmptyDOMElement();
+  });
+
+  it('lists the choices in the question’s order where none was shuffled', () => {
+    const onChoose = show(choice, {}, false, null);
+    expect(screen.getAllByRole('radio').map((row) => row.getAttribute('aria-label'))).toEqual([
+      'hvalen',
+      'hajen',
+      'laksen',
+    ]);
+    fireEvent.click(screen.getByRole('radio', { name: 'laksen' }));
+    expect(onChoose).toHaveBeenCalledWith(2);
+  });
+
+  it('takes no choice once the answer is shown', () => {
+    const onChoose = show(choice, { said: 1, result: 'missed' }, true, 1);
+    fireEvent.click(screen.getByRole('radio', { name: 'hajen, Milles svar' }));
+    expect(onChoose).not.toHaveBeenCalled();
+    expect(screen.getByRole('radio', { name: 'hvalen, det rigtige svar' })).toBeInTheDocument();
+  });
+});

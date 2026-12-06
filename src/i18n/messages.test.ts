@@ -6,6 +6,7 @@ import { text as diceText } from '../games/dice/text';
 import { text as meyerText } from '../games/meyer/text';
 import { text as yatzyText } from '../games/yatzy/text';
 import { text as diktatText } from '../games/diktat/text';
+import { text as koreturText } from '../games/koretur/text';
 import { about as parkortAbout } from '../games/parkort/about';
 import { text as parkortText } from '../games/parkort/text';
 import { games } from '../lib/games';
@@ -26,6 +27,7 @@ const all: Record<string, Translations<object>> = {
   meyerText,
   yatzyText,
   diktatText,
+  koreturText,
   ...Object.fromEntries(games.map((game) => [game.id, game.about])),
 };
 

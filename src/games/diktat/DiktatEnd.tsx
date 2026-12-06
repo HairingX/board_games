@@ -118,6 +118,7 @@ export function DiktatEnd({
   const first = winners[0] as string;
   return (
     <PracticeEnd
+      className="diktat diktat-end"
       header={header}
       winners={contest ? winners.map(person) : null}
       title={contest ? t.wins(winners.map((id) => person(id).name)) : t.wellDone}
