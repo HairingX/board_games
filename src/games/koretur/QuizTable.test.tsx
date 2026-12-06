@@ -230,9 +230,17 @@ describe('setting up the quiz', () => {
 
   it('turns topics off and on, keeping at least one', () => {
     const { onChange } = open(newGame(['ida', 'bo']));
+    // Rarely changed, the topics lie folded to one line saying what is on, until it is tapped.
+    expect(screen.queryByRole('checkbox', { name: 'Sport og leg' })).not.toBeInTheDocument();
+    const fold = screen.getByRole('button', { name: /^Emner/ });
+    expect(fold).toHaveTextContent('Alle emner');
+    expect(fold).toHaveAttribute('aria-expanded', 'false');
+    fireEvent.click(fold);
+    expect(fold).toHaveAttribute('aria-expanded', 'true');
     expect(screen.queryByRole('button', { name: 'Vælg alle' })).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole('checkbox', { name: 'Sport og leg' }));
     expect(last(onChange).topics).not.toContain('sport');
+    expect(fold).toHaveTextContent('9 af 10 emner');
     expect(screen.getByRole('checkbox', { name: 'Sport og leg' })).not.toBeChecked();
     tap('Vælg alle');
     expect(last(onChange).topics).toContain('sport');
@@ -254,9 +262,10 @@ describe('setting up the quiz', () => {
     fireEvent.click(screen.getByRole('checkbox', { name: 'Sport og leg' }));
     fireEvent.click(screen.getByRole('checkbox', { name: 'Sport og leg' }));
     expect(onChange).toHaveBeenCalledTimes(calls);
-    expect(said()).toBe('Mindst ét emne');
+    const topicsSaid = () => document.querySelector('.fold-body [aria-live="polite"]')?.textContent;
+    expect(topicsSaid()).toBe('Mindst ét emne');
     fireEvent.click(screen.getByRole('checkbox', { name: 'Mad' }));
-    expect(said()).toBe('');
+    expect(topicsSaid()).toBe('');
   });
 
   it('sets how many questions each, within the fewest and the most', () => {

@@ -274,8 +274,8 @@ function Shell({ games }: { games: readonly GameInfo[] }) {
                       players={players}
                       saveKey={gameSaveKey(game, players)}
                       place={route.place}
-                      go={(next) => {
-                        navigate({ ...route, place: next });
+                      go={(next, options) => {
+                        navigate({ ...route, place: next }, options);
                       }}
                     />
                   ) : (

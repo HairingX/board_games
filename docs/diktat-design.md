@@ -62,6 +62,16 @@ winner; "Prøv dem igen" tries the missed words again without stars.
 - One word in a sentence, read aloud by a grown-up holding the phone; the child spells aloud.
 - Each player has their own level. (First decided: a right word is one point at any level, and
   most points wins; replaced below, as it is practice, not a contest.)
+- No level is assumed for anyone, as the owner decided (December 2026): "alle nye skal have et
+  niveau sat. Det må ikke bare være noget, vi siger, vi tror." Right after "Hvem er med?", the
+  first time a player comes into a game played at levels, a level step asks each new player's
+  level, the levels folded out, nothing chosen; then "Næste" leads to the setup. And not from
+  age: "Jeg synes ikke vi skal ligge for meget i alderen … vi har jo rettesnoren i at vi
+  fortæller hvad … det tilsvarende klasse [er] … pas lidt på at lægge for meget logik i det."
+  Each level's guidance (whom it suits, roughly which grade, its example) is the only guide;
+  the parents choose, "så man kunne vælge niveauet på en super god måde".
+  (Replaces the first build's suggestion from age: a grown-up at level 14, a child the first
+  level for their grade.)
 - Designed first, then built (this file, the spec and the research).
 - At night the card stays paper, and the dark theme's paper is dimmed for every game.
 - Missed words are tried again only in "Prøv dem igen" at the end of the same game, not

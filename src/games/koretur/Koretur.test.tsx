@@ -1,10 +1,33 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
+import { useState } from 'react';
 import { describe, it, vi, expect } from 'vitest';
 import { far, mille } from '../../../tests/family';
+import type { Profile } from '../../family/family';
+import type { GameProps } from '../../lib/games';
 import { saves } from '../../lib/saves';
 import { newGame, type Game } from './game';
 import Koretur from './Koretur';
+import { offered } from './levels';
 import { playerKey } from './players';
+
+const anna: Profile = { id: 'gaest-anna', name: 'Anna', role: 'voksen', color: 'olive' };
+const saveKey = 'koretur/far+gaest-anna+mille';
+
+/** The quiz opened at its start, its place moving as the app's address does. */
+function Opened({ players, go }: { players: readonly Profile[]; go: GameProps['go'] }) {
+  const [place, setPlace] = useState<readonly string[]>([]);
+  return (
+    <Koretur
+      players={players}
+      saveKey={saveKey}
+      place={place}
+      go={(to, options) => {
+        go(to, options);
+        setPlace(to);
+      }}
+    />
+  );
+}
 
 // The game's tests play the research's samples, never the lists as they are written.
 vi.mock('./questions/level1', async () => ({
@@ -48,21 +71,29 @@ describe('Quiz på køreturen', () => {
     await saves.remove('koretur/far+mille');
   });
 
-  it('reads each player’s level from their profile, or suggests one from their age', async () => {
+  it('asks the level of each player new to it, by hand, before the setup', async () => {
     await saves.write(playerKey('mille'), { level: 2, recent: [], ticked: ['dyr-201'] });
-    render(
-      <Koretur
-        players={[mille, far]}
-        saveKey="koretur/far+mille"
-        place={[]}
-        go={() => undefined}
-      />,
-    );
+    const go = vi.fn();
+    render(<Opened players={[mille, far, anna]} go={go} />);
+    expect(await screen.findByRole('heading', { name: 'Vælg niveau' })).toBeInTheDocument();
+    expect(go).toHaveBeenLastCalledWith(['niveau'], { replace: true });
+    // Only the levels whose questions are written are offered, nothing chosen.
+    const fars = screen.getByRole('radiogroup', { name: 'Fars niveau' });
+    expect(within(fars).getAllByRole('radio')).toHaveLength(offered.length);
+    expect(
+      within(fars).getByRole('radio', { name: 'Niveau 4, ca. 2.–3. klasse' }),
+    ).toHaveAccessibleDescription('fx Hvor sidder lungerne?');
+    fireEvent.click(within(fars).getByRole('radio', { name: /^Niveau 4,/ }));
+    fireEvent.click(screen.getByRole('radio', { name: /^Niveau 1,/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Næste' }));
     expect(await screen.findByRole('button', { name: /^Mille, niveau 2, / })).toHaveTextContent(
       /1 af \d+ spørgsmål klaret/,
     );
-    // A grown-up starts at the grown-ups' level, played at the nearest written so far.
-    expect(screen.getByRole('button', { name: /^Far, / })).toHaveTextContent('Niveau 4');
-    await saves.remove(playerKey('mille'));
+    expect(go).toHaveBeenLastCalledWith([], { replace: true });
+    expect(screen.getByRole('button', { name: /^Far, niveau 4, / })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /^Anna, niveau 1, / })).toBeInTheDocument();
+    expect(await saves.read(playerKey('far'))).toMatchObject({ level: 4 });
+    expect(await saves.read(saveKey)).toMatchObject({ levels: { [anna.id]: 1 } });
+    for (const key of [playerKey('mille'), playerKey('far'), saveKey]) await saves.remove(key);
   });
 });

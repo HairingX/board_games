@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { levelForGrade, levelInfo, levels, isLevel, type Level } from './levels';
+import { levelInfo, levels, isLevel, type Level } from './levels';
 import { lists } from './lists';
 import { parse, rowsOf, wordOf, words } from './words';
 
@@ -106,14 +106,6 @@ describe('the word lists', () => {
 });
 
 describe('the levels', () => {
-  it('suggest the first level that suits a school grade, and upper-secondary after school', () => {
-    expect(levelForGrade(0)).toBe(1);
-    expect(levelForGrade(2)).toBe(3);
-    expect(levelForGrade(3)).toBe(6);
-    expect(levelForGrade(9)).toBe(12);
-    expect(levelForGrade(12)).toBe(13);
-  });
-
   it('know a level', () => {
     expect(isLevel(15)).toBe(true);
     expect(isLevel(16)).toBe(false);

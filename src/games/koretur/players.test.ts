@@ -1,6 +1,5 @@
 import { describe, it, vi, expect } from 'vitest';
-import { far, mille } from '../../../tests/family';
-import { grownUpLevel, offered } from './levels';
+import { offered } from './levels';
 import {
   nextLevel,
   playerKey,
@@ -8,7 +7,7 @@ import {
   recentKept,
   reviveSettings,
   strongRecord,
-  suggest,
+  startAt,
   withDealt,
   withLevel,
   withoutLevel,
@@ -31,7 +30,6 @@ vi.mock('./questions/level4', async () => ({
   level4: (await import('../../../tests/koretur')).level4,
 }));
 
-const today = new Date(2026, 11, 3);
 const fresh = { recent: [], ticked: [], lately: [], games: 0 };
 const at = (level: PlayerSettings['level']): PlayerSettings => ({ level, ...fresh });
 const ids = (level: PlayerSettings['level']) => questionsAt(level).map((question) => question.id);
@@ -41,12 +39,8 @@ describe('a player’s quiz settings', () => {
     expect(playerKey('mille')).toBe('koretur/spiller/mille');
   });
 
-  it('suggest the grown-ups’ level, a child’s by their school grade, or the first', () => {
-    expect(suggest(far, today)).toEqual(at(grownUpLevel));
-    expect(suggest(mille, today)).toEqual(at(1));
-    expect(suggest({ ...mille, born: '2018-04-23' }, today).level).toBe(4);
-    expect(suggest({ ...mille, born: '2021-04-23' }, today).level).toBe(2);
-    expect(suggest({ ...mille, born: '2010-04-23' }, today).level).toBe(7);
+  it('start at the level chosen by hand, with nothing kept yet', () => {
+    expect(startAt(4)).toEqual(at(4));
   });
 
   it('are read as saved, letting go of what does not fit', () => {

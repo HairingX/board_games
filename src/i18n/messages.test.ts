@@ -105,6 +105,9 @@ describe('the messages that are made from values', () => {
     expect(t.howMany(1, 1)).toBe('Choose 1 player.');
     expect(t.howMany(2, 2)).toBe('Choose 2 players.');
     expect(t.howMany(1, 6)).toBe('Choose 1–6 players.');
+    expect(t.chooseLevel('Ida')).toBe('Choose Ida’s level');
+    expect(koreturText.en.someTopics(8, 10)).toBe('8 of 10 topics');
+    expect(regnespilText.en.chooseSword('Ida')).toBe('Choose Ida’s sword');
     expect(t.going('Mille and Oscar')).toBe(
       'A game is going for Mille and Oscar. It carries on where it left off.',
     );

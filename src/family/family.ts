@@ -28,8 +28,8 @@ export interface Profile {
   /** Shown instead of the initial; the initial when there is none. */
   picture?: Picture;
   /**
-   * The birthday, as a day such as "2018-04-23", if it was given: the games suggest from it
-   * where to start. Kept only on the phone.
+   * The birthday, as a day such as "2018-04-23", if it was given. No game suggests a level from
+   * it, as the owner decided: every new player's level is chosen by hand. Kept only on the phone.
    */
   born?: string;
 }

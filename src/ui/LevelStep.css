@@ -1,0 +1,162 @@
+/*
+ * The level step: each new player's name, and the levels as a list to tap, each a row with its
+ * number, whom it suits, its name and an example; a tick in a disc when chosen, an empty ring
+ * when not, so shape tells them apart, never colour alone.
+ */
+.level-step {
+  scroll-padding-bottom: 96px;
+}
+
+.level-step-intro {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.level-step-intro p {
+  margin: 0 2px;
+  font-size: 14px;
+  color: var(--text-muted);
+}
+
+.level-step-player {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.level-step-name {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+  margin: var(--space-2) 2px 0;
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.level-step-name .avatar {
+  width: 32px;
+  height: 32px;
+}
+
+.level-choices {
+  display: grid;
+  background: var(--surface);
+  border: 1px solid var(--surface-border);
+  border-radius: var(--radius-md);
+}
+
+.level-choice {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr) auto;
+  gap: var(--space-3);
+  align-items: center;
+  min-height: var(--touch-lg);
+  padding: var(--space-2) var(--space-3);
+  font: inherit;
+  text-align: start;
+  color: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  transition: transform var(--duration-press) var(--ease-spring);
+}
+
+.level-choice:active {
+  transform: scale(var(--press-scale));
+}
+
+.level-choices .level-choice + .level-choice {
+  border-top: 1px solid var(--surface-border);
+}
+
+.level-choice[aria-checked='true'] {
+  background: color-mix(in oklab, var(--game) 12%, var(--surface));
+}
+
+.level-choice:first-child {
+  border-radius: var(--radius-md) var(--radius-md) 0 0;
+}
+
+.level-choice:last-child {
+  border-radius: 0 0 var(--radius-md) var(--radius-md);
+}
+
+/* A chosen level, folded to its one row, which opens the list again. */
+.level-choice-folded {
+  grid-template-columns: 36px minmax(0, 1fr) auto auto;
+  background: color-mix(in oklab, var(--game) 12%, var(--surface));
+  border: 1.5px solid var(--tile-ink);
+  border-radius: var(--radius-md);
+}
+
+.level-choice-number {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--tile-ink);
+  border: 1.5px solid color-mix(in oklab, var(--tile-ink) 45%, transparent);
+  border-radius: 50%;
+  font-variant-numeric: lining-nums;
+}
+
+.level-choice-text {
+  display: grid;
+  min-width: 0;
+  line-height: 1.3;
+}
+
+.level-choice-text b {
+  font-size: 15px;
+  font-weight: 650;
+}
+
+.level-choice-text span,
+.level-choice-text i {
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.level-choice-text i {
+  font-family: var(--font-display);
+  font-size: 15px;
+}
+
+.level-choice-tick {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  color: var(--on-chosen);
+  background: var(--tile-ink);
+  border-radius: 50%;
+}
+
+.level-choice[aria-checked='false'] .level-choice-tick {
+  background: none;
+  box-shadow: inset 0 0 0 1.5px color-mix(in oklab, var(--text-muted) 60%, transparent);
+}
+
+.level-choice-tick .icon {
+  width: 14px;
+  height: 14px;
+  stroke-width: 2.8;
+}
+
+.level-choice-change {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--tile-ink);
+}
+
+/* While a level is missing, the button says which, in quiet ink that can be read, not faded. */
+.level-step .btn-primary:disabled {
+  color: var(--text-muted);
+  background: var(--surface);
+  border: 1px dashed var(--surface-border);
+  box-shadow: none;
+  opacity: 1;
+}

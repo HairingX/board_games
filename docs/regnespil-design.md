@@ -17,7 +17,8 @@ Each part is marked **Decided** (the owner has said yes; also in `CLAUDE.md`), *
   who cannot read: everything that matters is told in pictures, sound and colour; text is an
   extra layer ("Aa"), and the rules open in text and pictures ("?").
 - **Decided.** Siblings play together, not against each other. Grown-ups play too, at a hard
-  setting, so children see them struggle.
+  setting, so children see them struggle; chosen by hand on the level step, never suggested
+  from age (section 11, December 2026).
 - **Decided.** Calm and kind: no death, no game over, mistakes cost a little and always show the
   right answer. Time is off unless chosen.
 
@@ -371,7 +372,8 @@ Kept as close to the owner's words as possible, newest last, so none is forgotte
   time matters, but not tightly; on medium it runs over now and then and shouts; the music swells just before.
 - Difficulty as a mode beside the level: easy, medium, hard, where hard gives resistance from
   the bosses; chosen per person, children gently and grown-ups hard.
-- A birthday on the profile, to suggest where each player starts, in every game.
+- A birthday on the profile, to suggest where each player starts, in every game. (Later
+  withdrawn by the owner, December 2026: no suggestion from age; see the level step below.)
 - The party: four players, four heroes, each with their own gear; choose your hero at the start.
 - Whose turn it is shown in the scene, not as text; the scene full width and taller; the hearts
   part of the scene.
@@ -522,3 +524,18 @@ Kept as close to the owner's words as possible, newest last, so none is forgotte
   option to turn on; otherwise not a contest between the players, only against oneself.
   (Decided for Diktat and the quiz; for Regnespil, where siblings play together against the
   monsters, not yet: it is to be decided with the owner whether and how it applies here.)
+
+- No level is assumed for anyone, as the owner decided (December 2026): "alle nye skal have et
+  niveau sat. Det må ikke bare være noget, vi siger, vi tror." Right after "Hvem er med?", the
+  first time a player comes into a game played at levels, a level step asks each new player's
+  level, the levels folded out, nothing chosen; then "Næste" leads to the setup. Here the sword
+  is chosen on the same step, also with nothing chosen; the hero may still be suggested from
+  the profile's face, as it is not difficulty. And not from
+  age: "Jeg synes ikke vi skal ligge for meget i alderen … vi har jo rettesnoren i at vi
+  fortæller hvad … det tilsvarende klasse [er] … pas lidt på at lægge for meget logik i det."
+  Each level's guidance (whom it suits, roughly which grade, its example) is the only guide;
+  the parents choose, "så man kunne vælge niveauet på en super god måde".
+  (Decided and built; replaces "grown-ups start at level 13 with the flame sword, children by
+  their grade" in section 1 and the first build.)
+- Options rarely changed fold to one line that opens to change them (the quiz's topics, the
+  house rules of Meyer and Yatzy); settings used often stay in sight. (Decided and built.)

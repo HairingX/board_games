@@ -20,8 +20,8 @@
   position: relative;
   display: inline-flex;
   align-items: center;
+  justify-self: end;
   min-height: var(--touch);
-  margin: calc(var(--space-3) * -1) 0;
   padding: 0 var(--space-2);
   font-family: var(--font-body);
   font-size: 13.5px;

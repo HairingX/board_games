@@ -35,8 +35,12 @@ export interface GameProps {
    * `['kort']`; empty at the game's start. It comes back after a reload or an update.
    */
   place: readonly string[];
-  /** Goes to another place in the game, as a step the back gesture undoes. */
-  go: (place: readonly string[]) => void;
+  /**
+   * Goes to another place in the game, as a step the back gesture undoes; or, with `replace`,
+   * in place of the one shown, for a place that only passes on, such as the level step once
+   * every player has a level.
+   */
+  go: (place: readonly string[], options?: { replace?: boolean }) => void;
 }
 
 /** How many play a game, and whether its progress belongs to the group or to each player. */

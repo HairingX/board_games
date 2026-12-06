@@ -1,11 +1,13 @@
 import type { Profile } from '../../family/family';
 import { formatNumber } from '../../i18n/format';
 import { useLocale, useMessages } from '../../i18n/I18n';
+import { Fold } from '../../ui/Fold';
 import { CupEmblem } from '../../ui/GameEmblems';
 import { Icon, type IconName } from '../../ui/Icon';
 import { SeatOrder } from '../../ui/SeatOrder';
 import { Stepper } from '../../ui/Stepper';
 import { Switch } from '../../ui/Switch';
+import { common } from '../../ui/text';
 import {
   begin,
   fewestLives,
@@ -41,6 +43,8 @@ const ruleIcons: Readonly<Record<keyof Rules, IconName>> = {
  */
 export function MeyerSetup({ game, players, onChange }: Props) {
   const t = useMessages(text);
+  const c = useMessages(common);
+  const on = ruleNames.filter((rule) => game.rules[rule]);
   const locale = useLocale();
   const counts = game.startLives !== null;
   const lives = game.startLives ?? firstLives;
@@ -98,8 +102,11 @@ export function MeyerSetup({ game, players, onChange }: Props) {
         </div>
       )}
 
-      <h2 className="meyer-section">{t.rulesTitle}</h2>
-      <div className="meyer-rules">
+      <Fold
+        icon="scorecard"
+        title={t.rulesTitle}
+        summary={on.length > 0 ? on.map((rule) => t.rules[rule]).join(' · ') : c.noneOn}
+      >
         {ruleNames.map((rule) => (
           <Switch
             key={rule}
@@ -111,7 +118,7 @@ export function MeyerSetup({ game, players, onChange }: Props) {
             }}
           />
         ))}
-      </div>
+      </Fold>
 
       <div className="play-actions play-start">
         <button

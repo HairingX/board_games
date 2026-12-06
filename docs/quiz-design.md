@@ -21,7 +21,20 @@ designer's spec and mock-ups, reviewed by a usability and a visual critic, then 
 ## Decided (December 2026)
 
 - For the whole family, each player at their own level, from small children to grown-ups, as
-  in Diktat and Regnespil; suggested the first time from their age and kept on their profile.
+  in Diktat and Regnespil, kept on their profile. (First decided: suggested the first time
+  from their age; replaced below.)
+- No level is assumed for anyone, as the owner decided (December 2026): "alle nye skal have et
+  niveau sat. Det må ikke bare være noget, vi siger, vi tror." Right after "Hvem er med?", the
+  first time a player comes into a game played at levels, a level step asks each new player's
+  level, the levels folded out, nothing chosen; then "Næste" leads to the setup. And not from
+  age: "Jeg synes ikke vi skal ligge for meget i alderen … vi har jo rettesnoren i at vi
+  fortæller hvad … det tilsvarende klasse [er] … pas lidt på at lægge for meget logik i det."
+  Each level's guidance (whom it suits, roughly which grade, its example) is the only guide;
+  the parents choose, "så man kunne vælge niveauet på en super god måde".
+- The topics take far too much room and are rarely changed, the owner found: folded to one
+  line ("Alle emner", or "8 af 10 emner" when some are off) that opens the chips when tapped.
+  The same for every game's rarely used options, such as Meyer's and Yatzy's house rules;
+  settings used often (the number of questions, "Konkurrence") stay in sight.
 - A contest only when turned on ("Konkurrence" on the setup, off by default, for two or more):
   then a winner and places at the end. Off, each plays only against themselves.
 - No speech from the phone, as for every game: a grown-up reads aloud.

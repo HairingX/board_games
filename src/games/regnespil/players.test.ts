@@ -1,37 +1,21 @@
 import { describe, expect, it } from 'vitest';
 import { far, mille } from '../../../tests/family';
 import { heroes, suggestHero } from './heroes';
-import { reviveSettings, suggest } from './players';
+import { reviveSettings, startAt } from './players';
 
-const today = new Date(2026, 10, 19);
-
-describe('suggest', () => {
-  it('starts a grown-up at level 13 with the flame sword, and an empty purse', () => {
-    expect(suggest(far, today)).toMatchObject({ level: 13, sword: 'flamme', coins: 0 });
-  });
-
-  it('starts a child without a birthday at level 1 with the wooden sword', () => {
-    expect(suggest(mille, today)).toMatchObject({ level: 1, sword: 'træ' });
+describe('startAt', () => {
+  it('starts at the level and sword chosen by hand, with an empty purse', () => {
+    expect(startAt(far, 13, 'flamme')).toMatchObject({ level: 13, sword: 'flamme', coins: 0 });
+    expect(startAt(mille, 2, 'træ')).toMatchObject({ level: 2, sword: 'træ' });
   });
 
   it('suggests the hero the profile’s face is, or one by the player', () => {
     const knight = { ...mille, picture: { kind: 'face', face: 'KnightGold' } } as const;
-    expect(suggest(knight, today).hero).toBe('KnightGold');
+    expect(startAt(knight, 1, 'træ').hero).toBe('KnightGold');
     const cat = { ...mille, picture: { kind: 'face', face: 'Cat' } } as const;
-    expect(suggest(cat, today).hero).toBe(suggestHero(mille));
+    expect(startAt(cat, 1, 'træ').hero).toBe(suggestHero(mille));
     expect(heroes).toContain(suggestHero(mille));
     expect(suggestHero(far)).not.toBe(suggestHero(mille));
-  });
-
-  it.each([
-    ['2021-03-01', 1, 'træ'],
-    ['2020-03-01', 1, 'træ'],
-    ['2018-04-23', 3, 'træ'],
-    ['2017-04-23', 5, 'jern'],
-    ['2013-04-23', 11, 'jern'],
-    ['2010-01-01', 13, 'jern'],
-  ] as const)('starts a child born %s at level %i with the %s sword', (born, level, sword) => {
-    expect(suggest({ ...mille, born }, today)).toMatchObject({ level, sword });
   });
 });
 

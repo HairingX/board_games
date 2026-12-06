@@ -5,6 +5,7 @@ import { sound } from '../../lib/sound/engine';
 import { useSoundLevels } from '../../lib/sound/settings';
 import { useSaved, useSavedEach } from '../../lib/useSaved';
 import { SoundMenu } from '../../ui/SoundMenu';
+import { useLevelStep } from '../../ui/useLevelStep';
 import { swordPictures } from './art';
 import { Chest } from './Chest';
 import { Fight, fightMusic } from './Fight';
@@ -30,8 +31,8 @@ import { JourneyEnd } from './JourneyEnd';
 import { JourneyMap } from './JourneyMap';
 import { Listening } from './Listening';
 import type { Foe } from './monsters';
-import { reviveSettings, suggest, type PlayerSettings } from './players';
-import { Setup } from './Setup';
+import { reviveSettings, startAt, type PlayerSettings } from './players';
+import { RegnespilLevelStep, Setup } from './Setup';
 import { music, type Mixed } from './sounds';
 import { gearOf } from './treasures';
 
@@ -89,19 +90,20 @@ function goesOn(
 
 /**
  * The math game: an adventure where sums defeat monsters, or win them over. Each player has
- * their own level and sword, kept on their profile, suggested from their age the first time.
+ * their own level and sword, kept on their profile, chosen by hand on the level step the first
+ * time, as the owner decided; never from their age.
  * The adventure begins with a film and the copper dog, and goes on by a map through the
  * forest, with fights, chests and choices of road, to the hollow tree; a quick fight, the
  * giant slime and the sounds to compare are there to try. How loud music and effects play is
  * kept on the phone and set from the speaker in the header.
  */
 export default function Regnespil({ players, saveKey, place, go }: GameProps) {
-  const [settings, change] = useSavedEach(
+  const [kept, change] = useSavedEach(
     players.map((player) => playerSaveKey(saveKey, player)),
-    (saved, index) =>
-      reviveSettings(saved, players[index] as Profile) ??
-      suggest(players[index] as Profile, new Date()),
+    (saved, index) => reviveSettings(saved, players[index] as Profile),
   );
+  const newcomers = players.filter((_, index) => kept?.[index] === undefined);
+  const shown = useLevelStep(place, go, kept && newcomers.length > 0);
   const [levels, setLevels] = useSoundLevels();
   const [savedFight, saveFight] = useSaved(fightSaveKey(saveKey, players), reviveFight);
   const [journey, saveJourney] = useSaved(journeySaveKey(saveKey, players), reviveJourney);
@@ -136,7 +138,8 @@ export default function Regnespil({ players, saveKey, place, go }: GameProps) {
   }, [tune]);
 
   if (
-    !settings ||
+    !kept ||
+    shown === 'wait' ||
     !levels ||
     savedFight === undefined ||
     journey === undefined ||
@@ -146,6 +149,21 @@ export default function Regnespil({ players, saveKey, place, go }: GameProps) {
   }
 
   const aside = <SoundMenu settings={levels} onChange={setLevels} />;
+  if (shown === 'step') {
+    return (
+      <RegnespilLevelStep
+        players={newcomers}
+        aside={aside}
+        onDone={(chosen) => {
+          players.forEach((player, index) => {
+            const own = chosen[player.id];
+            if (own) change(index, startAt(player, own.level, own.sword));
+          });
+        }}
+      />
+    );
+  }
+  const settings = kept as readonly PlayerSettings[];
   const back = () => {
     go([]);
   };

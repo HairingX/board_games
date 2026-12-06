@@ -1,13 +1,19 @@
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { useState } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { far, mille } from '../../../tests/family';
+import type { GameProps } from '../../lib/games';
 import { saves } from '../../lib/saves';
 import { sound } from '../../lib/sound/engine';
 import { soundSaveKey } from '../../lib/sound/settings';
+import { suggestHero } from './heroes';
 import { startJourney, type Journey } from './journey';
 import Regnespil, { adventurePlace, bossPlace, fightPlace, listeningPlace } from './Regnespil';
 
-beforeEach(() => {
+beforeEach(async () => {
+  // Far and Mille have played before: their levels and swords are kept on their profiles.
+  await saves.write('regnespil/far', { level: 13, sword: 'flamme' });
+  await saves.write('regnespil/mille', { level: 1, sword: 'træ' });
   vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
   // The app's own sound needs the browser's Web Audio, which the tests have not.
   vi.spyOn(sound, 'prepareEffects').mockResolvedValue(undefined);
@@ -31,6 +37,22 @@ function open(place: readonly string[] = []) {
   return { go, music };
 }
 
+/** The game opened at its start, its place moving as the app's address does. */
+function Opened({ go }: { go: GameProps['go'] }) {
+  const [place, setPlace] = useState<readonly string[]>([]);
+  return (
+    <Regnespil
+      players={[far, mille]}
+      saveKey="regnespil"
+      place={place}
+      go={(to, options) => {
+        go(to, options);
+        setPlace(to);
+      }}
+    />
+  );
+}
+
 /** Where the journey of Far and Mille is saved. */
 const journeyKey = 'regnespil/eventyr/rejse/far+mille';
 
@@ -39,20 +61,34 @@ const playerPart = (name: string) =>
   within(screen.getByRole('heading', { name }).closest('li') as HTMLElement);
 
 describe('Regnespil', () => {
-  it('suggests where each player starts: a grown-up hard, a child gently', async () => {
-    open();
+  it('asks each new player’s level and sword, by hand, before the setup', async () => {
+    await saves.remove('regnespil/far');
+    const go = vi.fn();
+    render(<Opened go={go} />);
+    expect(await screen.findByRole('heading', { name: 'Vælg niveau' })).toBeInTheDocument();
+    expect(go).toHaveBeenLastCalledWith(['niveau'], { replace: true });
+    // Nothing is chosen for anyone: no level, no sword, not from their age either.
+    expect(screen.queryByRole('radio', { checked: true })).not.toBeInTheDocument();
+    const fars = within(screen.getByRole('region', { name: 'Far' }));
+    const level13 = fars.getByRole('radio', { name: 'Niveau 13, gymnasieniveau' });
+    expect(level13).toHaveAccessibleDescription(/^fx .+= \?$/);
+    fireEvent.click(level13);
+    expect(screen.getByRole('button', { name: 'Vælg Fars sværd' })).toBeDisabled();
+    fireEvent.click(fars.getByRole('radio', { name: /Svær/ }));
+    // Mille has played before, so she keeps her level and is not asked.
+    expect(screen.queryByRole('region', { name: 'Mille' })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Næste' }));
     expect(await screen.findByRole('heading', { name: 'Regnespil' })).toBeInTheDocument();
-    const fars = playerPart('Far');
-    expect(fars.getByRole('group', { name: 'Fars niveau' })).toHaveTextContent(
+    expect(go).toHaveBeenLastCalledWith([], { replace: true });
+    expect(playerPart('Far').getByRole('group', { name: 'Fars niveau' })).toHaveTextContent(
       'Niveau 13gymnasieniveau',
     );
-    expect(fars.getByRole('radio', { name: /Svær/ })).toBeChecked();
-    const milles = playerPart('Mille');
-    expect(milles.getByRole('group', { name: 'Milles niveau' })).toHaveTextContent(
-      'Niveau 1ca. 0.–1. klasse',
-    );
-    expect(milles.getByRole('button', { name: 'Lettere' })).toBeDisabled();
-    expect(milles.getByRole('radio', { name: /Let/ })).toBeChecked();
+    expect(await saves.read('regnespil/far')).toEqual({
+      level: 13,
+      sword: 'flamme',
+      hero: suggestHero(far),
+      coins: 0,
+    });
   });
 
   it('keeps each player’s level and sword on their profile', async () => {

@@ -3,18 +3,82 @@ import { Avatar } from '../../family/Avatar';
 import type { Profile } from '../../family/family';
 import { formatNumber } from '../../i18n/format';
 import { useLocale, useMessages } from '../../i18n/I18n';
+import { LevelStep } from '../../ui/LevelStep';
 import { common } from '../../ui/text';
+import { seeded } from '../../lib/random';
 import { GameHeader } from '../../ui/GameHeader';
 import { GameName } from '../../ui/GameName';
 import { about } from './about';
 import { clearingSheets } from './clearing';
 import { HeroPicker } from './HeroPicker';
 import { LevelStepper } from './LevelStepper';
+import { guides, levels, type Level } from './levels';
 import type { Foe } from './monsters';
 import type { PlayerSettings } from './players';
+import { SumView } from './SumView';
+import type { Sword } from './swords';
 import { SwordPicker } from './SwordPicker';
+import { makeTask } from './tasks';
 import { text } from './text';
 import './regnespil.css';
+
+/**
+ * The math game's level step, for the players new to it: the fifteen levels, each with whom it
+ * suits and a sum of its own as an example, the same every time; and under them the three
+ * swords, as a sword sets how hard the fight is. Nothing is chosen for anyone, as the owner
+ * decided, not from their age either.
+ */
+export function RegnespilLevelStep({
+  players,
+  aside,
+  onDone,
+}: {
+  players: readonly Profile[];
+  aside: ReactNode;
+  onDone: (chosen: Readonly<Record<string, { level: Level; sword: Sword }>>) => void;
+}) {
+  const t = useMessages(text);
+  const [swords, setSwords] = useState<Readonly<Record<string, Sword>>>({});
+  return (
+    <LevelStep
+      header={<GameHeader title={<GameName about={about} />} aside={aside} />}
+      players={players}
+      choices={levels.map((level) => {
+        const guide = guides[level];
+        return {
+          level,
+          suits: typeof guide === 'string' ? t.beyond[guide] : t.grade(...guide),
+          example: <SumView sum={makeTask(level, seeded(level)).sum} inline />,
+        };
+      })}
+      more={{
+        of: (player) => (
+          <div className="rs-step-sword">
+            <span>{t.swordLabel}</span>
+            <SwordPicker
+              name={player.name}
+              sword={swords[player.id]}
+              onChange={(sword) => {
+                setSwords({ ...swords, [player.id]: sword });
+              }}
+            />
+          </div>
+        ),
+        missing: (player) => (swords[player.id] === undefined ? t.chooseSword(player.name) : null),
+      }}
+      onDone={(chosen) => {
+        onDone(
+          Object.fromEntries(
+            Object.entries(chosen).map(([id, level]) => [
+              id,
+              { level, sword: swords[id] as Sword },
+            ]),
+          ),
+        );
+      }}
+    />
+  );
+}
 
 interface Props {
   players: readonly Profile[];
@@ -37,7 +101,7 @@ interface Props {
 
 /**
  * Before the adventure: each player's own level for the sums and own sword for the fight,
- * suggested from their age the first time and kept on their profile after.
+ * chosen by hand on the level step the first time and kept on their profile after.
  */
 export function Setup({
   players,

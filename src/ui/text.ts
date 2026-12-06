@@ -42,6 +42,16 @@ const da = {
   moveDown: (name: string) => `Flyt ${name} en plads tilbage`,
   /** Takes a level's ticks off, once asked. */
   reset: 'Nulstil',
+
+  // The level step, before the setup, for players new to a game played at levels.
+  levelStepTitle: 'Vælg niveau',
+  levelStepNote: 'Til hver, der er ny i spillet. Klassetrin og eksempler er kun en rettesnor.',
+  /** Said on "Næste" while a player still has no level. */
+  chooseLevel: (name: string) => `Vælg ${genitive('da', name)} niveau`,
+  next: 'Næste',
+
+  /** A folded setting's summary when none of its switches is on. */
+  noneOn: 'Ingen slået til',
 };
 
 export const common: Translations<typeof da> = {
@@ -77,5 +87,10 @@ export const common: Translations<typeof da> = {
     moveUp: (name) => `Move ${name} one place earlier`,
     moveDown: (name) => `Move ${name} one place later`,
     reset: 'Reset',
+    levelStepTitle: 'Choose a level',
+    levelStepNote: 'For each one new to the game. The grades and examples are only a guide.',
+    chooseLevel: (name) => `Choose ${genitive('en', name)} level`,
+    next: 'Next',
+    noneOn: 'None turned on',
   },
 };

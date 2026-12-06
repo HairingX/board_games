@@ -268,9 +268,7 @@ describe('App', () => {
     goTo('#/spil/meyer/far+mor');
     expect(await screen.findByRole('heading', { name: 'Rundt om bordet' })).toBeInTheDocument();
     goTo('#/spil/yatzy/far+mor');
-    expect(
-      await screen.findByRole('switch', { name: 'Yatzy tæller som hus og 2 par' }),
-    ).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: /^Husregler/ })).toBeInTheDocument();
   });
 
   it('starts Parkort at once for the only two grown-ups, with the deck played before', async () => {
@@ -451,9 +449,11 @@ describe('App, opened again', () => {
       { player: 'mille', locked: false, place: '#/spil/diktat/mille', at: 0 },
       '#/spil/diktat/mille',
     );
+    // Mille has never played it, so her level is asked first, in place of the setup.
     expect(
-      await screen.findByRole('heading', { name: /Hvem staver/ }, { timeout: 5000 }),
+      await screen.findByRole('heading', { name: 'Vælg niveau' }, { timeout: 5000 }),
     ).toBeInTheDocument();
+    expect(window.location.hash).toBe('#/spil/diktat/mille/niveau');
   });
 
   it('opens the quiz where it was, once beta is known to be on', async () => {
@@ -463,8 +463,9 @@ describe('App, opened again', () => {
       '#/spil/koretur/mille',
     );
     expect(
-      await screen.findByRole('heading', { name: /Hvem svarer/ }, { timeout: 5000 }),
+      await screen.findByRole('heading', { name: 'Vælg niveau' }, { timeout: 5000 }),
     ).toBeInTheDocument();
+    expect(window.location.hash).toBe('#/spil/koretur/mille/niveau');
   });
 
   it('opens Meyer with its guests where it was, once the guests are read', async () => {

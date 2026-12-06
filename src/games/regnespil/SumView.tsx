@@ -12,7 +12,14 @@ const operators: ReadonlySet<Token> = new Set(['+', '−', '×', '÷', 'of']);
  * number after an operator in brackets, as in 3 − (−5); and read aloud in words to screen
  * readers.
  */
-export function SumView({ sum }: { sum: readonly Token[] }) {
+export function SumView({
+  sum,
+  inline = false,
+}: {
+  sum: readonly Token[];
+  /** Whether it stands in a line of text, as a level's example, rather than as its own paragraph. */
+  inline?: boolean;
+}) {
   const locale = useLocale();
   const t = useMessages(text);
 
@@ -45,8 +52,13 @@ export function SumView({ sum }: { sum: readonly Token[] }) {
     return t.percent(formatSigned(locale, token.percent));
   }
 
+  const Tag = inline ? 'span' : 'p';
   return (
-    <p className="sum" role="img" aria-label={sum.map(spoken).join(' ')}>
+    <Tag
+      className={inline ? 'sum sum-inline' : 'sum'}
+      role="img"
+      aria-label={sum.map(spoken).join(' ')}
+    >
       {sum.map((token, index) => {
         const before = sum[index - 1];
         return (
@@ -57,6 +69,6 @@ export function SumView({ sum }: { sum: readonly Token[] }) {
         );
       })}{' '}
       = ?
-    </p>
+    </Tag>
   );
 }

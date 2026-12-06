@@ -12,9 +12,6 @@ export function isLevel(value: unknown): value is Level {
   return levels.includes(value as Level);
 }
 
-/** The level a grown-up starts at, the grown-ups' own. */
-export const grownUpLevel: Level = 14;
-
 /** Whom a level suits: the Danish school grades, from and to, or beyond school. */
 export type Guide = readonly [number, number] | 'upper' | 'adult' | 'master';
 
@@ -47,12 +44,3 @@ export const levelInfo: Readonly<Record<Level, LevelInfo>> = {
   14: { name: 'Voksne', guide: 'adult', examples: ['refræn', 'chauffør'] },
   15: { name: 'Mestre', guide: 'master', examples: ['rododendron', 'jalousi'] },
 };
-
-/** The first level that suits a school grade; after school, upper-secondary level. */
-export function levelForGrade(grade: number): Level {
-  for (const level of levels) {
-    const { guide } = levelInfo[level];
-    if (typeof guide !== 'string' && guide[1] >= grade) return level;
-  }
-  return 13;
-}

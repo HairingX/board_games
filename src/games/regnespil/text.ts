@@ -50,6 +50,10 @@ const da = {
   harder: 'Sværere',
   levelOf: (name: string) => `${genitive('da', name)} niveau`,
   swordOf: (name: string) => `${genitive('da', name)} sværd`,
+  /** Over the swords on the level step. */
+  swordLabel: 'Sværdet: hvor hård kampen er',
+  /** Said on "Næste" while a new player still has no sword. */
+  chooseSword: (name: string) => `Vælg ${genitive('da', name)} sværd`,
   /** The swords by how hard a fight they make. */
   swords: { træ: 'Let', jern: 'Mellem', flamme: 'Svær' } satisfies Record<Sword, string>,
   heroOf: (name: string) => `${genitive('da', name)} helt`,
@@ -255,6 +259,8 @@ export const text: Translations<typeof da> = {
     harder: 'Harder',
     levelOf: (name) => `${genitive('en', name)} level`,
     swordOf: (name) => `${genitive('en', name)} sword`,
+    swordLabel: 'The sword: how hard the fight is',
+    chooseSword: (name) => `Choose ${genitive('en', name)} sword`,
     swords: { træ: 'Easy', jern: 'Medium', flamme: 'Hard' },
     heroOf: (name) => `${genitive('en', name)} hero`,
     heroes: {

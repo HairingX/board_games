@@ -48,17 +48,3 @@ export function playable(level: Level): Level {
   const distance = (one: Level) => Math.abs(one - level);
   return offered.reduce((best, one) => (distance(one) < distance(best) ? one : best));
 }
-
-/**
- * The level suggested the first time, from the research's table: a grown-up at level 8, a child
- * by their school grade (−2 or below level 1, −1 level 2, 0–1 level 3, 2–3 level 4, 4–5 level 5,
- * 6–7 level 6, 8 and up level 7), and level 1 without a birthday. Level 9 only by choice.
- */
-export function levelForGrade(grade: number): Level {
-  if (grade <= -2) return 1;
-  if (grade === -1) return 2;
-  return Math.min(7, 3 + Math.floor(grade / 2)) as Level;
-}
-
-/** The level a grown-up starts at. */
-export const grownUpLevel: Level = 8;

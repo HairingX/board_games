@@ -50,8 +50,9 @@ game builds on them, and everything must stay smooth on a phone.
    - Each player's level, sword and adjustments are saved on their profile (per player, not
      per game), and they continue there next time. Players together each get tasks at their
      own level, and their own sword's costs, on their turn. Grown-ups play too, decided by the
-     owner: they start hard (level 13, the flame sword), children gently, so the children see
-     the grown-ups struggle.
+     owner, at a level of their own, so the children see the grown-ups struggle; but no level
+     or sword is suggested from age (December 2026): each new player's are chosen by hand on
+     the level step (item 4).
    - Tasks are generated, never stored, and come in short rounds; each answer shows at once
      whether it was right. Every task has three answers to choose from, the wrong ones made from
      typical mistakes.
@@ -73,6 +74,24 @@ game builds on them, and everything must stay smooth on a phone.
 4. Shared engine as games need it: a setup screen, presets such as Arkade, Party and Rolig, a
    school grade that picks the settings, players and their names, turns, points, a timer and a
    winner screen.
+   - The level step, as the owner decided (December 2026), for every game played at levels
+     (the quiz, Diktat, Regnespil): right after "Hvem er med?", while any chosen player, or a
+     guest new to the group's game, has no level for the game, a screen asks it, each new player
+     with the levels as a list to tap (whom each suits, roughly which grade, and an example),
+     nothing chosen ("alle nye skal have et niveau sat. Det må ikke bare være noget, vi siger,
+     vi tror"); a chosen level folds to its row and opens again to change; "Næste" says what is
+     still missing ("Vælg Idas niveau") until all are set. Regnespil's sword is chosen there
+     too. It has its own place (`niveau`, `src/ui/useLevelStep.ts`), shown in place of the
+     game's start and given way to in its place (`go` with `replace`), so a reload stays and the
+     back gesture leads to "Hvem er med?"; then the game's setup, its players as compact rows
+     that open to edit. The shared step is `src/ui/LevelStep.tsx`. No level is ever suggested
+     from age: "Jeg synes ikke vi skal ligge for meget i alderen … pas lidt på at lægge for
+     meget logik i det"; each level's guidance is the only guide, and the parents choose.
+   - Options rarely changed, as the quiz's topics and Meyer's and Yatzy's house rules, are
+     folded to one line with an icon and what is set ("Alle emner", "8 af 10 emner", the rules
+     on), which opens to change them (`src/ui/Fold.tsx`, never saved open), as the owner found
+     them taking far too much room; options used often, as the number of questions or words and
+     "Konkurrence", stay in sight.
    - A contest is an option, as the owner decided for Diktat, the quiz and the like: "både quiz
      og diktat etc. skal kunne have vinder og taber, men det er en option man skal slå til ellers
      er det ikke en konkurrence mellem deltagerne – kun mod sig selv". Off by default, so each
@@ -241,7 +260,7 @@ game builds on them, and everything must stay smooth on a phone.
   at the face's top corner (a "–" for those out) (`stripMode`). The winner's face wears a crown in place of the cup.
 - Before the game (`MeyerSetup.tsx`): the seats moved with arrows, the first marked
   "Begynder" with the cup; "Appen tæller liv" and how many each (six, as a die has, one to
-  nine); and the house rules as switches with icons, defaulting as the owner chose and Danish
+  nine); and the house rules, folded to one line naming those on, as switches with icons, defaulting as the owner chose and Danish
   rule books agree (`defaultRules`): "Det eller derover" on, "Send videre uden at ryste" off,
   "Meyer koster to liv" on, "Kosteskaft (3-2) slår Meyer" off (3-2, as the owner's friends call
   it; the app names it as it comes up). No line of help anywhere: icons and one word.
@@ -286,7 +305,8 @@ game builds on them, and everything must stay smooth on a phone.
 - The scoring is data (`scoring.ts`), so Maxi or forced Yatzy can come as variants: ones to
   sixes with 50 for 63 or more, one pair the highest pair, two pairs and hus of different
   values, the straights 1–5 for 15 and 2–6 for 20, chance and yatzy (50); any open box may be
-  struck. A house rule, off by default, lets five the same count as hus and two pairs too.
+  struck. A house rule, off by default, lets five the same count as hus and two pairs too; on
+  the setup it lies folded to one line until tapped.
 - A turn (`game.ts`): the first roll throws all five, then only the dice marked, three times
   at most; with nothing marked the button does not roll but says "Vælg på kortet", so a habit
   tap never throws a yatzy away. A box is chosen, then written with the big button ("Skriv 21"
@@ -324,9 +344,8 @@ game builds on them, and everything must stay smooth on a phone.
   (`game.ts`, pure rules, `reviveGame`); each player's level, the words dealt them lately (the
   last 200, `recentKept`) and the words they have spelled right the first time are kept on
   their profile under
-  `diktat/spiller/<id>` (`players.ts`), whichever group they play with, suggested the first time
-  from their age (a grown-up level 14, a child the first level for their grade, level 1 without
-  a birthday); a guest's level is kept in the game only.
+  `diktat/spiller/<id>` (`players.ts`), whichever group they play with, chosen by hand on the
+  level step the first time, never from their age; a guest's level is kept in the game only.
 - The words (`lists.ts`): fifteen levels (`levels.ts`, names, grades and two examples each that
   are never dealt), a hundred words a level at 1–10, as the owner asked once the children used
   it a lot (99 at level 1, which has no more honest words), at least forty to 12 and thirty
@@ -416,9 +435,8 @@ game builds on them, and everything must stay smooth on a phone.
   per group after every step (`game.ts`, pure rules, `reviveGame`); each player's level, the
   questions dealt them lately (the last 200), the questions they answered right in a game, and
   their latest answers at their level are kept on their profile under `koretur/spiller/<id>`
-  (`players.ts`), suggested the first time from their age (a grown-up level 8, a child by the
-  research's grade table, `levelForGrade`, level 1 without a birthday); a guest's level is kept
-  in the game only.
+  (`players.ts`), chosen by hand on the level step the first time, never from their age; a
+  guest's level is kept in the game only.
 - The questions (`questions/`): one file a level (`level1.ts` …), each question with an id of
   its topic and a number from its level's hundred ("dyr-137" at level 1), kept for good as ticks
   are stored by it; a question whose meaning changes is retired (`retired` in
@@ -446,9 +464,10 @@ game builds on them, and everything must stay smooth on a phone.
   different, a fact with a dash and never a colon, and the right answer not the longest choice
   in more than 40 % of a level's choice questions, counted once a level has twenty.
 - Setup (`Setup.tsx`): who answers, numbered, the shared compact rows that open
-  (`PlayerLevelRow`); the topics as chips (`Topics.tsx`), all on by default, "Vælg alle" while
-  any is off, the last one on staying on with a shake and "Mindst ét emne"; questions each,
-  3–20, 10 by default; and "Konkurrence" for two or more, off by default.
+  (`PlayerLevelRow`); questions each, 3–20, 10 by default; "Konkurrence" for two or more, off by
+  default; and the topics folded to one line ("Alle emner", "8 af 10 emner") that opens to
+  chips (`Topics.tsx`), all on by default, "Vælg alle" while any is off, the last one on
+  staying on with a shake and "Mindst ét emne".
 - The deal (`begin`): a question is never dealt twice in one game, as everyone in the car hears
   every answer; the group keeps the last 200 questions it heard, skipped before anything else;
   then, at each player's level and in the chosen topics, their questions not yet ticked first,
@@ -527,10 +546,10 @@ game builds on them, and everything must stay smooth on a phone.
   (`SumView.tsx`, `ValueView.tsx`).
 - The game is built straight into the real game, in beta (owner's decision), stage by stage:
   `Regnespil.tsx` opens on the setup (`Setup.tsx`), where each player has their own level
-  (`LevelStepper.tsx`) and sword (`SwordPicker.tsx`), suggested the first time from their age
-  (`players.ts`: a child at the first level that suits their school grade, the wooden sword
-  until the third grade and iron after, level 1 without a birthday; a grown-up level 13 and
-  the flame sword), and "Til kamp!" leads to the first stage (`Fight.tsx`, place `kamp`).
+  (`LevelStepper.tsx`) and sword (`SwordPicker.tsx`), both chosen by hand on the level step the
+  first time (`RegnespilLevelStep` in `Setup.tsx`, each level with an example sum of its own),
+  never suggested from age, as the owner decided in December 2026 (`startAt` in `players.ts`),
+  and "Til kamp!" leads to the first stage (`Fight.tsx`, place `kamp`).
 - Difficulty is a sword, apart from the level, so a child who cannot read sees it: wooden
   (Let, one star), iron (Mellem) and flame (Svær), the pack's club, sword and red sword
   (`swords.ts`). It sets what a wrong answer costs and how tough monsters are.
@@ -810,8 +829,9 @@ game builds on them, and everything must stay smooth on a phone.
   id), or a photo from the phone, cut to a small square (`src/family/photo.ts`) and kept only
   on the phone. Profiles have no codes, and anyone may choose anyone. The owner decided this:
   codes per person were a nuisance. A profile may have a birthday, the full day as the owner
-  chose (`src/family/age.ts`, kept only on the phone), from which every game may suggest where
-  a player starts; it is always changed by hand.
+  chose (`src/family/age.ts`, kept only on the phone). No game suggests a level from it, as the
+  owner decided in December 2026: every new player's level is chosen by hand on the level
+  step (Plan item 4).
 - People are shown by name only, never with "Hej" in front: a greeting every time grows tiresome.
   At the top of the home screen the picture and name are the button that switches player.
 - The grown-ups' lock (`src/family/AdultLock.tsx`) is off until a grown-up turns it on in the

@@ -21,7 +21,9 @@ import { motionTokens, settleMs } from '../../ui/motion';
 import { Rosette } from '../../ui/Rosette';
 import { SeatOrder } from '../../ui/SeatOrder';
 import { SoundMenu } from '../../ui/SoundMenu';
+import { Fold } from '../../ui/Fold';
 import { Switch } from '../../ui/Switch';
+import { common } from '../../ui/text';
 import { TurnStrip } from '../../ui/TurnStrip';
 import { BoxArt } from './BoxArt';
 import { CardSheet } from './CardSheet';
@@ -85,6 +87,7 @@ export function YatzyTable({
   random,
 }: Props) {
   const t = useMessages(text);
+  const c = useMessages(common);
   const locale = useLocale();
   const still = useReducedMotionConfig() === true;
   const [levels, setLevels] = useSoundLevels(sound);
@@ -158,15 +161,20 @@ export function YatzyTable({
             onChange(moveSeat(game, id, by));
           }}
         />
-        <h2 className="yatzy-section">{t.rulesTitle}</h2>
-        <Switch
-          icon="crown"
-          label={t.yatzyCounts}
-          on={game.rules.yatzyCounts}
-          onChange={(on) => {
-            onChange(withRule(game, 'yatzyCounts', on));
-          }}
-        />
+        <Fold
+          icon="scorecard"
+          title={t.rulesTitle}
+          summary={game.rules.yatzyCounts ? t.yatzyCounts : c.noneOn}
+        >
+          <Switch
+            icon="crown"
+            label={t.yatzyCounts}
+            on={game.rules.yatzyCounts}
+            onChange={(on) => {
+              onChange(withRule(game, 'yatzyCounts', on));
+            }}
+          />
+        </Fold>
         <div className="play-actions play-start">
           <button
             type="button"

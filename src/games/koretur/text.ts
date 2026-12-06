@@ -48,6 +48,10 @@ const da = {
     `Nulstil ${genitive('da', name)} ${formatNumber('da', done)} flueben på niveau ${formatNumber('da', level)}? Så begynder niveau ${formatNumber('da', level)} forfra for ${name}.`,
   topicsTitle: 'Emner',
   allTopics: 'Vælg alle',
+  /** The topics folded: every one on, or how many. */
+  everyTopic: 'Alle emner',
+  someTopics: (on: number, of: number) =>
+    `${formatNumber('da', on)} af ${formatNumber('da', of)} emner`,
   atLeastOne: 'Mindst ét emne',
   topics: topicsDa,
   countTitle: 'Antal spørgsmål',
@@ -146,6 +150,8 @@ export const text: Translations<typeof da> = {
       `Reset ${genitive('en', name)} ${formatNumber('en', done)} ${plural('en', done, { one: 'tick', other: 'ticks' })} at level ${formatNumber('en', level)}? Level ${formatNumber('en', level)} then begins afresh for ${name}.`,
     topicsTitle: 'Topics',
     allTopics: 'Choose all',
+    everyTopic: 'All topics',
+    someTopics: (on, of) => `${formatNumber('en', on)} of ${formatNumber('en', of)} topics`,
     atLeastOne: 'At least one topic',
     topics: {
       dyr: 'Animals',

@@ -4,6 +4,7 @@ import { formatNumber } from '../../i18n/format';
 import { useLocale, useMessages } from '../../i18n/I18n';
 import type { Progress } from '../../lib/ticks';
 import { Icon } from '../../ui/Icon';
+import { LevelStep } from '../../ui/LevelStep';
 import { PlayerLevelRows } from '../../ui/PlayerLevelRow';
 import { Stepper } from '../../ui/Stepper';
 import { Switch } from '../../ui/Switch';
@@ -19,6 +20,42 @@ import {
 import { levelInfo, offered, type Level } from './levels';
 import { text } from './text';
 import { Topics } from './Topics';
+
+/** Whom a level suits, as guidance: an age, a school grade, grown-ups or experts. */
+function suitsOf(t: (typeof text)['da'], level: Level): string {
+  const { guide } = levelInfo[level];
+  if (guide === 'adult') return t.adult;
+  if (guide === 'expert') return t.expert;
+  return 'years' in guide ? t.years(...guide.years) : t.grade(...guide.grade);
+}
+
+/**
+ * The quiz's level step, for the players new to it: the levels whose questions are written, each
+ * with whom it suits and its own example question, nothing chosen.
+ */
+export function QuizLevelStep({
+  header,
+  players,
+  onDone,
+}: {
+  header: ReactNode;
+  players: readonly Profile[];
+  onDone: (levels: Readonly<Record<string, Level>>) => void;
+}) {
+  const t = useMessages(text);
+  return (
+    <LevelStep
+      header={header}
+      players={players}
+      choices={offered.map((level) => ({
+        level,
+        suits: suitsOf(t, level),
+        example: <span lang="da">{levelInfo[level].example}</span>,
+      }))}
+      onDone={onDone}
+    />
+  );
+}
 
 interface Props {
   header: ReactNode;
@@ -37,8 +74,9 @@ interface Props {
 
 /**
  * Before the quiz: who answers, in turn order, one compact row each that opens to change their
- * level, move them or count their level afresh; the topics; how many questions each; and, for
- * more than one, whether they compete, off unless turned on. Only the levels whose questions are
+ * level, move them or count their level afresh; how many questions each; for more than one,
+ * whether they compete, off unless turned on; and the topics, rarely changed, folded to one line
+ * after them. Only the levels whose questions are
  * written are offered. The setup scrolls, and the start sticks at its foot.
  */
 export function Setup({
@@ -68,19 +106,11 @@ export function Setup({
         players={players}
         levelOf={(id) => {
           const level = levelOf(id);
-          const { guide, example } = levelInfo[level];
           const at = offered.indexOf(level);
           return {
             level,
-            suits:
-              guide === 'adult'
-                ? t.adult
-                : guide === 'expert'
-                  ? t.expert
-                  : 'years' in guide
-                    ? t.years(...guide.years)
-                    : t.grade(...guide.grade),
-            example,
+            suits: suitsOf(t, level),
+            example: levelInfo[level].example,
             through: progressOf(id, level),
             easier: offered[at - 1],
             harder: offered[at + 1],
@@ -92,16 +122,6 @@ export function Setup({
           onChange(moveSeat(game, id, by));
         }}
         onReset={onReset}
-      />
-
-      <Topics
-        on={game.topics}
-        onChange={(topic, on) => {
-          onChange(withTopic(game, topic, on));
-        }}
-        onAll={() => {
-          onChange(withAllTopics(game));
-        }}
       />
 
       <h2 className="setup-section">{t.countTitle}</h2>
@@ -144,6 +164,15 @@ export function Setup({
           }}
         />
       )}
+      <Topics
+        on={game.topics}
+        onChange={(topic, on) => {
+          onChange(withTopic(game, topic, on));
+        }}
+        onAll={() => {
+          onChange(withAllTopics(game));
+        }}
+      />
 
       <div className="play-actions play-start">
         <button type="button" className="btn btn-primary btn-block" onClick={onStart}>

@@ -142,7 +142,12 @@ describe('YatzyTable', () => {
     expect(screen.queryByRole('button', { name: 'Hele kortet' })).not.toBeInTheDocument();
     click('Flyt Far en plads tilbage');
     expect(last(onChange).seats).toEqual(['mor', 'far', 'mille']);
+    // The house rule lies folded to one line saying whether it is on, until it is tapped.
+    const rules = screen.getByRole('button', { name: /^Husregler/ });
+    expect(rules).toHaveTextContent('Ingen slået til');
+    fireEvent.click(rules);
     fireEvent.click(screen.getByRole('switch', { name: 'Yatzy tæller som hus og 2 par' }));
+    expect(rules).toHaveTextContent('Yatzy tæller som hus og 2 par');
     expect(last(onChange).rules).toEqual({ yatzyCounts: true });
     click('Start spillet');
     expect(last(onChange).phase).toBe('play');

@@ -112,8 +112,23 @@ describe('MeyerTable', () => {
     click('Ét liv mere');
     click('Ét liv mere');
     expect(last(onChange).startLives).toBe(7);
+    // The house rules lie folded to one line naming those on, until it is tapped.
+    const rules = screen.getByRole('button', { name: /^Husregler/ });
+    expect(rules).toHaveTextContent('Det eller derover · Meyer koster to liv');
+    expect(screen.queryByRole('switch', { name: /Kosteskaft/ })).not.toBeInTheDocument();
+    fireEvent.click(rules);
     fireEvent.click(screen.getByRole('switch', { name: 'Kosteskaft (3-2) slår Meyer' }));
     expect(last(onChange).rules.broom).toBe(true);
+    for (const name of [
+      'Det eller derover',
+      'Meyer koster to liv',
+      'Kosteskaft (3-2) slår Meyer',
+    ]) {
+      fireEvent.click(screen.getByRole('switch', { name }));
+    }
+    expect(rules).toHaveTextContent('Ingen slået til');
+    fireEvent.click(rules);
+    expect(screen.queryByRole('switch', { name: /Kosteskaft/ })).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole('switch', { name: 'Appen tæller liv' }));
     expect(last(onChange).startLives).toBeNull();
     expect(screen.queryByRole('group', { name: 'Liv hver' })).not.toBeInTheDocument();

@@ -1393,3 +1393,24 @@
   padding: var(--space-2) 0;
   cursor: pointer;
 }
+
+/* On the level step: a level's example sum in its line, and the swords under the levels. */
+.sum-inline {
+  display: inline;
+  font-size: 1.05em;
+  font-style: normal;
+  text-align: start;
+}
+
+.rs-step-sword {
+  display: grid;
+  gap: var(--space-2);
+  margin-top: var(--space-1);
+}
+
+.rs-step-sword > span {
+  margin: 0 2px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-muted);
+}

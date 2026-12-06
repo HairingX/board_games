@@ -12,7 +12,8 @@ export function SwordPicker({
 }: {
   /** Whose sword it is. */
   name: string;
-  sword: Sword;
+  /** The sword chosen, or none yet, on the level step, where nothing is chosen for anyone. */
+  sword: Sword | undefined;
   onChange: (sword: Sword) => void;
 }) {
   const t = useMessages(text);

@@ -4,12 +4,51 @@ import { formatNumber } from '../../i18n/format';
 import { useLocale, useMessages } from '../../i18n/I18n';
 import type { Progress } from '../../lib/ticks';
 import { Icon } from '../../ui/Icon';
+import { LevelStep } from '../../ui/LevelStep';
 import { PlayerLevelRows } from '../../ui/PlayerLevelRow';
 import { Stepper } from '../../ui/Stepper';
 import { Switch } from '../../ui/Switch';
 import { moveSeat, withContest, withEach, wordsEach, type Game } from './game';
 import { levelInfo, levels, type Level } from './levels';
 import { text } from './text';
+
+/** Whom a level suits, as guidance, its name, and its two example words. */
+function choiceOf(t: (typeof text)['da'], level: Level) {
+  const { guide, examples, name } = levelInfo[level];
+  return {
+    level,
+    suits: typeof guide === 'string' ? t.beyond[guide] : t.grade(...guide),
+    name,
+    example: `${examples[0]} · ${examples[1]}`,
+  };
+}
+
+/**
+ * Diktat's level step, for the players new to it: the fifteen levels, each with whom it suits,
+ * its name and two example words of its own, nothing chosen.
+ */
+export function DiktatLevelStep({
+  header,
+  players,
+  onDone,
+}: {
+  header: ReactNode;
+  players: readonly Profile[];
+  onDone: (levels: Readonly<Record<string, Level>>) => void;
+}) {
+  const t = useMessages(text);
+  return (
+    <LevelStep
+      header={header}
+      players={players}
+      choices={levels.map((level) => {
+        const choice = choiceOf(t, level);
+        return { ...choice, example: <span lang="da">{choice.example}</span> };
+      })}
+      onDone={onDone}
+    />
+  );
+}
 
 interface Props {
   header: ReactNode;
@@ -60,13 +99,9 @@ export function DiktatSetup({
         players={players}
         levelOf={(id) => {
           const level = levelOf(id);
-          const { guide, examples, name } = levelInfo[level];
           const at = levels.indexOf(level);
           return {
-            level,
-            suits: typeof guide === 'string' ? t.beyond[guide] : t.grade(...guide),
-            name,
-            example: `${examples[0]} · ${examples[1]}`,
+            ...choiceOf(t, level),
             through: progressOf(id, level),
             easier: levels[at - 1],
             harder: levels[at + 1],

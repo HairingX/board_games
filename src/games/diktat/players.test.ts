@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest';
-import { far, mille } from '../../../tests/family';
 import {
   deal,
   nextLevel,
@@ -7,7 +6,7 @@ import {
   progress,
   recentKept,
   reviveSettings,
-  suggest,
+  startAt,
   withDealt,
   withLevel,
   withoutLevel,
@@ -16,17 +15,13 @@ import {
 } from './players';
 import { words } from './words';
 
-const today = new Date(2026, 11, 3);
-
 describe('a player’s settings', () => {
   it('are kept on the profile', () => {
     expect(playerKey('mille')).toBe('diktat/spiller/mille');
   });
 
-  it('suggest the grown-ups’ level, a child’s by their school grade, or the first', () => {
-    expect(suggest(far, today).level).toBe(14);
-    expect(suggest(mille, today)).toEqual({ level: 1, recent: [], spelled: [] });
-    expect(suggest({ ...mille, born: '2018-04-23' }, today).level).toBe(3);
+  it('start at the level chosen by hand, with nothing kept yet', () => {
+    expect(startAt(3)).toEqual({ level: 3, recent: [], spelled: [] });
   });
 
   it('are read as saved, letting go of what does not fit', () => {

@@ -1,8 +1,6 @@
-import { schoolGrade } from '../../family/age';
-import type { Profile } from '../../family/family';
 import { fair, type Random } from '../../lib/random';
 import * as ticks from '../../lib/ticks';
-import { grownUpLevel, isLevel, levelForGrade, levels, type Level } from './levels';
+import { isLevel, levels, type Level } from './levels';
 import { wordOf, words } from './words';
 
 /**
@@ -30,15 +28,11 @@ export function playerKey(id: string): string {
 export const recentKept = 200;
 
 /**
- * Where a player starts before anything was chosen: a grown-up at the grown-ups' level, a child
- * at the first level that suits their school grade, by their birthday, and level 1 without
- * one. Only a suggestion: it is changed on the setup.
+ * A new player at the level chosen for them on the level step, with nothing kept yet. No level
+ * is ever suggested, from age or anything else, as the owner decided: it is chosen by hand.
  */
-export function suggest(player: Profile, today: Date): PlayerSettings {
-  const fresh = { recent: [], spelled: [] };
-  if (player.role === 'voksen') return { level: grownUpLevel, ...fresh };
-  if (player.born === undefined) return { level: 1, ...fresh };
-  return { level: levelForGrade(schoolGrade(player.born, today)), ...fresh };
+export function startAt(level: Level): PlayerSettings {
+  return { level, recent: [], spelled: [] };
 }
 
 const known = (value: unknown): string[] =>

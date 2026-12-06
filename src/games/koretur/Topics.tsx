@@ -1,6 +1,7 @@
 import { motion } from 'motion/react';
 import { useState } from 'react';
 import { useMessages } from '../../i18n/I18n';
+import { Fold } from '../../ui/Fold';
 import { Icon } from '../../ui/Icon';
 import { motionTokens } from '../../ui/motion';
 import { text } from './text';
@@ -13,9 +14,10 @@ interface Props {
 }
 
 /**
- * The topics, as Parkort's category chips: pills that wrap, each with its icon and name, and at
+ * The topics, folded to one line that says how many are on, as the owner found them taking far
+ * too much room for something rarely changed; opened, they are Parkort's category chips: pills that wrap, each with its icon and name, and at
  * its end a tick in a disc when on, an empty ring when off, so shape tells them apart. All are
- * on by default; "Vælg alle" stands at the heading's end while any is off. The last one on
+ * on by default; "Vælg alle" stands over them while any is off. The last one on
  * cannot be turned off: its tap gives the chip a small shake and says why.
  */
 export function Topics({ on, onChange, onAll }: Props) {
@@ -25,15 +27,16 @@ export function Topics({ on, onChange, onAll }: Props) {
   const shake = motionTokens.quiz.nudge;
 
   return (
-    <>
-      <h2 className="setup-section">
-        {t.topicsTitle}
-        {on.length < topics.length && (
-          <button type="button" className="quiz-all-topics" onClick={onAll}>
-            {t.allTopics}
-          </button>
-        )}
-      </h2>
+    <Fold
+      icon="globe"
+      title={t.topicsTitle}
+      summary={on.length === topics.length ? t.everyTopic : t.someTopics(on.length, topics.length)}
+    >
+      {on.length < topics.length && (
+        <button type="button" className="quiz-all-topics" onClick={onAll}>
+          {t.allTopics}
+        </button>
+      )}
       <ul className="quiz-topics">
         {topics.map((topic) => {
           const chosen = on.includes(topic);
@@ -72,6 +75,6 @@ export function Topics({ on, onChange, onAll }: Props) {
       <p className="visually-hidden" aria-live="polite">
         {shook === null ? '' : t.atLeastOne}
       </p>
-    </>
+    </Fold>
   );
 }
