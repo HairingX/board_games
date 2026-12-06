@@ -429,9 +429,12 @@ game builds on them, and everything must stay smooth on a phone.
   du?" fact explains the answer, from level 3 on every question, and every question names its
   source. Nine levels (`levels.ts`), each with whom it suits and an example that is never dealt;
   only levels with questions are offered, and a player whose own level is not yet written plays
-  at the nearest that is (`playable`), keeping their own. For now each of levels 1–4 holds the
-  research's samples; the lists grow to near 200 a level (at least 100) before a level leaves
-  beta, the children's first, and a new level is one line in `questions/index.ts`.
+  at the nearest that is (`playable`), keeping their own. Levels 1–4 hold 200 questions each
+  (December 2026), each fact checked by its writer and again by a second reader, the levels
+  checked against each other so none asks what another already does; levels 5–9 follow, one
+  at a time, as the owner chose, and a new level is one line in `questions/index.ts`. The
+  test asks at least 100 a level (`minimum`). The game's own tests play the research's
+  samples (`tests/koretur.ts`), never the lists, so a corrected question breaks no test.
 - Lengths are measured, not counted, as the owner accepted: `questions.test.ts` sets every
   question, choice, verdict, open answer and level example in the card of the narrowest phones,
   375 × 812 and 375 × 667, with the bundled fonts' advance widths (`widths.json`, made once from

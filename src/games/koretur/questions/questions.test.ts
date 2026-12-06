@@ -24,7 +24,7 @@ import { lists, retired, type Level, type Question } from '.';
  * and at least 100 before a level leaves beta (`docs/quiz-research.md`); while the lists are
  * written it is low, and it rises to 100 as they are filled.
  */
-const minimum = 5;
+const minimum = 100;
 
 /**
  * The research's word limits, as guidance for writing kept as a test (section 1): the question

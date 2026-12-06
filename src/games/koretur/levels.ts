@@ -27,7 +27,7 @@ export interface LevelInfo {
 
 export const levelInfo: Readonly<Record<Level, LevelInfo>> = {
   1: { guide: { years: [3, 5] }, example: 'Hvad siger en gris?' },
-  2: { guide: { years: [5, 6] }, example: 'Hvad hedder en katteunge?' },
+  2: { guide: { years: [5, 6] }, example: 'Hvad spiser en kanin?' },
   3: { guide: { grade: [0, 1] }, example: 'Hvad bliver en larve til?' },
   4: { guide: { grade: [2, 3] }, example: 'Hvor sidder lungerne?' },
   5: { guide: { grade: [4, 5] }, example: 'Hvad spiser en ugle?' },

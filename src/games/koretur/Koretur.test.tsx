@@ -1,10 +1,24 @@
 import { render, screen } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { describe, it, vi, expect } from 'vitest';
 import { far, mille } from '../../../tests/family';
 import { saves } from '../../lib/saves';
 import { newGame, type Game } from './game';
 import Koretur from './Koretur';
 import { playerKey } from './players';
+
+// The game's tests play the research's samples, never the lists as they are written.
+vi.mock('./questions/level1', async () => ({
+  level1: (await import('../../../tests/koretur')).level1,
+}));
+vi.mock('./questions/level2', async () => ({
+  level2: (await import('../../../tests/koretur')).level2,
+}));
+vi.mock('./questions/level3', async () => ({
+  level3: (await import('../../../tests/koretur')).level3,
+}));
+vi.mock('./questions/level4', async () => ({
+  level4: (await import('../../../tests/koretur')).level4,
+}));
 
 describe('Quiz på køreturen', () => {
   it('opens the group’s game on the same question, as it was saved', async () => {
