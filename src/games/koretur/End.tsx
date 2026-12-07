@@ -8,6 +8,7 @@ import { answerOf } from './Card';
 import {
   byPlace,
   dealtTo,
+  isContest,
   marksOf,
   placeOf,
   rightIn,
@@ -46,7 +47,9 @@ export function End({ header, game, players, settings, onLevelUp, onPlayAgain, o
   /** The players who took the next level here, so it shows as taken. */
   const [taken, setTaken] = useState<Readonly<Record<string, Level>>>({});
   const person = (id: string) => players.find((player) => player.id === id) as Profile;
-  const contest = game.contest && game.seats.length > 1;
+  const contest = isContest(game) && game.seats.length > 1;
+  /** "Hurtigst" counts only wins, so each player's sheet holds only their stars. */
+  const race = game.mode === 'hurtigst';
   const order = contest ? byPlace(game) : game.seats;
   const winners = winnersOf(game);
   const first = winners[0] as string;
@@ -58,11 +61,13 @@ export function End({ header, game, players, settings, onLevelUp, onPlayAgain, o
       winners={contest ? winners.map(person) : null}
       title={contest ? t.wins(winners.map((id) => person(id).name)) : t.wellDone}
       line={
-        contest
-          ? t.winsWith(rightIn(game, first), dealtTo(game, first))
-          : order.length === 1
-            ? t.answeredAlone(person(order[0] as string).name, game.cards.length)
-            : t.answeredTogether(game.cards.length)
+        race
+          ? t.winsFirst(rightIn(game, first), game.cards.length)
+          : contest
+            ? t.winsWith(rightIn(game, first), dealtTo(game, first))
+            : order.length === 1
+              ? t.answeredAlone(person(order[0] as string).name, game.cards.length)
+              : t.answeredTogether(game.cards.length)
       }
       sheet={t.sheetTitle}
       actions={
@@ -106,7 +111,7 @@ export function End({ header, game, players, settings, onLevelUp, onPlayAgain, o
             place={contest ? place : null}
             level={c.levelSmall(level)}
             marks={marks}
-            of={dealtTo(game, id)}
+            of={race ? marks.length : dealtTo(game, id)}
             items={items}
             missed="bulb"
             through={through}

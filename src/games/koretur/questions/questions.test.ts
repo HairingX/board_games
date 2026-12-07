@@ -18,7 +18,7 @@ import { answerOf } from '../Card';
 import { levelInfo, levels } from '../levels';
 import { text } from '../text';
 import { topics } from '../topics';
-import { lists, retired, together, type Level, type Question } from '.';
+import { asksAlone, lists, retired, together, type Level, type Question } from '.';
 
 /**
  * The fewest questions a level must hold. The research asks near 200 a level and at least 100
@@ -41,6 +41,9 @@ const mostWords: Readonly<Record<Level, { question: number; choice: number }>> =
   8: { question: 25, choice: 8 },
   9: { question: 25, choice: 8 },
 };
+
+/** The fewest questions a level must hold that "Hurtigst" can ask, with one answer. */
+const fastestMinimum = 150;
 
 /** How often the right answer may be the longest choice, so length never gives it away. */
 const longestShare = 0.4;
@@ -75,6 +78,14 @@ describe('the questions', () => {
   it('hold enough questions at every level', () => {
     for (const level of levels)
       expect(lists[level].length, `level ${String(level)}`).toBeGreaterThanOrEqual(minimum);
+  });
+
+  it('hold enough questions with one answer at every level for "Hurtigst"', () => {
+    for (const level of levels)
+      expect(
+        lists[level].filter(asksAlone).length,
+        `level ${String(level)}`,
+      ).toBeGreaterThanOrEqual(fastestMinimum);
   });
 
   it('each have an id of its topic, numbered from its level’s hundred, used once', () => {
@@ -275,6 +286,31 @@ describe('the questions on the narrowest card', () => {
         const height = verdictHeight(question.question, title, question.fact, didYouKnow, phone);
         expect(height, `${question.id} (${phone})`).not.toBeNull();
         expect(height ?? Infinity, `${question.id} (${phone})`).toBeLessThanOrEqual(room);
+      }
+    }
+  });
+
+  it('fit a question asked alone, its answer shown with the others counted right and the fact', () => {
+    const { rightAnswer, didYouKnow } = text.da;
+    for (const question of all) {
+      if (question.kind !== 'valg' || question.alone !== true) continue;
+      // The others counted right lie on a line of their own; measured run on, a little larger.
+      const answer =
+        question.also === undefined
+          ? question.answer
+          : `${question.answer} ${text.da.also(question.also)}`;
+      for (const phone of phones) {
+        const height = verdictHeight(
+          question.question,
+          { ...rightAnswer, answer },
+          question.fact,
+          didYouKnow,
+          phone,
+        );
+        expect(height, `${question.id} (${phone})`).not.toBeNull();
+        expect(height ?? Infinity, `${question.id} (${phone})`).toBeLessThanOrEqual(
+          card[phone].room.height,
+        );
       }
     }
   });

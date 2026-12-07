@@ -263,29 +263,51 @@ export function QuizCard({
 
 const nudge = motionTokens.quiz.nudge;
 
-interface TogetherProps {
-  question: Guess;
-  /** The number shown. */
+interface SharedProps {
+  /** A number to guess, or in "Hurtigst" a question asked alone. */
+  question: Question;
+  /** Whose card it is, the whole car's: "Alle gætter", "Hurtigst" or "Gæt tallet". */
+  title: string;
+  /** The tag at the top line: "et tal", or how far into the pile ("3 af 10"). */
+  tag: string;
+  /** The answer shown. */
   shown: boolean;
-  /** In a contest, the players, each to mark within the margin once the number shows. */
+  /** Where the card is marked, the players, each to mark once the answer shows. */
   players: readonly Profile[] | null;
-  /** Those marked within the margin. */
+  /** Those marked: within the margin, or in "Hurtigst" the one first. */
   hit: readonly string[];
   headingRef: Ref<HTMLHeadingElement>;
   onHit: (id: string, hit: boolean) => void;
 }
 
 /**
- * "Alle gætter": a number for the whole car, no one's turn. Its top line says so; the question
- * waits with its answer hidden until everyone has guessed aloud; then the number large, with its
- * unit, its margin and "Vidste du?", and, in a contest, a face for each player to mark if they
- * were within it, several allowed.
+ * A card for the whole car, no one's turn. Its top line says which; the question waits with its
+ * answer hidden until the car has answered aloud; then, for a number, the number large with its
+ * unit, its margin and "Vidste du?", and a face for each player to mark if they were within it,
+ * several allowed; for "Hurtigst", the answer with the others counted right, "Vidste du?", and a
+ * face for each to mark the one who said it first.
  */
-export function TogetherCard({ question, shown, players, hit, headingRef, onHit }: TogetherProps) {
+export function SharedCard({
+  question,
+  title,
+  tag,
+  shown,
+  players,
+  hit,
+  headingRef,
+  onHit,
+}: SharedProps) {
   const t = useMessages(text);
   const locale = useLocale();
   const topic = t.topics[question.topic];
-  const { figure, unit } = guessOf(question, t);
+  const guess = question.kind === 'gaet' ? question : null;
+  // Under the answer: a number's margin, or the others counted right in "Hurtigst".
+  const under =
+    guess !== null
+      ? { lang: locale, words: t.near(guess.near) }
+      : question.kind !== 'gaet' && question.also !== undefined
+        ? { lang: 'da', words: t.also(question.also) }
+        : null;
   return (
     <div className="paper-card quiz-face quiz-all" data-shown={shown}>
       <div className="paper-card-top">
@@ -293,13 +315,13 @@ export function TogetherCard({ question, shown, players, hit, headingRef, onHit 
           className="paper-card-whose quiz-all-whose"
           ref={headingRef}
           tabIndex={-1}
-          aria-label={t.cardSaid(t.together, t.aNumber, topic)}
+          aria-label={t.cardSaid(title, tag, topic)}
         >
-          <Icon name="people" />
-          <span aria-hidden="true">{t.together}</span>
+          <Icon name={guess === null ? 'burst' : 'people'} />
+          <span aria-hidden="true">{title}</span>
         </h2>
         <span className="paper-card-tag" aria-hidden="true">
-          {t.aNumber}
+          {tag}
         </span>
       </div>
       {shown ? (
@@ -313,13 +335,22 @@ export function TogetherCard({ question, shown, players, hit, headingRef, onHit 
           <p className="quiz-asked" lang="da">
             {question.question}
           </p>
-          <p className="quiz-guess-number" lang="da">
-            {figure}
-            {unit !== '' && <small>{unit}</small>}
-          </p>
-          <p className="quiz-near" lang={locale}>
-            {t.near(question.near)}
-          </p>
+          {guess === null ? (
+            <h3 className="quiz-first-answer">
+              {t.rightAnswer.before}
+              <b lang="da">{answerOf(question, t)}</b>
+              {t.rightAnswer.after}
+            </h3>
+          ) : (
+            <p className="quiz-guess-number" lang="da">
+              <Guessed question={guess} figures={t} />
+            </p>
+          )}
+          {under !== null && (
+            <p className="quiz-near" lang={under.lang}>
+              {under.words}
+            </p>
+          )}
           {question.fact !== undefined && (
             <p className="quiz-fact">
               <span className="quiz-fact-label">{t.didYouKnow}</span>
@@ -341,7 +372,7 @@ export function TogetherCard({ question, shown, players, hit, headingRef, onHit 
       {shown && players !== null ? (
         <div className="quiz-nearest">
           <p className="quiz-nearest-title" id="quiz-nearest-title">
-            {t.whoNear(question.near)}
+            {guess === null ? t.whoFirst : t.whoNear(guess.near)}
           </p>
           <div className="quiz-nearest-faces" role="group" aria-labelledby="quiz-nearest-title">
             {players.map((player) => {
@@ -352,7 +383,7 @@ export function TogetherCard({ question, shown, players, hit, headingRef, onHit 
                   type="button"
                   className="quiz-nearest-face"
                   aria-pressed={marked}
-                  aria-label={t.nearSaid(player.name)}
+                  aria-label={guess === null ? t.firstSaid(player.name) : t.nearSaid(player.name)}
                   onClick={() => {
                     onHit(player.id, !marked);
                   }}

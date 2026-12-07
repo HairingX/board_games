@@ -23,7 +23,7 @@ import { AnswerPair, TurnActions, UndoTile, WideButton } from '../../ui/TurnActi
 import { TurnStrip } from '../../ui/TurnStrip';
 import { useLater } from '../../ui/useLater';
 import { useSettle } from '../../ui/useSettle';
-import { answerOf, choicesOf, QuizCard, TogetherCard, TurnNote } from './Card';
+import { answerOf, choicesOf, QuizCard, SharedCard, TurnNote } from './Card';
 import { End } from './End';
 import {
   answersOf,
@@ -32,8 +32,10 @@ import {
   current,
   dealtTo,
   finish,
+  isContest,
   isLastCard,
   judge,
+  marking,
   marksOf,
   next,
   playAgain,
@@ -58,7 +60,6 @@ import {
   withPlayed,
   type PlayerSettings,
 } from './players';
-import type { Guess } from './questions';
 import { Setup } from './Setup';
 import { text } from './text';
 import '../../ui/TurnTable.css';
@@ -224,8 +225,13 @@ export function QuizTable({
   }
 
   const { card, question } = now;
-  /** Whose question it is; null for "Alle gætter", the whole car's. */
+  /** Whose question it is; null for one for the whole car. */
   const player = card.player === null ? null : person(card.player);
+  const contest = isContest(game);
+  /** What a card for the whole car is called: "Alle gætter" in turn, or the mode's own name. */
+  const sharedTitle = game.mode === 'skift' ? t.together : t.modes[game.mode];
+  /** What the car is told as a card for the whole car comes. */
+  const sharedNow = game.mode === 'hurtigst' ? t.everyoneAnswers : t.everyoneGuesses;
   const choices = choicesOf(question);
   const answer = answerOf(question, t);
   const marked =
@@ -267,12 +273,12 @@ export function QuizTable({
    */
   const onwards = (undoTile: ReactNode, under?: string) => {
     if (isLastCard(game)) {
-      const words = game.contest ? t.whoWon : t.seeAnswers;
+      const words = contest ? t.whoWon : t.seeAnswers;
       return (
         <TurnActions>
           {undoTile}
           <WideButton
-            icon={game.contest ? 'crown' : 'arrow'}
+            icon={contest ? 'crown' : 'arrow'}
             words={words}
             under={under ?? null}
             label={under === undefined ? words : `${words}: ${under}`}
@@ -295,7 +301,7 @@ export function QuizTable({
     }
     const after = game.cards[now.place + 1] as Card;
     const who = after.player === null ? null : person(after.player);
-    const coming = who === null ? t.together : t.turnOf(who.name);
+    const coming = who === null ? sharedTitle : t.turnOf(who.name);
     return (
       <TurnActions>
         {undoTile}
@@ -312,7 +318,7 @@ export function QuizTable({
               setChosen(null);
               if (who?.id !== player?.id) {
                 setNote(now.place + 1);
-                setSaid(who === null ? t.everyoneGuesses : c.turn(who.name));
+                setSaid(who === null ? sharedNow : c.turn(who.name));
                 later(motionTokens.quiz.handOver, () => {
                   setNote(null);
                 });
@@ -324,20 +330,28 @@ export function QuizTable({
     );
   };
 
-  /** "Alle gætter": shown once everyone has guessed aloud, then, in a contest, who hit marked. */
-  const togetherActions = () => {
+  /**
+   * A card for the whole car: shown once everyone has guessed aloud, or in "Hurtigst" once
+   * someone has answered; then, where it is marked, those within the margin, or the one first.
+   */
+  const sharedActions = () => {
     if (!game.shown) {
+      const when = question.kind === 'gaet' ? t.whenAllGuessed : t.whenSaid;
       return (
         <TurnActions one>
           <WideButton
             icon="peek"
             words={t.show}
-            under={t.whenAllGuessed}
-            label={`${t.show}: ${t.whenAllGuessed}`}
+            under={when}
+            label={`${t.show}: ${when}`}
             onClick={() => {
               act(() => {
                 onChange(show(game, null));
-                setSaid(t.shownTogether(answer, t.near((question as Guess).near)));
+                setSaid(
+                  question.kind === 'gaet'
+                    ? t.shownTogether(answer, t.near(question.near))
+                    : t.shownFastest(answer),
+                );
               });
             }}
           />
@@ -364,10 +378,18 @@ export function QuizTable({
       />
     );
     const names = hitBy.map((one) => one.name);
-    return onwards(
-      undoTile,
-      game.contest ? (names.length > 0 ? t.hit(names) : t.noneHit) : undefined,
-    );
+    const [firstName] = names;
+    const under =
+      game.mode === 'hurtigst'
+        ? firstName === undefined
+          ? t.noneFirst
+          : t.first(firstName)
+        : marking(game)
+          ? names.length > 0
+            ? t.hit(names)
+            : t.noneHit
+          : undefined;
+    return onwards(undoTile, under);
   };
 
   /** A player's own question: what was said, the answer shown, and the result. */
@@ -468,10 +490,12 @@ export function QuizTable({
     );
   };
 
-  const actions = player === null ? togetherActions() : ownActions(player);
+  const actions = player === null ? sharedActions() : ownActions(player);
 
   const count = (id: string) => dealtTo(game, id);
-  const asCount = game.seats.length >= counted.players && game.each > counted.each;
+  // A race counts only wins, so "Hurtigst" always shows a count.
+  const asCount =
+    game.mode === 'hurtigst' || (game.seats.length >= counted.players && game.each > counted.each);
   const seats = game.seats.map((id) => {
     const marks = marksOf(game, id);
     const right = marks.filter((mark) => mark === 'right').length;
@@ -508,10 +532,16 @@ export function QuizTable({
             transition={motionTokens.arrive}
           >
             {player === null ? (
-              <TogetherCard
-                question={question as Guess}
+              <SharedCard
+                question={question}
+                title={sharedTitle}
+                tag={
+                  game.mode === 'skift'
+                    ? t.aNumber
+                    : t.countOf(countOf(game, now.place), ownCount(game, now.place))
+                }
                 shown={game.shown || card.result !== null}
-                players={game.contest ? game.seats.map(person) : null}
+                players={marking(game) ? game.seats.map(person) : null}
                 hit={hit}
                 headingRef={headingRef}
                 onHit={(id, on) => {
@@ -541,7 +571,7 @@ export function QuizTable({
             <TurnNote
               key="note"
               player={player}
-              words={player === null ? t.everyoneGuesses : c.turn(player.name)}
+              words={player === null ? sharedNow : c.turn(player.name)}
             />
           )}
         </AnimatePresence>

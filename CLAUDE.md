@@ -515,6 +515,24 @@ game builds on them, and everything must stay smooth on a phone.
   for each player, "Hvem var inden for 25?", is tapped for each within it, several allowed,
   each a right answer and everyone else a missed one, counted once the table moves on.
   "Fortryd" hides the number again and clears the marks. Nothing of it is ticked on a profile.
+- Game modes, as the owner asked and chose (December 2026; `docs/quiz-design.md`): chosen side
+  by side at the top of the setup, each with its picture and a line saying what it is, where
+  more than one fits the players (`modesFor`); a mode that no longer fits is played in turn
+  (`modeOf`). "På skift" is the game above. "Hurtigst", for two or more: one question for the
+  whole car, from one level chosen for everyone on the setup ("Niveau for alle", the lowest
+  played until chosen, `sharedLevelOf`), as the owner chose over taking turns between levels;
+  only questions with one answer (`asksAlone`): the open ones, and the questions with choices
+  a reader marked to be asked alone (`alone`, with other answers counted right in `also`,
+  measured on the card as open answers are; at least 150 a level), as the owner chose over
+  writing new ones. The reader shows the answer ("Når nogen har svaret") and taps who said it
+  first, one face, or none; it is a race by nature, always naming a winner ("Først på 4 af
+  10 spørgsmål"), and counts only wins, so the strip shows a count and the sheet only each
+  player's firsts. "Gæt tallet", where "Alle gætter" fits: every card a number from its list,
+  the reader tapping all within the margin, a star each and a quiet mark for the rest; a
+  winner only with "Konkurrence". In both, the count is the questions in all ("Spørgsmål i
+  alt", "Alle på én gang"), every card is the shared card for the whole car (`SharedCard`,
+  "3 af 10" at its top), nothing is ticked on a profile, and the group's recent list grows as
+  in turn, so the car hears none again soon.
 - Its colours are terracotta and pale parchment; small text on them keeps 4.5 : 1 in every game,
   checked by `src/contrast.test.ts` from the tokens in `src/app.css`.
 

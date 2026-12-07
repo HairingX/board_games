@@ -1,5 +1,6 @@
 import { formatList, formatNumber, formatYear, genitive, plural } from '../../i18n/format';
 import type { Translations } from '../../i18n/locales';
+import type { Mode } from './game';
 import type { Topic } from './topics';
 
 /** A player's answers this game, as said to screen readers: "3 rigtige, 1 forkert". */
@@ -29,8 +30,30 @@ const topicsDa: Readonly<Record<Topic, string>> = {
   sport: 'Sport og leg',
 };
 
+const modesDa: Readonly<Record<Mode, string>> = {
+  skift: 'På skift',
+  hurtigst: 'Hurtigst',
+  gaet: 'Gæt tallet',
+};
+
+/** What each mode is, in a line under the choice. */
+const modeNotesDa: Readonly<Record<Mode, string>> = {
+  skift: 'Hver sit spørgsmål på sit eget niveau',
+  hurtigst: 'Samme spørgsmål til alle – først med svaret får point',
+  gaet: 'Alle gætter et tal – tæt nok på giver en stjerne',
+};
+
 const da = {
   // Before the game.
+  modeTitle: 'Spiltilstand',
+  modes: modesDa,
+  modeNotes: modeNotesDa,
+  sharedLevel: 'Niveau for alle',
+  easier: 'Lettere niveau',
+  harder: 'Sværere niveau',
+  levelIs: (level: number) => `Niveau ${formatNumber('da', level)}`,
+  questionsInAll: 'Spørgsmål i alt',
+  allAtOnce: 'Alle på én gang',
   playersTitle: 'Hvem svarer',
   inOrder: 'i denne rækkefølge',
   /** Whom a level suits, as guidance: "ca. 3–5 år", "ca. 2.–3. klasse". */
@@ -92,6 +115,9 @@ const da = {
   aNumber: 'et tal',
   whoNear: (near: number) => `Hvem var inden for ${formatNumber('da', near)}?`,
   nearSaid: (name: string) => `${name} var inden for`,
+  /** "Hurtigst": the question for the whole car, and who said it first. */
+  whoFirst: 'Hvem sagde det først?',
+  firstSaid: (name: string) => `${name} var først`,
 
   // Shown.
   right: 'Rigtigt!',
@@ -102,6 +128,7 @@ const da = {
     `Rigtigt. En stjerne til ${name}. Svaret er ${answer}.`,
   shownMissed: (answer: string) => `Det rigtige svar er ${answer}.`,
   shownTogether: (answer: string, near: string) => `Svaret er ${answer}, ${near}.`,
+  shownFastest: (answer: string) => `Svaret er ${answer}.`,
 
   // The actions.
   dontKnow: 'Ved ikke',
@@ -123,6 +150,10 @@ const da = {
   hit: (names: readonly string[]) => `${formatList('da', names)} ramte`,
   noneHit: 'Ingen ramte',
   everyoneGuesses: 'Nu gætter alle',
+  whenSaid: 'Når nogen har svaret',
+  first: (name: string) => `${name} var først`,
+  noneFirst: 'Ingen var først',
+  everyoneAnswers: 'Nu svarer alle',
 
   // The end.
   wellDone: 'Godt gået!',
@@ -131,6 +162,8 @@ const da = {
   wins: (names: readonly string[]) => `${formatList('da', names)} vinder!`,
   winsWith: (right: number, of: number) =>
     `${formatNumber('da', right)} af ${formatNumber('da', of)} ${plural('da', right, { one: 'rigtig', other: 'rigtige' })}`,
+  winsFirst: (first: number, of: number) =>
+    `Først på ${formatNumber('da', first)} af ${questionsDa(of)}`,
   sheetTitle: 'Svarene',
   sheetSaid: (name: string, level: number, right: number, missed: number, answers: string) =>
     `${name}, niveau ${formatNumber('da', level)}, ${tallyDa(right, missed)}: ${answers}`,
@@ -151,6 +184,19 @@ const da = {
 export const text: Translations<typeof da> = {
   da,
   en: {
+    modeTitle: 'Game mode',
+    modes: { skift: 'In turn', hurtigst: 'Fastest', gaet: 'Guess the number' },
+    modeNotes: {
+      skift: 'A question each, at your own level',
+      hurtigst: 'One question for all – first with the answer scores',
+      gaet: 'Everyone guesses a number – close enough earns a star',
+    },
+    sharedLevel: 'Level for everyone',
+    easier: 'Easier level',
+    harder: 'Harder level',
+    levelIs: (level) => `Level ${formatNumber('en', level)}`,
+    questionsInAll: 'Questions in all',
+    allAtOnce: 'All at once',
     playersTitle: 'Who answers',
     inOrder: 'in this order',
     years: (from, to) => `about age ${formatNumber('en', from)}–${formatNumber('en', to)}`,
@@ -213,6 +259,8 @@ export const text: Translations<typeof da> = {
     aNumber: 'a number',
     whoNear: (near) => `Who was within ${formatNumber('en', near)}?`,
     nearSaid: (name) => `${name} was within`,
+    whoFirst: 'Who said it first?',
+    firstSaid: (name) => `${name} was first`,
 
     right: 'Right!',
     rightAnswer: { before: 'The right answer is ', after: '.' },
@@ -220,6 +268,7 @@ export const text: Translations<typeof da> = {
     shownRight: (name, answer) => `Right. A star for ${name}. The answer is ${answer}.`,
     shownMissed: (answer) => `The right answer is ${answer}.`,
     shownTogether: (answer, near) => `The answer is ${answer}, ${near}.`,
+    shownFastest: (answer) => `The answer is ${answer}.`,
 
     dontKnow: 'Don’t know',
     show: 'Show the answer',
@@ -240,6 +289,10 @@ export const text: Translations<typeof da> = {
     hit: (names) => `${formatList('en', names)} got it`,
     noneHit: 'No one got it',
     everyoneGuesses: 'Now everyone guesses',
+    whenSaid: 'Once someone has answered',
+    first: (name) => `${name} was first`,
+    noneFirst: 'No one was first',
+    everyoneAnswers: 'Now everyone answers',
 
     wellDone: 'Well done!',
     answeredTogether: (count) => `You answered ${questionsEn(count)} together`,
@@ -247,6 +300,7 @@ export const text: Translations<typeof da> = {
     wins: (names) => `${formatList('en', names)} ${names.length > 1 ? 'win' : 'wins'}!`,
     winsWith: (right, of) =>
       `${formatNumber('en', right)} of ${formatNumber('en', of)} ${plural('en', of, { one: 'question', other: 'questions' })} right`,
+    winsFirst: (first, of) => `First on ${formatNumber('en', first)} of ${questionsEn(of)}`,
     sheetTitle: 'The answers',
     sheetSaid: (name, level, right, missed, answers) =>
       `${name}, level ${formatNumber('en', level)}, ${tallyEn(right, missed)}: ${answers}`,

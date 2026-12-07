@@ -9,10 +9,13 @@ import {
   finish,
   gameGoing,
   groupRecentKept,
+  isContest,
   isLastCard,
-  isTogether,
+  isShared,
   judge,
   marksOf,
+  modeOf,
+  modesFor,
   moveSeat,
   newGame,
   next,
@@ -24,6 +27,7 @@ import {
   reviveGame,
   rightIn,
   setUpAgain,
+  sharedLevelOf,
   show,
   togetherFits,
   togetherFrom,
@@ -35,6 +39,8 @@ import {
   withEach,
   withHit,
   withLevel,
+  withMode,
+  withSharedLevel,
   withTopic,
   withTogether,
   type Card,
@@ -105,9 +111,11 @@ const table = playing([card('ida', 'dyr-401'), card('bo', 'dyr-101')]);
 const open = { ...table, at: 1 };
 
 describe('setting up a quiz', () => {
-  it('starts with every topic on, ten questions each, no contest and no numbers for all', () => {
+  it('starts in turn, with every topic on, ten questions each, no contest and no numbers for all', () => {
     expect(newGame(['ida', 'bo'])).toEqual({
       phase: 'setup',
+      mode: 'skift',
+      level: null,
       seats: ['ida', 'bo'],
       levels: {},
       each: questionsEach.usual,
@@ -393,7 +401,7 @@ describe('"Alle gætter"', () => {
   it('ends every round with a number for the whole car, of its own list', () => {
     const game = begin(setUp, older, first);
     expect(game.cards.map((one) => one.player)).toEqual(['ida', 'bo', null, 'ida', 'bo', null]);
-    const numbers = game.cards.filter(isTogether);
+    const numbers = game.cards.filter(isShared);
     expect(numbers.every((one) => isTogetherQuestion(one.question))).toBe(true);
     expect(new Set(numbers.map((one) => one.question)).size).toBe(2);
     expect(numbers[0]).toEqual(all(numbers[0]?.question ?? ''));
@@ -406,20 +414,20 @@ describe('"Alle gætter"', () => {
     const dyr = withTopic(withTopic(setUp, 'dyr', true), 'natur', false);
     const only = topics.reduce((game, topic) => withTopic(game, topic, topic === 'dyr'), dyr);
     const game = begin({ ...only, each: 1 }, older, first);
-    expect(game.cards.find(isTogether)?.question).toBe('alle-003');
+    expect(game.cards.find(isShared)?.question).toBe('alle-003');
     const heard = begin({ ...setUp, each: 1, recent: ['alle-001', 'alle-002'] }, older, first);
-    expect(heard.cards.find(isTogether)?.question).toBe('alle-003');
+    expect(heard.cards.find(isShared)?.question).toBe('alle-003');
   });
 
   it('is left out while it is off, or a player is below level 5', () => {
-    expect(begin({ ...setUp, together: false }, older, first).cards.some(isTogether)).toBe(false);
-    expect(begin(setUp, players, first).cards.some(isTogether)).toBe(false);
+    expect(begin({ ...setUp, together: false }, older, first).cards.some(isShared)).toBe(false);
+    expect(begin(setUp, players, first).cards.some(isShared)).toBe(false);
   });
 
   it('is left out of a round with no questions of the players own', () => {
     const many = begin({ ...setUp, each: 20 }, older, first);
-    const own = many.cards.filter((one) => !isTogether(one)).length;
-    expect(many.cards.filter(isTogether)).toHaveLength(Math.min(3, own / 2));
+    const own = many.cards.filter((one) => !isShared(one)).length;
+    expect(many.cards.filter(isShared)).toHaveLength(Math.min(3, own / 2));
   });
 
   it('is shown with nothing said, judges no one, and goes on once shown', () => {
@@ -553,8 +561,140 @@ describe('"Alle gætter"', () => {
   });
 });
 
+describe('the modes', () => {
+  const grown: Record<string, Dealing> = {
+    ida: { level: 5, kept: fresh },
+    bo: { level: 6, kept: fresh },
+  };
+  const fastest = (setUp: Game = newGame(['ida', 'bo'])) =>
+    begin(withEach(withMode(setUp, 'hurtigst'), 3), grown, first);
+  const guessing = (setUp: Game = newGame(['ida', 'bo'])) =>
+    begin(withEach(withMode(setUp, 'gaet'), 3), grown, first);
+  /** The game with the answer on the table shown. */
+  const shownIn = (game: Game) => show(game, null);
+
+  it('offer "Hurtigst" to two or more, and "Gæt tallet" where "Alle gætter" fits', () => {
+    expect(modesFor([5, 6])).toEqual(['skift', 'hurtigst', 'gaet']);
+    expect(modesFor([4, 6])).toEqual(['skift', 'hurtigst']);
+    expect(modesFor([6])).toEqual(['skift', 'gaet']);
+    expect(modesFor([2])).toEqual(['skift']);
+    const chosen = withMode(newGame(['ida']), 'hurtigst');
+    expect(modeOf(chosen, [6])).toBe('skift');
+    expect(modeOf(chosen, [6, 7])).toBe('hurtigst');
+  });
+
+  it('are chosen, and the level for the whole car, only while set up', () => {
+    const setUp = withSharedLevel(withMode(newGame(['ida', 'bo']), 'gaet'), 7);
+    expect(setUp).toMatchObject({ mode: 'gaet', level: 7 });
+    expect(withMode(table, 'gaet')).toBe(table);
+    expect(withSharedLevel(table, 7)).toBe(table);
+    expect(setUpAgain(begin(withEach(setUp, 3), grown, first))).toMatchObject({
+      mode: 'gaet',
+      level: 7,
+    });
+  });
+
+  it('ask "Hurtigst" from the lowest level played, unless one is chosen', () => {
+    expect(sharedLevelOf(newGame(['ida', 'bo']), [6, 5])).toBe(5);
+    expect(sharedLevelOf(withSharedLevel(newGame(['ida', 'bo']), 1), [6, 5])).toBe(1);
+  });
+
+  it('deal "Hurtigst" only questions with one answer, for the whole car', () => {
+    const game = fastest();
+    expect(game).toMatchObject({ phase: 'play', mode: 'hurtigst', level: 5 });
+    expect(game.cards.map((one) => one.question).sort()).toEqual(['dyr-501', 'kroppen-501']);
+    expect(game.cards.every(isShared)).toBe(true);
+    expect(game.recent).toEqual(game.cards.map((one) => one.question));
+    const atOne = begin(
+      withEach(withSharedLevel(withMode(newGame(['ida', 'bo']), 'hurtigst'), 1), 3),
+      grown,
+      first,
+    );
+    expect(atOne.cards).toHaveLength(3);
+    expect(atOne.cards.every((one) => questionOf(one.question)?.kind === 'aaben')).toBe(true);
+    expect(ownCount(atOne, 0)).toBe(3);
+    expect(countOf(atOne, 1)).toBe(2);
+  });
+
+  it('deal "Gæt tallet" numbers for the whole car only', () => {
+    const game = guessing();
+    expect(game.mode).toBe('gaet');
+    expect(game.cards).toHaveLength(3);
+    expect(game.cards.every((one) => isShared(one) && isTogetherQuestion(one.question))).toBe(true);
+  });
+
+  it('fall back to playing in turn where the mode chosen does not fit', () => {
+    const game = begin(withMode(newGame(['ida', 'bo']), 'gaet'), players, first);
+    expect(game.mode).toBe('skift');
+    expect(game.cards.every((one) => !isShared(one))).toBe(true);
+  });
+
+  it('mark in "Hurtigst" only the one who said it first, a race that counts only wins', () => {
+    const game = fastest();
+    expect(isContest(game)).toBe(true);
+    expect(withHit(game, 'ida', true)).toBe(game);
+    const shown = shownIn(game);
+    const firstIda = withHit(shown, 'ida', true);
+    expect(firstIda.cards[0]?.hit).toEqual(['ida']);
+    const firstBo = withHit(firstIda, 'bo', true);
+    expect(firstBo.cards[0]?.hit).toEqual(['bo']);
+    expect(withHit(firstBo, 'bo', false).cards[0]?.hit).toEqual([]);
+    const passed = next(firstBo);
+    expect(marksOf(passed, 'bo')).toEqual(['right']);
+    expect(marksOf(passed, 'ida')).toEqual([]);
+    expect(dealtTo(passed, 'ida')).toBe(2);
+    expect(verdictsOf(passed, 'ida')).toEqual([]);
+    expect(rightIn(passed, 'bo')).toBe(1);
+    expect(answersOf(passed, 'bo')).toEqual([]);
+  });
+
+  it('mark in "Gæt tallet" everyone within the margin, a star each and a mark for the rest', () => {
+    const game = shownIn(guessing());
+    expect(isContest(game)).toBe(false);
+    const passed = next(withHit(withHit(game, 'ida', true), 'bo', true));
+    expect(marksOf(passed, 'ida')).toEqual(['right']);
+    const missed = next(shownIn(passed));
+    expect(marksOf(missed, 'bo')).toEqual(['right', 'missed']);
+    expect(dealtTo(missed, 'bo')).toBe(3);
+    expect(isContest(withContest(newGame(['ida', 'bo']), true))).toBe(true);
+  });
+});
+
 describe('a saved quiz', () => {
   const seats = ['ida', 'bo'];
+
+  it('keeps its mode and the level for the whole car, mending what does not fit', () => {
+    expect(reviveGame({ seats, mode: 'hurtigst', level: 7 }, seats)).toMatchObject({
+      mode: 'hurtigst',
+      level: 7,
+    });
+    expect(reviveGame({ seats, mode: 'stafet', level: 12 }, seats)).toMatchObject({
+      mode: 'skift',
+      level: null,
+    });
+  });
+
+  it('reads a game of a mode for the whole car with its own cards only', () => {
+    const grown = { ida: { level: 5, kept: fresh }, bo: { level: 6, kept: fresh } } as const;
+    const fastest = show(
+      begin(withEach(withMode(newGame(seats), 'hurtigst'), 3), grown, first),
+      null,
+    );
+    const saved = JSON.parse(JSON.stringify(withHit(fastest, 'bo', true))) as Game;
+    expect(reviveGame(saved, seats)).toEqual(withHit(fastest, 'bo', true));
+    const twice = { ...saved, cards: [{ ...saved.cards[0], hit: ['ida', 'bo'] }] };
+    expect(reviveGame(twice, seats).cards[0]?.hit).toEqual(['ida']);
+    const own = { ...saved, cards: [card('ida', 'dyr-401')] };
+    expect(reviveGame(own, seats).phase).toBe('setup');
+    const notAlone = { ...saved, cards: [{ ...saved.cards[0], question: 'natur-501' }] };
+    expect(reviveGame(notAlone, seats).phase).toBe('setup');
+    const aNumber = { ...saved, cards: [{ ...saved.cards[0], question: 'alle-001' }] };
+    expect(reviveGame(aNumber, seats).phase).toBe('setup');
+    const guessing = begin(withEach(withMode(newGame(seats), 'gaet'), 3), grown, first);
+    expect(reviveGame(JSON.parse(JSON.stringify(guessing)), seats)).toEqual(guessing);
+    const asked = { ...guessing, cards: [{ ...guessing.cards[0], question: 'dyr-501' }] };
+    expect(reviveGame(asked, seats).phase).toBe('setup');
+  });
 
   it('is new when nothing fitting was saved', () => {
     expect(reviveGame(undefined, seats)).toEqual(newGame(seats));

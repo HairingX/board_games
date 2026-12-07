@@ -448,6 +448,7 @@ export const retired: readonly string[] = [
   'dyr-814',
   'dyr-816',
   'dyr-818',
+  'dyr-835',
   'kroppen-801',
   'kroppen-802',
   'kroppen-803',
@@ -605,4 +606,12 @@ export function questionOf(id: string): Question | undefined {
 /** A level's questions. */
 export function questionsAt(level: Level): readonly Question[] {
   return lists[level];
+}
+
+/**
+ * Whether a question can be asked alone, with one answer and no choices, as "Hurtigst" asks:
+ * an open one, or one with choices marked to be asked without them.
+ */
+export function asksAlone(question: Question): boolean {
+  return question.kind === 'aaben' || (question.kind === 'valg' && question.alone === true);
 }

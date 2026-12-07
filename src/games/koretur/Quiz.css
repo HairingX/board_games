@@ -15,6 +15,23 @@
   scroll-padding-bottom: 96px;
 }
 
+/* ---------- Setup: the mode, three side by side, each picture over its name ---------- */
+.quiz-modes button {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-1);
+  padding: var(--space-2) var(--space-1);
+  font-size: 0.85rem;
+  line-height: 1.2;
+}
+
+.quiz-mode-note {
+  margin: 0;
+  font-size: 0.85rem;
+  text-align: center;
+  color: var(--text-muted);
+}
+
 /* ---------- Setup: the topics, as Parkort's category chips ---------- */
 .quiz-all-topics {
   position: relative;
@@ -367,6 +384,24 @@
 }
 
 .quiz-verdict[data-right='false'] h3 b {
+  font-weight: 650;
+  color: var(--paper-ink);
+}
+
+/* "Hurtigst": the answer shown as a missed answer's verdict is, for the whole car, no mark. */
+.quiz-first-answer {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 21px;
+  font-weight: 500;
+  line-height: 1.15;
+  text-align: center;
+  text-wrap: balance;
+  color: var(--pad-label);
+  font-variant-numeric: lining-nums;
+}
+
+.quiz-first-answer b {
   font-weight: 650;
   color: var(--paper-ink);
 }
@@ -816,7 +851,8 @@
     font-size: 26px;
   }
 
-  .quiz-verdict[data-right='false'] h3 {
+  .quiz-verdict[data-right='false'] h3,
+  .quiz-first-answer {
     font-size: 19px;
   }
 

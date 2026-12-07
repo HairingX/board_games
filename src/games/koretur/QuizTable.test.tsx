@@ -703,6 +703,137 @@ describe('"Alle gætter"', () => {
   });
 });
 
+describe('the modes', () => {
+  const shared = (question: string): Card => ({
+    player: null,
+    question,
+    order: null,
+    said: null,
+    result: null,
+    hit: [],
+  });
+  /** Ida and Bo, a pile of two cards for the whole car in a mode. */
+  const pile = (mode: Game['mode'], questions: readonly string[]): Game => ({
+    ...newGame(['ida', 'bo']),
+    phase: 'play',
+    mode,
+    level: 5,
+    levels: { ida: 5, bo: 6 },
+    each: 2,
+    cards: questions.map(shared),
+  });
+  const grown = { settings: [own(5), own(6)], still: true };
+
+  it('are offered side by side, each saying what it is, where they fit the players', () => {
+    const { onChange } = open(newGame(['ida', 'bo']), grown);
+    const modes = screen.getByRole('radiogroup', { name: 'Spiltilstand' });
+    expect(
+      within(modes)
+        .getAllByRole('radio')
+        .map((one) => one.textContent),
+    ).toEqual(['På skift', 'Hurtigst', 'Gæt tallet']);
+    expect(screen.getByRole('radio', { name: 'På skift' })).toHaveAttribute('aria-checked', 'true');
+    expect(screen.getByText('Hver sit spørgsmål på sit eget niveau')).toBeInTheDocument();
+    expect(screen.getByText('i denne rækkefølge')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('radio', { name: 'Hurtigst' }));
+    expect(last(onChange).mode).toBe('hurtigst');
+    expect(
+      screen.getByText('Samme spørgsmål til alle – først med svaret får point'),
+    ).toBeInTheDocument();
+    expect(screen.queryByText('i denne rækkefølge')).not.toBeInTheDocument();
+    expect(screen.queryByRole('switch', { name: /Konkurrence/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole('switch', { name: /Alle gætter/ })).not.toBeInTheDocument();
+    expect(screen.getByText('Alle på én gang')).toBeInTheDocument();
+    expect(screen.getByRole('group', { name: 'Spørgsmål i alt' })).toHaveTextContent('10');
+    const level = screen.getByRole('group', { name: 'Niveau for alle' });
+    expect(within(level).getByLabelText('Niveau 5')).toBeInTheDocument();
+    expect(screen.getByText('ca. 4.–5. klasse')).toBeInTheDocument();
+    fireEvent.click(within(level).getByRole('button', { name: 'Sværere niveau' }));
+    expect(last(onChange).level).toBe(6);
+    fireEvent.click(within(level).getByRole('button', { name: 'Lettere niveau' }));
+    expect(last(onChange).level).toBe(5);
+
+    fireEvent.click(screen.getByRole('radio', { name: 'Gæt tallet' }));
+    expect(last(onChange).mode).toBe('gaet');
+    expect(
+      screen.getByText('Alle gætter et tal – tæt nok på giver en stjerne'),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('switch', { name: /Konkurrence/ })).toBeInTheDocument();
+    expect(screen.queryByRole('group', { name: 'Niveau for alle' })).not.toBeInTheDocument();
+  });
+
+  it('step the level for the whole car no further than the levels go', () => {
+    const lowest = {
+      ...withEach(newGame(['ida', 'bo']), 3),
+      mode: 'hurtigst' as const,
+      level: 1 as const,
+    };
+    const { unmount } = open(lowest, grown);
+    expect(screen.getByRole('button', { name: 'Lettere niveau' })).toBeDisabled();
+    unmount();
+    open({ ...lowest, level: 9 }, grown);
+    expect(screen.getByRole('button', { name: 'Sværere niveau' })).toBeDisabled();
+  });
+
+  it('offer nothing to choose where only taking turns fits', () => {
+    open(newGame(['ida']), { settings: [own(4)] });
+    expect(screen.queryByRole('radiogroup', { name: 'Spiltilstand' })).not.toBeInTheDocument();
+  });
+
+  it('play "Hurtigst": the answer shown, the one first marked, the winner the first most often', () => {
+    const { onChange } = open(pile('hurtigst', ['dyr-501', 'kroppen-501']), grown);
+    expect(screen.getByRole('heading', { name: 'Hurtigst, 1 af 2, Dyr' })).toBeInTheDocument();
+    expect(screen.queryByRole('radio')).not.toBeInTheDocument();
+    tap('Vis svaret: Når nogen har svaret');
+    expect(said()).toBe('Svaret er krill.');
+    expect(document.querySelector('.quiz-first-answer')).toHaveTextContent(
+      'Det rigtige svar er krill.',
+    );
+    expect(screen.getByText('også: små krebsdyr')).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: 'Næste spørgsmål: Ingen var først' }),
+    ).toBeInTheDocument();
+    tap('Ida var først');
+    tap('Bo var først');
+    expect(last(onChange).cards[0]?.hit).toEqual(['bo']);
+    tap('Næste spørgsmål: Bo var først');
+    expect(last(onChange).at).toBe(1);
+    expect(said()).toBe('');
+    expect(screen.getByRole('listitem', { name: 'Bo, 1 rigtigt, 0 forkerte' })).toHaveTextContent(
+      '1',
+    );
+    expect(screen.getByRole('heading', { name: 'Hurtigst, 2 af 2, Kroppen' })).toBeInTheDocument();
+    tap('Vis svaret: Når nogen har svaret');
+    // The card before may still be leaving the table; the new one lies last.
+    const shown = [...document.querySelectorAll<HTMLElement>('.quiz-all')].at(-1) as HTMLElement;
+    expect(shown).toHaveTextContent('lårbenet');
+    expect(within(shown).queryByText(/også:/)).not.toBeInTheDocument();
+    tap('Hvem vandt?: Ingen var først');
+    expect(last(onChange).phase).toBe('over');
+    expect(screen.getByRole('heading', { name: 'Bo vinder!' })).toBeInTheDocument();
+    expect(screen.getByText('Først på 1 af 2 spørgsmål')).toBeInTheDocument();
+  });
+
+  it('play "Gæt tallet": everyone within the margin marked, practice unless a contest', () => {
+    const { onChange } = open(pile('gaet', ['alle-001', 'alle-002']), grown);
+    expect(
+      screen.getByRole('heading', { name: 'Gæt tallet, 1 af 2, Danmark' }),
+    ).toBeInTheDocument();
+    tap('Vis svaret: Når alle har gættet');
+    tap('Ida var inden for');
+    tap('Næste spørgsmål: Ida ramte');
+    expect(last(onChange).at).toBe(1);
+    expect(
+      screen.getByRole('listitem', { name: 'Ida, 1 rigtigt, 0 forkerte' }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('listitem', { name: 'Bo, 0 rigtige, 1 forkert' })).toBeInTheDocument();
+    tap('Vis svaret: Når alle har gættet');
+    tap('Se svarene: Ingen ramte');
+    expect(screen.getByRole('heading', { name: 'Godt gået!' })).toBeInTheDocument();
+  });
+});
+
 describe('the end', () => {
   const over = (game: Game): Game => ({
     ...game,

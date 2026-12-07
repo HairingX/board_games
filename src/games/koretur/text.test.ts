@@ -247,4 +247,28 @@ describe('the quiz’s messages', () => {
       'Bo is doing well at their level. Try level 2 next time',
     ]);
   });
+
+  it('say the modes’ values in both languages', () => {
+    const say = (t: typeof text.da) => [
+      t.levelIs(5),
+      t.firstSaid('Bo'),
+      t.shownFastest('krill'),
+      t.first('Bo'),
+      t.winsFirst(1, 2),
+    ];
+    expect(say(text.da)).toEqual([
+      'Niveau 5',
+      'Bo var først',
+      'Svaret er krill.',
+      'Bo var først',
+      'Først på 1 af 2\u00a0spørgsmål',
+    ]);
+    expect(say(text.en)).toEqual([
+      'Level 5',
+      'Bo was first',
+      'The answer is krill.',
+      'Bo was first',
+      'First on 1 of 2\u00a0questions',
+    ]);
+  });
 });
