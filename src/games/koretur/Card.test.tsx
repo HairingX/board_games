@@ -31,6 +31,18 @@ const guess: Question = {
   source: 'A test',
 };
 
+const year: Question = {
+  id: 'sprog-701',
+  level: 7,
+  topic: 'sprog',
+  kind: 'gaet',
+  question: 'Hvilket år kom retskrivningsreformen med å?',
+  answer: 1948,
+  year: true,
+  near: 10,
+  source: 'A test',
+};
+
 const choice: Question = {
   id: 'dyr-401',
   level: 4,
@@ -83,6 +95,12 @@ describe('a quiz card', () => {
     expect(
       screen.getByRole('heading', { name: 'Det rigtige svar er 1.500 kilometer.' }),
     ).toBeInTheDocument();
+  });
+
+  it('writes a year as a year, alone and with no thousands separator', () => {
+    show(year, { result: 'missed', said: 'ved' }, true, 'ved');
+    expect(document.querySelector('.quiz-answer-word')).toHaveTextContent(/^1948$/);
+    expect(screen.getByRole('heading', { name: 'Det rigtige svar er 1948.' })).toBeInTheDocument();
   });
 
   it('keeps a number hidden until it is shown', () => {

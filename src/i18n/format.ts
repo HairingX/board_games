@@ -17,6 +17,7 @@ function cached<Made>(make: (locale: Locale) => Made): (locale: Locale) => Made 
 }
 
 const numbers = cached((locale) => new Intl.NumberFormat(locale));
+const years = cached((locale) => new Intl.NumberFormat(locale, { useGrouping: false }));
 const percents = cached(
   (locale) => new Intl.NumberFormat(locale, { style: 'percent', maximumFractionDigits: 1 }),
 );
@@ -27,6 +28,11 @@ const relativeTimes = cached((locale) => new Intl.RelativeTimeFormat(locale, { n
 /** A number as the language writes it: 1.234 in Danish, 1,234 in English. */
 export function formatNumber(locale: Locale, value: number): string {
   return numbers(locale).format(value);
+}
+
+/** A year as the language writes it: 1948, never 1.948. */
+export function formatYear(locale: Locale, year: number): string {
+  return years(locale).format(year);
 }
 
 /**

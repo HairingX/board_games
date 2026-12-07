@@ -60,14 +60,27 @@ export interface Choice extends Base {
   wrong: readonly [string, string];
 }
 
-/** A number to guess: right within `near`. From level 5. */
-export interface Guess extends Base {
+interface Guessed extends Base {
   kind: 'gaet';
   answer: number;
-  /** What the number counts, said with it: "kilometer", "ben". */
-  unit: string;
   /** How far off still counts as right. */
   near: number;
 }
+
+/** An amount to guess, said with what it counts: "42 kilometer". */
+interface Amount extends Guessed {
+  /** What the number counts, said with it: "kilometer", "ben". */
+  unit: string;
+  year?: never;
+}
+
+/** A year to guess, written as years are, with no unit and no thousands separator: "1948". */
+interface Year extends Guessed {
+  year: true;
+  unit?: never;
+}
+
+/** A number to guess: right within `near`. From level 5. */
+export type Guess = Amount | Year;
 
 export type Question = Open | Choice | Guess;

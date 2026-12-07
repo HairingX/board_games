@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { capital, formatLanguages, formatLongDate, formatNumber, plural, timeAgo } from './format';
+import {
+  capital,
+  formatLanguages,
+  formatLongDate,
+  formatNumber,
+  formatYear,
+  plural,
+  timeAgo,
+} from './format';
 
 const minute = 60 * 1000;
 const day = 24 * 60 * minute;
@@ -41,6 +49,13 @@ describe('formatNumber', () => {
     expect(formatNumber('da', 1234)).toBe('1.234');
     expect(formatNumber('en', 1234)).toBe('1,234');
     expect(formatNumber('da', 5)).toBe('5');
+  });
+});
+
+describe('formatYear', () => {
+  it('writes a year with no thousands separator, in every language', () => {
+    expect(formatYear('da', 1948)).toBe('1948');
+    expect(formatYear('en', 1948)).toBe('1948');
   });
 });
 

@@ -228,7 +228,7 @@ export function QuizTable({
   const { card, question } = now;
   const player = person(card.player);
   const choices = choicesOf(question);
-  const answer = answerOf(question, t.number);
+  const answer = answerOf(question, t);
   const marked =
     card.result === null ? (chosen?.place === now.place ? chosen.said : null) : card.said;
   const inBeat = beat === now.place;

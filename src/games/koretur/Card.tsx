@@ -8,7 +8,7 @@ import { motionTokens } from '../../ui/motion';
 import { Stamp } from '../../ui/Stamp';
 import type { Card, Said } from './game';
 import { isLong, sizeOf } from './fit';
-import type { Question } from './questions';
+import type { Guess, Question } from './questions';
 import { text } from './text';
 import { topicIcons } from './topics';
 
@@ -17,11 +17,35 @@ export function choicesOf(question: Question): readonly [string, string, string]
   return question.kind === 'valg' ? [question.answer, ...question.wrong] : null;
 }
 
+/** How numbers and years are written, in the language played. */
+export interface Figures {
+  number: (answer: number) => string;
+  year: (year: number) => string;
+}
+
+/** A number guessed as it is written: a year by itself ("1948"), an amount with its unit. */
+export function guessOf(question: Guess, figures: Figures): { figure: string; unit: string } {
+  return question.year
+    ? { figure: figures.year(question.answer), unit: '' }
+    : { figure: figures.number(question.answer), unit: question.unit };
+}
+
+/** A number guessed, its unit set small after it; a year stands alone. */
+function Guessed({ question, figures }: { question: Guess; figures: Figures }) {
+  const { figure, unit } = guessOf(question, figures);
+  return (
+    <>
+      {figure}
+      {unit !== '' && <small>{unit}</small>}
+    </>
+  );
+}
+
 /** A question's answer in words, as the verdict and the sheet name it. */
-export function answerOf(question: Question, numberOf: (answer: number) => string): string {
-  return question.kind === 'gaet'
-    ? `${numberOf(question.answer)} ${question.unit}`
-    : question.answer;
+export function answerOf(question: Question, figures: Figures): string {
+  if (question.kind !== 'gaet') return question.answer;
+  const { figure, unit } = guessOf(question, figures);
+  return unit === '' ? figure : `${figure} ${unit}`;
 }
 
 /**
@@ -85,7 +109,7 @@ export function QuizCard({
   const t = useMessages(text);
   const locale = useLocale();
   const choices = choicesOf(question);
-  const answer = answerOf(question, t.number);
+  const answer = answerOf(question, t);
   const right = card.result === 'right';
   const whose = t.whose(player.name);
   const topic = t.topics[question.topic];
@@ -157,14 +181,7 @@ export function QuizCard({
           <span className="quiz-answer-line">
             {shown ? (
               <span className="quiz-answer-word" lang="da">
-                {question.kind === 'gaet' ? (
-                  <>
-                    {t.number(question.answer)}
-                    <small>{question.unit}</small>
-                  </>
-                ) : (
-                  answer
-                )}
+                {question.kind === 'gaet' ? <Guessed question={question} figures={t} /> : answer}
               </span>
             ) : (
               <span className="quiz-answer-hidden">

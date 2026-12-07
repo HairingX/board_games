@@ -14,6 +14,7 @@ import {
   verdictHeight,
   type Phone,
 } from '../fit';
+import { answerOf } from '../Card';
 import { levelInfo, levels } from '../levels';
 import { text } from '../text';
 import { topics } from '../topics';
@@ -113,7 +114,7 @@ describe('the questions', () => {
         expect(question.level, question.id).toBeGreaterThanOrEqual(guessFrom);
         expect(Number.isFinite(question.answer), question.id).toBe(true);
         expect(question.near, question.id).toBeGreaterThan(0);
-        expect(question.unit.trim(), question.id).not.toBe('');
+        if (!question.year) expect(question.unit.trim(), question.id).not.toBe('');
       }
     }
   });
@@ -243,7 +244,7 @@ describe('the questions on the narrowest card', () => {
   it('fit the verdict, the question in two lines over the answer and the fact', () => {
     const { rightAnswer, didYouKnow } = text.da;
     for (const question of all) {
-      const title = { ...rightAnswer, answer: String(question.answer) };
+      const title = { ...rightAnswer, answer: answerOf(question, text.da) };
       for (const phone of phones) {
         const room = question.kind === 'aaben' ? card[phone].open.height : card[phone].room.height;
         const height = verdictHeight(question.question, title, question.fact, didYouKnow, phone);

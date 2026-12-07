@@ -79,7 +79,7 @@ export function End({ header, game, players, settings, onLevelUp, onPlayAgain, o
             ? [
                 {
                   key: String(place),
-                  words: answerOf(questionOf(card.question) as Question, t.number),
+                  words: answerOf(questionOf(card.question) as Question, t),
                   mark: card.result === 'right' ? 'right' : 'missed',
                 },
               ]

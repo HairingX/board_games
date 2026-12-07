@@ -1,4 +1,4 @@
-import { formatList, formatNumber, genitive, plural } from '../../i18n/format';
+import { formatList, formatNumber, formatYear, genitive, plural } from '../../i18n/format';
 import type { Translations } from '../../i18n/locales';
 import type { Topic } from './topics';
 
@@ -83,6 +83,7 @@ const da = {
   also: (others: readonly string[]) => `også: ${others.join(', ')}`,
   near: (near: number) => `inden for ${formatNumber('da', near)} er rigtigt`,
   number: (answer: number) => formatNumber('da', answer),
+  year: (year: number) => formatYear('da', year),
   rowRight: (answer: string) => `${answer}, det rigtige svar`,
   rowSaid: (answer: string, whose: string) => `${answer}, ${whose}`,
 
@@ -192,6 +193,7 @@ export const text: Translations<typeof da> = {
     also: (others) => `also: ${others.join(', ')}`,
     near: (near) => `within ${formatNumber('en', near)} is right`,
     number: (answer) => formatNumber('en', answer),
+    year: (year) => formatYear('en', year),
     rowRight: (answer) => `${answer}, the right answer`,
     rowSaid: (answer, whose) => `${answer}, ${whose}`,
 
