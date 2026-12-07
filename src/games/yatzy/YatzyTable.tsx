@@ -1,5 +1,5 @@
 import { motion, useReducedMotionConfig } from 'motion/react';
-import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useState, type ReactNode } from 'react';
 import { Avatar } from '../../family/Avatar';
 import type { Profile } from '../../family/family';
 import { formatNumber } from '../../i18n/format';
@@ -25,6 +25,7 @@ import { Fold } from '../../ui/Fold';
 import { Switch } from '../../ui/Switch';
 import { common } from '../../ui/text';
 import { TurnStrip } from '../../ui/TurnStrip';
+import { useLater } from '../../ui/useLater';
 import { BoxArt } from './BoxArt';
 import { CardSheet } from './CardSheet';
 import {
@@ -99,19 +100,11 @@ export function YatzyTable({
   const [gain, setGain] = useState<{ player: string; points: number } | null>(null);
   const [sheet, setSheet] = useState(false);
   const [said, setSaid] = useState('');
-  const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
+  /** Something done a moment later, let go if the table closes first. */
+  const later = useLater();
   const over = game.phase === 'play' && isOver(game);
   useWakeLock(game.phase === 'play' && !over);
 
-  useEffect(
-    () => () => {
-      timers.current.forEach(clearTimeout);
-    },
-    [],
-  );
-  const later = (ms: number, then: () => void) => {
-    timers.current.push(setTimeout(then, ms));
-  };
   const closeSheet = useCallback(() => {
     setSheet(false);
   }, []);

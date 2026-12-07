@@ -17,6 +17,7 @@ import { motionTokens } from '../../ui/motion';
 import { Sheet } from '../../ui/Sheet';
 import { SoundMenu } from '../../ui/SoundMenu';
 import { useBoxSize } from '../../ui/useBoxSize';
+import { useLater } from '../../ui/useLater';
 import { labelRow, labelSize, layout } from './layout';
 import {
   addSet,
@@ -105,18 +106,12 @@ export function DiceTable({
   const [tray, setTray] = useState<HTMLDivElement | null>(null);
   const chips = useRef<HTMLUListElement>(null);
   const room = useBoxSize(tray, firstRoom);
-  const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
+  /** Something done a moment later, let go if the table closes first. */
+  const later = useLater();
   const set = chosenSet(player);
   const rolling = tumbling !== null;
   const marked = markedCount(set);
   const lay = layout(set.groups, room.width - 24, room.height - 24);
-
-  useEffect(
-    () => () => {
-      timers.current.forEach(clearTimeout);
-    },
-    [],
-  );
 
   // The chosen set's chip is brought into view, wherever the row of chips was scrolled.
   const chosenId = set.id;
@@ -126,9 +121,6 @@ export function DiceTable({
     const chip = row.querySelector('[aria-checked="true"]') as HTMLElement;
     row.scrollLeft = chip.offsetLeft - (row.clientWidth - chip.offsetWidth) / 2;
   }, [chosenId]);
-  const later = (ms: number, then: () => void) => {
-    timers.current.push(setTimeout(then, ms));
-  };
   const closeSheet = useCallback(() => {
     setSheet(null);
   }, []);

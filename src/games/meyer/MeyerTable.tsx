@@ -1,5 +1,5 @@
 import { useReducedMotionConfig } from 'motion/react';
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { useState, type CSSProperties, type ReactNode } from 'react';
 import { Avatar } from '../../family/Avatar';
 import type { Profile } from '../../family/family';
 import { useMessages } from '../../i18n/I18n';
@@ -17,6 +17,7 @@ import { GameName } from '../../ui/GameName';
 import { Icon, type IconName } from '../../ui/Icon';
 import { motionTokens, settleMs } from '../../ui/motion';
 import { SoundMenu } from '../../ui/SoundMenu';
+import { useLater } from '../../ui/useLater';
 import {
   costOf,
   coverAndPass,
@@ -84,20 +85,11 @@ export function MeyerTable({
   const [fromEmpty, setFromEmpty] = useState(false);
   /** Whether a Meyer was said, where it costs two lives. */
   const [meyerSaid, setMeyerSaid] = useState(false);
-  const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
+  /** Something done a moment later, let go if the table closes first. */
+  const later = useLater();
   const shakeFor = still ? 0 : motionTokens.cup.shake * 1000;
   useWakeLock(game.phase !== 'setup' && game.phase !== 'over');
 
-  useEffect(
-    () => () => {
-      timers.current.forEach(clearTimeout);
-    },
-    [],
-  );
-
-  const later = (ms: number, then: () => void) => {
-    timers.current.push(setTimeout(then, ms));
-  };
   const person = (id: string) => players.find((player) => player.id === id) as Profile;
 
   const header = (
