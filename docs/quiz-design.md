@@ -49,6 +49,13 @@ designer's spec and mock-ups, reviewed by a usability and a visual critic, then 
 - Levels 5–9 written, as the owner then asked ("lav de sværere"), by the same rule: Danish
   first, the world as Danes meet it next, 200 a level, each checked by a second reader. A
   number to guess may be a year, written as a year ("1948"), never with a thousands separator.
+- More questions, so it can be played for a long time, as the owner asked once the quiz
+  worked (December 2026): "Kan vi ikke godt få udvidet antallet, så at man kan spille det
+  længerevarende tid". The owner chose 300 a level, each new one checked by a second reader
+  and the levels against each other.
+- "Alle gætter" built as the spec drew it (§12), as the owner chose when asking whether
+  everyone could answer and the reader mark who was right: once a round, a number for the
+  whole car, and in a contest the reader taps everyone within the margin.
 - Near 200 questions a level, at least 100, so a long drive never runs out; more is welcome.
 - What each player answered right is remembered on their profile, as Diktat's ticks: a
   question answered right the first time is ticked for that player for good; the questions not

@@ -128,3 +128,7 @@ winner; "Prøv dem igen" tries the missed words again without stars.
   "Konkurrence" on the setup, off by default and only for two or more: the most words right the
   first time wins, a retry never counting, and the end shows the winner on the rosette and the
   sheet in order of place. Off, everything is as decided above.
+- More words, so it can be played for a long time, as the owner asked (December 2026): "I
+  vores diktat, hvor mange ord har vi der på niveau? Og kan vi finde flere?" The owner chose
+  200 words at levels 2–10 and 100 at 11–15; level 1 stays at 99, as it holds no more honest
+  words.

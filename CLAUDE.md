@@ -350,7 +350,7 @@ game builds on them, and everything must stay smooth on a phone.
 - The words (`lists.ts`): fifteen levels (`levels.ts`, names, grades and two examples each that
   are never dealt), a hundred words a level at 1–10, as the owner asked once the children used
   it a lot (99 at level 1, which has no more honest words), at least forty to 12 and thirty
-  above, each in an original, calm sentence from family life, short for its level, the word in brackets and never first.
+  above; the owner then chose (December 2026) 200 at 2–10 and 100 at 11–15, so it lasts, each in an original, calm sentence from family life, short for its level, the word in brackets and never first.
   A word is its own id, never at two levels. Its hard part (in braces) is dotted on the reader's
   card, and a word over ten letters breaks into two rows where a bar says. Words
   Retskrivningsordbogen spells two ways, and accents, are left out; pairs that sound alike only
@@ -450,7 +450,8 @@ game builds on them, and everything must stay smooth on a phone.
   separator, "1948", never "1.948"). A "Vidste
   du?" fact explains the answer, from level 3 on every question, and every question names its
   source. Nine levels (`levels.ts`), each with whom it suits and an example that is never dealt,
-  each holding 200 questions (December 2026), each fact checked by its writer and again by a
+  each holding 200 questions (December 2026; the owner then chose 300 a level, so it lasts),
+  each fact checked by its writer and again by a
   second reader, the levels checked against each other so none asks what another already does
   (where two did, the higher level's was replaced). A question belongs at a level only if most
   ordinary Danes of that level's age (at 8 and 9, the grown-ups it describes) know it, or can
@@ -502,9 +503,9 @@ game builds on them, and everything must stay smooth on a phone.
   klaret", a gold seal once all are) and counts a level afresh when asked; the end offers the
   next level, never taking it by itself, once every question is ticked or on a strong
   record, 9 of the last 10 right at their level over at least two games (`strongRecord`).
-- "Alle gætter" (spec §12), accepted by the owner, is not built yet; now that levels 5–9 and
-  their numbers to guess are written, it can be: offered only when every player is at level 5
-  or above.
+- "Alle gætter" (spec §12), accepted by the owner, and chosen again (December 2026) as the way
+  everyone answers at once, the reader tapping those who were right: offered only when every
+  player is at level 5 or above.
 - Its colours are terracotta and pale parchment; small text on them keeps 4.5 : 1 in every game,
   checked by `src/contrast.test.ts` from the tokens in `src/app.css`.
 
