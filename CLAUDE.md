@@ -102,13 +102,13 @@ game builds on them, and everything must stay smooth on a phone.
    as the owner decided, and a contest only when turned on; near 200 questions a level (at
    least 100), for a long drive, and each player's questions answered right the first time
    ticked on their profile, as Diktat's words are. Nine levels (about 3–5 years up to experts),
-   topics mixed and any turned off at the setup, only trivia for now, and the children's levels
-   first, in beta, the higher following one at a time. Designed before it is built, as
+   topics mixed and any turned off at the setup, only trivia for now, in beta. Designed before
+   it was built, as
    Diktat was: `docs/quiz-design.md` holds the owner's wishes and decisions, `docs/quiz-spec.md`
    the interface (revised after a usability and a visual critic, every recommendation in its
    last section accepted by the owner), and `docs/quiz-research.md` the levels, topics and the
-   rules for questions. Built, in beta (see its section), with 200 questions at each of
-   levels 1–4, written for what Danish children of each age know.
+   rules for questions. Built, in beta (see its section), with 200 questions at each of the
+   nine levels, written for what Danes of each level's age know.
 6. A separate, more intimate card game for couples. It never mixes with Parkort, and nothing
    about it may be reachable by the children; how it is kept apart is decided with the owner.
 7. Coins and dice, as the owner asked ("først coin"): first a coin to toss (done: Plat eller
@@ -443,19 +443,20 @@ game builds on them, and everything must stay smooth on a phone.
   `questions/index.ts`) and added anew. Three kinds: an open answer (`aaben`, levels 1–4, the
   reader judges, with others counted right, "også: vovse, hvalp"), three choices (`valg`, the
   rule, shown by their words with a radio ring, never a letter, shuffled as dealt and saved with
-  the card), and a number to guess (`gaet`, from level 5, right within its `near`). A "Vidste
+  the card), and a number to guess (`gaet`, from level 5, right within its `near`: an amount
+  said with its unit, "42 kilometer", or a year, `year`, written alone with no thousands
+  separator, "1948", never "1.948"). A "Vidste
   du?" fact explains the answer, from level 3 on every question, and every question names its
-  source. Nine levels (`levels.ts`), each with whom it suits and an example that is never dealt;
-  only levels with questions are offered, and a player whose own level is not yet written plays
-  at the nearest that is (`playable`), keeping their own. Levels 1–4 hold 200 questions each
-  (December 2026), each fact checked by its writer and again by a second reader, the levels
-  checked against each other so none asks what another already does, and gone through again
-  for Danish children, as the owner found too many asked what no child of the age knows ("vi
-  skal huske det er til danskere"): a question belongs at a level only if most ordinary Danish
-  children of that age know it, or can reason it out, from their life in Denmark. Levels 5–9
-  follow, one at a time, as the owner chose, and a new level is one line in
-  `questions/index.ts`. The test asks at least 100 a level (`minimum`). The game's own tests play the research's
-  samples (`tests/koretur.ts`), never the lists, so a corrected question breaks no test.
+  source. Nine levels (`levels.ts`), each with whom it suits and an example that is never dealt,
+  each holding 200 questions (December 2026), each fact checked by its writer and again by a
+  second reader, the levels checked against each other so none asks what another already does
+  (where two did, the higher level's was replaced). A question belongs at a level only if most
+  ordinary Danes of that level's age (at 8 and 9, the grown-ups it describes) know it, or can
+  reason it out, from their life, schooling, news and culture in Denmark, as the owner found
+  too many of the first lists asked what no child of the age knows ("vi skal huske det er til
+  danskere"); levels 1–4 were gone through again for it. The test asks at least 100 a level
+  (`minimum`). The game's own tests play the research's samples (`tests/koretur.ts`), never
+  the lists, so a corrected question breaks no test.
 - Lengths are measured, not counted, as the owner accepted: `questions.test.ts` sets every
   question, choice, verdict, open answer and level example in the card of the narrowest phones,
   375 × 812 and 375 × 667, with the bundled fonts' advance widths (`widths.json`, made once from
@@ -497,10 +498,11 @@ game builds on them, and everything must stay smooth on a phone.
 - Getting through a level, as Diktat: a question answered right in a game is ticked for good, a
   lucky guess too, as the owner accepted; the setup shows how far ("37 af 200 spørgsmål
   klaret", a gold seal once all are) and counts a level afresh when asked; the end offers the
-  next level written, never taking it by itself, once every question is ticked or on a strong
+  next level, never taking it by itself, once every question is ticked or on a strong
   record, 9 of the last 10 right at their level over at least two games (`strongRecord`).
-- "Alle gætter" (spec §12), accepted by the owner, waits for levels 5–9 and their numbers to
-  guess: it is offered only when every player is at level 5 or above.
+- "Alle gætter" (spec §12), accepted by the owner, is not built yet; now that levels 5–9 and
+  their numbers to guess are written, it can be: offered only when every player is at level 5
+  or above.
 - Its colours are terracotta and pale parchment; small text on them keeps 4.5 : 1 in every game,
   checked by `src/contrast.test.ts` from the tokens in `src/app.css`.
 

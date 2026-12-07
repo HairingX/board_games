@@ -46,6 +46,9 @@ designer's spec and mock-ups, reviewed by a usability and a visual critic, then 
   food, traditions, places and children's TV; foreign things only where Danish children of
   that age meet them. Levels 1–4 were gone through question by question against this, and
   those that failed were retired and replaced.
+- Levels 5–9 written, as the owner then asked ("lav de sværere"), by the same rule: Danish
+  first, the world as Danes meet it next, 200 a level, each checked by a second reader. A
+  number to guess may be a year, written as a year ("1948"), never with a thousands separator.
 - Near 200 questions a level, at least 100, so a long drive never runs out; more is welcome.
 - What each player answered right is remembered on their profile, as Diktat's ticks: a
   question answered right the first time is ticked for that player for good; the questions not
