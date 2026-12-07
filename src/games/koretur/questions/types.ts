@@ -58,6 +58,14 @@ export interface Choice extends Base {
   /** As said aloud among the others: lower case unless a name, in the same form as they are. */
   answer: string;
   wrong: readonly [string, string];
+  /**
+   * Whether it may be asked alone, without its choices, as "Hurtigst" asks it: everyone answers
+   * aloud at once, and the first with the answer, or one of `also`, gets it. Only where the
+   * question has one answer that is plain without the choices.
+   */
+  alone?: true;
+  /** Other answers counted right when it is asked alone ("Rom" for "Roma"). */
+  also?: readonly string[];
 }
 
 interface Guessed extends Base {

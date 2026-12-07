@@ -178,11 +178,18 @@ describe('the questions', () => {
 
   it('give other right answers only where they differ from the answer', () => {
     for (const question of all) {
-      if (question.kind !== 'aaben' || question.also === undefined) continue;
+      if (question.kind === 'gaet' || question.also === undefined) continue;
       const also = question.also.map((other) => other.toLowerCase());
       expect(also.length, question.id).toBeGreaterThan(0);
       expect(new Set(also).size, question.id).toBe(also.length);
       expect(also, question.id).not.toContain(question.answer.toLowerCase());
+    }
+  });
+
+  it('give other right answers to a question with choices only where it may be asked alone', () => {
+    for (const question of all) {
+      if (question.kind !== 'valg' || question.also === undefined) continue;
+      expect(question.alone, question.id).toBe(true);
     }
   });
 
@@ -203,7 +210,7 @@ describe('the questions', () => {
     for (const question of all) {
       const words = [question.question, question.fact ?? '', String(question.answer)];
       if (question.kind === 'valg') words.push(...question.wrong);
-      if (question.kind === 'aaben') words.push(...(question.also ?? []));
+      if (question.kind !== 'gaet') words.push(...(question.also ?? []));
       for (const part of words) expect(unknownIn(part), part).toEqual([]);
     }
   });
@@ -238,9 +245,19 @@ describe('the questions on the narrowest card', () => {
     }
   });
 
+  it('fit a question asked alone, as an open one is, in its room', () => {
+    for (const question of all) {
+      if (question.kind !== 'valg' || question.alone !== true) continue;
+      for (const phone of phones)
+        expect(openFits(question.question, phone), `${question.question} (${phone})`).toBe(true);
+    }
+  });
+
   it('fit an open answer, and the others counted right, on their lines', () => {
     for (const question of all) {
-      if (question.kind !== 'aaben') continue;
+      if (question.kind === 'gaet' || (question.kind === 'valg' && question.alone !== true)) {
+        continue;
+      }
       const also = question.also === undefined ? '' : text.da.also(question.also);
       for (const phone of phones)
         expect(answerFits(question.answer, also, phone), `${question.answer} (${phone})`).toBe(

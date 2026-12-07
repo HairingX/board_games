@@ -96,6 +96,22 @@ designer's spec and mock-ups, reviewed by a usability and a visual critic, then 
 - Ten topics: Dyr, Natur og vejr, Kroppen, Rummet, Danmark, Verden, Opfindelser og teknik, Mad,
   Sprog, Sport og leg.
 
+- Game modes (December 2026), as the owner asked and chose: three to choose between on the
+  setup, "På skift" (the normal game, each player at their own level in turn), "Hurtigst" and
+  "Gæt tallet".
+  - "Hurtigst": one question for the whole car, read aloud, and the first to say the answer
+    gets it. The questions come from one level chosen for the whole car on the setup, as the
+    owner chose over taking turns between the players' levels. They have one answer and no
+    choices: the open questions, and the questions with choices that a reader marked as fit to
+    be asked alone (`alone`), with other answers counted right (`also`), as the owner chose
+    over writing new ones. The reader shows the answer and taps who said it first, or "Ingen".
+    It is a race by nature, as Meyer and Yatzy are a contest: for two or more, always naming a
+    winner, the one first most often.
+  - "Gæt tallet": every question a number for the whole car, from "Alle gætter"'s list,
+    offered where it is (every player at level 5 or above). The reader taps everyone within
+    the margin, each of them a star; a winner only with "Konkurrence".
+  - In both, the count is the questions in all, not each, as everyone answers each one.
+
 ## Ideas, as raised
 
 - A mode about the trip itself: "Hvad ser du?", number plates, car bingo. (Not now; the owner
@@ -113,5 +129,5 @@ designer's spec and mock-ups, reviewed by a usability and a visual critic, then 
   den normale, og så kan man måske have et eller andet, så man kan vælge, hvilken spilmode man
   har lyst til at spille." A mode is chosen before the game: the normal one, everyone taking
   turns at their own level; a fastest-answer mode, one question for everyone with a single
-  answer and no choices, the first to say it right winning it; and perhaps more. How it is
-  built is being decided with the owner.
+  answer and no choices, the first to say it right winning it; and perhaps more. Decided,
+  see "Game modes" under Decided.
