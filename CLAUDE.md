@@ -102,12 +102,12 @@ game builds on them, and everything must stay smooth on a phone.
    as the owner decided, and a contest only when turned on; near 200 questions a level (at
    least 100), for a long drive, and each player's questions answered right the first time
    ticked on their profile, as Diktat's words are. Nine levels (about 3–5 years up to experts),
-   topics mixed and any turned off at the setup, only trivia for now, in beta. Designed before
+   topics mixed and any turned off at the setup, only trivia for now. Designed before
    it was built, as
    Diktat was: `docs/quiz-design.md` holds the owner's wishes and decisions, `docs/quiz-spec.md`
    the interface (revised after a usability and a visual critic, every recommendation in its
    last section accepted by the owner), and `docs/quiz-research.md` the levels, topics and the
-   rules for questions. Built, in beta (see its section), with 200 questions at each of the
+   rules for questions. Built (see its section), with 200 questions at each of the
    nine levels, written for what Danes of each level's age know.
 6. A separate, more intimate card game for couples. It never mixes with Parkort, and nothing
    about it may be reachable by the children; how it is kept apart is decided with the owner.
@@ -141,7 +141,7 @@ game builds on them, and everything must stay smooth on a phone.
    "Ikke en konkurrence. Stjerner for hvert korrekt i den runde, et andet for en fejl...
    nulstillet efter runden." No points and no winner; a star for each word right and another
    mark for one missed, for that game only; later, that a contest may be turned on (item 4).
-   Built, in beta (see its section).
+   Built (see its section).
 
 ## Parkort
 
@@ -340,7 +340,8 @@ game builds on them, and everything must stay smooth on a phone.
 - A dictation on one phone (`src/games/diktat/`), as the owner asked: a grown-up reads a short
   sentence aloud and a child spells its marked word aloud, 1–6 players with guests, each at
   their own level, a word to each in turn order, round by round; built to the spec
-  (`docs/diktat-spec.md`) and its mock-ups, in beta. Saved per group after every step
+  (`docs/diktat-spec.md`) and its mock-ups; out of beta (December 2026), as the owner found it
+  works. Saved per group after every step
   (`game.ts`, pure rules, `reviveGame`); each player's level, the words dealt them lately (the
   last 200, `recentKept`) and the words they have spelled right the first time are kept on
   their profile under
@@ -431,7 +432,8 @@ game builds on them, and everything must stay smooth on a phone.
 - Trivia for the car on one phone (`src/games/koretur/`), as the owner asked: a grown-up in the
   front seat reads each question aloud from a pile of quiz cards, and the others answer aloud,
   1–6 players with guests, each at their own level, a question to each in turn, round by round;
-  built to the spec (`docs/quiz-spec.md`, its Rulings first) and its mock-ups, in beta. Saved
+  built to the spec (`docs/quiz-spec.md`, its Rulings first) and its mock-ups; out of beta
+  (December 2026), as the owner found it works. Saved
   per group after every step (`game.ts`, pure rules, `reviveGame`); each player's level, the
   questions dealt them lately (the last 200), the questions they answered right in a game, and
   their latest answers at their level are kept on their profile under `koretur/spiller/<id>`
@@ -949,7 +951,8 @@ game builds on them, and everything must stay smooth on a phone.
   decided, rather than on test pages: a game with `beta: true` in `src/lib/games.tsx` is
   offered only while "Beta" is on in the settings (`src/lib/beta.ts`, saved on the phone under
   `beta`, off until a grown-up turns it on), marked "Under udvikling" on its tile. Then the
-  whole family may play it, children too. Regnespil is in beta.
+  whole family may play it, children too. Regnespil is in beta; Diktat and the quiz left it in
+  December 2026, as the owner found they work ("så kan vi fjerne de 2 under udviklinger").
 
 ## The puppet theatre
 

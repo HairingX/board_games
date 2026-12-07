@@ -21,9 +21,8 @@ import { topics } from '../topics';
 import { lists, retired, type Level, type Question } from '.';
 
 /**
- * The fewest questions a level written so far must hold. The research asks near 200 a level
- * and at least 100 before a level leaves beta (`docs/quiz-research.md`); while the lists are
- * written it is low, and it rises to 100 as they are filled.
+ * The fewest questions a level must hold. The research asks near 200 a level and at least 100
+ * (`docs/quiz-research.md`).
  */
 const minimum = 100;
 

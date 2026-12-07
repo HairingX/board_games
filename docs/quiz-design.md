@@ -65,6 +65,8 @@ designer's spec and mock-ups, reviewed by a usability and a visual critic, then 
   may come later as a mode of their own.
 - The children's levels come first, each with about 200 questions, in beta; the higher levels
   follow one at a time.
+- Out of beta (December 2026), with Diktat, as the owner found both work: "så kan vi fjerne
+  de 2 under udviklinger, fordi de virker jo egentlig begge 2".
 
 - The interface is `docs/quiz-spec.md`, revised after a usability and a visual critic, and the
   levels, topics and question rules are `docs/quiz-research.md`. The owner saw the mock-ups and

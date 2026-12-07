@@ -214,7 +214,6 @@ export const games: readonly GameInfo[] = [
     audience: 'alle',
     players: { min: 1, max: 6, progress: 'sammen' },
     guests: true,
-    beta: true,
     colors: { card: '#634420', accent: '#f0cf7a' },
     going: async (read, saveKey, players) =>
       (await import('../games/diktat/game')).gameGoing(read, saveKey, players),
@@ -229,7 +228,6 @@ export const games: readonly GameInfo[] = [
     audience: 'alle',
     players: { min: 1, max: 6, progress: 'sammen' },
     guests: true,
-    beta: true,
     colors: { card: '#9e4a30', accent: '#eed9b7' },
     going: async (read, saveKey, players) =>
       (await import('../games/koretur/game')).gameGoing(read, saveKey, players),

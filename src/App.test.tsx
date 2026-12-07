@@ -443,8 +443,7 @@ describe('App, opened again', () => {
     expect(tile).toHaveTextContent('Under udvikling');
   });
 
-  it('opens Diktat where it was, once beta is known to be on', async () => {
-    await saves.write(betaSaveKey, true);
+  it('opens Diktat where it was', async () => {
     await reopen(
       { player: 'mille', locked: false, place: '#/spil/diktat/mille', at: 0 },
       '#/spil/diktat/mille',
@@ -456,8 +455,7 @@ describe('App, opened again', () => {
     expect(window.location.hash).toBe('#/spil/diktat/mille/niveau');
   });
 
-  it('opens the quiz where it was, once beta is known to be on', async () => {
-    await saves.write(betaSaveKey, true);
+  it('opens the quiz where it was', async () => {
     await reopen(
       { player: 'mille', locked: false, place: '#/spil/koretur/mille', at: 0 },
       '#/spil/koretur/mille',
