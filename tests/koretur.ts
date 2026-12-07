@@ -2,7 +2,7 @@
  * A few questions for each of the quiz's levels, from the research's samples, so its tests
  * never depend on the lists as they are written and corrected.
  */
-import type { Question } from '../src/games/koretur/questions/types';
+import type { Guess, Question } from '../src/games/koretur/questions/types';
 
 /**
  * Level 1, ca. 3–5 år: the child's own world, mostly open questions with one plain answer that
@@ -1034,5 +1034,44 @@ export const level9: readonly Question[] = [
     near: 20,
     fact: 'Det kræver tolv strikes i træk.',
     source: 'Lex, "bowling"',
+  },
+];
+
+/** "Alle gætter": numbers the whole car guesses, one a round (spec, section 12). */
+export const together: readonly Guess[] = [
+  {
+    id: 'alle-001',
+    level: 5,
+    topic: 'danmark',
+    kind: 'gaet',
+    question: 'Hvor mange meter er der op til toppen af Rundetårn?',
+    answer: 35,
+    unit: 'meter',
+    near: 5,
+    fact: 'Man går op ad en snoet gang uden trapper.',
+    source: 'Rundetaarn.dk',
+  },
+  {
+    id: 'alle-002',
+    level: 5,
+    topic: 'danmark',
+    kind: 'gaet',
+    question: 'Hvilket år kom Danmark med i EF?',
+    answer: 1973,
+    year: true,
+    near: 3,
+    source: 'Lex, "EF"',
+  },
+  {
+    id: 'alle-003',
+    level: 5,
+    topic: 'dyr',
+    kind: 'gaet',
+    question: 'Hvor mange ben har en edderkop?',
+    answer: 8,
+    unit: 'ben',
+    near: 1,
+    fact: 'Insekter har seks ben – edderkopper hører til spindlerne.',
+    source: 'Lex, "edderkopper"',
   },
 ];

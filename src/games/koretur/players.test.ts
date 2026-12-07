@@ -43,6 +43,9 @@ vi.mock('./questions/level8', async () => ({
 vi.mock('./questions/level9', async () => ({
   level9: (await import('../../../tests/koretur')).level9,
 }));
+vi.mock('./questions/together', async () => ({
+  together: (await import('../../../tests/koretur')).together,
+}));
 
 const fresh = { recent: [], ticked: [], lately: [], games: 0 };
 const at = (level: PlayerSettings['level']): PlayerSettings => ({ level, ...fresh });

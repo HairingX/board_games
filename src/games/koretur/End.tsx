@@ -5,7 +5,16 @@ import { PracticeEnd, SheetRow, type SheetItem } from '../../ui/PracticeEnd';
 import { common } from '../../ui/text';
 import { Tile, WideButton } from '../../ui/TurnActions';
 import { answerOf } from './Card';
-import { byPlace, dealtTo, marksOf, placeOf, rightIn, winnersOf, type Game } from './game';
+import {
+  byPlace,
+  dealtTo,
+  marksOf,
+  placeOf,
+  rightIn,
+  verdictsOf,
+  winnersOf,
+  type Game,
+} from './game';
 import type { Level } from './levels';
 import { nextLevel, progress, type PlayerSettings } from './players';
 import { questionOf, type Question } from './questions';
@@ -74,17 +83,11 @@ export function End({ header, game, players, settings, onLevelUp, onPlayAgain, o
         const level = game.levels[id] as Level;
         const marks = marksOf(game, id);
         const right = marks.filter((mark) => mark === 'right').length;
-        const items = game.cards.flatMap((card, place): SheetItem[] =>
-          card.player === id
-            ? [
-                {
-                  key: String(place),
-                  words: answerOf(questionOf(card.question) as Question, t),
-                  mark: card.result === 'right' ? 'right' : 'missed',
-                },
-              ]
-            : [],
-        );
+        const items = verdictsOf(game, id).map(({ place, question, verdict }): SheetItem => ({
+          key: String(place),
+          words: answerOf(questionOf(question) as Question, t),
+          mark: verdict,
+        }));
         const said = items
           .map((item) =>
             item.mark === 'right' ? t.answerRight(item.words) : t.answerMissed(item.words),

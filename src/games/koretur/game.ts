@@ -2,7 +2,13 @@ import * as contests from '../../lib/contest';
 import { below, fair, type Random } from '../../lib/random';
 import * as ticks from '../../lib/ticks';
 import { isLevel, type Level } from './levels';
-import { questionOf, questionsAt, type Question } from './questions';
+import {
+  isTogetherQuestion,
+  questionOf,
+  questionsAt,
+  together as togetherQuestions,
+  type Question,
+} from './questions';
 import { topics as allTopics, type Topic } from './topics';
 
 /*
@@ -14,7 +20,9 @@ import { topics as allTopics, type Topic } from './topics';
  * practice, unless the table turns the contest on: each player gathers a star for a question
  * right and a quiet mark for one missed, for this game only. The last result can be taken back
  * until "Næste". A question is never dealt twice in one game, and the group keeps the questions
- * it heard lately, so the car never hears one again soon.
+ * it heard lately, so the car never hears one again soon. With "Alle gætter" on, every round ends
+ * with a number for the whole car: everyone guesses aloud, the reader shows it, and in a contest
+ * taps those within its margin, each of them a right answer.
  */
 
 /** How a question went: answered right, or missed. */
@@ -26,9 +34,10 @@ export type Verdict = 'right' | 'missed';
  */
 export type Said = 0 | 1 | 2 | 'ved';
 
-/** A quiz card, one question for one player. */
+/** A quiz card, one question for one player, or a number for everyone ("Alle gætter"). */
 export interface Card {
-  player: string;
+  /** Whose question it is; null for "Alle gætter", the whole car's. */
+  player: string | null;
   /** The question, by its id. */
   question: string;
   /**
@@ -38,7 +47,15 @@ export interface Card {
   order: readonly [0 | 1 | 2, 0 | 1 | 2, 0 | 1 | 2] | null;
   /** What was said, once the answer was shown; null until then, or for an open answer. */
   said: Said | null;
+  /** How it went; for "Alle gætter", which judges no one, 'right' once the table moved past it. */
   result: Verdict | null;
+  /** For "Alle gætter" in a contest: the players the reader marked within its margin. */
+  hit?: readonly string[];
+}
+
+/** Whether a card is "Alle gætter", a number for the whole car. */
+export function isTogether(card: Card): boolean {
+  return card.player === null;
 }
 
 export interface Game {
@@ -51,6 +68,8 @@ export interface Game {
   each: number;
   /** Whether the most right wins: only where the table turns it on, for more than one. */
   contest: boolean;
+  /** Whether every round ends with a number for the whole car, offered from level 5. */
+  together: boolean;
   /** The topics turned on, at least one. */
   topics: readonly Topic[];
   cards: readonly Card[];
@@ -76,6 +95,7 @@ export function newGame(seats: readonly string[]): Game {
     levels: {},
     each: questionsEach.usual,
     contest: false,
+    together: false,
     topics: allTopics,
     cards: [],
     at: 0,
@@ -91,6 +111,7 @@ export function setUpAgain(game: Game): Game {
     levels: game.levels,
     each: game.each,
     contest: game.contest,
+    together: game.together,
     topics: game.topics,
     recent: game.recent,
   };
@@ -116,6 +137,19 @@ export function withEach(game: Game, each: number): Game {
 export function withContest(game: Game, contest: boolean): Game {
   if (game.phase !== 'setup' || (contest && game.seats.length < 2)) return game;
   return { ...game, contest };
+}
+
+/** The level "Alle gætter" is written for, and offered from: every player at it or above. */
+export const togetherFrom: Level = 5;
+
+/** Whether "Alle gætter" can be played by players at these levels: all of them at 5 or above. */
+export function togetherFits(levels: readonly Level[]): boolean {
+  return levels.length > 0 && levels.every((level) => level >= togetherFrom);
+}
+
+/** "Alle gætter" turned on or off, while set up; it is played only where every level fits. */
+export function withTogether(game: Game, together: boolean): Game {
+  return game.phase === 'setup' ? { ...game, together } : game;
 }
 
 /** A guest's level chosen, while set up; it is kept with this group's game only. */
@@ -190,8 +224,20 @@ function dealAll(
 }
 
 /**
+ * The numbers for the whole car, one a round, never one the group heard lately before the
+ * others, in the chosen topics before any outside them.
+ */
+function dealTogether(game: Game, rounds: number, random: Random): string[] {
+  const inTopics = togetherQuestions.filter((question) => game.topics.includes(question.topic));
+  const outside = togetherQuestions.filter((question) => !game.topics.includes(question.topic));
+  const pools = [inTopics, outside].map((pool) => pool.map((question) => question.id));
+  return ticks.deal(pools, rounds, { recent: game.recent, ticked: [] }, random);
+}
+
+/**
  * The game begun, as set up: questions dealt to each player at their level, a question to each
- * in turn order, round by round, and the group's recent list grown by them.
+ * in turn order, round by round, and the group's recent list grown by them. With "Alle gætter"
+ * on, and every player at a level it fits, each round ends with a number for the whole car.
  */
 export function begin(
   game: Game,
@@ -200,21 +246,32 @@ export function begin(
 ): Game {
   if (game.phase !== 'setup') return game;
   const dealt = dealAll(game, players, random);
-  const cards = Array.from({ length: game.each }, (_, round) =>
-    game.seats.flatMap((player): Card[] => {
+  const levels = Object.fromEntries(game.seats.map((id) => [id, (players[id] as Dealing).level]));
+  const together =
+    game.together && togetherFits(Object.values(levels))
+      ? dealTogether(game, game.each, random)
+      : [];
+  const cards = Array.from({ length: game.each }, (_, round) => {
+    const own = game.seats.flatMap((player): Card[] => {
       const id = dealt[player]?.[round];
       if (id === undefined) return [];
       const question = questionOf(id) as Question;
       return [
         { player, question: id, order: orderFor(question, random), said: null, result: null },
       ];
-    }),
-  ).flat();
+    });
+    const all = together[round];
+    if (own.length === 0 || all === undefined) return own;
+    return [
+      ...own,
+      { player: null, question: all, order: null, said: null, result: null, hit: [] },
+    ];
+  }).flat();
   if (cards.length === 0) return game;
   return {
     ...game,
     phase: 'play',
-    levels: Object.fromEntries(game.seats.map((id) => [id, (players[id] as Dealing).level])),
+    levels,
     cards,
     at: 0,
     shown: false,
@@ -255,6 +312,12 @@ export function countOf(game: Game, place: number): number {
   return game.cards.slice(0, place + 1).filter((one) => one.player === card.player).length;
 }
 
+/** How many questions are a card's player's own, for "2 af 10". */
+export function ownCount(game: Game, place: number): number {
+  const card = game.cards[place] as Card;
+  return card.player === null ? 0 : ownOf(game, card.player);
+}
+
 /**
  * The answer shown, with what was said. A choice is judged at once: right if it was the answer.
  * "Ved ikke" is missed at once, whatever the kind. An open answer or a number shown with nothing
@@ -264,6 +327,7 @@ export function countOf(game: Game, place: number): number {
 export function show(game: Game, said: Said | null): Game {
   const now = current(game);
   if (now === null || now.card.result !== null || game.shown) return game;
+  if (isTogether(now.card) && said !== null) return game;
   const choices = now.question.kind === 'valg';
   if (said === null && choices) return game;
   if (said !== null && said !== 'ved' && !choices) return game;
@@ -272,9 +336,10 @@ export function show(game: Game, said: Said | null): Game {
   return { ...game, cards: withCard(game, { said, result }) };
 }
 
-/** The open answer or number shown judged by the reader. */
+/** The open answer or number shown judged by the reader; "Alle gætter" judges no one. */
 export function judge(game: Game, verdict: Verdict): Game {
-  if (!game.shown) return game;
+  const now = current(game);
+  if (!game.shown || now === null || isTogether(now.card)) return game;
   return { ...game, shown: false, cards: withCard(game, { result: verdict }) };
 }
 
@@ -284,12 +349,41 @@ function withCard(game: Game, change: Partial<Card>): Card[] {
 }
 
 /**
+ * A player marked within the margin of "Alle gætter", or unmarked, while its number shows in a
+ * contest.
+ */
+export function withHit(game: Game, id: string, hit: boolean): Game {
+  const now = current(game);
+  if (now === null || !isTogether(now.card) || !game.shown || !game.contest) return game;
+  if (!game.seats.includes(id)) return game;
+  const others = (now.card.hit ?? []).filter((one) => one !== id);
+  return {
+    ...game,
+    cards: withCard(game, {
+      hit: game.seats.filter((one) => (one === id ? hit : others.includes(one))),
+    }),
+  };
+}
+
+/** Whether the card on the table is done with, so the table can move past it. */
+function settled(game: Game, now: Current): boolean {
+  return isTogether(now.card) ? game.shown : now.card.result !== null;
+}
+
+/** The card on the table as the table moves past it: "Alle gætter" is then over. */
+function passed(game: Game, now: Current): readonly Card[] {
+  return isTogether(now.card) ? withCard(game, { result: 'right' }) : game.cards;
+}
+
+/**
  * The last result taken back, until "Næste": the card as it was before "Vis svaret". What was
- * said is given back, so the table can show it still chosen.
+ * said is given back, so the table can show it still chosen; for "Alle gætter", the number is
+ * hidden again and no one is marked.
  */
 export function undo(game: Game): Game {
   const now = current(game);
   if (now === null || (now.card.result === null && !game.shown)) return game;
+  if (isTogether(now.card)) return { ...game, shown: false, cards: withCard(game, { hit: [] }) };
   return { ...game, shown: false, cards: withCard(game, { said: null, result: null }) };
 }
 
@@ -301,26 +395,59 @@ export function isLastCard(game: Game): boolean {
 /** The next card on the table, once this one is judged; the result can no longer be undone. */
 export function next(game: Game): Game {
   const now = current(game);
-  if (now === null || now.card.result === null || isLastCard(game)) return game;
-  return { ...game, at: game.at + 1 };
+  if (now === null || !settled(game, now) || isLastCard(game)) return game;
+  return { ...game, cards: passed(game, now), at: game.at + 1, shown: false };
 }
 
 /** The game over, once its last card is judged: everyone's answers are shown. */
 export function finish(game: Game): Game {
   const now = current(game);
-  if (now === null || now.card.result === null || !isLastCard(game)) return game;
-  return { ...game, phase: 'over' };
+  if (now === null || !settled(game, now) || !isLastCard(game)) return game;
+  return { ...game, cards: passed(game, now), phase: 'over', shown: false };
 }
 
-/** A player's marks in this game, in the order their questions came; none for those to come. */
+/**
+ * How a card went for a player, once it is over: their own question's verdict; or, for "Alle
+ * gætter" in a contest, right if they were within its margin and missed if not. Null for a card
+ * that is not theirs, or not over.
+ */
+function verdictFor(game: Game, card: Card, id: string): Verdict | null {
+  if (card.result === null) return null;
+  if (!isTogether(card)) return card.player === id ? card.result : null;
+  if (!game.contest) return null;
+  return (card.hit ?? []).includes(id) ? 'right' : 'missed';
+}
+
+/** How the cards went for a player, those over, in order, each with its place. */
+export function verdictsOf(
+  game: Game,
+  id: string,
+): { place: number; question: string; verdict: Verdict }[] {
+  return game.cards.flatMap((card, place) => {
+    const verdict = verdictFor(game, card, id);
+    return verdict === null ? [] : [{ place, question: card.question, verdict }];
+  });
+}
+
+/**
+ * A player's marks in this game, in the order their questions came; none for those to come. In
+ * a contest, "Alle gætter" gives everyone a mark too.
+ */
 export function marksOf(game: Game, id: string): Verdict[] {
-  return game.cards.flatMap((card) =>
-    card.player === id && card.result !== null ? [card.result] : [],
-  );
+  return game.cards.flatMap((card) => {
+    const verdict = verdictFor(game, card, id);
+    return verdict === null ? [] : [verdict];
+  });
 }
 
-/** How many questions a player was dealt. */
+/** How many marks a player can get: their own questions, and in a contest "Alle gætter" too. */
 export function dealtTo(game: Game, id: string): number {
+  return game.cards.filter((card) => card.player === id || (game.contest && isTogether(card)))
+    .length;
+}
+
+/** How many of the questions were a player's own. */
+function ownOf(game: Game, id: string): number {
   return game.cards.filter((card) => card.player === id).length;
 }
 
@@ -372,10 +499,23 @@ function reviveOrder(value: unknown, question: Question): Card['order'] | undefi
   return new Set([a, b, c]).size === 3 ? [a, b, c] : undefined;
 }
 
+/** "Alle gætter", checked as it is read: a number of its own list, and who was marked. */
+function reviveTogether(fields: Record<string, unknown>, seats: readonly string[]): Card | null {
+  const { question: id, result, hit } = fields;
+  if (!isString(id) || !isTogetherQuestion(id) || (result !== null && result !== 'right')) {
+    return null;
+  }
+  const marked = Array.isArray(hit) ? seats.filter((seat) => hit.includes(seat)) : [];
+  return { player: null, question: id, order: null, said: null, result, hit: marked };
+}
+
 function reviveCard(value: unknown, seats: readonly string[]): Card | null {
   if (typeof value !== 'object' || value === null) return null;
-  const { player, question: id, order, said, result } = value as Record<string, unknown>;
+  const fields = value as Record<string, unknown>;
+  const { player, question: id, order, said, result } = fields;
+  if (player === null) return reviveTogether(fields, seats);
   if (!isString(player) || !seats.includes(player) || !isString(id)) return null;
+  if (isTogetherQuestion(id)) return null;
   const question = questionOf(id);
   if (question === undefined || !isVerdictOrNull(result)) return null;
   const shown = reviveOrder(order, question);
@@ -405,6 +545,10 @@ function reviveBegun(
   if (!place) return null;
   const card = read[at as number] as Card;
   const open = phase === 'play' && shown === true && card.result === null && card.order === null;
+  // "Alle gætter" in a contest: the marks belong to a number shown, or one the table passed.
+  if (card.hit !== undefined && card.hit.length > 0 && !open && card.result === null) {
+    read[at as number] = { ...card, hit: [] };
+  }
   return { ...setUp, phase, levels: played, cards: read, at: at as number, shown: open };
 }
 
@@ -422,7 +566,7 @@ function reviveLevels(value: unknown, seats: readonly string[]): Record<string, 
 export function reviveGame(saved: unknown, players: readonly string[]): Game {
   if (typeof saved !== 'object' || saved === null) return newGame(players);
   const fields = saved as Record<string, unknown>;
-  const { phase, seats, levels, each, contest, topics, recent } = fields;
+  const { phase, seats, levels, each, contest, together, topics, recent } = fields;
   const sameSeats =
     Array.isArray(seats) &&
     seats.length === players.length &&
@@ -440,6 +584,7 @@ export function reviveGame(saved: unknown, players: readonly string[]): Game {
         ? (each as number)
         : questionsEach.usual,
     contest: contest === true && order.length > 1,
+    together: together === true,
     topics: on.length > 0 ? on : allTopics,
     recent: Array.isArray(recent) ? recent.filter(isString).slice(-groupRecentKept) : [],
   };

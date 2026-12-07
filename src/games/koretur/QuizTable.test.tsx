@@ -43,6 +43,9 @@ vi.mock('./questions/level8', async () => ({
 vi.mock('./questions/level9', async () => ({
   level9: (await import('../../../tests/koretur')).level9,
 }));
+vi.mock('./questions/together', async () => ({
+  together: (await import('../../../tests/koretur')).together,
+}));
 
 const ida: Profile = { id: 'ida', name: 'Ida', role: 'barn', color: 'ochre' };
 const bo: Profile = { id: 'bo', name: 'Bo', role: 'barn', color: 'terracotta' };
@@ -553,6 +556,150 @@ describe('the last question', () => {
     expect(screen.getByRole('heading', { name: 'Ida og Bo vinder!' })).toBeInTheDocument();
     expect(screen.getByText('1 af 2 rigtig')).toBeInTheDocument();
     expect(screen.getByRole('listitem', { name: /^Nummer 1: Ida, niveau 4/ })).toBeInTheDocument();
+  });
+});
+
+describe('"Alle gætter"', () => {
+  const all = (question: string): Card => ({
+    player: null,
+    question,
+    order: null,
+    said: null,
+    result: null,
+    hit: [],
+  });
+  /**
+   * Ida and Bo at level 5, a question each and then a number for the whole car ("Hvor mange
+   * meter er der op til toppen af Rundetårn?", 35 within 5), twice; Bo's first question on the
+   * table.
+   */
+  const together = (contest = false): Game => ({
+    ...newGame(['ida', 'bo']),
+    phase: 'play',
+    levels: { ida: 5, bo: 5 },
+    each: 2,
+    contest,
+    together: true,
+    at: 1,
+    cards: [
+      { ...card('ida', 'dyr-501', [0, 1, 2]), said: 0, result: 'right' },
+      card('bo', 'natur-501', [0, 1, 2]),
+      all('alle-001'),
+      card('ida', 'kroppen-501', [0, 1, 2]),
+      card('bo', 'rummet-501', [0, 1, 2]),
+      all('alle-002'),
+    ],
+  });
+  const fives = { settings: [own(5), own(5)], still: true };
+
+  it('is offered on the setup only when every player is at level 5 or above', () => {
+    const { onChange, unmount } = open(newGame(['ida', 'bo']), { settings: [own(5), own(6)] });
+    fireEvent.click(screen.getByRole('switch', { name: /Alle gætter/ }));
+    expect(last(onChange).together).toBe(true);
+    expect(screen.getByText('Et tal til alle efter hver runde')).toBeInTheDocument();
+    unmount();
+    open(newGame(['ida', 'bo']), { settings: [own(5), own(4)] });
+    expect(screen.queryByRole('switch', { name: /Alle gætter/ })).not.toBeInTheDocument();
+  });
+
+  it('comes after the round, for everyone, with a light note', () => {
+    const { onChange } = open(together(), fives);
+    choose(screen.getAllByRole('radio')[0]?.getAttribute('aria-label') ?? '');
+    click(/^Vis svaret: Bo siger/);
+    settle();
+    click('Næste spørgsmål: Alle gætter');
+    expect(last(onChange).at).toBe(2);
+    expect(document.querySelector('.quiz-turn-note')).toHaveTextContent('Nu gætter alle');
+    expect(said()).toBe('Nu gætter alle');
+    expect(
+      screen.getByRole('heading', { name: 'Alle gætter, et tal, Danmark' }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText('Hvor mange meter er der op til toppen af Rundetårn?'),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('listitem', { name: 'Bo, 1 rigtigt, 0 forkerte' })).toBeInTheDocument();
+  });
+
+  it('shows the number once everyone has guessed, and judges no one without a contest', () => {
+    const { onChange, chime } = open({ ...together(), at: 2 }, fives);
+    tap('Vis svaret: Når alle har gættet');
+    expect(last(onChange).shown).toBe(true);
+    expect(chime).not.toHaveBeenCalled();
+    expect(said()).toBe('Svaret er 35 meter, inden for 5 er rigtigt.');
+    expect(document.querySelector('.quiz-guess-number')).toHaveTextContent('35meter');
+    expect(screen.getByText('inden for 5 er rigtigt')).toBeInTheDocument();
+    expect(screen.queryByRole('group', { name: /Hvem var inden for/ })).not.toBeInTheDocument();
+    tap('Fortryd: skjul svaret igen');
+    expect(last(onChange).shown).toBe(false);
+    expect(said()).toBe('');
+    tap('Vis svaret: Når alle har gættet');
+    tap('Næste spørgsmål: Idas tur');
+    expect(last(onChange).cards[2]?.result).toBe('right');
+    expect(last(onChange).at).toBe(3);
+  });
+
+  it('marks those within the margin in a contest, each a right answer', () => {
+    const { onChange } = open({ ...together(true), at: 2 }, fives);
+    tap('Vis svaret: Når alle har gættet');
+    const faces = screen.getByRole('group', { name: 'Hvem var inden for 5?' });
+    expect(
+      within(faces)
+        .getAllByRole('button')
+        .map((one) => one.getAttribute('aria-label')),
+    ).toEqual(['Ida var inden for', 'Bo var inden for']);
+    expect(
+      screen.getByRole('button', { name: 'Næste spørgsmål: Ingen ramte' }),
+    ).toBeInTheDocument();
+    tap('Bo var inden for');
+    expect(last(onChange).cards[2]?.hit).toEqual(['bo']);
+    expect(screen.getByRole('button', { name: 'Bo var inden for' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    tap('Ida var inden for');
+    expect(
+      screen.getByRole('button', { name: 'Næste spørgsmål: Ida og Bo ramte' }),
+    ).toBeInTheDocument();
+    expect(document.querySelectorAll('.turn-tile .avatar')).toHaveLength(2);
+    tap('Ida var inden for');
+    expect(last(onChange).cards[2]?.hit).toEqual(['bo']);
+    tap('Fortryd: skjul svaret igen');
+    expect(last(onChange).cards[2]?.hit).toEqual([]);
+    tap('Vis svaret: Når alle har gættet');
+    tap('Bo var inden for');
+    tap('Næste spørgsmål: Bo ramte');
+    expect(last(onChange).at).toBe(3);
+    // Counted once the table moves on: a star for Bo, a quiet mark for Ida.
+    expect(
+      screen.getByRole('listitem', { name: /^Bo, 1 rigtigt, 0 forkerte/ }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('listitem', { name: /^Ida, 1 rigtigt, 1 forkert/ }),
+    ).toBeInTheDocument();
+  });
+
+  it('ends the game with the winner, the numbers counted for those who hit', () => {
+    const game = together(true);
+    const { onChange } = open(
+      {
+        ...game,
+        at: 5,
+        cards: game.cards.map((one, at) =>
+          at === 1 || at === 3 || at === 4
+            ? { ...one, said: 0, result: 'right' }
+            : at === 2
+              ? { ...one, result: 'right', hit: ['bo'] }
+              : one,
+        ),
+      },
+      fives,
+    );
+    tap('Vis svaret: Når alle har gættet');
+    tap('Bo var inden for');
+    tap('Hvem vandt?: Bo ramte');
+    expect(last(onChange).phase).toBe('over');
+    expect(screen.getByRole('heading', { name: 'Bo vinder!' })).toBeInTheDocument();
+    expect(screen.getByText('4 af 4 rigtige')).toBeInTheDocument();
   });
 });
 

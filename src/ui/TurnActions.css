@@ -9,6 +9,10 @@
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
 }
 
+.turn-actions[data-one='true'] {
+  grid-template-columns: minmax(0, 1fr);
+}
+
 .turn-tile,
 .turn-wide,
 .turn-answer {

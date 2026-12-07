@@ -64,6 +64,8 @@ const da = {
       : `På skift · ${questionsDa(questions)} i alt`,
   contest: 'Konkurrence',
   contestNote: 'Flest rigtige vinder',
+  together: 'Alle gætter',
+  togetherNote: 'Et tal til alle efter hver runde',
   start: 'Start quizzen',
 
   // The players round the table.
@@ -86,6 +88,10 @@ const da = {
   year: (year: number) => formatYear('da', year),
   rowRight: (answer: string) => `${answer}, det rigtige svar`,
   rowSaid: (answer: string, whose: string) => `${answer}, ${whose}`,
+  /** "Alle gætter": a number for the whole car, no one's turn. */
+  aNumber: 'et tal',
+  whoNear: (near: number) => `Hvem var inden for ${formatNumber('da', near)}?`,
+  nearSaid: (name: string) => `${name} var inden for`,
 
   // Shown.
   right: 'Rigtigt!',
@@ -95,6 +101,7 @@ const da = {
   shownRight: (name: string, answer: string) =>
     `Rigtigt. En stjerne til ${name}. Svaret er ${answer}.`,
   shownMissed: (answer: string) => `Det rigtige svar er ${answer}.`,
+  shownTogether: (answer: string, near: string) => `Svaret er ${answer}, ${near}.`,
 
   // The actions.
   dontKnow: 'Ved ikke',
@@ -111,6 +118,11 @@ const da = {
   turnOf: (name: string) => `${genitive('da', name)} tur`,
   seeAnswers: 'Se svarene',
   whoWon: 'Hvem vandt?',
+  whenAllGuessed: 'Når alle har gættet',
+  undoTogether: 'Fortryd: skjul svaret igen',
+  hit: (names: readonly string[]) => `${formatList('da', names)} ramte`,
+  noneHit: 'Ingen ramte',
+  everyoneGuesses: 'Nu gætter alle',
 
   // The end.
   wellDone: 'Godt gået!',
@@ -176,6 +188,8 @@ export const text: Translations<typeof da> = {
         : `Taking turns · ${questionsEn(questions)} in all`,
     contest: 'Contest',
     contestNote: 'Most right wins',
+    together: 'Everyone guesses',
+    togetherNote: 'A number for all after each round',
     start: 'Start the quiz',
 
     players: 'The players',
@@ -196,12 +210,16 @@ export const text: Translations<typeof da> = {
     year: (year) => formatYear('en', year),
     rowRight: (answer) => `${answer}, the right answer`,
     rowSaid: (answer, whose) => `${answer}, ${whose}`,
+    aNumber: 'a number',
+    whoNear: (near) => `Who was within ${formatNumber('en', near)}?`,
+    nearSaid: (name) => `${name} was within`,
 
     right: 'Right!',
     rightAnswer: { before: 'The right answer is ', after: '.' },
     didYouKnow: 'Did you know?',
     shownRight: (name, answer) => `Right. A star for ${name}. The answer is ${answer}.`,
     shownMissed: (answer) => `The right answer is ${answer}.`,
+    shownTogether: (answer, near) => `The answer is ${answer}, ${near}.`,
 
     dontKnow: 'Don’t know',
     show: 'Show the answer',
@@ -217,6 +235,11 @@ export const text: Translations<typeof da> = {
     turnOf: (name) => `${genitive('en', name)} turn`,
     seeAnswers: 'See the answers',
     whoWon: 'Who won?',
+    whenAllGuessed: 'Once everyone has guessed',
+    undoTogether: 'Undo: hide the answer again',
+    hit: (names) => `${formatList('en', names)} got it`,
+    noneHit: 'No one got it',
+    everyoneGuesses: 'Now everyone guesses',
 
     wellDone: 'Well done!',
     answeredTogether: (count) => `You answered ${questionsEn(count)} together`,

@@ -11,9 +11,11 @@ import { Switch } from '../../ui/Switch';
 import {
   moveSeat,
   questionsEach,
+  togetherFits,
   withAllTopics,
   withContest,
   withEach,
+  withTogether,
   withTopic,
   type Game,
 } from './game';
@@ -75,8 +77,9 @@ interface Props {
 /**
  * Before the quiz: who answers, in turn order, one compact row each that opens to change their
  * level, move them or count their level afresh; how many questions each; for more than one,
- * whether they compete, off unless turned on; and the topics, rarely changed, folded to one line
- * after them. The setup scrolls, and the start sticks at its foot.
+ * whether they compete, off unless turned on; where every player is at level 5 or above, "Alle
+ * gætter", a number for the whole car after each round, off unless turned on; and the topics,
+ * rarely changed, folded to one line after them. The setup scrolls, and the start sticks at its foot.
  */
 export function Setup({
   header,
@@ -160,6 +163,17 @@ export function Setup({
           on={game.contest}
           onChange={(on) => {
             onChange(withContest(game, on));
+          }}
+        />
+      )}
+      {togetherFits(game.seats.map(levelOf)) && (
+        <Switch
+          icon="people"
+          label={t.together}
+          note={t.togetherNote}
+          on={game.together}
+          onChange={(on) => {
+            onChange(withTogether(game, on));
           }}
         />
       )}

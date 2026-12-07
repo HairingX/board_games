@@ -52,10 +52,10 @@ designer's spec and mock-ups, reviewed by a usability and a visual critic, then 
 - More questions, so it can be played for a long time, as the owner asked once the quiz
   worked (December 2026): "Kan vi ikke godt få udvidet antallet, så at man kan spille det
   længerevarende tid". The owner chose 300 a level, each new one checked by a second reader
-  and the levels against each other.
+  and the levels against each other. Built: 300 at each of the nine levels.
 - "Alle gætter" built as the spec drew it (§12), as the owner chose when asking whether
   everyone could answer and the reader mark who was right: once a round, a number for the
-  whole car, and in a contest the reader taps everyone within the margin.
+  whole car, and in a contest the reader taps everyone within the margin. Built (December 2026) with a hundred numbers of its own, written for level 5.
 - Near 200 questions a level, at least 100, so a long drive never runs out; more is welcome.
 - What each player answered right is remembered on their profile, as Diktat's ticks: a
   question answered right the first time is ticked for that player for good; the questions not
@@ -106,3 +106,12 @@ designer's spec and mock-ups, reviewed by a usability and a visual critic, then 
   first answers freely; the reader taps "Rigtigt", or "Hint", which reads out the three
   choices; a wrong free answer brings the choices too. An answer without the hint might earn
   more than one with it. Not decided: the owner tries the quiz as built first.
+- Game modes to choose from, raised by the owner (December 2026): "Jeg synes jo, vi skal have
+  nogle forskellige spiltilstande, så det kan være, at man kan vælge spiltilstand, hvor det så
+  er alle svarer hurtigst, så det gælder om at svare hurtigst på et spørgsmål, som bare har et
+  svar. Ikke 3 valgmuligheder. Og så kan man have den der med alle spiller mod hinanden, som er
+  den normale, og så kan man måske have et eller andet, så man kan vælge, hvilken spilmode man
+  har lyst til at spille." A mode is chosen before the game: the normal one, everyone taking
+  turns at their own level; a fastest-answer mode, one question for everyone with a single
+  answer and no choices, the first to say it right winning it; and perhaps more. How it is
+  built is being decided with the owner.

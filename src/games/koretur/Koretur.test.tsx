@@ -57,6 +57,9 @@ vi.mock('./questions/level8', async () => ({
 vi.mock('./questions/level9', async () => ({
   level9: (await import('../../../tests/koretur')).level9,
 }));
+vi.mock('./questions/together', async () => ({
+  together: (await import('../../../tests/koretur')).together,
+}));
 
 describe('Quiz på køreturen', () => {
   it('opens the group’s game on the same question, as it was saved', async () => {

@@ -263,8 +263,132 @@ export function QuizCard({
 
 const nudge = motionTokens.quiz.nudge;
 
-/** The hand-over: a light note over the new card's top line, then gone. */
-export function TurnNote({ player, words }: { player: Profile; words: string }) {
+interface TogetherProps {
+  question: Guess;
+  /** The number shown. */
+  shown: boolean;
+  /** In a contest, the players, each to mark within the margin once the number shows. */
+  players: readonly Profile[] | null;
+  /** Those marked within the margin. */
+  hit: readonly string[];
+  headingRef: Ref<HTMLHeadingElement>;
+  onHit: (id: string, hit: boolean) => void;
+}
+
+/**
+ * "Alle gætter": a number for the whole car, no one's turn. Its top line says so; the question
+ * waits with its answer hidden until everyone has guessed aloud; then the number large, with its
+ * unit, its margin and "Vidste du?", and, in a contest, a face for each player to mark if they
+ * were within it, several allowed.
+ */
+export function TogetherCard({ question, shown, players, hit, headingRef, onHit }: TogetherProps) {
+  const t = useMessages(text);
+  const locale = useLocale();
+  const topic = t.topics[question.topic];
+  const { figure, unit } = guessOf(question, t);
+  return (
+    <div className="paper-card quiz-face quiz-all" data-shown={shown}>
+      <div className="paper-card-top">
+        <h2
+          className="paper-card-whose quiz-all-whose"
+          ref={headingRef}
+          tabIndex={-1}
+          aria-label={t.cardSaid(t.together, t.aNumber, topic)}
+        >
+          <Icon name="people" />
+          <span aria-hidden="true">{t.together}</span>
+        </h2>
+        <span className="paper-card-tag" aria-hidden="true">
+          {t.aNumber}
+        </span>
+      </div>
+      {shown ? (
+        <motion.div
+          key="shown"
+          className="quiz-room"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 0.25 }}
+        >
+          <p className="quiz-asked" lang="da">
+            {question.question}
+          </p>
+          <p className="quiz-guess-number" lang="da">
+            {figure}
+            {unit !== '' && <small>{unit}</small>}
+          </p>
+          <p className="quiz-near" lang={locale}>
+            {t.near(question.near)}
+          </p>
+          {question.fact !== undefined && (
+            <p className="quiz-fact">
+              <span className="quiz-fact-label">{t.didYouKnow}</span>
+              <span lang="da">{question.fact}</span>
+            </p>
+          )}
+        </motion.div>
+      ) : (
+        <div key="question" className="quiz-room">
+          <p className="quiz-topic-line">
+            <Icon name={topicIcons[question.topic]} />
+            {topic}
+          </p>
+          <p className="quiz-q" lang="da" data-size={sizeOf(question.question)}>
+            {question.question}
+          </p>
+        </div>
+      )}
+      {shown && players !== null ? (
+        <div className="quiz-nearest">
+          <p className="quiz-nearest-title" id="quiz-nearest-title">
+            {t.whoNear(question.near)}
+          </p>
+          <div className="quiz-nearest-faces" role="group" aria-labelledby="quiz-nearest-title">
+            {players.map((player) => {
+              const marked = hit.includes(player.id);
+              return (
+                <button
+                  key={player.id}
+                  type="button"
+                  className="quiz-nearest-face"
+                  aria-pressed={marked}
+                  aria-label={t.nearSaid(player.name)}
+                  onClick={() => {
+                    onHit(player.id, !marked);
+                  }}
+                >
+                  <Avatar profile={player} size="small" />
+                  <span aria-hidden="true">{player.name}</span>
+                  {marked && (
+                    <span className="quiz-topic-tick" aria-hidden="true">
+                      <Icon name="check" />
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      ) : (
+        !shown && (
+          <div className="quiz-answer">
+            <span className="quiz-answer-label">{t.answerLine}</span>
+            <span className="quiz-answer-line">
+              <span className="quiz-answer-hidden">
+                <Icon name="hide" />
+                <span className="visually-hidden">{t.hidden}</span>
+              </span>
+            </span>
+            <span className="quiz-answer-also" />
+          </div>
+        )
+      )}
+    </div>
+  );
+}
+
+/** The hand-over: a light note over the new card's top line, then gone; for everyone, no face. */
+export function TurnNote({ player, words }: { player: Profile | null; words: string }) {
   return (
     <motion.p
       className="quiz-turn-note"
@@ -274,7 +398,7 @@ export function TurnNote({ player, words }: { player: Profile; words: string }) 
       transition={{ duration: 0.2 }}
       aria-hidden="true"
     >
-      <Avatar profile={player} size="tiny" />
+      {player === null ? <Icon name="people" /> : <Avatar profile={player} size="tiny" />}
       {words}
     </motion.p>
   );

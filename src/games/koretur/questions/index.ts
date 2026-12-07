@@ -7,9 +7,11 @@ import { level6 } from './level6';
 import { level7 } from './level7';
 import { level8 } from './level8';
 import { level9 } from './level9';
+import { together } from './together';
 import type { Level, Question } from './types';
 
 export type { Choice, Guess, Level, Open, Question, Topic } from './types';
+export { together };
 
 /** The quiz's questions, one list per level. */
 export const lists: Readonly<Record<Level, readonly Question[]>> = {
@@ -558,6 +560,7 @@ export const retired: readonly string[] = [
   'rummet-904',
   'rummet-909',
   'rummet-910',
+  'rummet-913',
   'rummet-915',
   'sport-903',
   'sport-907',
@@ -583,9 +586,16 @@ export const retired: readonly string[] = [
   'verden-915',
 ];
 
-const byId = new Map(
-  Object.values(lists).flatMap((list) => list.map((question) => [question.id, question])),
+const byId = new Map<string, Question>(
+  [...Object.values(lists).flat(), ...together].map((question) => [question.id, question]),
 );
+
+const togetherIds = new Set(together.map((question) => question.id));
+
+/** Whether a question is one of "Alle gætter", the numbers for the whole car. */
+export function isTogetherQuestion(id: string): boolean {
+  return togetherIds.has(id);
+}
 
 /** A question by its id, or undefined for one no longer in the lists. */
 export function questionOf(id: string): Question | undefined {

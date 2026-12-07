@@ -12,10 +12,21 @@ import './TurnActions.css';
  * by Diktat and the quiz, so they look and behave alike.
  */
 
-/** The actions' row: a narrow tile and a wide button, or, as `pair`, two equal answers. */
-export function TurnActions({ pair = false, children }: { pair?: boolean; children: ReactNode }) {
+/**
+ * The actions' row: a narrow tile and a wide button, or, as `pair`, two equal answers, or, as
+ * `one`, a wide button alone across the row.
+ */
+export function TurnActions({
+  pair = false,
+  one = false,
+  children,
+}: {
+  pair?: boolean;
+  one?: boolean;
+  children: ReactNode;
+}) {
   return (
-    <div className="turn-actions" data-pair={pair}>
+    <div className="turn-actions" data-pair={pair} data-one={one}>
       {children}
     </div>
   );
@@ -103,21 +114,25 @@ export function Tile({
   );
 }
 
+/** What "Fortryd" takes back: whose result and how it went, or anything else to show. */
+type Undone =
+  | {
+      who: Profile;
+      right: boolean;
+      /** The game's mark for an item missed: Diktat's pencil, the quiz's bulb. */
+      missed: IconName;
+    }
+  | { what: ReactNode };
+
 /**
  * "Fortryd" in the narrow tile: the last result taken back, the tile saying whose it was and how
- * it went, a tick for right or the game's own mark for missed.
+ * it went, a tick for right or the game's own mark for missed; or what else it takes back.
  */
 export function UndoTile({
-  who,
-  right,
-  missed,
   label,
   onClick,
-}: {
-  who: Profile;
-  right: boolean;
-  /** The game's mark for an item missed: Diktat's pencil, the quiz's bulb. */
-  missed: IconName;
+  ...undone
+}: Undone & {
   label: string;
   onClick: () => void;
 }) {
@@ -129,10 +144,16 @@ export function UndoTile({
         {c.undo}
       </span>
       <span className="turn-tile-what" aria-hidden="true">
-        <Avatar profile={who} size="tiny" />
-        <span data-right={right}>
-          <Icon name={right ? 'check' : missed} />
-        </span>
+        {'what' in undone ? (
+          undone.what
+        ) : (
+          <>
+            <Avatar profile={undone.who} size="tiny" />
+            <span data-right={undone.right}>
+              <Icon name={undone.right ? 'check' : undone.missed} />
+            </span>
+          </>
+        )}
       </span>
     </button>
   );

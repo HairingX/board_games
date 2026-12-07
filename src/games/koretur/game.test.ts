@@ -10,11 +10,13 @@ import {
   gameGoing,
   groupRecentKept,
   isLastCard,
+  isTogether,
   judge,
   marksOf,
   moveSeat,
   newGame,
   next,
+  ownCount,
   placeOf,
   playAgain,
   questionsEach,
@@ -23,18 +25,23 @@ import {
   rightIn,
   setUpAgain,
   show,
+  togetherFits,
+  togetherFrom,
   undo,
+  verdictsOf,
   winnersOf,
   withAllTopics,
   withContest,
   withEach,
+  withHit,
   withLevel,
   withTopic,
+  withTogether,
   type Card,
   type Dealing,
   type Game,
 } from './game';
-import { questionOf, questionsAt } from './questions';
+import { isTogetherQuestion, questionOf, questionsAt } from './questions';
 import { topics } from './topics';
 
 // The game's tests play the research's samples, never the lists as they are written.
@@ -64,6 +71,9 @@ vi.mock('./questions/level8', async () => ({
 }));
 // Level 9 is left empty here, so a level with no questions can be tried.
 vi.mock('./questions/level9', () => ({ level9: [] }));
+vi.mock('./questions/together', async () => ({
+  together: (await import('../../../tests/koretur')).together,
+}));
 
 const first = () => 0;
 const fresh = { recent: [], ticked: [] };
@@ -95,13 +105,14 @@ const table = playing([card('ida', 'dyr-401'), card('bo', 'dyr-101')]);
 const open = { ...table, at: 1 };
 
 describe('setting up a quiz', () => {
-  it('starts with every topic on, ten questions each, and no contest', () => {
+  it('starts with every topic on, ten questions each, no contest and no numbers for all', () => {
     expect(newGame(['ida', 'bo'])).toEqual({
       phase: 'setup',
       seats: ['ida', 'bo'],
       levels: {},
       each: questionsEach.usual,
       contest: false,
+      together: false,
       topics,
       cards: [],
       at: 0,
@@ -336,6 +347,209 @@ describe('the answers given', () => {
     expect(placeOf(game, 'bo')).toBe(2);
     expect(winnersOf(game)).toEqual(['ida']);
     expect(byPlace({ ...game, seats: ['bo', 'ida'] })).toEqual(['ida', 'bo']);
+  });
+});
+
+describe('"Alle gætter"', () => {
+  const older: Record<string, Dealing> = {
+    ida: { level: 5, kept: fresh },
+    bo: { level: 6, kept: fresh },
+  };
+  const setUp = withTogether({ ...newGame(['ida', 'bo']), each: 2 }, true);
+  const all = (question: string): Card => ({
+    player: null,
+    question,
+    order: null,
+    said: null,
+    result: null,
+    hit: [],
+  });
+  /** Ida and Bo each a question, then a number for the whole car, in a contest. */
+  const round = (contest: boolean): Game => ({
+    ...playing([
+      { ...card('ida', 'dyr-401'), said: 0, result: 'right' },
+      { ...card('bo', 'dyr-101'), result: 'missed' },
+      all('alle-001'),
+    ]),
+    contest,
+    at: 2,
+  });
+
+  it('is offered from level 5, for every player', () => {
+    expect(togetherFrom).toBe(5);
+    expect(togetherFits([5, 9])).toBe(true);
+    expect(togetherFits([5, 4])).toBe(false);
+    expect(togetherFits([])).toBe(false);
+  });
+
+  it('is turned on and off only while set up, and off at first', () => {
+    expect(newGame(['ida']).together).toBe(false);
+    expect(setUp.together).toBe(true);
+    const played = { ...table, together: false };
+    expect(withTogether(played, true)).toBe(played);
+    expect(setUpAgain({ ...table, together: true }).together).toBe(true);
+  });
+
+  it('ends every round with a number for the whole car, of its own list', () => {
+    const game = begin(setUp, older, first);
+    expect(game.cards.map((one) => one.player)).toEqual(['ida', 'bo', null, 'ida', 'bo', null]);
+    const numbers = game.cards.filter(isTogether);
+    expect(numbers.every((one) => isTogetherQuestion(one.question))).toBe(true);
+    expect(new Set(numbers.map((one) => one.question)).size).toBe(2);
+    expect(numbers[0]).toEqual(all(numbers[0]?.question ?? ''));
+    expect(game.recent).toEqual(game.cards.map((one) => one.question));
+    expect(ownCount(game, 0)).toBe(2);
+    expect(ownCount(game, 2)).toBe(0);
+  });
+
+  it('deals the chosen topics first, and what the group heard lately last', () => {
+    const dyr = withTopic(withTopic(setUp, 'dyr', true), 'natur', false);
+    const only = topics.reduce((game, topic) => withTopic(game, topic, topic === 'dyr'), dyr);
+    const game = begin({ ...only, each: 1 }, older, first);
+    expect(game.cards.find(isTogether)?.question).toBe('alle-003');
+    const heard = begin({ ...setUp, each: 1, recent: ['alle-001', 'alle-002'] }, older, first);
+    expect(heard.cards.find(isTogether)?.question).toBe('alle-003');
+  });
+
+  it('is left out while it is off, or a player is below level 5', () => {
+    expect(begin({ ...setUp, together: false }, older, first).cards.some(isTogether)).toBe(false);
+    expect(begin(setUp, players, first).cards.some(isTogether)).toBe(false);
+  });
+
+  it('is left out of a round with no questions of the players own', () => {
+    const many = begin({ ...setUp, each: 20 }, older, first);
+    const own = many.cards.filter((one) => !isTogether(one)).length;
+    expect(many.cards.filter(isTogether)).toHaveLength(Math.min(3, own / 2));
+  });
+
+  it('is shown with nothing said, judges no one, and goes on once shown', () => {
+    const game = round(false);
+    expect(next(game)).toBe(game);
+    expect(show(game, 'ved')).toBe(game);
+    const shown = show(game, null);
+    expect(shown.shown).toBe(true);
+    expect(judge(shown, 'right')).toBe(shown);
+    expect(undo(shown)).toEqual(game);
+    expect(undo(game)).toBe(game);
+    const over = finish(shown);
+    expect(over.phase).toBe('over');
+    expect(over.shown).toBe(false);
+    expect(over.cards[2]?.result).toBe('right');
+    const longer = { ...shown, cards: [...shown.cards, card('ida', 'mad-401')] };
+    const on = next(longer);
+    expect(on.at).toBe(3);
+    expect(on.shown).toBe(false);
+    expect(on.cards[2]?.result).toBe('right');
+  });
+
+  it('marks those within the margin, only once shown, in a contest', () => {
+    const game = show(round(true), null);
+    expect(withHit(round(true), 'ida', true)).toEqual(round(true));
+    expect(withHit(show(round(false), null), 'ida', true).cards[2]?.hit).toEqual([]);
+    expect(withHit(game, 'far', true)).toBe(game);
+    const both = withHit(withHit(game, 'bo', true), 'ida', true);
+    expect(both.cards[2]?.hit).toEqual(['ida', 'bo']);
+    expect(withHit(both, 'bo', false).cards[2]?.hit).toEqual(['ida']);
+    expect(undo(both).cards[2]?.hit).toEqual([]);
+    const own = { ...game, at: 0 };
+    expect(withHit(own, 'ida', true)).toBe(own);
+  });
+
+  it('counts for everyone in a contest, right if within the margin', () => {
+    const marked = finish(withHit(show(round(true), null), 'bo', true));
+    expect(marksOf(marked, 'ida')).toEqual(['right', 'missed']);
+    expect(marksOf(marked, 'bo')).toEqual(['missed', 'right']);
+    expect(dealtTo(marked, 'bo')).toBe(2);
+    expect(verdictsOf(marked, 'bo')).toEqual([
+      { place: 1, question: 'dyr-101', verdict: 'missed' },
+      { place: 2, question: 'alle-001', verdict: 'right' },
+    ]);
+    expect(rightIn(marked, 'bo')).toBe(1);
+    expect(answersOf(marked, 'bo')).toEqual([{ question: 'dyr-101', right: false }]);
+    expect(questionsOf(marked, 'bo')).toEqual(['dyr-101']);
+  });
+
+  it('reads a number with no marks as no one within the margin', () => {
+    const unmarked: Card = {
+      player: null,
+      question: 'alle-001',
+      order: null,
+      said: null,
+      result: null,
+    };
+    const bare = show(
+      {
+        ...round(true),
+        cards: [...round(true).cards.slice(0, 2), unmarked],
+      },
+      null,
+    );
+    expect(marksOf(finish(bare), 'ida')).toEqual(['right', 'missed']);
+    expect(withHit(bare, 'bo', true).cards[2]?.hit).toEqual(['bo']);
+  });
+
+  it('counts for no one without a contest', () => {
+    const over = finish(show(round(false), null));
+    expect(marksOf(over, 'bo')).toEqual(['missed']);
+    expect(dealtTo(over, 'bo')).toBe(1);
+    expect(verdictsOf(over, 'ida')).toEqual([{ place: 0, question: 'dyr-401', verdict: 'right' }]);
+  });
+
+  it('is saved and read again as it was, its marks with it', () => {
+    const seats = ['ida', 'bo'];
+    const marked = withHit(show(round(true), null), 'ida', true);
+    expect(reviveGame(JSON.parse(JSON.stringify(marked)), seats)).toEqual(marked);
+    const over = finish(marked);
+    expect(reviveGame(JSON.parse(JSON.stringify(over)), seats)).toEqual(over);
+    expect(reviveGame({ ...setUp, phase: 'setup' }, seats).together).toBe(true);
+  });
+
+  it('forgets marks on a number not shown', () => {
+    const seats = ['ida', 'bo'];
+    const saved = {
+      ...round(true),
+      cards: [...round(true).cards.slice(0, 2), { ...all('alle-001'), hit: ['bo', 'far'] }],
+    };
+    expect(reviveGame(saved, seats).cards[2]?.hit).toEqual([]);
+    const later = { ...round(true), at: 0, cards: [...saved.cards] };
+    const read = reviveGame(
+      {
+        ...later,
+        cards: [
+          card('ida', 'dyr-401'),
+          card('bo', 'dyr-101'),
+          { ...all('alle-001'), hit: ['bo', 'far'] },
+        ],
+      },
+      seats,
+    );
+    expect(read.cards[2]?.hit).toEqual(['bo']);
+    const noHits = reviveGame(
+      { ...round(true), cards: [...saved.cards.slice(0, 2), { ...all('alle-001'), hit: 'bo' }] },
+      seats,
+    );
+    expect(noHits.cards[2]?.hit).toEqual([]);
+  });
+
+  it('is set up again when a number does not fit', () => {
+    const seats = ['ida', 'bo'];
+    const setUpAgainFrom = setUpAgain(round(true));
+    const withLast = (change: Record<string, unknown>) =>
+      reviveGame(
+        {
+          ...round(true),
+          cards: [...round(true).cards.slice(0, 2), { ...all('alle-001'), ...change }],
+        },
+        seats,
+      );
+    expect(withLast({ question: 'dyr-401' })).toEqual(setUpAgainFrom);
+    expect(withLast({ question: 7 })).toEqual(setUpAgainFrom);
+    expect(withLast({ result: 'missed' })).toEqual(setUpAgainFrom);
+    const stolen = reviveGame(
+      { ...round(true), cards: [{ ...card('ida', 'alle-001') }, ...round(true).cards.slice(1)] },
+      seats,
+    );
+    expect(stolen).toEqual(setUpAgainFrom);
   });
 });
 

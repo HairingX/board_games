@@ -29,6 +29,9 @@ vi.mock('./questions/level8', async () => ({
 vi.mock('./questions/level9', async () => ({
   level9: (await import('../../../tests/koretur')).level9,
 }));
+vi.mock('./questions/together', async () => ({
+  together: (await import('../../../tests/koretur')).together,
+}));
 
 describe('the quiz’s messages', () => {
   it('fill in the values in Danish', () => {
@@ -64,6 +67,10 @@ describe('the quiz’s messages', () => {
       t.undoSaid('Bo'),
       t.nextSaid('Bos tur'),
       t.turnOf('Bo'),
+      t.whoNear(5),
+      t.nearSaid('Bo'),
+      t.shownTogether('35 meter', 'inden for 5 er rigtigt'),
+      t.hit(['Ida', 'Bo']),
     ]).toEqual([
       'ca. 3–5 år',
       'ca. 2.–3. klasse',
@@ -95,6 +102,10 @@ describe('the quiz’s messages', () => {
       'Fortryd Bos svar',
       'Næste spørgsmål: Bos tur',
       'Bos tur',
+      'Hvem var inden for 5?',
+      'Bo var inden for',
+      'Svaret er 35 meter, inden for 5 er rigtigt.',
+      'Ida og Bo ramte',
     ]);
     expect([
       t.answeredTogether(12),
@@ -163,6 +174,10 @@ describe('the quiz’s messages', () => {
       t.undoSaid('Bo'),
       t.nextSaid('Bo’s turn'),
       t.turnOf('Bo'),
+      t.whoNear(5),
+      t.nearSaid('Bo'),
+      t.shownTogether('35 metres', 'within 5 is right'),
+      t.hit(['Ida', 'Bo']),
     ]).toEqual([
       'about age 3–5',
       'about age 8–10',
@@ -195,6 +210,10 @@ describe('the quiz’s messages', () => {
       'Undo Bo’s answer',
       'Next question: Bo’s turn',
       'Bo’s turn',
+      'Who was within 5?',
+      'Bo was within',
+      'The answer is 35 metres, within 5 is right.',
+      'Ida and Bo got it',
     ]);
     expect([
       t.answeredTogether(12),

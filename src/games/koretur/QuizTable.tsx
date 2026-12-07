@@ -1,5 +1,6 @@
 import { AnimatePresence, motion, useReducedMotionConfig } from 'motion/react';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { Avatar } from '../../family/Avatar';
 import type { Profile } from '../../family/family';
 import { isGuest } from '../../family/guests';
 import { useMessages } from '../../i18n/I18n';
@@ -20,8 +21,9 @@ import { SoundMenu } from '../../ui/SoundMenu';
 import { common } from '../../ui/text';
 import { AnswerPair, TurnActions, UndoTile, WideButton } from '../../ui/TurnActions';
 import { TurnStrip } from '../../ui/TurnStrip';
+import { useLater } from '../../ui/useLater';
 import { useSettle } from '../../ui/useSettle';
-import { answerOf, choicesOf, QuizCard, TurnNote } from './Card';
+import { answerOf, choicesOf, QuizCard, TogetherCard, TurnNote } from './Card';
 import { End } from './End';
 import {
   answersOf,
@@ -39,7 +41,10 @@ import {
   setUpAgain,
   show,
   undo,
+  ownCount,
+  withHit,
   withLevel as gameWithLevel,
+  type Card,
   type Dealing,
   type Game,
   type Said,
@@ -53,6 +58,7 @@ import {
   withPlayed,
   type PlayerSettings,
 } from './players';
+import type { Guess } from './questions';
 import { Setup } from './Setup';
 import { text } from './text';
 import '../../ui/TurnTable.css';
@@ -113,19 +119,11 @@ export function QuizTable({
   const [note, setNote] = useState<number | null>(null);
   const [said, setSaid] = useState('');
   const headingRef = useRef<HTMLHeadingElement>(null);
-  const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
   useWakeLock(game.phase === 'play');
-
-  useEffect(
-    () => () => {
-      for (const timer of timers.current) clearTimeout(timer);
-    },
-    [],
-  );
-
-  /** Something done a moment later, let go if the table closes first. */
+  const wait = useLater();
+  /** Something done a moment later, in seconds, let go if the table closes first. */
   const later = (seconds: number, then: () => void) => {
-    timers.current.push(setTimeout(then, seconds * 1000));
+    wait(seconds * 1000, then);
   };
 
   const person = (id: string) => players.find((player) => player.id === id) as Profile;
@@ -226,7 +224,8 @@ export function QuizTable({
   }
 
   const { card, question } = now;
-  const player = person(card.player);
+  /** Whose question it is; null for "Alle gætter", the whole car's. */
+  const player = card.player === null ? null : person(card.player);
   const choices = choicesOf(question);
   const answer = answerOf(question, t);
   const marked =
@@ -235,9 +234,17 @@ export function QuizTable({
   const result = inBeat ? null : card.result;
   // A choice's marks wait for the beat; an open answer's line, shown before it is judged, stays.
   const shown = (choices === null ? card.result : result) !== null || game.shown;
+  const hit = card.hit ?? [];
+
+  const choose = (choice: Said) => {
+    act(() => {
+      if (marked === null) actWide(() => undefined);
+      setChosen({ place: now.place, said: choice });
+    }, false);
+  };
 
   /** The answer shown: the beat, then the marks, the verdict and the chime, all at once. */
-  const reveal = (after: Game, hope = true) => {
+  const reveal = (player: Profile, after: Game, hope = true) => {
     const verdict = after.cards[after.at]?.result ?? null;
     const delay = still || !hope ? 0 : motionTokens.quiz.reveal;
     onChange(after);
@@ -253,44 +260,120 @@ export function QuizTable({
     }
   };
 
-  const choose = (choice: Said) => {
-    act(() => {
-      if (marked === null) actWide(() => undefined);
-      setChosen({ place: now.place, said: choice });
-    }, false);
+  /**
+   * "Næste", or on the last card "Se svarene" (or "Hvem vandt?"), after a result or a number
+   * for everyone: the line under it says whose turn comes, or for "Alle gætter" in a contest who
+   * was within its margin.
+   */
+  const onwards = (undoTile: ReactNode, under?: string) => {
+    if (isLastCard(game)) {
+      const words = game.contest ? t.whoWon : t.seeAnswers;
+      return (
+        <TurnActions>
+          {undoTile}
+          <WideButton
+            icon={game.contest ? 'crown' : 'arrow'}
+            words={words}
+            under={under ?? null}
+            label={under === undefined ? words : `${words}: ${under}`}
+            onClick={() => {
+              act(() => {
+                for (const id of game.seats) {
+                  keep(
+                    id,
+                    withPlayed(settingsOf(id), game.levels[id] as Level, answersOf(game, id)),
+                  );
+                }
+                sound.chime(chimes.right);
+                onChange(finish(game));
+                setSaid('');
+              });
+            }}
+          />
+        </TurnActions>
+      );
+    }
+    const after = game.cards[now.place + 1] as Card;
+    const who = after.player === null ? null : person(after.player);
+    const coming = who === null ? t.together : t.turnOf(who.name);
+    return (
+      <TurnActions>
+        {undoTile}
+        <WideButton
+          icon="arrow"
+          words={t.next}
+          under={under ?? coming}
+          who={under === undefined ? who : null}
+          label={t.nextSaid(under ?? coming)}
+          onClick={() => {
+            act(() => {
+              sound.chime(cupDown);
+              onChange(next(game));
+              setChosen(null);
+              if (who?.id !== player?.id) {
+                setNote(now.place + 1);
+                setSaid(who === null ? t.everyoneGuesses : c.turn(who.name));
+                later(motionTokens.quiz.handOver, () => {
+                  setNote(null);
+                });
+              } else setSaid('');
+            });
+          }}
+        />
+      </TurnActions>
+    );
   };
 
-  const dontKnow = (
-    <button
-      type="button"
-      id="quiz-dont-know"
-      className="turn-tile quiz-dont-know"
-      data-chosen={marked === 'ved'}
-      {...(choices === null
-        ? { 'aria-pressed': marked === 'ved' }
-        : { role: 'radio', 'aria-checked': marked === 'ved' })}
-      aria-label={t.dontKnow}
-      onClick={() => {
-        choose('ved');
-      }}
-    >
-      <span className="turn-tile-big" aria-hidden="true">
-        <Icon name="unknown" />
-      </span>
-      <span className="turn-tile-word" aria-hidden="true">
-        {t.dontKnow}
-      </span>
-      {marked === 'ved' && (
-        <span className="quiz-tag" aria-hidden="true">
-          {t.answerOf(player.name)}
-        </span>
-      )}
-    </button>
-  );
+  /** "Alle gætter": shown once everyone has guessed aloud, then, in a contest, who hit marked. */
+  const togetherActions = () => {
+    if (!game.shown) {
+      return (
+        <TurnActions one>
+          <WideButton
+            icon="peek"
+            words={t.show}
+            under={t.whenAllGuessed}
+            label={`${t.show}: ${t.whenAllGuessed}`}
+            onClick={() => {
+              act(() => {
+                onChange(show(game, null));
+                setSaid(t.shownTogether(answer, t.near((question as Guess).near)));
+              });
+            }}
+          />
+        </TurnActions>
+      );
+    }
+    const hitBy = hit.map(person);
+    const undoTile = (
+      <UndoTile
+        what={
+          hitBy.length > 0 ? (
+            hitBy.map((one) => <Avatar key={one.id} profile={one} size="tiny" />)
+          ) : (
+            <Icon name="hide" />
+          )
+        }
+        label={t.undoTogether}
+        onClick={() => {
+          act(() => {
+            onChange(undo(game));
+            setSaid('');
+          });
+        }}
+      />
+    );
+    const names = hitBy.map((one) => one.name);
+    return onwards(
+      undoTile,
+      game.contest ? (names.length > 0 ? t.hit(names) : t.noneHit) : undefined,
+    );
+  };
 
-  const actions = (() => {
+  /** A player's own question: what was said, the answer shown, and the result. */
+  const ownActions = (player: Profile) => {
     if (result !== null || inBeat) {
-      const undoTile = (
+      return onwards(
         <UndoTile
           who={player}
           right={card.result === 'right'}
@@ -304,61 +387,7 @@ export function QuizTable({
               setSaid('');
             });
           }}
-        />
-      );
-      if (isLastCard(game)) {
-        const words = game.contest ? t.whoWon : t.seeAnswers;
-        return (
-          <TurnActions>
-            {undoTile}
-            <WideButton
-              icon={game.contest ? 'crown' : 'arrow'}
-              words={words}
-              label={words}
-              onClick={() => {
-                act(() => {
-                  for (const id of game.seats) {
-                    keep(
-                      id,
-                      withPlayed(settingsOf(id), game.levels[id] as Level, answersOf(game, id)),
-                    );
-                  }
-                  sound.chime(chimes.right);
-                  onChange(finish(game));
-                  setSaid('');
-                });
-              }}
-            />
-          </TurnActions>
-        );
-      }
-      const after = game.cards[now.place + 1] as { player: string };
-      const who = person(after.player);
-      return (
-        <TurnActions>
-          {undoTile}
-          <WideButton
-            icon="arrow"
-            words={t.next}
-            under={t.turnOf(who.name)}
-            who={who}
-            label={t.nextSaid(t.turnOf(who.name))}
-            onClick={() => {
-              act(() => {
-                sound.chime(cupDown);
-                onChange(next(game));
-                setChosen(null);
-                if (who.id !== player.id) {
-                  setNote(now.place + 1);
-                  setSaid(c.turn(who.name));
-                  later(motionTokens.quiz.handOver, () => {
-                    setNote(null);
-                  });
-                } else setSaid('');
-              });
-            }}
-          />
-        </TurnActions>
+        />,
       );
     }
     if (game.shown) {
@@ -368,12 +397,12 @@ export function QuizTable({
           rightLabel={t.rightSaid(player.name)}
           onWrong={() => {
             act(() => {
-              reveal(judge(game, 'missed'), false);
+              reveal(player, judge(game, 'missed'), false);
             });
           }}
           onRight={() => {
             act(() => {
-              reveal(judge(game, 'right'), false);
+              reveal(player, judge(game, 'right'), false);
             });
           }}
         />
@@ -389,7 +418,31 @@ export function QuizTable({
           : t.says(player.name, (choices as readonly string[])[marked] as string);
     return (
       <TurnActions>
-        {dontKnow}
+        <button
+          type="button"
+          id="quiz-dont-know"
+          className="turn-tile quiz-dont-know"
+          data-chosen={marked === 'ved'}
+          {...(choices === null
+            ? { 'aria-pressed': marked === 'ved' }
+            : { role: 'radio', 'aria-checked': marked === 'ved' })}
+          aria-label={t.dontKnow}
+          onClick={() => {
+            choose('ved');
+          }}
+        >
+          <span className="turn-tile-big" aria-hidden="true">
+            <Icon name="unknown" />
+          </span>
+          <span className="turn-tile-word" aria-hidden="true">
+            {t.dontKnow}
+          </span>
+          {marked === 'ved' && (
+            <span className="quiz-tag" aria-hidden="true">
+              {t.answerOf(player.name)}
+            </span>
+          )}
+        </button>
         <WideButton
           icon="peek"
           words={t.show}
@@ -406,14 +459,16 @@ export function QuizTable({
             }
             actWide(() => {
               act(() => {
-                reveal(show(game, marked));
+                reveal(player, show(game, marked));
               });
             });
           }}
         />
       </TurnActions>
     );
-  })();
+  };
+
+  const actions = player === null ? togetherActions() : ownActions(player);
 
   const count = (id: string) => dealtTo(game, id);
   const asCount = game.seats.length >= counted.players && game.each > counted.each;
@@ -422,7 +477,7 @@ export function QuizTable({
     const right = marks.filter((mark) => mark === 'right').length;
     return {
       player: person(id),
-      label: t.seat(person(id).name, right, marks.length - right, id === player.id),
+      label: t.seat(person(id).name, right, marks.length - right, id === player?.id),
       under: <Marks marks={marks} of={count(id)} count={asCount} />,
     };
   });
@@ -438,7 +493,7 @@ export function QuizTable({
         <TurnStrip
           label={t.players}
           seats={seats}
-          active={player.id}
+          active={player?.id ?? ''}
           badge={<Icon name="speak" />}
         />
       </div>
@@ -452,23 +507,42 @@ export function QuizTable({
             exit={{ opacity: 0, x: -motionTokens.quiz.aside }}
             transition={motionTokens.arrive}
           >
-            <QuizCard
-              player={player}
-              card={card}
-              question={question}
-              count={t.countOf(countOf(game, now.place), dealtTo(game, card.player))}
-              chosen={marked}
-              shown={shown}
-              verdict={result !== null}
-              nudges={nudges}
-              headingRef={headingRef}
-              onChoose={choose}
-            />
+            {player === null ? (
+              <TogetherCard
+                question={question as Guess}
+                shown={game.shown || card.result !== null}
+                players={game.contest ? game.seats.map(person) : null}
+                hit={hit}
+                headingRef={headingRef}
+                onHit={(id, on) => {
+                  act(() => {
+                    onChange(withHit(game, id, on));
+                  }, false);
+                }}
+              />
+            ) : (
+              <QuizCard
+                player={player}
+                card={card}
+                question={question}
+                count={t.countOf(countOf(game, now.place), ownCount(game, now.place))}
+                chosen={marked}
+                shown={shown}
+                verdict={result !== null}
+                nudges={nudges}
+                headingRef={headingRef}
+                onChoose={choose}
+              />
+            )}
           </motion.div>
         </AnimatePresence>
         <AnimatePresence>
           {note === now.place && (
-            <TurnNote key="note" player={player} words={c.turn(player.name)} />
+            <TurnNote
+              key="note"
+              player={player}
+              words={player === null ? t.everyoneGuesses : c.turn(player.name)}
+            />
           )}
         </AnimatePresence>
       </div>

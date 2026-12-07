@@ -18,7 +18,7 @@ import { answerOf } from '../Card';
 import { levelInfo, levels } from '../levels';
 import { text } from '../text';
 import { topics } from '../topics';
-import { lists, retired, type Level, type Question } from '.';
+import { lists, retired, together, type Level, type Question } from '.';
 
 /**
  * The fewest questions a level must hold. The research asks near 200 a level and at least 100
@@ -63,7 +63,8 @@ const wordsOf = (words: string) =>
     .filter((word) => word !== '');
 
 const written = levels.flatMap((level) => lists[level].map((question) => ({ level, question })));
-const all = written.map(({ question }) => question);
+/** The levels' questions, and the numbers for the whole car ("Alle gætter"), written for level 5. */
+const all: readonly Question[] = [...written.map(({ question }) => question), ...together];
 const id = /^([a-z]+)-(\d{3})$/;
 
 /** Each choice of a question with three, the right one first. */
@@ -85,6 +86,20 @@ describe('the questions', () => {
       expect(Number(number), question.id).toBeGreaterThan(level * 100);
       expect(Number(number), question.id).toBeLessThan(level * 100 + 100);
       expect(seen.has(question.id), question.id).toBe(false);
+      seen.add(question.id);
+    }
+  });
+
+  it('number the whole car’s numbers "alle-" and a number, at level 5, used once', () => {
+    const seen = new Set<string>();
+    const asked = new Set(written.map(({ question }) => question.question));
+    expect(together.length).toBeGreaterThanOrEqual(minimum);
+    for (const question of together) {
+      expect(question.id).toMatch(/^alle-\d{3}$/);
+      expect(question.level, question.id).toBe(guessFrom);
+      expect(question.kind, question.id).toBe('gaet');
+      expect(seen.has(question.id), question.id).toBe(false);
+      expect(asked.has(question.question), question.id).toBe(false);
       seen.add(question.id);
     }
   });

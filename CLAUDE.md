@@ -99,15 +99,15 @@ game builds on them, and everything must stay smooth on a phone.
      more than one player, it names a winner on the shared rosette and the others' places.
      Games that are a contest by nature, as Meyer and Yatzy, are unchanged.
 5. Quiz på køreturen, trivia for the car: for the whole family, each player at their own level,
-   as the owner decided, and a contest only when turned on; near 200 questions a level (at
-   least 100), for a long drive, and each player's questions answered right the first time
+   as the owner decided, and a contest only when turned on; 300 questions a level (at
+   least 100), for long drives, and each player's questions answered right the first time
    ticked on their profile, as Diktat's words are. Nine levels (about 3–5 years up to experts),
    topics mixed and any turned off at the setup, only trivia for now. Designed before
    it was built, as
    Diktat was: `docs/quiz-design.md` holds the owner's wishes and decisions, `docs/quiz-spec.md`
    the interface (revised after a usability and a visual critic, every recommendation in its
    last section accepted by the owner), and `docs/quiz-research.md` the levels, topics and the
-   rules for questions. Built (see its section), with 200 questions at each of the
+   rules for questions. Built (see its section), with 300 questions at each of the
    nine levels, written for what Danes of each level's age know.
 6. A separate, more intimate card game for couples. It never mixes with Parkort, and nothing
    about it may be reachable by the children; how it is kept apart is decided with the owner.
@@ -401,7 +401,8 @@ game builds on them, and everything must stay smooth on a phone.
   right chime), as the owner asked, plain, with nothing under them (the shared
   `src/ui/TurnActions.tsx`, the stamp `src/ui/Stamp.tsx`); "Fortryd" takes the last judgement back
   until the next card is turned; "Næste ord" with a knock. Every change waits `settleMs` for a
-  second tap, written once in `src/ui/useSettle.ts` for every turn-based game to come.
+  second tap, written once in `src/ui/useSettle.ts` for every turn-based game to come; what
+  a table does a moment later, let go if it closes first, is `src/ui/useLater.ts`.
 - The end (`DiktatEnd.tsx`, on the shared `src/ui/PracticeEnd.tsx`): "Godt gået!" for everyone under
   a printed star, with how many words they spelled together, never a winner or a rank; then a
   corrected dictation sheet in seat order, each player with their stars and their words. "Prøv dem
@@ -450,7 +451,7 @@ game builds on them, and everything must stay smooth on a phone.
   separator, "1948", never "1.948"). A "Vidste
   du?" fact explains the answer, from level 3 on every question, and every question names its
   source. Nine levels (`levels.ts`), each with whom it suits and an example that is never dealt,
-  each holding 200 questions (December 2026; the owner then chose 300 a level, so it lasts),
+  each holding 300 questions (December 2026, as the owner chose, so it lasts),
   each fact checked by its writer and again by a
   second reader, the levels checked against each other so none asks what another already does
   (where two did, the higher level's was replaced). A question belongs at a level only if most
@@ -504,8 +505,16 @@ game builds on them, and everything must stay smooth on a phone.
   next level, never taking it by itself, once every question is ticked or on a strong
   record, 9 of the last 10 right at their level over at least two games (`strongRecord`).
 - "Alle gætter" (spec §12), accepted by the owner, and chosen again (December 2026) as the way
-  everyone answers at once, the reader tapping those who were right: offered only when every
-  player is at level 5 or above.
+  everyone answers at once, the reader tapping those who were right. Built: a switch on the
+  setup, off by default and offered only when every player is at level 5 or above
+  (`togetherFits`), ends each round with a number for the whole car from its own list
+  (`questions/together.ts`, ids "alle-001", never dealt at a level), dealt as the levels' are
+  and never one the group heard lately. Its card has no one's turn ("Alle gætter", the people
+  icon); "Vis svaret / Når alle har gættet" shows the number large with its unit, its margin
+  and "Vidste du?"; without a contest it judges no one and gives no marks; in a contest a face
+  for each player, "Hvem var inden for 25?", is tapped for each within it, several allowed,
+  each a right answer and everyone else a missed one, counted once the table moves on.
+  "Fortryd" hides the number again and clears the marks. Nothing of it is ticked on a profile.
 - Its colours are terracotta and pale parchment; small text on them keeps 4.5 : 1 in every game,
   checked by `src/contrast.test.ts` from the tokens in `src/app.css`.
 
