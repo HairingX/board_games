@@ -1,5 +1,5 @@
 import * as ticks from '../../lib/ticks';
-import { isLevel, offered, type Level } from './levels';
+import { isLevel, levels, type Level } from './levels';
 import { questionOf, questionsAt } from './questions';
 
 /**
@@ -135,10 +135,10 @@ function strong(settings: PlayerSettings): boolean {
 
 /**
  * The next level, offered at the end, never taken by itself: once every question of the level
- * played, the player's own, is ticked, or on a strong record there; only a level that is written.
+ * played, the player's own, is ticked, or on a strong record there.
  */
 export function nextLevel(settings: PlayerSettings, played: Level): Level | null {
-  const next = offered.find((level) => level > played);
+  const next = levels.find((level) => level > played);
   if (settings.level !== played || next === undefined) return null;
   return progress(settings, played).all || strong(settings) ? next : null;
 }

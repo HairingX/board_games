@@ -28,6 +28,21 @@ vi.mock('./questions/level3', async () => ({
 vi.mock('./questions/level4', async () => ({
   level4: (await import('../../../tests/koretur')).level4,
 }));
+vi.mock('./questions/level5', async () => ({
+  level5: (await import('../../../tests/koretur')).level5,
+}));
+vi.mock('./questions/level6', async () => ({
+  level6: (await import('../../../tests/koretur')).level6,
+}));
+vi.mock('./questions/level7', async () => ({
+  level7: (await import('../../../tests/koretur')).level7,
+}));
+vi.mock('./questions/level8', async () => ({
+  level8: (await import('../../../tests/koretur')).level8,
+}));
+vi.mock('./questions/level9', async () => ({
+  level9: (await import('../../../tests/koretur')).level9,
+}));
 
 const ida: Profile = { id: 'ida', name: 'Ida', role: 'barn', color: 'ochre' };
 const bo: Profile = { id: 'bo', name: 'Bo', role: 'barn', color: 'terracotta' };
@@ -188,12 +203,11 @@ describe('setting up the quiz', () => {
     expect(within(seat).getByRole('button', { name: 'Lettere niveau' })).toBeDisabled();
     fireEvent.click(within(seat).getByRole('button', { name: 'Sværere niveau' }));
     expect(onSettings).toHaveBeenLastCalledWith(1, own(2));
-    // A grown-up's own level is not written yet, so they play at the nearest that is.
     const grownUp = within(row('Far')).getByRole('group', { name: 'Fars niveau' });
-    expect(grownUp).toHaveTextContent('Niveau 4');
-    expect(grownUp).toHaveTextContent('ca. 2.–3. klasse');
+    expect(grownUp).toHaveTextContent('Niveau 8');
+    expect(grownUp).toHaveTextContent('for voksne');
     fireEvent.click(within(grownUp).getByRole('button', { name: 'Lettere niveau' }));
-    expect(onSettings).toHaveBeenLastCalledWith(2, own(3));
+    expect(onSettings).toHaveBeenLastCalledWith(2, own(7));
     row('Ida');
     click('Flyt Ida en plads tilbage');
     expect(last(onChange).seats).toEqual(['bo', 'ida', 'far']);
@@ -207,7 +221,7 @@ describe('setting up the quiz', () => {
     const guest = row('Anna');
     fireEvent.click(within(guest).getByRole('button', { name: 'Lettere niveau' }));
     expect(onSettings).not.toHaveBeenCalled();
-    expect(last(onChange).levels).toEqual({ 'gaest-anna': 3 });
+    expect(last(onChange).levels).toEqual({ 'gaest-anna': 7 });
     expect(guest).not.toHaveTextContent('klaret');
   });
 
@@ -295,7 +309,7 @@ describe('setting up the quiz', () => {
   it('deals each player their questions and remembers them on their profile', () => {
     const { onChange, onSettings } = open(withEach(newGame(['ida', 'gaest-anna']), 3), {
       people: [ida, anna],
-      settings: [own(4), own(8)],
+      settings: [own(4), own(4)],
     });
     tap('Start quizzen');
     const game = last(onChange);

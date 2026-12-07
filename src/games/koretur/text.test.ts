@@ -14,6 +14,21 @@ vi.mock('./questions/level3', async () => ({
 vi.mock('./questions/level4', async () => ({
   level4: (await import('../../../tests/koretur')).level4,
 }));
+vi.mock('./questions/level5', async () => ({
+  level5: (await import('../../../tests/koretur')).level5,
+}));
+vi.mock('./questions/level6', async () => ({
+  level6: (await import('../../../tests/koretur')).level6,
+}));
+vi.mock('./questions/level7', async () => ({
+  level7: (await import('../../../tests/koretur')).level7,
+}));
+vi.mock('./questions/level8', async () => ({
+  level8: (await import('../../../tests/koretur')).level8,
+}));
+vi.mock('./questions/level9', async () => ({
+  level9: (await import('../../../tests/koretur')).level9,
+}));
 
 describe('the quiz’s messages', () => {
   it('fill in the values in Danish', () => {

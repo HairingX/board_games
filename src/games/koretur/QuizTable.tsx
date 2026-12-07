@@ -44,7 +44,7 @@ import {
   type Game,
   type Said,
 } from './game';
-import { playable, type Level } from './levels';
+import type { Level } from './levels';
 import {
   progress,
   withDealt,
@@ -132,7 +132,7 @@ export function QuizTable({
   const indexOf = (id: string) => players.findIndex((player) => player.id === id);
   const settingsOf = (id: string) => settings[indexOf(id)] as PlayerSettings;
   const levelOf = (id: string): Level =>
-    playable((isGuest(id) ? game.levels[id] : undefined) ?? settingsOf(id).level);
+    (isGuest(id) ? game.levels[id] : undefined) ?? settingsOf(id).level;
   /** A player's settings changed, kept on their profile; a guest has none kept. */
   const keep = (id: string, next: PlayerSettings) => {
     if (!isGuest(id)) onSettings(indexOf(id), next);

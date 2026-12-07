@@ -17,7 +17,7 @@ import {
   withTopic,
   type Game,
 } from './game';
-import { levelInfo, offered, type Level } from './levels';
+import { levelInfo, levels, type Level } from './levels';
 import { text } from './text';
 import { Topics } from './Topics';
 
@@ -30,8 +30,8 @@ function suitsOf(t: (typeof text)['da'], level: Level): string {
 }
 
 /**
- * The quiz's level step, for the players new to it: the levels whose questions are written, each
- * with whom it suits and its own example question, nothing chosen.
+ * The quiz's level step, for the players new to it: every level, each with whom it suits and
+ * its own example question, nothing chosen.
  */
 export function QuizLevelStep({
   header,
@@ -47,7 +47,7 @@ export function QuizLevelStep({
     <LevelStep
       header={header}
       players={players}
-      choices={offered.map((level) => ({
+      choices={levels.map((level) => ({
         level,
         suits: suitsOf(t, level),
         example: <span lang="da">{levelInfo[level].example}</span>,
@@ -76,8 +76,7 @@ interface Props {
  * Before the quiz: who answers, in turn order, one compact row each that opens to change their
  * level, move them or count their level afresh; how many questions each; for more than one,
  * whether they compete, off unless turned on; and the topics, rarely changed, folded to one line
- * after them. Only the levels whose questions are
- * written are offered. The setup scrolls, and the start sticks at its foot.
+ * after them. The setup scrolls, and the start sticks at its foot.
  */
 export function Setup({
   header,
@@ -106,14 +105,14 @@ export function Setup({
         players={players}
         levelOf={(id) => {
           const level = levelOf(id);
-          const at = offered.indexOf(level);
+          const at = levels.indexOf(level);
           return {
             level,
             suits: suitsOf(t, level),
             example: levelInfo[level].example,
             through: progressOf(id, level),
-            easier: offered[at - 1],
-            harder: offered[at + 1],
+            easier: levels[at - 1],
+            harder: levels[at + 1],
           };
         }}
         words={{ progress: t.progress, allDone: t.levelDone, resetQuestion: t.resetQuestion }}

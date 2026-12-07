@@ -63,9 +63,7 @@ const wordsOf = (words: string) =>
     .map((word) => word.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, ''))
     .filter((word) => word !== '');
 
-const written = levels.flatMap((level) =>
-  (lists[level] ?? []).map((question) => ({ level, question })),
-);
+const written = levels.flatMap((level) => lists[level].map((question) => ({ level, question })));
 const all = written.map(({ question }) => question);
 const id = /^([a-z]+)-(\d{3})$/;
 
@@ -74,13 +72,9 @@ const choicesOf = (question: Question) =>
   question.kind === 'valg' ? [question.answer, ...question.wrong] : [];
 
 describe('the questions', () => {
-  it('hold enough questions at every level written', () => {
-    for (const level of levels) {
-      const list = lists[level];
-      if (list !== undefined)
-        expect(list.length, `level ${String(level)}`).toBeGreaterThanOrEqual(minimum);
-    }
-    expect(all.length).toBeGreaterThan(0);
+  it('hold enough questions at every level', () => {
+    for (const level of levels)
+      expect(lists[level].length, `level ${String(level)}`).toBeGreaterThanOrEqual(minimum);
   });
 
   it('each have an id of its topic, numbered from its level’s hundred, used once', () => {
@@ -180,7 +174,7 @@ describe('the questions', () => {
 
   it('do not make the right answer the longest choice too often', () => {
     for (const level of levels) {
-      const asked = (lists[level] ?? []).filter((question) => question.kind === 'valg');
+      const asked = lists[level].filter((question) => question.kind === 'valg');
       if (asked.length < countedFrom) continue;
       const longest = asked.filter((question) =>
         question.wrong.every((wrong) => question.answer.length > wrong.length),
@@ -260,7 +254,7 @@ describe('the questions on the narrowest card', () => {
       for (const locale of locales)
         expect(exampleFits(`${common[locale].forExample} ${example}`), example).toBe(true);
       expect(unknownIn(example), example).toEqual([]);
-      expect((lists[level] ?? []).map((question) => question.question)).not.toContain(example);
+      expect(lists[level].map((question) => question.question)).not.toContain(example);
     }
   });
 });

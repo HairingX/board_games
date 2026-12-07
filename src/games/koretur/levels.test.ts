@@ -1,5 +1,5 @@
 import { describe, it, vi, expect } from 'vitest';
-import { isLevel, offered, playable } from './levels';
+import { isLevel, levels } from './levels';
 import { questionsAt } from './questions';
 
 // The game's tests play the research's samples, never the lists as they are written.
@@ -15,6 +15,21 @@ vi.mock('./questions/level3', async () => ({
 vi.mock('./questions/level4', async () => ({
   level4: (await import('../../../tests/koretur')).level4,
 }));
+vi.mock('./questions/level5', async () => ({
+  level5: (await import('../../../tests/koretur')).level5,
+}));
+vi.mock('./questions/level6', async () => ({
+  level6: (await import('../../../tests/koretur')).level6,
+}));
+vi.mock('./questions/level7', async () => ({
+  level7: (await import('../../../tests/koretur')).level7,
+}));
+vi.mock('./questions/level8', async () => ({
+  level8: (await import('../../../tests/koretur')).level8,
+}));
+vi.mock('./questions/level9', async () => ({
+  level9: (await import('../../../tests/koretur')).level9,
+}));
 
 describe('the quiz’s levels', () => {
   it('are one to nine', () => {
@@ -24,13 +39,7 @@ describe('the quiz’s levels', () => {
     expect(isLevel('3')).toBe(false);
   });
 
-  it('are offered once their questions are written', () => {
-    expect(offered.length).toBeGreaterThan(0);
-    for (const level of offered) expect(questionsAt(level).length).toBeGreaterThan(0);
-  });
-
-  it('play a level not yet written at the nearest that is, the easier first', () => {
-    for (const level of offered) expect(playable(level)).toBe(level);
-    expect(playable(9)).toBe(offered.at(-1));
+  it('each hold questions', () => {
+    for (const level of levels) expect(questionsAt(level).length).toBeGreaterThan(0);
   });
 });

@@ -1,5 +1,4 @@
 import { describe, it, vi, expect } from 'vitest';
-import { offered } from './levels';
 import {
   nextLevel,
   playerKey,
@@ -28,6 +27,21 @@ vi.mock('./questions/level3', async () => ({
 }));
 vi.mock('./questions/level4', async () => ({
   level4: (await import('../../../tests/koretur')).level4,
+}));
+vi.mock('./questions/level5', async () => ({
+  level5: (await import('../../../tests/koretur')).level5,
+}));
+vi.mock('./questions/level6', async () => ({
+  level6: (await import('../../../tests/koretur')).level6,
+}));
+vi.mock('./questions/level7', async () => ({
+  level7: (await import('../../../tests/koretur')).level7,
+}));
+vi.mock('./questions/level8', async () => ({
+  level8: (await import('../../../tests/koretur')).level8,
+}));
+vi.mock('./questions/level9', async () => ({
+  level9: (await import('../../../tests/koretur')).level9,
 }));
 
 const fresh = { recent: [], ticked: [], lately: [], games: 0 };
@@ -104,12 +118,11 @@ describe('a player’s quiz settings', () => {
     expect(withoutLevel(settings, 3)).toBe(settings);
   });
 
-  it('offer the next level written, once every question is ticked or on a strong record', () => {
+  it('offer the next level, once every question is ticked or on a strong record', () => {
     expect(nextLevel(at(1), 1)).toBeNull();
     expect(nextLevel({ ...at(1), ticked: ids(1) }, 1)).toBe(2);
     expect(nextLevel({ ...at(2), ticked: ids(1) }, 1)).toBeNull();
-    const last = offered.at(-1) ?? 1;
-    expect(nextLevel({ ...at(last), ticked: ids(last) }, last)).toBeNull();
+    expect(nextLevel({ ...at(9), ticked: ids(9) }, 9)).toBeNull();
     const record = (right: number, games: number) =>
       Array.from({ length: strongRecord.of }, (_, n) => ({
         right: n < right,

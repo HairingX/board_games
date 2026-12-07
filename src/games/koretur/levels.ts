@@ -1,4 +1,4 @@
-import { questionsAt, type Level } from './questions';
+import type { Level } from './questions';
 
 export type { Level } from './questions';
 
@@ -36,15 +36,3 @@ export const levelInfo: Readonly<Record<Level, LevelInfo>> = {
   8: { guide: 'adult', example: 'Hvilken farve har en rubin?' },
   9: { guide: 'expert', example: 'Hvad måler et barometer?' },
 };
-
-/** The levels whose questions are written, and so offered; the rest follow one at a time. */
-export const offered: readonly Level[] = levels.filter((level) => questionsAt(level).length > 0);
-
-/**
- * The level a player plays at: their own, or, where it is not yet written, the nearest that is,
- * the easier first. Their own is kept, so they move up once it is written.
- */
-export function playable(level: Level): Level {
-  const distance = (one: Level) => Math.abs(one - level);
-  return offered.reduce((best, one) => (distance(one) < distance(best) ? one : best));
-}

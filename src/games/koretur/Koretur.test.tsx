@@ -7,7 +7,7 @@ import type { GameProps } from '../../lib/games';
 import { saves } from '../../lib/saves';
 import { newGame, type Game } from './game';
 import Koretur from './Koretur';
-import { offered } from './levels';
+import { levels } from './levels';
 import { playerKey } from './players';
 
 const anna: Profile = { id: 'gaest-anna', name: 'Anna', role: 'voksen', color: 'olive' };
@@ -41,6 +41,21 @@ vi.mock('./questions/level3', async () => ({
 }));
 vi.mock('./questions/level4', async () => ({
   level4: (await import('../../../tests/koretur')).level4,
+}));
+vi.mock('./questions/level5', async () => ({
+  level5: (await import('../../../tests/koretur')).level5,
+}));
+vi.mock('./questions/level6', async () => ({
+  level6: (await import('../../../tests/koretur')).level6,
+}));
+vi.mock('./questions/level7', async () => ({
+  level7: (await import('../../../tests/koretur')).level7,
+}));
+vi.mock('./questions/level8', async () => ({
+  level8: (await import('../../../tests/koretur')).level8,
+}));
+vi.mock('./questions/level9', async () => ({
+  level9: (await import('../../../tests/koretur')).level9,
 }));
 
 describe('Quiz på køreturen', () => {
@@ -77,9 +92,9 @@ describe('Quiz på køreturen', () => {
     render(<Opened players={[mille, far, anna]} go={go} />);
     expect(await screen.findByRole('heading', { name: 'Vælg niveau' })).toBeInTheDocument();
     expect(go).toHaveBeenLastCalledWith(['niveau'], { replace: true });
-    // Only the levels whose questions are written are offered, nothing chosen.
+    // Every level is offered, nothing chosen.
     const fars = screen.getByRole('radiogroup', { name: 'Fars niveau' });
-    expect(within(fars).getAllByRole('radio')).toHaveLength(offered.length);
+    expect(within(fars).getAllByRole('radio')).toHaveLength(levels.length);
     expect(
       within(fars).getByRole('radio', { name: 'Niveau 4, ca. 2.–3. klasse' }),
     ).toHaveAccessibleDescription('fx Hvor sidder lungerne?');
