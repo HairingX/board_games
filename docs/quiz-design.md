@@ -38,6 +38,14 @@ designer's spec and mock-ups, reviewed by a usability and a visual critic, then 
 - A contest only when turned on ("Konkurrence" on the setup, off by default, for two or more):
   then a winner and places at the end. Off, each plays only against themselves.
 - No speech from the phone, as for every game: a grown-up reads aloud.
+- For Danish children, as the owner found after trying the first lists (December 2026): "vi
+  skal huske det er til danskere... altså ikke mange 0. klasser ved at Frihedsgudinden blev
+  givet af Frankrig... det virker til at viden man skal have er meget upræcis til alderen." A
+  question belongs at a level only if most ordinary Danish children of that age know it, or
+  can reason it out, from their life in Denmark: home, daycare and school, Danish nature,
+  food, traditions, places and children's TV; foreign things only where Danish children of
+  that age meet them. Levels 1–4 were gone through question by question against this, and
+  those that failed were retired and replaced.
 - Near 200 questions a level, at least 100, so a long drive never runs out; more is welcome.
 - What each player answered right is remembered on their profile, as Diktat's ticks: a
   question answered right the first time is ticked for that player for good; the questions not

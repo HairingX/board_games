@@ -107,8 +107,8 @@ game builds on them, and everything must stay smooth on a phone.
    Diktat was: `docs/quiz-design.md` holds the owner's wishes and decisions, `docs/quiz-spec.md`
    the interface (revised after a usability and a visual critic, every recommendation in its
    last section accepted by the owner), and `docs/quiz-research.md` the levels, topics and the
-   rules for questions. Built, in beta (see its section), with the research's sample questions
-   for levels 1–4 while the lists are written.
+   rules for questions. Built, in beta (see its section), with 200 questions at each of
+   levels 1–4, written for what Danish children of each age know.
 6. A separate, more intimate card game for couples. It never mixes with Parkort, and nothing
    about it may be reachable by the children; how it is kept apart is decided with the owner.
 7. Coins and dice, as the owner asked ("først coin"): first a coin to toss (done: Plat eller
@@ -449,9 +449,12 @@ game builds on them, and everything must stay smooth on a phone.
   only levels with questions are offered, and a player whose own level is not yet written plays
   at the nearest that is (`playable`), keeping their own. Levels 1–4 hold 200 questions each
   (December 2026), each fact checked by its writer and again by a second reader, the levels
-  checked against each other so none asks what another already does; levels 5–9 follow, one
-  at a time, as the owner chose, and a new level is one line in `questions/index.ts`. The
-  test asks at least 100 a level (`minimum`). The game's own tests play the research's
+  checked against each other so none asks what another already does, and gone through again
+  for Danish children, as the owner found too many asked what no child of the age knows ("vi
+  skal huske det er til danskere"): a question belongs at a level only if most ordinary Danish
+  children of that age know it, or can reason it out, from their life in Denmark. Levels 5–9
+  follow, one at a time, as the owner chose, and a new level is one line in
+  `questions/index.ts`. The test asks at least 100 a level (`minimum`). The game's own tests play the research's
   samples (`tests/koretur.ts`), never the lists, so a corrected question breaks no test.
 - Lengths are measured, not counted, as the owner accepted: `questions.test.ts` sets every
   question, choice, verdict, open answer and level example in the card of the narrowest phones,

@@ -308,11 +308,10 @@ Since 1 January 2025 only the competence goals of Fælles Mål bind; the new _fa
 above are drafts to take effect in 2027/28. They are a guide to what children have met, not a
 list to test.
 
-The levels follow the owner's ages. The age helper the games share (`schoolGrade` in
-`src/family/age.ts`) gives grade −1 for the year before 0. klasse, so a child's first level
-can be suggested from their birthday as in Diktat: grade −2 or below level 1, −1 level 2, 0–1
-level 3, 2–3 level 4, 4–5 level 5, 6–7 level 6, 8 and up level 7, a grown-up level 8; level 9
-only by choice.
+The levels follow the owner's ages. Each level says whom it suits, and that is only a guide:
+no level is suggested from a player's age; the parents choose it by hand (`docs/quiz-design.md`).
+A question belongs at a level only if most ordinary Danish children of that age know it, or can
+reason it out, from their life in Denmark, as the owner asked.
 
 ### Level 1: ca. 3–5 år
 
