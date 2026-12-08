@@ -113,6 +113,11 @@ From `docs/regnespil-research.md` and the wider literature on games for learning
   old prices start afresh, once, with the club, as the owner chose over keeping them ("ellers
   så spiller de jo kun 3 gange, så er de færdige"): the one exception to nothing bought being
   taken away, made by the list of prices a profile was filled under (`economy`).
+- **Decided (owner, December 2026).** The whole game starts afresh: everything played so far
+  was only tried out ("vi må gerne blanke alle spilledata for det spil, det var bare test").
+  Its saves' edition is raised to 2, so every save of Regnespil is cleared once on each phone as
+  the app opens (`freshen` in `src/lib/editions.ts`), and each player chooses their level and
+  difficulty again on the level step.
 - **Decided (owner, December 2026).** "Prøv dele af spillet" is only for trying parts of the
   game, a pure test: nothing of it is kept, neither the fight tried nor its coins.
 
@@ -654,3 +659,5 @@ Kept as close to the owner's words as possible, newest last, so none is forgotte
 - Otherwise they only play three times and then they are done; that does not hold. (Asked
   whether the purses and weapons from the old prices should start afresh: both, coins and
   weapons.)
+- Regnespil can start over from the beginning; how is up to the build. All play data for the
+  game may be blanked, since it was only a test.

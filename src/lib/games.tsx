@@ -94,6 +94,12 @@ export interface GameInfo {
   /** Where the game saved before players were chosen; the first group to play takes it over. */
   formerSaveKey?: string;
   /**
+   * The edition of the game's saves, 1 when none is given. Raised, every save of the game is
+   * cleared once on each phone as the app opens, so it starts afresh (`freshen` in
+   * `editions.ts`).
+   */
+  edition?: number;
+  /**
    * Whether the game is still being built: offered only while beta is on in the settings,
    * marked as in development, so the family can try it as it grows.
    */
@@ -155,6 +161,8 @@ export const games: readonly GameInfo[] = [
     players: { min: 1, max: 6, progress: 'hver' },
     colors: { card: '#1f4e5a', accent: '#e9c46a' },
     beta: true,
+    // Its first saves were only tried out, so it starts afresh, as the owner chose.
+    edition: 2,
     going: async (read, saveKey, players) =>
       (await import('../games/regnespil/journey')).journeyGoing(read, saveKey, players),
     Screen: lazy(() => import('../games/regnespil/Regnespil')),

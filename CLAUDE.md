@@ -603,6 +603,11 @@ game builds on them, and everything must stay smooth on a phone.
   weapons bought under the old ones started afresh, once, with the club, as the owner chose
   ("ellers så spiller de jo kun 3 gange, så er de færdige"): the list of prices a profile was
   filled under is saved with it (`economy` in `weapons.ts`), and one older starts afresh.
+  Then the owner chose to start the whole game afresh, as everything played so far was only
+  tried out ("vi må gerne blanke alle spilledata for det spil, det var bare test"): its
+  `edition` is 2, so every save of Regnespil (levels, difficulties, heroes, purses, weapons,
+  journeys and fights) is cleared once on each phone, and each player is asked their level
+  again.
   The weapons owned are kept on the profile (`owned`) for good; on the setup the player
   chooses among them only, in a row to scroll as the heroes are, never a grid, and the row
   ends at the shop. The shop (`Shop.tsx`, rules in `shop.ts`) opens whenever the players like,
@@ -1063,6 +1068,10 @@ game builds on them, and everything must stay smooth on a phone.
 - After each save, made from a tap, the app asks the browser to keep its saves
   (`src/lib/persistence.ts`): a browser tab asks only once ever, an installed app until granted.
   It is a request, never a promise, on every platform.
+- A game whose saves must start afresh, as when what was saved was only tried out, has its
+  `edition` raised (`src/lib/games.tsx`): as the app opens, before any game is shown, every
+  save under the game's id is cleared once on each phone, and the editions seen are kept under
+  `udgaver` (`freshen` in `src/lib/editions.ts`).
 - On an iPhone, the Home Screen app is exempt from Safari's deletion of data unused for seven
   days, but keeps its own saves apart from Safari's. The home screen says so, and offers backups
   (`src/lib/backup.ts`): every save in one JSON file, which also moves games between browsers.

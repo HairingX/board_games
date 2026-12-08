@@ -9,6 +9,7 @@ import { I18nProvider, useMessages } from './i18n/I18n';
 import { ErrorBoundary } from './ui/ErrorBoundary';
 import { GameFrameProvider } from './ui/GameFrame';
 import { betaSaveKey, reviveBeta } from './lib/beta';
+import { freshen } from './lib/editions';
 import { gameSaveKey, games as allGames, gameTheme, type GameInfo } from './lib/games';
 import { useOfflineStatus } from './lib/offline';
 import { usePausedWhenHidden } from './lib/sound/visibility';
@@ -90,6 +91,13 @@ function Shell({ games }: { games: readonly GameInfo[] }) {
   const [beta, setBeta] = useSaved(betaSaveKey, reviveBeta);
   /** The guests of games under way, so a game they are in goes on after a reload. */
   const [guests, setGuests] = useSaved(guestsSaveKey, reviveGuests);
+  /** Whether the saves of a game made afresh are cleared, so no game reads them first. */
+  const [fresh, setFresh] = useState(false);
+  useEffect(() => {
+    void freshen(saves, games).then(() => {
+      setFresh(true);
+    });
+  }, [games]);
   /** The players who last asked to change, so "Hvem er med?" begins with them chosen. */
   const [lastPlayers, setLastPlayers] = useState<{ game: string; ids: readonly string[] }>();
   /** The games offered: those still being built only while beta is on. */
@@ -205,18 +213,14 @@ function Shell({ games }: { games: readonly GameInfo[] }) {
           <Message text={t.noSuchPage} />
         );
       case 'game': {
-        // A game still being built waits until it is known whether beta is on.
-        if (
-          beta === undefined &&
-          games.some((game) => game.beta === true && game.id === route.id)
-        ) {
-          return null;
-        }
+        // A game waits until the saves of an older edition are cleared, and it is known whether
+        // beta is on and who the guests are, so a game still being built, or one with guests,
+        // opens where it was.
+        if (!fresh || beta === undefined || guests === undefined) return null;
         const game = playable.find((candidate) => candidate.id === route.id);
         if (!game?.Screen) return <Message text={t.noSuchGame} />;
-        /** The guests a game may know of; a game that takes them waits until they are read. */
+        /** The guests a game may know of. */
         const known = game.guests === true ? guests : [];
-        if (known === undefined) return null;
         const players = playersFor(game, route.players, [...family.profiles, ...known]);
         /** Starts the game with these players, once a save from before they were chosen is theirs. */
         const start = (chosen: readonly Profile[], replace = false) => {

@@ -72,7 +72,7 @@ describe('App', () => {
     expect(screen.queryByText('Jeres gemte spil')).not.toBeInTheDocument();
 
     goTo('#/spil/voksenspil');
-    expect(screen.getByText('Det spil findes ikke.')).toBeInTheDocument();
+    expect(await screen.findByText('Det spil findes ikke.')).toBeInTheDocument();
 
     goTo('#/');
     click('Mille, skift spiller');
@@ -129,7 +129,7 @@ describe('App', () => {
     await startAs('Far', [fakeGame]);
 
     goTo('#/spil/testspil');
-    expect(screen.getByRole('heading', { name: 'Hvem er med?' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Hvem er med?' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Testspil' })).toHaveTextContent('🎲Testspil');
     expect(scrollTo).toHaveBeenCalledWith(0, 0);
     click(/^Mille/);
@@ -142,7 +142,7 @@ describe('App', () => {
     expect(window.location.hash).toBe('#/spil/testspil/far+mille/videre');
 
     goTo('#/spil/testspil');
-    expect(screen.getByRole('heading', { name: 'Hvem er med?' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Hvem er med?' })).toBeInTheDocument();
   });
 
   it('lets others play instead from inside a game, saying whether they go on or begin', async () => {
@@ -220,7 +220,7 @@ describe('App', () => {
     expect(await screen.findByText(/Spillere: Far, Anders/)).toBeInTheDocument();
     // A game that takes no guests does not know them.
     goTo('#/spil/testspil/far+gaest-anders');
-    expect(screen.getByRole('heading', { name: 'Hvem er med?' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Hvem er med?' })).toBeInTheDocument();
     await saves.remove('gaester');
   });
 
@@ -244,7 +244,7 @@ describe('App', () => {
   ])('asks who joins when the address names %s', async (_what, hash) => {
     await startAs('Far', [fakeGame, grownUpGame]);
     goTo(hash);
-    expect(screen.getByRole('heading', { name: 'Hvem er med?' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Hvem er med?' })).toBeInTheDocument();
   });
 
   it('starts a game for one at once for whoever is on the home screen', async () => {
@@ -351,7 +351,7 @@ describe('App', () => {
   it('says so when the hash names no game or page', async () => {
     await startAs('Far', [fakeGame]);
     goTo('#/spil/findes-ikke');
-    expect(screen.getByText('Det spil findes ikke.')).toBeInTheDocument();
+    expect(await screen.findByText('Det spil findes ikke.')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Tilbage til forsiden' })).toHaveAttribute(
       'href',
       '#/',
