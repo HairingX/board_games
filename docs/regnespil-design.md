@@ -539,3 +539,19 @@ Kept as close to the owner's words as possible, newest last, so none is forgotte
   their grade" in section 1 and the first build.)
 - Options rarely changed fold to one line that opens to change them (the quiz's topics, the
   house rules of Meyer and Yatzy); settings used often stay in sight. (Decided and built.)
+- The children very much want the game made better, with the features talked about. Coins
+  should buy something that really has an effect, or looks, cosmetics, all sorts. But once the
+  children can spend their coins on something, they will be sad if it is suddenly taken away
+  again, or if it has no effect; so only what can be kept should be offered. Wings for the
+  heroes, bought, so they can fly and take new roads: not only left and right but also up,
+  opening roads they otherwise could not take. More stretches: they have finished the first
+  and found it fine. The son missed an unknown road, one you simply go out on without knowing
+  what you come to, with some gambling in it, good or bad. After the giant slime, perhaps
+  three roads: one towards something glowing like lava, one towards water, and so on, so a
+  world can be chosen; or three roads that split, so you do not know what you come to. A side
+  road, simply a road going off to the side: taking it leads out on some mission, perhaps back
+  to the same place you came from, a detour to search for something and come back; perhaps a
+  picture of a chest and an arrow to the side. They find the game fairly fun and like doing
+  the sums (at swimming), so the way of playing is fine. They would like to customise a
+  little: how they attack, for example a spear, magic or a bow, chosen by them. Only what can
+  be supported well, nothing ugly or hacked together.
