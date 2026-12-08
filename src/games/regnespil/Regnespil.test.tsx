@@ -191,17 +191,9 @@ describe('Regnespil', () => {
     expect(go).toHaveBeenCalledWith([fightPlace, bossPlace]);
   });
 
-  it('fights the boss in its place, beginning afresh from a save against another monster', async () => {
-    const task = { sum: [3, '+', 4], answer: 7, choices: [6, 7, 8], near: 2 };
+  it('fights the giant slime in its place, to try', async () => {
     await saves.write('regnespil/far', { level: 13, difficulty: 'svær', hero: 'Knight', coins: 0 });
     await saves.write('regnespil/mille', { level: 1, difficulty: 'let', hero: 'Monkey', coins: 0 });
-    await saves.write('regnespil/kamp/far+mille', {
-      fight: { health: 4, lives: 1, outcome: 'fighting', last: 'struck' },
-      lives: 3,
-      activeId: 'mille',
-      task,
-      recent: [],
-    });
     render(
       <Regnespil
         players={[far, mille]}
@@ -244,54 +236,43 @@ describe('Regnespil', () => {
     expect(go).toHaveBeenCalledWith([]);
   });
 
-  it('puts a victory’s coins in the player’s purse, kept on their profile', async () => {
-    const task = { sum: [1, '+', 1], answer: 2, choices: [1, 2, 3], near: 2 };
+  it('keeps nothing of a fight tried, neither the fight nor its coins', async () => {
     await saves.write('regnespil/mille', { level: 1, difficulty: 'let', hero: 'Monkey', coins: 4 });
+    // A fight tried before this was decided is never gone on with.
     await saves.write('regnespil/kamp/mille', {
       fight: { health: 10, lives: 1, outcome: 'fighting', last: 'struck' },
       lives: 2,
       activeId: 'mille',
-      task,
+      task: { sum: [1, '+', 1], answer: 2, choices: [1, 2, 3], near: 2 },
       recent: [],
     });
     render(<Regnespil players={[mille]} saveKey="regnespil" place={[fightPlace]} go={vi.fn()} />);
-    fireEvent.click(await screen.findByRole('button', { name: '2' }));
-    await waitFor(async () => {
-      expect(await saves.read('regnespil/mille')).toMatchObject({ coins: 7 });
-    });
-  });
-
-  it('goes on with a saved fight when it is opened again, and begins afresh without its player', async () => {
-    // Its own players' difficulties, whatever other tests saved: hard and easy, 4 and 2 lives.
-    await saves.write('regnespil/far', { level: 13, difficulty: 'svær', hero: 'Knight', coins: 0 });
-    await saves.write('regnespil/mille', { level: 1, difficulty: 'let', hero: 'Monkey', coins: 0 });
-    const task = { sum: [3, '+', 4], answer: 7, choices: [6, 7, 8], near: 2 };
-    const fight = { health: 4, lives: 1, outcome: 'fighting', last: 'struck' };
-    await saves.write('regnespil/kamp/far+mille', {
-      fight,
-      lives: 3,
-      activeId: 'mille',
-      task,
-      recent: [],
-    });
-    const { unmount } = render(
-      <Regnespil players={[far, mille]} saveKey="regnespil" place={[fightPlace]} go={vi.fn()} />,
-    );
-    expect(await screen.findByRole('img', { name: 'Slimets liv: 1' })).toBeInTheDocument();
-    expect(screen.getByRole('img', { name: '3 plus 4' })).toBeInTheDocument();
-    unmount();
-    await saves.write('regnespil/kamp/far+mille', {
-      fight,
-      lives: 3,
-      activeId: 'oscar',
-      task,
-      recent: [],
-    });
-    render(
-      <Regnespil players={[far, mille]} saveKey="regnespil" place={[fightPlace]} go={vi.fn()} />,
-    );
-    expect(await screen.findByRole('img', { name: 'Slimets liv: 6' })).toBeInTheDocument();
-  });
+    expect(await screen.findByRole('img', { name: 'Slimets liv: 2' })).toBeInTheDocument();
+    // Right answers win the fight against the slime's two lives at Let, once it has been
+    // dodged when it strikes back; each answer to a new sum.
+    let before = '';
+    for (let turn = 0; turn < 6 && !screen.queryByText(/er besejret!/); turn++) {
+      const sum = await screen.findByRole(
+        'img',
+        { name: /^\d+ (plus|minus) \d+$/ },
+        { timeout: 6000 },
+      );
+      await waitFor(
+        () => {
+          expect(sum.getAttribute('aria-label')).not.toBe(before);
+        },
+        { timeout: 6000 },
+      );
+      before = sum.getAttribute('aria-label') as string;
+      const [a, sign, b] = before.split(' ');
+      const right = sign === 'plus' ? Number(a) + Number(b) : Number(a) - Number(b);
+      fireEvent.click(screen.getByRole('button', { name: String(right) }));
+      await new Promise((resolve) => setTimeout(resolve, 1500));
+    }
+    expect(await screen.findByText(/er besejret!/, {}, { timeout: 6000 })).toBeInTheDocument();
+    expect(await saves.read('regnespil/mille')).toMatchObject({ coins: 4 });
+    expect(await saves.read('regnespil/kamp/mille')).toMatchObject({ lives: 2, recent: [] });
+  }, 30000);
 
   it('fights in the clearing, and goes back to the setup', async () => {
     const { go } = open([fightPlace]);

@@ -780,7 +780,9 @@ game builds on them, and everything must stay smooth on a phone.
     diving down it one by one (the `dive` act) and the dog after them, the hole left glinting, and "Kapitel 1 er klaret!" shows the treasures found, the next chapter's
     silver dog as a dark shape with a lock, "Til start", and, quieter, the chapter again
     (`JourneyEnd.tsx`). The quick fight, the giant slime and the listening test are folded
-    away on the setup under "Prøv dele af spillet".
+    away on the setup under "Prøv dele af spillet", only for the owner to try parts of the
+    game: nothing of them is kept, as the owner decided ("Det er ren test"), so a fight tried
+    is begun afresh every time and its coins never reach a purse.
   - Each screen has its music, chosen by the game (`Regnespil.tsx`), a fight its own as it
     begins (`Fight.tsx`): the film the pack's "1 - Adventure Begin", the map and chests "23 -
     Road", fights "17 - Fight", the end "13 - Mystical", chosen by their titles, for the owner

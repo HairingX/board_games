@@ -102,6 +102,8 @@ From `docs/regnespil-research.md` and the wider literature on games for learning
   from a bag of money on the map and at the end of the weapons' row on the setup. Built:
   club 0, spear 4, bow 5, wand 6, sword 9, flame sword 15 coins (a chapter gives 15 a player);
   a weapon is picked, then bought or used with the big button.
+- **Decided (owner, December 2026).** "Prøv dele af spillet" is only for trying parts of the
+  game, a pure test: nothing of it is kept, neither the fight tried nor its coins.
 
 ## 4. Progression
 
@@ -627,3 +629,5 @@ Kept as close to the owner's words as possible, newest last, so none is forgotte
   the overview map: tap one's figure, icon or name, and choose things there, some greyed out if
   one cannot afford them; unlock, buy, and put things on. A dedicated shop one goes to, or one
   opened whenever, was left open.
+- "Prøv dele af spillet" should of course not persist: it is only there if the owner wants to
+  try parts of the game, so it must not save all sorts of things. It is a pure test.

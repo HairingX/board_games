@@ -37,7 +37,11 @@ import { Shop } from './Shop';
 import { music, type Mixed } from './sounds';
 import { gearOf } from './treasures';
 
-/** The game's place while a quick fight is on; its start is choosing levels and difficulties. */
+/**
+ * The game's place while a quick fight is tried; its start is choosing levels and difficulties.
+ * A fight tried is only a test, as the owner decided: nothing of it is kept, neither the fight
+ * nor its coins.
+ */
 export const fightPlace = 'kamp';
 
 /** The fight's own place when it is against the giant slime boss, while the game is tried. */
@@ -112,7 +116,6 @@ export default function Regnespil({ players, saveKey, place, go }: GameProps) {
   const newcomers = players.filter((_, index) => kept?.[index] === undefined);
   const shown = useLevelStep(place, go, kept && newcomers.length > 0);
   const [levels, setLevels] = useSoundLevels();
-  const [savedFight, saveFight] = useSaved(fightSaveKey(saveKey, players), reviveFight);
   const [journey, saveJourney] = useSaved(journeySaveKey(saveKey, players), reviveJourney);
   const [journeyFight, saveJourneyFight] = useSaved(
     fightSaveKey(adventureKey(saveKey), players),
@@ -147,14 +150,7 @@ export default function Regnespil({ players, saveKey, place, go }: GameProps) {
     else sound.stopMusic();
   }, [tune]);
 
-  if (
-    !kept ||
-    shown === 'wait' ||
-    !levels ||
-    savedFight === undefined ||
-    journey === undefined ||
-    journeyFight === undefined
-  ) {
+  if (!kept || shown === 'wait' || !levels || journey === undefined || journeyFight === undefined) {
     return null;
   }
 
@@ -294,16 +290,15 @@ export default function Regnespil({ players, saveKey, place, go }: GameProps) {
       );
     case fightPlace: {
       const foe: Foe = place[1] === bossPlace ? 'giantSlime' : 'slime';
+      // Only a test: begun afresh every time it is opened, and its coins never reach a purse.
       return (
         <Fight
           players={players}
           settings={settings}
-          // A save against another monster, or whose player is no longer at the table, is
-          // begun afresh.
-          saved={goesOn(savedFight, players, foe)}
+          saved={null}
           foe={foe}
-          onSave={saveFight}
-          onCoins={onCoins}
+          onSave={() => undefined}
+          onCoins={() => undefined}
           onBack={back}
           aside={aside}
         />
