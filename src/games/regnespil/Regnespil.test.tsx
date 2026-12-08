@@ -15,6 +15,7 @@ import Regnespil, {
   listeningPlace,
   shopPlace,
 } from './Regnespil';
+import { economy } from './weapons';
 
 beforeEach(async () => {
   // Far and Mille have played before: their levels and difficulties are kept on their profiles.
@@ -97,11 +98,12 @@ describe('Regnespil', () => {
       weapon: 'kølle',
       hero: suggestHero(far),
       coins: 0,
+      economy,
     });
   });
 
   it('keeps each player’s level, difficulty, weapon and hero on their profile', async () => {
-    await saves.write('regnespil/mille', { level: 1, difficulty: 'let', owned: ['bue'] });
+    await saves.write('regnespil/mille', { level: 1, difficulty: 'let', owned: ['bue'], economy });
     open();
     await screen.findByRole('heading', { name: 'Regnespil' });
     const milles = playerPart('Mille');
@@ -124,6 +126,7 @@ describe('Regnespil', () => {
         weapon: 'bue',
         hero: 'KnightGold',
         coins: 0,
+        economy,
       });
     });
   });
@@ -142,7 +145,7 @@ describe('Regnespil', () => {
   });
 
   it('buys a weapon in the shop, kept on the profile and used at once', async () => {
-    await saves.write('regnespil/mille', { level: 1, difficulty: 'let', coins: 22 });
+    await saves.write('regnespil/mille', { level: 1, difficulty: 'let', coins: 22, economy });
     const { go } = open([shopPlace, 'mille']);
     expect(await screen.findByRole('radio', { name: 'Mille' })).toBeChecked();
     fireEvent.click(screen.getByRole('button', { name: 'Spyd, 20 mønter' }));

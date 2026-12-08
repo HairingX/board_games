@@ -7,6 +7,7 @@ import { SoundEngine } from '../../lib/sound/engine';
 import type { PlayerSettings } from './players';
 import { Shop } from './Shop';
 import { sounds } from './sounds';
+import { economy } from './weapons';
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -19,6 +20,7 @@ const fars: PlayerSettings = {
   weapon: 'spyd',
   hero: 'Knight',
   coins: 30,
+  economy,
 };
 const milles: PlayerSettings = {
   level: 1,
@@ -27,6 +29,7 @@ const milles: PlayerSettings = {
   weapon: 'kølle',
   hero: 'Monkey',
   coins: 0,
+  economy,
 };
 
 /** The shop for Far and Mille, their settings changing as they shop. */

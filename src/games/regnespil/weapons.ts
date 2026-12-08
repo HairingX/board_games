@@ -29,6 +29,14 @@ export const firstWeapon: Weapon = 'kølle';
  * nothing at all, the second the cheapest, the spear; the others come after, rising to the
  * flame sword, the finest, some seven times through.
  */
+/**
+ * Which list of prices a purse was filled and weapons bought under. When the prices are made
+ * over, as the owner did once the first were bought out far too soon (December 2026), the number
+ * goes up, and every player's purse and weapons bought before start afresh, once, with the club
+ * (`reviveSettings` in `players.ts`).
+ */
+export const economy = 2;
+
 export const prices: Readonly<Record<Weapon, number>> = {
   kølle: 0,
   spyd: 20,

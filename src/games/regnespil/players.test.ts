@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { far, mille } from '../../../tests/family';
 import { heroes, suggestHero } from './heroes';
 import { reviveSettings, startAt } from './players';
+import { economy } from './weapons';
 
 describe('startAt', () => {
   it('starts at the level and difficulty chosen by hand, with a club and an empty purse', () => {
@@ -11,6 +12,7 @@ describe('startAt', () => {
       owned: ['kølle'],
       weapon: 'kølle',
       coins: 0,
+      economy,
     });
     expect(startAt(mille, 2, 'let')).toMatchObject({ level: 2, difficulty: 'let' });
   });
@@ -34,18 +36,33 @@ describe('reviveSettings', () => {
       weapon: 'spyd',
       hero: 'Samurai',
       coins: 12,
+      economy,
     };
     expect(reviveSettings(saved, mille)).toEqual(saved);
   });
 
+  it('starts a purse and weapons bought under older prices afresh, with the club', () => {
+    const saved = {
+      level: 7,
+      difficulty: 'mellem',
+      owned: ['kølle', 'spyd', 'flammesværd'],
+      weapon: 'flammesværd',
+      hero: 'Samurai',
+      coins: 38,
+    };
+    const fresh = { owned: ['kølle'], weapon: 'kølle', coins: 0, economy };
+    expect(reviveSettings(saved, mille)).toEqual({ ...saved, ...fresh });
+    expect(reviveSettings({ ...saved, economy: economy - 1 }, mille)).toMatchObject(fresh);
+  });
+
   it('always owns the club, and keeps only weapons the game has, from the cheapest', () => {
-    const saved = { level: 7, difficulty: 'mellem', owned: ['sværd', 'økse', 'spyd'] };
+    const saved = { level: 7, difficulty: 'mellem', owned: ['sværd', 'økse', 'spyd'], economy };
     expect(reviveSettings(saved, mille)?.owned).toEqual(['kølle', 'spyd', 'sværd']);
     expect(reviveSettings({ ...saved, owned: 'sværd' }, mille)?.owned).toEqual(['kølle']);
   });
 
   it('uses the club when the weapon saved is not one owned', () => {
-    const saved = { level: 7, difficulty: 'mellem', owned: ['spyd'] };
+    const saved = { level: 7, difficulty: 'mellem', owned: ['spyd'], economy };
     expect(reviveSettings({ ...saved, weapon: 'bue' }, mille)?.weapon).toBe('kølle');
     expect(reviveSettings({ ...saved, weapon: 'økse' }, mille)?.weapon).toBe('kølle');
   });
@@ -58,16 +75,19 @@ describe('reviveSettings', () => {
       weapon: 'kølle',
       hero: suggestHero(mille),
       coins: 0,
+      economy,
     });
-    expect(reviveSettings({ level: 7, difficulty: 'mellem', coins: -3 }, mille)?.coins).toBe(0);
+    expect(
+      reviveSettings({ level: 7, difficulty: 'mellem', coins: -3, economy }, mille)?.coins,
+    ).toBe(0);
     expect(reviveSettings({ level: 7, difficulty: 'mellem', hero: 'Boy' }, mille)?.hero).toBe(
       suggestHero(mille),
     );
   });
 
   it('makes a sword saved before into its difficulty, with only the club, as weapons are bought', () => {
-    const before = (sword: string) => reviveSettings({ level: 3, sword, coins: 5 }, mille);
-    expect(before('træ')).toMatchObject({ difficulty: 'let', weapon: 'kølle', coins: 5 });
+    const before = (sword: string) => reviveSettings({ level: 3, sword }, mille);
+    expect(before('træ')).toMatchObject({ difficulty: 'let', weapon: 'kølle' });
     expect(before('jern')).toMatchObject({ difficulty: 'mellem', weapon: 'kølle' });
     expect(before('flamme')).toMatchObject({
       difficulty: 'svær',

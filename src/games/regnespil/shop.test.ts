@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { PlayerSettings } from './players';
 import { buy, lacking, standingOf, wear } from './shop';
-import { prices, weapons } from './weapons';
+import { economy, prices, weapons } from './weapons';
 
 const milla: PlayerSettings = {
   level: 2,
@@ -10,6 +10,7 @@ const milla: PlayerSettings = {
   weapon: 'bue',
   hero: 'Monkey',
   coins: 25,
+  economy,
 };
 
 describe('the shop', () => {

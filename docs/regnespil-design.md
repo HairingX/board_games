@@ -109,7 +109,10 @@ From `docs/regnespil-research.md` and the wider literature on games for learning
   som helst. Anden gennemgang måske det billigste." Prices: spear 20, bow 30, wand 40, sword 60,
   flame sword 100, so the first time through buys nothing, the second the spear, and the flame
   sword takes some seven. Small numbers, as children count coins, rather than thousands; all of
-  it is a table to tune (`rewards`, `prices`).
+  it is a table to tune (`rewards`, `prices`). The purses filled and weapons bought under the
+  old prices start afresh, once, with the club, as the owner chose over keeping them ("ellers
+  så spiller de jo kun 3 gange, så er de færdige"): the one exception to nothing bought being
+  taken away, made by the list of prices a profile was filled under (`economy`).
 - **Decided (owner, December 2026).** "Prøv dele af spillet" is only for trying parts of the
   game, a pure test: nothing of it is kept, neither the fight tried nor its coins.
 
@@ -648,3 +651,6 @@ Kept as close to the owner's words as possible, newest last, so none is forgotte
   too. And we must show how much things cost.
 - It must be much dearer. The first time through should not afford anything at all; the
   second perhaps the cheapest. Just put the prices up a good deal more.
+- Otherwise they only play three times and then they are done; that does not hold. (Asked
+  whether the purses and weapons from the old prices should start afresh: both, coins and
+  weapons.)

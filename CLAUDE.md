@@ -599,7 +599,10 @@ game builds on them, and everything must stay smooth on a phone.
   prices rising, so the players save up a long time, as the owner decided (`prices`: spear 20,
   bow 30, wand 40, sword 60, flame sword 100; a chapter gives each player thirteen or
   fourteen), so the first time through buys nothing at all, the second the spear, and the
-  flame sword, the finest, takes some seven.
+  flame sword, the finest, takes some seven. When the prices were raised, every purse and the
+  weapons bought under the old ones started afresh, once, with the club, as the owner chose
+  ("ellers så spiller de jo kun 3 gange, så er de færdige"): the list of prices a profile was
+  filled under is saved with it (`economy` in `weapons.ts`), and one older starts afresh.
   The weapons owned are kept on the profile (`owned`) for good; on the setup the player
   chooses among them only, in a row to scroll as the heroes are, never a grid, and the row
   ends at the shop. The shop (`Shop.tsx`, rules in `shop.ts`) opens whenever the players like,

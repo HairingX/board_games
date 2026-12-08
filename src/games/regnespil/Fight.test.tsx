@@ -18,6 +18,7 @@ import { gearOf } from './treasures';
 import type { SavedFight } from './fightSave';
 import type { PlayerSettings } from './players';
 import { hits, sounds, victoryLength } from './sounds';
+import { economy } from './weapons';
 
 const click = (name: string | RegExp) => {
   fireEvent.click(screen.getByRole('button', { name }));
@@ -35,7 +36,7 @@ afterEach(() => {
 
 /** A fight with the sums made the same every time: at level 1 "1 + 1", at level 7 "12 · 2". */
 function open(
-  chosen: readonly (Omit<PlayerSettings, 'hero' | 'coins' | 'weapon' | 'owned'> &
+  chosen: readonly (Omit<PlayerSettings, 'hero' | 'coins' | 'weapon' | 'owned' | 'economy'> &
     Partial<PlayerSettings>)[] = [{ level: 1, difficulty: 'mellem' }],
   players: readonly Profile[] = [mille],
   saved: SavedFight | null = null,
@@ -48,6 +49,7 @@ function open(
     owned: ['kølle', 'sværd'],
     weapon: 'sværd',
     coins: 0,
+    economy,
     ...one,
   }));
   const onCoins = vi.fn<(gains: readonly number[]) => void>();
@@ -719,6 +721,7 @@ describe('Fight', () => {
             weapon: 'sværd',
             hero: 'Samurai',
             coins: 0,
+            economy,
           },
         ]}
         saved={null}
