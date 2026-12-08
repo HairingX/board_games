@@ -13,16 +13,16 @@ import {
   type Fight,
 } from './battle';
 import { gearOf } from './treasures';
-import { monsterLives } from './swords';
+import { monsterLives, type Difficulty } from './difficulty';
 import type { Verdict } from './tasks';
 
-/** The fight after these answers, one after another, all with the sword, the monster without whims. */
-const after = (fight: Fight, verdicts: readonly Verdict[], sword = 'jern' as const) =>
-  verdicts.reduce((now, verdict) => answerFight(now, verdict, sword, () => 0), fight);
+/** The fight after these answers, one after another, all at the difficulty, the monster without whims. */
+const after = (fight: Fight, verdicts: readonly Verdict[], difficulty: Difficulty = 'mellem') =>
+  verdicts.reduce((now, verdict) => answerFight(now, verdict, difficulty, () => 0), fight);
 
 describe('a fight', () => {
-  it('starts with five hearts, and the monster as tough as every sword together', () => {
-    expect(startFight(monsterLives(['træ', 'jern']))).toEqual({
+  it('starts with five hearts, and the monster as tough as every difficulty together', () => {
+    expect(startFight(monsterLives(['let', 'mellem']))).toEqual({
       health: fullHealth,
       lives: 5,
       outcome: 'fighting',
@@ -42,40 +42,40 @@ describe('a fight', () => {
       powerAt: powerAfter,
       guards: 0,
     });
-    expect(monsterLives(['træ'])).toBe(2);
-    expect(monsterLives(['flamme', 'træ'])).toBe(6);
+    expect(monsterLives(['let'])).toBe(2);
+    expect(monsterLives(['svær', 'let'])).toBe(6);
   });
 
   it('lets treasures help: a heart more, a power stroke sooner, a blow turned aside', () => {
     const gear = gearOf(['heartJar', 'powerRing', 'guardCharm']);
     const helped = startFight(4, slimePlan, gear);
     expect(helped).toMatchObject({ health: fullHealth + 2, maxHealth: fullHealth + 2, guards: 1 });
-    const twice = answerFight(answerFight(helped, 'right', 'jern'), 'right', 'jern');
+    const twice = answerFight(answerFight(helped, 'right', 'mellem'), 'right', 'mellem');
     expect(twice).toMatchObject({ last: 'smashed', lives: 1, combo: 0 });
     // The charm takes the first blow that would cost hearts, and then no more.
-    const turned = answerFight(helped, 'far', 'jern');
+    const turned = answerFight(helped, 'far', 'mellem');
     expect(turned).toMatchObject({ last: 'guarded', health: fullHealth + 2, guards: 0 });
-    expect(answerFight(turned, 'far', 'jern')).toMatchObject({ last: 'bumped' });
+    expect(answerFight(turned, 'far', 'mellem')).toMatchObject({ last: 'bumped' });
     // A parry that costs nothing leaves the charm for a blow that does.
-    expect(answerFight(helped, 'close', 'træ')).toMatchObject({ last: 'parried', guards: 1 });
-    expect(reachedHero(helped, 'flamme')).toMatchObject({ last: 'guarded', guards: 0 });
+    expect(answerFight(helped, 'close', 'let')).toMatchObject({ last: 'parried', guards: 1 });
+    expect(reachedHero(helped, 'svær')).toMatchObject({ last: 'guarded', guards: 0 });
   });
 
   it('strikes the monster on a right answer, and is won when it has no lives left', () => {
-    const once = answerFight(startFight(3), 'right', 'jern');
+    const once = answerFight(startFight(3), 'right', 'mellem');
     expect(once).toMatchObject({ lives: 2, last: 'struck', outcome: 'fighting', round: 1 });
-    expect(answerFight(startFight(1), 'right', 'jern')).toMatchObject({
+    expect(answerFight(startFight(1), 'right', 'mellem')).toMatchObject({
       lives: 0,
       outcome: 'won',
     });
   });
 
-  it('costs what the sword says: the wooden sword forgives a close answer', () => {
+  it('costs what the difficulty says: easy forgives a close answer', () => {
     const fight = startFight(3);
-    expect(answerFight(fight, 'close', 'træ')).toMatchObject({ health: 10, last: 'parried' });
-    expect(answerFight(fight, 'far', 'træ')).toMatchObject({ health: 9, last: 'bumped' });
-    expect(answerFight(fight, 'close', 'jern')).toMatchObject({ health: 9, last: 'nicked' });
-    expect(answerFight(fight, 'far', 'flamme')).toMatchObject({ health: 8, last: 'bumped' });
+    expect(answerFight(fight, 'close', 'let')).toMatchObject({ health: 10, last: 'parried' });
+    expect(answerFight(fight, 'far', 'let')).toMatchObject({ health: 9, last: 'bumped' });
+    expect(answerFight(fight, 'close', 'mellem')).toMatchObject({ health: 9, last: 'nicked' });
+    expect(answerFight(fight, 'far', 'svær')).toMatchObject({ health: 8, last: 'bumped' });
   });
 
   it('announces the monster strikes back every third turn, two to attack and one to defend', () => {
@@ -104,7 +104,7 @@ describe('a fight', () => {
     // Right, right, a dodge, and the next stroke is a power stroke.
     const charged = after(fight, ['right', 'right', 'right']);
     expect(charged).toMatchObject({ combo: powerAfter, lives: 7, last: 'dodged' });
-    expect(answerFight(charged, 'right', 'jern')).toMatchObject({
+    expect(answerFight(charged, 'right', 'mellem')).toMatchObject({
       last: 'smashed',
       lives: 7 - powerStroke,
       combo: 0,
@@ -119,38 +119,38 @@ describe('a fight', () => {
 
   it('lets a wounded monster go to eat, the more likely the more it is hurt', () => {
     const hurt = { ...startFight(4), lives: 3 };
-    expect(answerFight(hurt, 'close', 'jern', () => 0.99).hungry).toBe(false);
+    expect(answerFight(hurt, 'close', 'mellem', () => 0.99).hungry).toBe(false);
     const wounded = { ...startFight(4), lives: 1, rageAt: 0 };
-    expect(answerFight(wounded, 'close', 'jern', () => 0).hungry).toBe(true);
+    expect(answerFight(wounded, 'close', 'mellem', () => 0).hungry).toBe(true);
     const halfway = { ...startFight(4), lives: 2, rageAt: 0 };
-    expect(answerFight(halfway, 'close', 'jern', () => 0).hungry).toBe(false);
-    expect(answerFight(halfway, 'close', 'jern', () => 0.5).hungry).toBe(true);
-    expect(answerFight({ ...wounded, berries: 0 }, 'close', 'jern', () => 0).hungry).toBe(false);
+    expect(answerFight(halfway, 'close', 'mellem', () => 0).hungry).toBe(false);
+    expect(answerFight(halfway, 'close', 'mellem', () => 0.5).hungry).toBe(true);
+    expect(answerFight({ ...wounded, berries: 0 }, 'close', 'mellem', () => 0).hungry).toBe(false);
   });
 
   it('lets a right answer strike a hungry monster before it eats, and any other let it eat', () => {
     const hungry = { ...startFight(4), lives: 1, hungry: true, combo: 1 };
-    expect(answerFight(hungry, 'right', 'jern', () => 0)).toMatchObject({ outcome: 'won' });
-    const fed = answerFight(hungry, 'far', 'flamme', () => 0);
+    expect(answerFight(hungry, 'right', 'mellem', () => 0)).toMatchObject({ outcome: 'won' });
+    const fed = answerFight(hungry, 'far', 'svær', () => 0);
     expect(fed).toMatchObject({ last: 'fed', lives: 2, berries: 1, health: 10, combo: 0 });
     // Never twice in a row.
     expect(fed.hungry).toBe(false);
     const raging = { ...hungry, enraged: true, rageAt: 2 };
-    expect(answerFight({ ...raging, lives: 2 }, 'far', 'jern', () => 0)).toMatchObject({
+    expect(answerFight({ ...raging, lives: 2 }, 'far', 'mellem', () => 0)).toMatchObject({
       lives: 3,
       enraged: true,
       threat: true,
     });
-    const full = answerFight({ ...hungry, lives: 4 }, 'close', 'jern', () => 0);
+    const full = answerFight({ ...hungry, lives: 4 }, 'close', 'mellem', () => 0);
     expect(full).toMatchObject({ last: 'fed', lives: 4, combo: 1 });
   });
 
   it('grows the bush’s berries back every few turns, up to what it holds', () => {
     const bare = { ...startFight(9), berries: 0, round: bush.regrowEvery - 1 };
-    expect(answerFight(bare, 'close', 'jern', () => 0).berries).toBe(1);
+    expect(answerFight(bare, 'close', 'mellem', () => 0).berries).toBe(1);
     const full = { ...bare, berries: bush.berries };
-    expect(answerFight(full, 'close', 'jern', () => 0).berries).toBe(bush.berries);
-    expect(answerFight({ ...bare, round: 0 }, 'close', 'jern', () => 0).berries).toBe(0);
+    expect(answerFight(full, 'close', 'mellem', () => 0).berries).toBe(bush.berries);
+    expect(answerFight({ ...bare, round: 0 }, 'close', 'mellem', () => 0).berries).toBe(0);
   });
 
   it('raises a boss’s shield at its share of lives, which right answers break and a power stroke shatters', () => {
@@ -158,18 +158,18 @@ describe('a fight', () => {
     const boss = startFight(9, plan);
     expect(boss).toMatchObject({ rageAt: 6, shieldAt: 3, berries: 0, shield: 0 });
     const low = { ...boss, lives: 4, rageAt: 0 };
-    const raised = answerFight(low, 'right', 'jern', () => 0);
+    const raised = answerFight(low, 'right', 'mellem', () => 0);
     expect(raised).toMatchObject({ lives: 3, shield: shieldPieces, shieldRaised: true });
-    const chipped = answerFight({ ...raised, threat: false }, 'right', 'jern', () => 0);
+    const chipped = answerFight({ ...raised, threat: false }, 'right', 'mellem', () => 0);
     expect(chipped).toMatchObject({ lives: 3, shield: shieldPieces - 1, last: 'shielded' });
     const last = { ...chipped, shield: 1, threat: false, combo: 0 };
-    expect(answerFight(last, 'right', 'jern', () => 0)).toMatchObject({
+    expect(answerFight(last, 'right', 'mellem', () => 0)).toMatchObject({
       shield: 0,
       last: 'shattered',
       combo: 1,
     });
     const powered = { ...chipped, threat: false, combo: powerAfter - 1 };
-    expect(answerFight(powered, 'right', 'jern', () => 0)).toMatchObject({
+    expect(answerFight(powered, 'right', 'mellem', () => 0)).toMatchObject({
       shield: 0,
       lives: 3,
       last: 'shattered',
@@ -177,32 +177,32 @@ describe('a fight', () => {
     });
     // The shield rises once only.
     const broken = { ...raised, shield: 0, threat: false };
-    expect(answerFight(broken, 'right', 'jern', () => 0)).toMatchObject({ lives: 2, shield: 0 });
+    expect(answerFight(broken, 'right', 'mellem', () => 0)).toMatchObject({ lives: 2, shield: 0 });
   });
 
   it('lets a right answer dodge the blow, and any other take what far off costs', () => {
     const threatened = after(startFight(9), ['right', 'right']);
-    expect(answerFight(threatened, 'right', 'jern')).toMatchObject({
+    expect(answerFight(threatened, 'right', 'mellem')).toMatchObject({
       health: 10,
       lives: 7,
       last: 'dodged',
     });
-    expect(answerFight(threatened, 'close', 'jern')).toMatchObject({ health: 8, last: 'hit' });
-    expect(answerFight(threatened, 'far', 'træ')).toMatchObject({ health: 9, last: 'hit' });
+    expect(answerFight(threatened, 'close', 'mellem')).toMatchObject({ health: 8, last: 'hit' });
+    expect(answerFight(threatened, 'far', 'let')).toMatchObject({ health: 9, last: 'hit' });
   });
 
-  it('lets a monster that reaches the hero strike only with the flame sword', () => {
+  it('lets a monster that reaches the hero strike only at the hard difficulty', () => {
     const fight = { ...startFight(3), combo: 2 };
-    expect(reachedHero(fight, 'jern')).toBe(fight);
-    expect(reachedHero(fight, 'flamme')).toMatchObject({ health: 8, last: 'hit', combo: 2 });
+    expect(reachedHero(fight, 'mellem')).toBe(fight);
+    expect(reachedHero(fight, 'svær')).toMatchObject({ health: 8, last: 'hit', combo: 2 });
     const over = { ...fight, outcome: 'lost' } as const;
-    expect(reachedHero(over, 'flamme')).toBe(over);
+    expect(reachedHero(over, 'svær')).toBe(over);
   });
 
   it('lets the hero rest when the hearts are gone, and stays over', () => {
     let fight = { ...startFight(3), health: 1 };
-    fight = answerFight(fight, 'far', 'jern');
+    fight = answerFight(fight, 'far', 'mellem');
     expect(fight).toMatchObject({ health: 0, outcome: 'lost' });
-    expect(answerFight(fight, 'right', 'jern')).toBe(fight);
+    expect(answerFight(fight, 'right', 'mellem')).toBe(fight);
   });
 });

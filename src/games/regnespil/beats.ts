@@ -17,6 +17,10 @@ import {
   smash,
   spearHeld,
   sweep,
+  stab,
+  fireBurst,
+  shotFlying,
+  shotBack,
   energy,
   energyFrom,
   flagFall,
@@ -29,6 +33,7 @@ import {
   type Staging,
 } from './clearing';
 import type { sounds } from './sounds';
+import { shots, type Shot, type Weapon } from './weapons';
 
 /*
  * The fight's beats: what is seen and heard for each thing that can happen in a fight, as
@@ -56,6 +61,14 @@ export const moments = {
   rage: 0.5,
   second: 0.12,
 } as const;
+
+/**
+ * How a weapon that shoots does it, in seconds from the hero striking: the shot leaves the hand
+ * after `release`, a monster batting one back does it at `bounce` of the time until the answer
+ * shows (it lands on the hero as it does), and one the monster got out of the way of flies on
+ * `onward` times as far.
+ */
+export const shooting = { release: 0.12, bounce: 0.55, onward: 2 } as const;
 
 /** How high a ball of slime that hits is lobbed, and how much further one jumped over flies. */
 export const spitting = { lob: 12, onward: 1.8 } as const;
@@ -149,7 +162,20 @@ export interface Moment {
   lost: boolean;
   /** Where the middle of the monster is on the stage, where a victory's flag falls. */
   middle: number;
+  /** What the hero whose turn it is strikes with; a sword if not said. */
+  weapon?: Weapon;
 }
+
+/** What the hero's weapon shoots, if it shoots. */
+const shotOf = (moment: Moment): Shot | undefined =>
+  moment.weapon === undefined ? undefined : shots.get(moment.weapon);
+
+/**
+ * Where the middle of the monster is `after` seconds into a beat, as it hurries home from where
+ * it had walked to.
+ */
+const monsterAt = (moment: Moment, after: number) =>
+  moment.middle - moment.walked * Math.max(0, 1 - after / motionTokens.act.return.seconds);
 
 const sound = (name: Sound, after = 0): Cue => ({ sound: name, after });
 const voice = (who: 'monster' | 'hero', syllables: number, after = 0): Cue => ({
@@ -182,8 +208,12 @@ function knockedOver(moment: Moment, at: number, from = 0, before: readonly Act[
   };
 }
 
-/** The hero running at the monster, striking as they reach it, and walking home. */
+/**
+ * The hero running at the monster, striking as they reach it, and walking home; or, with a
+ * weapon that shoots, shooting from where they stand.
+ */
 function strike(moment: Moment): readonly Act[] {
+  if (shotOf(moment)) return [{ kind: 'attack', at: moment.at }];
   const shown = moment.at + reveal;
   return [
     { kind: 'charge', at: moment.at, reach: reach.hero },
@@ -192,20 +222,57 @@ function strike(moment: Moment): readonly Act[] {
   ];
 }
 
+/** The weapon's sound: a slash as it lands, or the shot loosed, twice for a power stroke. */
+function swing(moment: Moment, power = false): readonly Cue[] {
+  const shot = shotOf(moment);
+  if (!shot) return [sound('slash', reveal)];
+  return [
+    sound(shot, shooting.release),
+    ...(power ? [sound(shot, shooting.release + moments.second)] : []),
+  ];
+}
+
 /** The sounds of a stroke landing, twice for a power stroke, and the monster's squeal. */
-function landing(power: boolean): readonly Cue[] {
+function landing(moment: Moment, power: boolean): readonly Cue[] {
   return [
     shout,
-    sound('slash', reveal),
+    ...swing(moment, power),
     sound('hit', reveal),
     ...(power ? [sound('hit', reveal + moments.second)] : []),
     voice('monster', 3, reveal + moments.squeal),
   ];
 }
 
-/** The cuts over the monster: a sweep, and two crossing for a power stroke. */
-const cuts = (shown: number, power: boolean): readonly Effect[] =>
-  power ? [sweep(shown), smash(shown)] : [sweep(shown)];
+/**
+ * The shots flying at the monster, to land as the answer shows, a second a moment after for a
+ * power stroke; `onward` past a monster that got out of the way; none for a weapon swung.
+ */
+function flying(moment: Moment, power = false, onward?: number): readonly Effect[] {
+  const shot = shotOf(moment);
+  if (!shot) return [];
+  const loosed = moment.at + shooting.release;
+  const one = (at: number) =>
+    shotFlying(shot, at, moment.middle, reveal - shooting.release, onward);
+  return [one(loosed), ...(power ? [one(loosed + moments.second)] : [])];
+}
+
+/**
+ * A stroke landing on the monster: a sword's or a club's sweep, a spear's thrust, an arrow, or
+ * a ball of fire bursting in flames.
+ */
+function blow(moment: Moment): readonly Effect[] {
+  const shown = moment.at + reveal;
+  const shot = shotOf(moment);
+  if (shot === 'fire') return [...flying(moment), fireBurst(shown)];
+  if (shot === 'arrow') return flying(moment);
+  return [moment.weapon === 'spyd' ? stab(shown) : sweep(shown)];
+}
+
+/** The strokes landing on the monster, and for a power stroke a second and two cuts crossing. */
+const cuts = (moment: Moment, power: boolean): readonly Effect[] =>
+  power
+    ? [...blow(moment), ...flying(moment, true).slice(1), smash(moment.at + reveal)]
+    : blow(moment);
 
 /** The treats thrown at a right answer, a second a moment after for a power stroke. */
 const treats = (moment: Moment, power: boolean): readonly Effect[] => [
@@ -230,9 +297,9 @@ export const attacks = {
       staging: {
         hero: { acts: strike(moment) },
         monster: { acts: [...hurry(moment), { kind: 'hurt', at: shown + victory.vanish }] },
-        effects: cuts(shown, power),
+        effects: cuts(moment, power),
       },
-      cues: landing(power),
+      cues: landing(moment, power),
     };
   },
   /**
@@ -245,10 +312,11 @@ export const attacks = {
       staging: {
         hero: { acts: strike(moment) },
         monster: { acts: hurry(moment) },
-        effects: [sweep(shown), ...(broken ? [puff(shown + victory.vanish)] : [])],
+        effects: [...blow(moment), ...(broken ? [puff(shown + victory.vanish)] : [])],
       },
       cues: [
         shout,
+        ...swing(moment),
         sound('clang', reveal),
         ...(broken ? [sound('hit', reveal + moments.second)] : []),
         voice('monster', broken ? 5 : 2, reveal + moments.squeal),
@@ -361,14 +429,14 @@ export const attacks = {
         },
         monster: { acts: [...hurry(moment), { kind: 'vanish', at: shown + victory.vanish }] },
         effects: [
-          ...cuts(shown, power),
+          ...cuts(moment, power),
           puff(shown + victory.puff),
           ...coinSpots.slice(0, coins).map((spot, index) => coinDrop(shown + coinAt(index), spot)),
           ...celebrate(shown + celebration.flag, celebration.fireworks, moment.middle),
         ],
       },
       cues: [
-        ...landing(power),
+        ...landing(moment, power),
         sound('victory', reveal),
         voice('hero', 6, reveal + victory.cheers[0]),
       ],
@@ -387,13 +455,42 @@ export const attacks = {
           acts: [...strike(moment), ...(nicked ? [{ kind: 'hurt', at: home } as const] : [])],
         },
         monster: { acts: [...hurry(moment), evasions[evasion](shown - moments.evade)] },
+        effects: flying(moment, false, shooting.onward),
       },
-      cues: [shout, sound('slash', reveal), voice('monster', 2, reveal + moments.squeal)],
+      cues: [shout, ...swing(moment), voice('monster', 2, reveal + moments.squeal)],
     };
   },
-  /** An answer far off: the monster hops into the hero and bounces them over. */
+  /**
+   * An answer far off: the monster hops into the hero and bounces them over; or, with a weapon
+   * that shoots, it bats the shot back at the hero, which knocks them over.
+   */
   bumped: (moment: Moment): Beat => {
     const shown = moment.at + reveal;
+    const shot = shotOf(moment);
+    if (shot) {
+      const bounce = reveal * shooting.bounce;
+      const at = monsterAt(moment, bounce);
+      return {
+        staging: {
+          hero: knockedOver(moment, shown, 0, [{ kind: 'attack', at: moment.at }]),
+          monster: {
+            acts: [...hurry(moment), { kind: 'cheer', at: moment.at + bounce - moments.hop }],
+          },
+          effects: [
+            shotFlying(shot, moment.at + shooting.release, at, bounce - shooting.release),
+            shotBack(shot, moment.at + bounce, at, reveal - bounce),
+          ],
+        },
+        cues: [
+          shout,
+          ...swing(moment),
+          voice('monster', 3, bounce - moments.hop),
+          sound('bump', bounce),
+          sound('hit', reveal),
+          voice('hero', 2, reveal + moments.ouch),
+        ],
+      };
+    }
     return {
       staging: {
         hero: knockedOver(moment, shown, reach.hero, [
@@ -416,8 +513,9 @@ export const attacks = {
       staging: {
         hero: { acts: strike(moment) },
         monster: { facing: 'right', acts: hurry(moment), sign: { sheet: 'heart', at: shown } },
+        effects: flying(moment, false, shooting.onward),
       },
-      cues: [shout, sound('slash', reveal), voice('monster', 5, reveal + moments.squeal)],
+      cues: [shout, ...swing(moment), voice('monster', 5, reveal + moments.squeal)],
     };
   },
 } as const;

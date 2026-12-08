@@ -22,7 +22,7 @@ export interface LevelChoice<L extends number> {
   example: ReactNode;
 }
 
-/** Something more each new player chooses on the step, such as the math game's sword. */
+/** Something more each new player chooses on the step, such as how hard the math game's fights are. */
 export interface MoreChoice {
   /** What it shows under a player's levels. */
   of: (player: Profile) => ReactNode;

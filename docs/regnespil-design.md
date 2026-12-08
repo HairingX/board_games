@@ -47,7 +47,7 @@ From `docs/regnespil-research.md` and the wider literature on games for learning
   which treasure, which upgrade) and _related_ (playing together). Every system below should
   feed one of these three.
 - **Flow**: challenge just above skill. About 80–90 % right is a good target. The level per
-  child and the sword per child keep each player in their own band.
+  child and the difficulty per child keep each player in their own band.
 - **Feedback**: immediate, with the right answer, never shaming. Done (green, yellow, red, the
   chimes).
 - **Rewards**: small, tied to the play, never bought with money. The research warns against
@@ -73,6 +73,24 @@ From `docs/regnespil-research.md` and the wider literature on games for learning
   (water: the tide rises and falls; lava: the floor is hot every few turns; sky: the wind pushes;
   snow: slippery, a missed stroke slides; cave: dark until a light is lit). See section 6.
 
+- **Decided (owner, December 2026).** Roads that show where they lead stand beside roads
+  marked "?", which are always unknown, taken only by those who want to gamble: behind one may
+  be a chest just round the corner with no monster, a single monster, a mega monster, or a
+  whole stretch of its own that leads back to where it left, the road then closed behind (a
+  tree fallen across it, or flooded by the waterfall that washed the heroes back). A "?" may be
+  unlucky but never takes what was bought or earned.
+
+### The shop
+
+- **Decided (owner, December 2026).** Coins buy what is kept for good on the player's profile
+  and always does something: nothing bought is ever taken away again. Two kinds, never traded
+  against each other: gear that unlocks parts of the world, saved up for (wings, or a flying
+  cloud that comes when the heroes fly and that they stand on, for the sky; a diving bell, a
+  fish body or diving tanks for under the water, perhaps with bubbles rising from the head),
+  not worn all the time but called on where the road needs it; and looks, such as a pet that
+  goes with the heroes. However gear is drawn from the pack (it has no wings), it must look
+  nice and be verified to look good enough before it is built in.
+
 ## 4. Progression
 
 Two kinds, never mixed up:
@@ -88,6 +106,15 @@ Two kinds, never mixed up:
   (owner's examples: an extra hit each round; only two answers to choose from, a diamond
   upgrade). Across runs: what is unlocked stays (weapons, heroes, roads); what was found in a
   run is that run's alone, so every run starts fresh but not from nothing.
+
+- **Decided (owner, December 2026).** How hard the fights are is no longer shown as a sword,
+  as Milas chose the flame sword for the sword, not thinking it was hard: it has a sign of its
+  own (Let, Mellem, Svær with stars for now; monsters sweet, middling and super dangerous is the
+  owner's idea for it). The weapon becomes the player's own choice of how they attack (sword,
+  spear, bow, magic), all equally strong, so no one buys an easier win. Built: Let, Mellem and
+  Svær as a sweet slime, a cross bear and a fierce flame with stars, and six weapons (club,
+  sword, flame sword, spear, bow, magic wand), the near ones run at the monster, the bow and
+  wand shoot; a player's earlier sword gives both their difficulty and their weapon.
 
 ## 5. The fight engine
 
@@ -167,13 +194,15 @@ under, a puddle that makes a slime bigger. They are part of the scene data, with
 
 ### 5.5 Difficulty knobs
 
-- **Per player**: the sword (what that player's mistakes cost, decided) and the math level.
-- **Per team**: shared hearts; monster lives from every player's sword added together (decided).
+- **Per player**: the difficulty (what that player's mistakes cost, decided; once a sword) and
+  the math level. The weapon is not difficulty: all weapons are equally strong (decided).
+- **Per team**: shared hearts; monster lives from every player's difficulty added together
+  (decided).
 - **Per world tier**: monsters' lives and hits up, heroes' upgrades stronger.
-- **Flame sword only** (decided): the monster walking towards the hero while a sum is thought
+- **Svær only** (decided; once the flame sword): the monster walking towards the hero while a sum is thought
   over, at the child's own pace and at least 15 seconds, striking when it arrives; bosses that
-  fight back (shield, warned attack, rage at half life). With the wooden and iron swords the
-  walking monster roars and steps back.
+  fight back (shield, warned attack, rage at half life). At Let and Mellem the walking monster
+  roars and steps back.
 
 ### 5.6 How a boss reads as data (sketch)
 
@@ -555,3 +584,23 @@ Kept as close to the owner's words as possible, newest last, so none is forgotte
   the sums (at swimming), so the way of playing is fine. They would like to customise a
   little: how they attack, for example a spear, magic or a bow, chosen by them. Only what can
   be supported well, nothing ugly or hacked together.
+- Fine to change the difficulty's sign from swords: Milas cared a lot that it was swords and
+  wanted the flame sword, not thinking that it was hard. So there must be a sign of how hard
+  it is; stars are fine for now, it is not what matters most. Monsters could show it too:
+  easy some sweet monsters, medium some middling monsters, hard some super dangerous ones,
+  seen in their pictures. Wings or a flying creature, either is fine, but it should be
+  something saved up for and bought in the shop: to try the sky world, they must buy the wings,
+  which gives them a drive. The shop unlocks parts of the world, while a pet or the like is
+  looks or something else; they would be sad to give up a sweet pet for a flying creature just
+  to get up into the sky. So wings are not seen all the time, but bought, and then had, to fly
+  when one likes; perhaps a flying cloud that comes when one wants to fly, and one stands on it.
+  However it is done with the library we have, it must look nice, and be verified to look good
+  enough. The same under water: a diving bell, a fish body, diving tanks, whatever is fine, so
+  one can be under the water; perhaps small air bubbles rising from the hero's head now and
+  then. A road need not always show where it goes: one can take the roads one can see ahead,
+  if one does not want to gamble, or gamble, go right and find a mega monster. A "?" is always
+  something unknown, taken if one finds it exciting, or not: a chest just round the corner and
+  no monsters, only one monster, or a whole other adventure, a stretch of its own, and then
+  back again. Such as going into a forest, far, and at its end falling down a waterfall and
+  being washed back to where one began, where some water runs; and then that path is closed,
+  by a tree falling across it or flooded by the water that washed one back.

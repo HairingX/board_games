@@ -6,7 +6,7 @@ import { useSoundLevels } from '../../lib/sound/settings';
 import { useSaved, useSavedEach } from '../../lib/useSaved';
 import { SoundMenu } from '../../ui/SoundMenu';
 import { useLevelStep } from '../../ui/useLevelStep';
-import { swordPictures } from './art';
+import { weaponPictures } from './art';
 import { Chest } from './Chest';
 import { Fight, fightMusic } from './Fight';
 import { prologue } from './film';
@@ -36,7 +36,7 @@ import { RegnespilLevelStep, Setup } from './Setup';
 import { music, type Mixed } from './sounds';
 import { gearOf } from './treasures';
 
-/** The game's place while a quick fight is on; its start is choosing levels and swords. */
+/** The game's place while a quick fight is on; its start is choosing levels and difficulties. */
 export const fightPlace = 'kamp';
 
 /** The fight's own place when it is against the giant slime boss, while the game is tried. */
@@ -90,7 +90,7 @@ function goesOn(
 
 /**
  * The math game: an adventure where sums defeat monsters, or win them over. Each player has
- * their own level and sword, kept on their profile, chosen by hand on the level step the first
+ * their own level and difficulty, kept on their profile, chosen by hand on the level step the first
  * time, as the owner decided; never from their age.
  * The adventure begins with a film and the copper dog, and goes on by a map through the
  * forest, with fights, chests and choices of road, to the hollow tree; a quick fight, the
@@ -157,7 +157,7 @@ export default function Regnespil({ players, saveKey, place, go }: GameProps) {
         onDone={(chosen) => {
           players.forEach((player, index) => {
             const own = chosen[player.id];
-            if (own) change(index, startAt(player, own.level, own.sword));
+            if (own) change(index, startAt(player, own.level, own.difficulty));
           });
         }}
       />
@@ -217,7 +217,7 @@ export default function Regnespil({ players, saveKey, place, go }: GameProps) {
           <Chest
             key={current.at}
             offers={screen.offers}
-            weapon={swordPictures[(settings[0] as PlayerSettings).sword]}
+            weapon={weaponPictures[(settings[0] as PlayerSettings).weapon]}
             onChoose={(treasure) => {
               saveJourney(treasureChosen(current, treasure));
             }}

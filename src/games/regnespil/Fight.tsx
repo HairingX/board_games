@@ -21,7 +21,7 @@ import {
   type Blow,
   type Gear,
 } from './battle';
-import { hud, swordPictures, topFrames } from './art';
+import { hud, topFrames, weaponPictures } from './art';
 import { heroFaces } from './heroes';
 import {
   aftermath,
@@ -49,6 +49,7 @@ import {
   heroAt,
   reach,
   slimeAt,
+  heldWeapons,
   type Party,
   type Staging,
 } from './clearing';
@@ -59,7 +60,7 @@ import { evasionFor, strikeFor, teaseFor } from './antics';
 import { seeds, type SavedFight } from './fightSave';
 import { monsterName } from './names';
 import { approachSeconds, withTime } from './pace';
-import { monsterLives, swordRules } from './swords';
+import { difficultyRules, monsterLives } from './difficulty';
 import { hits, music, sounds, victoryLength, type Mixed } from './sounds';
 import { pick } from './sums';
 import { TaskAnswers } from './TaskAnswers';
@@ -153,9 +154,9 @@ interface Loot {
 
 interface Props {
   players: readonly Profile[];
-  /** Each player's level and sword, in the players' order. */
+  /** Each player's level, difficulty, weapon and hero, in the players' order. */
   settings: readonly PlayerSettings[];
-  /** Back to choosing levels and swords. */
+  /** Back to choosing levels and difficulties. */
   onBack: () => void;
   /** The fight as saved, to go on from, or null to begin one. */
   saved: SavedFight | null;
@@ -197,11 +198,11 @@ function shownWith(recent: readonly string[], task: Task): readonly string[] {
 /**
  * The first stage: the hero against a slime in the forest clearing, with the fight's music.
  * The players take turns, each with a sum at their own level, and what a wrong answer costs is
- * their own sword's. An answer chosen sends the hero running at the slime, and only as they
+ * their own difficulty's. An answer chosen sends the hero running at the slime, and only as they
  * reach it does it show how it went: a right answer strikes the slime; a close one is parried;
  * one far off lets the slime bounce the hero over. While a sum is thought over, the slime walks
  * slowly up to the hero, at the player's own pace (`pace.ts`): it roars and steps back, or,
- * with the flame sword, strikes. Halfway the slime grows enraged. The next
+ * at the hard difficulty, strikes. Halfway the slime grows enraged. The next
  * sum comes by itself after a short pause. A won fight ends with a fanfare, a puff of smoke,
  * coins springing out and a cheering hero; a lost one with the hero resting.
  */
@@ -234,7 +235,9 @@ export function Fight({
     const against = monsters[foe];
     const lives = Math.max(
       against.least ?? 1,
-      Math.ceil(monsterLives(settings.map((one) => one.sword)) * against.toughness * toughness),
+      Math.ceil(
+        monsterLives(settings.map((one) => one.difficulty)) * against.toughness * toughness,
+      ),
     );
     return {
       fight: startFight(lives, against.plan, gear),
@@ -491,11 +494,11 @@ export function Fight({
   }, [chosen, revealed, fight, save, now, teaseEnds]);
 
   // The slime walks up to the hero while the sum is thought over; once there, it roars and
-  // steps back, or, with a sword whose monsters strike in time, strikes.
+  // steps back, or, at a difficulty whose monsters strike in time, strikes.
   const reached = useEffectEvent((walk: Walk) => {
     const at = now();
     const { knocked } = motionTokens.act;
-    const next = reachedHero(fight, own(active).sword);
+    const next = reachedHero(fight, own(active).difficulty);
     // A charm may turn the blow aside, and the monster only roars.
     const pounced = next !== fight && next.last !== 'guarded';
     setWalking(false);
@@ -564,7 +567,7 @@ export function Fight({
     // The music starts from a tap, as browsers ask; it goes on if it already plays.
     play(music.fight);
     const verdict = judge(choice, task.answer, task.near);
-    const next = answerFight(fight, verdict, own(active).sword, random);
+    const next = answerFight(fight, verdict, own(active).difficulty, random);
     // Saved at once with the next turn and its sum, so a closed app goes on from there.
     const following = nextTurn(active, players.length);
     const recent = shownWith(save.recent, task);
@@ -589,7 +592,14 @@ export function Fight({
       evasion: evasionFor(save.seed, fight.round, monster.evasions),
     };
     setLeaves(fight.threat && strikes[ways.strike].leaves);
-    const moment = { at, walked, others, lost: next.outcome === 'lost', middle };
+    const moment = {
+      at,
+      walked,
+      others,
+      lost: next.outcome === 'lost',
+      middle,
+      weapon: own(active).weapon,
+    };
     setPhase(phaseEntered(next, fight));
     effect(sounds.choose);
     perform(answerBeat(next, fight, moment, ways, players.length * coinsEach, befriends));
@@ -617,11 +627,10 @@ export function Fight({
   }
 
   const player = players[active] as Profile;
-  const sword = own(active).sword;
-  /** What the player strikes with: their sword, or a treat for a monster won over. */
-  const weapon = befriends ? hud.treat : swordPictures[sword];
+  /** What the player strikes with: their weapon, or a treat for a monster won over. */
+  const weapon = befriends ? hud.treat : weaponPictures[own(active).weapon];
   /** What a wrong answer costs the active player, in half hearts, at its worst. */
-  const cost = swordRules[sword].far;
+  const cost = difficultyRules[own(active).difficulty].far;
   const px = (pixels: number) => `calc(var(--px) * ${String(pixels)})`;
   const { charge } = motionTokens.act;
 
@@ -629,6 +638,8 @@ export function Fight({
   const name = monsterName(t.names[monster.kind], save.seed);
   const party: Party = {
     front: own(active).hero,
+    // A monster won over is thrown treats, not struck.
+    held: befriends ? undefined : heldWeapons[own(active).weapon],
     bench: players.flatMap((one, index) =>
       index === active ? [] : [{ id: one.id, hero: own(index).hero }],
     ),

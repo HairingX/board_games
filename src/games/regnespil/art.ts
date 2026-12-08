@@ -1,6 +1,11 @@
-import wood from '../../../assets/ninja-adventure/Items/Weapons/Club/Sprite.png';
+import club from '../../../assets/ninja-adventure/Items/Weapons/Club/Sprite.png';
 import flame from '../../../assets/ninja-adventure/Items/Weapons/Sword/Sprite.png';
 import iron from '../../../assets/ninja-adventure/Items/Weapons/Sword2/Sprite.png';
+import lance from '../../../assets/ninja-adventure/Items/Weapons/Lance/Sprite.png';
+import bow from '../../../assets/ninja-adventure/Items/Weapons/Bow/Sprite.png';
+import wand from '../../../assets/ninja-adventure/Items/Weapons/MagicWand/Sprite.png';
+import mediumFace from '../../../assets/ninja-adventure/Actor/Monster/Bear/Faceset.png';
+import hardFace from '../../../assets/ninja-adventure/Actor/Monster/Flam/Faceset.png';
 import heart from '../../../assets/ninja-adventure/Ui/Receptacle/Heart.png';
 import heartIcon from '../../../assets/ninja-adventure/Ui/Receptacle/IconHeart.png';
 import treat from '../../../assets/ninja-adventure/Items/Weapons/Bone/Sprite.png';
@@ -8,15 +13,29 @@ import guard from '../../../assets/ninja-adventure/Ui/Skill Icon/Spell/DefenseUp
 import slimeFace from '../../../assets/ninja-adventure/Actor/Monster/Slime/Faceset.png';
 import slimeRageFace from '../../../assets/ninja-adventure/Actor/Monster/Slime3/Faceset.png';
 import woodFrame from '../../../assets/ninja-adventure/Ui/Theme/Wip/ThemeWood2/nine_path_panel.png';
-import type { Sword } from './swords';
+import type { Difficulty } from './difficulty';
+import type { Weapon } from './weapons';
 
 /** The game's interface art from the Ninja Adventure pack, drawn pixelated. */
 
-/** Each sword's picture: a wooden club, an iron sword, and a red flame sword. */
-export const swordPictures: Readonly<Record<Sword, string>> = {
-  træ: wood,
-  jern: iron,
-  flamme: flame,
+/** Each weapon's picture, as the pack draws its items. */
+export const weaponPictures: Readonly<Record<Weapon, string>> = {
+  kølle: club,
+  sværd: iron,
+  flammesværd: flame,
+  spyd: lance,
+  bue: bow,
+  tryllestav: wand,
+};
+
+/**
+ * Each difficulty's monster, as the owner suggested: a sweet slime for easy, a cross bear for
+ * medium, and a fierce flame for hard.
+ */
+export const difficultyPictures: Readonly<Record<Difficulty, string>> = {
+  let: slimeFace,
+  mellem: mediumFace,
+  svær: hardFace,
 };
 
 /**

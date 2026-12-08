@@ -1,6 +1,6 @@
 import type { Random } from '../../lib/random';
-import type { Sword } from './swords';
-import { swordRules } from './swords';
+import type { Difficulty } from './difficulty';
+import { difficultyRules } from './difficulty';
 import type { Verdict } from './tasks';
 
 /**
@@ -9,13 +9,13 @@ import type { Verdict } from './tasks';
  * struck down to half its lives, the monster grows enraged: it strikes back at once, and from
  * then on every other turn, so a fight changes as it goes.
  *
- * - Attacking, a right answer is a stroke of the sword that takes one of the monster's lives;
+ * - Attacking, a right answer is a stroke that takes one of the monster's lives;
  *   a close answer is parried, and may cost the hero half a heart; an answer far off lets the
  *   monster bump the hero, which costs more.
  * - Defending, a right answer dodges the monster's blow, and costs nothing; any other lets it
  *   land, which costs what an answer far off does.
  *
- * What each costs is the sword's (`swordRules`), so guessing never pays. No death: out of
+ * What each costs is the player's difficulty's (`difficultyRules`), so guessing never pays. No death: out of
  * hearts, the hero rests.
  *
  * A berry bush stands on the stage, as the owner described: a wounded monster may go and eat,
@@ -171,17 +171,17 @@ export function startFight(lives: number, plan: Plan = slimePlan, gear: Gear = n
 }
 
 /**
- * The fight after an answer by a player with the sword; a fight that is over stays as it is.
+ * The fight after an answer by a player at the difficulty; a fight that is over stays as it is.
  * `random` adds the monster's whim to what it chooses to do next.
  */
 export function answerFight(
   fight: Fight,
   verdict: Verdict,
-  sword: Sword,
+  difficulty: Difficulty,
   random: Random = Math.random,
 ): Fight {
   if (fight.outcome !== 'fighting') return fight;
-  const done = answered(fight, verdict, sword);
+  const done = answered(fight, verdict, difficulty);
   const round = fight.round + 1;
   const regrown = round % bush.regrowEvery === 0 && done.berries < bush.berries ? 1 : 0;
   // A shield rises once, as the monster is struck down to its share of lives.
@@ -209,18 +209,18 @@ function wantsToEat(fight: Fight, random: Random): boolean {
 }
 
 /**
- * The fight when the monster reaches the hero before the sum is answered: with a sword whose
+ * The fight when the monster reaches the hero before the sum is answered: at a difficulty whose
  * monsters strike in time, the blow lands, costing what an answer far off does; the turn and
  * its sum stay. With any other, nothing happens: the monster only roars and steps back.
  */
-export function reachedHero(fight: Fight, sword: Sword): Fight {
-  if (fight.outcome !== 'fighting' || !swordRules[sword].strikesInTime) return fight;
-  return hurt(fight, swordRules[sword].far, 'hit');
+export function reachedHero(fight: Fight, difficulty: Difficulty): Fight {
+  if (fight.outcome !== 'fighting' || !difficultyRules[difficulty].strikesInTime) return fight;
+  return hurt(fight, difficultyRules[difficulty].far, 'hit');
 }
 
 /** What the answer does to the hero or the monster, before the turns move on. */
-function answered(fight: Fight, verdict: Verdict, sword: Sword): Fight {
-  const costs = swordRules[sword];
+function answered(fight: Fight, verdict: Verdict, difficulty: Difficulty): Fight {
+  const costs = difficultyRules[difficulty];
   if (fight.threat) {
     if (verdict === 'right') return { ...fight, last: 'dodged' };
     return hurt(fight, costs.far, 'hit');

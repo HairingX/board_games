@@ -11,6 +11,7 @@ import {
   evasions,
   reached,
   reveal,
+  shooting,
   strikes,
   teases,
   teasing,
@@ -18,7 +19,7 @@ import {
   type Moment,
 } from './beats';
 import { startFight } from './battle';
-import { clearing, foeAt, foeMiddle, slimeAt } from './clearing';
+import { clearing, foeAt, foeMiddle, heldWeapons, slimeAt } from './clearing';
 import { copperDog, giantSlime, slime } from './monsters';
 import { sounds } from './sounds';
 
@@ -97,6 +98,75 @@ describe('the fight’s beats', () => {
       reach: 12,
     });
     expect(attacks.fed(moment).staging.monster?.facing).toBe('right');
+  });
+
+  it('has each weapon strike its own way: swung, thrust, shot as an arrow or a ball of fire', () => {
+    const sheets = (beat: Beat) => (beat.staging.effects ?? []).map((effect) => effect.sheet);
+    const sounded = (beat: Beat) => beat.cues.flatMap((cue) => ('sound' in cue ? [cue.sound] : []));
+    // A sword and a club sweep, a spear thrusts, each running at the monster.
+    expect(sheets(attacks.stroke({ ...moment, weapon: 'kølle' }, false))).toEqual(['slash']);
+    const thrust = attacks.stroke({ ...moment, weapon: 'spyd' }, true);
+    expect(sheets(thrust)).toEqual(['thrust', 'cross']);
+    expect(thrust.staging.hero?.acts?.[0]).toMatchObject({ kind: 'charge' });
+    expect(sounded(thrust)).toContain('slash');
+    // A bow shoots from where the hero stands, the arrow landing as the answer shows.
+    const shot = { ...moment, weapon: 'bue' } as const;
+    const arrow = attacks.stroke(shot, false);
+    expect(arrow.staging.hero?.acts).toEqual([{ kind: 'attack', at: moment.at }]);
+    expect(arrow.staging.effects).toEqual([
+      expect.objectContaining({ sheet: 'arrow', at: moment.at + shooting.release }),
+    ]);
+    const [flight] = arrow.staging.effects ?? [];
+    expect((flight?.at ?? 0) + (flight?.lasts ?? 0)).toBeCloseTo(moment.at + reveal);
+    expect(arrow.cues).toContainEqual({ sound: 'arrow', after: shooting.release });
+    expect(sounded(arrow)).not.toContain('slash');
+    // A power stroke looses two, and a magic wand's ball of fire bursts in flames.
+    expect(sheets(attacks.stroke(shot, true))).toEqual(['arrow', 'arrow', 'cross']);
+    const fire = { ...moment, weapon: 'tryllestav' } as const;
+    expect(sheets(attacks.victory(fire, true, 3))).toEqual(
+      expect.arrayContaining(['fireball', 'fireball', 'burst', 'cross']),
+    );
+    expect(sounded(attacks.shielded(fire, false))).toEqual(
+      expect.arrayContaining(['fire', 'clang']),
+    );
+    // A shot that misses flies on past the monster, falling, and one at an eating monster too.
+    const past = attacks.evaded(shot, 'leap', false).staging.effects?.[0];
+    expect(past?.arc).toMatchObject({ dy: 8 });
+    expect(past?.lasts).toBeCloseTo((reveal - shooting.release) * shooting.onward);
+    expect(sheets(attacks.fed(fire))).toEqual(['fireball']);
+    for (const beat of [arrow, attacks.evaded(fire, 'sink', true), attacks.fed(shot)]) {
+      expect(heard(beat)).toBe(true);
+      expect(drawn(beat)).toBeGreaterThan(0);
+    }
+  });
+
+  it('has a monster bat a shot back at the hero for an answer far off, knocking them over', () => {
+    const walked = { ...moment, weapon: 'tryllestav', walked: 20 } as const;
+    const batted = attacks.bumped(walked);
+    const [out, back] = batted.staging.effects ?? [];
+    const bounce = reveal * shooting.bounce;
+    // Out to where the monster is, hurrying home, and back to the hero as the answer shows.
+    expect(out).toMatchObject({ sheet: 'fireball', turn: 1, at: moment.at + shooting.release });
+    expect(back).toMatchObject({ sheet: 'fireball', turn: -1, at: moment.at + bounce });
+    expect((back?.at ?? 0) + (back?.lasts ?? 0)).toBeCloseTo(moment.at + reveal);
+    expect(out?.arc?.dx).toBeLessThan(
+      attacks.bumped({ ...walked, walked: 0 }).staging.effects?.[0]?.arc?.dx ?? 0,
+    );
+    expect(batted.staging.hero?.acts).toEqual(
+      expect.arrayContaining([{ kind: 'knocked', at: moment.at + reveal, reach: 0 }]),
+    );
+    expect(batted.staging.monster?.acts?.at(-1)).toMatchObject({ kind: 'cheer' });
+    expect(heard(batted)).toBe(true);
+    const arrow = attacks.bumped({ ...moment, weapon: 'bue' }).staging.effects?.[1];
+    expect(arrow).toMatchObject({ sheet: 'arrow', flip: true });
+    expect(arrow).not.toHaveProperty('turn');
+    // The hero holds the weapon out as they strike.
+    const scene = clearing(
+      batted.staging,
+      { front: 'Knight', held: heldWeapons.tryllestav, bench: [] },
+      { look: slime.look.calm, bush: false, shielded: false },
+    );
+    expect(drawScene(scene, moment.at + 0.1).map((draw) => draw.sheet)).toContain('wandHeld');
   });
 
   it('has a boss slam down on the hero, and strokes break its shield', () => {

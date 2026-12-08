@@ -11,9 +11,9 @@ import { startJourney, type Journey } from './journey';
 import Regnespil, { adventurePlace, bossPlace, fightPlace, listeningPlace } from './Regnespil';
 
 beforeEach(async () => {
-  // Far and Mille have played before: their levels and swords are kept on their profiles.
-  await saves.write('regnespil/far', { level: 13, sword: 'flamme' });
-  await saves.write('regnespil/mille', { level: 1, sword: 'træ' });
+  // Far and Mille have played before: their levels and difficulties are kept on their profiles.
+  await saves.write('regnespil/far', { level: 13, difficulty: 'svær' });
+  await saves.write('regnespil/mille', { level: 1, difficulty: 'let' });
   vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
   // The app's own sound needs the browser's Web Audio, which the tests have not.
   vi.spyOn(sound, 'prepareEffects').mockResolvedValue(undefined);
@@ -61,19 +61,19 @@ const playerPart = (name: string) =>
   within(screen.getByRole('heading', { name }).closest('li') as HTMLElement);
 
 describe('Regnespil', () => {
-  it('asks each new player’s level and sword, by hand, before the setup', async () => {
+  it('asks each new player’s level and difficulty, by hand, before the setup', async () => {
     await saves.remove('regnespil/far');
     const go = vi.fn();
     render(<Opened go={go} />);
     expect(await screen.findByRole('heading', { name: 'Vælg niveau' })).toBeInTheDocument();
     expect(go).toHaveBeenLastCalledWith(['niveau'], { replace: true });
-    // Nothing is chosen for anyone: no level, no sword, not from their age either.
+    // Nothing is chosen for anyone: no level, no difficulty, not from their age either.
     expect(screen.queryByRole('radio', { checked: true })).not.toBeInTheDocument();
     const fars = within(screen.getByRole('region', { name: 'Far' }));
     const level13 = fars.getByRole('radio', { name: 'Niveau 13, gymnasieniveau' });
     expect(level13).toHaveAccessibleDescription(/^fx .+= \?$/);
     fireEvent.click(level13);
-    expect(screen.getByRole('button', { name: 'Vælg Fars sværd' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Vælg Fars sværhedsgrad' })).toBeDisabled();
     fireEvent.click(fars.getByRole('radio', { name: /Svær/ }));
     // Mille has played before, so she keeps her level and is not asked.
     expect(screen.queryByRole('region', { name: 'Mille' })).not.toBeInTheDocument();
@@ -85,13 +85,14 @@ describe('Regnespil', () => {
     );
     expect(await saves.read('regnespil/far')).toEqual({
       level: 13,
-      sword: 'flamme',
+      difficulty: 'svær',
+      weapon: 'sværd',
       hero: suggestHero(far),
       coins: 0,
     });
   });
 
-  it('keeps each player’s level and sword on their profile', async () => {
+  it('keeps each player’s level, difficulty, weapon and hero on their profile', async () => {
     open();
     await screen.findByRole('heading', { name: 'Regnespil' });
     const milles = playerPart('Mille');
@@ -100,6 +101,7 @@ describe('Regnespil', () => {
     expect(milles.getByRole('group', { name: 'Milles niveau' })).toHaveTextContent('Niveau 2');
     fireEvent.click(milles.getByRole('button', { name: 'Lettere' }));
     fireEvent.click(milles.getByRole('radio', { name: 'Guldridder' }));
+    fireEvent.click(milles.getByRole('radio', { name: 'Bue' }));
     expect(
       within(milles.getByRole('radiogroup', { name: 'Milles helt' })).getByRole('radio', {
         name: 'Guldridder',
@@ -108,7 +110,8 @@ describe('Regnespil', () => {
     await waitFor(async () => {
       expect(await saves.read('regnespil/mille')).toEqual({
         level: 1,
-        sword: 'jern',
+        difficulty: 'mellem',
+        weapon: 'bue',
         hero: 'KnightGold',
         coins: 0,
       });
@@ -116,7 +119,7 @@ describe('Regnespil', () => {
   });
 
   it('goes no further than the hardest level', async () => {
-    await saves.write('regnespil/far', { level: 15, sword: 'jern' });
+    await saves.write('regnespil/far', { level: 15, difficulty: 'mellem' });
     open();
     const fars = await screen.findByRole('group', { name: 'Fars niveau' });
     expect(fars).toHaveTextContent('Niveau 15for mestre');
@@ -132,8 +135,8 @@ describe('Regnespil', () => {
 
   it('fights the boss in its place, beginning afresh from a save against another monster', async () => {
     const task = { sum: [3, '+', 4], answer: 7, choices: [6, 7, 8], near: 2 };
-    await saves.write('regnespil/far', { level: 13, sword: 'flamme', hero: 'Knight', coins: 0 });
-    await saves.write('regnespil/mille', { level: 1, sword: 'træ', hero: 'Monkey', coins: 0 });
+    await saves.write('regnespil/far', { level: 13, difficulty: 'svær', hero: 'Knight', coins: 0 });
+    await saves.write('regnespil/mille', { level: 1, difficulty: 'let', hero: 'Monkey', coins: 0 });
     await saves.write('regnespil/kamp/far+mille', {
       fight: { health: 4, lives: 1, outcome: 'fighting', last: 'struck' },
       lives: 3,
@@ -185,7 +188,7 @@ describe('Regnespil', () => {
 
   it('puts a victory’s coins in the player’s purse, kept on their profile', async () => {
     const task = { sum: [1, '+', 1], answer: 2, choices: [1, 2, 3], near: 2 };
-    await saves.write('regnespil/mille', { level: 1, sword: 'træ', hero: 'Monkey', coins: 4 });
+    await saves.write('regnespil/mille', { level: 1, difficulty: 'let', hero: 'Monkey', coins: 4 });
     await saves.write('regnespil/kamp/mille', {
       fight: { health: 10, lives: 1, outcome: 'fighting', last: 'struck' },
       lives: 2,
@@ -201,9 +204,9 @@ describe('Regnespil', () => {
   });
 
   it('goes on with a saved fight when it is opened again, and begins afresh without its player', async () => {
-    // Its own players' swords, whatever other tests saved: flame and wood, 4 and 2 lives.
-    await saves.write('regnespil/far', { level: 13, sword: 'flamme', hero: 'Knight', coins: 0 });
-    await saves.write('regnespil/mille', { level: 1, sword: 'træ', hero: 'Monkey', coins: 0 });
+    // Its own players' difficulties, whatever other tests saved: hard and easy, 4 and 2 lives.
+    await saves.write('regnespil/far', { level: 13, difficulty: 'svær', hero: 'Knight', coins: 0 });
+    await saves.write('regnespil/mille', { level: 1, difficulty: 'let', hero: 'Monkey', coins: 0 });
     const task = { sum: [3, '+', 4], answer: 7, choices: [6, 7, 8], near: 2 };
     const fight = { health: 4, lives: 1, outcome: 'fighting', last: 'struck' };
     await saves.write('regnespil/kamp/far+mille', {
@@ -328,7 +331,7 @@ describe('Regnespil', () => {
 
   it('goes on from a fight won on the journey, and ends the chapter at the hollow tree', async () => {
     const task = { sum: [1, '+', 1], answer: 2, choices: [1, 2, 3], near: 2 };
-    await saves.write('regnespil/mille', { level: 1, sword: 'træ', hero: 'Monkey', coins: 0 });
+    await saves.write('regnespil/mille', { level: 1, difficulty: 'let', hero: 'Monkey', coins: 0 });
     await saves.write(journeyKey.replace('far+mille', 'mille'), {
       ...startJourney(3),
       at: 'træet',

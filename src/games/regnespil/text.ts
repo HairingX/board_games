@@ -4,7 +4,8 @@ import type { Hero } from './heroes';
 import type { Foe } from './monsters';
 import type { Treasure } from './treasures';
 import type { Telling } from './film';
-import type { Sword } from './swords';
+import type { Difficulty } from './difficulty';
+import type { Weapon } from './weapons';
 import type { Operator } from './tasks';
 
 /** Regnespil's words. Sums are shown with the signs each language writes. */
@@ -49,13 +50,22 @@ const da = {
   easier: 'Lettere',
   harder: 'Sværere',
   levelOf: (name: string) => `${genitive('da', name)} niveau`,
-  swordOf: (name: string) => `${genitive('da', name)} sværd`,
-  /** Over the swords on the level step. */
-  swordLabel: 'Sværdet: hvor hård kampen er',
-  /** Said on "Næste" while a new player still has no sword. */
-  chooseSword: (name: string) => `Vælg ${genitive('da', name)} sværd`,
-  /** The swords by how hard a fight they make. */
-  swords: { træ: 'Let', jern: 'Mellem', flamme: 'Svær' } satisfies Record<Sword, string>,
+  difficultyOf: (name: string) => `${genitive('da', name)} sværhedsgrad`,
+  /** Over the difficulties on the level step. */
+  difficultyLabel: 'Hvor hård kampen er',
+  /** Said on "Næste" while a new player still has no difficulty. */
+  chooseDifficulty: (name: string) => `Vælg ${genitive('da', name)} sværhedsgrad`,
+  /** How hard a fight is. */
+  difficulties: { let: 'Let', mellem: 'Mellem', svær: 'Svær' } satisfies Record<Difficulty, string>,
+  weaponOf: (name: string) => `${genitive('da', name)} våben`,
+  weapons: {
+    kølle: 'Kølle',
+    sværd: 'Sværd',
+    flammesværd: 'Flammesværd',
+    spyd: 'Spyd',
+    bue: 'Bue',
+    tryllestav: 'Tryllestav',
+  } satisfies Record<Weapon, string>,
   heroOf: (name: string) => `${genitive('da', name)} helt`,
   heroes: {
     Knight: 'Ridder',
@@ -258,10 +268,19 @@ export const text: Translations<typeof da> = {
     easier: 'Easier',
     harder: 'Harder',
     levelOf: (name) => `${genitive('en', name)} level`,
-    swordOf: (name) => `${genitive('en', name)} sword`,
-    swordLabel: 'The sword: how hard the fight is',
-    chooseSword: (name) => `Choose ${genitive('en', name)} sword`,
-    swords: { træ: 'Easy', jern: 'Medium', flamme: 'Hard' },
+    difficultyOf: (name) => `${genitive('en', name)} difficulty`,
+    difficultyLabel: 'How hard the fight is',
+    chooseDifficulty: (name) => `Choose ${genitive('en', name)} difficulty`,
+    difficulties: { let: 'Easy', mellem: 'Medium', svær: 'Hard' },
+    weaponOf: (name) => `${genitive('en', name)} weapon`,
+    weapons: {
+      kølle: 'Club',
+      sværd: 'Sword',
+      flammesværd: 'Flame sword',
+      spyd: 'Spear',
+      bue: 'Bow',
+      tryllestav: 'Magic wand',
+    },
     heroOf: (name) => `${genitive('en', name)} hero`,
     heroes: {
       Knight: 'Knight',

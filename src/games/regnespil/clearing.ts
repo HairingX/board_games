@@ -29,17 +29,29 @@ import worried from '../../../assets/ninja-adventure/Ui/Emote/emote17.png';
 import determined from '../../../assets/ninja-adventure/Ui/Emote/emote19.png';
 import gasp from '../../../assets/ninja-adventure/Ui/Emote/emote1.png';
 import grumpy from '../../../assets/ninja-adventure/Ui/Emote/emote9.png';
+import clubHeld from '../../../assets/ninja-adventure/Items/Weapons/Club/SpriteInHand.png';
+import swordHeld from '../../../assets/ninja-adventure/Items/Weapons/Sword2/SpriteInHand.png';
+import flameHeld from '../../../assets/ninja-adventure/Items/Weapons/Sword/SpriteInHand.png';
+import lanceHeld from '../../../assets/ninja-adventure/Items/Weapons/Lance/SpriteInHand.png';
+import bowHeld from '../../../assets/ninja-adventure/Items/Weapons/Bow/Sprite.png';
+import wandHeld from '../../../assets/ninja-adventure/Items/Weapons/MagicWand/SpriteInHand.png';
+import arrow from '../../../assets/ninja-adventure/Items/Weapons/Bow/Arrow.png';
+import fireball from '../../../assets/ninja-adventure/FX/Projectile/Fireball.png';
+import thrust from '../../../assets/ninja-adventure/FX/Attack/Cut/SpriteSheet.png';
+import burst from '../../../assets/ninja-adventure/FX/Elemental/Flam/SpriteSheet.png';
 import {
   tile,
   type Act,
   type Cut,
   type Effect,
   type Facing,
+  type Held,
   type Scene,
 } from '../../lib/scene/scene';
 import { motionTokens } from '../../ui/motion';
 import { forest, forestSheets, sceneries, type Scenery } from './forest';
 import { heroSheets, type Hero } from './heroes';
+import type { Shot, Weapon } from './weapons';
 
 /**
  * The pictures of a fight in the clearing: the forest's, the slime's, calm and enraged (the
@@ -79,7 +91,30 @@ export const clearingSheets = {
   determined,
   gasp,
   grumpy,
+  clubHeld,
+  swordHeld,
+  flameHeld,
+  lanceHeld,
+  bowHeld,
+  wandHeld,
+  arrow,
+  fireball,
+  thrust,
+  burst,
 } as const;
+
+/**
+ * Each weapon as a hero holds it out to strike: the pack's weapon in the hand, and for the bow
+ * the bow itself, held by its middle.
+ */
+export const heldWeapons: Readonly<Record<Weapon, Held>> = {
+  kølle: { sheet: 'clubHeld', width: 8, height: 10 },
+  sværd: { sheet: 'swordHeld', width: 6, height: 11 },
+  flammesværd: { sheet: 'flameHeld', width: 6, height: 11 },
+  spyd: { sheet: 'lanceHeld', width: 6, height: 16 },
+  bue: { sheet: 'bowHeld', width: 15, height: 7, grip: 4 },
+  tryllestav: { sheet: 'wandHeld', width: 5, height: 10 },
+};
 
 export type Sign =
   | 'alert'
@@ -222,6 +257,97 @@ export const spearHeld = (at: number): Effect => ({
   at,
   lasts: motionTokens.act.leap.seconds,
 });
+
+/** A spear's thrust into the monster: a straight cut; frames side by side. */
+export const stab = (at: number): Effect => ({
+  sheet: 'thrust',
+  width: 32,
+  height: 32,
+  frames: 4,
+  x: slimeAt.x - 8,
+  y: slimeAt.y - 10,
+  at,
+});
+
+/** A ball of fire bursting on the monster in flames; frames side by side. */
+export const fireBurst = (at: number): Effect => ({
+  sheet: 'burst',
+  width: 25,
+  height: 30,
+  frames: 8,
+  x: slimeAt.x - 4,
+  y: slimeAt.y - 14,
+  at,
+});
+
+/** Where a shot leaves the hero's hand: the middle of what flies, just in front of it. */
+const aimFrom = { x: heroAt.x + 20, y: heroAt.y + 10 };
+
+/** What each shot is: an arrow pointing where it flies, and a ball of fire, its head first. */
+const shotLooks: Readonly<
+  Record<Shot, { sheet: string; width: number; height: number; frames: number; lob: number }>
+> = {
+  arrow: { sheet: 'arrow', width: 13, height: 5, frames: 1, lob: 3 },
+  fire: { sheet: 'fireball', width: 16, height: 16, frames: 4, lob: 0 },
+};
+
+/**
+ * A shot flying from the hero's hand at `at` to the middle of the monster (`to`, on the stage),
+ * taking `seconds`: there it is gone, or, `onward`, it flies on that many times as far past a
+ * monster that got out of the way, falling as it goes.
+ */
+export function shotFlying(
+  shot: Shot,
+  at: number,
+  to: number,
+  seconds: number,
+  onward?: number,
+): Effect {
+  const look = shotLooks[shot];
+  const share = onward ?? 1;
+  return {
+    sheet: look.sheet,
+    width: look.width,
+    height: look.height,
+    frames: look.frames,
+    x: aimFrom.x - look.width / 2,
+    y: aimFrom.y - look.height / 2,
+    at,
+    lasts: seconds * share,
+    arc: {
+      dx: (to - aimFrom.x) * share,
+      ...(onward === undefined ? {} : { dy: shotFalls }),
+      height: look.lob,
+      seconds: seconds * share,
+    },
+    // The ball of fire is drawn head up: a quarter turn points it at the monster.
+    ...(shot === 'fire' ? { turn: 1 } : {}),
+  };
+}
+
+/** How far a shot that missed falls as it flies on, in pixels. */
+const shotFalls = 8;
+
+/**
+ * A shot the monster bats back from where it stands (`from`, on the stage) at `at`, flying back
+ * to the hero over `seconds`, pointing the way it flies.
+ */
+export function shotBack(shot: Shot, at: number, from: number, seconds: number): Effect {
+  const look = shotLooks[shot];
+  const to = heroAt.x + tile / 2;
+  return {
+    sheet: look.sheet,
+    width: look.width,
+    height: look.height,
+    frames: look.frames,
+    x: from - look.width / 2,
+    y: aimFrom.y - look.height / 2,
+    at,
+    lasts: seconds,
+    arc: { dx: to - from, height: look.lob + 6, seconds },
+    ...(shot === 'fire' ? { turn: -1 } : { flip: true }),
+  };
+}
 
 /** Dust thrown up where the hero stood, as a body slam lands; frames side by side. */
 export const dust = (at: number): Effect => ({
@@ -445,9 +571,13 @@ export interface Staging {
   effects?: readonly Effect[];
 }
 
-/** The heroes in the fight: whose turn it is in front, and the others, by their player's id. */
+/**
+ * The heroes in the fight: whose turn it is in front, with what they strike with, and the
+ * others, by their player's id.
+ */
 export interface Party {
   front: Hero;
+  held?: Held | undefined;
   bench: readonly { id: string; hero: Hero }[];
 }
 
@@ -539,7 +669,14 @@ export function clearing(
         doing: 'standing' as const,
         ...staging.bench?.[one.id],
       })),
-      { sheet: party.front, ...heroAt, facing: 'right', doing: 'standing', ...staging.hero },
+      {
+        sheet: party.front,
+        ...heroAt,
+        facing: 'right',
+        doing: 'standing',
+        ...(party.held ? { held: party.held } : {}),
+        ...staging.hero,
+      },
       {
         sheet: foe.look,
         ...place,

@@ -47,12 +47,12 @@ game builds on them, and everything must stay smooth on a phone.
    - A level decides what the tasks hold (operations, number ranges, and for the higher levels
      mixed operations, parentheses, fractions and powers); "Tilpas" turns parts on or off for
      one child, such as no powers or parentheses.
-   - Each player's level, sword and adjustments are saved on their profile (per player, not
-     per game), and they continue there next time. Players together each get tasks at their
-     own level, and their own sword's costs, on their turn. Grown-ups play too, decided by the
-     owner, at a level of their own, so the children see the grown-ups struggle; but no level
-     or sword is suggested from age (December 2026): each new player's are chosen by hand on
-     the level step (item 4).
+   - Each player's level, difficulty, weapon and adjustments are saved on their profile (per
+     player, not per game), and they continue there next time. Players together each get tasks
+     at their own level, and their own difficulty's costs, on their turn. Grown-ups play too,
+     decided by the owner, at a level of their own, so the children see the grown-ups
+     struggle; but no level or difficulty is suggested from age (December 2026): each new
+     player's are chosen by hand on the level step (item 4).
    - Tasks are generated, never stored, and come in short rounds; each answer shows at once
      whether it was right. Every task has three answers to choose from, the wrong ones made from
      typical mistakes.
@@ -80,8 +80,8 @@ game builds on them, and everything must stay smooth on a phone.
      with the levels as a list to tap (whom each suits, roughly which grade, and an example),
      nothing chosen ("alle nye skal have et niveau sat. Det må ikke bare være noget, vi siger,
      vi tror"); a chosen level folds to its row and opens again to change; "Næste" says what is
-     still missing ("Vælg Idas niveau") until all are set. Regnespil's sword is chosen there
-     too. It has its own place (`niveau`, `src/ui/useLevelStep.ts`), shown in place of the
+     still missing ("Vælg Idas niveau") until all are set. Regnespil's difficulty is chosen
+     there too. It has its own place (`niveau`, `src/ui/useLevelStep.ts`), shown in place of the
      game's start and given way to in its place (`go` with `replace`), so a reload stays and the
      back gesture leads to "Hvem er med?"; then the game's setup, its players as compact rows
      that open to edit. The shared step is `src/ui/LevelStep.tsx`. No level is ever suggested
@@ -581,25 +581,40 @@ game builds on them, and everything must stay smooth on a phone.
   (`SumView.tsx`, `ValueView.tsx`).
 - The game is built straight into the real game, in beta (owner's decision), stage by stage:
   `Regnespil.tsx` opens on the setup (`Setup.tsx`), where each player has their own level
-  (`LevelStepper.tsx`) and sword (`SwordPicker.tsx`), both chosen by hand on the level step the
-  first time (`RegnespilLevelStep` in `Setup.tsx`, each level with an example sum of its own),
-  never suggested from age, as the owner decided in December 2026 (`startAt` in `players.ts`),
-  and "Til kamp!" leads to the first stage (`Fight.tsx`, place `kamp`).
-- Difficulty is a sword, apart from the level, so a child who cannot read sees it: wooden
-  (Let, one star), iron (Mellem) and flame (Svær), the pack's club, sword and red sword
-  (`swords.ts`). It sets what a wrong answer costs and how tough monsters are.
+  (`LevelStepper.tsx`) and difficulty (`DifficultyPicker.tsx`), both chosen by hand on the
+  level step the first time (`RegnespilLevelStep` in `Setup.tsx`, each level with an example
+  sum of its own), never suggested from age, as the owner decided in December 2026 (`startAt`
+  in `players.ts`), and their weapon (`WeaponPicker.tsx`) and hero; "Til kamp!" leads to the
+  first stage (`Fight.tsx`, place `kamp`).
+- Difficulty is chosen apart from the level and apart from the weapon (`difficulty.ts`): Let,
+  Mellem and Svær, each a monster's portrait (a sweet slime, a cross bear, a fierce flame, as
+  the owner suggested) with one to three stars and its word. It sets what a wrong answer costs
+  and how tough monsters are. It was once three swords (wooden, iron, flame), until the owner
+  found Milas chose the flame sword for the sword, not seeing it was hard (December 2026); a
+  sword saved before gives both its difficulty and its weapon (`reviveSettings`).
+- The weapon is the player's own choice of how they attack, as the children asked (December
+  2026; `weapons.ts`): Kølle, Sværd, Flammesværd, Spyd, Bue and Tryllestav, the pack's weapons,
+  all equally strong, as the owner decided, so no one has an easier fight for a weapon; new
+  players start with the sword. The hero holds it out in the scene as they strike (`held` on a
+  figure, drawn in the attack frame, turned to point where it faces; `heldWeapons` in
+  `clearing.ts`), and it is the picture on the tab, the stakes and the combo. Near weapons run
+  at the monster: a sword or club sweeps, a spear thrusts (the pack's `Cut`). The bow and the
+  wand shoot from where the hero stands (`shots`, `shooting` in `beats.ts`): an arrow ("Whoosh2")
+  or a ball of fire ("Fireball") that bursts in flames, landing as the answer shows; past a
+  monster that gets out of the way it flies on, falling; far off, the monster hops and bats it
+  back at the hero, who is knocked over.
 - A fight (`battle.ts`): the hero has five hearts, counted in halves. A right answer is a
   stroke that takes one of the monster's lives; a close answer is parried and costs half a
-  heart (nothing with the wooden sword); an answer far off lets the monster bump the hero for
-  a heart (half with the wooden sword), so guessing never pays. Every third turn the monster
+  heart (nothing at Let); an answer far off lets the monster bump the hero for a heart (half
+  at Let), so guessing never pays. Every third turn the monster
   strikes back (`strikeBackEvery`), a rhythm a child can learn: it shows "!" and growls the turn
   before, the tab turns blue, "Forsvar" with the pack's shield, and a right answer dodges the
   blow, while any other lets it land, costing what far off does. The slime's blows are not all
   alike, as the owner asked: by the fight's seed it either charges, the hero jumping clear in a
   flash of the pack's blue shield or knocked over, or spits a ball of slime (the pack's
   `EnergyBall`, with "Bubble2"), skimming the ground for the hero to jump over, or lobbed to
-  splash over them ("Water2"). The slime takes the strokes of every player's sword added
-  together (2, 3 or 4 each). Halfway, down to half its lives (`rageAt`), the
+  splash over them ("Water2"). The slime takes the strokes of every player's difficulty
+  added together (2, 3 or 4 each). Halfway, down to half its lives (`rageAt`), the
   monster grows enraged, as the owner asked for a change midway: a cross face (the pack's
   `Slime3`, in the scene and the portrait), an angry sign and a roar, and it strikes back at
   once and then every other turn, and stays so. A berry bush stands behind it (`bushAt`, two
@@ -632,14 +647,15 @@ game builds on them, and everything must stay smooth on a phone.
   stage reopens as the fight stands (`aftermath` in `beats.ts`): a beaten monster is gone, the
   heroes dance by the flag where it stood, and the fireworks burst a little again.
 - The party, as agreed: each player chooses a hero on the setup (`HeroPicker.tsx`), kept with
-  their level and sword and suggested the first time from the face on their profile, or else
+  their level, difficulty and weapon, and suggested the first time from the face on their profile, or else
   by their id (`heroes.ts`), among figures the story will not use (not `Boy`, `Princess`,
   `Cavegirl`, `Villager3`, `EggBoy`, `EggGirl`, `Woman`, `Child`, `Hunter`, `MaskRacoon`,
   `Master`, `OldMan3`, `OldWoman`, `NinjaMageOrange` or `NinjaMageBlack`, all named in
   `docs/regnespil-story.md`). The heroes stand together in the scene: whose turn it is in
   front, facing the monster, the others waiting behind (`benchAt`), and as the turn passes they
-  change places, stepping. The team shares its hearts, each player's sword still deciding what
-  their own mistakes cost, and a monster has the lives of every player's sword added together
+  change places, stepping. The team shares its hearts, each player's difficulty still deciding
+  what their own mistakes cost, and a monster has the lives of every player's difficulty added
+  together
   (`monsterLives`), so each gets about as many strokes however many play.
 - A livelier fight, as agreed: the lives a stroke took float up over the monster ("−1"), the
   scene shakes a little when a hero is hurt or a power stroke lands, and right answers in a
@@ -649,8 +665,8 @@ game builds on them, and everything must stay smooth on a phone.
   breaks it, as the research warns against streaks that are easily lost.
 - While a sum to attack is thought over, the monster walks slowly up to the hero, its life
   bar going with it, at the player's own pace (`pace.ts`: three times their usual time over
-  their last five sums, and at least 15 seconds), as agreed. With the wooden and iron swords
-  it roars there and steps back, and walks again; only with the flame sword does it strike
+  their last five sums, and at least 15 seconds), as agreed. At Let and Mellem it roars
+  there and steps back, and walks again; only at Svær does it strike
   (`strikesInTime`, `reachedHero`), costing what far off does while the sum stays, so time
   counts only when it is chosen. An answer sends it hurrying home as the hero runs at it.
   With reduced motion it stays where it is, but still roars or strikes.

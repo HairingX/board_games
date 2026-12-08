@@ -7,7 +7,8 @@ import { chimes } from '../../lib/sound/chimes';
 import { sound, SoundEngine } from '../../lib/sound/engine';
 import { voices } from '../../lib/sound/voices';
 import { motionTokens } from '../../ui/motion';
-import { faces } from './art';
+import { faces, weaponPictures } from './art';
+import { shooting } from './beats';
 import { giantSlime, type Foe } from './monsters';
 import { Fight } from './Fight';
 import { monsterName } from './names';
@@ -34,15 +35,19 @@ afterEach(() => {
 
 /** A fight with the sums made the same every time: at level 1 "1 + 1", at level 7 "12 · 2". */
 function open(
-  chosen: readonly (Omit<PlayerSettings, 'hero' | 'coins'> & Partial<PlayerSettings>)[] = [
-    { level: 1, sword: 'jern' },
-  ],
+  chosen: readonly (Omit<PlayerSettings, 'hero' | 'coins' | 'weapon'> &
+    Partial<PlayerSettings>)[] = [{ level: 1, difficulty: 'mellem' }],
   players: readonly Profile[] = [mille],
   saved: SavedFight | null = null,
   foe?: Foe,
   gear?: Gear,
 ) {
-  const settings = chosen.map((one): PlayerSettings => ({ hero: 'Knight', coins: 0, ...one }));
+  const settings = chosen.map((one): PlayerSettings => ({
+    hero: 'Knight',
+    weapon: 'sværd',
+    coins: 0,
+    ...one,
+  }));
   const onCoins = vi.fn<(gains: readonly number[]) => void>();
   const fake = fakeSoundBrowser();
   const onBack = vi.fn();
@@ -151,15 +156,24 @@ describe('Fight', () => {
     expect(screen.getByRole('button', { name: '1' })).toBeEnabled();
   });
 
+  it('shoots with the player’s own weapon, the bow’s arrow loosed from where the hero stands', async () => {
+    const { played } = open([{ level: 1, difficulty: 'mellem', weapon: 'bue' }]);
+    // The bow is what the stakes show it striking with.
+    expect(document.querySelector('.rs-tab-weapon')).toHaveAttribute('src', weaponPictures.bue);
+    await choose('2');
+    expect(played()).toContainEqual([sounds.arrow.url, sounds.arrow.gain, shooting.release]);
+    expect(played()).not.toContainEqual([sounds.slash.url, sounds.slash.gain, reveal]);
+  });
+
   it('forgives a close answer with the wooden sword, and meets a softer slime', async () => {
-    open([{ level: 1, sword: 'træ' }]);
+    open([{ level: 1, difficulty: 'let' }]);
     expect(lives(2)).toBeInTheDocument();
     await choose('1');
     expect(hearts('5')).toBeInTheDocument();
   });
 
   it('enrages the slime halfway: its face turns cross, it spins and swells with a roar, and strikes back', async () => {
-    const { container, babbled } = open([{ level: 1, sword: 'træ' }]);
+    const { container, babbled } = open([{ level: 1, difficulty: 'let' }]);
     const face = () => container.querySelector('.rs-foe-face')?.getAttribute('src');
     const calm = face();
     await choose('2');
@@ -173,7 +187,7 @@ describe('Fight', () => {
   });
 
   it('wins with a fanfare, coins and a cheering hero, and starts again', async () => {
-    const { played, context, audios, runLater, onCoins } = open([{ level: 1, sword: 'træ' }]);
+    const { played, context, audios, runLater, onCoins } = open([{ level: 1, difficulty: 'let' }]);
     await choose('2');
     await next(right);
     // Enraged, the slime strikes back at once: the hero dodges.
@@ -210,7 +224,7 @@ describe('Fight', () => {
     const release = vi.fn(() => Promise.resolve());
     const request = vi.fn(() => Promise.resolve({ release } as unknown as WakeLockSentinel));
     Object.defineProperty(navigator, 'wakeLock', { configurable: true, value: { request } });
-    open([{ level: 1, sword: 'træ' }]);
+    open([{ level: 1, difficulty: 'let' }]);
     await pause(0);
     expect(request).toHaveBeenCalledWith('screen');
     await choose('2');
@@ -224,7 +238,7 @@ describe('Fight', () => {
   });
 
   it('loses a heart for an answer far off, and lets the hero rest when none are left', async () => {
-    const { played, chimed } = open([{ level: 7, sword: 'flamme' }]);
+    const { played, chimed } = open([{ level: 7, difficulty: 'svær' }]);
     expect(lives(4)).toBeInTheDocument();
     for (let bump = 0; bump < 5; bump++) {
       await choose('12');
@@ -241,8 +255,8 @@ describe('Fight', () => {
   it('lets the heroes rest together when the team’s hearts are gone', async () => {
     open(
       [
-        { level: 7, sword: 'flamme' },
-        { level: 7, sword: 'flamme' },
+        { level: 7, difficulty: 'svær' },
+        { level: 7, difficulty: 'svær' },
       ],
       [mille, far],
     );
@@ -256,8 +270,8 @@ describe('Fight', () => {
   it('passes the turn round the table, each player with a sum at their own level', async () => {
     open(
       [
-        { level: 7, sword: 'jern' },
-        { level: 1, sword: 'træ' },
+        { level: 7, difficulty: 'mellem' },
+        { level: 1, difficulty: 'let' },
       ],
       [far, mille],
     );
@@ -278,8 +292,8 @@ describe('Fight', () => {
   it('wins together, the monster as tough as both swords', async () => {
     const { onCoins } = open(
       [
-        { level: 1, sword: 'træ' },
-        { level: 1, sword: 'træ' },
+        { level: 1, difficulty: 'let' },
+        { level: 1, difficulty: 'let' },
       ],
       [mille, far],
     );
@@ -302,8 +316,8 @@ describe('Fight', () => {
   it('saves the fight at once after every answer, with the next turn and its sum', async () => {
     const { onSave } = open(
       [
-        { level: 7, sword: 'jern' },
-        { level: 1, sword: 'træ' },
+        { level: 7, difficulty: 'mellem' },
+        { level: 1, difficulty: 'let' },
       ],
       [far, mille],
     );
@@ -322,7 +336,7 @@ describe('Fight', () => {
 
   it('goes on from a saved fight, where it was, the slime as enraged as it was', () => {
     const task = { sum: [3, '+', 4], answer: 7, choices: [6, 7, 8], near: 2 } as const;
-    const { container } = open([{ level: 1, sword: 'jern' }], [mille], {
+    const { container } = open([{ level: 1, difficulty: 'mellem' }], [mille], {
       fight: {
         health: 3,
         lives: 1,
@@ -358,7 +372,7 @@ describe('Fight', () => {
   });
 
   it('saves a new fight when one begins again', async () => {
-    const { onSave } = open([{ level: 7, sword: 'træ' }]);
+    const { onSave } = open([{ level: 7, difficulty: 'let' }]);
     for (let bump = 0; bump < 10; bump++) {
       await choose('12');
       await next(wrong);
@@ -372,7 +386,7 @@ describe('Fight', () => {
   });
 
   it('lights the weapon for each right answer in a row, and strikes a power stroke at the third', async () => {
-    const { container, played } = open([{ level: 1, sword: 'flamme' }]);
+    const { container, played } = open([{ level: 1, difficulty: 'svær' }]);
     const combo = (count: number) =>
       screen.getByRole('img', { name: `Rigtige i træk: ${String(count)} af 3` });
     const stage = () => container.querySelector('.rs-stage');
@@ -414,7 +428,7 @@ describe('Fight', () => {
   });
 
   it('lets the slime strike when it reaches the hero with the flame sword, the sum staying', async () => {
-    const { onSave } = open([{ level: 1, sword: 'flamme' }]);
+    const { onSave } = open([{ level: 1, difficulty: 'svær' }]);
     await pause(16);
     expect(hearts('4')).toBeInTheDocument();
     expect(onSave.mock.lastCall?.[0].fight).toMatchObject({ last: 'hit', round: 0 });
@@ -427,7 +441,13 @@ describe('Fight', () => {
 
   it('lets the treasures help: a heart more, a charm that turns a blow aside, coins worth two', async () => {
     const gear = gearOf(['heartJar', 'guardCharm', 'goldPouch']);
-    const { played, onCoins } = open([{ level: 7, sword: 'jern' }], [mille], null, 'slime', gear);
+    const { played, onCoins } = open(
+      [{ level: 7, difficulty: 'mellem' }],
+      [mille],
+      null,
+      'slime',
+      gear,
+    );
     const sixHearts = (left: string) =>
       screen.getByRole('img', { name: `Heltens hjerter: ${left} af 6` });
     expect(sixHearts('6')).toBeInTheDocument();
@@ -450,7 +470,7 @@ describe('Fight', () => {
   });
 
   it('lets the charm turn aside the blow of a monster that reaches the hero in time', async () => {
-    const { played } = open([{ level: 1, sword: 'flamme' }], [mille], null, 'slime', {
+    const { played } = open([{ level: 1, difficulty: 'svær' }], [mille], null, 'slime', {
       ...gearOf(['guardCharm']),
     });
     await pause(16);
@@ -504,7 +524,7 @@ describe('Fight', () => {
       seed: 0,
       foe: 'slime',
     };
-    const jumped = open([{ level: 1, sword: 'jern' }], [mille], saved);
+    const jumped = open([{ level: 1, difficulty: 'mellem' }], [mille], saved);
     expect(screen.getByText('Forsvar')).toBeInTheDocument();
     click('2');
     expect(lives(3)).toHaveAttribute('data-away', 'false');
@@ -513,7 +533,7 @@ describe('Fight', () => {
     await pause(reveal);
     expect(hearts('5')).toBeInTheDocument();
     jumped.unmount();
-    const splashed = open([{ level: 1, sword: 'jern' }], [mille], saved);
+    const splashed = open([{ level: 1, difficulty: 'mellem' }], [mille], saved);
     await choose('1');
     expect(hearts('4')).toBeInTheDocument();
     expect(splashed.played()).toContainEqual([sounds.splash.url, sounds.splash.gain, reveal]);
@@ -522,7 +542,7 @@ describe('Fight', () => {
   it('lets the slime get out of the way of a stroke that does not land, as the seed has it', async () => {
     const task = { sum: [1, '+', 1], answer: 2, choices: [1, 2, 3], near: 2 } as const;
     // With the seed 3 the slime steps back from the first stroke.
-    const { played } = open([{ level: 1, sword: 'jern' }], [mille], {
+    const { played } = open([{ level: 1, difficulty: 'mellem' }], [mille], {
       fight: startFight(3),
       lives: 3,
       activeId: 'mille',
@@ -537,13 +557,13 @@ describe('Fight', () => {
   });
 
   it('fights the giant slime, three times as tough and no fewer than eight lives, its portrait at the top', () => {
-    const { container } = open([{ level: 1, sword: 'træ' }], [mille], null, 'giantSlime');
+    const { container } = open([{ level: 1, difficulty: 'let' }], [mille], null, 'giantSlime');
     expect(lives(8, 'Kæmpeslimets')).toBeInTheDocument();
     expect(container.querySelector('.rs-foe-face')).toHaveAttribute('src', giantSlime.face.calm);
   });
 
   it('wins the copper dog over with treats, and it becomes the heroes’ friend', async () => {
-    const { played } = open([{ level: 1, sword: 'jern' }], [mille], null, 'copperDog');
+    const { played } = open([{ level: 1, difficulty: 'mellem' }], [mille], null, 'copperDog');
     const grumpy = (count: number) =>
       screen.getByRole('img', { name: `Kobberhunden er sur: ${String(count)}` });
     // Half again as tough as the slime, rounded up.
@@ -586,7 +606,7 @@ describe('Fight', () => {
       seed: 0,
       foe: 'giantSlime',
     };
-    const first = open([{ level: 1, sword: 'træ' }], [mille], shielded);
+    const first = open([{ level: 1, difficulty: 'let' }], [mille], shielded);
     expect(screen.getByRole('img', { name: 'Skjoldets stykker: 3' })).toBeInTheDocument();
     expect(
       screen.getByLabelText('Rigtigt: dit slag rammer skjoldet og slår et stykke af'),
@@ -597,7 +617,7 @@ describe('Fight', () => {
     expect(first.played()).toContainEqual([sounds.clang.url, sounds.clang.gain, reveal]);
     first.unmount();
     // Enraged, it strikes back with a body slam (the seed 0 has it slam at this turn).
-    open([{ level: 1, sword: 'træ' }], [mille], {
+    open([{ level: 1, difficulty: 'let' }], [mille], {
       ...shielded,
       fight: { ...shielded.fight, round: 4, threat: true },
     });
@@ -606,7 +626,7 @@ describe('Fight', () => {
   });
 
   it('defends: the slime warns, the panel turns blue, and a right answer dodges', async () => {
-    const { onSave, babbled, container } = open([{ level: 1, sword: 'flamme' }]);
+    const { onSave, babbled, container } = open([{ level: 1, difficulty: 'svær' }]);
     expect(screen.getByText('Angreb')).toBeInTheDocument();
     expect(container.querySelector('.rs-panel')).toHaveAttribute('data-turn', 'attack');
     await choose('2');
@@ -632,7 +652,7 @@ describe('Fight', () => {
   it('lets the slime’s charge land when the answer to defend is wrong, its life bar left behind', async () => {
     const task = { sum: [1, '+', 1], answer: 2, choices: [1, 2, 3], near: 2 } as const;
     // The seed 1 has the slime charge at the third turn.
-    const { container } = open([{ level: 1, sword: 'jern' }], [mille], {
+    const { container } = open([{ level: 1, difficulty: 'mellem' }], [mille], {
       fight: { ...startFight(3), lives: 1, round: 2, threat: true },
       lives: 3,
       activeId: 'mille',
@@ -662,7 +682,7 @@ describe('Fight', () => {
     const { container } = render(
       <Fight
         players={[mille]}
-        settings={[{ level: 1, sword: 'træ', hero: 'Samurai', coins: 0 }]}
+        settings={[{ level: 1, difficulty: 'let', weapon: 'sværd', hero: 'Samurai', coins: 0 }]}
         saved={null}
         onSave={() => undefined}
         onCoins={() => undefined}
@@ -691,7 +711,7 @@ describe('Fight', () => {
       seed: 0,
       foe: 'slime',
     } as const satisfies SavedFight;
-    const again = open([{ level: 1, sword: 'jern' }], [mille], won);
+    const again = open([{ level: 1, difficulty: 'mellem' }], [mille], won);
     expect(again.audios).toHaveLength(0);
     await pause(victoryLength);
     expect(again.audios).toHaveLength(1);

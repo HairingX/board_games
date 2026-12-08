@@ -78,7 +78,34 @@ export interface Figure {
   size?: number;
   /** A sign over its head, from a sheet of its own, shown for a while from `at`. */
   sign?: { sheet: string; at: number };
+  /** What it holds out in its hand as it strikes, as a hero's weapon; only a 16-pixel figure. */
+  held?: Held;
 }
+
+/**
+ * Something a figure holds out as it strikes, drawn as the pack draws a weapon in the hand:
+ * pointing down, its handle at the top, turned to point where the figure faces. `grip` is how
+ * many of its pixels lie in the hand.
+ */
+export interface Held {
+  sheet: string;
+  width: number;
+  height: number;
+  grip?: number;
+}
+
+/**
+ * Where a 16-pixel figure's hand is in its attack frame, by the way it faces, which way what it
+ * holds points from there, and the quarter turns that point it so.
+ */
+const hands: Readonly<
+  Record<Facing, { x: number; y: number; dx: number; dy: number; turn: number }>
+> = {
+  down: { x: 3, y: 14, dx: 0, dy: 1, turn: 0 },
+  up: { x: 13, y: 13, dx: 0, dy: -1, turn: 2 },
+  left: { x: 0, y: 10, dx: -1, dy: 0, turn: 1 },
+  right: { x: 15, y: 10, dx: 1, dy: 0, turn: -1 },
+};
 
 /** An effect played once over the stage, such as a sweep or a puff: frames side by side. */
 export interface Effect {
@@ -110,6 +137,10 @@ export interface Effect {
   cycle?: number;
   /** How much it shows, from 0 to 1, if it is to let what is behind it through, as light. */
   opacity?: number;
+  /** Quarter turns about its middle, clockwise, as an arrow pointing where it flies. */
+  turn?: number;
+  /** Whether it is drawn mirrored, as an arrow flying back. */
+  flip?: boolean;
 }
 
 /** What the camera shows: the stage's point at its middle, and how many times enlarged. */
@@ -414,6 +445,40 @@ function drawEffect(effect: Effect, seconds: number): Draw | undefined {
     x,
     y,
     ...(effect.opacity === undefined ? {} : { opacity: effect.opacity }),
+    ...(effect.turn === undefined ? {} : { turn: effect.turn }),
+    ...(effect.flip === true ? { flip: true } : {}),
+  };
+}
+
+/**
+ * What a figure holds, drawn while the figure is in its attack frame (`drawn`): its handle in
+ * the hand, pointing where the figure faces, and, turned, on whole pixels.
+ */
+function drawHeld(figure: Figure, drawn: Draw | undefined): Draw | undefined {
+  const { held } = figure;
+  if (!held || !drawn || figure.big || drawn.cut.y !== 4 * tile) return undefined;
+  const hand = hands[figure.facing];
+  const { width, height } = held;
+  // Turned a quarter, it lies across: as long as it is high, and as high as it is wide.
+  const across = hand.dx !== 0;
+  const box = across ? { width: height, height: width } : { width, height };
+  const out = height - (held.grip ?? 2);
+  // The corner of the box it fills, on whole pixels, reaching `out` from the hand.
+  const left =
+    drawn.x +
+    hand.x +
+    (hand.dx > 0 ? -(height - out) : hand.dx < 0 ? -out : -Math.floor(width / 2));
+  const top =
+    drawn.y +
+    hand.y +
+    (hand.dy > 0 ? -(height - out) : hand.dy < 0 ? -out : -Math.floor(width / 2));
+  // Drawn turned about its middle, which is the box's middle.
+  return {
+    sheet: held.sheet,
+    cut: { x: 0, y: 0, width, height },
+    x: left + box.width / 2 - width / 2,
+    y: top + box.height / 2 - height / 2,
+    ...(hand.turn === 0 ? {} : { turn: hand.turn }),
   };
 }
 
@@ -479,10 +544,15 @@ export function drawScene(scene: Scene, seconds: number, still = false): Draw[] 
   );
   const standing = [
     ...scene.things.map((thing) => ({ draw: thing, foot: thing.y + thing.cut.height })),
-    ...scene.figures.map((figure) => ({
-      draw: drawFigure(figure, seconds, still),
-      foot: figure.y + (figure.big?.height ?? tile),
-    })),
+    ...scene.figures.flatMap((figure) => {
+      const draw = drawFigure(figure, seconds, still);
+      const foot = figure.y + (figure.big?.height ?? tile);
+      // What it holds is drawn just after it, over it.
+      return [
+        { draw, foot },
+        { draw: drawHeld(figure, draw), foot },
+      ];
+    }),
   ].sort((a, b) => a.foot - b.foot);
   const signs = scene.figures.map((figure) => drawSign(figure, seconds, signSize));
   const effects = still ? [] : (scene.effects ?? []).map((effect) => drawEffect(effect, seconds));

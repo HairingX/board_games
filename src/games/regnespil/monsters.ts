@@ -41,11 +41,11 @@ export interface Monster {
    */
   stands?: boolean;
   voice: Voice;
-  /** How many times the players' swords' lives it has. */
+  /** How many times the lives the players' difficulties give it has. */
   toughness: number;
   /**
    * The fewest lives it has however few play, so a boss is no pushover for a child alone with
-   * the easiest sword.
+   * the easiest difficulty.
    */
   least?: number;
   /**

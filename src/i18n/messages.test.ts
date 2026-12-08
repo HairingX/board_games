@@ -107,7 +107,7 @@ describe('the messages that are made from values', () => {
     expect(t.howMany(1, 6)).toBe('Choose 1–6 players.');
     expect(t.chooseLevel('Ida')).toBe('Choose Ida’s level');
     expect(koreturText.en.someTopics(8, 10)).toBe('8 of 10 topics');
-    expect(regnespilText.en.chooseSword('Ida')).toBe('Choose Ida’s sword');
+    expect(regnespilText.en.chooseDifficulty('Ida')).toBe('Choose Ida’s difficulty');
     expect(t.going('Mille and Oscar')).toBe(
       'A game is going for Mille and Oscar. It carries on where it left off.',
     );
@@ -236,7 +236,8 @@ describe('the messages that are made from values', () => {
     expect(r.close('12')).toBe('Close. The right answer is 12.');
     expect(r.far('12')).toBe('The right answer is 12.');
     expect(r.levelOf('Jonas')).toBe('Jonas’s level');
-    expect(r.swordOf('Mille')).toBe('Mille’s sword');
+    expect(r.difficultyOf('Mille')).toBe('Mille’s difficulty');
+    expect(r.weaponOf('Mille')).toBe('Mille’s weapon');
     expect(r.hearts(4.5, 5)).toBe('The hero’s hearts: 4.5 of 5');
     expect(r.lives(r.foes.slime.its, 1)).toBe('The slime’s lives: 1');
     expect(r.stakeDodge(r.foes.slime.its)).toBe('Right: you dodge the slime’s attack');

@@ -10,22 +10,23 @@ import { GameHeader } from '../../ui/GameHeader';
 import { GameName } from '../../ui/GameName';
 import { about } from './about';
 import { clearingSheets } from './clearing';
+import type { Difficulty } from './difficulty';
+import { DifficultyPicker } from './DifficultyPicker';
 import { HeroPicker } from './HeroPicker';
 import { LevelStepper } from './LevelStepper';
 import { guides, levels, type Level } from './levels';
 import type { Foe } from './monsters';
 import type { PlayerSettings } from './players';
 import { SumView } from './SumView';
-import type { Sword } from './swords';
-import { SwordPicker } from './SwordPicker';
 import { makeTask } from './tasks';
 import { text } from './text';
+import { WeaponPicker } from './WeaponPicker';
 import './regnespil.css';
 
 /**
  * The math game's level step, for the players new to it: the fifteen levels, each with whom it
- * suits and a sum of its own as an example, the same every time; and under them the three
- * swords, as a sword sets how hard the fight is. Nothing is chosen for anyone, as the owner
+ * suits and a sum of its own as an example, the same every time; and under them how hard the
+ * fights are. Nothing is chosen for anyone, as the owner
  * decided, not from their age either.
  */
 export function RegnespilLevelStep({
@@ -35,10 +36,10 @@ export function RegnespilLevelStep({
 }: {
   players: readonly Profile[];
   aside: ReactNode;
-  onDone: (chosen: Readonly<Record<string, { level: Level; sword: Sword }>>) => void;
+  onDone: (chosen: Readonly<Record<string, { level: Level; difficulty: Difficulty }>>) => void;
 }) {
   const t = useMessages(text);
-  const [swords, setSwords] = useState<Readonly<Record<string, Sword>>>({});
+  const [chosen, setChosen] = useState<Readonly<Record<string, Difficulty>>>({});
   return (
     <LevelStep
       header={<GameHeader title={<GameName about={about} />} aside={aside} />}
@@ -53,25 +54,26 @@ export function RegnespilLevelStep({
       })}
       more={{
         of: (player) => (
-          <div className="rs-step-sword">
-            <span>{t.swordLabel}</span>
-            <SwordPicker
+          <div className="rs-step-difficulty">
+            <span>{t.difficultyLabel}</span>
+            <DifficultyPicker
               name={player.name}
-              sword={swords[player.id]}
-              onChange={(sword) => {
-                setSwords({ ...swords, [player.id]: sword });
+              difficulty={chosen[player.id]}
+              onChange={(difficulty) => {
+                setChosen({ ...chosen, [player.id]: difficulty });
               }}
             />
           </div>
         ),
-        missing: (player) => (swords[player.id] === undefined ? t.chooseSword(player.name) : null),
+        missing: (player) =>
+          chosen[player.id] === undefined ? t.chooseDifficulty(player.name) : null,
       }}
-      onDone={(chosen) => {
+      onDone={(picked) => {
         onDone(
           Object.fromEntries(
-            Object.entries(chosen).map(([id, level]) => [
+            Object.entries(picked).map(([id, level]) => [
               id,
-              { level, sword: swords[id] as Sword },
+              { level, difficulty: chosen[id] as Difficulty },
             ]),
           ),
         );
@@ -82,7 +84,7 @@ export function RegnespilLevelStep({
 
 interface Props {
   players: readonly Profile[];
-  /** Each player's level and sword, in the players' order. */
+  /** Each player's level, difficulty, weapon and hero, in the players' order. */
   settings: readonly PlayerSettings[];
   onChange: (index: number, settings: PlayerSettings) => void;
   /** Whether an adventure is under way, to go on with. */
@@ -100,8 +102,9 @@ interface Props {
 }
 
 /**
- * Before the adventure: each player's own level for the sums and own sword for the fight,
- * chosen by hand on the level step the first time and kept on their profile after.
+ * Before the adventure: each player's own level for the sums and how hard their fights are,
+ * chosen by hand on the level step the first time and kept on their profile after, and the
+ * weapon they attack with and the hero they are.
  */
 export function Setup({
   players,
@@ -150,11 +153,18 @@ export function Setup({
                   onChange(index, { ...own, level });
                 }}
               />
-              <SwordPicker
+              <DifficultyPicker
                 name={player.name}
-                sword={own.sword}
-                onChange={(sword) => {
-                  onChange(index, { ...own, sword });
+                difficulty={own.difficulty}
+                onChange={(difficulty) => {
+                  onChange(index, { ...own, difficulty });
+                }}
+              />
+              <WeaponPicker
+                name={player.name}
+                weapon={own.weapon}
+                onChange={(weapon) => {
+                  onChange(index, { ...own, weapon });
                 }}
               />
               <HeroPicker

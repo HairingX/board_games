@@ -21,6 +21,8 @@ import splash from '../../../assets/ninja-adventure/Audio/Sounds/Elemental/Water
 import slash from '../../../assets/ninja-adventure/Audio/Sounds/Whoosh & Slash/Slash.m4a';
 import treat from '../../../assets/ninja-adventure/Audio/Sounds/Bonus/Bonus.m4a';
 import bark from '../../../assets/ninja-adventure/Audio/Sounds/Creature/Dog.m4a';
+import bowShot from '../../../assets/ninja-adventure/Audio/Sounds/Whoosh & Slash/Whoosh2.m4a';
+import fireShot from '../../../assets/ninja-adventure/Audio/Sounds/Elemental/Fireball.m4a';
 
 /*
  * The math game's sounds and music, mixed: the pack's files were recorded at very different
@@ -61,6 +63,9 @@ export const sounds = {
   /** A treat caught, and a dog's bark, for the dogs of the story, won over with treats. */
   treat: mixed(treat, -19.5, loudness.action),
   bark: mixed(bark, -15.4, loudness.action),
+  /** An arrow loosed from the bow, and a ball of fire cast from the magic wand. */
+  arrow: mixed(bowShot, -19.3, loudness.action),
+  fire: mixed(fireShot, -12.5, loudness.action),
   /** A chest opening, and a jump down into the dark. */
   chest: mixed(secret, -17.4, loudness.celebration),
   whoosh: mixed(whoosh, -26.1, loudness.action),

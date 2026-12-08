@@ -1,6 +1,6 @@
 /* Regnespil's own pieces: the level picker, and a task with its answers. */
 
-/* Before the adventure: each player with their level and sword. */
+/* Before the adventure: each player with their level, difficulty, weapon and hero. */
 .rs-players {
   display: grid;
   gap: var(--space-4);
@@ -54,14 +54,25 @@
   color: var(--text-muted);
 }
 
-/* Three swords side by side, the one chosen marked with the game's colour and a tick. */
-.sword-picker {
+/*
+ * Three difficulties side by side, and six weapons in two rows of three, the one chosen marked
+ * with the game's colour and a tick.
+ */
+.difficulty-picker,
+.weapon-picker {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--space-2);
 }
 
-.sword-picker button {
+/* A weapon's name a little smaller, so "Flammesværd" keeps to its third of the row. */
+.weapon-picker button {
+  padding-inline: 0;
+  font-size: 0.8rem;
+}
+
+.difficulty-picker button,
+.weapon-picker button {
   position: relative;
   display: grid;
   gap: var(--space-1);
@@ -76,15 +87,18 @@
   transition: transform var(--duration-press) var(--ease-spring);
 }
 
-.sword-picker button:active {
+.difficulty-picker button:active,
+.weapon-picker button:active {
   transform: scale(var(--press-scale));
 }
 
-.sword-picker button[aria-checked='true'] {
+.difficulty-picker button[aria-checked='true'],
+.weapon-picker button[aria-checked='true'] {
   border-color: var(--game-chosen);
 }
 
-.sword-picker button[aria-checked='true']::after {
+.difficulty-picker button[aria-checked='true']::after,
+.weapon-picker button[aria-checked='true']::after {
   position: absolute;
   top: var(--space-1);
   right: var(--space-2);
@@ -137,13 +151,24 @@
   image-rendering: pixelated;
 }
 
-/* Pixel art at a whole-number scale, three times its own size. */
-.sword-picture {
+/* Pixel art at a whole-number scale: a monster's portrait at its own size, a weapon at three. */
+.difficulty-picture {
+  image-rendering: pixelated;
+}
+
+/* Each weapon in a box of the same height, so the names line up whatever the weapon's shape. */
+.weapon-picture {
+  display: grid;
+  place-items: center;
+  height: calc(23px * 3);
+}
+
+.weapon-picture img {
   zoom: 3;
   image-rendering: pixelated;
 }
 
-.sword-stars {
+.difficulty-stars {
   color: var(--game-chosen);
   letter-spacing: 0.1em;
 }
@@ -1394,7 +1419,7 @@
   cursor: pointer;
 }
 
-/* On the level step: a level's example sum in its line, and the swords under the levels. */
+/* On the level step: a level's example sum in its line, and the difficulties under the levels. */
 .sum-inline {
   display: inline;
   font-size: 1.05em;
@@ -1402,13 +1427,13 @@
   text-align: start;
 }
 
-.rs-step-sword {
+.rs-step-difficulty {
   display: grid;
   gap: var(--space-2);
   margin-top: var(--space-1);
 }
 
-.rs-step-sword > span {
+.rs-step-difficulty > span {
   margin: 0 2px;
   font-size: 13px;
   font-weight: 600;

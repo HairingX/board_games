@@ -113,6 +113,49 @@ describe('figures acting', () => {
     expect(one(stroke, at + act.attack.seconds + eps)).toMatchObject({ x: 20, cut: { y: 0 } });
   });
 
+  it('holds out what it holds while it strikes, pointing where it faces', () => {
+    const spear = { sheet: 'spear', width: 6, height: 16 };
+    const held = (facing: Figure['facing'], seconds = at, more: Partial<Figure> = {}) =>
+      drawScene(
+        {
+          ...scene,
+          ground: [],
+          things: [],
+          figures: [
+            {
+              sheet: 'hero',
+              x: 20,
+              y: 20,
+              facing,
+              doing: 'standing',
+              held: spear,
+              acts: [{ kind: 'attack', at }],
+              ...more,
+            },
+          ],
+        },
+        seconds,
+      );
+    // Facing right, it lunges, and the spear lies across from the hand, its point to the right.
+    expect(held('right')).toEqual([
+      expect.objectContaining({ sheet: 'hero', x: 25 }),
+      { sheet: 'spear', cut: { x: 0, y: 0, width: 6, height: 16 }, x: 43, y: 22, turn: -1 },
+    ]);
+    expect(held('left')[1]).toMatchObject({ x: 6, y: 22, turn: 1 });
+    expect(held('down')[1]).toEqual({
+      sheet: 'spear',
+      cut: { x: 0, y: 0, width: 6, height: 16 },
+      x: 20,
+      y: 32,
+    });
+    expect(held('up')[1]).toMatchObject({ x: 30, y: 19, turn: 2 });
+    // A grip of its own, and nothing held once the stroke is over, or by a big figure.
+    expect(held('right', at, { held: { ...spear, grip: 6 } })[1]).toMatchObject({ x: 39 });
+    expect(held('right', at + act.attack.seconds + eps)).toHaveLength(1);
+    expect(held('right', at, { big: { width: 32, height: 32, frames: 2 } })).toHaveLength(1);
+    expect(held('right', at, { acts: [] })).toHaveLength(1);
+  });
+
   it('blinks while hurt, and jumps while cheering', () => {
     const hurt = { acts: [{ kind: 'hurt', at }] } as const;
     expect(one(hurt, at)).toBeUndefined();
@@ -549,6 +592,26 @@ describe('effects that drift and shine', () => {
       },
       seconds,
     )[0];
+
+  it('turns and mirrors an effect, as an arrow flying back', () => {
+    const arrow = (more: Partial<Effect>) =>
+      drawScene(
+        {
+          ...scene,
+          ground: [],
+          things: [],
+          figures: [],
+          effects: [
+            { sheet: 'arrow', width: 13, height: 5, frames: 1, x: 0, y: 0, at: 0, ...more },
+          ],
+        },
+        0,
+      )[0];
+    expect(arrow({ turn: 1 })).toMatchObject({ turn: 1 });
+    expect(arrow({ flip: true })).toMatchObject({ flip: true });
+    expect(arrow({ flip: false })).not.toHaveProperty('flip');
+    expect(arrow({})).not.toHaveProperty('turn');
+  });
 
   it('begins all over again every cycle, its frames turning all the while', () => {
     expect(drift(2)).toMatchObject({ x: 80, opacity: 0.5 });
