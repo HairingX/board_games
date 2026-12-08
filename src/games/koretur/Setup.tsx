@@ -29,10 +29,10 @@ import { levelInfo, levels, type Level } from './levels';
 import { text } from './text';
 import { Topics } from './Topics';
 
-/** Each mode's picture: a card each in turn, a burst for the fastest, plus or minus a number. */
+/** Each mode's picture: a card each in turn, a bolt of lightning for the fastest, plus or minus a number. */
 const modeIcons: Readonly<Record<Mode, IconName>> = {
   skift: 'qcard',
-  hurtigst: 'burst',
+  hurtigst: 'bolt',
   gaet: 'plusMinus',
 };
 
@@ -176,7 +176,7 @@ export function Setup({
 
       {mode === 'hurtigst' && (
         <div className="setup-count">
-          <Icon name="burst" />
+          <Icon name="bolt" />
           <span className="setup-count-text">
             <b>{t.sharedLevel}</b>
             <small>{suitsOf(t, shared)}</small>

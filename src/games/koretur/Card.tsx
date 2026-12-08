@@ -317,7 +317,7 @@ export function SharedCard({
           tabIndex={-1}
           aria-label={t.cardSaid(title, tag, topic)}
         >
-          <Icon name={guess === null ? 'burst' : 'people'} />
+          <Icon name={guess === null ? 'bolt' : 'people'} />
           <span aria-hidden="true">{title}</span>
         </h2>
         <span className="paper-card-tag" aria-hidden="true">
