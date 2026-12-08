@@ -102,6 +102,12 @@ From `docs/regnespil-research.md` and the wider literature on games for learning
   from a bag of money on the map and at the end of the weapons' row on the setup. Built:
   club 0, spear 4, bow 5, wand 6, sword 9, flame sword 15 coins (a chapter gives 15 a player);
   a weapon is picked, then bought or used with the big button.
+- **Decided (owner, December 2026).** Coins are few, so the players save up: the first prices
+  were bought out within a few fights. A monster gives each player one coin, a tougher one
+  two, a boss five, as a bag of coins for each player; a chapter gives about fourteen. Prices:
+  spear 6, bow 10, wand 14, sword 25, flame sword 40, so the spear is soon tried and the flame
+  sword takes about three chapters. Small numbers, as children count coins, rather than
+  hundreds; all of it is a table to tune (`rewards`, `prices`).
 - **Decided (owner, December 2026).** "Prøv dele af spillet" is only for trying parts of the
   game, a pure test: nothing of it is kept, neither the fight tried nor its coins.
 
@@ -631,3 +637,10 @@ Kept as close to the owner's words as possible, newest last, so none is forgotte
   opened whenever, was left open.
 - "Prøv dele af spillet" should of course not persist: it is only there if the owner wants to
   try parts of the game, so it must not save all sorts of things. It is a pure test.
+- About the prices: did we not see that they only need to fight three mobs and they can
+  afford the flame sword? Then they are truly maxed out after three fights, not even three
+  stretches. So it matters how many coins they get. Ordinary mobs should give at most one coin,
+  if anything at all. Or the prices go up so mobs give some coins, bosses more, and the dearest,
+  such as the sword, could cost 1000. It must be something one saves up for, so a boss must not
+  throw 100 coins; but if a boss throws at most 10, say, then one from an ordinary mob is fine
+  too. And we must show how much things cost.

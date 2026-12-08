@@ -18,7 +18,7 @@ import {
   type Beat,
   type Moment,
 } from './beats';
-import { startFight } from './battle';
+import { bagFrom, dropsOf, startFight } from './battle';
 import { clearing, foeAt, foeMiddle, heldWeapons, slimeAt } from './clearing';
 import { copperDog, giantSlime, slime } from './monsters';
 import { sounds } from './sounds';
@@ -80,7 +80,8 @@ describe('the fight’s beats', () => {
     }
     const struck = attacks.stroke(moment, true);
     expect(struck.cues.filter((cue) => 'sound' in cue && cue.sound === 'hit')).toHaveLength(2);
-    const won = attacks.victory({ ...moment, others: ['far'] }, false, 6);
+    const won = attacks.victory({ ...moment, others: ['far'] }, false, dropsOf(2, 3));
+    expect(won.staging.effects?.filter((effect) => effect.sheet === 'coin')).toHaveLength(6);
     const celebrated = clearing(
       won.staging,
       { front: 'Knight', bench: [] },
@@ -123,7 +124,7 @@ describe('the fight’s beats', () => {
     // A power stroke looses two, and a magic wand's ball of fire bursts in flames.
     expect(sheets(attacks.stroke(shot, true))).toEqual(['arrow', 'arrow', 'cross']);
     const fire = { ...moment, weapon: 'tryllestav' } as const;
-    expect(sheets(attacks.victory(fire, true, 3))).toEqual(
+    expect(sheets(attacks.victory(fire, true, dropsOf(1, 3)))).toEqual(
       expect.arrayContaining(['fireball', 'fireball', 'burst', 'cross']),
     );
     expect(sounded(attacks.shielded(fire, false))).toEqual(
@@ -183,9 +184,9 @@ describe('the fight’s beats', () => {
   it('picks the beat a boss’s answer plays, on its shield and as its shield rises', () => {
     const boss = { ...startFight(9, giantSlime.plan), threat: false };
     const ways = { strike: 'slam', evasion: 'leap' } as const;
-    const onShield = answerBeat({ ...boss, last: 'shielded' }, boss, moment, ways, 3);
+    const onShield = answerBeat({ ...boss, last: 'shielded' }, boss, moment, ways, dropsOf(1, 3));
     expect(onShield.cues).toContainEqual({ sound: 'clang', after: reveal });
-    const shattered = answerBeat({ ...boss, last: 'shattered' }, boss, moment, ways, 3);
+    const shattered = answerBeat({ ...boss, last: 'shattered' }, boss, moment, ways, dropsOf(1, 3));
     expect(shattered.staging.effects).toHaveLength(2);
     const rising = { ...boss, last: 'struck', shieldRaised: true, shield: 3 } as const;
     expect(phaseEntered(rising, boss)).toBe('shield');
@@ -197,7 +198,7 @@ describe('the fight’s beats', () => {
       { ...boss, threat: true },
       moment,
       ways,
-      3,
+      dropsOf(1, 3),
     );
     expect(slammed.staging.monster?.acts?.[0]?.kind).toBe('pounce');
   });
@@ -277,18 +278,18 @@ describe('the fight’s beats', () => {
   it('throws treats at a monster won over: caught at a right answer, dodged at a close one', () => {
     const dog = { ...startFight(4, copperDog.plan), threat: false };
     const ways = { strike: 'charge', evasion: 'leap' } as const;
-    const caught = answerBeat({ ...dog, last: 'struck' }, dog, moment, ways, 3, true);
+    const caught = answerBeat({ ...dog, last: 'struck' }, dog, moment, ways, dropsOf(1, 3), true);
     expect(caught.staging.effects?.map((effect) => effect.sheet)).toEqual(['bone']);
     expect(caught.cues).toContainEqual({ sound: 'treat', after: reveal });
     expect(caught.staging.monster?.sign?.sheet).toBe('heart');
-    const two = answerBeat({ ...dog, last: 'smashed' }, dog, moment, ways, 3, true);
+    const two = answerBeat({ ...dog, last: 'smashed' }, dog, moment, ways, dropsOf(1, 3), true);
     expect(two.staging.effects).toHaveLength(2);
-    const dodged = answerBeat({ ...dog, last: 'parried' }, dog, moment, ways, 3, true);
+    const dodged = answerBeat({ ...dog, last: 'parried' }, dog, moment, ways, dropsOf(1, 3), true);
     expect(dodged.staging.monster?.acts?.at(-1)?.kind).toBe('leap');
     expect(dodged.staging.hero?.acts).toHaveLength(1);
-    const smarting = answerBeat({ ...dog, last: 'nicked' }, dog, moment, ways, 3, true);
+    const smarting = answerBeat({ ...dog, last: 'nicked' }, dog, moment, ways, dropsOf(1, 3), true);
     expect(smarting.staging.hero?.acts?.at(-1)?.kind).toBe('hurt');
-    expect(answerBeat({ ...dog, last: 'bumped' }, dog, moment, ways, 3, true)).toEqual(
+    expect(answerBeat({ ...dog, last: 'bumped' }, dog, moment, ways, dropsOf(1, 3), true)).toEqual(
       attacks.bumped(moment),
     );
     for (const beat of [caught, two, dodged, smarting]) expect(heard(beat)).toBe(true);
@@ -302,10 +303,12 @@ describe('the fight’s beats', () => {
       dog,
       { ...moment, others: ['far'] },
       ways,
-      3,
+      dropsOf(2, bagFrom),
       true,
     );
     expect(heard(friends)).toBe(true);
+    // A boss's reward springs out as a bag of coins for each player.
+    expect(friends.staging.effects?.filter((effect) => effect.sheet === 'bag')).toHaveLength(2);
     expect(friends.staging.monster?.acts?.at(-1)).toMatchObject({
       kind: 'approach',
       reach: befriending.reach,
@@ -317,7 +320,7 @@ describe('the fight’s beats', () => {
       dog,
       moment,
       ways,
-      0,
+      [],
       true,
     );
     expect(strong.staging.effects?.filter((effect) => effect.sheet === 'bone')).toHaveLength(2);
@@ -395,9 +398,9 @@ describe('the fight’s beats', () => {
     const ways = { strike: 'spit', evasion: 'sink' } as const;
     const turned = { ...fight, last: 'guarded' } as const;
     for (const beat of [
-      answerBeat(turned, fight, moment, ways, 3),
-      answerBeat(turned, { ...fight, threat: false }, moment, ways, 3),
-      answerBeat(turned, { ...fight, threat: false }, moment, ways, 3, true),
+      answerBeat(turned, fight, moment, ways, dropsOf(1, 3)),
+      answerBeat(turned, { ...fight, threat: false }, moment, ways, dropsOf(1, 3)),
+      answerBeat(turned, { ...fight, threat: false }, moment, ways, dropsOf(1, 3), true),
     ]) {
       expect(beat.staging.effects?.at(-1)?.sheet).toBe('guard');
       expect(beat.cues).toContainEqual({ sound: 'clang', after: reveal });

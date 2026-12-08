@@ -1,9 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { drawScene } from '../../lib/scene/scene';
-import { copperChapter, startJourney, type Journey } from './journey';
+import { copperChapter, isTough, startJourney, type Journey } from './journey';
 import {
   heroesAt,
-  isTough,
   mapScene,
   mapSheets,
   markOver,

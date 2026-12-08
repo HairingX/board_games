@@ -41,6 +41,7 @@ function open(
   saved: SavedFight | null = null,
   foe?: Foe,
   gear?: Gear,
+  reward = 3,
 ) {
   const settings = chosen.map((one): PlayerSettings => ({
     hero: 'Knight',
@@ -63,6 +64,7 @@ function open(
       settings={settings}
       saved={saved}
       onSave={onSave}
+      reward={reward}
       onCoins={onCoins}
       {...(foe ? { foe } : {})}
       {...(gear ? { gear } : {})}
@@ -312,6 +314,32 @@ describe('Fight', () => {
     fireEvent.click(coins[1] as HTMLElement);
     expect(screen.getByRole('img', { name: 'Fars pung: 1 mønt' })).toBeInTheDocument();
     expect(screen.getByRole('img', { name: 'Milles pung: 0 mønter' })).toBeInTheDocument();
+  });
+
+  it('drops a bag of coins for each player from a boss’s reward, worth it all', async () => {
+    const { onCoins } = open(
+      [
+        { level: 1, difficulty: 'let' },
+        { level: 1, difficulty: 'let' },
+      ],
+      [far, mille],
+      null,
+      undefined,
+      undefined,
+      5,
+    );
+    for (let turn = 0; turn < 4; turn++) {
+      await choose('2');
+      await next(right);
+    }
+    expect(onCoins).toHaveBeenCalledWith([5, 5]);
+    await pause(1);
+    expect(screen.queryByRole('button', { name: 'Saml mønten op' })).not.toBeInTheDocument();
+    const bags = screen.getAllByRole('button', { name: 'Saml posen med mønter op' });
+    expect(bags).toHaveLength(2);
+    fireEvent.click(bags[1] as HTMLElement);
+    expect(screen.getByRole('img', { name: 'Milles pung: 5 mønter' })).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: 'Fars pung: 0 mønter' })).toBeInTheDocument();
   });
 
   it('saves the fight at once after every answer, with the next turn and its sum', async () => {
@@ -695,6 +723,7 @@ describe('Fight', () => {
         ]}
         saved={null}
         onSave={() => undefined}
+        reward={1}
         onCoins={() => undefined}
         onBack={() => undefined}
       />,

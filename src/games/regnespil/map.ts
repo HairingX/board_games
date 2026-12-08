@@ -2,7 +2,7 @@ import chest from '../../../assets/ninja-adventure/Items/Treasure/BigTreasureChe
 import type { Cut, Effect, Figure, Scene, Thing } from '../../lib/scene/scene';
 import { clearingSheets } from './clearing';
 import type { Hero } from './heroes';
-import { ahead, copperChapter, type Chapter, type Journey, type Step } from './journey';
+import { ahead, copperChapter, isTough, type Chapter, type Journey, type Step } from './journey';
 import { dogFrames, type Foe } from './monsters';
 
 /*
@@ -113,9 +113,6 @@ const tokens: Readonly<Record<Foe, { calm: Token; tough: Token }>> = {
     tough: { sheet: 'dog', big: dogFrames, doing: 'standing' },
   },
 };
-
-/** Whether a step's fight is a tougher one than most: twice the lives or more. */
-export const isTough = (step: Step): boolean => step.kind === 'fight' && step.toughness >= 2;
 
 /**
  * Where the heroes stand at a step, beside where its monster was, and their friend the dog at

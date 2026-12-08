@@ -1,5 +1,5 @@
 import type { Act, Effect } from '../../lib/scene/scene';
-import type { Fight } from './battle';
+import type { Drop, Fight } from './battle';
 import { motionTokens } from '../../ui/motion';
 import {
   coinDrop,
@@ -33,6 +33,9 @@ import {
   type Staging,
 } from './clearing';
 import type { sounds } from './sounds';
+
+/** Where a dropped coin lands. */
+type Spot = (typeof coinSpots)[number];
 import { shots, type Shot, type Weapon } from './weapons';
 
 /*
@@ -371,7 +374,7 @@ export const attacks = {
    * runs to the heroes, hopping by them; coins spring out, the heroes cheer and dance, and
    * fireworks burst; no flag, as nothing was beaten.
    */
-  befriended: (moment: Moment, power: boolean, coins: number): Beat => {
+  befriended: (moment: Moment, power: boolean, drops: readonly Drop[]): Beat => {
     const shown = moment.at + reveal;
     const cheers = victory.cheers.map((cheer) => ({ kind: 'cheer', at: shown + cheer }) as const);
     return {
@@ -397,7 +400,9 @@ export const attacks = {
         },
         effects: [
           ...treats(moment, power),
-          ...coinSpots.slice(0, coins).map((spot, index) => coinDrop(shown + coinAt(index), spot)),
+          ...drops.map((drop, index) =>
+            coinDrop(shown + coinAt(index), coinSpots[index] as Spot, drop.bag),
+          ),
           ...fireworks(shown + celebration.flag, celebration.fireworks, celebration.every),
         ],
       },
@@ -412,7 +417,7 @@ export const attacks = {
     };
   },
   /** The last stroke: the monster vanishes in a puff, coins spring out, the heroes cheer. */
-  victory: (moment: Moment, power: boolean, coins: number): Beat => {
+  victory: (moment: Moment, power: boolean, drops: readonly Drop[]): Beat => {
     const shown = moment.at + reveal;
     const cheers = victory.cheers.map((cheer) => ({ kind: 'cheer', at: shown + cheer }) as const);
     return {
@@ -431,7 +436,9 @@ export const attacks = {
         effects: [
           ...cuts(moment, power),
           puff(shown + victory.puff),
-          ...coinSpots.slice(0, coins).map((spot, index) => coinDrop(shown + coinAt(index), spot)),
+          ...drops.map((drop, index) =>
+            coinDrop(shown + coinAt(index), coinSpots[index] as Spot, drop.bag),
+          ),
           ...celebrate(shown + celebration.flag, celebration.fireworks, moment.middle),
         ],
       },
@@ -699,7 +706,7 @@ export interface Ways {
 /**
  * The beat an answer plays, from what the rules made of it: the monster's blow dodged or
  * landing on a turn to defend; on a turn to attack, a stroke (the last one a victory, with
- * this many coins), the monster getting out of the way, bouncing the hero over, or eating;
+ * the coins and bags it drops), the monster getting out of the way, bouncing the hero over, or eating;
  * against a monster that `befriends`, treats thrown instead of strokes.
  */
 export function answerBeat(
@@ -707,7 +714,7 @@ export function answerBeat(
   before: Fight,
   moment: Moment,
   ways: Ways,
-  coins: number,
+  drops: readonly Drop[],
   befriends = false,
 ): Beat {
   if (before.threat) {
@@ -735,12 +742,12 @@ export function answerBeat(
   if (befriends) {
     if (next.last !== 'struck' && !power) return attacks.missed(moment, ways.evasion, nicked);
     return next.outcome === 'won'
-      ? attacks.befriended(moment, power, coins)
+      ? attacks.befriended(moment, power, drops)
       : attacks.treat(moment, power);
   }
   if (next.last === 'struck' || power) {
     return next.outcome === 'won'
-      ? attacks.victory(moment, power, coins)
+      ? attacks.victory(moment, power, drops)
       : attacks.stroke(moment, power);
   }
   return attacks.evaded(moment, ways.evasion, nicked);

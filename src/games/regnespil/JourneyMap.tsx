@@ -13,8 +13,16 @@ import { SceneCanvas, type LoadPicture } from '../../ui/SceneCanvas';
 import { common } from '../../ui/text';
 import { shopPicture, topFrames } from './art';
 import { heroFaces, type Hero } from './heroes';
-import { ahead, copperChapter, stepsLeft, type Chapter, type Journey, type Step } from './journey';
-import { heroesAt, isTough, mapScene, mapSheets, markOver, walkSeconds, type Walk } from './map';
+import {
+  ahead,
+  copperChapter,
+  isTough,
+  stepsLeft,
+  type Chapter,
+  type Journey,
+  type Step,
+} from './journey';
+import { heroesAt, mapScene, mapSheets, markOver, walkSeconds, type Walk } from './map';
 import { monsters } from './monsters';
 import { sounds } from './sounds';
 import { text } from './text';

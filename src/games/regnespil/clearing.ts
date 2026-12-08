@@ -9,6 +9,7 @@ import sleepy from '../../../assets/ninja-adventure/Ui/Emote/emote28.png';
 import heart from '../../../assets/ninja-adventure/Ui/Emote/emote27.png';
 import star from '../../../assets/ninja-adventure/Ui/Emote/emote29.png';
 import coin from '../../../assets/ninja-adventure/Items/Treasure/Coin2.png';
+import bag from '../../../assets/ninja-adventure/Items/Object/MoneyBag.png';
 import shield from '../../../assets/ninja-adventure/FX/Magic/Shield/SpriteSheetBlue.png';
 import cross from '../../../assets/ninja-adventure/FX/Attack/CutX/SpriteSheet.png';
 import slimeball from '../../../assets/ninja-adventure/FX/Projectile/EnergyBall.png';
@@ -71,6 +72,7 @@ export const clearingSheets = {
   star,
   heart,
   coin,
+  bag,
   shield,
   cross,
   slimeball,
@@ -539,14 +541,13 @@ export const charmGlow = (at: number): Effect => ({
 });
 
 /**
- * A coin springing out of where the slime was, in an arc to where it lands, spinning; there it
- * becomes a coin to pick up, over the scene.
+ * A coin springing out of where the slime was, in an arc to where it lands, spinning, or a bag
+ * of coins; there it becomes one to pick up, over the scene.
  */
-export const coinDrop = (at: number, to: { x: number; y: number }): Effect => ({
-  sheet: 'coin',
-  width: 10,
-  height: 10,
-  frames: 4,
+export const coinDrop = (at: number, to: { x: number; y: number }, bag = false): Effect => ({
+  ...(bag
+    ? { sheet: 'bag', width: 14, height: 15, frames: 1 }
+    : { sheet: 'coin', width: 10, height: 10, frames: 4 }),
   ...coinFrom,
   at,
   lasts: motionTokens.effect.flight,

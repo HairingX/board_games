@@ -35,6 +35,7 @@ import { reviveSettings, startAt, type PlayerSettings } from './players';
 import { RegnespilLevelStep, Setup } from './Setup';
 import { Shop } from './Shop';
 import { music, type Mixed } from './sounds';
+import { rewards } from './battle';
 import { gearOf } from './treasures';
 
 /**
@@ -220,6 +221,7 @@ export default function Regnespil({ players, saveKey, place, go }: GameProps) {
             toughness={screen.toughness}
             scenery={screen.scenery}
             gear={gearOf(current.treasures)}
+            reward={screen.reward}
             step={fightPlaceOf(current)}
             onSave={saveJourneyFight}
             onCoins={onCoins}
@@ -297,6 +299,7 @@ export default function Regnespil({ players, saveKey, place, go }: GameProps) {
           settings={settings}
           saved={null}
           foe={foe}
+          reward={foe === 'giantSlime' ? rewards.boss : rewards.monster}
           onSave={() => undefined}
           onCoins={() => undefined}
           onBack={back}

@@ -596,8 +596,10 @@ game builds on them, and everything must stay smooth on a phone.
   2026; `weapons.ts`): Kølle, Spyd, Bue, Tryllestav, Sværd and Flammesværd, the pack's weapons,
   all equally strong, as the owner decided, so no one has an easier fight for a weapon.
   Everyone starts with the club, as the owner decided, and buys the others in the shop, the
-  prices rising (`prices`: 4, 5, 6, 9 and 15 coins, a chapter giving fifteen), so the spear,
-  bow and wand are soon tried and the flame sword, the finest, takes a whole chapter's coins.
+  prices rising, so the players save up, as the owner decided (`prices`: spear 6, bow 10, wand
+  14, sword 25, flame sword 40; a chapter gives each player about fourteen), so the spear is
+  soon tried, the bow and wand take about a chapter, and the flame sword, the finest, about
+  three.
   The weapons owned are kept on the profile (`owned`) for good; on the setup the player
   chooses among them only, in a row to scroll as the heroes are, never a grid, and the row
   ends at the shop. The shop (`Shop.tsx`, rules in `shop.ts`) opens whenever the players like,
@@ -651,9 +653,12 @@ game builds on them, and everything must stay smooth on a phone.
   taking money: each lands as a button (`coinSpots`, far enough apart for a finger) and,
   tapped, flashes and flies up into its player's purse with the pack's "Coin2", the purse's
   count bouncing as it grows. Each player has a purse of their own, kept for good on their
-  profile (`coins` in `players.ts`), shown on the setup too; a victory gives each player
-  `coinsEach` (three), shared out equally whoever taps them, and puts them in the purses at
-  once, so none is lost if the app closes. A fight is saved after every answer
+  profile (`coins` in `players.ts`), shown on the setup too. Coins are few, as the owner
+  decided, so they are saved up for (`rewards` in `battle.ts`, `rewardOf` in `journey.ts`): a
+  victory gives each player one coin, two for a tougher monster, and five for a boss, which
+  springs out as a bag of coins for each player (`dropsOf`, from `bagFrom`), so it stands out
+  and the stage never fills; each is shared out equally whoever taps them, and put in the
+  purses at once, so none is lost if the app closes. A fight is saved after every answer
   (`fightSave.ts`, one save per group of players, whatever order they were chosen in): the
   hearts, the monster's life, whose turn comes next and the sum waiting for them, so a closed
   or crashed app goes on where it was, with the same sum, not a new one to try instead. The

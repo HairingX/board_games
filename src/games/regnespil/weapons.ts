@@ -23,16 +23,17 @@ export const shots: ReadonlyMap<Weapon, Shot> = new Map([
 export const firstWeapon: Weapon = 'kølle';
 
 /**
- * What each weapon costs in the shop, in coins. A victory gives each player three, and a
- * chapter has five fights on any road through it, so fifteen coins a chapter: the spear, the bow
- * and the wand cost a few fights each, so a child soon tries another way to attack; the sword
- * more; and the flame sword, the finest, a whole chapter's coins, as the owner asked.
+ * What each weapon costs in the shop, in coins, so the players save up, as the owner decided
+ * (December 2026). A chapter gives each player about fourteen (`rewards` in `battle.ts`: one a
+ * monster, two a tougher one, five a boss): the spear about half a chapter's, so a child soon
+ * tries another way to attack, the bow and the wand a chapter's or so, the sword two
+ * chapters', and the flame sword, the finest, about three.
  */
 export const prices: Readonly<Record<Weapon, number>> = {
   kølle: 0,
-  spyd: 4,
-  bue: 5,
-  tryllestav: 6,
-  sværd: 9,
-  flammesværd: 15,
+  spyd: 6,
+  bue: 10,
+  tryllestav: 14,
+  sværd: 25,
+  flammesværd: 40,
 };

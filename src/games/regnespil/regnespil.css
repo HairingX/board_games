@@ -539,6 +539,12 @@
   image-rendering: pixelated;
 }
 
+.rs-bag-face {
+  width: calc(var(--px) * 14);
+  height: calc(var(--px) * 15);
+  image-rendering: pixelated;
+}
+
 .rs-coin-face {
   animation: rs-coin-spin var(--duration-coin-spin) steps(4) infinite;
 }

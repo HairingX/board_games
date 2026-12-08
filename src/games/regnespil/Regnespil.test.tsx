@@ -142,10 +142,10 @@ describe('Regnespil', () => {
   });
 
   it('buys a weapon in the shop, kept on the profile and used at once', async () => {
-    await saves.write('regnespil/mille', { level: 1, difficulty: 'let', coins: 6 });
+    await saves.write('regnespil/mille', { level: 1, difficulty: 'let', coins: 8 });
     const { go } = open([shopPlace, 'mille']);
     expect(await screen.findByRole('radio', { name: 'Mille' })).toBeChecked();
-    fireEvent.click(screen.getByRole('button', { name: 'Spyd, 4 mønter' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Spyd, 6 mønter' }));
     fireEvent.click(screen.getByRole('button', { name: /^Køb spyd/ }));
     await waitFor(async () => {
       expect(await saves.read('regnespil/mille')).toMatchObject({
@@ -393,9 +393,9 @@ describe('Regnespil', () => {
     expect(await screen.findByRole('img', { name: 'Kæmpeslimets liv: 1' })).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: '2' }));
     fireEvent.click(await screen.findByRole('button', { name: 'Videre' }, { timeout: 3000 }));
-    // Each coin of the victory worth two, from the gold pouch.
+    // A boss's five coins, each worth two, from the gold pouch.
     await waitFor(async () => {
-      expect(await saves.read('regnespil/mille')).toMatchObject({ coins: 6 });
+      expect(await saves.read('regnespil/mille')).toMatchObject({ coins: 10 });
     });
     fireEvent.click(await screen.findByRole('button', { name: /Spring over/ }, { timeout: 4000 }));
     expect(screen.getByRole('heading', { name: 'Kapitel 1 er klaret!' })).toBeInTheDocument();

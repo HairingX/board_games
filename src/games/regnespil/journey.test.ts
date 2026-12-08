@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { rewards } from './battle';
 import {
   ahead,
   chestAt,
@@ -6,17 +7,30 @@ import {
   filmSeen,
   fightWon,
   reviveJourney,
+  rewardOf,
   screenOf,
   startJourney,
   stepsLeft,
   treasureChosen,
   walkTo,
   type Journey,
+  type Step,
 } from './journey';
 
 const begun = startJourney(42);
 
 describe('the journey through the first chapter', () => {
+  it('gives a monster one coin each, a tougher one two, a boss five, about fourteen a chapter', () => {
+    const steps = copperChapter.steps;
+    const coins = (ids: readonly string[]) =>
+      ids.reduce((sum, id) => sum + rewardOf(steps[id] as Step), 0);
+    expect(rewardOf(steps.sti as Step)).toBe(1);
+    expect(rewardOf(steps.krat as Step)).toBe(2);
+    expect(rewardOf(steps.hund as Step)).toBe(5);
+    expect(coins(['hund', 'sti', 'eng', 'lysning', 'træet'])).toBe(13);
+    expect(coins(['hund', 'sti', 'krat', 'lysning', 'træet'])).toBe(14);
+  });
+
   it('begins with the film, then the copper dog on the road, and its chest', () => {
     expect(screenOf(begun)).toEqual({ kind: 'film' });
     const road = filmSeen(begun);
@@ -25,6 +39,7 @@ describe('the journey through the first chapter', () => {
       foe: 'copperDog',
       toughness: 1,
       scenery: 'clearing',
+      reward: rewards.boss,
     });
     const friends = fightWon(road);
     expect(friends.done).toEqual(['hund']);
@@ -52,6 +67,7 @@ describe('the journey through the first chapter', () => {
       foe: 'slime',
       toughness: 2,
       scenery: 'clearing',
+      reward: rewards.tough,
     });
     const toChest = walkTo(fightWon(thicket), 'kiste');
     expect(toChest.scene).toBe('chest');
@@ -80,6 +96,7 @@ describe('the journey through the first chapter', () => {
       foe: 'giantSlime',
       toughness: 1,
       scenery: 'tree',
+      reward: rewards.boss,
     });
     expect(fightWon(tree)).toMatchObject({ scene: 'end' });
     expect(screenOf(fightWon(tree))).toEqual({ kind: 'end' });

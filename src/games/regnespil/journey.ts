@@ -1,4 +1,5 @@
 import { seeded } from '../../lib/random';
+import { rewards } from './battle';
 import { seeds } from './fightSave';
 import type { Scenery } from './forest';
 import type { Foe } from './monsters';
@@ -30,6 +31,15 @@ export type Step = { x: number; y: number; next: readonly string[] } & (
       scenery?: Scenery;
     }
 );
+
+/** Whether a step's fight is a tougher one than most: twice the lives or more. */
+export const isTough = (step: Step): boolean => step.kind === 'fight' && step.toughness >= 2;
+
+/** The coins a step's victory gives each player: a boss's more, a tougher fight's more. */
+export function rewardOf(step: Step): number {
+  if (step.kind === 'boss') return rewards.boss;
+  return isTough(step) ? rewards.tough : rewards.monster;
+}
 
 /** A chapter: its steps, and the first. */
 export interface Chapter {
@@ -219,7 +229,7 @@ export function reviveJourney(saved: unknown, chapter: Chapter = copperChapter):
 /** What the journey shows now, with what it needs. */
 export type Screen =
   | { kind: 'film' | 'map' | 'end' }
-  | { kind: 'fight'; foe: Foe; toughness: number; scenery: Scenery }
+  | { kind: 'fight'; foe: Foe; toughness: number; scenery: Scenery; reward: number }
   | { kind: 'chest'; offers: readonly Treasure[] };
 
 /**
@@ -240,6 +250,7 @@ export function screenOf(journey: Journey, chapter: Chapter = copperChapter): Sc
             foe: step.foe,
             toughness: step.toughness,
             scenery: step.scenery ?? 'clearing',
+            reward: rewardOf(step),
           };
     default:
       return { kind: journey.scene };

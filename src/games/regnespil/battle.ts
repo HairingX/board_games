@@ -35,8 +35,34 @@ export const fullHealth = 10;
 /** Every how many turns the monster strikes back, its turn announced the one before. */
 export const strikeBackEvery = 3;
 
-/** How many coins each player gets for a victory, to pick up and keep in their purse. */
-export const coinsEach = 3;
+/**
+ * How many coins a victory gives each player, to pick up and keep in their purse: few, as the
+ * owner decided (December 2026), so the players save up for what they buy: a monster one, a
+ * tougher one two, a boss five.
+ */
+export const rewards = { monster: 1, tough: 2, boss: 5 } as const;
+
+/** From how many coins a player's share springs out as one bag of coins, not coin by coin. */
+export const bagFrom = 5;
+
+/** What a victory drops to pick up: a coin, or a bag of coins, and what it is worth. */
+export interface Drop {
+  worth: number;
+  bag: boolean;
+}
+
+/**
+ * What a victory drops for these players, each getting `reward` coins: coin by coin, or, from
+ * `bagFrom`, one bag each, so a boss's reward stands out and the stage never fills. Drop `i`
+ * is for player `i` round the table.
+ */
+export function dropsOf(players: number, reward: number): readonly Drop[] {
+  const share: readonly Drop[] =
+    reward >= bagFrom
+      ? [{ worth: reward, bag: true }]
+      : Array.from({ length: reward }, () => ({ worth: 1, bag: false }));
+  return share.flatMap((drop) => Array.from({ length: players }, () => drop));
+}
 
 /**
  * How many right answers in a row make a power stroke, without a treasure that makes it

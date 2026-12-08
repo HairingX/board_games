@@ -118,6 +118,7 @@ const da = {
   shieldLeft: (count: number) => `Skjoldets stykker: ${formatNumber('da', count)}`,
   boss: 'Mod kæmpeslimet',
   pickUp: 'Saml mønten op',
+  pickUpBag: 'Saml posen med mønter op',
   purse: (name: string, count: number) =>
     `${genitive('da', name)} pung: ${formatNumber('da', count)} ${plural('da', count, { one: 'mønt', other: 'mønter' })}`,
   stakeWrong: (hearts: number) =>
@@ -350,6 +351,7 @@ export const text: Translations<typeof da> = {
     shieldLeft: (count) => `Pieces of the shield: ${formatNumber('en', count)}`,
     boss: 'Fight the giant slime',
     pickUp: 'Pick up the coin',
+    pickUpBag: 'Pick up the bag of coins',
     purse: (name, count) =>
       `${genitive('en', name)} purse: ${formatNumber('en', count)} ${plural('en', count, { one: 'coin', other: 'coins' })}`,
     stakeWrong: (hearts) =>

@@ -13,12 +13,13 @@ import { SceneCanvas, type LoadPicture } from '../../ui/SceneCanvas';
 import { useWakeLock } from '../../lib/wakeLock';
 import {
   answerFight,
-  coinsEach,
+  dropsOf,
   noGear,
   shieldPieces,
   reachedHero,
   startFight,
   type Blow,
+  type Drop,
   type Gear,
 } from './battle';
 import { hud, topFrames, weaponPictures } from './art';
@@ -177,6 +178,8 @@ interface Props {
    * is tried again either way.
    */
   onDone?: () => void;
+  /** How many coins a victory gives each player, a boss's in a bag. */
+  reward: number;
   /** Puts coins in the players' purses, as many as each is given, in the players' order. */
   onCoins: (gains: readonly number[]) => void;
   /** Shown at the right of the header: the sound's levels. */
@@ -212,6 +215,7 @@ export function Fight({
   onBack,
   saved,
   onSave,
+  reward,
   onCoins,
   foe = 'slime',
   gear = noGear,
@@ -357,7 +361,8 @@ export function Fight({
 
   // Each of a victory's coins becomes one to pick up as it lands.
   const lootAt = loot?.at;
-  const coins = players.length * coinsEach;
+  const drops = dropsOf(players.length, reward);
+  const coins = drops.length;
   useEffect(() => {
     if (lootAt === undefined) return;
     const timers = Array.from({ length: coins }, (_, index) =>
@@ -602,7 +607,7 @@ export function Fight({
     };
     setPhase(phaseEntered(next, fight));
     effect(sounds.choose);
-    perform(answerBeat(next, fight, moment, ways, players.length * coinsEach, befriends));
+    perform(answerBeat(next, fight, moment, ways, drops, befriends));
     if (walk) {
       setPaces({ ...paces, [view.activeId]: withTime(paces[view.activeId], at - walk.asked) });
     }
@@ -616,7 +621,7 @@ export function Fight({
     sound.chime(chimes[verdict], random, reveal);
     if (next.outcome === 'won') {
       // The coins go in the purses at once, so none is lost; picking them up shows them.
-      onCoins(players.map(() => coinsEach * gear.coinWorth));
+      onCoins(players.map(() => reward * gear.coinWorth));
       setLoot({
         at: at + reveal,
         landed: 0,
@@ -717,7 +722,9 @@ export function Fight({
             {players.map((player, index) => {
               const count =
                 (loot.before[index] as number) +
-                [...loot.taken].filter((coin) => coin % players.length === index).length *
+                [...loot.taken]
+                  .filter((coin) => coin % players.length === index)
+                  .reduce((sum, coin) => sum + (drops[coin] as Drop).worth, 0) *
                   gear.coinWorth;
               return (
                 <li
@@ -740,33 +747,43 @@ export function Fight({
               );
             })}
           </ul>
-          {coinSpots.slice(0, loot.landed).map((spot, index) => (
-            <button
-              key={index}
-              type="button"
-              className="rs-coin"
-              aria-label={t.pickUp}
-              data-taken={loot.taken.has(index)}
-              disabled={loot.taken.has(index)}
-              style={
-                {
-                  left: px(spot.x + 5),
-                  top: px(spot.y + 5),
-                  '--to-x': px(purseX - spot.x),
-                  '--to-y': px(purseTop(index % players.length) - spot.y),
-                } as CSSProperties
-              }
-              onClick={() => {
-                effect(sounds.coin);
-                setLoot({ ...loot, taken: new Set([...loot.taken, index]) });
-              }}
-            >
-              <span
-                className="rs-coin-face"
-                style={{ backgroundImage: `url("${clearingSheets.coin}")` }}
-              />
-            </button>
-          ))}
+          {coinSpots.slice(0, loot.landed).map((spot, index) => {
+            const drop = drops[index] as Drop;
+            // Over the middle of where it landed: a coin is ten pixels across, a bag fourteen.
+            const half = drop.bag ? 7 : 5;
+            return (
+              <button
+                key={index}
+                type="button"
+                className="rs-coin"
+                aria-label={drop.bag ? t.pickUpBag : t.pickUp}
+                data-bag={drop.bag}
+                data-taken={loot.taken.has(index)}
+                disabled={loot.taken.has(index)}
+                style={
+                  {
+                    left: px(spot.x + half),
+                    top: px(spot.y + half),
+                    '--to-x': px(purseX - spot.x),
+                    '--to-y': px(purseTop(index % players.length) - spot.y),
+                  } as CSSProperties
+                }
+                onClick={() => {
+                  effect(sounds.coin);
+                  setLoot({ ...loot, taken: new Set([...loot.taken, index]) });
+                }}
+              >
+                {drop.bag ? (
+                  <img src={clearingSheets.bag} alt="" className="rs-bag-face" />
+                ) : (
+                  <span
+                    className="rs-coin-face"
+                    style={{ backgroundImage: `url("${clearingSheets.coin}")` }}
+                  />
+                )}
+              </button>
+            );
+          })}
         </>
       )}
       {revealed && (isStroke(fight.last) || fight.last === 'fed') && (
