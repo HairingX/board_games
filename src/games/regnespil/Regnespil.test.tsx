@@ -142,10 +142,10 @@ describe('Regnespil', () => {
   });
 
   it('buys a weapon in the shop, kept on the profile and used at once', async () => {
-    await saves.write('regnespil/mille', { level: 1, difficulty: 'let', coins: 8 });
+    await saves.write('regnespil/mille', { level: 1, difficulty: 'let', coins: 22 });
     const { go } = open([shopPlace, 'mille']);
     expect(await screen.findByRole('radio', { name: 'Mille' })).toBeChecked();
-    fireEvent.click(screen.getByRole('button', { name: 'Spyd, 6 mønter' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Spyd, 20 mønter' }));
     fireEvent.click(screen.getByRole('button', { name: /^Køb spyd/ }));
     await waitFor(async () => {
       expect(await saves.read('regnespil/mille')).toMatchObject({

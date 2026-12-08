@@ -18,7 +18,7 @@ const fars: PlayerSettings = {
   owned: ['kølle', 'spyd'],
   weapon: 'spyd',
   hero: 'Knight',
-  coins: 10,
+  coins: 30,
 };
 const milles: PlayerSettings = {
   level: 1,
@@ -68,7 +68,7 @@ describe('Shop', () => {
     expect(within(who).getByRole('img', { name: 'Milles pung: 0 mønter' })).toBeInTheDocument();
     expect(ware('Spyd')).toHaveAccessibleName('Spyd, Valgt');
     expect(ware('Kølle')).toHaveAccessibleName('Kølle, Din');
-    expect(ware('Bue')).toHaveAccessibleName('Bue, 10 mønter');
+    expect(ware('Bue')).toHaveAccessibleName('Bue, 30 mønter');
     expect(ware('Bue')).toHaveAttribute('data-standing', 'affordable');
     expect(ware('Flammesværd')).toHaveAttribute('data-standing', 'dear');
     // Nothing is bought until a weapon is picked and the big button pressed.
@@ -80,7 +80,7 @@ describe('Shop', () => {
     fireEvent.click(ware('Bue'));
     expect(ware('Bue')).toHaveAttribute('aria-pressed', 'true');
     expect(effect).toHaveBeenLastCalledWith(sounds.choose.url, sounds.choose.gain);
-    const buying = screen.getByRole('button', { name: 'Køb bue 10 mønter' });
+    const buying = screen.getByRole('button', { name: 'Køb bue 30 mønter' });
     fireEvent.click(buying);
     expect(changed).toHaveBeenLastCalledWith(0, {
       ...fars,
@@ -101,7 +101,7 @@ describe('Shop', () => {
     expect(changed).toHaveBeenLastCalledWith(0, { ...fars, weapon: 'kølle' });
     expect(screen.getByRole('status')).toHaveTextContent('Far bruger kølle');
     fireEvent.click(ware('Flammesværd'));
-    expect(screen.getByRole('button', { name: 'Mangler 30 mønter' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Mangler 70 mønter' })).toBeDisabled();
   });
 
   it('shops with another player’s purse, chosen by their hero', () => {
@@ -113,7 +113,7 @@ describe('Shop', () => {
     expect(screen.queryByRole('button', { name: /^Køb/ })).not.toBeInTheDocument();
     expect(ware('Kølle')).toHaveAccessibleName('Kølle, Valgt');
     fireEvent.click(ware('Spyd'));
-    expect(screen.getByRole('button', { name: 'Mangler 6 mønter' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Mangler 20 mønter' })).toBeDisabled();
   });
 
   it('opens with the player asked for, and goes back', () => {
@@ -126,7 +126,7 @@ describe('Shop', () => {
   it('shows one player alone with their purse, nothing to choose', () => {
     open(undefined, true);
     expect(screen.queryByRole('radiogroup')).not.toBeInTheDocument();
-    expect(screen.getByRole('img', { name: 'Fars pung: 10 mønter' })).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: 'Fars pung: 30 mønter' })).toBeInTheDocument();
     expect(screen.getByText('Far')).toBeInTheDocument();
   });
 });

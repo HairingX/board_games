@@ -23,17 +23,17 @@ export const shots: ReadonlyMap<Weapon, Shot> = new Map([
 export const firstWeapon: Weapon = 'kølle';
 
 /**
- * What each weapon costs in the shop, in coins, so the players save up, as the owner decided
- * (December 2026). A chapter gives each player about fourteen (`rewards` in `battle.ts`: one a
- * monster, two a tougher one, five a boss): the spear about half a chapter's, so a child soon
- * tries another way to attack, the bow and the wand a chapter's or so, the sword two
- * chapters', and the flame sword, the finest, about three.
+ * What each weapon costs in the shop, in coins, so the players save up a long time, as the
+ * owner decided (December 2026). A chapter gives each player thirteen or fourteen (`rewards` in
+ * `battle.ts`: one a monster, two a tougher one, five a boss), so the first time through buys
+ * nothing at all, the second the cheapest, the spear; the others come after, rising to the
+ * flame sword, the finest, some seven times through.
  */
 export const prices: Readonly<Record<Weapon, number>> = {
   kølle: 0,
-  spyd: 6,
-  bue: 10,
-  tryllestav: 14,
-  sværd: 25,
-  flammesværd: 40,
+  spyd: 20,
+  bue: 30,
+  tryllestav: 40,
+  sværd: 60,
+  flammesværd: 100,
 };

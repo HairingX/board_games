@@ -9,7 +9,7 @@ const milla: PlayerSettings = {
   owned: ['kølle', 'bue'],
   weapon: 'bue',
   hero: 'Monkey',
-  coins: 12,
+  coins: 25,
 };
 
 describe('the shop', () => {
@@ -18,8 +18,11 @@ describe('the shop', () => {
     const sorted = weapons.map((weapon) => prices[weapon]);
     expect(sorted).toEqual([...sorted].sort((a, b) => a - b));
     expect(weapons.at(-1)).toBe('flammesværd');
-    // A chapter gives each player about fourteen coins: the flame sword costs about three.
-    expect(prices.flammesværd).toBe(40);
+    // A chapter gives each player at most fourteen coins: the first time through buys nothing,
+    // the second the cheapest weapon.
+    expect(Math.min(...weapons.slice(1).map((weapon) => prices[weapon]))).toBeGreaterThan(14);
+    expect(prices.spyd).toBeLessThanOrEqual(26);
+    expect(prices.flammesværd).toBe(100);
   });
 
   it('tells how each weapon stands for a player', () => {
@@ -27,14 +30,14 @@ describe('the shop', () => {
     expect(standingOf(milla, 'kølle')).toBe('owned');
     expect(standingOf(milla, 'spyd')).toBe('affordable');
     expect(standingOf(milla, 'tryllestav')).toBe('dear');
-    expect(lacking(milla, 'sværd')).toBe(13);
+    expect(lacking(milla, 'sværd')).toBe(35);
     expect(lacking(milla, 'spyd')).toBe(0);
   });
 
   it('buys a weapon with the purse, keeps it, from the cheapest, and puts it in the hands', () => {
     expect(buy(milla, 'spyd')).toEqual({
       ...milla,
-      coins: 6,
+      coins: 5,
       owned: ['kølle', 'spyd', 'bue'],
       weapon: 'spyd',
     });

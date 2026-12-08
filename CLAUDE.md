@@ -596,10 +596,10 @@ game builds on them, and everything must stay smooth on a phone.
   2026; `weapons.ts`): Kølle, Spyd, Bue, Tryllestav, Sværd and Flammesværd, the pack's weapons,
   all equally strong, as the owner decided, so no one has an easier fight for a weapon.
   Everyone starts with the club, as the owner decided, and buys the others in the shop, the
-  prices rising, so the players save up, as the owner decided (`prices`: spear 6, bow 10, wand
-  14, sword 25, flame sword 40; a chapter gives each player about fourteen), so the spear is
-  soon tried, the bow and wand take about a chapter, and the flame sword, the finest, about
-  three.
+  prices rising, so the players save up a long time, as the owner decided (`prices`: spear 20,
+  bow 30, wand 40, sword 60, flame sword 100; a chapter gives each player thirteen or
+  fourteen), so the first time through buys nothing at all, the second the spear, and the
+  flame sword, the finest, takes some seven.
   The weapons owned are kept on the profile (`owned`) for good; on the setup the player
   chooses among them only, in a row to scroll as the heroes are, never a grid, and the row
   ends at the shop. The shop (`Shop.tsx`, rules in `shop.ts`) opens whenever the players like,
