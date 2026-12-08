@@ -97,14 +97,16 @@ interface Props {
   onStart: (foe: Foe) => void;
   /** Opens the sounds to compare, while the game's sounds are being chosen. */
   onListen: () => void;
+  /** Opens the shop, this player's purse paying first. */
+  onShop: (player: Profile) => void;
   /** Shown at the right of the header: the sound's levels. */
   aside: ReactNode;
 }
 
 /**
  * Before the adventure: each player's own level for the sums and how hard their fights are,
- * chosen by hand on the level step the first time and kept on their profile after, and the
- * weapon they attack with and the hero they are.
+ * chosen by hand on the level step the first time and kept on their profile after, the weapon
+ * they attack with, from those they own, with the shop at the row's end, and the hero they are.
  */
 export function Setup({
   players,
@@ -115,6 +117,7 @@ export function Setup({
   onRestart,
   onStart,
   onListen,
+  onShop,
   aside,
 }: Props) {
   const t = useMessages(text);
@@ -162,9 +165,13 @@ export function Setup({
               />
               <WeaponPicker
                 name={player.name}
+                owned={own.owned}
                 weapon={own.weapon}
                 onChange={(weapon) => {
                   onChange(index, { ...own, weapon });
+                }}
+                onShop={() => {
+                  onShop(player);
                 }}
               />
               <HeroPicker

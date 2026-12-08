@@ -212,6 +212,24 @@ const da = {
     take: (name: string) => `Tag ${name}`,
     took: (name: string) => `I tog ${name}`,
   },
+  shop: {
+    title: 'Butik',
+    open: 'Åbn butikken',
+    openFor: (name: string) => `Åbn butikken for ${name}`,
+    /** Whose purse pays, when more than one plays. */
+    who: 'Hvem handler?',
+    price: (count: number) =>
+      `${formatNumber('da', count)} ${plural('da', count, { one: 'mønt', other: 'mønter' })}`,
+    /** What a weapon is to the player: the one they use, or one of theirs. */
+    chosen: 'Valgt',
+    owned: 'Din',
+    buy: (name: string) => `Køb ${name.toLowerCase()}`,
+    lacking: (count: number) =>
+      `Mangler ${formatNumber('da', count)} ${plural('da', count, { one: 'mønt', other: 'mønter' })}`,
+    use: (name: string) => `Brug ${name.toLowerCase()}`,
+    bought: (who: string, name: string) => `${who} købte ${name.toLowerCase()}`,
+    using: (who: string, name: string) => `${who} bruger ${name.toLowerCase()}`,
+  },
   end: {
     title: 'Kapitel 1 er klaret!',
     text: 'Heltene er sprunget ned i det hule træ. Næste kapitel kommer snart.',
@@ -418,6 +436,22 @@ export const text: Translations<typeof da> = {
       choose: 'Choose one treasure',
       take: (name) => `Take the ${name.toLowerCase()}`,
       took: (name) => `You took the ${name.toLowerCase()}`,
+    },
+    shop: {
+      title: 'Shop',
+      open: 'Open the shop',
+      openFor: (name) => `Open the shop for ${name}`,
+      who: 'Who is shopping?',
+      price: (count) =>
+        `${formatNumber('en', count)} ${plural('en', count, { one: 'coin', other: 'coins' })}`,
+      chosen: 'Chosen',
+      owned: 'Yours',
+      buy: (name) => `Buy the ${name.toLowerCase()}`,
+      lacking: (count) =>
+        `${formatNumber('en', count)} ${plural('en', count, { one: 'coin', other: 'coins' })} short`,
+      use: (name) => `Use the ${name.toLowerCase()}`,
+      bought: (who, name) => `${who} bought the ${name.toLowerCase()}`,
+      using: (who, name) => `${who} uses the ${name.toLowerCase()}`,
     },
     end: {
       title: 'Chapter 1 is done!',

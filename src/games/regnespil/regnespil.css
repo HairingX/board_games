@@ -55,14 +55,26 @@
 }
 
 /*
- * Three difficulties side by side, and six weapons in two rows of three, the one chosen marked
- * with the game's colour and a tick.
+ * Three difficulties side by side, and the weapons owned in a row to scroll, the one chosen
+ * marked with the game's colour and a tick; the row ends at the shop.
  */
-.difficulty-picker,
-.weapon-picker {
+.difficulty-picker {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--space-2);
+}
+
+.weapon-picker,
+.weapon-picker-owned {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.weapon-picker {
+  padding-block: var(--space-1);
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: var(--space-2);
 }
 
 .difficulty-picker button,
@@ -83,8 +95,20 @@
 
 /* A weapon's name a little smaller, so "Flammesværd" keeps to its third of the row. */
 .weapon-picker button {
+  flex: none;
+  width: 88px;
   padding-inline: 0;
   font-size: 0.8rem;
+  scroll-snap-align: start;
+}
+
+/* The shop at the row's end: a bag of money, its frame dashed, as it is not a weapon. */
+.weapon-picker .weapon-picker-shop {
+  border-style: dashed;
+}
+
+.weapon-picker-shop img {
+  zoom: 3;
 }
 
 .difficulty-picker button:active,
@@ -1438,4 +1462,197 @@
   font-size: 13px;
   font-weight: 600;
   color: var(--text-muted);
+}
+
+/*
+ * The shop: whoever shops, chosen by their hero with their purse, the weapons on the counter
+ * with their prices, those the purse cannot pay for yet greyed, and the big button.
+ */
+.rs-shop-title {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 1.3rem;
+  font-weight: 800;
+  color: var(--pixel-text);
+}
+
+.rs-shop-title img,
+.rs-shop-button img {
+  zoom: 2;
+  image-rendering: pixelated;
+}
+
+/* On the map, the bag of money stands beside the speaker. */
+.rs-map .rs-topbar {
+  grid-template-columns: var(--touch) 1fr var(--touch) var(--touch);
+}
+
+.rs-shop-button {
+  display: grid;
+  place-items: center;
+}
+
+.rs-shop-button:disabled {
+  opacity: 0.5;
+}
+
+.rs-shoppers {
+  display: flex;
+  gap: var(--space-2);
+  justify-content: center;
+  margin-bottom: var(--space-4);
+}
+
+.rs-shopper {
+  display: grid;
+  flex: 1 1 0;
+  gap: var(--space-1);
+  justify-items: center;
+  min-width: 0;
+  max-width: 140px;
+  padding: var(--space-2) var(--space-1);
+  font-family: var(--font-body);
+  color: var(--pixel-text);
+  background: var(--pixel-plate);
+  border: 3px solid var(--pixel-ink);
+  border-radius: var(--radius-sm);
+}
+
+button.rs-shopper {
+  cursor: pointer;
+  opacity: 0.6;
+  transition:
+    opacity var(--duration-press) ease,
+    transform var(--duration-press) var(--ease-spring);
+}
+
+button.rs-shopper:active {
+  transform: scale(var(--press-scale));
+}
+
+button.rs-shopper[aria-checked='true'] {
+  border-color: var(--pixel-close);
+  opacity: 1;
+}
+
+.rs-shopper-face {
+  zoom: 2;
+  image-rendering: pixelated;
+}
+
+.rs-shopper-name {
+  max-width: 100%;
+  overflow: hidden;
+  font-weight: 800;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rs-shopper .rs-player-purse {
+  color: var(--pixel-close);
+}
+
+.rs-wares {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-2);
+  margin: 0 0 var(--space-4);
+  padding: 0;
+  list-style: none;
+}
+
+.rs-ware {
+  position: relative;
+  display: grid;
+  gap: var(--space-1);
+  justify-items: center;
+  width: 100%;
+  height: 100%;
+  padding: var(--space-2) var(--space-1);
+  font-family: var(--font-body);
+  color: var(--pixel-text);
+  cursor: pointer;
+  background: var(--pixel-plate);
+  border: 3px solid var(--pixel-ink);
+  border-radius: var(--radius-sm);
+  transition: transform var(--duration-press) var(--ease-spring);
+}
+
+.rs-ware:active {
+  transform: scale(var(--press-scale));
+}
+
+.rs-ware[aria-pressed='true'] {
+  border-color: var(--pixel-close);
+}
+
+/* Too dear yet: the weapon greyed, its price still to be read. */
+.rs-ware[data-standing='dear'] .weapon-picture {
+  opacity: 0.45;
+  filter: grayscale(1);
+}
+
+/* A weapon just bought or taken into the hands hops for joy. */
+@media (prefers-reduced-motion: no-preference) {
+  .rs-ware[data-hop='true'] .weapon-picture {
+    animation: rs-hop var(--duration-rise) var(--ease-spring);
+  }
+}
+
+@keyframes rs-hop {
+  40% {
+    transform: translateY(-14px) scale(1.15);
+  }
+}
+
+.rs-ware-name {
+  max-width: 100%;
+  font-size: 0.8rem;
+  font-weight: 800;
+  overflow-wrap: anywhere;
+}
+
+.rs-ware-tag,
+.rs-shop-price {
+  --px: 2px;
+
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+  font-weight: 800;
+}
+
+.rs-ware-tag {
+  min-height: 20px;
+  font-size: 0.9rem;
+  color: var(--pixel-close);
+}
+
+.rs-ware[data-standing='worn'] .rs-ware-tag,
+.rs-ware[data-standing='owned'] .rs-ware-tag {
+  color: var(--pixel-good);
+}
+
+.rs-ware[data-standing='dear'] .rs-ware-tag {
+  color: var(--pixel-bad);
+}
+
+.rs-shop-action {
+  display: inline-flex;
+  gap: var(--space-2);
+  align-items: center;
+  justify-content: center;
+}
+
+.rs-shop-action:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
+.rs-shop-action .rs-shop-price {
+  --px: 3px;
 }

@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { useState } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { far, mille } from '../../../tests/family';
@@ -8,7 +8,13 @@ import { sound } from '../../lib/sound/engine';
 import { soundSaveKey } from '../../lib/sound/settings';
 import { suggestHero } from './heroes';
 import { startJourney, type Journey } from './journey';
-import Regnespil, { adventurePlace, bossPlace, fightPlace, listeningPlace } from './Regnespil';
+import Regnespil, {
+  adventurePlace,
+  bossPlace,
+  fightPlace,
+  listeningPlace,
+  shopPlace,
+} from './Regnespil';
 
 beforeEach(async () => {
   // Far and Mille have played before: their levels and difficulties are kept on their profiles.
@@ -26,8 +32,9 @@ beforeEach(async () => {
   vi.spyOn(sound, 'effect').mockResolvedValue(undefined);
 });
 
-afterEach(() => {
+afterEach(async () => {
   vi.restoreAllMocks();
+  await saves.remove(journeyKey);
 });
 
 function open(place: readonly string[] = []) {
@@ -86,13 +93,15 @@ describe('Regnespil', () => {
     expect(await saves.read('regnespil/far')).toEqual({
       level: 13,
       difficulty: 'svær',
-      weapon: 'sværd',
+      owned: ['kølle'],
+      weapon: 'kølle',
       hero: suggestHero(far),
       coins: 0,
     });
   });
 
   it('keeps each player’s level, difficulty, weapon and hero on their profile', async () => {
+    await saves.write('regnespil/mille', { level: 1, difficulty: 'let', owned: ['bue'] });
     open();
     await screen.findByRole('heading', { name: 'Regnespil' });
     const milles = playerPart('Mille');
@@ -111,11 +120,60 @@ describe('Regnespil', () => {
       expect(await saves.read('regnespil/mille')).toEqual({
         level: 1,
         difficulty: 'mellem',
+        owned: ['kølle', 'bue'],
         weapon: 'bue',
         hero: 'KnightGold',
         coins: 0,
       });
     });
+  });
+
+  it('chooses a weapon only among those owned, the club to begin with', async () => {
+    open();
+    const fars = await screen.findByRole('radiogroup', { name: 'Fars våben' });
+    expect(within(fars).getAllByRole('radio')).toHaveLength(1);
+    expect(within(fars).getByRole('radio', { name: 'Kølle' })).toBeChecked();
+  });
+
+  it('opens the shop from the setup, the player’s purse paying first', async () => {
+    const { go } = open();
+    fireEvent.click(await screen.findByRole('button', { name: 'Åbn butikken for Mille' }));
+    expect(go).toHaveBeenCalledWith([shopPlace, 'mille']);
+  });
+
+  it('buys a weapon in the shop, kept on the profile and used at once', async () => {
+    await saves.write('regnespil/mille', { level: 1, difficulty: 'let', coins: 6 });
+    const { go } = open([shopPlace, 'mille']);
+    expect(await screen.findByRole('radio', { name: 'Mille' })).toBeChecked();
+    fireEvent.click(screen.getByRole('button', { name: 'Spyd, 4 mønter' }));
+    fireEvent.click(screen.getByRole('button', { name: /^Køb spyd/ }));
+    await waitFor(async () => {
+      expect(await saves.read('regnespil/mille')).toMatchObject({
+        coins: 2,
+        owned: ['kølle', 'spyd'],
+        weapon: 'spyd',
+      });
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Tilbage' }));
+    expect(go).toHaveBeenCalledWith([]);
+  });
+
+  it('opens the shop for the first player when the address names no one at the table', async () => {
+    open([shopPlace, 'bo']);
+    expect(await screen.findByRole('radio', { name: 'Far' })).toBeChecked();
+  });
+
+  it('opens the shop from the journey’s map, with the road’s music, and goes back to it', async () => {
+    await saves.write(journeyKey, { ...startJourney(3), scene: 'map', done: ['hund'] });
+    const first = open([adventurePlace]);
+    fireEvent.click(await screen.findByRole('button', { name: 'Åbn butikken' }));
+    expect(first.go).toHaveBeenCalledWith([adventurePlace, shopPlace]);
+    cleanup();
+    const { go, music } = open([adventurePlace, shopPlace]);
+    expect(await screen.findByRole('heading', { name: 'Butik' })).toBeInTheDocument();
+    expect(music).toHaveBeenCalledWith(expect.stringContaining('Road'), expect.any(Number));
+    fireEvent.click(screen.getByRole('button', { name: 'Tilbage' }));
+    expect(go).toHaveBeenCalledWith([adventurePlace]);
   });
 
   it('goes no further than the hardest level', async () => {

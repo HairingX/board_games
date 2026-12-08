@@ -35,7 +35,7 @@ afterEach(() => {
 
 /** A fight with the sums made the same every time: at level 1 "1 + 1", at level 7 "12 · 2". */
 function open(
-  chosen: readonly (Omit<PlayerSettings, 'hero' | 'coins' | 'weapon'> &
+  chosen: readonly (Omit<PlayerSettings, 'hero' | 'coins' | 'weapon' | 'owned'> &
     Partial<PlayerSettings>)[] = [{ level: 1, difficulty: 'mellem' }],
   players: readonly Profile[] = [mille],
   saved: SavedFight | null = null,
@@ -44,6 +44,7 @@ function open(
 ) {
   const settings = chosen.map((one): PlayerSettings => ({
     hero: 'Knight',
+    owned: ['kølle', 'sværd'],
     weapon: 'sværd',
     coins: 0,
     ...one,
@@ -682,7 +683,16 @@ describe('Fight', () => {
     const { container } = render(
       <Fight
         players={[mille]}
-        settings={[{ level: 1, difficulty: 'let', weapon: 'sværd', hero: 'Samurai', coins: 0 }]}
+        settings={[
+          {
+            level: 1,
+            difficulty: 'let',
+            owned: ['kølle', 'sværd'],
+            weapon: 'sværd',
+            hero: 'Samurai',
+            coins: 0,
+          },
+        ]}
         saved={null}
         onSave={() => undefined}
         onCoins={() => undefined}

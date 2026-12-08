@@ -1,0 +1,132 @@
+import { fireEvent, render, screen, within } from '@testing-library/react';
+import { useState } from 'react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { far, mille } from '../../../tests/family';
+import { fakeSoundBrowser } from '../../../tests/audio';
+import { SoundEngine } from '../../lib/sound/engine';
+import type { PlayerSettings } from './players';
+import { Shop } from './Shop';
+import { sounds } from './sounds';
+
+afterEach(() => {
+  vi.restoreAllMocks();
+});
+
+const fars: PlayerSettings = {
+  level: 13,
+  difficulty: 'svær',
+  owned: ['kølle', 'spyd'],
+  weapon: 'spyd',
+  hero: 'Knight',
+  coins: 5,
+};
+const milles: PlayerSettings = {
+  level: 1,
+  difficulty: 'let',
+  owned: ['kølle'],
+  weapon: 'kølle',
+  hero: 'Monkey',
+  coins: 0,
+};
+
+/** The shop for Far and Mille, their settings changing as they shop. */
+function open(first?: number, alone = false) {
+  const engine = new SoundEngine(fakeSoundBrowser().browser);
+  const effect = vi.spyOn(engine, 'effect');
+  const onBack = vi.fn();
+  const changed = vi.fn();
+  function Shopping() {
+    const [settings, setSettings] = useState(alone ? [fars] : [fars, milles]);
+    return (
+      <Shop
+        players={alone ? [far] : [far, mille]}
+        settings={settings}
+        onChange={(index, one) => {
+          changed(index, one);
+          setSettings(settings.map((other, at) => (at === index ? one : other)));
+        }}
+        {...(first === undefined ? {} : { first })}
+        onBack={onBack}
+        sound={engine}
+      />
+    );
+  }
+  render(<Shopping />);
+  return { effect, onBack, changed };
+}
+
+/** A weapon on the counter, by its name. */
+const ware = (name: string) =>
+  within(screen.getByRole('list')).getByRole('button', { name: new RegExp(`^${name},`) });
+
+describe('Shop', () => {
+  it('shows whose purse pays, and every weapon with its price, those owned marked', () => {
+    open();
+    expect(screen.getByRole('heading', { name: 'Butik' })).toBeInTheDocument();
+    const who = screen.getByRole('radiogroup', { name: 'Hvem handler?' });
+    expect(within(who).getByRole('radio', { name: 'Far' })).toBeChecked();
+    expect(within(who).getByRole('img', { name: 'Milles pung: 0 mønter' })).toBeInTheDocument();
+    expect(ware('Spyd')).toHaveAccessibleName('Spyd, Valgt');
+    expect(ware('Kølle')).toHaveAccessibleName('Kølle, Din');
+    expect(ware('Bue')).toHaveAccessibleName('Bue, 5 mønter');
+    expect(ware('Bue')).toHaveAttribute('data-standing', 'affordable');
+    expect(ware('Flammesværd')).toHaveAttribute('data-standing', 'dear');
+    // Nothing is bought until a weapon is picked and the big button pressed.
+    expect(screen.queryByRole('button', { name: /^Køb/ })).not.toBeInTheDocument();
+  });
+
+  it('buys a weapon picked with the big button, with a coin’s sound, and uses it', () => {
+    const { effect, changed } = open();
+    fireEvent.click(ware('Bue'));
+    expect(ware('Bue')).toHaveAttribute('aria-pressed', 'true');
+    expect(effect).toHaveBeenLastCalledWith(sounds.choose.url, sounds.choose.gain);
+    const buying = screen.getByRole('button', { name: 'Køb bue 5 mønter' });
+    fireEvent.click(buying);
+    expect(changed).toHaveBeenLastCalledWith(0, {
+      ...fars,
+      coins: 0,
+      owned: ['kølle', 'spyd', 'bue'],
+      weapon: 'bue',
+    });
+    expect(effect).toHaveBeenLastCalledWith(sounds.coin.url, sounds.coin.gain);
+    expect(screen.getByRole('status')).toHaveTextContent('Far købte bue');
+    expect(ware('Bue')).toHaveAttribute('data-hop', 'true');
+    expect(screen.getByRole('button', { name: 'Valgt' })).toBeDisabled();
+  });
+
+  it('uses a weapon owned, and says what a weapon too dear lacks', () => {
+    const { changed } = open();
+    fireEvent.click(ware('Kølle'));
+    fireEvent.click(screen.getByRole('button', { name: 'Brug kølle' }));
+    expect(changed).toHaveBeenLastCalledWith(0, { ...fars, weapon: 'kølle' });
+    expect(screen.getByRole('status')).toHaveTextContent('Far bruger kølle');
+    fireEvent.click(ware('Flammesværd'));
+    expect(screen.getByRole('button', { name: 'Mangler 10 mønter' })).toBeDisabled();
+  });
+
+  it('shops with another player’s purse, chosen by their hero', () => {
+    open();
+    fireEvent.click(ware('Bue'));
+    fireEvent.click(screen.getByRole('radio', { name: 'Mille' }));
+    expect(screen.getByRole('radio', { name: 'Mille' })).toBeChecked();
+    // What Far had picked is put down.
+    expect(screen.queryByRole('button', { name: /^Køb/ })).not.toBeInTheDocument();
+    expect(ware('Kølle')).toHaveAccessibleName('Kølle, Valgt');
+    fireEvent.click(ware('Spyd'));
+    expect(screen.getByRole('button', { name: 'Mangler 4 mønter' })).toBeDisabled();
+  });
+
+  it('opens with the player asked for, and goes back', () => {
+    const { onBack } = open(1);
+    expect(screen.getByRole('radio', { name: 'Mille' })).toBeChecked();
+    fireEvent.click(screen.getByRole('button', { name: 'Tilbage' }));
+    expect(onBack).toHaveBeenCalled();
+  });
+
+  it('shows one player alone with their purse, nothing to choose', () => {
+    open(undefined, true);
+    expect(screen.queryByRole('radiogroup')).not.toBeInTheDocument();
+    expect(screen.getByRole('img', { name: 'Fars pung: 5 mønter' })).toBeInTheDocument();
+    expect(screen.getByText('Far')).toBeInTheDocument();
+  });
+});

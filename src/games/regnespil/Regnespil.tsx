@@ -33,6 +33,7 @@ import { Listening } from './Listening';
 import type { Foe } from './monsters';
 import { reviveSettings, startAt, type PlayerSettings } from './players';
 import { RegnespilLevelStep, Setup } from './Setup';
+import { Shop } from './Shop';
 import { music, type Mixed } from './sounds';
 import { gearOf } from './treasures';
 
@@ -51,6 +52,12 @@ export const listeningPlace = 'lyde';
  * where the journey stands.
  */
 export const adventurePlace = 'eventyr';
+
+/**
+ * The shop's place: after the setup's, with whose purse pays first, or after the adventure's,
+ * opened from its map, so the way back leads where it was opened.
+ */
+export const shopPlace = 'butik';
 
 /** A new journey's seed, from which its fights and chests are drawn. */
 const newSeed = () => Math.floor(Math.random() * seeds);
@@ -115,12 +122,15 @@ export default function Regnespil({ players, saveKey, place, go }: GameProps) {
   const [fresh] = useState(() => startJourney(newSeed()));
   const current: Journey = journey ?? fresh;
   const screen = screenOf(current);
+  const shopping = place[0] === adventurePlace && place[1] === shopPlace;
   const tune =
     place[0] === fightPlace
       ? 'own'
-      : place[0] === adventurePlace
-        ? screenMusic[screen.kind]
-        : undefined;
+      : shopping
+        ? music.road
+        : place[0] === adventurePlace
+          ? screenMusic[screen.kind]
+          : undefined;
 
   // The music is read into memory before it is needed, so it plays without the internet.
   useEffect(() => {
@@ -174,6 +184,18 @@ export default function Regnespil({ players, saveKey, place, go }: GameProps) {
       change(index, { ...own, coins: own.coins + gain });
     });
   };
+
+  /** The shop, with whose purse pays first, and the way back to where it was opened. */
+  const shop = (first: number, onBack: () => void) => (
+    <Shop
+      players={players}
+      settings={settings}
+      onChange={change}
+      first={first}
+      onBack={onBack}
+      aside={aside}
+    />
+  );
 
   /** The adventure's screen, as the journey stands. */
   const adventureScreen = () => {
@@ -233,6 +255,9 @@ export default function Regnespil({ players, saveKey, place, go }: GameProps) {
             onGo={(step) => {
               saveJourney(walkTo(current, step));
             }}
+            onShop={() => {
+              go([adventurePlace, shopPlace]);
+            }}
             onBack={back}
             aside={aside}
           />
@@ -254,7 +279,19 @@ export default function Regnespil({ players, saveKey, place, go }: GameProps) {
 
   switch (place[0]) {
     case adventurePlace:
-      return adventureScreen();
+      return shopping
+        ? shop(0, () => {
+            go([adventurePlace]);
+          })
+        : adventureScreen();
+    case shopPlace:
+      return shop(
+        Math.max(
+          0,
+          players.findIndex((player) => player.id === place[1]),
+        ),
+        back,
+      );
     case fightPlace: {
       const foe: Foe = place[1] === bossPlace ? 'giantSlime' : 'slime';
       return (
@@ -301,6 +338,9 @@ export default function Regnespil({ players, saveKey, place, go }: GameProps) {
           }}
           onListen={() => {
             go([listeningPlace]);
+          }}
+          onShop={(player) => {
+            go([shopPlace, player.id]);
           }}
         />
       );

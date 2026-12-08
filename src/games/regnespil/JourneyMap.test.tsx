@@ -20,6 +20,7 @@ afterEach(() => {
 function open(journey: Journey) {
   const onGo = vi.fn();
   const onBack = vi.fn();
+  const onShop = vi.fn();
   const engine = new SoundEngine(fakeSoundBrowser().browser);
   const effect = vi.spyOn(engine, 'effect');
   const view = render(
@@ -27,18 +28,28 @@ function open(journey: Journey) {
       journey={journey}
       heroes={['Knight', 'Monkey']}
       onGo={onGo}
+      onShop={onShop}
       onBack={onBack}
       sound={engine}
       now={() => Date.now() / 1000}
       load={() => new Promise(() => undefined)}
     />,
   );
-  return { ...view, onGo, onBack, effect };
+  return { ...view, onGo, onBack, onShop, effect };
 }
 
 const atFork: Journey = { ...startJourney(1), at: 'sti', done: ['hund', 'sti'], scene: 'map' };
 
 describe('JourneyMap', () => {
+  it('opens the shop from the bag of money on the top bar, but not while the heroes walk', () => {
+    const { onShop } = open(atFork);
+    const bag = screen.getByRole('button', { name: 'Åbn butikken' });
+    fireEvent.click(bag);
+    expect(onShop).toHaveBeenCalledTimes(1);
+    fireEvent.click(screen.getByRole('button', { name: 'Gå videre og kæmp mod slimet' }));
+    expect(bag).toBeDisabled();
+  });
+
   it('shows how far it is to the hollow tree, and the steps the heroes can go to', () => {
     const { container, onBack } = open(atFork);
     expect(screen.getByRole('img', { name: '3 skridt til det hule træ' })).toBeInTheDocument();

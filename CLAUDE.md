@@ -584,18 +584,31 @@ game builds on them, and everything must stay smooth on a phone.
   (`LevelStepper.tsx`) and difficulty (`DifficultyPicker.tsx`), both chosen by hand on the
   level step the first time (`RegnespilLevelStep` in `Setup.tsx`, each level with an example
   sum of its own), never suggested from age, as the owner decided in December 2026 (`startAt`
-  in `players.ts`), and their weapon (`WeaponPicker.tsx`) and hero; "Til kamp!" leads to the
+  in `players.ts`), and their weapon (`WeaponPicker.tsx`, from those they own) and hero; "Til kamp!" leads to the
   first stage (`Fight.tsx`, place `kamp`).
 - Difficulty is chosen apart from the level and apart from the weapon (`difficulty.ts`): Let,
   Mellem and Svær, each a monster's portrait (a sweet slime, a cross bear, a fierce flame, as
   the owner suggested) with one to three stars and its word. It sets what a wrong answer costs
   and how tough monsters are. It was once three swords (wooden, iron, flame), until the owner
   found Milas chose the flame sword for the sword, not seeing it was hard (December 2026); a
-  sword saved before gives both its difficulty and its weapon (`reviveSettings`).
+  sword saved before gives its difficulty, and only the club (`reviveSettings`).
 - The weapon is the player's own choice of how they attack, as the children asked (December
-  2026; `weapons.ts`): Kølle, Sværd, Flammesværd, Spyd, Bue and Tryllestav, the pack's weapons,
-  all equally strong, as the owner decided, so no one has an easier fight for a weapon; new
-  players start with the sword. The hero holds it out in the scene as they strike (`held` on a
+  2026; `weapons.ts`): Kølle, Spyd, Bue, Tryllestav, Sværd and Flammesværd, the pack's weapons,
+  all equally strong, as the owner decided, so no one has an easier fight for a weapon.
+  Everyone starts with the club, as the owner decided, and buys the others in the shop, the
+  prices rising (`prices`: 4, 5, 6, 9 and 15 coins, a chapter giving fifteen), so the spear,
+  bow and wand are soon tried and the flame sword, the finest, takes a whole chapter's coins.
+  The weapons owned are kept on the profile (`owned`) for good; on the setup the player
+  chooses among them only, in a row to scroll as the heroes are, never a grid, and the row
+  ends at the shop. The shop (`Shop.tsx`, rules in `shop.ts`) opens whenever the players like,
+  as the owner asked: from a bag of money on the map's top bar (place `eventyr/butik`, the
+  road's music, back to the map) and from the setup's row (place `butik/<player>`). Whoever
+  shops is chosen by their hero with their purse; the weapons stand on the counter with their
+  prices, those the purse cannot pay for greyed, those owned marked "Din" and the one used
+  "Valgt"; a weapon is picked, and the big button buys it ("Køb spyd" with the price, a
+  coin's sound) or uses one owned ("Brug kølle"), so a stray tap never spends a coin; one too
+  dear says what is lacking. A weapon bought is used at once, as it was bought to be tried.
+  The hero holds it out in the scene as they strike (`held` on a
   figure, drawn in the attack frame, turned to point where it faces; `heldWeapons` in
   `clearing.ts`), and it is the picture on the tab, the stakes and the combo. Near weapons run
   at the monster: a sword or club sweeps, a spear thrusts (the pack's `Cut`). The bow and the

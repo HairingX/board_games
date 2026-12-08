@@ -90,6 +90,18 @@ From `docs/regnespil-research.md` and the wider literature on games for learning
   not worn all the time but called on where the road needs it; and looks, such as a pet that
   goes with the heroes. However gear is drawn from the pack (it has no wings), it must look
   nice and be verified to look good enough before it is built in.
+- **Decided (owner, December 2026).** Weapons are not chosen freely on the setup: everyone
+  starts with the club, and the other weapons are bought in the shop with prices rising, so the
+  flame sword, "det sejeste", takes a whole playthrough's coins, while the spear, the magic wand
+  and the bow are cheap enough that the children can try other attacks ("nu vil jeg prøve at
+  se, hvis jeg tryller"). The weapon used is chosen among those bought only, "en liste, ikke et
+  grid", like the heroes' row. The shop: "man kan trykke på sådan en lille butik-ikon, og så kan
+  man købe, eller man kan skifte sit gear"; tap your figure or name, see what can be bought,
+  some greyed out when it cannot be afforded, buy and put things on. Whether it should be a
+  shop the heroes walk to or one opened whenever was left open; built as one opened whenever,
+  from a bag of money on the map and at the end of the weapons' row on the setup. Built:
+  club 0, spear 4, bow 5, wand 6, sword 9, flame sword 15 coins (a chapter gives 15 a player);
+  a weapon is picked, then bought or used with the big button.
 
 ## 4. Progression
 
@@ -114,7 +126,8 @@ Two kinds, never mixed up:
   spear, bow, magic), all equally strong, so no one buys an easier win. Built: Let, Mellem and
   Svær as a sweet slime, a cross bear and a fierce flame with stars, and six weapons (club,
   sword, flame sword, spear, bow, magic wand), the near ones run at the monster, the bow and
-  wand shoot; a player's earlier sword gives both their difficulty and their weapon.
+  wand shoot; a player's earlier sword gives their difficulty. Since then the weapons are
+  bought in the shop, everyone starting with the club (see "The shop").
 
 ## 5. The fight engine
 
@@ -604,3 +617,13 @@ Kept as close to the owner's words as possible, newest last, so none is forgotte
   back again. Such as going into a forest, far, and at its end falling down a waterfall and
   being washed back to where one began, where some water runs; and then that path is closed,
   by a tree falling across it or flooded by the water that washed one back.
+- Weapons are not chosen when the figure is chosen: one always starts with a club. What is
+  possible is to buy the different swords, the flame sword and so on, the price rising, so one
+  must play the game through a whole time before getting something like the flame sword, the
+  coolest. Spear, magic wand and bows can be bought, so they can try different attacks ("now I
+  want to see if I do magic"). Choosing the weapon is like the figure's row at the bottom, a
+  row to scroll of the weapons bought, a list, not a grid, with only the options unlocked in
+  the shop. The shop perhaps after finishing a mission, or any time from a little shop icon on
+  the overview map: tap one's figure, icon or name, and choose things there, some greyed out if
+  one cannot afford them; unlock, buy, and put things on. A dedicated shop one goes to, or one
+  opened whenever, was left open.

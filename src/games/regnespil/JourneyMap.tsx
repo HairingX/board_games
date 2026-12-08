@@ -11,7 +11,7 @@ import { useMessages } from '../../i18n/I18n';
 import { sound as defaultSound, type SoundEngine } from '../../lib/sound/engine';
 import { SceneCanvas, type LoadPicture } from '../../ui/SceneCanvas';
 import { common } from '../../ui/text';
-import { topFrames } from './art';
+import { shopPicture, topFrames } from './art';
 import { heroFaces, type Hero } from './heroes';
 import { ahead, copperChapter, stepsLeft, type Chapter, type Journey, type Step } from './journey';
 import { heroesAt, isTough, mapScene, mapSheets, markOver, walkSeconds, type Walk } from './map';
@@ -26,6 +26,8 @@ interface Props {
   heroes: readonly Hero[];
   /** Goes on to a step ahead, once the heroes have walked there. */
   onGo: (step: string) => void;
+  /** Opens the shop, whenever the players like. */
+  onShop: () => void;
   onBack: () => void;
   aside?: ReactNode;
   chapter?: Chapter;
@@ -46,12 +48,14 @@ const pageClock = () => performance.now() / 1000;
  * white, and what waits at
  * their ends hops under a marker pointing down at it, as the owner asked; tapped, the heroes
  * walk there, and its fight or chest begins. Over the map, a pip for each step done and each
- * left, the last the boss's portrait.
+ * left, the last the boss's portrait; beside them a bag of money opens the shop, whenever the
+ * players like, as the owner asked.
  */
 export function JourneyMap({
   journey,
   heroes,
   onGo,
+  onShop,
   onBack,
   aside,
   chapter = copperChapter,
@@ -187,6 +191,15 @@ export function JourneyMap({
           {/* The last step, the chapter's boss, by its portrait. */}
           <img src={monsters[last.foe].face.calm} alt="" className="rs-progress-boss" />
         </p>
+        <button
+          type="button"
+          className="game-header-button rs-shop-button"
+          aria-label={t.shop.open}
+          disabled={walk !== undefined}
+          onClick={onShop}
+        >
+          <img src={shopPicture} alt="" />
+        </button>
         {aside}
       </header>
       <div
