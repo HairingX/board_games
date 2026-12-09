@@ -10,7 +10,13 @@ import {
   pebbleThrow,
   puff,
   reach,
+  rockSpikes,
+  thornShot,
+  waterPillar,
   shieldUp,
+  stickFree,
+  stickGlint,
+  wheelNotch,
   shotReach,
   slimeShot,
   slimeSplash,
@@ -33,6 +39,7 @@ import {
   type Staging,
 } from './clearing';
 import type { sounds } from './sounds';
+import type { Ward } from './monsters';
 
 /** Where a dropped coin lands. */
 type Spot = (typeof coinSpots)[number];
@@ -53,7 +60,8 @@ export const reveal = motionTokens.act.charge.out;
  * When things happen around the answer showing, in seconds from it: the monster squeals at a
  * stroke; it hops into a hero whose answer was far off just before it shows; the hero jumps
  * clear of a blow dodged just before it lands; it evades a stroke just before it lands; the
- * hero says "ouch"; an enraged monster roars a moment after; a power stroke's second hit.
+ * hero says "ouch"; an enraged monster roars a moment after; a power stroke's second hit; the
+ * silver dog catches its stick, freed from the mill wheel.
  */
 export const moments = {
   squeal: 0.15,
@@ -63,6 +71,7 @@ export const moments = {
   ouch: 0.15,
   rage: 0.5,
   second: 0.12,
+  freed: 0.9,
 } as const;
 
 /**
@@ -323,6 +332,40 @@ export const attacks = {
         sound('clang', reveal),
         ...(broken ? [sound('hit', reveal + moments.second)] : []),
         voice('monster', broken ? 5 : 2, reveal + moments.squeal),
+      ],
+    };
+  },
+  /**
+   * A right answer while the silver dog's stick is stuck in the mill wheel: the hero heaves at
+   * it, and the wheel turns a notch with a clang, the stick glinting, the dog still worried; at
+   * the last notch, `freed`, the stick flies out to the dog, who leaps for joy, barking.
+   */
+  wheel: (moment: Moment, freed: boolean): Beat => {
+    const shown = moment.at + reveal;
+    return {
+      staging: {
+        hero: { acts: [{ kind: 'attack', at: moment.at }] },
+        monster: freed
+          ? {
+              acts: [
+                ...hurry(moment),
+                { kind: 'cheer', at: shown + moments.freed },
+                { kind: 'cheer', at: shown + moments.freed * 2 },
+              ],
+              sign: { sheet: 'heart', at: shown + moments.freed },
+            }
+          : { acts: hurry(moment), sign: { sheet: 'worried', at: shown } },
+        effects: [
+          wheelNotch(shown),
+          stickGlint(shown),
+          ...(freed ? [stickFree(shown + moments.second)] : []),
+        ],
+      },
+      cues: [
+        sound('clang', reveal),
+        ...(freed
+          ? [sound('treat', reveal + moments.freed), sound('bark', reveal + moments.freed)]
+          : [voice('monster', 2, reveal + moments.squeal)]),
       ],
     };
   },
@@ -607,6 +650,88 @@ export const strikes = {
       cues: [voice('monster', 6), sound('bump', reveal), voice('hero', 2, reveal + moments.ouch)],
     }),
   },
+  /**
+   * A stone troll's: it stamps the ground with a leap, and rock spikes burst up where the hero
+   * stands; the hero steps back out of the way, or is tossed over.
+   */
+  spikes: {
+    leaves: false,
+    dodged: (moment) => ({
+      staging: {
+        monster: { acts: [{ kind: 'leap', at: moment.at }] },
+        hero: { acts: [{ kind: 'charge', at: moment.at + moments.evade, reach: -reach.sidestep }] },
+        effects: [rockSpikes(moment.at + reveal - moments.dodge)],
+      },
+      cues: [voice('monster', 5), sound('rumble', reveal - moments.dodge)],
+    }),
+    hit: (moment) => ({
+      staging: {
+        monster: { acts: [{ kind: 'leap', at: moment.at }] },
+        hero: knockedOver(moment, moment.at + reveal),
+        effects: [rockSpikes(moment.at + reveal - moments.dodge)],
+      },
+      cues: [
+        voice('monster', 5),
+        sound('rumble', reveal - moments.dodge),
+        voice('hero', 2, reveal + moments.ouch),
+      ],
+    }),
+  },
+  /**
+   * A frog's: it croaks, and a pillar of water rises where the hero stands; the hero jumps clear
+   * in a flash of shield, or is swept over.
+   */
+  pillar: {
+    leaves: false,
+    dodged: (moment) => ({
+      staging: {
+        monster: { acts: [{ kind: 'cheer', at: moment.at }] },
+        hero: { acts: [{ kind: 'charge', at: moment.at + moments.evade, reach: -reach.sidestep }] },
+        effects: [waterPillar(moment.at + reveal - moments.dodge)],
+      },
+      cues: [voice('monster', 3), sound('gush', reveal - moments.dodge)],
+    }),
+    hit: (moment) => ({
+      staging: {
+        monster: { acts: [{ kind: 'cheer', at: moment.at }] },
+        hero: knockedOver(moment, moment.at + reveal),
+        effects: [waterPillar(moment.at + reveal - moments.dodge)],
+      },
+      cues: [
+        voice('monster', 3),
+        sound('gush', reveal - moments.dodge),
+        voice('hero', 2, reveal + moments.ouch),
+      ],
+    }),
+  },
+  /**
+   * A mushroom's: it shoots a thorn skimming the ground, which the hero jumps, or which knocks
+   * them over.
+   */
+  thorns: {
+    leaves: false,
+    dodged: (moment) => ({
+      staging: {
+        monster: { acts: [{ kind: 'cheer', at: moment.at }] },
+        hero: { acts: [{ kind: 'cheer', at: moment.at + reveal - moments.dodge }] },
+        effects: [thornShot(moment.at, shotReach * spitting.onward, reveal * spitting.onward)],
+      },
+      cues: [voice('monster', 3), sound('arrow'), sound('slash', reveal - moments.dodge)],
+    }),
+    hit: (moment) => ({
+      staging: {
+        monster: { acts: [{ kind: 'cheer', at: moment.at }] },
+        hero: knockedOver(moment, moment.at + reveal),
+        effects: [thornShot(moment.at, shotReach, reveal)],
+      },
+      cues: [
+        voice('monster', 3),
+        sound('arrow'),
+        sound('bump', reveal),
+        voice('hero', 2, reveal + moments.ouch),
+      ],
+    }),
+  },
 } as const satisfies Record<string, Strike>;
 export type StrikeName = keyof typeof strikes;
 
@@ -707,7 +832,8 @@ export interface Ways {
  * The beat an answer plays, from what the rules made of it: the monster's blow dodged or
  * landing on a turn to defend; on a turn to attack, a stroke (the last one a victory, with
  * the coins and bags it drops), the monster getting out of the way, bouncing the hero over, or eating;
- * against a monster that `befriends`, treats thrown instead of strokes.
+ * against a monster that `befriends`, treats thrown instead of strokes; and against a `ward` up,
+ * the stroke landing on the shield, or the mill wheel turning a notch.
  */
 export function answerBeat(
   next: Fight,
@@ -716,6 +842,7 @@ export function answerBeat(
   ways: Ways,
   drops: readonly Drop[],
   befriends = false,
+  ward: Ward = 'shield',
 ): Beat {
   if (before.threat) {
     const strike = strikes[ways.strike];
@@ -724,7 +851,8 @@ export function answerBeat(
   }
   if (next.last === 'fed') return attacks.fed(moment);
   if (next.last === 'shielded' || next.last === 'shattered') {
-    return attacks.shielded(moment, next.last === 'shattered');
+    const broken = next.last === 'shattered';
+    return ward === 'wheel' ? attacks.wheel(moment, broken) : attacks.shielded(moment, broken);
   }
   if (next.last === 'bumped') return attacks.bumped(moment);
   const power = next.last === 'smashed';
@@ -895,8 +1023,27 @@ export const phases = {
       ],
     };
   },
+  /**
+   * The mill wheel: the silver dog, struck down to half its lives, stops and whimpers, and
+   * turns to show why it is so grumpy: its stick, glinting, stuck fast in the wheel's spokes;
+   * the heroes see it, and set about turning the wheel.
+   */
+  wheel: (at: number): Beat => ({
+    staging: {
+      monster: {
+        acts: [{ kind: 'spin', at }],
+        sign: { sheet: 'worried', at },
+      },
+      hero: { sign: { sheet: 'determined', at: at + wheeling.seen } },
+      effects: [stickGlint(at + wheeling.glint), stickGlint(at + wheeling.glint * 2)],
+    },
+    cues: [voice('monster', 3), sound('clang', wheeling.glint), voice('hero', 2, wheeling.seen)],
+  }),
 } as const;
 export type Phase = keyof typeof phases;
+
+/** How the mill wheel's phase plays: when the stick glints, and when the heroes see it. */
+export const wheeling = { glint: 0.8, seen: 1.8, seconds: 2.8 } as const;
 
 /** How long each phase's beginning lasts, in seconds, before the next sum comes. */
 export const phaseSeconds: Readonly<Record<Phase, number>> = {
@@ -906,11 +1053,15 @@ export const phaseSeconds: Readonly<Record<Phase, number>> = {
     motionTokens.act.swell.hold +
     motionTokens.act.swell.down,
   shield: phasing.gather + phasing.apart * (energyFrom.length - 1) + phasing.after,
+  wheel: wheeling.seconds,
 };
 
-/** The phase a fight entered at the last answer, if it did: a shield rising, or enraged. */
-export function phaseEntered(next: Fight, before: Fight): Phase | undefined {
+/**
+ * The phase a fight entered at the last answer, if it did: a shield rising, or the mill wheel
+ * shown, as the monster's `ward` is; or enraged.
+ */
+export function phaseEntered(next: Fight, before: Fight, ward: Ward = 'shield'): Phase | undefined {
   if (next.outcome !== 'fighting') return undefined;
-  if (next.shieldRaised && !before.shieldRaised) return 'shield';
+  if (next.shieldRaised && !before.shieldRaised) return ward;
   return next.enraged && !before.enraged ? 'rage' : undefined;
 }

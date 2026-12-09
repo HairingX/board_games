@@ -3,6 +3,13 @@ import dogFace from '../../../assets/ninja-adventure/Actor/Animal/DogOrange/Face
 import silverFace from '../../../assets/ninja-adventure/Actor/Animal/DogBlack/FacesetWhite.png';
 import batFace from '../../../assets/ninja-adventure/Actor/Monster/BlueBat/Faceset.png';
 import moleFace from '../../../assets/ninja-adventure/Actor/Monster/Mole/Faceset.png';
+import snakeFace from '../../../assets/ninja-adventure/Actor/Monster/Snake/Faceset.png';
+import mushroomFace from '../../../assets/ninja-adventure/Actor/Monster/Mushroom/Faceset.png';
+import frogFace from '../../../assets/ninja-adventure/Actor/Animal/Frog/Faceset.png';
+import boarFace from '../../../assets/ninja-adventure/Actor/Animal/WildBoar/FacesetGray.png';
+import trollFace from '../../../assets/ninja-adventure/Actor/Monster/Cyclope/Faceset.png';
+import snailFace from '../../../assets/ninja-adventure/Actor/Monster/Mollusc/Faceset.png';
+import spiderFace from '../../../assets/ninja-adventure/Actor/Monster/SpiderRed/Faceset.png';
 import type { Voice } from '../../lib/sound/babble';
 import { voices } from '../../lib/sound/voices';
 import { faces } from './art';
@@ -18,12 +25,33 @@ import type { Big } from './clearing';
  */
 
 /** The monsters there are, by kind; a fight is saved with the kind it is against. */
-export const foes = ['slime', 'giantSlime', 'copperDog', 'bat', 'mole', 'silverDog'] as const;
+export const foes = [
+  'slime',
+  'giantSlime',
+  'copperDog',
+  'bat',
+  'mole',
+  'silverDog',
+  'snake',
+  'frog',
+  'mushroom',
+  'boar',
+  'troll',
+  'snail',
+  'spider',
+] as const;
 export type Foe = (typeof foes)[number];
 
 export function isFoe(value: unknown): value is Foe {
   return foes.includes(value as Foe);
 }
+
+/**
+ * What stands between the heroes and a monster's lives once its plan's share of them is
+ * reached: a shield before it, or, for the silver dog, the mill wheel its stick is stuck in,
+ * turned a notch by each right answer until the stick comes free.
+ */
+export type Ward = 'shield' | 'wheel';
 
 export interface Monster {
   /** Its kind, whose name pools (in `text.ts`) its names are made from. */
@@ -58,6 +86,8 @@ export interface Monster {
   befriends?: boolean;
   /** When it grows enraged, when a shield rises, and whether a berry bush stands by it. */
   plan: Plan;
+  /** What its shield is, if its plan raises one: a shield before it, unless said. */
+  ward?: Ward;
   /** How it strikes back, and once enraged; how it gets out of the way; how it teases. */
   strikes: readonly StrikeName[];
   enragedStrikes: readonly StrikeName[];
@@ -190,11 +220,137 @@ export const silverDog: Monster = {
   toughness: 2,
   least: 6,
   befriends: true,
-  plan: { rage: 1 / 2, shield: 0, bush: false },
+  plan: { rage: 2 / 3, shield: 1 / 2, bush: false },
+  ward: 'wheel',
   strikes: ['charge'],
   enragedStrikes: ['charge'],
   evasions: ['leap', 'sidestep'],
   teases: ['taunt', 'tail'],
+};
+
+/*
+ * The monsters of the landscapes the chapters pass through, as the owner asked, each living
+ * where it belongs and with its own moves: in the forest a snake in the meadow, a frog by the
+ * pond, a mushroom and a wild boar in the thicket; in the cave a stone troll among the
+ * crystals, a snail by the underground lake, and a spider in its nest. None has a berry bush.
+ */
+const wildPlan: Plan = { rage: 1 / 2, shield: 0, bush: false };
+
+/** A snake of the meadow: it darts at the heroes, spits, and slips down into the grass. */
+export const snake: Monster = {
+  kind: 'snake',
+  look: { calm: 'snake', enraged: 'snake' },
+  face: { calm: snakeFace, enraged: snakeFace },
+  voice: voices.crone,
+  toughness: 1,
+  plan: wildPlan,
+  strikes: ['charge', 'spit'],
+  enragedStrikes: ['charge', 'spit'],
+  evasions: ['sink', 'sidestep'],
+  teases: ['taunt'],
+};
+
+/** The pack's frog: sitting, and leaping, side by side, facing right. */
+export const frogFrames: Big = { width: 16, height: 16, frames: 2, faces: 'right', front: 1 };
+
+/**
+ * A frog of the pond: it croaks up pillars of water under the heroes, leaps out of the way,
+ * and hops about crossly.
+ */
+export const frog: Monster = {
+  kind: 'frog',
+  look: { calm: 'frog', enraged: 'frog' },
+  face: { calm: frogFace, enraged: frogFace },
+  big: frogFrames,
+  stands: true,
+  voice: voices.slime,
+  toughness: 1,
+  plan: wildPlan,
+  strikes: ['pillar'],
+  enragedStrikes: ['pillar', 'charge'],
+  evasions: ['leap'],
+  teases: ['taunt'],
+};
+
+/** A mushroom of the thicket: it shoots thorns, ducks into the ground, and throws pebbles. */
+export const mushroom: Monster = {
+  kind: 'mushroom',
+  look: { calm: 'mushroom', enraged: 'mushroom' },
+  face: { calm: mushroomFace, enraged: mushroomFace },
+  voice: voices.fairy,
+  toughness: 1,
+  plan: wildPlan,
+  strikes: ['thorns'],
+  enragedStrikes: ['thorns', 'charge'],
+  evasions: ['sink'],
+  teases: ['taunt', 'pebbles'],
+};
+
+/** The pack's grey wild boar: two frames side by side, facing right, its snout at the front. */
+export const boarFrames: Big = { width: 17, height: 16, frames: 2, faces: 'right', front: 1 };
+
+/**
+ * A wild boar of the thicket, tougher than most: it charges, once enraged with a great leap
+ * too, steps aside, and hops about crossly.
+ */
+export const boar: Monster = {
+  kind: 'boar',
+  look: { calm: 'boar', enraged: 'boar' },
+  face: { calm: boarFace, enraged: boarFace },
+  big: boarFrames,
+  stands: true,
+  voice: voices.dog,
+  toughness: 1.5,
+  plan: wildPlan,
+  strikes: ['charge'],
+  enragedStrikes: ['charge', 'slam'],
+  evasions: ['sidestep', 'leap'],
+  teases: ['taunt'],
+};
+
+/**
+ * A stone troll among the cave's crystals, the pack's one-eyed rock: it stamps rock spikes up
+ * under the heroes, throws stones, and is tougher than most.
+ */
+export const troll: Monster = {
+  kind: 'troll',
+  look: { calm: 'troll', enraged: 'troll' },
+  face: { calm: trollFace, enraged: trollFace },
+  voice: voices.troll,
+  toughness: 1.5,
+  plan: cavePlan,
+  strikes: ['spikes'],
+  enragedStrikes: ['spikes', 'slam'],
+  evasions: ['sidestep'],
+  teases: ['taunt', 'pebbles'],
+};
+
+/** A snail by the underground lake: it spits slime, hides in its shell, and is slow to anger. */
+export const snail: Monster = {
+  kind: 'snail',
+  look: { calm: 'snail', enraged: 'snail' },
+  face: { calm: snailFace, enraged: snailFace },
+  voice: voices.slime,
+  toughness: 1,
+  plan: { ...cavePlan, rage: 1 / 3 },
+  strikes: ['spit'],
+  enragedStrikes: ['spit', 'charge'],
+  evasions: ['sink'],
+  teases: ['taunt'],
+};
+
+/** A spider in its nest: it pounces on the heroes from afar, scuttles, and leaps out of the way. */
+export const spider: Monster = {
+  kind: 'spider',
+  look: { calm: 'spider', enraged: 'spider' },
+  face: { calm: spiderFace, enraged: spiderFace },
+  voice: voices.fairy,
+  toughness: 1,
+  plan: cavePlan,
+  strikes: ['slam', 'charge'],
+  enragedStrikes: ['slam', 'charge'],
+  evasions: ['leap', 'sidestep'],
+  teases: ['taunt'],
 };
 
 /** How many times its size a mega monster, found behind an unknown road, is drawn. */
@@ -212,4 +368,11 @@ export const monsters: Readonly<Record<Foe, Monster>> = {
   bat,
   mole,
   silverDog,
+  snake,
+  frog,
+  mushroom,
+  boar,
+  troll,
+  snail,
+  spider,
 };

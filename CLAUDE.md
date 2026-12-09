@@ -597,9 +597,9 @@ game builds on them, and everything must stay smooth on a phone.
   all equally strong, as the owner decided, so no one has an easier fight for a weapon.
   Everyone starts with the club, as the owner decided, and buys the others in the shop, the
   prices rising, so the players save up a long time, as the owner decided (`prices`: spear 20,
-  bow 30, wand 40, sword 60, flame sword 100; a chapter gives each player thirteen or
-  fourteen), so the first time through buys nothing at all, the second the spear, and the
-  flame sword, the finest, takes some seven. When the prices were raised, every purse and the
+  bow 30, wand 40, sword 60, flame sword 100; a chapter gives each player about sixteen or
+  seventeen, since chapters grew), so the first time through buys nothing at all, the second
+  the spear, and the flame sword, the finest, takes some six. When the prices were raised, every purse and the
   weapons bought under the old ones started afresh, once, with the club, as the owner chose
   ("ellers så spiller de jo kun 3 gange, så er de færdige"): the list of prices a profile was
   filled under is saved with it (`economy` in `weapons.ts`), and one older starts afresh.
@@ -646,7 +646,7 @@ game builds on them, and everything must stay smooth on a phone.
   bush the turn before, the more likely the more it is hurt, never twice in a row; a right
   answer strikes it first, any other lets it eat a life back ("+1") but costs no hearts, and
   the stakes show it. No death: out of hearts, the hero rests and
-  tries again. The players take turns (`src/lib/turns.ts`); whose turn it is shows as their
+  tries again, with every heart. The players take turns (`src/lib/turns.ts`); whose turn it is shows as their
   name, small, over their hero, said in full to screen readers ("Nu er det Idas tur"). The next sum comes by itself after a short pause (`fightPause`). The fight
   has its music (the pack's "17 - Fight"); victory is a fanfare, a puff of smoke, coins
   springing out in arcs, and the heroes cheering, a heart over the head of the one who struck,
@@ -773,9 +773,25 @@ game builds on them, and everything must stay smooth on a phone.
     would cost hearts glances off, in a golden glow, its icon by the hearts greying once used).
     The gold pouch (each coin worth two) is kept out of chests (`inChests`) until there is a
     shop, as coins have nothing to buy yet. A chest with nothing new is left with "Videre".
+  - A chapter lasts about fifteen minutes, as the owner decided when it was "alt for hurtigt
+    done" at five fights: some nine steps on the main road and two forks, through several
+    landscapes, each step fought on a stage of its own (`sceneries` in `forest.ts`: in the
+    forest the meadow, the thicket, the pond and the clearing; in the cave the crystal hall,
+    the underground lake, the spider's nest and the silver hall), and the monsters live where
+    they belong ("forskellige monstre lever i deres miljø"), each kind with its own way of
+    striking back (`strikes` in `beats.ts`): in the forest snakes that bite or spit, frogs
+    raising a pillar of water, mushrooms shooting thorns and boars charging; in the cave bats,
+    moles, snails spitting slime, stone trolls stamping up rock spikes, and spiders that drop
+    on the hero. The hearts are carried from fight to fight through a chapter (the journey's
+    `wounds`, shown on the map), so a campfire on the main road (`rest` steps, `restFilm`:
+    the heroes and their dog sleep by it at night, and wake with every heart, hearts rising
+    over them) matters, and a pedlar further on (`pedlar` steps) opens the shop on the road,
+    with his face and the land's frame, and "Videre" goes on.
   - Then the map (`map.ts`, `JourneyMap.tsx`), as the owner asked, so it is plain the
     adventure is under way, where it goes and how far it is: the forest from the road up to
-    the hollow tree, a monster waiting at each step, roads dotted on the ground between them,
+    the hollow tree, taller than the screen, scrolling and kept centred on the heroes as they
+    walk (`centre`, the map alone scrolling, never the scene inside it), a monster waiting at
+    each step, roads dotted on the ground between them,
     under all that stands there, a flag where a monster was beaten, every player's hero and
     their friend the dog walking from step to step, a pin with the leader's face over them, so
     the players always see where they are (drawn twice their size the heroes were too big, the
@@ -784,7 +800,7 @@ game builds on them, and everything must stay smooth on a phone.
     their ends hops, under a yellow marker pointing down at it (`markOver`); tapped, with a
     sound, the heroes walk there. No ring marks a step, which the owner took for where the
     heroes stood. At a fork the main road goes on to one fight, and a detour leads past a
-    tougher slime (drawn cross and twice its size) to a chest, seen on the map at its end, and
+    tougher monster (drawn twice its size) to a chest, seen on the map at its end, and
     loops back to the main road. No sign stands at the fork, the owner decided: the map shows
     the chest already, and a sign with a chest of its own read as a second chest.
     Monsters further on have more lives (`toughness` per step).
@@ -808,19 +824,27 @@ game builds on them, and everything must stay smooth on a phone.
     (`Mole`), a fork with a detour past a tougher mole to a chest and the "?" road (below), up
     to the silver hall, where the silver dog (the pack's white dog, three times its size, a
     troll's voice, at least six treats) is won over by the mill wheel, as the copper dog was,
-    its chest opening. Its end's film (`caveEpilogue`): the dog shows its own stick, to fetch,
-    stuck in the wheel (not a bone, which it was thrown as treats), the hero tugs it free, the
-    dog leaps for joy and shows the gold dog further down, still a dark shape, and the
-    tinderbox's flame beyond it; "Kapitel 2 er klaret!" with the gold dog locked.
-  - The "?" road, as the owner decided and asked ("husk nu der med sidevejen"): a road at the
-    cave's fork whose end is a floating question mark, never saying what is behind it until
-    taken; drawn once from the journey's seed (`unknownAt`): a chest just round the corner, a
-    monster half again as tough, a mega monster (twice its size, `megaSize`, three times as
-    tough, a boss's coins), or, twice as likely, a stretch of its own (`hidden` steps, not on
-    the map until found) ending at a chest by a waterfall, where a film (`washedAway`) sweeps
-    the heroes and their dog away (the journey's `washed` scene) and lands them back at the
-    fork, wet but glad, the treasure safe (`washedBack`, from the step's `back`), the road to
-    the "?" then flooded, puddles rippling along it. Nothing bought or earned is lost.
+    its chest opening. Midway its stick is stuck in the mill wheel, as the owner chose, a phase
+    of its own (`ward: 'wheel'` in `monsters.ts`, on the shield's rules): the wheel stands
+    still with the stick in its spokes, the dog spins worried, and each right answer turns the
+    wheel a notch with a clang, the stick glinting (three notches, counted where a shield's
+    pieces are, in wood), until the stick flies free and the dog cheers. Its end's film
+    (`caveEpilogue`): the hero throws the stick for it to fetch, the dog leaps for joy and
+    shows the gold dog further down, still a dark shape, and the tinderbox's flame beyond it;
+    "Kapitel 2 er klaret!" with the gold dog locked.
+  - The "?" road, as the owner decided and asked ("husk nu der med sidevejen"), two in each
+    chapter as the owner chose: a road at a fork whose end is a floating question mark, never
+    saying what is behind it until taken; drawn once from the journey's seed and the road
+    (`unknownAt`): a chest just round the corner, a monster of the land half again as tough, a
+    mega monster (twice its size, `megaSize`, three times as tough, a boss's coins), or, twice
+    as likely, a stretch of its own (steps `behind` the road, not on the map until found)
+    ending at a chest, where a film sends the heroes back (the journey's `back` scene,
+    `films[chapter].back`, `sentBack`, to the step's `back`), the treasure safe, and closes
+    the road behind them: in the forest an old tree on the hill creaks and falls, the heroes
+    tumbling down the slope with their dog (`tumbledBack`), and it lies across the road, a
+    log and a bush; in the cave the stream sweeps them away (`washedAway`) and the road is
+    flooded, puddles rippling along it. Nothing bought or earned is lost. A journey saved on
+    the shorter chapters' map begins its chapter again (`reviveJourney`).
   - The quick fight, the giant slime and the listening test are folded
     away on the setup under "Prøv dele af spillet", only for the owner to try parts of the
     game: nothing of them is kept, as the owner decided ("Det er ren test"), so a fight tried

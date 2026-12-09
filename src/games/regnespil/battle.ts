@@ -173,9 +173,25 @@ export const slimePlan: Plan = { rage: 1 / 2, shield: 0, bush: true };
 /** How many strokes a shield takes before it breaks; a power stroke breaks it at once. */
 export const shieldPieces = 3;
 
-export function startFight(lives: number, plan: Plan = slimePlan, gear: Gear = noGear): Fight {
+/**
+ * The heroes' health, in half hearts, when they have lost `wounds` of the `most` they can have:
+ * always half a heart at least, as a fight is never begun already lost.
+ */
+export const healthOf = (most: number, wounds: number): number => Math.max(1, most - wounds);
+
+/**
+ * A fight begun against a monster with these lives and this plan, by heroes with this gear who
+ * have lost `wounds` half hearts on the way, as hearts are carried through a chapter; they
+ * always begin it with half a heart at least.
+ */
+export function startFight(
+  lives: number,
+  plan: Plan = slimePlan,
+  gear: Gear = noGear,
+  wounds = 0,
+): Fight {
   return {
-    health: fullHealth + gear.hearts,
+    health: healthOf(fullHealth + gear.hearts, wounds),
     maxHealth: fullHealth + gear.hearts,
     powerAt: gear.powerAfter,
     guards: gear.guards,

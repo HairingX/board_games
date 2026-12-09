@@ -38,7 +38,14 @@ function open(journey: Journey) {
   return { ...view, onGo, onBack, onShop, effect };
 }
 
-const atFork: Journey = { ...startJourney(1), at: 'sti', done: ['hund', 'sti'], scene: 'map' };
+const atFork: Journey = {
+  ...startJourney(1),
+  at: 'bål',
+  done: ['hund', 'eng', 'blomster', 'dam', 'bål'],
+  scene: 'map',
+};
+const toMain = 'Gå videre og kæmp mod slangen';
+const toDetour = 'Gå videre og kæmp mod et stærkt vildsvin';
 
 describe('JourneyMap', () => {
   it('opens the shop from the bag of money on the top bar, but not while the heroes walk', () => {
@@ -46,20 +53,16 @@ describe('JourneyMap', () => {
     const bag = screen.getByRole('button', { name: 'Åbn butikken' });
     fireEvent.click(bag);
     expect(onShop).toHaveBeenCalledTimes(1);
-    fireEvent.click(screen.getByRole('button', { name: 'Gå videre og kæmp mod slimet' }));
+    fireEvent.click(screen.getByRole('button', { name: toMain }));
     expect(bag).toBeDisabled();
   });
 
   it('shows how far it is to the hollow tree, and the steps the heroes can go to', () => {
     const { container, onBack } = open(atFork);
-    expect(screen.getByRole('img', { name: '3 skridt til det hule træ' })).toBeInTheDocument();
-    expect(container.querySelectorAll('.rs-progress-pip[data-done="true"]')).toHaveLength(2);
-    expect(
-      screen.getByRole('button', { name: 'Gå videre og kæmp mod slimet' }),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByRole('button', { name: 'Gå videre og kæmp mod et stærkt slim' }),
-    ).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: '5 skridt til det hule træ' })).toBeInTheDocument();
+    expect(container.querySelectorAll('.rs-progress-pip[data-done="true"]')).toHaveLength(5);
+    expect(screen.getByRole('button', { name: toMain })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: toDetour })).toBeInTheDocument();
     // No sign: the map itself shows the chest at the end of the detour.
     expect(screen.queryByRole('button', { name: /skilt/ })).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Tilbage' }));
@@ -68,11 +71,9 @@ describe('JourneyMap', () => {
 
   it('walks the heroes to the step tapped, and only then goes on', async () => {
     const { onGo, effect } = open(atFork);
-    fireEvent.click(screen.getByRole('button', { name: 'Gå videre og kæmp mod et stærkt slim' }));
+    fireEvent.click(screen.getByRole('button', { name: toDetour }));
     expect(effect).toHaveBeenCalledWith(sounds.choose.url, sounds.choose.gain);
-    expect(
-      screen.getByRole('button', { name: /^Gå videre og kæmp mod et stærkt slim/ }),
-    ).toBeDisabled();
+    expect(screen.getByRole('button', { name: toDetour })).toBeDisabled();
     expect(onGo).not.toHaveBeenCalled();
     await act(async () => {
       await vi.advanceTimersByTimeAsync(2000);
@@ -82,18 +83,32 @@ describe('JourneyMap', () => {
 
   it('walks the heroes down the main road when its step is tapped', async () => {
     const { onGo } = open(atFork);
-    fireEvent.click(screen.getByRole('button', { name: 'Gå videre og kæmp mod slimet' }));
+    fireEvent.click(screen.getByRole('button', { name: toMain }));
     await act(async () => {
       await vi.advanceTimersByTimeAsync(2000);
     });
-    expect(onGo).toHaveBeenCalledWith('eng');
+    expect(onGo).toHaveBeenCalledWith('siv');
   });
 
-  it('names the way to a chest, and to the boss at the hollow tree', () => {
-    const { unmount } = open({ ...atFork, at: 'krat', done: ['hund', 'sti', 'krat'] });
-    expect(screen.getByRole('button', { name: 'Gå hen til kisten' })).toBeInTheDocument();
+  it('names the way to a chest, a campfire, the pedlar, and the boss at the hollow tree', () => {
+    for (const [at, name] of [
+      ['krat', 'Gå hen til kisten'],
+      ['kiste', 'Gå hen til kræmmeren'],
+    ] as const) {
+      const { unmount } = open({ ...atFork, at, done: [...atFork.done, at] });
+      expect(screen.getByRole('button', { name })).toBeInTheDocument();
+      unmount();
+    }
+    const { unmount } = open({ ...atFork, at: 'dam', done: ['hund', 'eng', 'blomster', 'dam'] });
+    expect(
+      screen.getByRole('button', { name: 'Gå hen til bålet og hvil jer' }),
+    ).toBeInTheDocument();
     unmount();
-    open({ ...atFork, at: 'lysning', done: ['hund', 'sti', 'eng', 'lysning'] });
+    open({
+      ...atFork,
+      at: 'lysning',
+      done: [...atFork.done, 'siv', 'kræmmer', 'svampe', 'lysning'],
+    });
     expect(
       screen.getByRole('button', { name: 'Gå til det hule træ og kæmp mod kæmpeslimet' }),
     ).toBeInTheDocument();
@@ -105,8 +120,45 @@ describe('JourneyMap', () => {
     const pin = container.querySelector('.rs-party');
     expect(pin?.querySelector('img')).toHaveAttribute('src', heroFaces.Knight);
     expect(pin).toHaveAttribute('data-walking', 'false');
-    fireEvent.click(screen.getByRole('button', { name: 'Gå videre og kæmp mod slimet' }));
+    fireEvent.click(screen.getByRole('button', { name: toMain }));
     expect(container.querySelector('.rs-party')).toHaveAttribute('data-walking', 'true');
+  });
+
+  it('shows the hearts the heroes have left, carried from fight to fight', () => {
+    const { unmount } = open({ ...atFork, wounds: 3 });
+    expect(screen.getByRole('img', { name: 'Heltens hjerter: 3,5 af 5' })).toBeInTheDocument();
+    unmount();
+    // A heart jar gives a heart more; half a heart is always left.
+    open({ ...atFork, wounds: 20, treasures: ['heartJar'] });
+    expect(screen.getByRole('img', { name: 'Heltens hjerter: 0,5 af 6' })).toBeInTheDocument();
+  });
+
+  it('scrolls the map to the heroes as it is laid out, and with them as they set out', () => {
+    const scrolled = vi.spyOn(Element.prototype, 'scrollTo');
+    const observed: ResizeObserverCallback[] = [];
+    const disconnect = vi.fn();
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        constructor(callback: ResizeObserverCallback) {
+          observed.push(callback);
+        }
+        observe(): void {}
+        disconnect = disconnect;
+      },
+    );
+    const { unmount } = open(atFork);
+    for (const callback of observed) callback([], {} as ResizeObserver);
+    expect(scrolled.mock.lastCall?.[0]).toMatchObject({ behavior: 'instant' });
+    fireEvent.click(screen.getByRole('button', { name: toMain }));
+    expect(scrolled.mock.lastCall?.[0]).toMatchObject({ behavior: 'smooth' });
+    unmount();
+    expect(disconnect).toHaveBeenCalled();
+    // Laid out once more as it goes, the map is no longer there to scroll.
+    scrolled.mockClear();
+    for (const callback of observed) callback([], {} as ResizeObserver);
+    expect(scrolled).not.toHaveBeenCalled();
+    vi.unstubAllGlobals();
   });
 
   it('names the unknown road in the cave, and how far it is to the silver hall', () => {
@@ -119,6 +171,6 @@ describe('JourneyMap', () => {
     expect(
       screen.getByRole('button', { name: 'Tag den ukendte vej og se, hvad der venter' }),
     ).toBeInTheDocument();
-    expect(screen.getByRole('img', { name: '3 skridt til sølvsalen' })).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: '8 skridt til sølvsalen' })).toBeInTheDocument();
   });
 });

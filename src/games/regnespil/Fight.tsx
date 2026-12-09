@@ -23,6 +23,7 @@ import {
   type Gear,
 } from './battle';
 import { hud, topFrames, weaponPictures } from './art';
+import { Hearts } from './Hearts';
 import { heroFaces } from './heroes';
 import {
   aftermath,
@@ -176,10 +177,15 @@ interface Props {
   /** The step of the journey a fight is at, saved with it. */
   step?: string;
   /**
-   * On a journey, goes on once the fight is won, instead of offering a new one; a fight lost
-   * is tried again either way.
+   * The half hearts the heroes lost before this fight, carried through the chapter, which a new
+   * fight begins without; a fight tried again after a rest begins with every heart.
    */
-  onDone?: () => void;
+  wounds?: number;
+  /**
+   * On a journey, goes on once the fight is won, with the half hearts lost by its end, instead
+   * of offering a new one; a fight lost is tried again either way.
+   */
+  onDone?: (wounds: number) => void;
   /** How many coins a victory gives each player, a boss's in a bag. */
   reward: number;
   /** Puts coins in the players' purses, as many as each is given, in the players' order. */
@@ -225,6 +231,7 @@ export function Fight({
   mega = false,
   scenery = 'clearing',
   step,
+  wounds = 0,
   onDone,
   aside,
   random = Math.random,
@@ -237,8 +244,11 @@ export function Fight({
   const locale = useLocale();
   const own = (index: number) => settings[index] as PlayerSettings;
   const first = players[0] as Profile;
-  /** A new fight, the first player's turn, its sum none of those shown lately. */
-  const fresh = (recent: readonly string[]): SavedFight => {
+  /**
+   * A new fight, the first player's turn, its sum none of those shown lately, begun with the
+   * heroes' hearts as they are.
+   */
+  const fresh = (recent: readonly string[], hurt: number): SavedFight => {
     const against = monsters[foe];
     const lives = Math.max(
       against.least ?? 1,
@@ -247,7 +257,7 @@ export function Fight({
       ),
     );
     return {
-      fight: startFight(lives, against.plan, gear),
+      fight: startFight(lives, against.plan, gear, hurt),
       lives,
       activeId: first.id,
       task: makeTask(own(0).level, random, recent),
@@ -258,7 +268,7 @@ export function Fight({
     };
   };
   /** The fight as it stands and goes on, as saved. */
-  const [save, setSave] = useState<SavedFight>(() => saved ?? fresh([]));
+  const [save, setSave] = useState<SavedFight>(() => saved ?? fresh([], wounds));
   /**
    * What it shows: whose turn, their sum, whether it is a turn to defend, and the fight. The
    * saved ones, except after an answer: the fight as it was until the answer shows, and the
@@ -279,6 +289,7 @@ export function Fight({
   const middle = foeMiddle(monster);
   /** Whether the monster is won over with treats rather than beaten. */
   const befriends = monster.befriends ?? false;
+  const ward = monster.ward ?? 'shield';
   /** The monster as named in a sentence. */
   const called = t.foes[monster.kind];
   const shown = view.fight;
@@ -553,7 +564,8 @@ export function Fight({
 
   function restart(): void {
     play(music.fight);
-    const next = fresh(shownWith(save.recent, task));
+    // Rested, or won and begun again, the heroes have every heart.
+    const next = fresh(shownWith(save.recent, task), 0);
     keep(next);
     setView({
       activeId: next.activeId,
@@ -608,9 +620,9 @@ export function Fight({
       middle,
       weapon: own(active).weapon,
     };
-    setPhase(phaseEntered(next, fight));
+    setPhase(phaseEntered(next, fight, ward));
     effect(sounds.choose);
-    perform(answerBeat(next, fight, moment, ways, drops, befriends));
+    perform(answerBeat(next, fight, moment, ways, drops, befriends, ward));
     if (walk) {
       setPaces({ ...paces, [view.activeId]: withTime(paces[view.activeId], at - walk.asked) });
     }
@@ -652,8 +664,10 @@ export function Fight({
       index === active ? [] : [{ id: one.id, hero: own(index).hero }],
     ),
   };
-  /** Whether the monster's shield shows: once it has formed, not while it gathers. */
-  const shielded = shown.shield > 0 && phase !== 'shield';
+  /** Whether the monster's ward is up: once it has formed or been shown, not while it is. */
+  const warded = shown.shield > 0 && phase !== ward;
+  /** Whether the mill wheel stands jammed by the silver dog's stick: until it is turned free. */
+  const jammed = ward === 'wheel' && !(shown.shieldRaised && shown.shield === 0);
   const scene = clearing(
     walk
       ? {
@@ -671,7 +685,8 @@ export function Fight({
       size: sizeOf(monster, mega),
       stands: monster.stands,
       bush: monster.plan.bush,
-      shielded,
+      shielded: warded && ward === 'shield',
+      jammed,
     },
     shown.berries,
     scenery,
@@ -679,20 +694,7 @@ export function Fight({
 
   const overlay = (
     <div className="rs-hud">
-      <span
-        className="rs-hearts"
-        role="img"
-        aria-label={t.hearts(shown.health / 2, shown.maxHealth / 2)}
-      >
-        {Array.from({ length: shown.maxHealth / 2 }, (_, index) => (
-          <span
-            key={index}
-            className="fight-heart"
-            data-fill={Math.min(2, Math.max(0, shown.health - index * 2))}
-            style={{ backgroundImage: `url("${hud.heart}")` }}
-          />
-        ))}
-      </span>
+      <Hearts health={shown.health} most={shown.maxHealth} />
       {gear.guards > 0 && (
         <img
           src={treasurePictures.guardCharm}
@@ -835,14 +837,15 @@ export function Fight({
               <span key={index} className="rs-life-piece" data-left={index < shown.lives} />
             ))}
           </span>
-          {shielded && (
-            // The shield's pieces over the life bar, breaking off as it is struck.
+          {warded && (
+            // The shield's pieces, or the wheel's notches, over the life bar, breaking off.
             <span
               key={`shield-${String(shown.shield)}`}
               className="rs-life-pieces rs-shield-pieces"
               role="img"
-              aria-label={t.shieldLeft(shown.shield)}
+              aria-label={ward === 'wheel' ? t.wheelLeft(shown.shield) : t.shieldLeft(shown.shield)}
               data-hit={shown.last === 'shielded'}
+              data-ward={ward}
             >
               {Array.from({ length: shieldPieces }, (_, index) => (
                 <span key={index} className="rs-life-piece" data-left={index < shown.shield} />
@@ -927,7 +930,9 @@ export function Fight({
                   data-good="true"
                   aria-label={
                     shown.shield > 0
-                      ? t.stakeShield
+                      ? ward === 'wheel'
+                        ? t.stakeWheel
+                        : t.stakeShield
                       : befriends
                         ? t.stakeTreat(called.the)
                         : t.stakeRight(called.the)
@@ -936,7 +941,12 @@ export function Fight({
                   <span aria-hidden="true">✓</span>
                   <img src={weapon} alt="" className="rs-stake-weapon" />
                   <span aria-hidden="true">→</span>
-                  {shown.shield > 0 ? (
+                  {shown.shield > 0 && ward === 'wheel' ? (
+                    <span
+                      className="rs-stake-wheel"
+                      style={{ backgroundImage: `url("${clearingSheets.mill}")` }}
+                    />
+                  ) : shown.shield > 0 ? (
                     <img src={hud.guard} alt="" className="rs-stake-guard" />
                   ) : (
                     <img src={monster.face.calm} alt="" className="rs-stake-foe" />
@@ -973,7 +983,13 @@ export function Fight({
                   : t.won(name)}
             </p>
             {shown.outcome === 'won' && onDone ? (
-              <button type="button" className="rs-button" onClick={onDone}>
+              <button
+                type="button"
+                className="rs-button"
+                onClick={() => {
+                  onDone(shown.maxHealth - shown.health);
+                }}
+              >
                 {t.adventure.onward}
               </button>
             ) : (

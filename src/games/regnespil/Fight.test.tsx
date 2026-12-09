@@ -9,7 +9,7 @@ import { voices } from '../../lib/sound/voices';
 import { motionTokens } from '../../ui/motion';
 import { faces, weaponPictures } from './art';
 import { shooting } from './beats';
-import { giantSlime, type Foe } from './monsters';
+import { giantSlime, silverDog, type Foe } from './monsters';
 import { Fight } from './Fight';
 import { monsterName } from './names';
 import { text } from './text';
@@ -654,6 +654,57 @@ describe('Fight', () => {
     });
     click('1');
     expect(lives(2, 'Kæmpeslimets')).toHaveAttribute('data-away', 'true');
+  });
+
+  it('has the silver dog show its stick stuck in the mill wheel, turned a notch at a time until it is free', async () => {
+    const task = { sum: [1, '+', 1], answer: 2, choices: [1, 2, 3], near: 2 } as const;
+    const atWheel: SavedFight = {
+      fight: { ...startFight(6, silverDog.plan), lives: 4, enraged: true, round: 1 },
+      lives: 6,
+      activeId: 'mille',
+      task,
+      recent: [],
+      seed: 0,
+      foe: 'silverDog',
+    };
+    const first = open([{ level: 1, difficulty: 'let' }], [mille], atWheel);
+    const scene = () => first.container.querySelector('.scene');
+    expect(scene()).toBeInTheDocument();
+    // Struck down to half its lives, it shows the wheel, turns and whimpers.
+    await choose('2');
+    expect(first.onSave.mock.lastCall?.[0].fight).toMatchObject({ shield: 3, lives: 3 });
+    await pause(right);
+    expect(first.babbled()).toContainEqual([voices.troll, 3]);
+    // The notches show once it has shown the wheel, and the stakes say to turn it.
+    expect(screen.queryByRole('img', { name: 'Hak, før pinden er fri: 3' })).toBeNull();
+    await pause(3);
+    first.unmount();
+    const stuck: SavedFight = {
+      ...atWheel,
+      fight: { ...atWheel.fight, lives: 3, shield: 3, shieldRaised: true, round: 3 },
+    };
+    const wheel = open([{ level: 1, difficulty: 'let' }], [mille], stuck);
+    expect(screen.getByRole('img', { name: 'Hak, før pinden er fri: 3' })).toHaveAttribute(
+      'data-ward',
+      'wheel',
+    );
+    expect(
+      screen.getByLabelText('Rigtigt: møllehjulet drejer et hak, så pinden kommer fri'),
+    ).toBeInTheDocument();
+    expect(wheel.container.querySelector('.rs-stake-wheel')).toBeInTheDocument();
+    await choose('2');
+    expect(screen.getByRole('img', { name: 'Hak, før pinden er fri: 2' })).toBeInTheDocument();
+    expect(wheel.played()).toContainEqual([sounds.clang.url, sounds.clang.gain, reveal]);
+    wheel.unmount();
+    // The last notch frees the stick: the dog barks for joy, and treats count again.
+    const last = open([{ level: 1, difficulty: 'let' }], [mille], {
+      ...stuck,
+      fight: { ...stuck.fight, shield: 1 },
+    });
+    await choose('2');
+    expect(screen.queryByRole('img', { name: /Hak/ })).toBeNull();
+    expect(last.played()).toContainEqual([sounds.bark.url, sounds.bark.gain, reveal + 0.9]);
+    expect(screen.getByLabelText(/Rigtigt: sølvhunden får en godbid/)).toBeInTheDocument();
   });
 
   it('defends: the slime warns, the panel turns blue, and a right answer dodges', async () => {

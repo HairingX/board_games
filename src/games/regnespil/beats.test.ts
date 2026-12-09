@@ -424,4 +424,13 @@ describe('the fight’s beats', () => {
       .cues.find((cue) => 'sound' in cue && cue.sound === 'bump');
     expect(landed?.after).toBe(reveal);
   });
+
+  it('has every way of striking back draw something and play its sounds, dodged or not', () => {
+    for (const strike of Object.values(strikes)) {
+      for (const beat of [strike.dodged(moment), strike.hit({ ...moment, lost: true })]) {
+        expect(drawn(beat)).toBeGreaterThan(0);
+        expect(heard(beat)).toBe(true);
+      }
+    }
+  });
 });

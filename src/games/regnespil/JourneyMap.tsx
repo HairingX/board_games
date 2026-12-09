@@ -3,6 +3,7 @@ import {
   useEffect,
   useEffectEvent,
   useMemo,
+  useRef,
   useState,
   type CSSProperties,
   type ReactNode,
@@ -14,7 +15,19 @@ import { common } from '../../ui/text';
 import { shopPicture, topFrames } from './art';
 import { sceneries } from './forest';
 import { heroFaces, type Hero } from './heroes';
-import { ahead, chapterOf, isTough, stepAt, stepsLeft, type Journey, type Step } from './journey';
+import { fullHealth, healthOf } from './battle';
+import { Hearts } from './Hearts';
+import {
+  ahead,
+  chapterOf,
+  isPeaceful,
+  isTough,
+  stepAt,
+  stepsLeft,
+  type Journey,
+  type Step,
+} from './journey';
+import { gearOf } from './treasures';
 import { heroesAt, mapScene, mapSheets, markOver, walkSeconds, type Walk } from './map';
 import { monsters } from './monsters';
 import { sounds } from './sounds';
@@ -73,6 +86,36 @@ export function JourneyMap({
   );
   const px = (pixels: number) => `calc(var(--px) * ${String(pixels)})`;
 
+  /**
+   * The map scrolled to where the heroes are, the pin in the middle, so they always see where
+   * they are and where they can go: as it opens and is laid out, at once, and as they set out,
+   * gliding with them.
+   */
+  const pinned = useRef<HTMLSpanElement>(null);
+  const scroller = useRef<HTMLDivElement>(null);
+  const [stage, setStage] = useState<HTMLDivElement | null>(null);
+  const centre = useEffectEvent((behavior: ScrollBehavior) => {
+    const map = scroller.current;
+    const pin = pinned.current;
+    if (!map || !pin) return;
+    // Only the map scrolls: the scene inside it clips what lies over it, and must stay put.
+    const below = pin.getBoundingClientRect().top - map.getBoundingClientRect().top;
+    map.scrollTo({ top: map.scrollTop + below - map.clientHeight / 2, behavior });
+  });
+  useEffect(() => {
+    if (!stage) return;
+    const observer = new ResizeObserver(() => {
+      centre('instant');
+    });
+    observer.observe(stage);
+    return () => {
+      observer.disconnect();
+    };
+  }, [stage]);
+  useEffect(() => {
+    if (walk) centre('smooth');
+  }, [walk]);
+
   const arrived = useEffectEvent((to: string) => {
     onGo(to);
   });
@@ -96,8 +139,8 @@ export function JourneyMap({
 
   /** What going to a step means, said to whoever cannot see it. */
   const goTo = (step: Step): string => {
-    if (step.kind === 'chest') return t.map.chest;
     if (step.kind === 'unknown') return t.map.unknown;
+    if (isPeaceful(step)) return t.map[step.kind];
     const called = t.foes[step.foe];
     if (step.kind === 'boss') return t.map.boss(called.the, goal);
     return isTough(step) ? t.map.tough(called.strong) : t.map.fight(called.the);
@@ -121,11 +164,14 @@ export function JourneyMap({
   const start = pinOver(here);
   const pin = walk ? pinOver(stepAt(journey, walk.to)) : start;
 
+  /** The most hearts the heroes can have, with what they found, in half hearts. */
+  const most = fullHealth + gearOf(journey.treasures).hearts;
   const overlay = (
     <div className="rs-hud">
       <span
         // Placed anew as the heroes set out, so it goes with them.
         key={walk?.to ?? journey.at}
+        ref={pinned}
         className="rs-party"
         aria-hidden="true"
         data-walking={walk !== undefined}
@@ -207,18 +253,20 @@ export function JourneyMap({
         </button>
         {aside}
       </header>
-      <div
-        className="rs-stage rs-map-stage"
-        style={{ aspectRatio: `${String(scene.columns)} / ${String(scene.rows)}` }}
-      >
-        <SceneCanvas
-          scene={scene}
-          sheets={mapSheets}
-          label={t.map.label[chapter.id]}
-          overlay={overlay}
-          fit="box"
-          {...(load ? { load } : {})}
-        />
+      <div className="rs-map-view">
+        <div ref={scroller} className="rs-map-scroll">
+          <div ref={setStage} className="rs-stage rs-map-stage">
+            <SceneCanvas
+              scene={scene}
+              sheets={mapSheets}
+              label={t.map.label[chapter.id]}
+              overlay={overlay}
+              {...(load ? { load } : {})}
+            />
+          </div>
+        </div>
+        {/* The hearts the heroes have left stay in sight wherever the map is scrolled to. */}
+        <Hearts health={healthOf(most, journey.wounds)} most={most} />
       </div>
     </section>
   );

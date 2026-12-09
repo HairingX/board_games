@@ -8,6 +8,8 @@ import {
   films,
   filmSheets,
   prologue,
+  restFilm,
+  tumbledBack,
   washedAway,
   type Shot,
 } from './film';
@@ -19,7 +21,16 @@ const through = (shot: Shot) =>
   Array.from({ length: Math.ceil(shot.seconds * 10) + 5 }, (_, step) => 100 + step / 10);
 
 /** Every shot of every film. */
-const every = [...prologue, ...epilogue, ...cavePrologue, ...caveEpilogue, ...washedAway];
+const every = [
+  ...prologue,
+  ...epilogue,
+  ...cavePrologue,
+  ...caveEpilogue,
+  ...washedAway,
+  ...tumbledBack,
+  ...restFilm('copper'),
+  ...restFilm('silver'),
+];
 
 describe('the films', () => {
   it('are short: half a minute before the chapter, and less at its end', () => {
@@ -110,7 +121,7 @@ describe('the films', () => {
     expect(gone.filter((draw) => [...party, 'dog'].includes(draw.sheet))).toEqual([]);
   });
 
-  it('film the second chapter in the cave at night, the silver dog showing its stick and the gold dog', () => {
+  it('film the second chapter in the cave at night, the silver dog playing with its stick and the gold dog', () => {
     const cave = [...cavePrologue, ...caveEpilogue, ...washedAway];
     expect(cave.map((shot) => shot.scene(100, ['Knight']).light)).toEqual(cave.map(() => 'night'));
     // The bat hangs asleep as the heroes land, and the bump wakes it.
@@ -120,11 +131,10 @@ describe('the films', () => {
     expect(wheel.effects?.some((effect) => effect.sheet === 'mill')).toBe(true);
     expect(
       caveEpilogue.flatMap((shot) => shot.bubbles.map((bubble) => bubble.pictures.length)),
-    ).toEqual([1, 3]);
-    // The stick flies free of the wheel, seen close.
-    const free = (caveEpilogue[1] as Shot).scene(100, ['Knight']);
-    expect(free.effects?.some((effect) => effect.sheet === 'stick' && effect.arc)).toBe(true);
-    expect(free.camera?.start.zoom).toBe(2);
+    ).toEqual([3]);
+    // The hero throws the stick, freed from the wheel in the fight, for the silver dog to fetch.
+    const fetch = (caveEpilogue[0] as Shot).scene(100, ['Knight']);
+    expect(fetch.effects?.some((effect) => effect.sheet === 'stick' && effect.arc)).toBe(true);
   });
 
   it('sweep the heroes and their dog away in the stream, wherever they stood', () => {
@@ -136,10 +146,44 @@ describe('the films', () => {
     expect(gone.filter((draw) => [...party, 'dog'].includes(draw.sheet))).toEqual([]);
   });
 
+  it('topple an old tree on the hill in the forest, the heroes tumbling clear of it, wherever they stood', () => {
+    const party = ['Knight', 'Samurai', 'Monkey'] as const;
+    const shot = tumbledBack[0] as Shot;
+    const scene = shot.scene(100, party);
+    expect(scene.light).toBe('evening');
+    // The tree stands until it falls, then lies across the road for good.
+    const trees = (at: number) => drawScene(scene, at).filter((draw) => draw.sheet === 'nature');
+    const standing = trees(100.1).filter((draw) => draw.cut.x === 96 && draw.cut.y === 128);
+    expect(standing).toEqual([expect.not.objectContaining({ turn: -1 })]);
+    const lying = trees(100 + shot.seconds).filter((draw) => draw.cut.x === 96);
+    expect(lying).toEqual([expect.objectContaining({ turn: -1 })]);
+    expect(
+      drawScene(scene, 100 + shot.seconds).filter((draw) => [...party, 'dog'].includes(draw.sheet)),
+    ).toEqual([]);
+    const landed = tumbledBack[1] as Shot;
+    const back = drawScene(landed.scene(100, party), 100 + landed.seconds);
+    expect(back.filter((draw) => [...party, 'dog'].includes(draw.sheet))).toHaveLength(4);
+    expect(films.copper.back).toBe(tumbledBack);
+    expect(films.silver.back).toBe(washedAway);
+  });
+
   it('land the heroes and their dog back at the fork, wet but glad, all of them in sight', () => {
     const party = ['Knight', 'Samurai', 'Monkey'] as const;
     const shot = washedAway[1] as Shot;
     const back = drawScene(shot.scene(100, party), 100 + shot.seconds);
     expect(back.filter((draw) => [...party, 'dog'].includes(draw.sheet))).toHaveLength(4);
+  });
+
+  it('rest the heroes by a campfire, in the forest at night or in the cave, hearts rising', () => {
+    for (const chapter of ['copper', 'silver'] as const) {
+      const [sleep, wake] = restFilm(chapter);
+      const fire = sleep?.scene(100, ['Knight']).things.at(-1);
+      expect(fire?.sheet).toBeTruthy();
+      const hearts = ((wake as Shot).scene(100, ['Knight', 'Samurai']).effects ?? []).filter(
+        (effect) => effect.sheet === 'heart',
+      );
+      expect(hearts).toHaveLength(2);
+    }
+    expect(restFilm('copper')[0]?.scene(100, ['Knight']).light).toBe('night');
   });
 });

@@ -6,6 +6,8 @@ import {
   copperChapter,
   filmSeen,
   fightWon,
+  pedlarLeft,
+  rested,
   reviveJourney,
   rewardOf,
   screenOf,
@@ -20,15 +22,16 @@ import {
 const begun = startJourney(42);
 
 describe('the journey through the first chapter', () => {
-  it('gives a monster one coin each, a tougher one two, a boss five, about fourteen a chapter', () => {
+  it('gives a monster one coin each, a tougher one two, a boss five, about sixteen a chapter', () => {
     const steps = copperChapter.steps;
     const coins = (ids: readonly string[]) =>
       ids.reduce((sum, id) => sum + rewardOf(steps[id] as Step), 0);
-    expect(rewardOf(steps.sti as Step)).toBe(1);
+    expect(rewardOf(steps.eng as Step)).toBe(1);
     expect(rewardOf(steps.krat as Step)).toBe(2);
     expect(rewardOf(steps.hund as Step)).toBe(5);
-    expect(coins(['hund', 'sti', 'eng', 'lysning', 'træet'])).toBe(13);
-    expect(coins(['hund', 'sti', 'krat', 'lysning', 'træet'])).toBe(14);
+    const road = ['hund', 'eng', 'blomster', 'dam', 'svampe', 'lysning', 'træet'];
+    expect(coins([...road, 'siv'])).toBe(16);
+    expect(coins([...road, 'krat'])).toBe(17);
   });
 
   it('begins with the film, then the copper dog on the road, and its chest', () => {
@@ -38,11 +41,11 @@ describe('the journey through the first chapter', () => {
       kind: 'fight',
       foe: 'copperDog',
       toughness: 1,
-      scenery: 'clearing',
+      scenery: 'meadow',
       reward: rewards.boss,
       mega: false,
     });
-    const friends = fightWon(road);
+    const friends = fightWon(road, 0);
     expect(friends.done).toEqual(['hund']);
     const chest = screenOf(friends);
     expect(chest.kind).toBe('chest');
@@ -54,44 +57,85 @@ describe('the journey through the first chapter', () => {
     expect(screenOf(chosen)).toEqual({ kind: 'map' });
   });
 
-  it('lets the heroes choose their way at the fork, the detour past a tougher slime to a chest', () => {
-    const atRoad = treasureChosen(fightWon(filmSeen(begun)), 'heartJar');
-    expect(ahead(atRoad)).toEqual(['sti']);
+  it('goes through the meadow, each fight where its monster lives, to a fork with a "?"', () => {
+    const atRoad = treasureChosen(fightWon(filmSeen(begun), 0), 'heartJar');
+    expect(ahead(atRoad)).toEqual(['eng']);
     expect(walkTo(atRoad, 'krat')).toBe(atRoad);
-    const path = fightWon(walkTo(atRoad, 'sti'));
-    expect(path.scene).toBe('map');
-    expect(ahead(path)).toEqual(['eng', 'krat']);
-    expect(ahead(walkTo(path, 'krat'))).toEqual([]);
-    const thicket = walkTo(path, 'krat');
+    const meadow = walkTo(atRoad, 'eng');
+    expect(screenOf(meadow)).toMatchObject({ foe: 'snake', scenery: 'meadow' });
+    const fork = fightWon(meadow, 0);
+    expect(fork.scene).toBe('map');
+    expect(ahead(fork)).toEqual(['blomster', 'bakke']);
+    expect(ahead(walkTo(fork, 'blomster'))).toEqual([]);
+    expect(ahead(fightWon(walkTo(fork, 'blomster'), 0))).toEqual(['dam']);
+    expect(screenOf(walkTo(fightWon(walkTo(fork, 'blomster'), 0), 'dam'))).toMatchObject({
+      foe: 'frog',
+      scenery: 'pond',
+    });
+  });
+
+  it('carries the hearts lost from fight to fight, until the heroes rest by a campfire', () => {
+    const pond: Journey = {
+      ...begun,
+      at: 'dam',
+      done: ['hund', 'eng', 'blomster'],
+      scene: 'fight',
+    };
+    const hurt = fightWon(pond, 3);
+    expect(hurt).toMatchObject({ wounds: 3, scene: 'map' });
+    expect(ahead(hurt)).toEqual(['bål']);
+    const fire = walkTo(hurt, 'bål');
+    expect(fire.scene).toBe('rest');
+    expect(screenOf(fire)).toEqual({ kind: 'rest' });
+    // Only by a campfire do the heroes rest, and only once.
+    expect(rested(hurt)).toBe(hurt);
+    const whole = rested(fire);
+    expect(whole).toMatchObject({ wounds: 0, scene: 'map', at: 'bål' });
+    expect(whole.done).toContain('bål');
+    expect(ahead(whole)).toEqual(['siv', 'krat']);
+  });
+
+  it('meets the pedlar on the road, after a detour past a wild boar to a chest', () => {
+    const fire: Journey = {
+      ...begun,
+      at: 'bål',
+      done: ['hund', 'eng', 'blomster', 'dam', 'bål'],
+      scene: 'map',
+    };
+    const thicket = walkTo(fire, 'krat');
     expect(screenOf(thicket)).toEqual({
       kind: 'fight',
-      foe: 'slime',
+      foe: 'boar',
       toughness: 2,
-      scenery: 'clearing',
+      scenery: 'thicket',
       reward: rewards.tough,
       mega: false,
     });
-    const toChest = walkTo(fightWon(thicket), 'kiste');
+    const toChest = walkTo(fightWon(thicket, 0), 'kiste');
     expect(toChest.scene).toBe('chest');
     const offers = chestAt(toChest);
-    expect(offers).not.toContain('heartJar');
+    expect(offers).toHaveLength(3);
     const found = treasureChosen(toChest, offers[0] ?? 'goldPouch');
-    expect(found.done).toEqual(['hund', 'sti', 'krat', 'kiste']);
-    // The detour leads back to the main road.
-    expect(ahead(found)).toEqual(['lysning']);
-    const meadow = fightWon(walkTo(path, 'eng'));
-    expect(ahead(meadow)).toEqual(['lysning']);
+    // The detour leads back to the main road, to the pedlar.
+    expect(ahead(found)).toEqual(['kræmmer']);
+    const shop = walkTo(found, 'kræmmer');
+    expect(shop.scene).toBe('pedlar');
+    expect(screenOf(shop)).toEqual({ kind: 'pedlar' });
+    expect(pedlarLeft(found)).toBe(found);
+    const on = pedlarLeft(shop);
+    expect(on).toMatchObject({ scene: 'map', at: 'kræmmer' });
+    expect(ahead(on)).toEqual(['svampe', 'hulvej']);
   });
 
   it('ends at the hollow tree, its boss the giant slime', () => {
     const clearing: Journey = {
       ...begun,
       at: 'lysning',
-      done: ['hund', 'sti', 'eng', 'lysning'],
+      done: ['hund', 'eng', 'blomster', 'dam', 'bål', 'siv', 'kræmmer', 'svampe', 'lysning'],
       scene: 'map',
     };
     expect(stepsLeft(clearing)).toBe(1);
-    expect(stepsLeft(begun)).toBe(4);
+    expect(stepsLeft(begun)).toBe(9);
     const tree = walkTo(clearing, 'træet');
     expect(screenOf(tree)).toEqual({
       kind: 'fight',
@@ -101,8 +145,8 @@ describe('the journey through the first chapter', () => {
       reward: rewards.boss,
       mega: false,
     });
-    expect(fightWon(tree)).toMatchObject({ scene: 'end' });
-    expect(screenOf(fightWon(tree))).toEqual({ kind: 'end' });
+    expect(fightWon(tree, 0)).toMatchObject({ scene: 'end' });
+    expect(screenOf(fightWon(tree, 0))).toEqual({ kind: 'end' });
     // A chest that ended a chapter would end it too.
     const lastChest = {
       ...copperChapter,
@@ -132,11 +176,11 @@ describe('the journey through the first chapter', () => {
   });
 
   it('is opened again as it was saved, or begun afresh from what it does not know', () => {
-    const saved = treasureChosen(fightWon(filmSeen(begun)), 'powerRing');
+    const saved = treasureChosen(fightWon(filmSeen(begun), 0), 'powerRing');
     expect(reviveJourney(structuredClone(saved))).toEqual(saved);
     const atChest = { ...saved, at: 'kiste', scene: 'chest' };
     expect(reviveJourney(atChest)).toEqual(atChest);
-    const dogsChest = fightWon(filmSeen(begun));
+    const dogsChest = fightWon(filmSeen(begun), 0);
     expect(reviveJourney(dogsChest)).toEqual(dogsChest);
     for (const broken of [
       undefined,
@@ -144,17 +188,28 @@ describe('the journey through the first chapter', () => {
       { ...saved, seed: -1 },
       { ...saved, seed: 2 ** 32 },
       { ...saved, seed: 1.5 },
-      { ...saved, at: 'slottet' },
       { ...saved, done: 'hund' },
-      { ...saved, done: ['månen'] },
       { ...saved, treasures: ['sværd'] },
       { ...saved, treasures: 'heartJar' },
       { ...saved, scene: 'kort' },
       { ...saved, done: ['hund', 'hund'] },
-      { ...saved, at: 'sti', scene: 'chest' },
+      { ...saved, wounds: -1 },
+      { ...saved, wounds: 0.5 },
+      { ...saved, at: 'eng', scene: 'chest' },
       { ...saved, done: [], scene: 'chest' },
+      { ...saved, at: 'eng', scene: 'rest' },
+      { ...saved, at: 'bål', scene: 'pedlar' },
     ]) {
       expect(reviveJourney(broken)).toBeNull();
     }
+    // One saved before hearts were carried has lost none.
+    const { wounds, ...before } = saved;
+    expect(wounds).toBe(0);
+    expect(reviveJourney(before)).toEqual(saved);
+    // One at steps the chapter no longer has, as on its earlier map, begins the chapter again.
+    expect(reviveJourney({ ...saved, at: 'slottet' })).toEqual(startJourney(saved.seed));
+    expect(reviveJourney({ ...saved, done: ['månen'] })).toEqual(startJourney(saved.seed));
+    const resting = { ...saved, at: 'bål', scene: 'rest', wounds: 4 };
+    expect(reviveJourney(resting)).toEqual(resting);
   });
 });

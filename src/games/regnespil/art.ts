@@ -7,6 +7,7 @@ import wand from '../../../assets/ninja-adventure/Items/Weapons/MagicWand/Sprite
 import mediumFace from '../../../assets/ninja-adventure/Actor/Monster/Bear/Faceset.png';
 import hardFace from '../../../assets/ninja-adventure/Actor/Monster/Flam/Faceset.png';
 import moneyBag from '../../../assets/ninja-adventure/Items/Object/MoneyBag.png';
+import oldMan from '../../../assets/ninja-adventure/Actor/Character/OldMan2/Faceset.png';
 import heart from '../../../assets/ninja-adventure/Ui/Receptacle/Heart.png';
 import heartIcon from '../../../assets/ninja-adventure/Ui/Receptacle/IconHeart.png';
 import treat from '../../../assets/ninja-adventure/Items/Weapons/Bone/Sprite.png';
@@ -33,6 +34,9 @@ export const weaponPictures: Readonly<Record<Weapon, string>> = {
 
 /** The shop's sign: a bag of money, on the map's top bar and at the end of the weapons. */
 export const shopPicture = moneyBag;
+
+/** The pedlar's face, over his shop on the road. */
+export const pedlarFace = oldMan;
 
 /**
  * Each difficulty's monster, as the owner suggested: a sweet slime for easy, a cross bear for

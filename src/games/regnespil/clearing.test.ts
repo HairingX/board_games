@@ -43,4 +43,17 @@ describe('the clearing', () => {
     expect(scene.figures[0]?.acts).toEqual([{ kind: 'cheer', at: 1 }]);
     expect(scene.figures[1]?.acts).toBeUndefined();
   });
+
+  it('jams the mill wheel with the stick only where there is a wheel', () => {
+    const jammed = { look: 'dog', bush: false, shielded: false, jammed: true };
+    const sheets = (scenery: 'mill' | 'clearing') =>
+      (clearing({}, { front: 'Knight', bench: [] }, jammed, 0, scenery).effects ?? []).map(
+        (effect) => [effect.sheet, effect.frames],
+      );
+    expect(sheets('mill')).toEqual([
+      ['mill', 1],
+      ['stick', 1],
+    ]);
+    expect(sheets('clearing')).toEqual([]);
+  });
 });

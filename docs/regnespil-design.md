@@ -89,6 +89,30 @@ From `docs/regnespil-research.md` and the wider literature on games for learning
   the road to the "?" flooded behind them, puddles rippling along it. Nothing bought or earned
   is lost; the stretch's steps are not seen on the map until it is found.
 
+- **Decided (owner, December 2026).** A chapter is far too quickly done at five fights, so
+  it grows to about fifteen minutes: eight or nine steps on the main road, two forks, about
+  forty sums for one child, each fight kept short. "Meget større med det hele. Flere
+  landskabsatyper hvor forskellige monstre lever i deres miljø etc.": each chapter passes
+  through several landscapes, each step with a stage of its own (in the forest a meadow, a
+  thicket and a pond; in the cave a crystal hall, an underground lake and a spider's nest), and
+  the monsters live where they belong, each kind with its own moves. Two "?" roads a chapter,
+  the first chapter too. On the main road a campfire, where the heroes rest and get their
+  hearts back, since hearts are now carried from fight to fight through the chapter, and a
+  pedlar, who opens the shop on the road. The silver dog gets a phase of its own at the mill
+  wheel: midway its stick is stuck in the wheel, and each right answer turns the wheel a notch
+  until the stick falls free.
+
+- **Built (December 2026).** Each chapter has some nine steps on the main road, two forks with
+  a detour to a chest, and two "?" roads, on a map taller than the screen that scrolls with
+  the heroes. The forest passes the meadow (snakes, slimes), the thicket (mushrooms, boars)
+  and the pond (frogs, snakes); the cave the tunnels (bats, moles, snails), the crystal hall
+  (stone trolls), the underground lake (snails) and the spider's nest. Each kind strikes back
+  in its own way. Hearts are carried through the chapter; the campfire gives them all back.
+  The forest's "?" stretches end at a chest on a hill, where an old tree falls and the heroes
+  tumble back down, the tree then lying across the road; the cave's are washed back as
+  before. The silver dog's mill wheel takes three right answers to free the stick. A chapter
+  gives each player about sixteen or seventeen coins.
+
 ### The shop
 
 - **Decided (owner, December 2026).** Coins buy what is kept for good on the player's profile
@@ -674,3 +698,8 @@ Kept as close to the owner's words as possible, newest last, so none is forgotte
   the side road we talked about: one can take a side road out to some area, which then washes
   one back or something like it, and closes the road afterwards. We have not made the full
   experience yet.
+- Why has it not been made? The game seems done far too quickly. (Asked what is missing, the
+  owner chose chapters of about fifteen minutes, the silver dog's mill wheel, more kinds of
+  monsters, more "?" roads, and a rest and a shop on the road, and added: "Meget større med det
+  hele. Flere landskabsatyper hvor forskellige monstre lever i deres miljø etc." Much bigger,
+  all of it: more kinds of landscape, where different monsters live in their own surroundings.)

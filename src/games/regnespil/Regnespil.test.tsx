@@ -41,8 +41,10 @@ afterEach(async () => {
 function open(place: readonly string[] = []) {
   const go = vi.fn();
   const music = vi.spyOn(sound, 'music').mockReturnValue(undefined);
-  render(<Regnespil players={[far, mille]} saveKey="regnespil" place={place} go={go} />);
-  return { go, music };
+  const { unmount } = render(
+    <Regnespil players={[far, mille]} saveKey="regnespil" place={place} go={go} />,
+  );
+  return { go, music, unmount };
 }
 
 /** The game opened at its start, its place moving as the app's address does. */
@@ -359,15 +361,15 @@ describe('Regnespil', () => {
     fireEvent.click(screen.getByRole('button', { name: /^Tag / }));
     const step = await screen.findByRole(
       'button',
-      { name: 'Gå videre og kæmp mod slimet' },
+      { name: 'Gå videre og kæmp mod slangen' },
       { timeout: 3000 },
     );
     fireEvent.click(step);
     expect(
-      await screen.findByRole('img', { name: /Slimets liv/ }, { timeout: 3000 }),
+      await screen.findByRole('img', { name: /Slangens liv/ }, { timeout: 3000 }),
     ).toBeInTheDocument();
     const saved = (await saves.read(journeyKey)) as Journey;
-    expect(saved).toMatchObject({ at: 'sti', scene: 'fight' });
+    expect(saved).toMatchObject({ at: 'eng', scene: 'fight' });
     expect(saved.treasures).toHaveLength(1);
   });
 
@@ -377,7 +379,7 @@ describe('Regnespil', () => {
     await saves.write(journeyKey.replace('far+mille', 'mille'), {
       ...startJourney(3),
       at: 'træet',
-      done: ['hund', 'sti', 'eng', 'lysning'],
+      done: ['hund', 'eng', 'blomster', 'dam', 'bål', 'siv', 'kræmmer', 'svampe', 'lysning'],
       treasures: ['goldPouch'],
       scene: 'fight',
     });
@@ -406,6 +408,35 @@ describe('Regnespil', () => {
     expect(await screen.findByRole('img', { name: 'Eventyrets film' })).toBeInTheDocument();
   });
 
+  it('rests the heroes by the campfire, every heart theirs again, and meets the pedlar', async () => {
+    const road = ['hund', 'eng', 'blomster', 'dam'];
+    await saves.write(journeyKey, {
+      ...startJourney(3),
+      at: 'bål',
+      done: road,
+      wounds: 6,
+      scene: 'rest',
+    });
+    const { unmount } = open([adventurePlace]);
+    fireEvent.click(await screen.findByRole('button', { name: /Spring over/ }, { timeout: 4000 }));
+    await waitFor(async () => {
+      expect(await saves.read(journeyKey)).toMatchObject({ at: 'bål', wounds: 0, scene: 'map' });
+    });
+    unmount();
+    await saves.write(journeyKey, {
+      ...startJourney(3),
+      at: 'kræmmer',
+      done: [...road, 'bål', 'siv'],
+      scene: 'pedlar',
+    });
+    open([adventurePlace]);
+    expect(await screen.findByRole('heading', { name: 'Kræmmeren' })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /^Videre/ }));
+    await waitFor(async () => {
+      expect(await saves.read(journeyKey)).toMatchObject({ at: 'kræmmer', scene: 'map' });
+    });
+  });
+
   it('goes on to the second chapter from the first’s end, or from the setup', async () => {
     const ended = { ...startJourney(3), scene: 'end', at: 'træet', cleared: 1 };
     await saves.write(journeyKey, ended);
@@ -426,7 +457,7 @@ describe('Regnespil', () => {
     });
   });
 
-  it('washes the heroes back from a stretch’s end, onto the map', async () => {
+  it('washes the heroes back from a stretch’s end, onto the map, also from an older save', async () => {
     await saves.write(journeyKey, {
       ...startJourney(2, 2, 1),
       at: 'vandfaldet',
@@ -442,7 +473,7 @@ describe('Regnespil', () => {
 
   it('fights a mega monster in the cave behind the unknown road', async () => {
     await saves.write(journeyKey, {
-      ...startJourney(0, 2, 1),
+      ...startJourney(1, 2, 1),
       at: 'gåde',
       done: ['gang', 'rødder'],
       scene: 'fight',

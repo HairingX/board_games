@@ -821,6 +821,11 @@
   background: var(--pixel-defend);
 }
 
+/* The mill wheel's notches, in the wood of the wheel. */
+.rs-shield-pieces[data-ward='wheel'] .rs-life-piece[data-left='true'] {
+  background: var(--pixel-wood);
+}
+
 /* A stroke shakes the bar, as if the blow went through it. */
 .rs-life-pieces[data-hit='true'] {
   animation: rs-struck var(--duration-struck) ease-out;
@@ -924,6 +929,17 @@
   width: 48px;
   height: 48px;
   margin: -8px 0;
+  image-rendering: pixelated;
+}
+
+/* The mill wheel the stick is stuck in, its first frame from the pack's sheet of three. */
+.rs-stake-wheel {
+  width: 34px;
+  height: 36px;
+  margin: -6px 0;
+  background-repeat: no-repeat;
+  background-position: 0 0;
+  background-size: 102px 36px;
   image-rendering: pixelated;
 }
 
@@ -1164,9 +1180,35 @@
 }
 
 /* The map fills the height the top bar leaves, in the middle of what is left. */
-.rs-map-stage {
+/*
+ * The map is taller than the phone and scrolls under the top bar, the hearts staying in sight
+ * in its corner, sized as the stage's pixels are.
+ */
+.rs-map {
+  overflow: hidden;
+}
+
+.rs-map-view {
+  --px: calc(min(100vw, var(--content-width)) / 160);
+
+  position: relative;
   flex: 1 1 auto;
-  margin-block: auto env(safe-area-inset-bottom);
+  min-height: 0;
+}
+
+.rs-map-scroll {
+  position: absolute;
+  inset: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.rs-map-stage {
+  margin-block: 0 env(safe-area-inset-bottom);
+}
+
+.rs-map-view > .rs-hearts {
+  left: max(var(--space-2), calc((100% - var(--content-width)) / 2 + var(--space-2)));
 }
 
 /* A step the heroes can go to: what stands there can be tapped, a marker over it. */
@@ -1184,6 +1226,35 @@
 
 .rs-step:focus-visible {
   outline: 3px solid var(--pixel-close);
+}
+
+/* The leader's face in a pin over the heroes: here you are. It walks with them. */
+.rs-party {
+  position: absolute;
+  padding: calc(var(--px) * 1);
+  pointer-events: none;
+  background: var(--pixel-text);
+  border: calc(var(--px) * 1) solid var(--pixel-ink);
+  border-radius: 50%;
+  transform: translate(-50%, -100%);
+}
+
+.rs-party img {
+  display: block;
+  width: calc(var(--px) * 11);
+  height: calc(var(--px) * 11);
+  border-radius: 50%;
+  image-rendering: pixelated;
+}
+
+.rs-party[data-walking='true'] {
+  animation: rs-party-walk var(--walk-time) linear;
+}
+
+@keyframes rs-party-walk {
+  from {
+    translate: var(--from-x) var(--from-y);
+  }
 }
 
 /* A marker pointing down at where the heroes can go, bobbing so it is seen. */

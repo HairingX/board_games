@@ -30,6 +30,9 @@ globalThis.ResizeObserver = class {
   disconnect(): void {}
 };
 
+// jsdom lays nothing out, so it has nothing to scroll; every browser the app runs in does.
+Element.prototype.scrollTo = function scrollTo(): void {};
+
 afterEach(async () => {
   cleanup();
   localStorage.clear();

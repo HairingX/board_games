@@ -9,7 +9,7 @@ import { useLevelStep } from '../../ui/useLevelStep';
 import { weaponPictures } from './art';
 import { Chest } from './Chest';
 import { Fight, fightMusic } from './Fight';
-import { films, washedAway } from './film';
+import { films, restFilm } from './film';
 import { Film } from './Film';
 import { fightSaveKey, reviveFight, seeds, type SavedFight } from './fightSave';
 import {
@@ -17,7 +17,9 @@ import {
   afterEnd,
   chapterOf,
   nextChapter,
-  washedBack,
+  pedlarLeft,
+  rested,
+  sentBack,
   fightPlaceOf,
   fightWon,
   filmSeen,
@@ -82,16 +84,20 @@ const screenMusic: Readonly<Record<ChapterId, Readonly<Record<Screen['kind'], Mi
     film: music.begins,
     fight: 'own',
     chest: music.road,
+    rest: music.rest,
+    pedlar: music.pedlar,
     map: music.road,
-    washed: music.road,
+    back: music.road,
     end: music.ends,
   },
   silver: {
     film: music.cave,
     fight: 'own',
     chest: music.cave,
+    rest: music.rest,
+    pedlar: music.pedlar,
     map: music.cave,
-    washed: music.cave,
+    back: music.cave,
     end: music.ends,
   },
 };
@@ -160,7 +166,9 @@ export default function Regnespil({ players, saveKey, place, go }: GameProps) {
     void sound.prepareMusic([
       ...fightMusic,
       ...Object.values(screenMusic).flatMap((tunes) =>
-        (['film', 'map', 'end'] as const).map((kind) => (tunes[kind] as Mixed).url),
+        (['film', 'map', 'end', 'rest', 'pedlar'] as const).map(
+          (kind) => (tunes[kind] as Mixed).url,
+        ),
       ),
     ]);
   }, []);
@@ -203,14 +211,18 @@ export default function Regnespil({ players, saveKey, place, go }: GameProps) {
     });
   };
 
-  /** The shop, with whose purse pays first, and the way back to where it was opened. */
-  const shop = (first: number, onBack: () => void) => (
+  /**
+   * The shop, with whose purse pays first, and the way back to where it was opened; or the
+   * pedlar's on the road, left to go on.
+   */
+  const shop = (first: number, onBack: () => void, onLeave?: () => void) => (
     <Shop
       players={players}
       settings={settings}
       onChange={change}
       first={first}
       onBack={onBack}
+      {...(onLeave ? { pedlar: { land, onLeave } } : {})}
       aside={aside}
     />
   );
@@ -251,8 +263,9 @@ export default function Regnespil({ players, saveKey, place, go }: GameProps) {
             step={fightPlaceOf(current)}
             onSave={saveJourneyFight}
             onCoins={onCoins}
-            onDone={() => {
-              saveJourney(fightWon(current));
+            wounds={current.wounds}
+            onDone={(lost) => {
+              saveJourney(fightWon(current, lost));
             }}
             onBack={back}
             aside={aside}
@@ -271,14 +284,32 @@ export default function Regnespil({ players, saveKey, place, go }: GameProps) {
             aside={aside}
           />
         );
-      case 'washed':
+      case 'rest':
         return (
           <Film
-            shots={washedAway}
+            key={current.at}
+            shots={restFilm(chapter.id)}
             land={land}
             heroes={heroes}
             onDone={() => {
-              saveJourney(washedBack(current));
+              saveJourney(rested(current));
+            }}
+            onBack={back}
+            aside={aside}
+          />
+        );
+      case 'pedlar':
+        return shop(0, back, () => {
+          saveJourney(pedlarLeft(current));
+        });
+      case 'back':
+        return (
+          <Film
+            shots={films[chapter.id].back}
+            land={land}
+            heroes={heroes}
+            onDone={() => {
+              saveJourney(sentBack(current));
             }}
             onBack={back}
             aside={aside}

@@ -4,7 +4,8 @@ import { formatNumber } from '../../i18n/format';
 import { useLocale, useMessages } from '../../i18n/I18n';
 import { sound as defaultSound, type SoundEngine } from '../../lib/sound/engine';
 import { common } from '../../ui/text';
-import { shopPicture, topFrames, weaponPictures } from './art';
+import { pedlarFace, shopPicture, topFrames, weaponPictures } from './art';
+import type { Land } from './forest';
 import { clearingSheets } from './clearing';
 import { heroFaces } from './heroes';
 import type { PlayerSettings } from './players';
@@ -22,6 +23,11 @@ interface Props {
   /** Who shops first, by their place among the players. */
   first?: number;
   onBack: () => void;
+  /**
+   * The pedlar met on the road, if it is his: the shop then wears his face and the land's look,
+   * and the heroes leave it to go on.
+   */
+  pedlar?: { land: Land; onLeave: () => void };
   aside?: ReactNode;
   sound?: SoundEngine;
 }
@@ -47,6 +53,7 @@ export function Shop({
   onChange,
   first = 0,
   onBack,
+  pedlar,
   aside,
   sound = defaultSound,
 }: Props) {
@@ -126,13 +133,16 @@ export function Shop({
 
   return (
     <section className="rs-fight rs-shop">
-      <header className="rs-topbar" style={{ borderImageSource: `url("${topFrames.forest}")` }}>
+      <header
+        className="rs-topbar"
+        style={{ borderImageSource: `url("${topFrames[pedlar?.land ?? 'forest']}")` }}
+      >
         <button type="button" className="game-header-button" aria-label={c.back} onClick={onBack}>
           <span aria-hidden="true">‹</span>
         </button>
         <h1 className="rs-shop-title">
-          <img src={shopPicture} alt="" />
-          {t.shop.title}
+          <img src={pedlar ? pedlarFace : shopPicture} alt="" />
+          {pedlar ? t.shop.pedlar : t.shop.title}
         </h1>
         {aside}
       </header>
@@ -222,6 +232,11 @@ export function Shop({
           })}
         </ul>
         {picked && action(picked)}
+        {pedlar && (
+          <button type="button" className="rs-button rs-shop-leave" onClick={pedlar.onLeave}>
+            {t.shop.leave} <span aria-hidden="true">›</span>
+          </button>
+        )}
         <p className="visually-hidden" role="status">
           {done?.said}
         </p>

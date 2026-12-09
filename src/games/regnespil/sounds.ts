@@ -5,6 +5,8 @@ import adventureBegins from '../../../assets/ninja-adventure/Audio/Musics/1 - Ad
 import mystical from '../../../assets/ninja-adventure/Audio/Musics/13 - Mystical.m4a';
 import road from '../../../assets/ninja-adventure/Audio/Musics/23 - Road.m4a';
 import cave from '../../../assets/ninja-adventure/Audio/Musics/2 - The Cave.m4a';
+import peaceful from '../../../assets/ninja-adventure/Audio/Musics/5 - Peaceful.m4a';
+import calmVillage from '../../../assets/ninja-adventure/Audio/Musics/33 - Calm Village.m4a';
 import secret from '../../../assets/ninja-adventure/Audio/Jingles/Secret1.m4a';
 import whoosh from '../../../assets/ninja-adventure/Audio/Sounds/Whoosh & Slash/Whoosh.m4a';
 import hit from '../../../assets/ninja-adventure/Audio/Sounds/Hit & Impact/Hit1.m4a';
@@ -24,6 +26,9 @@ import treat from '../../../assets/ninja-adventure/Audio/Sounds/Bonus/Bonus.m4a'
 import bark from '../../../assets/ninja-adventure/Audio/Sounds/Creature/Dog.m4a';
 import bowShot from '../../../assets/ninja-adventure/Audio/Sounds/Whoosh & Slash/Whoosh2.m4a';
 import fireShot from '../../../assets/ninja-adventure/Audio/Sounds/Elemental/Fireball.m4a';
+import crackle from '../../../assets/ninja-adventure/Audio/Sounds/Elemental/Fire.m4a';
+import rumble from '../../../assets/ninja-adventure/Audio/Sounds/Elemental/Explosion.m4a';
+import gush from '../../../assets/ninja-adventure/Audio/Sounds/Elemental/Water1.m4a';
 
 /*
  * The math game's sounds and music, mixed: the pack's files were recorded at very different
@@ -61,6 +66,11 @@ export const sounds = {
   gather: mixed(gather, -14.9, loudness.action),
   powerUp: mixed(powerUp, -14, loudness.action),
   splash: mixed(splash, -14.8, loudness.action),
+  /** Rock spikes bursting out of the ground, and a pillar of water rising. */
+  rumble: mixed(rumble, -11.5, loudness.action),
+  gush: mixed(gush, -15.2, loudness.action),
+  /** A campfire crackling, soft, as the heroes settle down to rest by it. */
+  crackle: mixed(crackle, -11.7, loudness.tap),
   /** A treat caught, and a dog's bark, for the dogs of the story, won over with treats. */
   treat: mixed(treat, -19.5, loudness.action),
   bark: mixed(bark, -15.4, loudness.action),
@@ -95,6 +105,9 @@ export const music = {
   road: mixed(road, -14.5, loudness.music),
   /** In the cave under the hollow tree: its film, its map and its chests. */
   cave: mixed(cave, -13.6, loudness.music),
+  /** By the campfire, where the heroes rest; and at the pedlar's, on the road. */
+  rest: mixed(peaceful, -13.9, loudness.music),
+  pedlar: mixed(calmVillage, -19, loudness.music),
 } as const;
 
 /** How long the victory's jingle lasts, in seconds, before the victory's music takes over. */

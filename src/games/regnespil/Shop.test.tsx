@@ -33,7 +33,7 @@ const milles: PlayerSettings = {
 };
 
 /** The shop for Far and Mille, their settings changing as they shop. */
-function open(first?: number, alone = false) {
+function open(first?: number, alone = false, onLeave?: () => void) {
   const engine = new SoundEngine(fakeSoundBrowser().browser);
   const effect = vi.spyOn(engine, 'effect');
   const onBack = vi.fn();
@@ -49,6 +49,7 @@ function open(first?: number, alone = false) {
           setSettings(settings.map((other, at) => (at === index ? one : other)));
         }}
         {...(first === undefined ? {} : { first })}
+        {...(onLeave ? { pedlar: { land: 'cave' as const, onLeave } } : {})}
         onBack={onBack}
         sound={engine}
       />
@@ -131,5 +132,13 @@ describe('Shop', () => {
     expect(screen.queryByRole('radiogroup')).not.toBeInTheDocument();
     expect(screen.getByRole('img', { name: 'Fars pung: 30 mønter' })).toBeInTheDocument();
     expect(screen.getByText('Far')).toBeInTheDocument();
+  });
+
+  it('is the pedlar’s on the road, in the land’s look, and is left to go on', () => {
+    const onLeave = vi.fn();
+    open(0, false, onLeave);
+    expect(screen.getByRole('heading', { name: 'Kræmmeren' })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /^Videre/ }));
+    expect(onLeave).toHaveBeenCalled();
   });
 });

@@ -141,6 +141,11 @@ export interface Effect {
   turn?: number;
   /** Whether it is drawn mirrored, as an arrow flying back. */
   flip?: boolean;
+  /**
+   * Where its first frame is cut from the sheet, if not the top left corner, as a tree from
+   * the nature tiles falling over.
+   */
+  from?: { x: number; y: number };
 }
 
 /** What the camera shows: the stage's point at its middle, and how many times enlarged. */
@@ -441,7 +446,12 @@ function drawEffect(effect: Effect, seconds: number): Draw | undefined {
   }
   return {
     sheet: effect.sheet,
-    cut: { x: index * effect.width, y: 0, width: effect.width, height: effect.height },
+    cut: {
+      x: (effect.from?.x ?? 0) + index * effect.width,
+      y: effect.from?.y ?? 0,
+      width: effect.width,
+      height: effect.height,
+    },
     x,
     y,
     ...(effect.opacity === undefined ? {} : { opacity: effect.opacity }),

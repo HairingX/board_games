@@ -1,12 +1,16 @@
 import chest from '../../../assets/ninja-adventure/Items/Treasure/BigTreasureChest.png';
 import ripples from '../../../assets/ninja-adventure/Backgrounds/Animated/Water Ripples/SpriteSheet16x16.png';
+import pedlar from '../../../assets/ninja-adventure/Actor/Character/OldMan2/SpriteSheet.png';
 import type { Cut, Effect, Figure, Scene, Thing } from '../../lib/scene/scene';
 import { millWheel, waterfall } from './cave';
+import { darkGrass, grassTiles, groundOf, type Tile } from './forest';
 import { clearingSheets } from './clearing';
+import { campfire, filmSheets } from './film';
 import type { Hero } from './heroes';
 import {
   ahead,
   chapterOf,
+  isPeaceful,
   isSeen,
   isTough,
   stepAt,
@@ -15,7 +19,7 @@ import {
   type Journey,
   type Step,
 } from './journey';
-import { dogFrames, silverFrames, type Foe } from './monsters';
+import { boarFrames, dogFrames, frogFrames, silverFrames, type Foe } from './monsters';
 
 /*
  * The journey's map: the chapter's land seen from above, ten tiles by fifteen, from the road at
@@ -32,77 +36,142 @@ export const mapSheets = {
   ...clearingSheets,
   chest,
   ripples,
+  pedlar,
+  camp: filmSheets.camp,
+  fire: filmSheets.fire,
 } as const;
 
 const cut = (x: number, y: number, width: number, height: number): Cut => ({ x, y, width, height });
+const at = (sheet: string, part: Cut, x: number, y: number): Thing => ({ sheet, cut: part, x, y });
 
-/** Grass with a leaf or two, as in the clearing, in the floor tiles. */
-const grass = [
-  [0, 12],
-  [1, 12],
-  [2, 12],
-  [3, 12],
-  [2, 11],
-] as const;
+/**
+ * How many tiles tall a chapter's map is: taller than the phone, so it scrolls, as a chapter
+ * of about a quarter of an hour has some ten steps on its main road.
+ */
+export const mapRows = 26;
 
 /** The cave's floor: plain, with a few marks or a pebble, in the floor tiles. */
-const caveFloor = [
+const caveFloor: readonly Tile[] = [
   [11, 19],
   [12, 19],
   [13, 19],
   [14, 19],
-] as const;
+];
+
+/** Trees, bushes, flowers, rocks and crystals in the nature tiles, by where they are cut from. */
+const nature = {
+  roundTrees: cut(64, 32, 64, 48),
+  pines: cut(0, 32, 64, 48),
+  lightTrees: cut(256, 32, 64, 48),
+  bigTree: cut(48, 288, 48, 48),
+  bush: cut(0, 160, 16, 16),
+  smallBush: cut(16, 160, 16, 16),
+  stump: cut(0, 128, 32, 32),
+  log: cut(80, 128, 16, 16),
+  sunflower: cut(0, 176, 16, 16),
+  poppy: cut(48, 176, 16, 16),
+  daisy: cut(96, 176, 16, 16),
+  tall: cut(16, 176, 16, 16),
+  reeds: cut(64, 160, 16, 16),
+  sedge: cut(80, 160, 16, 16),
+  hole: cut(112, 208, 16, 16),
+  rockPile: cut(256, 80, 64, 48),
+  rock: cut(256, 128, 32, 32),
+  stone: cut(288, 144, 16, 16),
+  greyRock: cut(256, 224, 64, 64),
+  crystalOrange: cut(0, 224, 16, 16),
+  crystalBlue: cut(16, 224, 16, 16),
+  crystalPink: cut(32, 224, 16, 16),
+  crystalRock: cut(112, 224, 32, 32),
+  blueCrystalRock: cut(144, 224, 32, 32),
+  pinkCrystalRock: cut(112, 256, 32, 32),
+} as const;
+const tree = (part: Cut, x: number, y: number) => at('nature', part, x, y);
 
 /**
- * A map's ground from its tiles, row by row: the first plain, mostly, the others here and there,
- * the same every time.
+ * The forest from the road to the hollow tree, from the bottom up: the meadow at the forest's
+ * edge with its flowers, the pond with its reeds, the dark thicket of pines, and the hollow
+ * tree at the top, with the dark hole at its foot; trees at the edges, leaving the roads free.
  */
-const groundOf = (tiles: readonly (readonly [number, number])[]) =>
-  Array.from({ length: 15 }, (_, row) =>
-    Array.from({ length: 10 }, (_, column) => {
-      const detail = (row * 7 + column * 3) % 11;
-      return tiles[detail < tiles.length ? detail : 0] as readonly [number, number];
-    }),
-  );
-
-/** Trees at the map's edges, and bushes, leaving the roads free. */
-const trees: readonly Thing[] = [
-  { sheet: 'nature', cut: cut(64, 32, 64, 48), x: -44, y: -10 },
-  { sheet: 'nature', cut: cut(0, 32, 64, 48), x: 124, y: -14 },
-  { sheet: 'nature', cut: cut(0, 32, 64, 48), x: -50, y: 62 },
-  { sheet: 'nature', cut: cut(256, 32, 64, 48), x: 138, y: 58 },
-  { sheet: 'nature', cut: cut(64, 32, 64, 48), x: -48, y: 170 },
-  { sheet: 'nature', cut: cut(0, 32, 64, 48), x: 136, y: 186 },
-  { sheet: 'nature', cut: cut(0, 160, 16, 16), x: 50, y: 136 },
-  { sheet: 'nature', cut: cut(16, 160, 16, 16), x: 98, y: 120 },
-  { sheet: 'nature', cut: cut(0, 176, 16, 16), x: 20, y: 200 },
-  { sheet: 'nature', cut: cut(16, 160, 16, 16), x: 110, y: 216 },
-];
-
-/** The hollow tree at the top, with the dark hole at its foot. */
-const hollowTree: readonly Thing[] = [
-  { sheet: 'nature', cut: cut(48, 288, 48, 48), x: 56, y: 0 },
-  { sheet: 'nature', cut: cut(112, 208, 16, 16), x: 72, y: 36 },
-];
-
-/** Rocks at the cave's walls, and crystals, leaving the roads free. */
-const rocks: readonly Thing[] = [
-  { sheet: 'nature', cut: cut(256, 80, 64, 48), x: -46, y: -8 },
-  { sheet: 'nature', cut: cut(256, 80, 64, 48), x: 126, y: -12 },
-  { sheet: 'nature', cut: cut(256, 128, 32, 32), x: -16, y: 64 },
-  { sheet: 'nature', cut: cut(256, 80, 64, 48), x: 136, y: 166 },
-  { sheet: 'nature', cut: cut(256, 128, 32, 32), x: 140, y: 82 },
-  { sheet: 'nature', cut: cut(256, 80, 64, 48), x: -50, y: 186 },
-  { sheet: 'nature', cut: cut(16, 224, 16, 16), x: 96, y: 112 },
-  { sheet: 'nature', cut: cut(32, 224, 16, 16), x: 4, y: 116 },
-  { sheet: 'nature', cut: cut(0, 224, 16, 16), x: 48, y: 136 },
-  { sheet: 'nature', cut: cut(288, 144, 16, 16), x: 104, y: 214 },
-  { sheet: 'nature', cut: cut(16, 224, 16, 16), x: 26, y: 208 },
+const forestThings: readonly Thing[] = [
+  // The hollow tree, and the forest round it.
+  tree(nature.bigTree, 56, 0),
+  tree(nature.hole, 72, 36),
+  tree(nature.roundTrees, -44, -10),
+  tree(nature.pines, 124, -14),
+  // The thicket.
+  tree(nature.pines, -50, 40),
+  tree(nature.roundTrees, -48, 96),
+  tree(nature.pines, -52, 140),
+  tree(nature.smallBush, 148, 42),
+  tree(nature.bush, 104, 186),
+  tree(nature.stump, 140, 176),
+  tree(nature.log, 40, 118),
+  // The pond.
+  at('water', cut(0, 96, 48, 48), -26, 250),
+  tree(nature.reeds, 108, 206),
+  tree(nature.reeds, 24, 252),
+  tree(nature.sedge, 22, 292),
+  tree(nature.reeds, 148, 220),
+  tree(nature.sedge, 42, 222),
+  // The meadow.
+  tree(nature.lightTrees, -46, 300),
+  tree(nature.lightTrees, 136, 372),
+  tree(nature.sunflower, 8, 352),
+  tree(nature.poppy, 30, 376),
+  tree(nature.daisy, 106, 360),
+  tree(nature.tall, 146, 340),
+  tree(nature.poppy, 116, 400),
+  tree(nature.daisy, 18, 404),
+  tree(nature.sunflower, 100, 312),
+  tree(nature.tall, 38, 334),
 ];
 
 /**
- * Each chapter's land on the map: its ground, what stands there, what moves there for good, and
- * what is seen only once the stretch behind its unknown road is found.
+ * The cave from where the heroes landed up to the silver hall, from the bottom up: its passages
+ * with rocks along the walls, the crystal hall, the underground lake, the spider's nest, and the
+ * mill wheel at the top; leaving the roads free.
+ */
+const caveThings: readonly Thing[] = [
+  tree(nature.rockPile, -46, -8),
+  tree(nature.rockPile, 126, -12),
+  // The crystal hall, about the troll in it, near the top.
+  tree(nature.crystalRock, -10, 88),
+  tree(nature.blueCrystalRock, 28, 70),
+  tree(nature.crystalPink, 104, 96),
+  tree(nature.crystalBlue, 46, 110),
+  // The spider's nest.
+  tree(nature.greyRock, -46, 128),
+  tree(nature.hole, 44, 150),
+  tree(nature.hole, 102, 128),
+  tree(nature.stone, 148, 138),
+  // The underground lake.
+  at('water', cut(208, 96, 48, 48), -24, 196),
+  tree(nature.rock, 112, 204),
+  tree(nature.crystalBlue, 26, 196),
+  // The crystals about the troll on the main road.
+  tree(nature.pinkCrystalRock, 100, 266),
+  tree(nature.crystalOrange, 48, 272),
+  tree(nature.crystalPink, 40, 302),
+  // The passages where the heroes landed.
+  tree(nature.rock, -16, 352),
+  tree(nature.rockPile, 136, 360),
+  tree(nature.rock, 140, 300),
+  tree(nature.stone, 104, 384),
+  tree(nature.crystalBlue, 30, 396),
+  tree(nature.stone, 40, 340),
+];
+
+/**
+ * How a road is closed behind the heroes once they are sent back from a stretch's end: in the
+ * forest the old tree fallen across it, in the cave the stream flooding it.
+ */
+type Closing = 'fallen' | 'flooded';
+
+/**
+ * Each chapter's land on the map: its ground, what stands there, what moves there for good,
+ * what is seen only once the stretch behind an unknown road is found (by that road's step), and
+ * how a road is closed.
  */
 const lands: Readonly<
   Record<
@@ -111,18 +180,31 @@ const lands: Readonly<
       ground: Scene['ground'];
       things: readonly Thing[];
       effects: readonly Effect[];
-      found: readonly Effect[];
+      found: Readonly<Record<string, readonly Effect[]>>;
+      closing: Closing;
     }
   >
 > = {
-  copper: { ground: groundOf(grass), things: [...trees, ...hollowTree], effects: [], found: [] },
+  copper: {
+    // Grass, darker in the thicket.
+    ground: [
+      ...groundOf(grassTiles, 4, 10, 1),
+      ...groundOf(darkGrass, 8, 10, 5),
+      ...groundOf(grassTiles, mapRows - 12, 10, 2),
+    ],
+    things: forestThings,
+    effects: [],
+    found: {},
+    closing: 'fallen',
+  },
   silver: {
-    ground: groundOf(caveFloor),
-    things: rocks,
+    ground: groundOf(caveFloor, mapRows),
+    things: caveThings,
     // The mill wheel of the silver hall at the top, where the silver dog waits.
     effects: [{ ...millWheel, x: 63, y: 4 }],
-    // The waterfall at the end of the stretch, which washes the heroes back.
-    found: waterfall(140, 82, 4),
+    // The waterfalls at the ends of the stretches, which wash the heroes back.
+    found: { gåde: waterfall(146, 226, 4), kløft: waterfall(146, 54, 4) },
+    closing: 'flooded',
   },
 };
 
@@ -138,12 +220,22 @@ const dots = {
 
 /**
  * What a road is to the heroes now: one they can take, one they walked, one further on, or one
- * flooded by the stream that washed them back, closed for good.
+ * closed behind them as they were sent back, for good.
  */
-export type RoadState = keyof typeof dots | 'flooded';
+export type RoadState = keyof typeof dots | 'closed';
 
 /** How far apart the puddles of a flooded road are, in pixels. */
 const puddlesApart = 14;
+
+/** A road closed by the old tree fallen across it, in the middle, its stump beside it. */
+function fallenTree(from: Step, to: Step): Thing[] {
+  const middle = { x: Math.round((from.x + to.x) / 2), y: Math.round((from.y + to.y) / 2) };
+  return [
+    at('nature', nature.log, middle.x, middle.y),
+    at('nature', nature.log, middle.x + 12, middle.y - 2),
+    at('nature', nature.smallBush, middle.x + 22, middle.y - 8),
+  ];
+}
 
 /** A flooded road: puddles rippling along it, from one step to the other. */
 function puddles(from: Step, to: Step): Effect[] {
@@ -213,6 +305,19 @@ const tokens: Readonly<Record<Foe, { calm: Token; tough: Token }>> = {
     calm: { sheet: 'silverDog', big: silverFrames, doing: 'standing' },
     tough: { sheet: 'silverDog', big: silverFrames, doing: 'standing' },
   },
+  snake: { calm: { sheet: 'snake' }, tough: { sheet: 'snake', size: 2 } },
+  frog: {
+    calm: { sheet: 'frog', big: frogFrames, doing: 'standing' },
+    tough: { sheet: 'frog', big: frogFrames, doing: 'standing', size: 2 },
+  },
+  mushroom: { calm: { sheet: 'mushroom' }, tough: { sheet: 'mushroom', size: 2 } },
+  boar: {
+    calm: { sheet: 'boar', big: boarFrames, doing: 'standing' },
+    tough: { sheet: 'boar', big: boarFrames, doing: 'standing', size: 2 },
+  },
+  troll: { calm: { sheet: 'troll' }, tough: { sheet: 'troll', size: 2 } },
+  snail: { calm: { sheet: 'snail' }, tough: { sheet: 'snail', size: 2 } },
+  spider: { calm: { sheet: 'spider' }, tough: { sheet: 'spider', size: 2 } },
 };
 
 /**
@@ -253,7 +358,8 @@ const beckoning = 1.1;
  * there, in the middle, as large as it is drawn.
  */
 export function markOver(step: Step): { x: number; y: number } {
-  if (step.kind === 'chest' || step.kind === 'unknown') return { x: step.x + 8, y: step.y };
+  if (step.kind === 'rest') return { x: step.x + 8, y: step.y - 4 };
+  if (isPeaceful(step) || step.kind === 'unknown') return { x: step.x + 8, y: step.y };
   const size = tokens[step.foe][isTough(step) ? 'tough' : 'calm'].size ?? 1;
   return { x: step.x + 8, y: step.y + 16 - 16 * size };
 }
@@ -271,9 +377,13 @@ const unknownSign = (step: Step): Effect => ({
   float: { height: 2, every: beckoning },
 });
 
+/** Where a step's campfire burns: the middle of its ring, under the middle of the step. */
+const fireAt = (step: Step) => ({ x: step.x + 8, y: step.y + 10 });
+
 /**
  * What stands at a step: its monster, hopping if the heroes can go there next, its chest, the
- * "?" of an unknown road, or, once done, a flag or an open chest.
+ * "?" of an unknown road, a campfire, burning until the heroes have rested by it, the pedlar,
+ * waving to them as they come by, or, once done, a flag or an open chest.
  */
 function atStep(
   step: Step,
@@ -281,14 +391,37 @@ function atStep(
   next: boolean,
 ): { things: Thing[]; figures: Figure[]; effects: Effect[] } {
   const place = { x: step.x, y: step.y };
-  if (step.kind === 'chest') {
-    return {
-      things: [{ sheet: 'chest', cut: done ? chests.open : chests.shut, x: step.x, y: step.y + 2 }],
-      figures: [],
-      effects: [],
-    };
-  }
   if (step.kind === 'unknown') return { things: [], figures: [], effects: [unknownSign(step)] };
+  if (isPeaceful(step)) {
+    switch (step.kind) {
+      case 'chest':
+        return {
+          things: [
+            { sheet: 'chest', cut: done ? chests.open : chests.shut, x: step.x, y: step.y + 2 },
+          ],
+          figures: [],
+          effects: [],
+        };
+      case 'rest': {
+        const fire = campfire(fireAt(step));
+        return { things: [fire.thing], figures: [], effects: done ? [] : fire.flames };
+      }
+      case 'pedlar':
+        return {
+          things: [],
+          figures: [
+            {
+              ...place,
+              sheet: 'pedlar',
+              facing: 'down',
+              doing: 'standing',
+              ...(next ? { acts: [{ kind: 'cheer', at: 0, repeat: beckoning }] } : {}),
+            },
+          ],
+          effects: [],
+        };
+    }
+  }
   if (done) {
     // A chest it guarded stands open; a beaten monster leaves a flag waving.
     return step.chest
@@ -351,8 +484,12 @@ export function mapScene(
       walk === undefined && next.includes(id),
     ),
   );
-  // The land as it is seen once a stretch is found, every step of the chapter then in sight.
-  const stretchFound = seen.length < Object.keys(chapter.steps).length ? [] : land.found;
+  // What is seen at the end of each stretch found.
+  const stretchFound = Object.entries(land.found).flatMap(([unknown, effects]) =>
+    isSeen(journey, (chapter.steps[unknown] as Extract<Step, { kind: 'unknown' }>).stretch, chapter)
+      ? effects
+      : [],
+  );
   const here = stepAt(journey, journey.at, chapter);
   const there = walk ? stepAt(journey, walk.to, chapter) : here;
   const ways = roads(journey, chapter, walk);
@@ -370,13 +507,17 @@ export function mapScene(
       : [];
   return {
     columns: 10,
-    rows: 15,
+    rows: mapRows,
     groundSheet: 'floor',
     ground: land.ground,
     things: [
       ...land.things,
       ...ways.flatMap((road) =>
-        road.state === 'flooded' ? [] : roadDots(road.from, road.to, road.state),
+        road.state !== 'closed'
+          ? roadDots(road.from, road.to, road.state)
+          : land.closing === 'fallen'
+            ? fallenTree(road.from, road.to)
+            : [],
       ),
       ...parts.flatMap((part) => part.things),
     ],
@@ -407,7 +548,9 @@ export function mapScene(
     effects: [
       ...land.effects,
       ...stretchFound,
-      ...ways.flatMap((road) => (road.state === 'flooded' ? puddles(road.from, road.to) : [])),
+      ...ways.flatMap((road) =>
+        road.state === 'closed' && land.closing === 'flooded' ? puddles(road.from, road.to) : [],
+      ),
       ...parts.flatMap((part) => part.effects),
     ],
   };
@@ -416,7 +559,7 @@ export function mapScene(
 /**
  * The roads between the steps in sight, each as it is to the heroes now: those from their step
  * to the steps they can go to next open, unless they are already on their way; those they
- * walked; those flooded by the stream that washed them back from a stretch; the others further
+ * walked; those closed behind them as they were sent back from a stretch; the others further
  * on. Where an unknown road goes on is not seen until it is found.
  */
 export function roads(
@@ -427,16 +570,16 @@ export function roads(
   const walked = new Set(
     journey.done.slice(1).map((id, index) => `${journey.done[index] as string}>${id}`),
   );
-  // The steps a stretch's end washed the heroes back to, whose roads to the stretch are flooded.
-  const washedTo = new Set(
+  // The roads to the unknown roads whose stretch's end sent the heroes back, closed behind them.
+  const closed = new Set(
     journey.done.flatMap((id) => {
-      const back = (chapter.steps[id] as Step).back;
-      return back === undefined ? [] : [back];
+      const { back, behind } = chapter.steps[id] as Step;
+      return back === undefined ? [] : [`${back}>${behind as string}`];
     }),
   );
   const open = walk === undefined ? ahead(journey, chapter) : [];
   const state = (id: string, to: string): RoadState => {
-    if (washedTo.has(id) && (chapter.steps[to] as Step).kind === 'unknown') return 'flooded';
+    if (closed.has(`${id}>${to}`)) return 'closed';
     if (walked.has(`${id}>${to}`)) return 'walked';
     return id === journey.at && open.includes(to) ? 'open' : 'ahead';
   };

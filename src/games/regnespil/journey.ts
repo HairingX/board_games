@@ -22,17 +22,23 @@ import { chestOffers, isTreasure, type Treasure } from './treasures';
 
 /**
  * One step on a chapter's map: where it is, in the map stage's pixels, and where roads lead on;
- * whether it is `hidden`, on a stretch behind an unknown road, not seen until it is found; and,
- * at the end of such a stretch, where the stream washes the heroes `back` to.
+ * the unknown road it is `behind`, if it is on a stretch there, not seen until it is found; and,
+ * at the end of such a stretch, where the heroes are sent `back` to.
  */
 export type Step = {
   x: number;
   y: number;
   next: readonly string[];
-  hidden?: boolean;
+  behind?: string;
   back?: string;
 } & (
-  | { kind: 'chest' }
+  | {
+      /**
+       * A chest; a campfire, where the heroes rest and get their hearts back; or the pedlar, who
+       * opens the shop on the road.
+       */
+      kind: 'chest' | 'rest' | 'pedlar';
+    }
   | {
       kind: 'fight' | 'boss';
       /** The monster, and how many times its usual lives it has here. */
@@ -57,6 +63,12 @@ export type Step = {
       stretch: string;
     }
 );
+
+/** Whether a step is one where nothing is fought: a chest, a campfire or the pedlar. */
+export const isPeaceful = (
+  step: Step,
+): step is Extract<Step, { kind: 'chest' | 'rest' | 'pedlar' }> =>
+  step.kind === 'chest' || step.kind === 'rest' || step.kind === 'pedlar';
 
 /** Whether a step's fight is a tougher one than most: twice the lives or more. */
 export const isTough = (step: Step): boolean => step.kind === 'fight' && step.toughness >= 2;
@@ -99,9 +111,14 @@ export interface Chapter {
 }
 
 /**
- * The first chapter, "Kobberhunden": the copper dog on the road, then up through the forest to
- * the hollow tree, with a fork where the main road goes straight on and a detour, past a
- * tougher slime, leads to a chest and back to the main road.
+ * The first chapter, "Kobberhunden", about a quarter of an hour: the copper dog on the road,
+ * then up through the forest to the hollow tree, through its landscapes, each with the monsters
+ * that live there: the meadow at the forest's edge (snakes and slimes), the pond (frogs), the
+ * thicket (mushrooms and the wild boar) and the clearing by the hollow tree. At the meadow an
+ * unknown road, a "?", leads off up a hill; by the pond a campfire, and a detour past a wild
+ * boar to a chest; at the pedlar a second "?" into the thicket. A stretch behind one ends at a
+ * chest where an old tree falls over the road, and the heroes tumble back down to where it
+ * left from, the road closed behind them.
  */
 export const copperChapter: Chapter = {
   id: 'copper',
@@ -114,14 +131,106 @@ export const copperChapter: Chapter = {
       foe: 'copperDog',
       toughness: 1,
       chest: true,
+      scenery: 'meadow',
+      x: 72,
+      y: 388,
+      next: ['eng'],
+    },
+    eng: {
+      kind: 'fight',
+      foe: 'snake',
+      toughness: 1,
+      scenery: 'meadow',
+      x: 72,
+      y: 352,
+      next: ['blomster', 'bakke'],
+    },
+    bakke: {
+      kind: 'unknown',
+      foes: ['snake', 'slime'],
+      stretch: 'skrænt',
+      x: 124,
+      y: 330,
+      next: ['dam'],
+    },
+    skrænt: {
+      kind: 'fight',
+      foe: 'mushroom',
+      toughness: 1.5,
+      scenery: 'thicket',
+      behind: 'bakke',
+      x: 132,
+      y: 292,
+      next: ['bakketop'],
+    },
+    bakketop: { kind: 'chest', behind: 'bakke', back: 'eng', x: 130, y: 254, next: [] },
+    blomster: {
+      kind: 'fight',
+      foe: 'slime',
+      toughness: 1,
+      scenery: 'meadow',
+      x: 64,
+      y: 316,
+      next: ['dam'],
+    },
+    dam: {
+      kind: 'fight',
+      foe: 'frog',
+      toughness: 1,
+      scenery: 'pond',
+      x: 72,
+      y: 280,
+      next: ['bål'],
+    },
+    bål: { kind: 'rest', x: 72, y: 246, next: ['siv', 'krat'] },
+    siv: {
+      kind: 'fight',
+      foe: 'snake',
+      toughness: 1.5,
+      scenery: 'pond',
       x: 72,
       y: 212,
-      next: ['sti'],
+      next: ['kræmmer'],
     },
-    sti: { kind: 'fight', foe: 'slime', toughness: 1, x: 72, y: 176, next: ['eng', 'krat'] },
-    eng: { kind: 'fight', foe: 'slime', toughness: 1.5, x: 30, y: 132, next: ['lysning'] },
-    krat: { kind: 'fight', foe: 'slime', toughness: 2, x: 118, y: 152, next: ['kiste'] },
-    kiste: { kind: 'chest', x: 118, y: 96, next: ['lysning'] },
+    krat: {
+      kind: 'fight',
+      foe: 'boar',
+      toughness: 2,
+      scenery: 'thicket',
+      x: 22,
+      y: 214,
+      next: ['kiste'],
+    },
+    kiste: { kind: 'chest', x: 22, y: 176, next: ['kræmmer'] },
+    kræmmer: { kind: 'pedlar', x: 72, y: 172, next: ['svampe', 'hulvej'] },
+    hulvej: {
+      kind: 'unknown',
+      foes: ['mushroom', 'boar'],
+      stretch: 'tjørn',
+      x: 124,
+      y: 150,
+      next: ['lysning'],
+    },
+    tjørn: {
+      kind: 'fight',
+      foe: 'boar',
+      toughness: 1.5,
+      scenery: 'thicket',
+      behind: 'hulvej',
+      x: 130,
+      y: 112,
+      next: ['egen'],
+    },
+    egen: { kind: 'chest', behind: 'hulvej', back: 'kræmmer', x: 128, y: 74, next: [] },
+    svampe: {
+      kind: 'fight',
+      foe: 'mushroom',
+      toughness: 1,
+      scenery: 'thicket',
+      x: 72,
+      y: 134,
+      next: ['lysning'],
+    },
     lysning: { kind: 'fight', foe: 'slime', toughness: 1.5, x: 72, y: 96, next: ['træet'] },
     træet: {
       kind: 'boss',
@@ -136,12 +245,15 @@ export const copperChapter: Chapter = {
 };
 
 /**
- * The second chapter, "Sølvhunden": the cave under the hollow tree, from where the heroes land,
- * past bats and moles, up to the silver hall, where the silver dog keeps the silver chest by the
- * mill wheel. At the fork the main road goes straight on, a detour past a tougher mole leads
- * left to a chest and back, and an unknown road, a "?", goes right along the stream: behind it
- * a chest, a monster, a mega monster, or a stretch of its own, past a bat to a chest by a
- * waterfall, which washes the heroes back to the fork and floods the road behind them.
+ * The second chapter, "Sølvhunden", about a quarter of an hour: the cave under the hollow tree,
+ * from where the heroes land up to the silver hall, where the silver dog keeps the silver chest
+ * by the mill wheel, through the cave's own places, each with the monsters that live there: its
+ * passages (bats, moles and snails), the crystal hall (the stone troll), the underground lake
+ * (snails) and the spider's nest. At the first fork the main road goes straight on, a detour
+ * past a tougher mole leads left to a chest and back, and a "?" goes right along the stream;
+ * then a campfire, the pedlar, and a second "?" towards the nest. A stretch behind one ends at a
+ * chest by a waterfall, which washes the heroes back to where its road left from and floods the
+ * road behind them.
  */
 export const silverChapter: Chapter = {
   id: 'silver',
@@ -149,42 +261,91 @@ export const silverChapter: Chapter = {
   scenery: 'cave',
   first: 'gang',
   steps: {
-    gang: { kind: 'fight', foe: 'bat', toughness: 1, x: 72, y: 212, next: ['rødder'] },
+    gang: { kind: 'fight', foe: 'bat', toughness: 1, x: 72, y: 388, next: ['rødder'] },
     rødder: {
       kind: 'fight',
       foe: 'mole',
-      toughness: 1.5,
+      toughness: 1,
       x: 72,
-      y: 176,
+      y: 352,
       next: ['bæk', 'huler', 'gåde'],
     },
-    bæk: { kind: 'fight', foe: 'bat', toughness: 1.5, x: 72, y: 136, next: ['krystaller'] },
-    huler: { kind: 'fight', foe: 'mole', toughness: 2, x: 24, y: 150, next: ['kiste'] },
-    kiste: { kind: 'chest', x: 24, y: 104, next: ['krystaller'] },
+    huler: { kind: 'fight', foe: 'mole', toughness: 2, x: 22, y: 330, next: ['kiste'] },
+    kiste: { kind: 'chest', x: 22, y: 292, next: ['krystaller'] },
     gåde: {
       kind: 'unknown',
-      foes: ['bat', 'mole'],
+      foes: ['bat', 'mole', 'snail'],
       stretch: 'dybet',
       x: 124,
-      y: 188,
+      y: 330,
       next: ['krystaller'],
     },
     dybet: {
       kind: 'fight',
       foe: 'bat',
       toughness: 1.5,
-      hidden: true,
-      x: 128,
-      y: 146,
+      behind: 'gåde',
+      x: 130,
+      y: 290,
       next: ['vandfaldet'],
     },
-    vandfaldet: { kind: 'chest', hidden: true, back: 'rødder', x: 120, y: 104, next: [] },
+    vandfaldet: { kind: 'chest', behind: 'gåde', back: 'rødder', x: 126, y: 252, next: [] },
+    bæk: { kind: 'fight', foe: 'snail', toughness: 1, x: 72, y: 316, next: ['krystaller'] },
     krystaller: {
       kind: 'fight',
-      foe: 'mole',
-      toughness: 1.5,
+      foe: 'troll',
+      toughness: 1,
+      scenery: 'crystals',
       x: 72,
-      y: 96,
+      y: 280,
+      next: ['bål'],
+    },
+    bål: { kind: 'rest', x: 72, y: 246, next: ['sø'] },
+    sø: {
+      kind: 'fight',
+      foe: 'snail',
+      toughness: 1.5,
+      scenery: 'lake',
+      x: 72,
+      y: 212,
+      next: ['kræmmer'],
+    },
+    kræmmer: { kind: 'pedlar', x: 72, y: 176, next: ['rede', 'kløft'] },
+    kløft: {
+      kind: 'unknown',
+      foes: ['spider', 'bat'],
+      stretch: 'spind',
+      x: 124,
+      y: 156,
+      next: ['grotte'],
+    },
+    spind: {
+      kind: 'fight',
+      foe: 'spider',
+      toughness: 1.5,
+      scenery: 'nest',
+      behind: 'kløft',
+      x: 130,
+      y: 118,
+      next: ['strømmen'],
+    },
+    strømmen: { kind: 'chest', behind: 'kløft', back: 'kræmmer', x: 126, y: 80, next: [] },
+    rede: {
+      kind: 'fight',
+      foe: 'spider',
+      toughness: 1,
+      scenery: 'nest',
+      x: 72,
+      y: 140,
+      next: ['grotte'],
+    },
+    grotte: {
+      kind: 'fight',
+      foe: 'troll',
+      toughness: 1.5,
+      scenery: 'crystals',
+      x: 72,
+      y: 100,
       next: ['møllen'],
     },
     møllen: {
@@ -233,11 +394,13 @@ export async function journeyGoing(
 }
 
 /**
- * What the journey shows: the film, the fight at its step, a chest, the map, the heroes washed
- * back by the stream at a stretch's end, or the end.
+ * What the journey shows: the film, the fight at its step, a chest, the heroes resting by a
+ * campfire, the pedlar's shop, the map, the heroes sent back from a stretch's end (washed by the
+ * stream in the cave, tumbling down the hill as an old tree falls in the forest),
+ * or the end.
  */
-export type Scene = 'film' | 'fight' | 'chest' | 'map' | 'washed' | 'end';
-const scenes: readonly Scene[] = ['film', 'fight', 'chest', 'map', 'washed', 'end'];
+export type Scene = 'film' | 'fight' | 'chest' | 'rest' | 'pedlar' | 'map' | 'back' | 'end';
+const scenes: readonly Scene[] = ['film', 'fight', 'chest', 'rest', 'pedlar', 'map', 'back', 'end'];
 
 export interface Journey {
   /** The chapter it goes through, by its number. */
@@ -251,6 +414,11 @@ export interface Journey {
   done: readonly string[];
   /** The treasures found, in the order they were. */
   treasures: readonly Treasure[];
+  /**
+   * The half hearts the heroes have lost, carried from fight to fight through the chapter, as
+   * the owner decided, until they rest by a campfire.
+   */
+  wounds: number;
   scene: Scene;
 }
 
@@ -266,7 +434,16 @@ export const fightPlaceOf = (journey: Journey): string => `${String(journey.seed
  */
 export function startJourney(seed: number, chapter = 1, cleared = 0): Journey {
   const { first } = chapters[chapter - 1] as Chapter;
-  return { chapter, cleared, seed, at: first, done: [], treasures: [], scene: 'film' };
+  return {
+    chapter,
+    cleared,
+    seed,
+    at: first,
+    done: [],
+    treasures: [],
+    wounds: 0,
+    scene: 'film',
+  };
 }
 
 /** The chapter after this journey's, once it is cleared, if there is one. */
@@ -345,18 +522,16 @@ export function stepAt(journey: Journey, id: string, chapter: Chapter = chapterO
   }
 }
 
-/** Whether a step is to be seen on the map: any not hidden, and those of a stretch found. */
+/** Whether a step is to be seen on the map: any not behind an unknown road, and those of a stretch found there. */
 export function isSeen(
   journey: Journey,
   id: string,
   chapter: Chapter = chapterOf(journey),
 ): boolean {
-  if ((chapter.steps[id] as Step).hidden !== true) return true;
-  return Object.entries(chapter.steps).some(
-    ([from, step]) =>
-      step.kind === 'unknown' &&
-      found(journey, from) &&
-      unknownAt(journey, from, chapter).found === 'stretch',
+  const { behind } = chapter.steps[id] as Step;
+  return (
+    behind === undefined ||
+    (found(journey, behind) && unknownAt(journey, behind, chapter).found === 'stretch')
   );
 }
 
@@ -366,34 +541,56 @@ export function filmSeen(journey: Journey): Journey {
 }
 
 /**
- * The journey once the step the heroes are at is done: on the map; washed back by the stream,
- * at a stretch's end; or at the chapter's end, which clears it.
+ * The journey once the step the heroes are at is done: on the map; sent back, at a stretch's
+ * end; or at the chapter's end, which clears it.
  */
 function onward(journey: Journey, chapter: Chapter): Journey {
   const step = stepOf(journey, chapter);
-  if (step.back !== undefined) return { ...journey, scene: 'washed' };
+  if (step.back !== undefined) return { ...journey, scene: 'back' };
   return step.next.length === 0
     ? { ...journey, scene: 'end', cleared: Math.max(journey.cleared, journey.chapter) }
     : { ...journey, scene: 'map' };
 }
 
 /**
- * The heroes, washed back by the stream, at the step their stretch's road left from, on the map;
- * the road to the stretch is flooded behind them, as its end is done.
+ * The heroes, sent back, at the step their stretch's road left from, on the map; the road to the
+ * stretch is closed behind them, as its end is done.
  */
-export function washedBack(journey: Journey, chapter: Chapter = chapterOf(journey)): Journey {
+export function sentBack(journey: Journey, chapter: Chapter = chapterOf(journey)): Journey {
   const back = stepOf(journey, chapter).back;
-  return journey.scene === 'washed' && back !== undefined
+  return journey.scene === 'back' && back !== undefined
     ? { ...journey, at: back, scene: 'map' }
     : journey;
 }
 
-/** The fight at the step won: its chest opens, if it has one, or the journey goes on. */
-export function fightWon(journey: Journey, chapter: Chapter = chapterOf(journey)): Journey {
+/**
+ * The fight at the step won, with the half hearts the heroes have lost by its end: its chest
+ * opens, if it has one, or the journey goes on.
+ */
+export function fightWon(
+  journey: Journey,
+  wounds: number,
+  chapter: Chapter = chapterOf(journey),
+): Journey {
   const done = [...journey.done, journey.at];
   const step = stepOf(journey, chapter);
   const chest = (step.kind === 'fight' || step.kind === 'boss') && step.chest === true;
-  return chest ? { ...journey, done, scene: 'chest' } : onward({ ...journey, done }, chapter);
+  const won = { ...journey, done, wounds };
+  return chest ? { ...won, scene: 'chest' } : onward(won, chapter);
+}
+
+/** The heroes rested by the campfire at the step: their hearts whole again, and on they go. */
+export function rested(journey: Journey, chapter: Chapter = chapterOf(journey)): Journey {
+  return journey.scene === 'rest'
+    ? onward({ ...journey, done: [...journey.done, journey.at], wounds: 0 }, chapter)
+    : journey;
+}
+
+/** The heroes leaving the pedlar at the step, and on they go. */
+export function pedlarLeft(journey: Journey, chapter: Chapter = chapterOf(journey)): Journey {
+  return journey.scene === 'pedlar'
+    ? onward({ ...journey, done: [...journey.done, journey.at] }, chapter)
+    : journey;
 }
 
 /**
@@ -423,7 +620,7 @@ export function ahead(journey: Journey, chapter: Chapter = chapterOf(journey)): 
     : [];
 }
 
-/** The heroes walking on to a step ahead: its fight, or its chest. */
+/** The heroes walking on to a step ahead: its fight, its chest, its campfire or the pedlar. */
 export function walkTo(
   journey: Journey,
   to: string,
@@ -431,7 +628,8 @@ export function walkTo(
 ): Journey {
   if (!ahead(journey, chapter).includes(to)) return journey;
   const there = { ...journey, at: to };
-  return { ...there, scene: stepOf(there, chapter).kind === 'chest' ? 'chest' : 'fight' };
+  const step = stepOf(there, chapter);
+  return { ...there, scene: isPeaceful(step) ? step.kind : 'fight' };
 }
 
 /** What the chest at the heroes' step offers, the same each time it is opened. */
@@ -448,7 +646,7 @@ export function chestAt(
 export function stepsLeft(journey: Journey, chapter: Chapter = chapterOf(journey)): number {
   const from = (id: string): number => {
     const step = stepAt(journey, id, chapter);
-    // At a stretch's end, the stream washes the heroes back, which is no step of its own.
+    // At a stretch's end, the heroes are sent back, which is no step of its own.
     if (step.back !== undefined) return from(step.back);
     const next = step.next.filter((to) => !journey.done.includes(to));
     return next.length === 0 ? 0 : 1 + Math.min(...next.map(from));
@@ -461,42 +659,55 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
 
 /**
  * The journey as saved, or null when none is, or what is saved is not one this game knows. One
- * saved before there were chapters goes through the first, none cleared.
+ * saved before there were chapters goes through the first, none cleared; one saved on a chapter's
+ * earlier, shorter map, at steps it no longer has, begins the chapter again, keeping the
+ * chapters cleared; and one saved as the stream washed the heroes back is as they are sent back.
  */
 export function reviveJourney(saved: unknown): Journey | null {
   if (!isRecord(saved)) return null;
-  const { chapter: number = 1, cleared = 0, seed, at, done, treasures, scene } = saved;
+  const { chapter: number = 1, cleared = 0, wounds = 0, seed, at, done, treasures } = saved;
+  const scene = saved.scene === 'washed' ? 'back' : saved.scene;
   const isChapter = (value: unknown): value is number =>
     Number.isInteger(value) && (value as number) >= 1 && (value as number) <= chapters.length;
   if (!isChapter(number) || !(cleared === 0 || isChapter(cleared))) return null;
   const chapter = chapters[number - 1] as Chapter;
   const isStep = (id: unknown): id is string => typeof id === 'string' && id in chapter.steps;
+  const isSeed = (value: unknown): value is number =>
+    Number.isInteger(value) && (value as number) >= 0 && (value as number) < seeds;
+  if (!isSeed(seed)) return null;
+  const isId = (id: unknown): id is string => typeof id === 'string';
+  if (isId(at) && Array.isArray(done) && done.every(isId) && ![at, ...done].every(isStep)) {
+    return startJourney(seed, number, cleared);
+  }
   const known =
-    Number.isInteger(seed) &&
-    (seed as number) >= 0 &&
-    (seed as number) < seeds &&
     isStep(at) &&
     Array.isArray(done) &&
     done.every(isStep) &&
     new Set(done).size === done.length &&
     Array.isArray(treasures) &&
     treasures.every(isTreasure) &&
+    Number.isInteger(wounds) &&
+    (wounds as number) >= 0 &&
     scenes.includes(scene as Scene);
   if (!known) return null;
-  // A chest is open only at a chest, or after a fight that has one, won; the stream washes the
-  // heroes back only at a stretch's end.
+  // A chest is open only at a chest, or after a fight that has one, won; the heroes rest only by
+  // a campfire and shop only with the pedlar; they are sent back only at a stretch's end.
   const step = stepAt(saved as unknown as Journey, at, chapter);
   const chestHere =
     step.kind === 'chest' ||
     ((step.kind === 'fight' || step.kind === 'boss') && step.chest === true && done.includes(at));
-  return (scene === 'chest' && !chestHere) || (scene === 'washed' && step.back === undefined)
+  const misplaced =
+    (scene === 'chest' && !chestHere) ||
+    ((scene === 'rest' || scene === 'pedlar') && step.kind !== scene) ||
+    (scene === 'back' && step.back === undefined);
+  return misplaced
     ? null
-    : ({ ...saved, chapter: number, cleared } as unknown as Journey);
+    : ({ ...saved, chapter: number, cleared, wounds, scene } as unknown as Journey);
 }
 
 /** What the journey shows now, with what it needs. */
 export type Screen =
-  | { kind: 'film' | 'map' | 'washed' | 'end' }
+  | { kind: 'film' | 'map' | 'back' | 'end' | 'rest' | 'pedlar' }
   | {
       kind: 'fight';
       foe: Foe;

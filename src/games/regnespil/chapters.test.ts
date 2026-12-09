@@ -18,7 +18,7 @@ import {
   treasureChosen,
   unknownAt,
   walkTo,
-  washedBack,
+  sentBack,
   type Journey,
 } from './journey';
 
@@ -48,6 +48,7 @@ describe('the chapters', () => {
       at: 'gang',
       done: [],
       treasures: [],
+      wounds: 0,
       scene: 'film',
     });
     const last = { ...second, cleared: 2, scene: 'end' } as const;
@@ -76,7 +77,7 @@ describe('the chapters', () => {
       scene: 'fight',
     };
     expect(screenOf(mill)).toMatchObject({ foe: 'silverDog', scenery: 'mill' });
-    const won = fightWon(mill);
+    const won = fightWon(mill, 0);
     expect(won.scene).toBe('chest');
     const end = treasureChosen(won, 'heartJar');
     expect(end).toMatchObject({ scene: 'end', cleared: 2 });
@@ -101,7 +102,7 @@ describe('the unknown road', () => {
   });
 
   it('may hide a chest just round the corner, the road going on', () => {
-    const there = atUnknown(1);
+    const there = atUnknown(0);
     expect(unknownAt(there, 'gåde', silverChapter).found).toBe('chest');
     expect(there.scene).toBe('chest');
     const after = treasureChosen(there, 'heartJar');
@@ -118,46 +119,79 @@ describe('the unknown road', () => {
       reward: rewards.monster,
       mega: false,
     });
-    expect(ahead(fightWon(there))).toEqual(['krystaller']);
+    expect(ahead(fightWon(there, 0))).toEqual(['krystaller']);
   });
 
   it('may hide a mega monster, drawn twice its size, three times as tough, with a boss’s coins', () => {
-    const bat = atUnknown(0);
-    expect(unknownAt(bat, 'gåde')).toEqual({ found: 'mega', foe: 'bat' });
-    expect(screenOf(bat)).toEqual({
+    const mole = atUnknown(1);
+    expect(unknownAt(mole, 'gåde')).toEqual({ found: 'mega', foe: 'mole' });
+    expect(screenOf(mole)).toEqual({
       kind: 'fight',
-      foe: 'bat',
+      foe: 'mole',
       toughness: 3,
       scenery: 'cave',
       reward: rewards.boss,
       mega: true,
     });
-    expect(rewardOf(stepAt(bat, 'gåde'))).toBe(rewards.boss);
-    expect(unknownAt(atUnknown(10), 'gåde')).toEqual({ found: 'mega', foe: 'mole' });
+    expect(rewardOf(stepAt(mole, 'gåde'))).toBe(rewards.boss);
+    expect(unknownAt(atUnknown(10), 'gåde')).toEqual({ found: 'mega', foe: 'snail' });
   });
 
-  it('may hide a stretch of its own, which the stream washes the heroes back from, the road flooded', () => {
+  it('may hide a stretch of its own, which the stream washes the heroes back from, the road closed', () => {
     const there = atUnknown(2);
     expect(unknownAt(there, 'gåde').found).toBe('stretch');
     expect(isSeen(there, 'dybet')).toBe(true);
     expect(isSeen(there, 'vandfaldet')).toBe(true);
     expect(screenOf(there)).toMatchObject({ kind: 'fight', toughness: 1.5, mega: false });
-    const won = fightWon(there);
+    const won = fightWon(there, 0);
     expect(ahead(won)).toEqual(['dybet']);
     // From the stretch, the way on is the waterfall's chest, then back past the fork.
     const deep = walkTo(won, 'dybet');
     expect(stepsLeft(deep)).toBe(1 + stepsLeft({ ...atFork(2), done: deep.done }));
-    const waterfall = walkTo(fightWon(deep), 'vandfaldet');
+    const waterfall = walkTo(fightWon(deep, 0), 'vandfaldet');
     expect(waterfall.scene).toBe('chest');
-    // Nothing happens to heroes not being washed back.
-    expect(washedBack(waterfall)).toBe(waterfall);
+    // Nothing happens to heroes not being sent back.
+    expect(sentBack(waterfall)).toBe(waterfall);
     const washed = treasureChosen(waterfall, 'powerRing');
-    expect(washed.scene).toBe('washed');
-    expect(screenOf(washed)).toEqual({ kind: 'washed' });
-    const back = washedBack(washed);
+    expect(washed.scene).toBe('back');
+    expect(screenOf(washed)).toEqual({ kind: 'back' });
+    const back = sentBack(washed);
     expect(back).toMatchObject({ at: 'rødder', scene: 'map', treasures: ['powerRing'] });
     // The road to the stretch is gone: the heroes go on along the others.
     expect(ahead(back)).toEqual(['bæk', 'huler']);
+  });
+});
+
+describe('the unknown roads of the forest', () => {
+  it('lead up a hill, where an old tree falls and the heroes tumble back to the fork', () => {
+    const fork: Journey = { ...startJourney(2), at: 'eng', done: ['hund', 'eng'], scene: 'map' };
+    expect(isSeen(fork, 'skrænt')).toBe(false);
+    const there = walkTo(fork, 'bakke');
+    expect(unknownAt(there, 'bakke').found).toBe('stretch');
+    expect(isSeen(there, 'skrænt')).toBe(true);
+    // The other unknown road's stretch stays hidden until it is found itself.
+    expect(isSeen(there, 'tjørn')).toBe(false);
+    const slope = walkTo(fightWon(there, 0), 'skrænt');
+    expect(screenOf(slope)).toMatchObject({ foe: 'mushroom', scenery: 'thicket' });
+    const top = walkTo(fightWon(slope, 0), 'bakketop');
+    const fallen = treasureChosen(top, 'guardCharm');
+    expect(fallen.scene).toBe('back');
+    const back = sentBack(fallen);
+    expect(back).toMatchObject({ at: 'eng', scene: 'map' });
+    expect(ahead(back)).toEqual(['blomster']);
+  });
+
+  it('lead off past the pedlar into the thicket, the stretch found there its own', () => {
+    const pedlar: Journey = {
+      ...startJourney(2),
+      at: 'kræmmer',
+      done: ['hund', 'eng', 'blomster', 'dam', 'bål', 'siv', 'kræmmer'],
+      scene: 'map',
+    };
+    const there = walkTo(pedlar, 'hulvej');
+    expect(isSeen(there, 'tjørn')).toBe(true);
+    expect(isSeen(there, 'skrænt')).toBe(false);
+    expect(sentBack({ ...there, at: 'egen', scene: 'back' })).toMatchObject({ at: 'kræmmer' });
   });
 });
 
@@ -175,21 +209,25 @@ describe('a journey through the chapters, opened again', () => {
     expect(reviveJourney({ ...journey, chapter: 1.5 })).toBeNull();
     expect(reviveJourney({ ...journey, cleared: 3 })).toBeNull();
     expect(reviveJourney({ ...journey, cleared: '1' })).toBeNull();
-    // A step of the other chapter is not one of this.
-    expect(reviveJourney({ ...journey, at: 'hund' })).toBeNull();
+    // A step it no longer has, as on the chapter's earlier, shorter map, begins it again.
+    expect(reviveJourney({ ...journey, at: 'hund', done: ['gang'] })).toEqual(journey);
+    expect(reviveJourney({ ...journey, at: 'gang', done: ['sti'] })).toEqual(journey);
+    expect(reviveJourney({ ...journey, at: 3 })).toBeNull();
+    expect(reviveJourney({ ...journey, done: [3] })).toBeNull();
   });
 
-  it('washes the heroes back only at a stretch’s end', () => {
+  it('sends the heroes back only at a stretch’s end, as the stream washed them before', () => {
     const stretch: Journey = {
       ...atFork(2),
       at: 'vandfaldet',
       done: ['gang', 'rødder', 'gåde', 'dybet', 'vandfaldet'],
-      scene: 'washed',
+      scene: 'back',
     };
     expect(reviveJourney(stretch)).toEqual(stretch);
+    expect(reviveJourney({ ...stretch, scene: 'washed' })).toEqual(stretch);
     expect(reviveJourney({ ...stretch, at: 'dybet' })).toBeNull();
     // A chest found behind the unknown road is open there.
-    expect(reviveJourney({ ...atUnknown(1), scene: 'chest' })).toMatchObject({ at: 'gåde' });
+    expect(reviveJourney({ ...atUnknown(0), scene: 'chest' })).toMatchObject({ at: 'gåde' });
     expect(reviveJourney({ ...atUnknown(4), scene: 'chest' })).toBeNull();
   });
 });

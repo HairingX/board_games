@@ -129,6 +129,38 @@ const da = {
       facing: 'en sur hund med øjne så store som møllehjul',
       strong: 'en stærk sølvhund',
     },
+    snake: {
+      the: 'slangen',
+      its: 'slangens',
+      facing: 'en hvæsende slange',
+      strong: 'en stærk slange',
+    },
+    frog: { the: 'frøen', its: 'frøens', facing: 'en kvækkende frø', strong: 'en stærk frø' },
+    mushroom: {
+      the: 'svampen',
+      its: 'svampens',
+      facing: 'en sur fluesvamp',
+      strong: 'en stærk fluesvamp',
+    },
+    boar: {
+      the: 'vildsvinet',
+      its: 'vildsvinets',
+      facing: 'et gnavent vildsvin',
+      strong: 'et stærkt vildsvin',
+    },
+    troll: {
+      the: 'stentrolden',
+      its: 'stentroldens',
+      facing: 'en brummende stentrold',
+      strong: 'en stærk stentrold',
+    },
+    snail: { the: 'sneglen', its: 'sneglens', facing: 'en slimet snegl', strong: 'en stærk snegl' },
+    spider: {
+      the: 'edderkoppen',
+      its: 'edderkoppens',
+      facing: 'en sur edderkop',
+      strong: 'en stærk edderkop',
+    },
   } satisfies Record<Foe, { the: string; its: string; facing: string; strong: string }>,
   stakeDodge: (its: string) => `Rigtigt: du undviger ${its} angreb`,
   stakeRight: (the: string) => `Rigtigt: dit slag rammer ${the}`,
@@ -136,6 +168,8 @@ const da = {
   stakeFed: (the: string) => `Forkert: ${the} spiser bær og får et liv tilbage`,
   stakeShield: 'Rigtigt: dit slag rammer skjoldet og slår et stykke af',
   shieldLeft: (count: number) => `Skjoldets stykker: ${formatNumber('da', count)}`,
+  stakeWheel: 'Rigtigt: møllehjulet drejer et hak, så pinden kommer fri',
+  wheelLeft: (count: number) => `Hak, før pinden er fri: ${formatNumber('da', count)}`,
   boss: 'Mod kæmpeslimet',
   pickUp: 'Saml mønten op',
   pickUpBag: 'Saml posen med mønter op',
@@ -148,7 +182,13 @@ const da = {
   where: {
     clearing: 'i skovens lysning',
     tree: 'ved det hule træ',
+    meadow: 'på engen i skovbrynet',
+    thicket: 'i krattet',
+    pond: 'ved skovsøen',
     cave: 'i hulen under det hule træ',
+    crystals: 'i krystalhallen',
+    lake: 'ved den underjordiske sø',
+    nest: 'i edderkoppens rede',
     mill: 'i sølvsalen ved møllehjulet',
   } satisfies Record<Scenery, string>,
   hearts: (left: number, of: number) =>
@@ -208,6 +248,42 @@ const da = {
       describe: ['Brummende', 'Våde', 'Store', 'Sølvblanke', 'Knurrende', 'Tunge', 'Mumlende'],
       name: ['Bjørn', 'Valde', 'Stella', 'Sigurd', 'Kvist', 'Tordis', 'Møllehjul'],
     },
+    snake: {
+      describe: ['Hvæsende', 'Snoede', 'Sindige', 'Sure', 'Kvikke', 'Lange', 'Snurrige'],
+      name: ['Hilda', 'Sigrid', 'Slasse', 'Svend', 'Karla', 'Lis', 'Snurre'],
+    },
+    frog: {
+      describe: ['Kvækkende', 'Våde', 'Hoppende', 'Kvikke', 'Grønne', 'Plaskende', 'Fede'],
+      name: ['Kvak', 'Vibe', 'Hugo', 'Kurt', 'Grethe', 'Pjaske', 'Frede'],
+    },
+    mushroom: {
+      describe: ['Prikkede', 'Sure', 'Fnisende', 'Små', 'Sprøde', 'Pudsige', 'Fede'],
+      name: ['Peder', 'Svampe', 'Fie', 'Pernille', 'Sofus', 'Prik', 'Folmer'],
+    },
+    boar: {
+      describe: ['Gryntende', 'Gnavne', 'Buttede', 'Grove', 'Vilde', 'Brummende', 'Bøse'],
+      name: ['Gorm', 'Grynte', 'Bodil', 'Gustav', 'Valborg', 'Brian', 'Bøffe'],
+    },
+    troll: {
+      describe: ['Brummende', 'Stenede', 'Tunge', 'Tossede', 'Sure', 'Knudrede', 'Store'],
+      name: ['Bjarke', 'Sten', 'Trine', 'Thor', 'Signe', 'Knud', 'Klippe'],
+    },
+    snail: {
+      describe: ['Slimede', 'Langsomme', 'Søvnige', 'Snøvlende', 'Sure', 'Glatte', 'Lune'],
+      name: ['Sille', 'Laurits', 'Sonja', 'Slim', 'Søs', 'Grete', 'Lasse'],
+    },
+    spider: {
+      describe: [
+        'Krybende',
+        'Ottebenede',
+        'Eddikesure',
+        'Kvikke',
+        'Sprælske',
+        'Krøllede',
+        'Pjuskede',
+      ],
+      name: ['Kirsten', 'Otto', 'Edith', 'Kaj', 'Spinne', 'Kurt', 'Pia'],
+    },
   },
   /** The adventure: its journey, film, map, chests and end. */
   adventure: {
@@ -241,13 +317,18 @@ const da = {
       wheel:
         'Langt inde drejer et møllehjul i en bæk, og bag det lyser to store øjne. Helten bliver bekymret, men kobberhunden logrer.',
       bat: 'Bumpet har vækket flagermusen. Den flagrer sur frem og piber ad heltene. Helten gør sig klar.',
-      stuck:
-        'Sølvhunden peger på møllehjulet: dens pind, som den leger med, sidder fast i det. Derfor var den så sur. Helten nikker.',
-      free: 'Helten løber hen til hjulet og hiver pinden fri. Sølvhunden springer efter den, glad, og kobberhunden logrer med.',
+      fetch:
+        'Sølvhunden har fået sin pind igen. Helten kaster den, og sølvhunden springer glad efter den, mens kobberhunden logrer med.',
       gold: 'Sølvhunden viser, hvad der venter længere nede: guldhunden, den største af dem alle, og bag den fyrtøjets flamme. Heltene gør sig klar. Fortsættes …',
       washed:
         'Ved vandfaldet stiger bækken med et brøl. En bølge skyller ind over heltene og hunden, og strømmen fører dem med sig.',
       back: 'Plask! Heltene og hunden lander tilbage ved vejkrydset, våde, men glade, med skatten i behold. Bag dem står vejen under vand.',
+      fall: 'På bakketoppen knager et gammelt træ. Det vælter ind mod heltene, og de springer til side og triller ned ad bakken med hunden.',
+      tumbled:
+        'Bump! Heltene og hunden lander tilbage ved vejkrydset, støvede, men glade, med skatten i behold. Træet ligger nu over vejen op ad bakken.',
+      rest: 'Heltene sætter sig ved bålet. Hunden lægger sig, og alle falder i søvn, mens flammerne knitrer.',
+      rested:
+        'Om morgenen vågner heltene udhvilede. Hjerterne stiger op over dem: de har alle deres hjerter igen.',
     } satisfies Record<Telling, string>,
   },
   map: {
@@ -264,6 +345,8 @@ const da = {
     chest: 'Gå hen til kisten',
     /** An unknown road, a "?": no one knows what is behind it. */
     unknown: 'Tag den ukendte vej og se, hvad der venter',
+    rest: 'Gå hen til bålet og hvil jer',
+    pedlar: 'Gå hen til kræmmeren',
     boss: (the: string, goal: string) => `Gå til ${goal} og kæmp mod ${the}`,
   },
   chest: {
@@ -274,6 +357,9 @@ const da = {
   },
   shop: {
     title: 'Butik',
+    /** The pedlar's shop on the road, and leaving it to go on. */
+    pedlar: 'Kræmmeren',
+    leave: 'Videre',
     open: 'Åbn butikken',
     openFor: (name: string) => `Åbn butikken for ${name}`,
     /** Whose purse pays, when more than one plays. */
@@ -417,6 +503,48 @@ export const text: Translations<typeof da> = {
         facing: 'a grumpy dog with eyes as big as mill wheels',
         strong: 'a strong silver dog',
       },
+      snake: {
+        the: 'the snake',
+        its: 'the snake’s',
+        facing: 'a hissing snake',
+        strong: 'a strong snake',
+      },
+      frog: {
+        the: 'the frog',
+        its: 'the frog’s',
+        facing: 'a croaking frog',
+        strong: 'a strong frog',
+      },
+      mushroom: {
+        the: 'the mushroom',
+        its: 'the mushroom’s',
+        facing: 'a cross toadstool',
+        strong: 'a strong toadstool',
+      },
+      boar: {
+        the: 'the wild boar',
+        its: 'the wild boar’s',
+        facing: 'a grumpy wild boar',
+        strong: 'a strong wild boar',
+      },
+      troll: {
+        the: 'the stone troll',
+        its: 'the stone troll’s',
+        facing: 'a rumbling stone troll',
+        strong: 'a strong stone troll',
+      },
+      snail: {
+        the: 'the snail',
+        its: 'the snail’s',
+        facing: 'a slimy snail',
+        strong: 'a strong snail',
+      },
+      spider: {
+        the: 'the spider',
+        its: 'the spider’s',
+        facing: 'a grumpy spider',
+        strong: 'a strong spider',
+      },
     },
     stakeDodge: (its) => `Right: you dodge ${its} attack`,
     stakeRight: (the) => `Right: your stroke hits ${the}`,
@@ -424,6 +552,8 @@ export const text: Translations<typeof da> = {
     stakeFed: (the) => `Wrong: ${the} eats berries and gets a life back`,
     stakeShield: 'Right: your stroke hits the shield and breaks a piece off',
     shieldLeft: (count) => `Pieces of the shield: ${formatNumber('en', count)}`,
+    stakeWheel: 'Right: the mill wheel turns a notch, to free the stick',
+    wheelLeft: (count) => `Notches until the stick is free: ${formatNumber('en', count)}`,
     boss: 'Fight the giant slime',
     pickUp: 'Pick up the coin',
     pickUpBag: 'Pick up the bag of coins',
@@ -435,7 +565,13 @@ export const text: Translations<typeof da> = {
     where: {
       clearing: 'in the forest clearing',
       tree: 'by the hollow tree',
+      meadow: 'in the meadow at the forest’s edge',
+      thicket: 'in the thicket',
+      pond: 'by the forest pond',
       cave: 'in the cave under the hollow tree',
+      crystals: 'in the crystal hall',
+      lake: 'by the underground lake',
+      nest: 'in the spider’s nest',
       mill: 'in the silver hall by the mill wheel',
     },
     hearts: (left, of) =>
@@ -489,6 +625,34 @@ export const text: Translations<typeof da> = {
         describe: ['Soggy', 'Silver', 'Big', 'Growly', 'Rumbly', 'Mighty', 'Heavy'],
         name: ['Sterling', 'Bruno', 'Shimmer', 'Gus', 'Moose', 'Rumble', 'Millwheel'],
       },
+      snake: {
+        describe: ['Hissing', 'Slithery', 'Sneaky', 'Wiggly', 'Zippy', 'Long', 'Squiggly'],
+        name: ['Hattie', 'Sid', 'Sally', 'Wanda', 'Zeke', 'Lou', 'Squiggles'],
+      },
+      frog: {
+        describe: ['Croaky', 'Soggy', 'Hoppy', 'Puddly', 'Green', 'Splashy', 'Plump'],
+        name: ['Croak', 'Sam', 'Hank', 'Polly', 'Gert', 'Splodge', 'Pip'],
+      },
+      mushroom: {
+        describe: ['Spotty', 'Grumpy', 'Giggly', 'Tiny', 'Squishy', 'Puffy', 'Funny'],
+        name: ['Spud', 'Gil', 'Gigi', 'Tilly', 'Squib', 'Puck', 'Fern'],
+      },
+      boar: {
+        describe: ['Grunting', 'Grumpy', 'Bristly', 'Burly', 'Wild', 'Huffy', 'Stompy'],
+        name: ['Gordon', 'Gertie', 'Bruce', 'Bertie', 'Wilma', 'Hector', 'Stan'],
+      },
+      troll: {
+        describe: ['Rumbly', 'Rocky', 'Heavy', 'Bumpy', 'Grumpy', 'Craggy', 'Stony'],
+        name: ['Rocco', 'Rita', 'Hal', 'Bram', 'Greta', 'Craig', 'Stan'],
+      },
+      snail: {
+        describe: ['Slimy', 'Slow', 'Sleepy', 'Shelly', 'Grumpy', 'Glossy', 'Snoozy'],
+        name: ['Sheldon', 'Sue', 'Stella', 'Shelby', 'Gus', 'Glen', 'Snooze'],
+      },
+      spider: {
+        describe: ['Creepy', 'Eight-legged', 'Crabby', 'Scuttly', 'Spindly', 'Wiggly', 'Fuzzy'],
+        name: ['Cora', 'Ed', 'Crispin', 'Scott', 'Spinner', 'Wendy', 'Fizz'],
+      },
     },
     adventure: {
       start: (chapter) =>
@@ -520,13 +684,18 @@ export const text: Translations<typeof da> = {
         wheel:
           'Far inside, a mill wheel turns in a stream, and behind it two big eyes glint. The hero grows worried, but the copper dog wags its tail.',
         bat: 'The bump has woken the bat. It flutters out, grumpy, and squeaks at the heroes. The hero gets ready.',
-        stuck:
-          'The silver dog points at the mill wheel: its stick, the one it plays with, is stuck in it. That is why it was so grumpy. The hero nods.',
-        free: 'The hero runs to the wheel and pulls the stick free. The silver dog bounds after it, glad, and the copper dog wags along.',
+        fetch:
+          'The silver dog has its stick back. The hero throws it, and the silver dog bounds after it, glad, the copper dog wagging along.',
         gold: 'The silver dog shows what waits further down: the gold dog, the biggest of them all, and beyond it the tinderbox’s flame. The heroes get ready. To be continued …',
         washed:
           'By the waterfall the stream rises with a roar. A wave splashes over the heroes and the dog, and the current carries them off.',
         back: 'Splash! The heroes and the dog land back at the fork, wet but glad, the treasure safe. Behind them, the road is under water.',
+        fall: 'On the hilltop an old tree creaks. It topples towards the heroes, who leap aside and tumble down the hill with the dog.',
+        tumbled:
+          'Bump! The heroes and the dog land back at the fork, dusty but glad, the treasure safe. The tree now lies across the road up the hill.',
+        rest: 'The heroes sit down by the campfire. The dog lies down, and they all fall asleep as the flames crackle.',
+        rested:
+          'In the morning the heroes wake up rested. Hearts rise over them: they have all their hearts again.',
       },
     },
     map: {
@@ -542,6 +711,8 @@ export const text: Translations<typeof da> = {
       tough: (strong) => `Go on and fight ${strong}`,
       chest: 'Go to the chest',
       unknown: 'Take the unknown road and see what waits',
+      rest: 'Go to the campfire and rest',
+      pedlar: 'Go to the pedlar',
       boss: (the, goal) => `Go to ${goal} and fight ${the}`,
     },
     chest: {
@@ -552,6 +723,8 @@ export const text: Translations<typeof da> = {
     },
     shop: {
       title: 'Shop',
+      pedlar: 'The pedlar',
+      leave: 'Onward',
       open: 'Open the shop',
       openFor: (name) => `Open the shop for ${name}`,
       who: 'Who is shopping?',

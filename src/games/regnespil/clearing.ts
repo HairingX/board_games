@@ -27,6 +27,16 @@ import dog from '../../../assets/ninja-adventure/Actor/Animal/DogOrange/SpriteSh
 import silverDog from '../../../assets/ninja-adventure/Actor/Animal/DogBlack/SpriteSheetWhite.png';
 import bat from '../../../assets/ninja-adventure/Actor/Monster/BlueBat/SpriteSheet.png';
 import mole from '../../../assets/ninja-adventure/Actor/Monster/Mole/Mole.png';
+import snake from '../../../assets/ninja-adventure/Actor/Monster/Snake/Snake.png';
+import mushroom from '../../../assets/ninja-adventure/Actor/Monster/Mushroom/mushroom.png';
+import frog from '../../../assets/ninja-adventure/Actor/Animal/Frog/SpriteSheet.png';
+import boar from '../../../assets/ninja-adventure/Actor/Animal/WildBoar/SpriteSheetGray.png';
+import troll from '../../../assets/ninja-adventure/Actor/Monster/Cyclope/SpriteSheet.png';
+import snail from '../../../assets/ninja-adventure/Actor/Monster/Mollusc/Mollusc.png';
+import spider from '../../../assets/ninja-adventure/Actor/Monster/SpiderRed/SpriteSheet.png';
+import spikes from '../../../assets/ninja-adventure/FX/Elemental/RockSpike/SpriteSheet.png';
+import pillar from '../../../assets/ninja-adventure/FX/Elemental/WaterPillar/SpriteSheet.png';
+import thorn from '../../../assets/ninja-adventure/FX/Projectile/PlantSpike.png';
 import bone from '../../../assets/ninja-adventure/Items/Weapons/Bone/Sprite.png';
 import stick from '../../../assets/ninja-adventure/Items/Weapons/Stick/Sprite.png';
 import question from '../../../assets/ninja-adventure/Ui/Emote/emote23.png';
@@ -54,6 +64,7 @@ import {
   type Scene,
 } from '../../lib/scene/scene';
 import { motionTokens } from '../../ui/motion';
+import { millWheel, stickIn } from './cave';
 import { forest, placeSheets, sceneries, type Scenery } from './forest';
 import { heroSheets, type Hero } from './heroes';
 import type { Shot, Weapon } from './weapons';
@@ -94,6 +105,16 @@ export const clearingSheets = {
   silverDog,
   bat,
   mole,
+  snake,
+  mushroom,
+  frog,
+  boar,
+  troll,
+  snail,
+  spider,
+  spikes,
+  pillar,
+  thorn,
   bone,
   stick,
   question,
@@ -241,6 +262,48 @@ export const pebbleThrow = (at: number): Effect => ({
   at,
   lasts: motionTokens.effect.flight,
   arc: { dx: shotReach + 10, height: 16 },
+});
+
+/**
+ * A thorn a mushroom shoots at the hero, skimming the ground, its point first: `dx` sideways in
+ * `seconds`; frames side by side, drawn mirrored to fly left.
+ */
+export const thornShot = (at: number, dx: number, seconds: number): Effect => ({
+  sheet: 'thorn',
+  width: 24,
+  height: 20,
+  frames: 4,
+  x: shotFrom - 8,
+  y: slimeAt.y + 2,
+  at,
+  lasts: seconds,
+  arc: { dx, height: 0, seconds },
+  flip: true,
+});
+
+/**
+ * Rock spikes bursting up out of the ground where the hero stands, a stone troll's stamp; frames
+ * side by side, their foot at the hero's.
+ */
+export const rockSpikes = (at: number): Effect => ({
+  sheet: 'spikes',
+  width: 45,
+  height: 48,
+  frames: 12,
+  x: heroAt.x - 14,
+  y: heroAt.y - 32,
+  at,
+});
+
+/** A pillar of water rising where the hero stands, a frog's croak; frames side by side. */
+export const waterPillar = (at: number): Effect => ({
+  sheet: 'pillar',
+  width: 30,
+  height: 41,
+  frames: 9,
+  x: heroAt.x - 7,
+  y: heroAt.y - 25,
+  at,
 });
 
 /** Grass the monster kicks up at the hero in teasing, landing short of them; frames side by side. */
@@ -615,6 +678,8 @@ export interface Foe {
   stands?: boolean | undefined;
   bush: boolean;
   shielded: boolean;
+  /** Whether the mill wheel stands jammed, the silver dog's stick stuck in its spokes. */
+  jammed?: boolean;
 }
 
 /**
@@ -646,6 +711,35 @@ const shieldHeld: Effect = {
   at: 0,
   lasts: Number.POSITIVE_INFINITY,
 };
+
+/** How long the jammed mill wheel takes to turn a notch, in seconds. */
+export const notch = 0.4;
+
+/** The jammed mill wheel turning a notch as the heroes heave at it, from `at`. */
+export const wheelNotch = (at: number): Effect => ({ ...millWheel, at, lasts: notch });
+
+/** A glint on the stuck stick as the wheel jerks, from `at`; frames side by side. */
+export const stickGlint = (at: number): Effect => ({
+  sheet: 'spark',
+  width: 10,
+  height: 8,
+  frames: 7,
+  x: stickIn.x - 3,
+  y: stickIn.y + 4,
+  at,
+});
+
+/** The stick flying out of the wheel as it comes free, landing before the silver dog. */
+export const stickFree = (at: number): Effect => ({
+  sheet: 'stick',
+  width: 3,
+  height: 16,
+  frames: 1,
+  ...stickIn,
+  at,
+  arc: { dx: -6, dy: 52, height: 26, seconds: 0.8 },
+  lasts: 0.8,
+});
 
 /**
  * The clearing with the heroes and a monster facing each other, as staged: the hero whose turn
@@ -697,7 +791,8 @@ export function clearing(
       },
     ],
     effects: [
-      ...setting.effects,
+      // A jammed wheel stands still, the stick in its spokes, where a place has one.
+      ...(foe.jammed === true ? (setting.jammed ?? setting.effects) : setting.effects),
       ...(foe.shielded ? [shieldHeld] : []),
       ...(staging.effects ?? []),
     ],

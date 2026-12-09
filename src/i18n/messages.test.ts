@@ -285,6 +285,7 @@ describe('the messages that are made from values', () => {
     expect(r.shop.using('Jonas', r.weapons.kølle)).toBe('Jonas uses the club');
     expect(regnespilText.da.shop.lacking(1)).toBe('Mangler 1 mønt');
     expect(r.shieldLeft(2)).toBe('Pieces of the shield: 2');
+    expect(r.wheelLeft(2)).toBe('Notches until the stick is free: 2');
     expect(r.stakeWrong(1)).toBe('Wrong: 1 heart less');
     expect(regnespilText.da.stakeWrong(0.5)).toBe('Forkert: 0,5 hjerte mindre');
     expect(common.en.turn('Jonas')).toBe('It’s Jonas’s turn');
