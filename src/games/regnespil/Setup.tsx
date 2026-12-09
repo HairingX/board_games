@@ -89,9 +89,11 @@ interface Props {
   onChange: (index: number, settings: PlayerSettings) => void;
   /** Whether an adventure is under way, to go on with. */
   adventure: boolean;
+  /** The chapter the adventure goes on with, or begins. */
+  chapter: number;
   /** Goes on with the adventure, or begins it. */
   onAdventure: () => void;
-  /** Begins the adventure again, from its film. */
+  /** Begins the chapter again, from its film. */
   onRestart: () => void;
   /** Begins a quick fight against the slime, or, while the game is tried, the giant slime. */
   onStart: (foe: Foe) => void;
@@ -113,6 +115,7 @@ export function Setup({
   settings,
   onChange,
   adventure,
+  chapter,
   onAdventure,
   onRestart,
   onStart,
@@ -186,7 +189,7 @@ export function Setup({
         })}
       </ul>
       <button type="button" className="btn btn-primary btn-block" onClick={onAdventure}>
-        {adventure ? t.adventure.resume : t.adventure.start}
+        {adventure ? t.adventure.resume : t.adventure.start(chapter)}
       </button>
       {adventure &&
         (confirmRestart ? (

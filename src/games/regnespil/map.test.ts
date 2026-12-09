@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { drawScene } from '../../lib/scene/scene';
-import { copperChapter, isTough, startJourney, type Journey } from './journey';
+import { copperChapter, isTough, startJourney, walkTo, type Journey } from './journey';
 import {
   heroesAt,
   mapScene,
@@ -115,5 +115,36 @@ describe('the map', () => {
     expect(
       [steps.sti, steps.krat, steps.kiste, steps.træet].map((step) => step && isTough(step)),
     ).toEqual([false, true, false, false]);
+  });
+
+  it('shows the cave’s unknown road as a "?", the stretch behind it once found, and floods it after', () => {
+    const fork: Journey = {
+      ...startJourney(2, 2, 1),
+      at: 'rødder',
+      done: ['gang', 'rødder'],
+      scene: 'map',
+    };
+    const before = mapScene(fork, ['Knight']);
+    expect(before.effects?.some((effect) => effect.sheet === 'question')).toBe(true);
+    // Nothing is seen of where the unknown road goes on.
+    expect(roads(fork)).toHaveLength(8);
+    expect(roads(walkTo(fork, 'gåde'))).toHaveLength(10);
+    const found = mapScene(walkTo(fork, 'gåde'), ['Knight']);
+    expect(found.effects?.filter((effect) => effect.sheet === 'fallMiddle').length).toBeGreaterThan(
+      0,
+    );
+    const washed: Journey = {
+      ...fork,
+      done: ['gang', 'rødder', 'gåde', 'dybet', 'vandfaldet'],
+    };
+    const flooded = roads(washed).filter((road) => road.state === 'flooded');
+    expect(flooded).toHaveLength(1);
+    for (const party of [['Knight'], ['Knight', 'Monkey']] as const) {
+      const scene = mapScene(washed, party);
+      expect(scene.effects?.filter((effect) => effect.sheet === 'ripples').length).toBeGreaterThan(
+        0,
+      );
+      for (const draw of drawScene(scene, 1)) expect(mapSheets).toHaveProperty(draw.sheet);
+    }
   });
 });

@@ -108,4 +108,17 @@ describe('JourneyMap', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Gå videre og kæmp mod slimet' }));
     expect(container.querySelector('.rs-party')).toHaveAttribute('data-walking', 'true');
   });
+
+  it('names the unknown road in the cave, and how far it is to the silver hall', () => {
+    open({
+      ...startJourney(2, 2, 1),
+      at: 'rødder',
+      done: ['gang', 'rødder'],
+      scene: 'map',
+    });
+    expect(
+      screen.getByRole('button', { name: 'Tag den ukendte vej og se, hvad der venter' }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: '3 skridt til sølvsalen' })).toBeInTheDocument();
+  });
 });

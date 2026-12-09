@@ -1,5 +1,8 @@
 import giantFace from '../../../assets/ninja-adventure/Actor/Boss/GiantSlime/Faceset.png';
 import dogFace from '../../../assets/ninja-adventure/Actor/Animal/DogOrange/Faceset.png';
+import silverFace from '../../../assets/ninja-adventure/Actor/Animal/DogBlack/FacesetWhite.png';
+import batFace from '../../../assets/ninja-adventure/Actor/Monster/BlueBat/Faceset.png';
+import moleFace from '../../../assets/ninja-adventure/Actor/Monster/Mole/Faceset.png';
 import type { Voice } from '../../lib/sound/babble';
 import { voices } from '../../lib/sound/voices';
 import { faces } from './art';
@@ -15,7 +18,7 @@ import type { Big } from './clearing';
  */
 
 /** The monsters there are, by kind; a fight is saved with the kind it is against. */
-export const foes = ['slime', 'giantSlime', 'copperDog'] as const;
+export const foes = ['slime', 'giantSlime', 'copperDog', 'bat', 'mole', 'silverDog'] as const;
 export type Foe = (typeof foes)[number];
 
 export function isFoe(value: unknown): value is Foe {
@@ -127,5 +130,86 @@ export const copperDog: Monster = {
   teases: ['taunt', 'tail'],
 };
 
+/** The cave's monsters' plan: grumpier halfway, with no berry bush, as none grows in a cave. */
+const cavePlan: Plan = { rage: 1 / 2, shield: 0, bush: false };
+
+/**
+ * A bat of the cave under the hollow tree, flapping as it hangs in the air: it swoops at the
+ * heroes, flutters up out of the way, and squeaks crossly at them.
+ */
+export const bat: Monster = {
+  kind: 'bat',
+  look: { calm: 'bat', enraged: 'bat' },
+  face: { calm: batFace, enraged: batFace },
+  voice: voices.fairy,
+  toughness: 1,
+  plan: cavePlan,
+  strikes: ['charge'],
+  enragedStrikes: ['charge'],
+  evasions: ['leap', 'sidestep'],
+  teases: ['taunt'],
+};
+
+/**
+ * A mole of the cave, grumpy at being woken: it charges, burrows out of the way, and throws
+ * pebbles it has dug up at the heroes.
+ */
+export const mole: Monster = {
+  kind: 'mole',
+  look: { calm: 'mole', enraged: 'mole' },
+  face: { calm: moleFace, enraged: moleFace },
+  voice: voices.slime,
+  toughness: 1,
+  plan: cavePlan,
+  strikes: ['charge'],
+  enragedStrikes: ['charge'],
+  evasions: ['sink', 'sidestep'],
+  teases: ['taunt', 'pebbles'],
+};
+
+/** The pack's white dog: two frames side by side, facing right, its nose at the front. */
+export const silverFrames: Big = { width: 18, height: 17, frames: 2, faces: 'right', front: 1 };
+
+/** How many times its size the silver dog is drawn: bigger than the copper dog, as the tale has it. */
+export const silverDogSize = 3;
+
+/**
+ * The silver dog, the story's second dog, with eyes as big as mill wheels: the second chapter's
+ * boss in the silver hall, where the mill wheel turns. Grumpy, not wicked, and won over with
+ * treats, as the copper dog is; tougher, deep-voiced and slow, it charges, hops crossly and
+ * chases its own tail, and grows grumpier halfway.
+ */
+export const silverDog: Monster = {
+  kind: 'silverDog',
+  look: { calm: 'silverDog', enraged: 'silverDog' },
+  face: { calm: silverFace, enraged: silverFace },
+  big: silverFrames,
+  size: silverDogSize,
+  stands: true,
+  voice: voices.troll,
+  toughness: 2,
+  least: 6,
+  befriends: true,
+  plan: { rage: 1 / 2, shield: 0, bush: false },
+  strikes: ['charge'],
+  enragedStrikes: ['charge'],
+  evasions: ['leap', 'sidestep'],
+  teases: ['taunt', 'tail'],
+};
+
+/** How many times its size a mega monster, found behind an unknown road, is drawn. */
+export const megaSize = 2;
+
+/** How many times its size a monster is drawn: a mega monster twice as many as usual. */
+export const sizeOf = (monster: Pick<Monster, 'size'>, mega: boolean): number | undefined =>
+  mega ? (monster.size ?? 1) * megaSize : monster.size;
+
 /** Each monster by its kind. */
-export const monsters: Readonly<Record<Foe, Monster>> = { slime, giantSlime, copperDog };
+export const monsters: Readonly<Record<Foe, Monster>> = {
+  slime,
+  giantSlime,
+  copperDog,
+  bat,
+  mole,
+  silverDog,
+};

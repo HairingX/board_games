@@ -6,10 +6,29 @@ import fire from '../../../assets/ninja-adventure/FX/Particle/Fire.png';
 import whiteDog from '../../../assets/ninja-adventure/Actor/Animal/DogBlack/SpriteSheetWhite.png';
 import goldDog from '../../../assets/ninja-adventure/Actor/Animal/DogYellow/SpriteSheet.png';
 import type { Act, Camera, Cut, Effect, Figure, Light, Scene, View } from '../../lib/scene/scene';
-import { benchAt, clearingSheets, foeAt, heroAt, puff, slimeAt, type Sign } from './clearing';
+import silverFace from '../../../assets/ninja-adventure/Actor/Animal/DogBlack/FacesetWhite.png';
+import { millAt, waterfall } from './cave';
+import {
+  benchAt,
+  clearingSheets,
+  foeAt,
+  heroAt,
+  puff,
+  slimeAt,
+  slimeSplash,
+  type Sign,
+} from './clearing';
 import { forest, forestSheets, holeAt, sceneries } from './forest';
 import type { Hero } from './heroes';
-import { copperDog, copperDogSize, dogFrames } from './monsters';
+import type { ChapterId } from './journey';
+import {
+  copperDog,
+  copperDogSize,
+  dogFrames,
+  silverDog,
+  silverDogSize,
+  silverFrames,
+} from './monsters';
 import type { sounds } from './sounds';
 
 /*
@@ -68,10 +87,25 @@ export interface Bubble {
 /** A sound or a voice, `after` seconds into the shot. */
 export type FilmCue =
   | { sound: keyof typeof sounds; after: number }
-  | { voice: 'hero' | 'crone' | 'dog'; syllables: number; after: number };
+  | { voice: 'hero' | 'crone' | 'dog' | 'silverDog' | 'bat'; syllables: number; after: number };
 
 /** What each shot shows, told in words to those who cannot see it (`film` in `text.ts`). */
-export type Telling = 'road' | 'quest' | 'dogs' | 'treats' | 'bark' | 'dog' | 'tree' | 'down';
+export type Telling =
+  | 'road'
+  | 'quest'
+  | 'dogs'
+  | 'treats'
+  | 'bark'
+  | 'dog'
+  | 'tree'
+  | 'down'
+  | 'land'
+  | 'wheel'
+  | 'bat'
+  | 'stuck'
+  | 'free'
+  | 'gold'
+  | 'washed';
 
 /** One shot of a film. */
 export interface Shot {
@@ -131,6 +165,15 @@ const pictures = {
   silver: single(...dogs.silver, { zoom: 3, dark: true }),
   gold: single(...dogs.gold, { zoom: 4, dark: true }),
   bone: single(clearingSheets.bone, cut(0, 0, 7, 12), size(7, 12)),
+  /** The mill wheel with the silver dog's bone stuck in its spokes. */
+  stuck: {
+    parts: [
+      { url: clearingSheets.mill, cut: cut(0, 0, 34, 36), image: size(102, 36), x: 0, y: 0 },
+      { url: clearingSheets.bone, cut: cut(0, 0, 7, 12), image: size(7, 12), x: 14, y: 10 },
+    ],
+    width: 34,
+    height: 36,
+  },
   heart: single(clearingSheets.heart, cut(0, 0, 14, 13), size(14, 13)),
 } satisfies Record<string, Picture>;
 
@@ -494,7 +537,7 @@ export const prologue: readonly Shot[] = [
 /** The clearing with the hollow tree in it, at nightfall, as the camera shows it. */
 const atTree = (figures: readonly Figure[], effects: readonly Effect[], camera: Camera): Scene => ({
   ...stage(figures, effects, camera, 'night'),
-  things: sceneries.tree,
+  things: sceneries.tree.things,
 });
 
 /** Close on the hole at the hollow tree's foot. */
@@ -611,6 +654,385 @@ export const epilogue: readonly Shot[] = [
     ],
   },
 ];
+
+/** The cave under the hollow tree, its silver hall with the mill wheel, as the camera shows it. */
+const inCave = (
+  figures: readonly Figure[],
+  effects: readonly Effect[],
+  camera: Camera,
+  place: 'cave' | 'mill' = 'mill',
+): Scene => {
+  const setting = sceneries[place];
+  return {
+    ...forest,
+    ground: setting.ground,
+    things: setting.things,
+    figures,
+    effects: [...setting.effects, ...effects],
+    camera,
+    light: 'night',
+  };
+};
+
+/** Where the copper dog, the heroes' friend, stands in the cave: before them, at their feet. */
+const pal = { x: heroAt.x - 22, y: heroAt.y + 16 };
+const copperFriend = (doing: Partial<Figure>): Figure =>
+  figure('dog', pal, 'right', { big: dogFrames, doing: 'standing', ...doing });
+
+/** How far above the stage the heroes fall from, through the hole in the cave's roof. */
+const fallFrom = -110;
+
+/** Close on the mill wheel in the stream, and the eyes behind it. */
+const onWheel: View = { x: millAt.x + 17, y: millAt.y + 22, zoom: 3 };
+
+/** Two great eyes glinting behind the mill wheel's spokes: the silver dog's, as big as mill wheels. */
+const bigEyes = (at: number): readonly Effect[] =>
+  [millAt.x + 7, millAt.x + 17].map((x) => ({
+    sheet: 'spark',
+    width: 10,
+    height: 8,
+    frames: 7,
+    x,
+    y: millAt.y + 12,
+    at,
+    lasts: 2.4,
+  }));
+
+/** Two small eyes glinting in the dark where the bat hangs, as in the hollow tree's hole. */
+const smallEyes = (at: number): readonly Effect[] =>
+  [slimeAt.x + 3, slimeAt.x + 8].map((x) => ({
+    sheet: 'spark',
+    width: 10,
+    height: 8,
+    frames: 7,
+    x,
+    y: slimeAt.y + 2,
+    at,
+    lasts: 1.2,
+  }));
+
+/**
+ * The film before the second chapter, about fifteen seconds, going on from the first's end:
+ * bump, bump! the heroes land in the cave under the hollow tree, the copper dog after them, and
+ * shake off the dust. Far inside a mill wheel turns in the stream, and behind it two great eyes
+ * glint, as big as mill wheels: the silver dog's. The hero wonders; the copper dog wags, glad to
+ * be with them. Then the two small eyes that glinted in the hole glint again, close by: a bat,
+ * woken by the bump, flutters out squeaking crossly, and the first fight of the cave begins.
+ */
+export const cavePrologue: readonly Shot[] = [
+  {
+    seconds: 4.6,
+    tells: 'land',
+    scene: (at, party) =>
+      inCave(
+        [
+          ...heroes(
+            party,
+            (index) => [
+              { kind: 'step', at, from: { x: 0, y: fallFrom }, lasts: 0.45 + index * 0.3 },
+              { kind: 'cheer', at: at + 2.6 + index * 0.15 },
+            ],
+            (index) => sign(index === 0 ? 'dizzy' : 'star', at + 0.9 + index * 0.3),
+          ),
+          copperFriend({
+            acts: [
+              { kind: 'step', at, from: { x: 0, y: fallFrom }, lasts: 1.5 },
+              { kind: 'cheer', at: at + 3 },
+            ],
+            ...sign('heart', at + 3),
+          }),
+        ],
+        [],
+        shoot(views.whole),
+      ),
+    bubbles: [],
+    cues: [
+      { sound: 'bump', after: 0.45 },
+      { sound: 'bump', after: 0.8 },
+      { sound: 'bump', after: 1.5 },
+      { voice: 'hero', syllables: 3, after: 1 },
+      { voice: 'dog', syllables: 2, after: 3 },
+    ],
+    shake: 0.45,
+  },
+  {
+    seconds: 5.4,
+    tells: 'wheel',
+    scene: (at, party) =>
+      inCave(
+        [
+          ...heroes(
+            party,
+            () => [],
+            (index) => (index === 0 ? sign('question', at + 3.1) : {}),
+          ),
+          copperFriend({
+            acts: [
+              { kind: 'cheer', at: at + 4 },
+              { kind: 'cheer', at: at + 4.5 },
+            ],
+            ...sign('heart', at + 4),
+          }),
+        ],
+        bigEyes(at + 0.9),
+        shoot(onWheel, [{ at: at + 3, to: views.hero }]),
+      ),
+    bubbles: [],
+    cues: [
+      { sound: 'splash', after: 0.2 },
+      { voice: 'silverDog', syllables: 3, after: 1.4 },
+      { voice: 'hero', syllables: 2, after: 3.1 },
+      { voice: 'dog', syllables: 2, after: 4 },
+    ],
+  },
+  {
+    seconds: 4.6,
+    tells: 'bat',
+    scene: (at, party) =>
+      inCave(
+        [
+          ...heroes(
+            party,
+            () => [],
+            (index) => sign(index === 0 ? 'gasp' : 'determined', at + 1.4 + index * 0.1),
+          ),
+          copperFriend({ ...sign('alert', at + 1.5) }),
+          figure('bat', slimeAt, 'left', {
+            doing: 'bouncing',
+            acts: [
+              { kind: 'step', at: at + 1.1, from: { x: 50, y: -40 }, lasts: 0.6 },
+              { kind: 'charge', at: at + 3.6, reach: 10 },
+            ],
+            ...sign('angry', at + 1.8),
+          }),
+        ],
+        smallEyes(at + 0.2),
+        shoot(views.whole, [{ at: at + 1.7, to: views.dog }]),
+      ),
+    bubbles: [],
+    cues: [
+      { voice: 'bat', syllables: 4, after: 1.2 },
+      { voice: 'hero', syllables: 2, after: 1.4 },
+      { sound: 'bark', after: 1.6 },
+      { voice: 'bat', syllables: 5, after: 3.6 },
+    ],
+  },
+];
+
+/** The silver dog by the mill wheel, the heroes' friend now, facing them. */
+const silverAt = foeAt(silverDog);
+const silver = (doing: Partial<Figure>): Figure =>
+  figure('silverDog', silverAt, 'left', {
+    big: silverFrames,
+    size: silverDogSize,
+    doing: 'standing',
+    ...doing,
+  });
+
+/** What the silver dog shows: its bone stuck in the mill wheel's spokes. */
+const stuckBubble: Bubble = {
+  at: 0.6,
+  lasts: 3.2,
+  speaks: silverFace,
+  pictures: [{ ...pictures.stuck, zoom: 2 }],
+};
+
+/** What the silver dog shows at the last: down below waits the gold dog, the biggest. */
+const goldBubble: Bubble = {
+  at: 0.4,
+  lasts: 2.8,
+  speaks: silverFace,
+  reveal: 0.7,
+  pictures: [pictures.down, pictures.gold],
+};
+
+/** Close on the wheel and the silver dog, so the bone is seen flying between them. */
+const onBone: View = { x: millAt.x + 22, y: millAt.y + 50, zoom: 2 };
+
+/** The bone flying out of the wheel as the hero tugs it free, landing before the silver dog. */
+const boneFree = (at: number): Effect => ({
+  sheet: 'bone',
+  width: 7,
+  height: 12,
+  frames: 1,
+  x: millAt.x + 14,
+  y: millAt.y + 10,
+  at,
+  arc: { dx: -6, dy: 52, height: 26, seconds: 0.8 },
+  lasts: 0.8,
+});
+
+/**
+ * The film at the second chapter's end, after the silver chest: the silver dog, won over, still
+ * whimpers, and shows why it was so grumpy: its bone is stuck in the mill wheel. The hero runs
+ * to the wheel and tugs it free; the bone flies out, and the silver dog leaps for joy, hearts
+ * over its head, the copper dog wagging with it. Then it shows what waits further down: the
+ * gold dog, the biggest of the three, still a dark shape. To be continued.
+ */
+export const caveEpilogue: readonly Shot[] = [
+  {
+    seconds: 6,
+    tells: 'stuck',
+    scene: (at, party) =>
+      inCave(
+        [
+          ...heroes(
+            party,
+            () => [],
+            (index) => (index === 0 ? sign('determined', at + 4.3) : {}),
+          ),
+          copperFriend({}),
+          silver({ ...sign('worried', at + 0.2) }),
+        ],
+        [],
+        shoot(views.whole, [{ at: at + 4.1, to: views.hero }]),
+      ),
+    bubbles: [stuckBubble],
+    cues: [
+      { voice: 'silverDog', syllables: 3, after: 0.2 },
+      ...pops(stuckBubble),
+      { voice: 'hero', syllables: 3, after: 4.3 },
+    ],
+  },
+  {
+    seconds: 5.6,
+    tells: 'free',
+    scene: (at, party) =>
+      inCave(
+        [
+          ...heroes(
+            party,
+            (index) =>
+              index === 0
+                ? [
+                    { kind: 'charge', at: at + 0.3, reach: 44 },
+                    { kind: 'cheer', at: at + 2.6 },
+                  ]
+                : [{ kind: 'cheer', at: at + 2.6 + index * 0.15 }],
+            (index) => sign('star', at + 2.5 + index * 0.1),
+          ),
+          copperFriend({
+            acts: [
+              { kind: 'cheer', at: at + 2.2 },
+              { kind: 'cheer', at: at + 2.8 },
+            ],
+          }),
+          silver({
+            acts: [
+              { kind: 'cheer', at: at + 1.7 },
+              { kind: 'cheer', at: at + 2.4 },
+              { kind: 'cheer', at: at + 3.1 },
+            ],
+            ...sign('heart', at + 1.8),
+          }),
+        ],
+        [
+          boneFree(at + 0.8),
+          {
+            sheet: 'spark',
+            width: 10,
+            height: 8,
+            frames: 7,
+            x: millAt.x + 13,
+            y: millAt.y + 12,
+            at: at + 0.75,
+          },
+        ],
+        shoot(onBone, [{ at: at + 2.3, to: views.whole }]),
+      ),
+    bubbles: [],
+    cues: [
+      { sound: 'clang', after: 0.75 },
+      { sound: 'treat', after: 1.6 },
+      { sound: 'bark', after: 1.8 },
+      { voice: 'silverDog', syllables: 4, after: 2.2 },
+      { voice: 'hero', syllables: 3, after: 2.6 },
+    ],
+  },
+  {
+    seconds: 4.4,
+    tells: 'gold',
+    scene: (at, party) =>
+      inCave(
+        [
+          ...heroes(
+            party,
+            () => [],
+            (index) => sign('determined', at + 3.4 + index * 0.1),
+          ),
+          copperFriend({}),
+          silver({}),
+        ],
+        [],
+        shoot(views.dog, [{ at: at + 3.3, to: views.hero }]),
+      ),
+    bubbles: [goldBubble],
+    cues: [
+      { voice: 'silverDog', syllables: 3, after: 0.4 },
+      ...pops(goldBubble),
+      { voice: 'hero', syllables: 2, after: 3.4 },
+    ],
+  },
+];
+
+/**
+ * The film at the end of a stretch behind an unknown road: by the waterfall the stream rises
+ * with a roar, a wave splashes over the heroes and their dog, and they are swept away with it, to be washed
+ * back where the road left from, which is flooded behind them.
+ */
+export const washedAway: readonly Shot[] = [
+  {
+    seconds: 3.6,
+    tells: 'washed',
+    scene: (at, party) =>
+      inCave(
+        [
+          ...heroes(
+            party,
+            (index, spot) => [
+              {
+                kind: 'dive',
+                at: at + 1.4 + index * 0.12,
+                to: { x: -70 - spot.x, y: 10 },
+              },
+            ],
+            (index) => sign('gasp', at + 0.6 + index * 0.05),
+          ),
+          copperFriend({
+            acts: [{ kind: 'dive', at: at + 1.5, to: { x: -60 - pal.x, y: 10 } }],
+            ...sign('alert', at + 0.7),
+          }),
+        ],
+        [
+          ...waterfall(slimeAt.x, -8, 7),
+          ...waterfall(slimeAt.x + 16, -8, 7),
+          ...[heroAt, ...benchAt(party.length - 1), pal].map((spot, index) => ({
+            ...slimeSplash(at + 1.1 + index * 0.08),
+            x: spot.x - 14,
+            y: spot.y - 14,
+          })),
+        ],
+        shoot(views.whole),
+        'cave',
+      ),
+    bubbles: [],
+    cues: [
+      { sound: 'splash', after: 0.3 },
+      { voice: 'hero', syllables: 3, after: 0.6 },
+      { sound: 'splash', after: 1.1 },
+      { sound: 'whoosh', after: 1.4 },
+    ],
+    shake: 1.1,
+  },
+];
+
+/** Each chapter's films: the one before it, and the one at its end. */
+export const films: Readonly<
+  Record<ChapterId, { prologue: readonly Shot[]; epilogue: readonly Shot[] }>
+> = {
+  copper: { prologue, epilogue },
+  silver: { prologue: cavePrologue, epilogue: caveEpilogue },
+};
 
 /** How long a film lasts, in seconds. */
 export const filmLength = (shots: readonly Shot[]) =>

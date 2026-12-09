@@ -24,6 +24,9 @@ import guard from '../../../assets/ninja-adventure/FX/Magic/Shield/SpriteSheetYe
 import ring from '../../../assets/ninja-adventure/FX/Magic/Circle/SpriteSheetSpark.png';
 import sparkle from '../../../assets/ninja-adventure/FX/Magic/Spark/SpriteSheet.png';
 import dog from '../../../assets/ninja-adventure/Actor/Animal/DogOrange/SpriteSheet.png';
+import silverDog from '../../../assets/ninja-adventure/Actor/Animal/DogBlack/SpriteSheetWhite.png';
+import bat from '../../../assets/ninja-adventure/Actor/Monster/BlueBat/SpriteSheet.png';
+import mole from '../../../assets/ninja-adventure/Actor/Monster/Mole/Mole.png';
 import bone from '../../../assets/ninja-adventure/Items/Weapons/Bone/Sprite.png';
 import question from '../../../assets/ninja-adventure/Ui/Emote/emote23.png';
 import worried from '../../../assets/ninja-adventure/Ui/Emote/emote17.png';
@@ -50,7 +53,7 @@ import {
   type Scene,
 } from '../../lib/scene/scene';
 import { motionTokens } from '../../ui/motion';
-import { forest, forestSheets, sceneries, type Scenery } from './forest';
+import { forest, placeSheets, sceneries, type Scenery } from './forest';
 import { heroSheets, type Hero } from './heroes';
 import type { Shot, Weapon } from './weapons';
 
@@ -59,7 +62,7 @@ import type { Shot, Weapon } from './weapons';
  * same blue slime with a cross face), effects and signs.
  */
 export const clearingSheets = {
-  ...forestSheets,
+  ...placeSheets,
   ...heroSheets,
   slime,
   slimeRage,
@@ -87,6 +90,9 @@ export const clearingSheets = {
   ring,
   sparkle,
   dog,
+  silverDog,
+  bat,
+  mole,
   bone,
   question,
   worried,
@@ -659,9 +665,11 @@ export function clearing(
     ...(foe.big ? { big: foe.big } : {}),
     ...(foe.size === undefined ? {} : { size: foe.size }),
   };
+  const setting = sceneries[scenery];
   return {
     ...forest,
-    things: foe.bush ? [...sceneries[scenery], berryBush] : sceneries[scenery],
+    ground: setting.ground,
+    things: foe.bush ? [...setting.things, berryBush] : setting.things,
     figures: [
       ...party.bench.map((one, index) => ({
         sheet: one.hero,
@@ -686,6 +694,10 @@ export function clearing(
         ...staging.monster,
       },
     ],
-    effects: [...(foe.shielded ? [shieldHeld] : []), ...(staging.effects ?? [])],
+    effects: [
+      ...setting.effects,
+      ...(foe.shielded ? [shieldHeld] : []),
+      ...(staging.effects ?? []),
+    ],
   };
 }

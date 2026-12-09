@@ -304,12 +304,12 @@ describe('Regnespil', () => {
   it('goes on with the adventure, or asks before beginning it again', async () => {
     await saves.write(journeyKey, { ...startJourney(3), scene: 'map', done: ['hund'] });
     const { go } = open();
-    fireEvent.click(await screen.findByRole('button', { name: 'Start eventyret forfra' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Start kapitlet forfra' }));
     expect(screen.getByRole('alertdialog')).toHaveTextContent('mønterne i pungene bliver');
     fireEvent.click(screen.getByRole('button', { name: 'Annullér' }));
     fireEvent.click(screen.getByRole('button', { name: 'Fortsæt eventyret' }));
     expect(go).toHaveBeenLastCalledWith([adventurePlace]);
-    fireEvent.click(screen.getByRole('button', { name: 'Start eventyret forfra' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Start kapitlet forfra' }));
     fireEvent.click(screen.getByRole('button', { name: 'Ja, start forfra' }));
     await waitFor(async () => {
       expect(await saves.read(journeyKey)).toMatchObject({ scene: 'film', done: [] });
@@ -404,5 +404,65 @@ describe('Regnespil', () => {
     expect(screen.getByRole('heading', { name: 'Kapitel 1 er klaret!' })).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Spil kapitlet igen' }));
     expect(await screen.findByRole('img', { name: 'Eventyrets film' })).toBeInTheDocument();
+  });
+
+  it('goes on to the second chapter from the first’s end, or from the setup', async () => {
+    const ended = { ...startJourney(3), scene: 'end', at: 'træet', cleared: 1 };
+    await saves.write(journeyKey, ended);
+    const { unmount } = render(
+      <Regnespil players={[far, mille]} saveKey="regnespil" place={[]} go={vi.fn()} />,
+    );
+    fireEvent.click(await screen.findByRole('button', { name: 'Start kapitel 2' }));
+    await waitFor(async () => {
+      expect(await saves.read(journeyKey)).toMatchObject({ chapter: 2, cleared: 1, at: 'gang' });
+    });
+    unmount();
+    await saves.write(journeyKey, ended);
+    open([adventurePlace]);
+    fireEvent.click(await screen.findByRole('button', { name: /Spring over/ }, { timeout: 4000 }));
+    fireEvent.click(screen.getByRole('button', { name: 'Videre til kapitel 2' }));
+    await waitFor(async () => {
+      expect(await saves.read(journeyKey)).toMatchObject({ chapter: 2, scene: 'film' });
+    });
+  });
+
+  it('washes the heroes back from a stretch’s end, onto the map', async () => {
+    await saves.write(journeyKey, {
+      ...startJourney(2, 2, 1),
+      at: 'vandfaldet',
+      done: ['gang', 'rødder', 'gåde', 'dybet', 'vandfaldet'],
+      scene: 'washed',
+    });
+    open([adventurePlace]);
+    fireEvent.click(await screen.findByRole('button', { name: /Spring over/ }, { timeout: 4000 }));
+    await waitFor(async () => {
+      expect(await saves.read(journeyKey)).toMatchObject({ at: 'rødder', scene: 'map' });
+    });
+  });
+
+  it('fights a mega monster in the cave behind the unknown road', async () => {
+    await saves.write(journeyKey, {
+      ...startJourney(0, 2, 1),
+      at: 'gåde',
+      done: ['gang', 'rødder'],
+      scene: 'fight',
+    });
+    open([adventurePlace]);
+    expect(
+      await screen.findByRole('img', { name: /i hulen under det hule træ/ }),
+    ).toBeInTheDocument();
+  });
+
+  it('ends the second chapter with no chapter yet to go on to', async () => {
+    await saves.write(journeyKey, {
+      ...startJourney(3, 2, 2),
+      at: 'møllen',
+      done: ['gang', 'rødder', 'bæk', 'krystaller', 'møllen'],
+      scene: 'end',
+    });
+    open([adventurePlace]);
+    fireEvent.click(await screen.findByRole('button', { name: /Spring over/ }, { timeout: 4000 }));
+    expect(screen.getByRole('heading', { name: 'Kapitel 2 er klaret!' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Videre til kapitel/ })).not.toBeInTheDocument();
   });
 });

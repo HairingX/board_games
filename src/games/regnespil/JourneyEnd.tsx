@@ -1,24 +1,46 @@
 import { useState, type ReactNode } from 'react';
 import whiteDog from '../../../assets/ninja-adventure/Actor/Animal/DogBlack/SpriteSheetWhite.png';
+import goldDog from '../../../assets/ninja-adventure/Actor/Animal/DogYellow/SpriteSheet.png';
 import { useMessages } from '../../i18n/I18n';
 import type { SoundEngine } from '../../lib/sound/engine';
 import type { LoadPicture } from '../../ui/SceneCanvas';
 import { common } from '../../ui/text';
 import { topFrames } from './art';
-import { epilogue } from './film';
+import { films } from './film';
 import { Film } from './Film';
+import { sceneries } from './forest';
 import type { Hero } from './heroes';
-import { copperDog } from './monsters';
+import type { Chapter, ChapterId } from './journey';
+import { copperDog, silverDog, type Monster } from './monsters';
 import { text } from './text';
 import { treasurePictures, type Treasure } from './treasures';
 import './regnespil.css';
 
+/** The dog each chapter wins over, shown as the heroes' friend at its end. */
+const friends: Readonly<Record<ChapterId, Monster>> = { copper: copperDog, silver: silverDog };
+
+/**
+ * The dog of the chapter after each: its picture, two frames side by side, the first shown, and
+ * its frame's width; open to go on to, or still to come, a dark shape with a lock.
+ */
+const nextDogs: Readonly<Record<ChapterId, { picture: string; width: number }>> = {
+  copper: { picture: whiteDog, width: 18 },
+  silver: { picture: goldDog, width: 21 },
+};
+
+/** How many times its size the next chapter's dog is drawn. */
+const nextZoom = 4;
+
 interface Props {
+  /** The chapter at its end. */
+  chapter: Chapter;
   heroes: readonly Hero[];
   /** The treasures found on the journey. */
   treasures: readonly Treasure[];
   /** Begins the chapter again, from its film. */
   onAgain: () => void;
+  /** Goes on to the next chapter, when there is one to go on to. */
+  onOnward?: () => void;
   onBack: () => void;
   aside?: ReactNode;
   sound?: SoundEngine;
@@ -27,18 +49,32 @@ interface Props {
 }
 
 /**
- * The chapter's end: its film, the heroes jumping down into the hollow tree, and then what was
- * done: the chapter cleared, the treasures found on the way, a glimpse of the next chapter's
- * dog, still locked, and the way home, or the chapter to play again.
+ * The chapter's end: its film, and then what was done: the chapter cleared, with the dog won
+ * over, the treasures found on the way, and the next chapter's dog: to go on to, once there is
+ * a chapter for it, or a dark shape with a lock; the way home, and the chapter to play again.
  */
-export function JourneyEnd({ heroes, treasures, onAgain, onBack, aside, sound, now, load }: Props) {
+export function JourneyEnd({
+  chapter,
+  heroes,
+  treasures,
+  onAgain,
+  onOnward,
+  onBack,
+  aside,
+  sound,
+  now,
+  load,
+}: Props) {
   const t = useMessages(text);
   const c = useMessages(common);
   const [filmed, setFilmed] = useState(false);
+  const land = sceneries[chapter.scenery].land;
+  const next = nextDogs[chapter.id];
   if (!filmed) {
     return (
       <Film
-        shots={epilogue}
+        shots={films[chapter.id].epilogue}
+        land={land}
         heroes={heroes}
         onDone={() => {
           setFilmed(true);
@@ -53,7 +89,7 @@ export function JourneyEnd({ heroes, treasures, onAgain, onBack, aside, sound, n
   }
   return (
     <section className="rs-fight rs-end">
-      <header className="rs-topbar" style={{ borderImageSource: `url("${topFrames.forest}")` }}>
+      <header className="rs-topbar" style={{ borderImageSource: `url("${topFrames[land]}")` }}>
         <button type="button" className="game-header-button" aria-label={c.back} onClick={onBack}>
           <span aria-hidden="true">‹</span>
         </button>
@@ -61,9 +97,9 @@ export function JourneyEnd({ heroes, treasures, onAgain, onBack, aside, sound, n
         {aside}
       </header>
       <div className="rs-panel rs-end-panel">
-        <img src={copperDog.face.calm} alt="" className="rs-end-friend" />
-        <h2 className="rs-end-title">{t.end.title}</h2>
-        <p>{t.end.text}</p>
+        <img src={friends[chapter.id].face.calm} alt="" className="rs-end-friend" />
+        <h2 className="rs-end-title">{t.end.title(chapter.number)}</h2>
+        <p>{t.end.text[chapter.id]}</p>
         {treasures.length > 0 && (
           <>
             <h3 className="rs-end-found">{t.end.found}</h3>
@@ -77,18 +113,33 @@ export function JourneyEnd({ heroes, treasures, onAgain, onBack, aside, sound, n
             </ul>
           </>
         )}
-        <figure className="rs-end-next">
+        <figure className="rs-end-next" data-open={onOnward !== undefined}>
           <span
             className="rs-end-next-dog"
             role="img"
-            aria-label={t.end.next}
-            style={{ backgroundImage: `url("${whiteDog}")` }}
+            aria-label={t.end.next[chapter.id]}
+            style={{
+              backgroundImage: `url("${next.picture}")`,
+              width: `${String(next.width * nextZoom)}px`,
+              backgroundSize: `${String(next.width * 2 * nextZoom)}px 100%`,
+            }}
           />
-          <figcaption aria-hidden="true">🔒</figcaption>
+          {onOnward === undefined && <figcaption aria-hidden="true">🔒</figcaption>}
         </figure>
-        <button type="button" className="rs-button" onClick={onBack}>
-          {t.end.home}
-        </button>
+        {onOnward === undefined ? (
+          <button type="button" className="rs-button" onClick={onBack}>
+            {t.end.home}
+          </button>
+        ) : (
+          <>
+            <button type="button" className="rs-button" onClick={onOnward}>
+              {t.end.onward(chapter.number + 1)}
+            </button>
+            <button type="button" className="rs-skip rs-end-again" onClick={onBack}>
+              {t.end.home}
+            </button>
+          </>
+        )}
         <button type="button" className="rs-skip rs-end-again" onClick={onAgain}>
           {t.end.again}
         </button>

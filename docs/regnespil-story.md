@@ -275,6 +275,17 @@ chests, a water mill and towers.
 7. **Reward.** The chest opens (`Jingles/Secret1`). The hero holds the key aloft on the Item
    frame, arms up, and chooses one of three treasures. The dog now follows the hero.
 
+**Built (chapter 2, December 2026), as told so far.** The proposal above is told more simply,
+fitting the engine and the fights as they are: the heroes and the copper dog land in the cave
+under the hollow tree; far inside a mill wheel turns in the stream, two great eyes glinting
+behind it; a bat, woken by the bump, starts the first fight. The cave's map goes past bats and
+moles (`BlueBat`, `Mole`) up to the silver hall, with a "?" road along the stream (see the
+design, section 3). The silver dog is won over with treats, as the copper dog was; its chest
+opens; then, in the end's film, it shows why it was grumpy: its **bone** (a bone rather than a
+ball, as the dogs are won with treats) is stuck in the mill wheel's spokes. The hero tugs it
+free, the dog leaps for joy, and shows what waits further down: the gold dog, still a dark
+shape, chapter 3 locked. The turning wheel as a task and the splashing pounce are not built.
+
 ### Ending (the final chapter)
 
 - **The spark.** The hero strikes the tinderbox, sparks fly (`FX/Magic/Spark`) and all three

@@ -9,11 +9,15 @@ import { useLevelStep } from '../../ui/useLevelStep';
 import { weaponPictures } from './art';
 import { Chest } from './Chest';
 import { Fight, fightMusic } from './Fight';
-import { prologue } from './film';
+import { films, washedAway } from './film';
 import { Film } from './Film';
 import { fightSaveKey, reviveFight, seeds, type SavedFight } from './fightSave';
 import {
   adventureKey,
+  afterEnd,
+  chapterOf,
+  nextChapter,
+  washedBack,
   fightPlaceOf,
   fightWon,
   filmSeen,
@@ -24,9 +28,11 @@ import {
   startJourney,
   treasureChosen,
   walkTo,
+  type ChapterId,
   type Journey,
   type Screen,
 } from './journey';
+import { sceneries } from './forest';
 import { JourneyEnd } from './JourneyEnd';
 import { JourneyMap } from './JourneyMap';
 import { Listening } from './Listening';
@@ -68,20 +74,31 @@ export const shopPlace = 'butik';
 const newSeed = () => Math.floor(Math.random() * seeds);
 
 /**
- * The music that plays on each of the adventure's screens; a fight plays its own, as it begins
- * and as it is won (`Fight.tsx`).
+ * The music that plays on each of the adventure's screens in each chapter: on the road through
+ * the forest, or in the cave; a fight plays its own, as it begins and as it is won (`Fight.tsx`).
  */
-const screenMusic: Readonly<Record<Screen['kind'], Mixed | 'own'>> = {
-  film: music.begins,
-  fight: 'own',
-  chest: music.road,
-  map: music.road,
-  end: music.ends,
+const screenMusic: Readonly<Record<ChapterId, Readonly<Record<Screen['kind'], Mixed | 'own'>>>> = {
+  copper: {
+    film: music.begins,
+    fight: 'own',
+    chest: music.road,
+    map: music.road,
+    washed: music.road,
+    end: music.ends,
+  },
+  silver: {
+    film: music.cave,
+    fight: 'own',
+    chest: music.cave,
+    map: music.cave,
+    washed: music.cave,
+    end: music.ends,
+  },
 };
 
-/** The music a tap starts for a screen, before it shows. */
-const musicFor = (kind: Screen['kind']): Mixed => {
-  const tune = screenMusic[kind];
+/** The music a tap starts for a screen of a journey, before it shows. */
+const musicFor = (journey: Journey, kind: Screen['kind']): Mixed => {
+  const tune = screenMusic[chapterOf(journey).id][kind];
   return tune === 'own' ? music.fight : tune;
 };
 
@@ -125,22 +142,26 @@ export default function Regnespil({ players, saveKey, place, go }: GameProps) {
   /** A journey to begin, should none be saved when the adventure is opened. */
   const [fresh] = useState(() => startJourney(newSeed()));
   const current: Journey = journey ?? fresh;
+  const chapter = chapterOf(current);
+  const land = sceneries[chapter.scenery].land;
   const screen = screenOf(current);
   const shopping = place[0] === adventurePlace && place[1] === shopPlace;
   const tune =
     place[0] === fightPlace
       ? 'own'
       : shopping
-        ? music.road
+        ? musicFor(current, 'map')
         : place[0] === adventurePlace
-          ? screenMusic[screen.kind]
+          ? screenMusic[chapter.id][screen.kind]
           : undefined;
 
   // The music is read into memory before it is needed, so it plays without the internet.
   useEffect(() => {
     void sound.prepareMusic([
       ...fightMusic,
-      ...(['film', 'map', 'end'] as const).map((kind) => musicFor(kind).url),
+      ...Object.values(screenMusic).flatMap((tunes) =>
+        (['film', 'map', 'end'] as const).map((kind) => (tunes[kind] as Mixed).url),
+      ),
     ]);
   }, []);
 
@@ -194,13 +215,17 @@ export default function Regnespil({ players, saveKey, place, go }: GameProps) {
     />
   );
 
+  /** The chapter the heroes can go on to from this one's end, if there is one. */
+  const onward = nextChapter(current);
+
   /** The adventure's screen, as the journey stands. */
   const adventureScreen = () => {
     switch (screen.kind) {
       case 'film':
         return (
           <Film
-            shots={prologue}
+            shots={films[chapter.id].prologue}
+            land={land}
             heroes={heroes}
             onDone={() => {
               saveJourney(filmSeen(current));
@@ -221,6 +246,7 @@ export default function Regnespil({ players, saveKey, place, go }: GameProps) {
             toughness={screen.toughness}
             scenery={screen.scenery}
             gear={gearOf(current.treasures)}
+            mega={screen.mega}
             reward={screen.reward}
             step={fightPlaceOf(current)}
             onSave={saveJourneyFight}
@@ -245,6 +271,19 @@ export default function Regnespil({ players, saveKey, place, go }: GameProps) {
             aside={aside}
           />
         );
+      case 'washed':
+        return (
+          <Film
+            shots={washedAway}
+            land={land}
+            heroes={heroes}
+            onDone={() => {
+              saveJourney(washedBack(current));
+            }}
+            onBack={back}
+            aside={aside}
+          />
+        );
       case 'map':
         return (
           <JourneyMap
@@ -263,11 +302,19 @@ export default function Regnespil({ players, saveKey, place, go }: GameProps) {
       case 'end':
         return (
           <JourneyEnd
+            chapter={chapter}
             heroes={heroes}
             treasures={current.treasures}
             onAgain={() => {
-              saveJourney(startJourney(newSeed()));
+              saveJourney(startJourney(newSeed(), current.chapter, current.cleared));
             }}
+            {...(onward === undefined
+              ? {}
+              : {
+                  onOnward: () => {
+                    saveJourney(startJourney(newSeed(), onward, current.cleared));
+                  },
+                })}
             onBack={back}
             aside={aside}
           />
@@ -317,17 +364,32 @@ export default function Regnespil({ players, saveKey, place, go }: GameProps) {
           onChange={change}
           aside={aside}
           adventure={isUnderway(journey)}
+          chapter={
+            journey === null
+              ? 1
+              : isUnderway(journey)
+                ? journey.chapter
+                : (onward ?? journey.chapter)
+          }
           onAdventure={() => {
-            // A journey at its end is begun again; any other goes on where it stands.
-            const goingOn = journey !== null && journey.scene !== 'end';
-            if (!goingOn) saveJourney(startJourney(newSeed()));
-            const tuneThen = goingOn ? musicFor(screen.kind) : music.begins;
+            // A journey at its end goes on to the next chapter, or the last again; any other
+            // goes on where it stands.
+            const goingOn = isUnderway(journey);
+            const then = goingOn
+              ? current
+              : journey === null
+                ? startJourney(newSeed())
+                : afterEnd(journey, newSeed());
+            if (!goingOn) saveJourney(then);
+            const tuneThen = musicFor(then, screenOf(then).kind);
             sound.music(tuneThen.url, tuneThen.gain);
             go([adventurePlace]);
           }}
           onRestart={() => {
-            saveJourney(startJourney(newSeed()));
-            sound.music(music.begins.url, music.begins.gain);
+            const again = startJourney(newSeed(), current.chapter, current.cleared);
+            saveJourney(again);
+            const tuneThen = musicFor(again, 'film');
+            sound.music(tuneThen.url, tuneThen.gain);
             go([adventurePlace]);
           }}
           onStart={(foe) => {

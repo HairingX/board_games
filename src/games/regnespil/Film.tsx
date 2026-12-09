@@ -7,6 +7,7 @@ import { SceneCanvas, type LoadPicture } from '../../ui/SceneCanvas';
 import { common } from '../../ui/text';
 import { topFrames } from './art';
 import { filmSheets, type Bubble, type Picture, type Shot } from './film';
+import type { Land } from './forest';
 import type { Hero } from './heroes';
 import { sounds } from './sounds';
 import { text } from './text';
@@ -21,6 +22,8 @@ interface Props {
   onBack: () => void;
   /** Shown at the right of the header: the sound's levels. */
   aside?: ReactNode;
+  /** The land the film is in, which gives its top bar its frame. */
+  land?: Land;
   sound?: SoundEngine;
   /** The page's clock in seconds; the tests give their own. */
   now?: () => number;
@@ -55,7 +58,13 @@ export function dialogZoom(pictures: readonly Picture[], width: number): number 
 const dialogRoom = 64;
 
 /** The voices the films' characters babble in. */
-const filmVoices = { hero: voices.hero, crone: voices.crone, dog: voices.dog } as const;
+const filmVoices = {
+  hero: voices.hero,
+  crone: voices.crone,
+  dog: voices.dog,
+  silverDog: voices.troll,
+  bat: voices.fairy,
+} as const;
 
 /**
  * A film of the story, played shot by shot on the puppet theatre's stage, with the
@@ -69,6 +78,7 @@ export function Film({
   onDone,
   onBack,
   aside,
+  land = 'forest',
   sound = defaultSound,
   now = pageClock,
   load,
@@ -213,7 +223,7 @@ export function Film({
 
   return (
     <section className="rs-fight rs-film">
-      <header className="rs-topbar" style={{ borderImageSource: `url("${topFrames.forest}")` }}>
+      <header className="rs-topbar" style={{ borderImageSource: `url("${topFrames[land]}")` }}>
         <button type="button" className="game-header-button" aria-label={c.back} onClick={onBack}>
           <span aria-hidden="true">‹</span>
         </button>

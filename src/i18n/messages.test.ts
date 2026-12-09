@@ -246,19 +246,26 @@ describe('the messages that are made from values', () => {
       'Right: the copper dog gets a treat and cheers up',
     );
     expect(r.stakeFed(r.foes.slime.the)).toBe('Wrong: the slime eats berries and gets a life back');
-    expect(r.fightLabel(r.foes.copperDog.facing)).toBe(
+    expect(r.fightLabel(r.foes.copperDog.facing, r.where.forest)).toBe(
       'The hero faces a grumpy dog with eyes as big as teacups in the forest clearing.',
+    );
+    expect(r.fightLabel(r.foes.bat.facing, r.where.cave)).toMatch(
+      /in the cave under the hollow tree\.$/,
     );
     expect(r.grumpy(r.foes.copperDog.the, 2)).toBe('The copper dog is grumpy: 2');
     expect(r.befriended('Scruffy Patch')).toBe('Scruffy Patch is your friend now!');
     expect(r.charm(1)).toBe('The guard charm is ready');
-    expect(r.map.left(1)).toBe('1 step to the hollow tree');
-    expect(r.map.left(3)).toBe('3 steps to the hollow tree');
+    expect(r.map.left(1, r.map.goal.copper)).toBe('1 step to the hollow tree');
+    expect(r.map.left(3, r.map.goal.silver)).toBe('3 steps to the silver hall');
     expect(r.map.fight(r.foes.slime.the)).toBe('Go on and fight the slime');
     expect(r.map.tough(r.foes.slime.strong)).toBe('Go on and fight a strong slime');
-    expect(r.map.boss(r.foes.giantSlime.the)).toBe(
+    expect(r.map.boss(r.foes.giantSlime.the, r.map.goal.copper)).toBe(
       'Go to the hollow tree and fight the giant slime',
     );
+    expect(r.adventure.start(1)).toBe('Start the adventure');
+    expect(r.adventure.start(2)).toBe('Start chapter 2');
+    expect(r.end.title(2)).toBe('Chapter 2 is done!');
+    expect(r.end.onward(2)).toBe('On to chapter 2');
     expect(r.chest.took(r.treasures.powerRing.name)).toBe('You took the power ring');
     expect(r.chest.take(r.treasures.heartJar.name)).toBe('Take the heart jar');
     expect(r.charm(0)).toBe('The guard charm took a blow');

@@ -1,6 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import { drawScene } from '../../lib/scene/scene';
-import { epilogue, filmLength, filmSheets, prologue, type Shot } from './film';
+import {
+  caveEpilogue,
+  cavePrologue,
+  epilogue,
+  filmLength,
+  films,
+  filmSheets,
+  prologue,
+  washedAway,
+  type Shot,
+} from './film';
 import { sounds } from './sounds';
 import { text } from './text';
 
@@ -8,17 +18,25 @@ import { text } from './text';
 const through = (shot: Shot) =>
   Array.from({ length: Math.ceil(shot.seconds * 10) + 5 }, (_, step) => 100 + step / 10);
 
+/** Every shot of every film. */
+const every = [...prologue, ...epilogue, ...cavePrologue, ...caveEpilogue, ...washedAway];
+
 describe('the films', () => {
   it('are short: half a minute before the chapter, and less at its end', () => {
     expect(filmLength(prologue)).toBeGreaterThan(20);
     expect(filmLength(prologue)).toBeLessThan(40);
     expect(filmLength(epilogue)).toBeLessThan(15);
+    for (const { prologue: before, epilogue: after } of Object.values(films)) {
+      expect(filmLength(before)).toBeLessThan(40);
+      expect(filmLength(after)).toBeLessThan(20);
+    }
+    expect(filmLength(washedAway)).toBeLessThan(5);
     // No shot is long enough to tire of.
-    for (const shot of [...prologue, ...epilogue]) expect(shot.seconds).toBeLessThanOrEqual(10);
+    for (const shot of every) expect(shot.seconds).toBeLessThanOrEqual(10);
   });
 
   it('draw every shot from their own sheets, for one hero or several', () => {
-    for (const shot of [...prologue, ...epilogue]) {
+    for (const shot of every) {
       for (const party of [['Knight'], ['Knight', 'Samurai', 'Monkey']] as const) {
         const scene = shot.scene(100, party);
         for (const at of through(shot)) {
@@ -32,7 +50,7 @@ describe('the films', () => {
   });
 
   it('play only sounds the game has, within each shot, and tell each shot in words', () => {
-    for (const shot of [...prologue, ...epilogue]) {
+    for (const shot of every) {
       for (const cue of shot.cues) {
         expect(cue.after).toBeLessThan(shot.seconds);
         if ('sound' in cue) expect(sounds).toHaveProperty(cue.sound);
@@ -47,7 +65,7 @@ describe('the films', () => {
   });
 
   it('let the dog stand still, running only as it moves', () => {
-    for (const shot of [...prologue, ...epilogue]) {
+    for (const shot of every) {
       for (const figure of shot.scene(100, ['Knight']).figures) {
         if (figure.sheet === 'dog') expect(figure.doing).toBe('standing');
       }
@@ -89,6 +107,29 @@ describe('the films', () => {
     const down = (epilogue[1] as Shot).scene(100, party);
     // At the end, everyone has gone down the hole, wherever they stood.
     const gone = drawScene(down, 100 + (epilogue[1] as Shot).seconds);
+    expect(gone.filter((draw) => [...party, 'dog'].includes(draw.sheet))).toEqual([]);
+  });
+
+  it('film the second chapter in the cave at night, the silver dog showing its bone and the gold dog', () => {
+    const cave = [...cavePrologue, ...caveEpilogue, ...washedAway];
+    expect(cave.map((shot) => shot.scene(100, ['Knight']).light)).toEqual(cave.map(() => 'night'));
+    const wheel = (cavePrologue[1] as Shot).scene(100, ['Knight']);
+    expect(wheel.effects?.some((effect) => effect.sheet === 'mill')).toBe(true);
+    expect(
+      caveEpilogue.flatMap((shot) => shot.bubbles.map((bubble) => bubble.pictures.length)),
+    ).toEqual([1, 2]);
+    // The bone flies free of the wheel, seen close.
+    const free = (caveEpilogue[1] as Shot).scene(100, ['Knight']);
+    expect(free.effects?.some((effect) => effect.sheet === 'bone' && effect.arc)).toBe(true);
+    expect(free.camera?.start.zoom).toBe(2);
+  });
+
+  it('sweep the heroes and their dog away in the stream, wherever they stood', () => {
+    const party = ['Knight', 'Samurai', 'Monkey'] as const;
+    const shot = washedAway[0] as Shot;
+    const swept = shot.scene(100, party);
+    expect(swept.effects?.filter((effect) => effect.sheet === 'splash')).toHaveLength(4);
+    const gone = drawScene(swept, 100 + shot.seconds);
     expect(gone.filter((draw) => [...party, 'dog'].includes(draw.sheet))).toEqual([]);
   });
 });

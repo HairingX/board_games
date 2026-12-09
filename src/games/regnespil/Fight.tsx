@@ -54,8 +54,8 @@ import {
   type Party,
   type Staging,
 } from './clearing';
-import type { Scenery } from './forest';
-import { monsters, type Foe } from './monsters';
+import { sceneries, type Scenery } from './forest';
+import { monsters, sizeOf, type Foe } from './monsters';
 import type { PlayerSettings } from './players';
 import { evasionFor, strikeFor, teaseFor } from './antics';
 import { seeds, type SavedFight } from './fightSave';
@@ -169,6 +169,8 @@ interface Props {
   gear?: Gear;
   /** How many times its usual lives the monster has, as further on a journey. */
   toughness?: number;
+  /** Whether it is a mega monster, found behind an unknown road: drawn twice its size. */
+  mega?: boolean;
   /** Where the fight takes place: the clearing, or by the hollow tree. */
   scenery?: Scenery;
   /** The step of the journey a fight is at, saved with it. */
@@ -220,6 +222,7 @@ export function Fight({
   foe = 'slime',
   gear = noGear,
   toughness = 1,
+  mega = false,
   scenery = 'clearing',
   step,
   onDone,
@@ -665,7 +668,7 @@ export function Fight({
     {
       look: shown.enraged ? monster.look.enraged : monster.look.calm,
       big: monster.big,
-      size: monster.size,
+      size: sizeOf(monster, mega),
       stands: monster.stands,
       bush: monster.plan.bush,
       shielded,
@@ -863,7 +866,10 @@ export function Fight({
 
   return (
     <section className="rs-fight">
-      <header className="rs-topbar" style={{ borderImageSource: `url("${topFrames.forest}")` }}>
+      <header
+        className="rs-topbar"
+        style={{ borderImageSource: `url("${topFrames[sceneries[scenery].land]}")` }}
+      >
         <button type="button" className="game-header-button" aria-label={c.back} onClick={onBack}>
           <span aria-hidden="true">‹</span>
         </button>
@@ -886,7 +892,7 @@ export function Fight({
         <SceneCanvas
           scene={scene}
           sheets={clearingSheets}
-          label={t.fightLabel(called.facing)}
+          label={t.fightLabel(called.facing, t.where[sceneries[scenery].land])}
           overlay={overlay}
           fit="box"
           {...(load ? { load } : {})}

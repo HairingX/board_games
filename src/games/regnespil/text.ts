@@ -1,6 +1,8 @@
 import { capital, formatNumber, genitive, plural } from '../../i18n/format';
 import type { Translations } from '../../i18n/locales';
 import type { Hero } from './heroes';
+import type { Land } from './forest';
+import type { ChapterId } from './journey';
 import type { Foe } from './monsters';
 import type { Treasure } from './treasures';
 import type { Telling } from './film';
@@ -109,6 +111,24 @@ const da = {
       facing: 'en sur hund med øjne så store som tekopper',
       strong: 'en stærk kobberhund',
     },
+    bat: {
+      the: 'flagermusen',
+      its: 'flagermusens',
+      facing: 'en sur flagermus',
+      strong: 'en stærk flagermus',
+    },
+    mole: {
+      the: 'muldvarpen',
+      its: 'muldvarpens',
+      facing: 'en gnaven muldvarp',
+      strong: 'en stærk muldvarp',
+    },
+    silverDog: {
+      the: 'sølvhunden',
+      its: 'sølvhundens',
+      facing: 'en sur hund med øjne så store som møllehjul',
+      strong: 'en stærk sølvhund',
+    },
   } satisfies Record<Foe, { the: string; its: string; facing: string; strong: string }>,
   stakeDodge: (its: string) => `Rigtigt: du undviger ${its} angreb`,
   stakeRight: (the: string) => `Rigtigt: dit slag rammer ${the}`,
@@ -123,7 +143,12 @@ const da = {
     `${genitive('da', name)} pung: ${formatNumber('da', count)} ${plural('da', count, { one: 'mønt', other: 'mønter' })}`,
   stakeWrong: (hearts: number) =>
     `Forkert: ${formatNumber('da', hearts)} ${plural('da', hearts, { one: 'hjerte', other: 'hjerter' })} mindre`,
-  fightLabel: (facing: string) => `Helten står over for ${facing} i skovens lysning.`,
+  fightLabel: (facing: string, where: string) => `Helten står over for ${facing} ${where}.`,
+  /** Where a fight is, in each land. */
+  where: { forest: 'i skovens lysning', cave: 'i hulen under det hule træ' } satisfies Record<
+    Land,
+    string
+  >,
   hearts: (left: number, of: number) =>
     `Heltens hjerter: ${formatNumber('da', left)} af ${formatNumber('da', of)}`,
   lives: (its: string, count: number) => `${capital('da', its)} liv: ${formatNumber('da', count)}`,
@@ -169,14 +194,28 @@ const da = {
       describe: ['Brummende', 'Gnavne', 'Pjuskede', 'Snusende', 'Knurrende', 'Kvikke', 'Tossede'],
       name: ['Bamse', 'Basse', 'Kobber', 'Kvik', 'Trofast', 'Tekop', 'Fiffi'],
     },
+    bat: {
+      describe: ['Flagrende', 'Pibende', 'Søvnige', 'Hængende', 'Kvikke', 'Svirrende', 'Fnisende'],
+      name: ['Flora', 'Frede', 'Pip', 'Pernille', 'Svend', 'Hugo', 'Kaj'],
+    },
+    mole: {
+      describe: ['Gravende', 'Gnavne', 'Mumlende', 'Støvede', 'Snusende', 'Morske', 'Klodsede'],
+      name: ['Gunnar', 'Grete', 'Muld', 'Mona', 'Søren', 'Svante', 'Kalle'],
+    },
+    silverDog: {
+      describe: ['Brummende', 'Våde', 'Store', 'Sølvblanke', 'Knurrende', 'Tunge', 'Mumlende'],
+      name: ['Bjørn', 'Valde', 'Sølv', 'Sigurd', 'Kvist', 'Tordis', 'Møllehjul'],
+    },
   },
   /** The adventure: its journey, film, map, chests and end. */
   adventure: {
-    start: 'Start eventyret',
+    /** Where the adventure begins: the first chapter, or one cleared up to. */
+    start: (chapter: number) =>
+      chapter === 1 ? 'Start eventyret' : `Start kapitel ${formatNumber('da', chapter)}`,
     resume: 'Fortsæt eventyret',
-    restart: 'Start eventyret forfra',
+    restart: 'Start kapitlet forfra',
     restartQuestion:
-      'Vil I starte eventyret forfra? Skattene fra denne tur er væk, men mønterne i pungene bliver.',
+      'Vil I starte kapitlet forfra? Skattene fra denne tur er væk, men mønterne i pungene bliver.',
     yesRestart: 'Ja, start forfra',
     quickFight: 'En hurtig kamp',
     trials: 'Prøv dele af spillet',
@@ -196,16 +235,33 @@ const da = {
       dog: 'Kobberhunden med øjne så store som tekopper springer frem og knurrer. Helten holder godbidden frem, hunden undrer sig, men knurrer igen.',
       tree: 'Heltene og deres ven kobberhunden kommer til det hule træ. Hunden gør ad hullet, og nede i mørket lyser to øjne.',
       down: 'Heltene tager mod til sig og springer ned i hullet, én efter én, og hunden springer efter. Fortsættes …',
+      land: 'Bum! Heltene lander nede i en mørk hule under træet, og kobberhunden lander efter dem. De rejser sig og ryster støvet af.',
+      wheel:
+        'Langt inde knirker et møllehjul i en bæk, og bag det lyser to store øjne. Helten undrer sig, og kobberhunden logrer.',
+      bat: 'En sur flagermus flagrer frem og skriger ad heltene. Helten gør sig klar.',
+      stuck:
+        'Sølvhunden peger på møllehjulet: dens knogle sidder fast i det. Derfor var den så sur. Helten nikker.',
+      free: 'Helten løber hen til hjulet og hiver knoglen fri. Sølvhunden springer efter den, glad, og kobberhunden logrer med.',
+      gold: 'Sølvhunden viser, hvad der venter længere nede: guldhunden, den største af dem alle. Heltene gør sig klar. Fortsættes …',
+      washed:
+        'Ved vandfaldet stiger bækken med et brøl. En bølge skyller ind over heltene, og strømmen fører dem tilbage til vejkrydset. Bag dem står vejen under vand.',
     } satisfies Record<Telling, string>,
   },
   map: {
-    label: 'Kortet over skoven, fra vejen op til det hule træ.',
-    /** How many steps are left to the hollow tree, the fewest. */
-    left: (count: number) => `${formatNumber('da', count)} skridt til det hule træ`,
+    label: {
+      copper: 'Kortet over skoven, fra vejen op til det hule træ.',
+      silver: 'Kortet over hulen under det hule træ, fra hvor heltene landede op til sølvsalen.',
+    } satisfies Record<ChapterId, string>,
+    /** Where each chapter's road leads. */
+    goal: { copper: 'det hule træ', silver: 'sølvsalen' } satisfies Record<ChapterId, string>,
+    /** How many steps are left to the chapter's goal, the fewest. */
+    left: (count: number, goal: string) => `${formatNumber('da', count)} skridt til ${goal}`,
     fight: (the: string) => `Gå videre og kæmp mod ${the}`,
     tough: (strong: string) => `Gå videre og kæmp mod ${strong}`,
     chest: 'Gå hen til kisten',
-    boss: (the: string) => `Gå til det hule træ og kæmp mod ${the}`,
+    /** An unknown road, a "?": no one knows what is behind it. */
+    unknown: 'Tag den ukendte vej og se, hvad der venter',
+    boss: (the: string, goal: string) => `Gå til ${goal} og kæmp mod ${the}`,
   },
   chest: {
     open: 'Åbn kisten',
@@ -232,10 +288,18 @@ const da = {
     using: (who: string, name: string) => `${who} bruger ${name.toLowerCase()}`,
   },
   end: {
-    title: 'Kapitel 1 er klaret!',
-    text: 'Heltene er sprunget ned i det hule træ. Næste kapitel kommer snart.',
+    title: (chapter: number) => `Kapitel ${formatNumber('da', chapter)} er klaret!`,
+    text: {
+      copper: 'Heltene er sprunget ned i det hule træ.',
+      silver: 'Sølvhunden har fået sin knogle igen og er blevet jeres ven.',
+    } satisfies Record<ChapterId, string>,
     found: 'Skattene I fandt',
-    next: 'Kapitel 2: sølvhunden venter, låst indtil videre',
+    /** The next chapter's dog: open to go on to, or the one still to come, locked. */
+    next: {
+      copper: 'Kapitel 2: sølvhunden venter',
+      silver: 'Kapitel 3: guldhunden venter, låst indtil videre',
+    } satisfies Record<ChapterId, string>,
+    onward: (chapter: number) => `Videre til kapitel ${formatNumber('da', chapter)}`,
     home: 'Til start',
     again: 'Spil kapitlet igen',
   },
@@ -342,6 +406,14 @@ export const text: Translations<typeof da> = {
         facing: 'a grumpy dog with eyes as big as teacups',
         strong: 'a strong copper dog',
       },
+      bat: { the: 'the bat', its: 'the bat’s', facing: 'a grumpy bat', strong: 'a strong bat' },
+      mole: { the: 'the mole', its: 'the mole’s', facing: 'a cross mole', strong: 'a strong mole' },
+      silverDog: {
+        the: 'the silver dog',
+        its: 'the silver dog’s',
+        facing: 'a grumpy dog with eyes as big as mill wheels',
+        strong: 'a strong silver dog',
+      },
     },
     stakeDodge: (its) => `Right: you dodge ${its} attack`,
     stakeRight: (the) => `Right: your stroke hits ${the}`,
@@ -356,7 +428,8 @@ export const text: Translations<typeof da> = {
       `${genitive('en', name)} purse: ${formatNumber('en', count)} ${plural('en', count, { one: 'coin', other: 'coins' })}`,
     stakeWrong: (hearts) =>
       `Wrong: ${formatNumber('en', hearts)} ${plural('en', hearts, { one: 'heart', other: 'hearts' })} less`,
-    fightLabel: (facing) => `The hero faces ${facing} in the forest clearing.`,
+    fightLabel: (facing, where) => `The hero faces ${facing} ${where}.`,
+    where: { forest: 'in the forest clearing', cave: 'in the cave under the hollow tree' },
     hearts: (left, of) =>
       `The hero’s hearts: ${formatNumber('en', left)} of ${formatNumber('en', of)}`,
     lives: (its, count) => `${capital('en', its)} lives: ${formatNumber('en', count)}`,
@@ -396,13 +469,26 @@ export const text: Translations<typeof da> = {
         describe: ['Grumpy', 'Growly', 'Scruffy', 'Sniffy', 'Huffy', 'Bouncy', 'Barky'],
         name: ['Biscuit', 'Buster', 'Copper', 'Patch', 'Rusty', 'Teacup', 'Bramble'],
       },
+      bat: {
+        describe: ['Flappy', 'Squeaky', 'Sleepy', 'Dangly', 'Zippy', 'Fluttery', 'Giggly'],
+        name: ['Flo', 'Fred', 'Squeak', 'Zed', 'Dot', 'Gil', 'Pip'],
+      },
+      mole: {
+        describe: ['Digging', 'Dusty', 'Mumbling', 'Grumbly', 'Sniffy', 'Muddy', 'Clumsy'],
+        name: ['Doug', 'Dora', 'Monty', 'Gus', 'Midge', 'Sid', 'Clem'],
+      },
+      silverDog: {
+        describe: ['Soggy', 'Silver', 'Big', 'Growly', 'Rumbly', 'Mighty', 'Heavy'],
+        name: ['Sterling', 'Bruno', 'Silver', 'Gus', 'Moose', 'Rumble', 'Millwheel'],
+      },
     },
     adventure: {
-      start: 'Start the adventure',
+      start: (chapter) =>
+        chapter === 1 ? 'Start the adventure' : `Start chapter ${formatNumber('en', chapter)}`,
       resume: 'Go on with the adventure',
-      restart: 'Start the adventure again',
+      restart: 'Start the chapter again',
       restartQuestion:
-        'Start the adventure again? The treasures from this journey are gone, but the coins in the purses stay.',
+        'Start the chapter again? The treasures from this journey are gone, but the coins in the purses stay.',
       yesRestart: 'Yes, start again',
       quickFight: 'A quick fight',
       trials: 'Try parts of the game',
@@ -422,16 +508,32 @@ export const text: Translations<typeof da> = {
         dog: 'The copper dog, with eyes as big as teacups, bursts out, growling. The hero holds out the treat; the dog wonders, but growls again.',
         tree: 'The heroes and their friend the copper dog come to the hollow tree. The dog barks at the hole, and down in the dark two eyes glint.',
         down: 'The heroes take heart and jump down the hole, one after another, and the dog jumps after them. To be continued …',
+        land: 'Bump! The heroes land in a dark cave under the tree, and the copper dog lands after them. They get up and shake off the dust.',
+        wheel:
+          'Far inside, a mill wheel creaks in a stream, and behind it two big eyes glint. The hero wonders, and the copper dog wags its tail.',
+        bat: 'A grumpy bat flutters out and squeaks at the heroes. The hero gets ready.',
+        stuck:
+          'The silver dog points at the mill wheel: its bone is stuck in it. That is why it was so grumpy. The hero nods.',
+        free: 'The hero runs to the wheel and pulls the bone free. The silver dog bounds after it, glad, and the copper dog wags along.',
+        gold: 'The silver dog shows what waits further down: the gold dog, the biggest of them all. The heroes get ready. To be continued …',
+        washed:
+          'By the waterfall the stream rises with a roar. A wave splashes over the heroes, and the current carries them back to the fork. Behind them, the road is under water.',
       },
     },
     map: {
-      label: 'The map of the forest, from the road up to the hollow tree.',
-      left: (count) =>
-        `${formatNumber('en', count)} ${plural('en', count, { one: 'step', other: 'steps' })} to the hollow tree`,
+      label: {
+        copper: 'The map of the forest, from the road up to the hollow tree.',
+        silver:
+          'The map of the cave under the hollow tree, from where the heroes landed up to the silver hall.',
+      },
+      goal: { copper: 'the hollow tree', silver: 'the silver hall' },
+      left: (count, goal) =>
+        `${formatNumber('en', count)} ${plural('en', count, { one: 'step', other: 'steps' })} to ${goal}`,
       fight: (the) => `Go on and fight ${the}`,
       tough: (strong) => `Go on and fight ${strong}`,
       chest: 'Go to the chest',
-      boss: (the) => `Go to the hollow tree and fight ${the}`,
+      unknown: 'Take the unknown road and see what waits',
+      boss: (the, goal) => `Go to ${goal} and fight ${the}`,
     },
     chest: {
       open: 'Open the chest',
@@ -456,10 +558,17 @@ export const text: Translations<typeof da> = {
       using: (who, name) => `${who} uses the ${name.toLowerCase()}`,
     },
     end: {
-      title: 'Chapter 1 is done!',
-      text: 'The heroes have jumped down the hollow tree. The next chapter comes soon.',
+      title: (chapter) => `Chapter ${formatNumber('en', chapter)} is done!`,
+      text: {
+        copper: 'The heroes have jumped down the hollow tree.',
+        silver: 'The silver dog has its bone back and is your friend now.',
+      },
       found: 'The treasures you found',
-      next: 'Chapter 2: the silver dog waits, locked for now',
+      next: {
+        copper: 'Chapter 2: the silver dog waits',
+        silver: 'Chapter 3: the gold dog waits, locked for now',
+      },
+      onward: (chapter) => `On to chapter ${formatNumber('en', chapter)}`,
       home: 'Back to the start',
       again: 'Play the chapter again',
     },

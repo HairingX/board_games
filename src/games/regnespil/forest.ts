@@ -1,9 +1,13 @@
 import floor from '../../../assets/ninja-adventure/Backgrounds/Tilesets/TilesetFloor.png';
 import nature from '../../../assets/ninja-adventure/Backgrounds/Tilesets/TilesetNature.png';
-import type { Scene, Thing } from '../../lib/scene/scene';
+import type { Effect, Scene, Thing } from '../../lib/scene/scene';
+import { caveGround, caveSheets, caveThings, millThings, millWheel } from './cave';
 
 /** The pictures the forest is drawn from, all from the Ninja Adventure pack. */
 export const forestSheets = { floor, nature } as const;
+
+/** The pictures every place is drawn from: the forest's, and the cave's mill wheel. */
+export const placeSheets = { ...forestSheets, ...caveSheets } as const;
 
 /** Plain grass, and grass with a little leaf or two in it, in the floor tiles. */
 const g = [0, 12] as const;
@@ -62,11 +66,32 @@ const hollowTree: readonly Thing[] = [
   { sheet: 'nature', cut: { x: 112, y: 208, width: 16, height: 16 }, ...holeAt },
 ];
 
-/** Where a fight or a film takes place: the clearing, or the clearing by the hollow tree. */
-export type Scenery = 'clearing' | 'tree';
+/**
+ * Where a fight or a film takes place: the clearing, or the clearing by the hollow tree, in the
+ * forest; the cave under it, or its silver hall with the mill wheel.
+ */
+export type Scenery = 'clearing' | 'tree' | 'cave' | 'mill';
 
-/** What stands in each place. */
-export const sceneries: Readonly<Record<Scenery, readonly Thing[]>> = {
-  clearing: forest.things,
-  tree: [...forest.things.filter((thing) => thing.x < 100 || thing.y > 40), ...hollowTree],
+/** The land a place is in, which gives the frame of the screen's top bar its look. */
+export type Land = 'forest' | 'cave';
+
+/** A place: its land, its ground, what stands on it, and what moves there for good. */
+export interface Setting {
+  land: Land;
+  ground: Scene['ground'];
+  things: readonly Thing[];
+  effects: readonly Effect[];
+}
+
+/** Each place, as it is set. */
+export const sceneries: Readonly<Record<Scenery, Setting>> = {
+  clearing: { land: 'forest', ground: forest.ground, things: forest.things, effects: [] },
+  tree: {
+    land: 'forest',
+    ground: forest.ground,
+    things: [...forest.things.filter((thing) => thing.x < 100 || thing.y > 40), ...hollowTree],
+    effects: [],
+  },
+  cave: { land: 'cave', ground: caveGround, things: caveThings, effects: [] },
+  mill: { land: 'cave', ground: caveGround, things: millThings, effects: [millWheel] },
 };

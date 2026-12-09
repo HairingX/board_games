@@ -4,6 +4,7 @@ import goodTime from '../../../assets/ninja-adventure/Audio/Musics/20 - Good Tim
 import adventureBegins from '../../../assets/ninja-adventure/Audio/Musics/1 - Adventure Begin.m4a';
 import mystical from '../../../assets/ninja-adventure/Audio/Musics/13 - Mystical.m4a';
 import road from '../../../assets/ninja-adventure/Audio/Musics/23 - Road.m4a';
+import cave from '../../../assets/ninja-adventure/Audio/Musics/2 - The Cave.m4a';
 import secret from '../../../assets/ninja-adventure/Audio/Jingles/Secret1.m4a';
 import whoosh from '../../../assets/ninja-adventure/Audio/Sounds/Whoosh & Slash/Whoosh.m4a';
 import hit from '../../../assets/ninja-adventure/Audio/Sounds/Hit & Impact/Hit1.m4a';
@@ -92,6 +93,8 @@ export const music = {
   ends: mixed(mystical, -13.6, loudness.music),
   /** On the map, walking the road. */
   road: mixed(road, -14.5, loudness.music),
+  /** In the cave under the hollow tree: its film, its map and its chests. */
+  cave: mixed(cave, -13.6, loudness.music),
 } as const;
 
 /** How long the victory's jingle lasts, in seconds, before the victory's music takes over. */

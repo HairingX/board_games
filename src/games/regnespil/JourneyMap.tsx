@@ -12,16 +12,9 @@ import { sound as defaultSound, type SoundEngine } from '../../lib/sound/engine'
 import { SceneCanvas, type LoadPicture } from '../../ui/SceneCanvas';
 import { common } from '../../ui/text';
 import { shopPicture, topFrames } from './art';
+import { sceneries } from './forest';
 import { heroFaces, type Hero } from './heroes';
-import {
-  ahead,
-  copperChapter,
-  isTough,
-  stepsLeft,
-  type Chapter,
-  type Journey,
-  type Step,
-} from './journey';
+import { ahead, chapterOf, isTough, stepAt, stepsLeft, type Journey, type Step } from './journey';
 import { heroesAt, mapScene, mapSheets, markOver, walkSeconds, type Walk } from './map';
 import { monsters } from './monsters';
 import { sounds } from './sounds';
@@ -38,7 +31,6 @@ interface Props {
   onShop: () => void;
   onBack: () => void;
   aside?: ReactNode;
-  chapter?: Chapter;
   sound?: SoundEngine;
   /** The page's clock in seconds; the tests give their own. */
   now?: () => number;
@@ -66,7 +58,6 @@ export function JourneyMap({
   onShop,
   onBack,
   aside,
-  chapter = copperChapter,
   sound = defaultSound,
   now = pageClock,
   load,
@@ -74,6 +65,8 @@ export function JourneyMap({
   const t = useMessages(text);
   const c = useMessages(common);
   const [walk, setWalk] = useState<Walk>();
+  const chapter = chapterOf(journey);
+  const goal = t.map.goal[chapter.id];
   const scene = useMemo(
     () => mapScene(journey, heroes, walk, chapter),
     [journey, heroes, walk, chapter],
@@ -99,20 +92,21 @@ export function JourneyMap({
     (step): step is Extract<Step, { foe: unknown }> =>
       step.next.length === 0 && step.kind !== 'chest',
   ) as Extract<Step, { foe: unknown }>;
-  const here = chapter.steps[journey.at] as Step;
+  const here = stepAt(journey, journey.at);
 
   /** What going to a step means, said to whoever cannot see it. */
   const goTo = (step: Step): string => {
     if (step.kind === 'chest') return t.map.chest;
+    if (step.kind === 'unknown') return t.map.unknown;
     const called = t.foes[step.foe];
-    if (step.kind === 'boss') return t.map.boss(called.the);
+    if (step.kind === 'boss') return t.map.boss(called.the, goal);
     return isTough(step) ? t.map.tough(called.strong) : t.map.fight(called.the);
   };
 
   /** The heroes setting out for a step ahead, with a sound under the finger. */
   const go = (id: string): void => {
     void sound.effect(sounds.choose.url, sounds.choose.gain);
-    const step = chapter.steps[id] as Step;
+    const step = stepAt(journey, id);
     setWalk({ to: id, at: now(), lasts: walkSeconds(heroesAt(here), heroesAt(step)) });
   };
 
@@ -125,7 +119,7 @@ export function JourneyMap({
     return { x: feet.x + 8, y: feet.y - 1 };
   };
   const start = pinOver(here);
-  const pin = walk ? pinOver(chapter.steps[walk.to] as Step) : start;
+  const pin = walk ? pinOver(stepAt(journey, walk.to)) : start;
 
   const overlay = (
     <div className="rs-hud">
@@ -148,7 +142,7 @@ export function JourneyMap({
         <img src={heroFaces[heroes[0] as Hero]} alt="" />
       </span>
       {ahead(journey, chapter).map((id) => {
-        const step = chapter.steps[id] as Step;
+        const step = stepAt(journey, id);
         const mark = markOver(step);
         // The button covers what stands at the step, from the marker's tip to its feet.
         const middle = (mark.y + step.y + 16) / 2;
@@ -185,11 +179,14 @@ export function JourneyMap({
 
   return (
     <section className="rs-fight rs-map">
-      <header className="rs-topbar" style={{ borderImageSource: `url("${topFrames.forest}")` }}>
+      <header
+        className="rs-topbar"
+        style={{ borderImageSource: `url("${topFrames[sceneries[chapter.scenery].land]}")` }}
+      >
         <button type="button" className="game-header-button" aria-label={c.back} onClick={onBack}>
           <span aria-hidden="true">‹</span>
         </button>
-        <p className="rs-progress" role="img" aria-label={t.map.left(left)}>
+        <p className="rs-progress" role="img" aria-label={t.map.left(left, goal)}>
           {journey.done.map((id) => (
             <span key={id} className="rs-progress-pip" data-done="true" />
           ))}
@@ -217,7 +214,7 @@ export function JourneyMap({
         <SceneCanvas
           scene={scene}
           sheets={mapSheets}
-          label={t.map.label}
+          label={t.map.label[chapter.id]}
           overlay={overlay}
           fit="box"
           {...(load ? { load } : {})}

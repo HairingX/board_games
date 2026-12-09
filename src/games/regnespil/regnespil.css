@@ -1413,7 +1413,7 @@
   image-rendering: pixelated;
 }
 
-/* The next chapter's dog, a dark shape for now, and a lock. */
+/* The next chapter's dog, a dark shape with a lock until there is a chapter for it. */
 .rs-end-next {
   display: flex;
   gap: var(--space-2);
@@ -1422,12 +1422,15 @@
 }
 
 .rs-end-next-dog {
-  width: 72px;
   height: 68px;
   background-position: 0 0;
-  background-size: 144px 68px;
   image-rendering: pixelated;
   filter: brightness(0.15);
+}
+
+/* The next chapter's dog, open to go on to: as it is, no dark shape. */
+.rs-end-next[data-open='true'] .rs-end-next-dog {
+  filter: none;
 }
 
 .rs-end-next figcaption {

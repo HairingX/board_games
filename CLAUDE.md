@@ -725,13 +725,14 @@ game builds on them, and everything must stay smooth on a phone.
 - The story is _Fyrtøjet_, as the owner asked for it to be made (`docs/regnespil-story.md`,
   concept A, our own retelling of H.C. Andersen's public-domain tale): the dogs are grumpy,
   not wicked, and are won over, not beaten. Only public-domain tales may give plot, names or
-  characters; modern franchises only lessons in how to tell. Its later chapters (the silver
-  and gold dogs, the old woman's cold stove) are still the proposal's, to be decided.
+  characters; modern franchises only lessons in how to tell. Chapters 1 (the copper dog)
+  and 2 (the silver dog) are built; the later ones (the gold dog, the old woman's cold stove)
+  are still the proposal's, to be decided.
 - The adventure, as the owner asked, so the players are drawn in as games do it: "Start
   eventyret" on the setup begins a journey (`journey.ts`, saved per group of players under
   `regnespil/eventyr/rejse/…` after every step, its fights under `regnespil/eventyr/kamp/…`
   with the step they are at), and the setup then offers "Fortsæt eventyret" and "Start
-  eventyret forfra", which asks first; "En hurtig kamp" and the giant slime stay there to try.
+  kapitlet forfra", which asks first; "En hurtig kamp" and the giant slime stay there to try.
   The adventure's steps share one address (`#/spil/regnespil/<players>/eventyr`): a story goes
   one way, so the back gesture leaves it for the setup, and it opens again where it stands.
   - First a film of about half a minute (`film.ts`, `Film.tsx`), told in shots on the puppet
@@ -790,16 +791,42 @@ game builds on them, and everything must stay smooth on a phone.
   - At the hollow tree the giant slime, fought by the tree (the `tree` scenery in
     `forest.ts`); beaten, a film shows the heroes and the dog at the tree, the dog barking at
     the hole, the camera going close as eyes glint in the dark, the heroes starting, then
-    diving down it one by one (the `dive` act) and the dog after them, the hole left glinting, and "Kapitel 1 er klaret!" shows the treasures found, the next chapter's
-    silver dog as a dark shape with a lock, "Til start", and, quieter, the chapter again
-    (`JourneyEnd.tsx`). The quick fight, the giant slime and the listening test are folded
+    diving down it one by one (the `dive` act) and the dog after them, the hole left
+    glinting, and "Kapitel 1 er klaret!" shows the treasures found, the next chapter's silver
+    dog in the open, "Videre til kapitel 2", "Til start", and, quieter, the chapter again
+    (`JourneyEnd.tsx`).
+  - Chapters (`chapters` in `journey.ts`), as the owner asked ("Lav kapitel 2 med
+    sølvhunden"): each a journey of its own, begun with no treasures, the journey keeping its
+    `chapter` and the last chapter the players have `cleared`; once one is cleared the next
+    opens, from its end ("Videre til kapitel 2") or the setup ("Start kapitel 2"), and a
+    journey saved before there were chapters goes through the first. Chapter 2, the cave under
+    the hollow tree (`cave.ts`: a floor of the pack's dungeon tiles, walls of rock, crystals, a
+    stream with a turning mill wheel and waterfalls; its top frame stone, its music "2 - The
+    Cave"): a film of about fifteen seconds (`cavePrologue`) where the heroes and the copper
+    dog land with a bump, see a mill wheel with two great eyes glinting behind it, and a bat,
+    woken, starts the first fight; a map past bats (`BlueBat`, a fairy's voice) and moles
+    (`Mole`), a fork with a detour past a tougher mole to a chest and the "?" road (below), up
+    to the silver hall, where the silver dog (the pack's white dog, three times its size, a
+    troll's voice, at least six treats) is won over by the mill wheel, as the copper dog was,
+    its chest opening. Its end's film (`caveEpilogue`): the dog shows its bone stuck in the
+    wheel, the hero tugs it free, the dog leaps for joy and shows the gold dog further down,
+    still a dark shape; "Kapitel 2 er klaret!" with the gold dog locked.
+  - The "?" road, as the owner decided and asked ("husk nu der med sidevejen"): a road at the
+    cave's fork whose end is a floating question mark, never saying what is behind it until
+    taken; drawn once from the journey's seed (`unknownAt`): a chest just round the corner, a
+    monster half again as tough, a mega monster (twice its size, `megaSize`, three times as
+    tough, a boss's coins), or, twice as likely, a stretch of its own (`hidden` steps, not on
+    the map until found) ending at a chest by a waterfall, where a film (`washedAway`) sweeps
+    the heroes and their dog away (the journey's `washed` scene) and back to the fork
+    (`washedBack`, from the step's `back`), the road to the "?" then flooded, puddles rippling
+    along it. Nothing bought or earned is lost. The quick fight, the giant slime and the listening test are folded
     away on the setup under "Prøv dele af spillet", only for the owner to try parts of the
     game: nothing of them is kept, as the owner decided ("Det er ren test"), so a fight tried
     is begun afresh every time and its coins never reach a purse.
   - Each screen has its music, chosen by the game (`Regnespil.tsx`), a fight its own as it
     begins (`Fight.tsx`): the film the pack's "1 - Adventure Begin", the map and chests "23 -
-    Road", fights "17 - Fight", the end "13 - Mystical", chosen by their titles, for the owner
-    to hear. A journey's fight is saved with its journey (`fightPlaceOf`), so a journey begun
+    Road", fights "17 - Fight", the end "13 - Mystical", and in the cave "2 - The Cave" for
+    its films, map and chests, chosen by their titles, for the owner to hear. A journey's fight is saved with its journey (`fightPlaceOf`), so a journey begun
     again never goes on with the fight of the one before.
 - The stage is the forest clearing (`forest.ts`, `clearing.ts`), ten tiles by nine. A big
   monster stands with its front where the slime's is and its feet on the same ground, however

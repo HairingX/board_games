@@ -79,6 +79,15 @@ From `docs/regnespil-research.md` and the wider literature on games for learning
   whole stretch of its own that leads back to where it left, the road then closed behind (a
   tree fallen across it, or flooded by the waterfall that washed the heroes back). A "?" may be
   unlucky but never takes what was bought or earned.
+- **Built (chapter 2, December 2026).** The cave's fork has a third road, a "?" along the
+  stream (`gåde` in `journey.ts`), a question mark floating over its end. What is behind it is
+  drawn once from the journey's seed (`unknownAt`), the same each time it is opened: a chest
+  just round the corner, a monster half again as tough, a mega monster (a bat or a mole drawn
+  twice its size, three times as tough, with a boss's coins), or, twice as likely as each, a
+  stretch of its own: a bat in the deep, then a chest by a waterfall, where a film shows the
+  stream rising and sweeping the heroes and their dog away (`washedAway`), back to the fork,
+  the road to the "?" flooded behind them, puddles rippling along it. Nothing bought or earned
+  is lost; the stretch's steps are not seen on the map until it is found.
 
 ### The shop
 
@@ -661,3 +670,7 @@ Kept as close to the owner's words as possible, newest last, so none is forgotte
   weapons.)
 - Regnespil can start over from the beginning; how is up to the build. All play data for the
   game may be blanked, since it was only a test.
+- Chapter 2 with the silver dog. Make sure the story makes sense, that it is good. And remember
+  the side road we talked about: one can take a side road out to some area, which then washes
+  one back or something like it, and closes the road afterwards. We have not made the full
+  experience yet.
