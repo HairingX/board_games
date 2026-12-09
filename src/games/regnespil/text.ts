@@ -1,7 +1,7 @@
 import { capital, formatNumber, genitive, plural } from '../../i18n/format';
 import type { Translations } from '../../i18n/locales';
 import type { Hero } from './heroes';
-import type { Land } from './forest';
+import type { Scenery } from './forest';
 import type { ChapterId } from './journey';
 import type { Foe } from './monsters';
 import type { Treasure } from './treasures';
@@ -144,11 +144,13 @@ const da = {
   stakeWrong: (hearts: number) =>
     `Forkert: ${formatNumber('da', hearts)} ${plural('da', hearts, { one: 'hjerte', other: 'hjerter' })} mindre`,
   fightLabel: (facing: string, where: string) => `Helten står over for ${facing} ${where}.`,
-  /** Where a fight is, in each land. */
-  where: { forest: 'i skovens lysning', cave: 'i hulen under det hule træ' } satisfies Record<
-    Land,
-    string
-  >,
+  /** Where a fight takes place, said to whoever cannot see it. */
+  where: {
+    clearing: 'i skovens lysning',
+    tree: 'ved det hule træ',
+    cave: 'i hulen under det hule træ',
+    mill: 'i sølvsalen ved møllehjulet',
+  } satisfies Record<Scenery, string>,
   hearts: (left: number, of: number) =>
     `Heltens hjerter: ${formatNumber('da', left)} af ${formatNumber('da', of)}`,
   lives: (its: string, count: number) => `${capital('da', its)} liv: ${formatNumber('da', count)}`,
@@ -235,10 +237,10 @@ const da = {
       dog: 'Kobberhunden med øjne så store som tekopper springer frem og knurrer. Helten holder godbidden frem, men hunden knurrer igen.',
       tree: 'Heltene og deres ven kobberhunden kommer til det hule træ. Hunden gør ad hullet, og nede i mørket lyser to øjne.',
       down: 'Heltene tager mod til sig og springer ned i hullet, én efter én, og hunden springer efter. Fortsættes …',
-      land: 'Bum! Heltene lander nede i en mørk hule under træet, og kobberhunden lander efter dem. De rejser sig, lidt svimle, og jubler.',
+      land: 'Bum! Heltene lander nede i en mørk hule under træet, og kobberhunden lander efter dem. De rejser sig, lidt svimle, og jubler. Oppe under loftet sover en flagermus.',
       wheel:
         'Langt inde drejer et møllehjul i en bæk, og bag det lyser to store øjne. Helten bliver bekymret, men kobberhunden logrer.',
-      bat: 'En sur flagermus flagrer frem og piber ad heltene. Helten gør sig klar.',
+      bat: 'Bumpet har vækket flagermusen. Den flagrer sur frem og piber ad heltene. Helten gør sig klar.',
       stuck:
         'Sølvhunden peger på møllehjulet: dens pind, som den leger med, sidder fast i det. Derfor var den så sur. Helten nikker.',
       free: 'Helten løber hen til hjulet og hiver pinden fri. Sølvhunden springer efter den, glad, og kobberhunden logrer med.',
@@ -430,7 +432,12 @@ export const text: Translations<typeof da> = {
     stakeWrong: (hearts) =>
       `Wrong: ${formatNumber('en', hearts)} ${plural('en', hearts, { one: 'heart', other: 'hearts' })} less`,
     fightLabel: (facing, where) => `The hero faces ${facing} ${where}.`,
-    where: { forest: 'in the forest clearing', cave: 'in the cave under the hollow tree' },
+    where: {
+      clearing: 'in the forest clearing',
+      tree: 'by the hollow tree',
+      cave: 'in the cave under the hollow tree',
+      mill: 'in the silver hall by the mill wheel',
+    },
     hearts: (left, of) =>
       `The hero’s hearts: ${formatNumber('en', left)} of ${formatNumber('en', of)}`,
     lives: (its, count) => `${capital('en', its)} lives: ${formatNumber('en', count)}`,
@@ -509,10 +516,10 @@ export const text: Translations<typeof da> = {
         dog: 'The copper dog, with eyes as big as teacups, bursts out, growling. The hero holds out the treat, but the dog growls again.',
         tree: 'The heroes and their friend the copper dog come to the hollow tree. The dog barks at the hole, and down in the dark two eyes glint.',
         down: 'The heroes take heart and jump down the hole, one after another, and the dog jumps after them. To be continued …',
-        land: 'Bump! The heroes land in a dark cave under the tree, and the copper dog lands after them. They get up, a little dizzy, and cheer.',
+        land: 'Bump! The heroes land in a dark cave under the tree, and the copper dog lands after them. They get up, a little dizzy, and cheer. Up under the roof, a bat is asleep.',
         wheel:
           'Far inside, a mill wheel turns in a stream, and behind it two big eyes glint. The hero grows worried, but the copper dog wags its tail.',
-        bat: 'A grumpy bat flutters out and squeaks at the heroes. The hero gets ready.',
+        bat: 'The bump has woken the bat. It flutters out, grumpy, and squeaks at the heroes. The hero gets ready.',
         stuck:
           'The silver dog points at the mill wheel: its stick, the one it plays with, is stuck in it. That is why it was so grumpy. The hero nods.',
         free: 'The hero runs to the wheel and pulls the stick free. The silver dog bounds after it, glad, and the copper dog wags along.',

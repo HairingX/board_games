@@ -113,6 +113,9 @@ describe('the films', () => {
   it('film the second chapter in the cave at night, the silver dog showing its stick and the gold dog', () => {
     const cave = [...cavePrologue, ...caveEpilogue, ...washedAway];
     expect(cave.map((shot) => shot.scene(100, ['Knight']).light)).toEqual(cave.map(() => 'night'));
+    // The bat hangs asleep as the heroes land, and the bump wakes it.
+    const land = (cavePrologue[0] as Shot).scene(100, ['Knight']);
+    expect(land.figures.find((figure) => figure.sheet === 'bat')?.sign?.sheet).toBe('sleepy');
     const wheel = (cavePrologue[1] as Shot).scene(100, ['Knight']);
     expect(wheel.effects?.some((effect) => effect.sheet === 'mill')).toBe(true);
     expect(

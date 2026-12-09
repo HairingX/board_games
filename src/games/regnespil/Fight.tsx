@@ -892,7 +892,7 @@ export function Fight({
         <SceneCanvas
           scene={scene}
           sheets={clearingSheets}
-          label={t.fightLabel(called.facing, t.where[sceneries[scenery].land])}
+          label={t.fightLabel(called.facing, t.where[scenery])}
           overlay={overlay}
           fit="box"
           {...(load ? { load } : {})}

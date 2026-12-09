@@ -246,7 +246,7 @@ describe('the messages that are made from values', () => {
       'Right: the copper dog gets a treat and cheers up',
     );
     expect(r.stakeFed(r.foes.slime.the)).toBe('Wrong: the slime eats berries and gets a life back');
-    expect(r.fightLabel(r.foes.copperDog.facing, r.where.forest)).toBe(
+    expect(r.fightLabel(r.foes.copperDog.facing, r.where.clearing)).toBe(
       'The hero faces a grumpy dog with eyes as big as teacups in the forest clearing.',
     );
     expect(r.fightLabel(r.foes.bat.facing, r.where.cave)).toMatch(

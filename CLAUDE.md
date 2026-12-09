@@ -818,9 +818,10 @@ game builds on them, and everything must stay smooth on a phone.
     monster half again as tough, a mega monster (twice its size, `megaSize`, three times as
     tough, a boss's coins), or, twice as likely, a stretch of its own (`hidden` steps, not on
     the map until found) ending at a chest by a waterfall, where a film (`washedAway`) sweeps
-    the heroes and their dog away, then lands them at the fork, wet but glad, the treasure safe, (the journey's `washed` scene) and back to the fork
-    (`washedBack`, from the step's `back`), the road to the "?" then flooded, puddles rippling
-    along it. Nothing bought or earned is lost. The quick fight, the giant slime and the listening test are folded
+    the heroes and their dog away (the journey's `washed` scene) and lands them back at the
+    fork, wet but glad, the treasure safe (`washedBack`, from the step's `back`), the road to
+    the "?" then flooded, puddles rippling along it. Nothing bought or earned is lost.
+  - The quick fight, the giant slime and the listening test are folded
     away on the setup under "Prøv dele af spillet", only for the owner to try parts of the
     game: nothing of them is kept, as the owner decided ("Det er ren test"), so a fight tried
     is begun afresh every time and its coins never reach a purse.

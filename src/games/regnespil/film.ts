@@ -699,26 +699,32 @@ const bigEyes = (at: number): readonly Effect[] =>
     lasts: 2.4,
   }));
 
+/** Where the bat hangs asleep under the cave's roof, up beyond where it will fight. */
+const roost = { x: slimeAt.x + 20, y: slimeAt.y - 46 };
+
+/** The bat asleep under the roof, until the bump wakes it. */
+const sleepingBat = (at: number): Figure => figure('bat', roost, 'left', { ...sign('sleepy', at) });
+
 /** Two small eyes glinting in the dark where the bat hangs, as in the hollow tree's hole. */
 const smallEyes = (at: number): readonly Effect[] =>
-  [slimeAt.x + 3, slimeAt.x + 8].map((x) => ({
+  [roost.x + 3, roost.x + 8].map((x) => ({
     sheet: 'spark',
     width: 10,
     height: 8,
     frames: 7,
     x,
-    y: slimeAt.y + 2,
+    y: roost.y + 2,
     at,
     lasts: 1.2,
   }));
 
 /**
  * The film before the second chapter, about fifteen seconds, going on from the first's end:
- * bump, bump! the heroes land in the cave under the hollow tree, the copper dog after them, and
- * shake off the dust. Far inside a mill wheel turns in the stream, and behind it two great eyes
+ * bump, bump! the heroes land in the cave under the hollow tree, the copper dog after them,
+ * dizzy, and cheer, while a bat sleeps under the roof. Far inside a mill wheel turns in the stream, and behind it two great eyes
  * glint, as big as mill wheels: the silver dog's. The hero wonders; the copper dog wags, glad to
- * be with them. Then the two small eyes that glinted in the hole glint again, close by: a bat,
- * woken by the bump, flutters out squeaking crossly, and the first fight of the cave begins.
+ * be with them. Then the two small eyes that glinted in the hole glint again, up under the roof:
+ * the bat, woken by the bump, flutters out squeaking crossly, and the first fight of the cave begins.
  */
 export const cavePrologue: readonly Shot[] = [
   {
@@ -742,6 +748,7 @@ export const cavePrologue: readonly Shot[] = [
             ],
             ...sign('heart', at + 3),
           }),
+          sleepingBat(at + 0.2),
         ],
         [],
         shoot(views.whole),
@@ -801,7 +808,12 @@ export const cavePrologue: readonly Shot[] = [
           figure('bat', slimeAt, 'left', {
             doing: 'bouncing',
             acts: [
-              { kind: 'step', at: at + 1.1, from: { x: 50, y: -40 }, lasts: 0.6 },
+              {
+                kind: 'step',
+                at: at + 1.1,
+                from: { x: roost.x - slimeAt.x, y: roost.y - slimeAt.y },
+                lasts: 0.6,
+              },
               { kind: 'charge', at: at + 3.6, reach: 10 },
             ],
             ...sign('angry', at + 1.8),
