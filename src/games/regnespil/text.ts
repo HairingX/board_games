@@ -188,7 +188,7 @@ const da = {
     },
     giantSlime: {
       describe: ['Kæmpestore', 'Vældige', 'Tunge', 'Mægtige', 'Brølende', 'Bobbede', 'Gumlende'],
-      name: ['Klatten', 'Bjarne', 'Bølle', 'Valdemar', 'Tykke Tove', 'Mogens', 'Gumme'],
+      name: ['Klatten', 'Bjarne', 'Bastian', 'Valdemar', 'Tove', 'Mogens', 'Gumme'],
     },
     copperDog: {
       describe: ['Brummende', 'Gnavne', 'Pjuskede', 'Snusende', 'Knurrende', 'Kvikke', 'Tossede'],
@@ -204,7 +204,7 @@ const da = {
     },
     silverDog: {
       describe: ['Brummende', 'Våde', 'Store', 'Sølvblanke', 'Knurrende', 'Tunge', 'Mumlende'],
-      name: ['Bjørn', 'Valde', 'Sølv', 'Sigurd', 'Kvist', 'Tordis', 'Møllehjul'],
+      name: ['Bjørn', 'Valde', 'Stella', 'Sigurd', 'Kvist', 'Tordis', 'Møllehjul'],
     },
   },
   /** The adventure: its journey, film, map, chests and end. */
@@ -228,29 +228,30 @@ const da = {
       road: 'Heltene går ad vejen gennem skoven: én, to! én, to! De møder en gammel kone med en spids hat.',
       quest:
         'Konen viser dem i billeder et stort hult træ, hvor der nede i hullet ligger et fyrtøj med en lille flamme.',
-      dogs: 'Men dernede vogter tre hunde, den ene større end den anden. Helten bliver lidt bekymret.',
+      dogs: 'Men tre hunde vogter det, den ene større end den anden. Helten bliver lidt bekymret.',
       treats:
         'Konen viser, hvordan man vinder en hund: giv den en godbid, så bliver den glad for dig. Helten holder en godbid op, og konen vinker farvel og forsvinder i en sky af røg.',
       bark: 'Det bliver stille. Så lyder et gø!',
-      dog: 'Kobberhunden med øjne så store som tekopper springer frem og knurrer. Helten holder godbidden frem, hunden undrer sig, men knurrer igen.',
+      dog: 'Kobberhunden med øjne så store som tekopper springer frem og knurrer. Helten holder godbidden frem, men hunden knurrer igen.',
       tree: 'Heltene og deres ven kobberhunden kommer til det hule træ. Hunden gør ad hullet, og nede i mørket lyser to øjne.',
       down: 'Heltene tager mod til sig og springer ned i hullet, én efter én, og hunden springer efter. Fortsættes …',
-      land: 'Bum! Heltene lander nede i en mørk hule under træet, og kobberhunden lander efter dem. De rejser sig og ryster støvet af.',
+      land: 'Bum! Heltene lander nede i en mørk hule under træet, og kobberhunden lander efter dem. De rejser sig, lidt svimle, og jubler.',
       wheel:
-        'Langt inde knirker et møllehjul i en bæk, og bag det lyser to store øjne. Helten undrer sig, og kobberhunden logrer.',
-      bat: 'En sur flagermus flagrer frem og skriger ad heltene. Helten gør sig klar.',
+        'Langt inde drejer et møllehjul i en bæk, og bag det lyser to store øjne. Helten bliver bekymret, men kobberhunden logrer.',
+      bat: 'En sur flagermus flagrer frem og piber ad heltene. Helten gør sig klar.',
       stuck:
-        'Sølvhunden peger på møllehjulet: dens knogle sidder fast i det. Derfor var den så sur. Helten nikker.',
-      free: 'Helten løber hen til hjulet og hiver knoglen fri. Sølvhunden springer efter den, glad, og kobberhunden logrer med.',
-      gold: 'Sølvhunden viser, hvad der venter længere nede: guldhunden, den største af dem alle. Heltene gør sig klar. Fortsættes …',
+        'Sølvhunden peger på møllehjulet: dens pind, som den leger med, sidder fast i det. Derfor var den så sur. Helten nikker.',
+      free: 'Helten løber hen til hjulet og hiver pinden fri. Sølvhunden springer efter den, glad, og kobberhunden logrer med.',
+      gold: 'Sølvhunden viser, hvad der venter længere nede: guldhunden, den største af dem alle, og bag den fyrtøjets flamme. Heltene gør sig klar. Fortsættes …',
       washed:
-        'Ved vandfaldet stiger bækken med et brøl. En bølge skyller ind over heltene, og strømmen fører dem tilbage til vejkrydset. Bag dem står vejen under vand.',
+        'Ved vandfaldet stiger bækken med et brøl. En bølge skyller ind over heltene og hunden, og strømmen fører dem med sig.',
+      back: 'Plask! Heltene og hunden lander tilbage ved vejkrydset, våde, men glade, med skatten i behold. Bag dem står vejen under vand.',
     } satisfies Record<Telling, string>,
   },
   map: {
     label: {
       copper: 'Kortet over skoven, fra vejen op til det hule træ.',
-      silver: 'Kortet over hulen under det hule træ, fra hvor heltene landede op til sølvsalen.',
+      silver: 'Kortet over hulen under det hule træ, fra hvor heltene landede hen til sølvsalen.',
     } satisfies Record<ChapterId, string>,
     /** Where each chapter's road leads. */
     goal: { copper: 'det hule træ', silver: 'sølvsalen' } satisfies Record<ChapterId, string>,
@@ -291,7 +292,7 @@ const da = {
     title: (chapter: number) => `Kapitel ${formatNumber('da', chapter)} er klaret!`,
     text: {
       copper: 'Heltene er sprunget ned i det hule træ.',
-      silver: 'Sølvhunden har fået sin knogle igen og er blevet jeres ven.',
+      silver: 'Sølvhunden har fået sin pind igen og er blevet jeres ven.',
     } satisfies Record<ChapterId, string>,
     found: 'Skattene I fandt',
     /** The next chapter's dog: open to go on to, or the one still to come, locked. */
@@ -463,7 +464,7 @@ export const text: Translations<typeof da> = {
       },
       giantSlime: {
         describe: ['Giant', 'Mighty', 'Massive', 'Rumbling', 'Wobbling', 'Grand', 'Gulping'],
-        name: ['Gloop', 'Moe', 'Rex', 'Wally', 'Gus', 'Big Bertha', 'Monty'],
+        name: ['Gloop', 'Moe', 'Rex', 'Wally', 'Gus', 'Bertha', 'Monty'],
       },
       copperDog: {
         describe: ['Grumpy', 'Growly', 'Scruffy', 'Sniffy', 'Huffy', 'Bouncy', 'Barky'],
@@ -479,7 +480,7 @@ export const text: Translations<typeof da> = {
       },
       silverDog: {
         describe: ['Soggy', 'Silver', 'Big', 'Growly', 'Rumbly', 'Mighty', 'Heavy'],
-        name: ['Sterling', 'Bruno', 'Silver', 'Gus', 'Moose', 'Rumble', 'Millwheel'],
+        name: ['Sterling', 'Bruno', 'Shimmer', 'Gus', 'Moose', 'Rumble', 'Millwheel'],
       },
     },
     adventure: {
@@ -501,30 +502,31 @@ export const text: Translations<typeof da> = {
         road: 'The heroes march along the road through the forest: one, two! one, two! They meet an old woman in a pointed hat.',
         quest:
           'In pictures, she shows them a big hollow tree with a tinderbox down in its hole, a little flame burning.',
-        dogs: 'But down there, three dogs keep watch, each bigger than the last. The hero grows a little worried.',
+        dogs: 'But three dogs keep it, each bigger than the last. The hero grows a little worried.',
         treats:
           'The old woman shows how to win a dog over: give it a treat, and it will love you. The hero holds a treat up, and the old woman waves goodbye and vanishes in a puff of smoke.',
         bark: 'All goes quiet. Then a bark!',
-        dog: 'The copper dog, with eyes as big as teacups, bursts out, growling. The hero holds out the treat; the dog wonders, but growls again.',
+        dog: 'The copper dog, with eyes as big as teacups, bursts out, growling. The hero holds out the treat, but the dog growls again.',
         tree: 'The heroes and their friend the copper dog come to the hollow tree. The dog barks at the hole, and down in the dark two eyes glint.',
         down: 'The heroes take heart and jump down the hole, one after another, and the dog jumps after them. To be continued …',
-        land: 'Bump! The heroes land in a dark cave under the tree, and the copper dog lands after them. They get up and shake off the dust.',
+        land: 'Bump! The heroes land in a dark cave under the tree, and the copper dog lands after them. They get up, a little dizzy, and cheer.',
         wheel:
-          'Far inside, a mill wheel creaks in a stream, and behind it two big eyes glint. The hero wonders, and the copper dog wags its tail.',
+          'Far inside, a mill wheel turns in a stream, and behind it two big eyes glint. The hero grows worried, but the copper dog wags its tail.',
         bat: 'A grumpy bat flutters out and squeaks at the heroes. The hero gets ready.',
         stuck:
-          'The silver dog points at the mill wheel: its bone is stuck in it. That is why it was so grumpy. The hero nods.',
-        free: 'The hero runs to the wheel and pulls the bone free. The silver dog bounds after it, glad, and the copper dog wags along.',
-        gold: 'The silver dog shows what waits further down: the gold dog, the biggest of them all. The heroes get ready. To be continued …',
+          'The silver dog points at the mill wheel: its stick, the one it plays with, is stuck in it. That is why it was so grumpy. The hero nods.',
+        free: 'The hero runs to the wheel and pulls the stick free. The silver dog bounds after it, glad, and the copper dog wags along.',
+        gold: 'The silver dog shows what waits further down: the gold dog, the biggest of them all, and beyond it the tinderbox’s flame. The heroes get ready. To be continued …',
         washed:
-          'By the waterfall the stream rises with a roar. A wave splashes over the heroes, and the current carries them back to the fork. Behind them, the road is under water.',
+          'By the waterfall the stream rises with a roar. A wave splashes over the heroes and the dog, and the current carries them off.',
+        back: 'Splash! The heroes and the dog land back at the fork, wet but glad, the treasure safe. Behind them, the road is under water.',
       },
     },
     map: {
       label: {
         copper: 'The map of the forest, from the road up to the hollow tree.',
         silver:
-          'The map of the cave under the hollow tree, from where the heroes landed up to the silver hall.',
+          'The map of the cave under the hollow tree, from where the heroes landed on to the silver hall.',
       },
       goal: { copper: 'the hollow tree', silver: 'the silver hall' },
       left: (count, goal) =>
@@ -561,7 +563,7 @@ export const text: Translations<typeof da> = {
       title: (chapter) => `Chapter ${formatNumber('en', chapter)} is done!`,
       text: {
         copper: 'The heroes have jumped down the hollow tree.',
-        silver: 'The silver dog has its bone back and is your friend now.',
+        silver: 'The silver dog has its stick back and is your friend now.',
       },
       found: 'The treasures you found',
       next: {

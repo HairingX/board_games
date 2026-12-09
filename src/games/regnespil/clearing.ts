@@ -28,6 +28,7 @@ import silverDog from '../../../assets/ninja-adventure/Actor/Animal/DogBlack/Spr
 import bat from '../../../assets/ninja-adventure/Actor/Monster/BlueBat/SpriteSheet.png';
 import mole from '../../../assets/ninja-adventure/Actor/Monster/Mole/Mole.png';
 import bone from '../../../assets/ninja-adventure/Items/Weapons/Bone/Sprite.png';
+import stick from '../../../assets/ninja-adventure/Items/Weapons/Stick/Sprite.png';
 import question from '../../../assets/ninja-adventure/Ui/Emote/emote23.png';
 import worried from '../../../assets/ninja-adventure/Ui/Emote/emote17.png';
 import determined from '../../../assets/ninja-adventure/Ui/Emote/emote19.png';
@@ -94,6 +95,7 @@ export const clearingSheets = {
   bat,
   mole,
   bone,
+  stick,
   question,
   worried,
   determined,

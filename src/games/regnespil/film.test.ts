@@ -30,7 +30,7 @@ describe('the films', () => {
       expect(filmLength(before)).toBeLessThan(40);
       expect(filmLength(after)).toBeLessThan(20);
     }
-    expect(filmLength(washedAway)).toBeLessThan(5);
+    expect(filmLength(washedAway)).toBeLessThan(8);
     // No shot is long enough to tire of.
     for (const shot of every) expect(shot.seconds).toBeLessThanOrEqual(10);
   });
@@ -110,17 +110,17 @@ describe('the films', () => {
     expect(gone.filter((draw) => [...party, 'dog'].includes(draw.sheet))).toEqual([]);
   });
 
-  it('film the second chapter in the cave at night, the silver dog showing its bone and the gold dog', () => {
+  it('film the second chapter in the cave at night, the silver dog showing its stick and the gold dog', () => {
     const cave = [...cavePrologue, ...caveEpilogue, ...washedAway];
     expect(cave.map((shot) => shot.scene(100, ['Knight']).light)).toEqual(cave.map(() => 'night'));
     const wheel = (cavePrologue[1] as Shot).scene(100, ['Knight']);
     expect(wheel.effects?.some((effect) => effect.sheet === 'mill')).toBe(true);
     expect(
       caveEpilogue.flatMap((shot) => shot.bubbles.map((bubble) => bubble.pictures.length)),
-    ).toEqual([1, 2]);
-    // The bone flies free of the wheel, seen close.
+    ).toEqual([1, 3]);
+    // The stick flies free of the wheel, seen close.
     const free = (caveEpilogue[1] as Shot).scene(100, ['Knight']);
-    expect(free.effects?.some((effect) => effect.sheet === 'bone' && effect.arc)).toBe(true);
+    expect(free.effects?.some((effect) => effect.sheet === 'stick' && effect.arc)).toBe(true);
     expect(free.camera?.start.zoom).toBe(2);
   });
 
@@ -131,5 +131,12 @@ describe('the films', () => {
     expect(swept.effects?.filter((effect) => effect.sheet === 'splash')).toHaveLength(4);
     const gone = drawScene(swept, 100 + shot.seconds);
     expect(gone.filter((draw) => [...party, 'dog'].includes(draw.sheet))).toEqual([]);
+  });
+
+  it('land the heroes and their dog back at the fork, wet but glad, all of them in sight', () => {
+    const party = ['Knight', 'Samurai', 'Monkey'] as const;
+    const shot = washedAway[1] as Shot;
+    const back = drawScene(shot.scene(100, party), 100 + shot.seconds);
+    expect(back.filter((draw) => [...party, 'dog'].includes(draw.sheet))).toHaveLength(4);
   });
 });

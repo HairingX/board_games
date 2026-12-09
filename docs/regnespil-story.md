@@ -281,10 +281,13 @@ under the hollow tree; far inside a mill wheel turns in the stream, two great ey
 behind it; a bat, woken by the bump, starts the first fight. The cave's map goes past bats and
 moles (`BlueBat`, `Mole`) up to the silver hall, with a "?" road along the stream (see the
 design, section 3). The silver dog is won over with treats, as the copper dog was; its chest
-opens; then, in the end's film, it shows why it was grumpy: its **bone** (a bone rather than a
-ball, as the dogs are won with treats) is stuck in the mill wheel's spokes. The hero tugs it
-free, the dog leaps for joy, and shows what waits further down: the gold dog, still a dark
-shape, chapter 3 locked. The turning wheel as a task and the splashing pounce are not built.
+opens; then, in the end's film, it shows why it was grumpy: its own **stick** to fetch (the
+pack has no ball; not a bone, which the heroes throw it as treats, so a child would ask why
+one more mattered) is stuck in the mill wheel's spokes. The hero tugs it free, the dog leaps
+for joy, and shows what waits further down: the gold dog, still a dark shape, and beyond it
+the tinderbox's flame, so the old woman's errand stays in sight; chapter 3 locked. When the
+stream washes the heroes back from the "?" road's stretch, a second shot lands them, wet but
+glad, at the fork with the treasure safe, so no child takes it for a punishment. The turning wheel as a task and the splashing pounce are not built.
 
 ### Ending (the final chapter)
 

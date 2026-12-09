@@ -105,7 +105,8 @@ export type Telling =
   | 'stuck'
   | 'free'
   | 'gold'
-  | 'washed';
+  | 'washed'
+  | 'back';
 
 /** One shot of a film. */
 export interface Shot {
@@ -165,11 +166,11 @@ const pictures = {
   silver: single(...dogs.silver, { zoom: 3, dark: true }),
   gold: single(...dogs.gold, { zoom: 4, dark: true }),
   bone: single(clearingSheets.bone, cut(0, 0, 7, 12), size(7, 12)),
-  /** The mill wheel with the silver dog's bone stuck in its spokes. */
+  /** The mill wheel with the silver dog's own stick, to fetch, stuck in its spokes. */
   stuck: {
     parts: [
       { url: clearingSheets.mill, cut: cut(0, 0, 34, 36), image: size(102, 36), x: 0, y: 0 },
-      { url: clearingSheets.bone, cut: cut(0, 0, 7, 12), image: size(7, 12), x: 14, y: 10 },
+      { url: clearingSheets.stick, cut: cut(0, 0, 3, 16), image: size(3, 16), x: 16, y: 8 },
     ],
     width: 34,
     height: 36,
@@ -764,7 +765,7 @@ export const cavePrologue: readonly Shot[] = [
           ...heroes(
             party,
             () => [],
-            (index) => (index === 0 ? sign('question', at + 3.1) : {}),
+            (index) => (index === 0 ? sign('worried', at + 3.1) : {}),
           ),
           copperFriend({
             acts: [
@@ -829,7 +830,7 @@ const silver = (doing: Partial<Figure>): Figure =>
     ...doing,
   });
 
-/** What the silver dog shows: its bone stuck in the mill wheel's spokes. */
+/** What the silver dog shows: its stick stuck in the mill wheel's spokes. */
 const stuckBubble: Bubble = {
   at: 0.6,
   lasts: 3.2,
@@ -843,20 +844,21 @@ const goldBubble: Bubble = {
   lasts: 2.8,
   speaks: silverFace,
   reveal: 0.7,
-  pictures: [pictures.down, pictures.gold],
+  // The gold dog a little smaller than in the old woman's bubble, so the flame fits beside it.
+  pictures: [pictures.down, { ...pictures.gold, zoom: 3 }, { ...pictures.flame, zoom: 2 }],
 };
 
-/** Close on the wheel and the silver dog, so the bone is seen flying between them. */
-const onBone: View = { x: millAt.x + 22, y: millAt.y + 50, zoom: 2 };
+/** Close on the wheel and the silver dog, so the stick is seen flying between them. */
+const onStick: View = { x: millAt.x + 22, y: millAt.y + 50, zoom: 2 };
 
-/** The bone flying out of the wheel as the hero tugs it free, landing before the silver dog. */
-const boneFree = (at: number): Effect => ({
-  sheet: 'bone',
-  width: 7,
-  height: 12,
+/** The stick flying out of the wheel as the hero tugs it free, landing before the silver dog. */
+const stickFree = (at: number): Effect => ({
+  sheet: 'stick',
+  width: 3,
+  height: 16,
   frames: 1,
-  x: millAt.x + 14,
-  y: millAt.y + 10,
+  x: millAt.x + 16,
+  y: millAt.y + 8,
   at,
   arc: { dx: -6, dy: 52, height: 26, seconds: 0.8 },
   lasts: 0.8,
@@ -864,8 +866,8 @@ const boneFree = (at: number): Effect => ({
 
 /**
  * The film at the second chapter's end, after the silver chest: the silver dog, won over, still
- * whimpers, and shows why it was so grumpy: its bone is stuck in the mill wheel. The hero runs
- * to the wheel and tugs it free; the bone flies out, and the silver dog leaps for joy, hearts
+ * whimpers, and shows why it was so grumpy: its stick, to fetch, is stuck in the mill wheel. The hero runs
+ * to the wheel and tugs it free; the stick flies out, and the silver dog leaps for joy, hearts
  * over its head, the copper dog wagging with it. Then it shows what waits further down: the
  * gold dog, the biggest of the three, still a dark shape. To be continued.
  */
@@ -927,7 +929,7 @@ export const caveEpilogue: readonly Shot[] = [
           }),
         ],
         [
-          boneFree(at + 0.8),
+          stickFree(at + 0.8),
           {
             sheet: 'spark',
             width: 10,
@@ -938,7 +940,7 @@ export const caveEpilogue: readonly Shot[] = [
             at: at + 0.75,
           },
         ],
-        shoot(onBone, [{ at: at + 2.3, to: views.whole }]),
+        shoot(onStick, [{ at: at + 2.3, to: views.whole }]),
       ),
     bubbles: [],
     cues: [
@@ -978,7 +980,8 @@ export const caveEpilogue: readonly Shot[] = [
 /**
  * The film at the end of a stretch behind an unknown road: by the waterfall the stream rises
  * with a roar, a wave splashes over the heroes and their dog, and they are swept away with it, to be washed
- * back where the road left from, which is flooded behind them.
+ * back where the road left from, which is flooded behind them; there they land, wet but glad,
+ * the treasure safe, and cheer, so no child takes it for a punishment.
  */
 export const washedAway: readonly Shot[] = [
   {
@@ -1023,6 +1026,43 @@ export const washedAway: readonly Shot[] = [
       { sound: 'whoosh', after: 1.4 },
     ],
     shake: 1.1,
+  },
+  {
+    seconds: 2.6,
+    tells: 'back',
+    scene: (at, party) =>
+      inCave(
+        [
+          ...heroes(
+            party,
+            (index) => [
+              { kind: 'step', at, from: { x: 90, y: -12 }, lasts: 0.5 + index * 0.15 },
+              { kind: 'cheer', at: at + 1.4 + index * 0.15 },
+            ],
+            (index) => sign('star', at + 0.8 + index * 0.1),
+          ),
+          copperFriend({
+            acts: [
+              { kind: 'step', at, from: { x: 90, y: -12 }, lasts: 0.9 },
+              { kind: 'cheer', at: at + 1.6 },
+            ],
+            ...sign('heart', at + 1.5),
+          }),
+        ],
+        [heroAt, ...benchAt(party.length - 1), pal].map((spot, index) => ({
+          ...slimeSplash(at + 0.5 + index * 0.15),
+          x: spot.x - 14,
+          y: spot.y - 14,
+        })),
+        shoot(views.whole),
+        'cave',
+      ),
+    bubbles: [],
+    cues: [
+      { sound: 'splash', after: 0.5 },
+      { voice: 'hero', syllables: 3, after: 1.2 },
+      { sound: 'bark', after: 1.6 },
+    ],
   },
 ];
 

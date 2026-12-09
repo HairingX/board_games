@@ -808,16 +808,17 @@ game builds on them, and everything must stay smooth on a phone.
     (`Mole`), a fork with a detour past a tougher mole to a chest and the "?" road (below), up
     to the silver hall, where the silver dog (the pack's white dog, three times its size, a
     troll's voice, at least six treats) is won over by the mill wheel, as the copper dog was,
-    its chest opening. Its end's film (`caveEpilogue`): the dog shows its bone stuck in the
-    wheel, the hero tugs it free, the dog leaps for joy and shows the gold dog further down,
-    still a dark shape; "Kapitel 2 er klaret!" with the gold dog locked.
+    its chest opening. Its end's film (`caveEpilogue`): the dog shows its own stick, to fetch,
+    stuck in the wheel (not a bone, which it was thrown as treats), the hero tugs it free, the
+    dog leaps for joy and shows the gold dog further down, still a dark shape, and the
+    tinderbox's flame beyond it; "Kapitel 2 er klaret!" with the gold dog locked.
   - The "?" road, as the owner decided and asked ("husk nu der med sidevejen"): a road at the
     cave's fork whose end is a floating question mark, never saying what is behind it until
     taken; drawn once from the journey's seed (`unknownAt`): a chest just round the corner, a
     monster half again as tough, a mega monster (twice its size, `megaSize`, three times as
     tough, a boss's coins), or, twice as likely, a stretch of its own (`hidden` steps, not on
     the map until found) ending at a chest by a waterfall, where a film (`washedAway`) sweeps
-    the heroes and their dog away (the journey's `washed` scene) and back to the fork
+    the heroes and their dog away, then lands them at the fork, wet but glad, the treasure safe, (the journey's `washed` scene) and back to the fork
     (`washedBack`, from the step's `back`), the road to the "?" then flooded, puddles rippling
     along it. Nothing bought or earned is lost. The quick fight, the giant slime and the listening test are folded
     away on the setup under "Prøv dele af spillet", only for the owner to try parts of the
