@@ -60,6 +60,7 @@ import {
   reach,
   slimeAt,
   heldWeapons,
+  type Doing,
   type Party,
   type Staging,
 } from './clearing';
@@ -148,15 +149,20 @@ function walkFor(
 
 /**
  * The heroes changing places as the turn passes: the one whose turn it is now steps forward
- * from their place behind, and the one whose turn it was steps back into theirs.
+ * from their place behind, their pet with them, and the one whose turn it was steps back into
+ * theirs.
  */
 function changePlaces(ids: readonly string[], was: string, now: string, at: number): Staging {
   const behind = (front: string) => ids.filter((id) => id !== front);
   const places = benchAt(ids.length - 1);
   const from = places[behind(was).indexOf(now)] as { x: number; y: number };
   const to = places[behind(now).indexOf(was)] as { x: number; y: number };
+  const forward: Doing = {
+    acts: [{ kind: 'step', at, from: { x: from.x - heroAt.x, y: from.y - heroAt.y } }],
+  };
   return {
-    hero: { acts: [{ kind: 'step', at, from: { x: from.x - heroAt.x, y: from.y - heroAt.y } }] },
+    hero: forward,
+    companions: { pet: forward },
     bench: {
       [was]: { acts: [{ kind: 'step', at, from: { x: heroAt.x - to.x, y: heroAt.y - to.y } }] },
     },
@@ -295,11 +301,10 @@ export function Fight({
   const helped = { friend: friend !== undefined, players: players.length };
   const fresh = (recent: readonly string[], hurt: number): SavedFight => {
     const against = monsters[foe];
-    const lives = Math.max(
-      against.least ?? 1,
-      Math.ceil(
-        monsterLives(settings.map((one) => one.difficulty)) * against.toughness * toughness,
-      ),
+    const lives = monsterLives(
+      settings.map((one) => one.difficulty),
+      against.toughness * toughness,
+      against.least,
     );
     return {
       fight: startFight(lives, against.plan, { gear, wounds: hurt, aids: aidsOf(helped) }),
@@ -743,7 +748,7 @@ export function Fight({
     sound.chime(chimes[verdict], random, reveal);
     if (next.outcome === 'won') {
       // The coins go in the purses at once, so none is lost; picking them up shows them.
-      onCoins(players.map(() => reward * gear.coinWorth));
+      onCoins(players.map(() => reward));
       setLoot({
         at: at + reveal,
         landed: 0,
@@ -784,8 +789,9 @@ export function Fight({
     front: own(active).hero,
     // A monster won over is thrown treats, not struck.
     held: befriends ? undefined : heldWeapons[own(active).weapon],
+    pet: own(active).pet,
     bench: players.flatMap((one, index) =>
-      index === active ? [] : [{ id: one.id, hero: own(index).hero }],
+      index === active ? [] : [{ id: one.id, hero: own(index).hero, pet: own(index).pet }],
     ),
     friend,
   };
@@ -865,8 +871,7 @@ export function Fight({
                 (loot.before[index] as number) +
                 [...loot.taken]
                   .filter((coin) => coin % players.length === index)
-                  .reduce((sum, coin) => sum + (drops[coin] as Drop).worth, 0) *
-                  gear.coinWorth;
+                  .reduce((sum, coin) => sum + (drops[coin] as Drop).worth, 0);
               return (
                 <li
                   key={player.id}

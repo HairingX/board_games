@@ -306,8 +306,8 @@ should stay so.
   to them (see the attic). She is not a hero to choose, as `CLAUDE.md` keeps her for the story.
 - **The diving bell in the shop**, and the first gear road. The owner's decision: gear unlocks
   parts of the world, is saved up for, and is called on where the road needs it.
-- **The gold pouch in chests.** `CLAUDE.md` keeps it out "until there is a shop"; the shop is
-  built, so it can join the chests from here (or at once, in every chapter).
+- **The gold pouch in chests.** Dropped for good (`docs/regnespil-whole.md`, section E): coins
+  come from fights only, so the gold pouch is out of the game.
 - **The thief's story snatch**, which leads into chapter 6.
 - Owner ideas used: gear roads (water), mishaps (the thief), the shop, the "?" roads.
 
@@ -731,7 +731,8 @@ Each with the answer recommended.
 14. **The street lamps lit on the map in chapter 5**, after chapter 3's lanterns lit by right
     answers in its boss fight: two lightings in a row. _Recommended: keep both, as one is in a
     fight and one on the map, but see chapter 3 first; if they feel alike, light windows instead._
-15. **The gold pouch in chests**, now that the shop exists. _Recommended: yes, in every chapter._
+15. **The gold pouch in chests**, now that the shop exists. _Superseded: the whole design drops
+    it for good, as coins come from fights only._
 16. **The attic**: as a picture behind the adventure's buttons and at each chapter's end, never a
     step to pass. _Recommended: yes, built with chapter 4, as its changes begin to matter there._
 17. **What chapter 7 gathers.** Fields, orchard and harbour, a dish a fight on the map's table.

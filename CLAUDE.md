@@ -619,9 +619,9 @@ game builds on them, and everything must stay smooth on a phone.
   all equally strong, as the owner decided, so no one has an easier fight for a weapon.
   Everyone starts with the club, as the owner decided, and buys the others in the shop, the
   prices rising, so the players save up a long time, as the owner decided (`prices` in `shop.ts`: spear 20,
-  bow 30, wand 40, sword 60, flame sword 100; a chapter gives each player about sixteen or
-  seventeen, since chapters grew), so the first time through buys nothing at all, the second
-  the spear, and the flame sword, the finest, takes some six. When the prices were raised, every purse and the
+  bow 30, wand 40, sword 60, flame sword 100; a chapter pays each player about 15 coins,
+  12 to 19, as `shop.ts` says in its one sentence on it), so the first time through buys
+  nothing at all, the second the spear, and the flame sword, the finest, takes the whole book. When the prices were raised, every purse and the
   weapons bought under the old ones started afresh, once, with the club, as the owner chose
   ("ellers så spiller de jo kun 3 gange, så er de færdige"): the list of prices a profile was
   filled under is saved with it (`economy` in `weapons.ts`), and one older starts afresh.
@@ -661,9 +661,15 @@ game builds on them, and everything must stay smooth on a phone.
   `standingOf`, `buy`, `use`), so gear can come as one kind more. The setup has a row of the
   pets owned, beginning with "Intet" and ending at the shop's pets (place
   `butik/<player>/kaeledyr`), as the weapons' row does (`OwnedPicker.tsx`). The pet along walks
-  with the heroes on the map, in a row of their own at the last hero's heels (`petsBehind` in
-  `map.ts`). Not yet in fights, where every companion is to be placed in one place (the friend
-  dog's too), nor in the films, which are staged by hand shot by shot.
+  with the heroes on the map, the party in single file and each pet right behind its own
+  hero, tucked in at their heels on the side away from the friend dog at the leader's side
+  (`partyFile` in `map.ts`). In a fight only the pet of the player whose turn it is is out, at
+  their heels just behind the friend dog, stepping forward with them as the turn passes; at a
+  victory every pet comes out from the stage's side and joins the dance (`petsDance` in
+  `beats.ts`), and a won fight reopened has them all dancing. Their places are the companions'
+  (`companionsAt` in `companions.ts`, a place for each of four players' pets, as wide as the
+  widest pet), clear of each other, every hero waiting behind, the coins and the flag. Not in
+  the films, which are staged by hand shot by shot.
 - A fight (`battle.ts`): the hero has five hearts, counted in halves. A right answer is a
   stroke that takes one of the monster's lives; a close answer is parried and costs half a
   heart (nothing at Let); an answer far off lets the monster bump the hero for a heart (half
@@ -675,7 +681,7 @@ game builds on them, and everything must stay smooth on a phone.
   flash of the pack's blue shield or knocked over, or spits a ball of slime (the pack's
   `EnergyBall`, with "Bubble2"), skimming the ground for the hero to jump over, or lobbed to
   splash over them ("Water2"). The slime takes the strokes of every player's difficulty
-  added together (2, 3 or 4 each). Halfway, down to half its lives (`rageAt`), the
+  added together (2, 3 or 4 each), over the square root of how many play. Halfway, down to half its lives (`rageAt`), the
   monster grows enraged, as the owner asked for a change midway: a cross face (the pack's
   `Slime3`, in the scene and the portrait), an angry sign and a roar, and it strikes back at
   once and then every other turn, and stays so. A berry bush stands behind it (`bushAt`, two
@@ -703,10 +709,14 @@ game builds on them, and everything must stay smooth on a phone.
   tapped, flashes and flies up into its player's purse with the pack's "Coin2", the purse's
   count bouncing as it grows. Each player has a purse of their own, kept for good on their
   profile (`coins` in `players.ts`), shown on the setup too. Coins are few, as the owner
-  decided, so they are saved up for (`rewards` in `battle.ts`, `rewardOf` in `journey.ts`): a
-  victory gives each player one coin, two for a tougher monster, and five for a boss, which
-  springs out as a bag of coins for each player (`dropsOf`, from `bagFrom`), so it stands out
-  and the stage never fills; each is shared out equally whoever taps them, and put in the
+  decided, so they are saved up for (`rewards` in `battle.ts`, `rewardOf` in `journey.ts`),
+  the same for each player whatever the party's size or difficulty, by the table the owner
+  accepted (`docs/regnespil-whole.md`, section E): a common monster one coin, and each fight
+  of a stretch behind a "?" one; a tougher monster, a detour's or one found alone behind a "?",
+  two; a mega monster three, and a boss met on the way, as the copper dog, three; a chapter's
+  last boss five, which springs out as a bag of coins for each player (`dropsOf`, from
+  `bagFrom`), so it stands out and the stage never fills. Nothing else pays: no treasure,
+  crystal or Gnister. What a chapter pays is said once, in `shop.ts`; each is shared out equally whoever taps them, and put in the
   purses at once, so none is lost if the app closes. A fight is saved after every answer
   (`fightSave.ts`, one save per group of players, whatever order they were chosen in): the
   hearts, the monster's life, whose turn comes next and the sum waiting for them, so a closed
@@ -717,13 +727,18 @@ game builds on them, and everything must stay smooth on a phone.
   their level, difficulty and weapon, and suggested the first time from the face on their profile, or else
   by their id (`heroes.ts`), among figures the story will not use (not `Boy`, `Princess`,
   `Cavegirl`, `Villager3`, `EggBoy`, `EggGirl`, `Woman`, `Child`, `Hunter`, `MaskRacoon`,
-  `Master`, `OldMan3`, `OldWoman`, `NinjaMageOrange` or `NinjaMageBlack`, all named in
-  `docs/regnespil-story.md`). The heroes stand together in the scene: whose turn it is in
+  `Master`, `OldMan3`, `OldWoman` or `NinjaMageBlack`, all named in
+  `docs/regnespil-story.md`; `NinjaMageOrange` left the list once the old woman was `OldWoman`
+  everywhere). The heroes stand together in the scene: whose turn it is in
   front, facing the monster, the others waiting behind (`benchAt`), and as the turn passes they
-  change places, stepping. The team shares its hearts, each player's difficulty still deciding
-  what their own mistakes cost, and a monster has the lives of every player's difficulty added
-  together
-  (`monsterLives`), so each gets about as many strokes however many play.
+  change places, stepping. At most four play (`players.max` 4 in `src/lib/games.tsx`), as
+  the owner decided ("four players, four heroes"), as the stage has room for three waiting
+  behind; an address naming more leads back to "Hvem er med?". The team shares its hearts,
+  each player's difficulty still deciding what their own mistakes cost, and a monster has the
+  lives of every player's difficulty added together and divided by the square root of how many
+  play, times its toughness, rounded up and never below its `least` (`monsterLives`), as the
+  owner decided (December 2026): a child alone meets it as before, two take about 1.4 times as
+  long, and a family of four about half an hour a chapter rather than an hour.
 - Help the first time and for the youngest, as the owner decided (December 2026: "Hånd viser
   vej 1. gang, Hunden snuser et svar væk, Tal som ting på niveau 1–2"), built as a
   children's-learning review and the cross-review, both accepted by the owner, refined it:
@@ -753,7 +768,7 @@ game builds on them, and everything must stay smooth on a phone.
     answers stay 84 px. In a browser with bars on that phone (553 px) the stage was already
     smaller and still is.
   - The friend dog: the companions are kept in one place (`companions.ts`: `dogs`, `friendOf`,
-    `companionsAt`, which says where a friend and later a player's pet stand by the hero
+    `companionsAt`, which says where a friend and the players' pets stand by the hero
     whose turn it is, clear of each other, the coins and the flag; on the stage
     `Party.friend` and `Staging.companions`). The copper dog, once won over, is the one that
     travels: it stands by the hero in every journey fight but its own, cheers and dances at a
@@ -783,8 +798,8 @@ game builds on them, and everything must stay smooth on a phone.
   With reduced motion it stays where it is, but still roars or strikes.
 - A boss to try the fight's phases on, as the owner asked and chose (`giantSlime` in
   `monsters.ts`, the pack's `Boss/GiantSlime`, drawn big from its own row of frames): reached
-  from the setup with "Mod kæmpeslimet" while the game is tried (the place `kamp/boss`), three
-  times the slime's lives (`toughness`), and its own plan (`Plan` in `battle.ts`): at two
+  from the setup with "Mod kæmpeslimet" while the game is tried (the place `kamp/boss`), two
+  and a half times the slime's lives (`toughness`), at least six (`least`), and its own plan (`Plan` in `battle.ts`): at two
   thirds of its lives enraged, striking back every other turn, now and then with a body slam
   (`slam`, a high jump that lands on the hero, warned like any blow and dodged by a right
   answer); at a third a shield rises (`shieldAt`), drawn before it with its pieces in blue
@@ -805,7 +820,9 @@ game builds on them, and everything must stay smooth on a phone.
   flies (a biome may add tags); a difficulty budget by the monster's place in the run; rules
   every generated monster must pass; silly, kind names from two pools per language; one seed
   per run; story bosses made by hand. Built so far: the names (`names.ts`, the pools in
-  `text.ts`, mostly alliterating, "Boblende Bob"), made in each language from a seed saved with
+  `text.ts`, mostly alliterating, "Boblende Bobbel"), made of words, never a first name that
+  could be someone's in the family, as the owner decided ("Snusende Søren" is out), which
+  `names.test.ts` checks against a list of common Danish first names; made in each language from a seed saved with
   the fight (`seeded` in `src/lib/random.ts`), so a reopened fight meets the same monster.
 - The story is _Fyrtøjet_, as the owner asked for it to be made (`docs/regnespil-story.md`,
   concept A, our own retelling of H.C. Andersen's public-domain tale): the dogs are grumpy,
@@ -884,8 +901,8 @@ game builds on them, and everything must stay smooth on a phone.
     player's. The treasures (`treasures.ts`): the heart jar (a heart more), the power ring (a power
     stroke after two right in a row) and the guard charm (the first blow in each fight that
     would cost hearts glances off, in a golden glow, its icon by the hearts greying once used).
-    The gold pouch (each coin worth two) is kept out of chests (`inChests`) until there is a
-    shop, as coins have nothing to buy yet. A chest with nothing new is left with "Videre".
+    The gold pouch (each coin worth two) is out of the game for good, as coins come from
+    fights only; a journey saved holding it is read without it (`retiredTreasures`). A chest with nothing new is left with "Videre".
   - A chapter lasts about fifteen minutes, as the owner decided when it was "alt for hurtigt
     done" at five fights: some nine steps on the main road and two forks, through several
     landscapes, each step fought on a stage of its own (`sceneries` in `forest.ts`: in the
@@ -936,7 +953,7 @@ game builds on them, and everything must stay smooth on a phone.
     woken, starts the first fight; a map past bats (`BlueBat`, a fairy's voice) and moles
     (`Mole`), a fork with a detour past a tougher mole to a chest and the "?" road (below), up
     to the silver hall, where the silver dog (the pack's white dog, three times its size, a
-    troll's voice, at least six treats) is won over by the mill wheel, as the copper dog was,
+    troll's voice, two and a half times as tough, at least seven treats) is won over by the mill wheel, as the copper dog was,
     its chest opening. Midway its stick is stuck in the mill wheel, as the owner chose, a phase
     of its own (`ward: 'wheel'` in `monsters.ts`, on the shield's rules): the wheel stands
     still with the stick in its spokes, the dog spins worried, and each right answer turns the
@@ -968,7 +985,7 @@ game builds on them, and everything must stay smooth on a phone.
     chapter as the owner chose: a road at a fork whose end is a floating question mark, never
     saying what is behind it until taken; drawn once from the journey's seed and the road
     (`unknownAt`): a chest just round the corner, a monster of the land half again as tough, a
-    mega monster (twice its size, `megaSize`, three times as tough, a boss's coins), or, twice
+    mega monster (twice its size, `megaSize`, three times as tough, three coins), or, twice
     as likely, a stretch of its own (steps `behind` the road, not on the map until found)
     ending at a chest, where a film sends the heroes back (the journey's `back` scene,
     `films[chapter].back`, `sentBack`, to the step's `back`), the treasure safe, and closes

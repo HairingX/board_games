@@ -83,7 +83,7 @@ From `docs/regnespil-research.md` and the wider literature on games for learning
   stream (`gåde` in `journey.ts`), a question mark floating over its end. What is behind it is
   drawn once from the journey's seed (`unknownAt`), the same each time it is opened: a chest
   just round the corner, a monster half again as tough, a mega monster (a bat or a mole drawn
-  twice its size, three times as tough, with a boss's coins), or, twice as likely as each, a
+  twice its size, three times as tough, with three coins), or, twice as likely as each, a
   stretch of its own: a bat in the deep, then a chest by a waterfall, where a film shows the
   stream rising and sweeping the heroes and their dog away (`washedAway`), back to the fork,
   the road to the "?" flooded behind them, puddles rippling along it. Nothing bought or earned
@@ -110,8 +110,8 @@ From `docs/regnespil-research.md` and the wider literature on games for learning
   in its own way. Hearts are carried through the chapter; the campfire gives them all back.
   The forest's "?" stretches end at a chest on a hill, where an old tree falls and the heroes
   tumble back down, the tree then lying across the road; the cave's are washed back as
-  before. The silver dog's mill wheel takes three right answers to free the stick. A chapter
-  gives each player about sixteen or seventeen coins.
+  before. The silver dog's mill wheel takes three right answers to free the stick.
+  A chapter pays each player about 15 coins (12 to 19), as `shop.ts` says once.
 
 - **Built (chapter 3, "Guldhunden", December 2026).** As the owner asked ("Vi skal have flere
   kapitler. Bare gå i gang med at lave det hele."), a third chapter, the deep halls below the
@@ -132,8 +132,9 @@ From `docs/regnespil-research.md` and the wider literature on games for learning
   tinderbox's flame. A monster's ward (the giant slime's shield, the silver dog's mill wheel,
   the gold dog's lanterns) is now data in `wards.ts`: how a right answer lands on it, how it
   changes the stage, the colour of its pieces and its picture in the stakes, so the fight's
-  screen and beats name none of them. Still to decide: the cast per land, the gold dog's
-  toughness (3, at least eight treats), the music ("30 - Ruins") and the top bar's metal
+  screen and beats name none of them. The gold dog's toughness is decided with the boss
+  ladder (3, at least eight treats; `docs/regnespil-whole.md`, section E). Still to decide: the
+  cast per land, the music ("30 - Ruins") and the top bar's metal
   frame.
 
 ### The shop
@@ -156,11 +157,14 @@ From `docs/regnespil-research.md` and the wider literature on games for learning
   some greyed out when it cannot be afforded, buy and put things on. Whether it should be a
   shop the heroes walk to or one opened whenever was left open; built as one opened whenever,
   from a bag of money on the map and at the end of the weapons' row on the setup. Built:
-  club 0, spear 4, bow 5, wand 6, sword 9, flame sword 15 coins (a chapter gives 15 a player);
-  a weapon is picked, then bought or used with the big button.
+  the first prices (since raised, below); a weapon is picked, then bought or used with the
+  big button.
 - **Decided (owner, December 2026).** Coins are few, so the players save up: the first prices
-  were bought out within a few fights. A monster gives each player one coin, a tougher one
-  two, a boss five, as a bag of coins for each player; a chapter gives thirteen or fourteen.
+  were bought out within a few fights. The reward table, as the owner accepted it with the
+  whole design (`docs/regnespil-whole.md`, section E): a common monster one coin each, and each
+  fight of a "?" stretch one; a tougher monster, a detour's or one found alone behind a "?",
+  two; a mega monster three; a boss met on the way, as the copper dog, three; a chapter's last
+  boss five, as a bag of coins for each player. A chapter pays each player about 15 coins (12 to 19), as `shop.ts` says once.
   The owner then found the prices too low: "Første gennemgang skal slet ikke have råd til noget
   som helst. Anden gennemgang måske det billigste." Prices: spear 20, bow 30, wand 40, sword 60,
   flame sword 100, so the first time through buys nothing, the second the spear, and the flame
@@ -189,8 +193,10 @@ From `docs/regnespil-research.md` and the wider literature on games for learning
   parrot, owl, fox, pig, axolotl, and the lizard, of chapter 3's salamander's family) or the
   raccoon of the story's cast. The
   setup has a row of the pets owned (with "Intet") ending at the shop's pets; the pet along
-  walks behind the heroes on the map. Still to come: the pets in fights, placed with the friend
-  dog as companions in one place, and in the films, which are staged shot by shot.
+  walks right behind its own hero on the map. Built (December 2026): in a fight only the pet of
+  the player whose turn it is stands at their heels, and every pet comes out for the victory
+  dance, all placed with the friend dog as companions in one place (`companionsAt`). Still to
+  come: the pets in the films, which are staged shot by shot.
 
 ## 4. Progression
 
@@ -298,8 +304,9 @@ under, a puddle that makes a slime bigger. They are part of the scene data, with
 
 - **Per player**: the difficulty (what that player's mistakes cost, decided; once a sword) and
   the math level. The weapon is not difficulty: all weapons are equally strong (decided).
-- **Per team**: shared hearts; monster lives from every player's difficulty added together
-  (decided).
+- **Per team**: shared hearts; monster lives from every player's difficulty added together,
+  over the square root of how many play (decided, December 2026), so a child alone is as
+  before and a family of four is not four times as long.
 - **Per world tier**: monsters' lives and hits up, heroes' upgrades stronger.
 - **Svær only** (decided; once the flame sword): the monster walking towards the hero while a sum is thought
   over, at the child's own pace and at least 15 seconds, striking when it arrives; bosses that
@@ -361,18 +368,25 @@ them together from pools, so two runs never feel the same.
 Ninja Adventure pack has (66 monsters, 20 bosses, tilesets for forest, field, water, desert,
 dungeon, relief and an abandoned village) covers most of them; the rest need more free art.
 
-| Biome             | Its rule                               | Needs           | From the pack                                             |
-| ----------------- | -------------------------------------- | --------------- | --------------------------------------------------------- |
-| Forest            | berry bushes, trees to hide behind     | –               | Slime, Mushroom, Mole, Butterfly; GiantSlime, GiantBamboo |
-| Meadow and farm   | a scarecrow helps or hinders           | –               | Mouse, Snake, Larva; GiantRacoon                          |
-| Lake              | the tide rises and falls               | a boat          | Axolot, Fish, Kappa, Octopus; GiantFrog, Squid            |
-| Cave              | dark until a light is lit              | a lantern       | Bat, Spider, Skull, Mollusc; DemonCyclop                  |
-| Desert            | sand sinks the slow                    | –               | Lizard, Reptile, Snake; GiantSpirit                       |
-| Mountain and snow | slippery: a miss slides                | warm boots      | Bear, Beast, Owl; Tengu                                   |
-| Lava              | the floor is hot every few turns       | a fire cloak    | Flam, Dragon; GiantFlam, DragonGreen                      |
-| Sky               | the wind pushes                        | wings           | Owl, Butterfly, Bat; DragonBlue                           |
-| Storm             | lightning strikes at random, both ways | a lightning rod | Spirit, Eye; GiantRedSamurai                              |
-| Ruins             | traps and old guardians                | a key           | Cyclope, Skull, statue figures; GiantBlueSamurai          |
+| Biome             | Its rule                              | Needs          | From the pack                                             |
+| ----------------- | ------------------------------------- | -------------- | --------------------------------------------------------- |
+| Forest            | berry bushes, trees to hide behind    | –              | Slime, Mushroom, Mole, Butterfly; GiantSlime, GiantBamboo |
+| Meadow and farm   | a scarecrow helps or hinders          | –              | Mouse, Snake, Larva; GiantRacoon                          |
+| Lake              | the tide rises and falls              | a glass helmet | Axolot, Fish, Kappa, Octopus; GiantFrog, Squid            |
+| Cave              | dark until a light is lit             | –              | Bat, Spider, Skull, Mollusc; DemonCyclop                  |
+| Desert            | dunes to hide behind                  | –              | Lizard, Reptile, Snake; GiantSpirit                       |
+| Mountain and snow | slippery: a miss slides               | –              | Bear, Beast, Owl; Tengu                                   |
+| Lava              | the floor glows before it is hot      | –              | Flam, Dragon; GiantFlam, DragonGreen                      |
+| Sky               | the wind pushes                       | a flying cloud | Owl, Butterfly, Bat; DragonBlue                           |
+| Storm             | dark clouds, a flash before each blow | –              | Spirit, Eye; GiantRedSamurai                              |
+| Ruins             | traps and old guardians               | –              | Cyclope, Skull, statue figures; GiantBlueSamurai          |
+
+Revised with the whole design (`docs/regnespil-whole.md`, principles 3 and 5): no biome rule
+adds time or acts at random, so the sand that sank the slow and the lightning that struck at
+random either way are gone; a biome's rule is a ward or a stage object, warned before it acts.
+Gear is one item per kind of road, decided: the glass helmet for under water and the flying
+cloud for the sky; the boat, lantern, boots, fire cloak, lightning rod and key are dropped or
+postponed.
 
 A hundred bosses from twenty boss sprites: a common monster drawn two to four times larger
 becomes a boss (the pack's pixel art scales by whole numbers), colour variants are made by
@@ -465,7 +479,9 @@ refined how the four are built, and the owner accepted every recommendation (mar
    waits long. Proposed: grown-ups' mistakes cost the monster's lives back rather than the
    team's hearts, or grown-ups have hearts of their own; lives grow slower than the number of
    players (about its square root), and a boss has a most as well as a least.
-   **Decided (owner): kept as now**, grown-ups and children sharing the hearts.
+   **Decided (owner): kept as now**, grown-ups and children sharing the hearts. Later
+   (December 2026) the owner accepted the lives growing with the square root of the players
+   (`monsterLives`), and at most four players.
 2. **"Prøv igen" begins the fight afresh**, the monster whole again, so losing near the end of
    a boss is a game over in all but name. Proposed: resting refills the hearts and the monster
    keeps its wounds. **Decided and built**: every heart back, the fight going on where it was,
@@ -676,7 +692,8 @@ Kept as close to the owner's words as possible, newest last, so none is forgotte
   proposals (a flag planted in the ground, a flag in the hand, a victory dance), the owner chose
   the victory dance. (Built: the heroes hop and cheer again and again.)
 - Try a harder boss to get more fight, to see the phases the slime never reaches. (Decided and
-  built as proposed: the giant slime, three times as tough; at two thirds enraged with a
+  built as proposed: the giant slime, three times as tough (two and a half, at least six,
+  since the boss ladder); at two thirds enraged with a
   warned body slam; at a third a shield that right answers break a piece at a time and a power
   stroke shatters; chosen on the setup while the game is tried.)
 - At the higher levels, times and division sums have answers close together, but powers,

@@ -167,7 +167,7 @@ export const games: readonly GameInfo[] = [
     languages: locales,
     icon: <AbacusEmblem />,
     audience: 'alle',
-    players: { min: 1, max: 6, progress: 'hver' },
+    players: { min: 1, max: 4, progress: 'hver' },
     colors: { card: '#1f4e5a', accent: '#e9c46a' },
     beta: true,
     // Its first saves were only tried out, so it starts afresh, as the owner chose.

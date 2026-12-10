@@ -78,11 +78,12 @@ import { forest, placeSheets, sceneries, type Scenery } from './forest';
 import type { WardSpec, WardState } from './wards';
 import { heroSheets, type Hero } from './heroes';
 import { companionsAt, type Companion } from './companions';
+import { petFigure, petSheets, type Pet } from './pets';
 import type { Shot, Weapon } from './weapons';
 
 /**
  * The pictures of a fight in the clearing: the forest's, the slime's, calm and enraged (the
- * same blue slime with a cross face), effects and signs.
+ * same blue slime with a cross face), effects and signs, and the players' pets.
  */
 export const clearingSheets = {
   ...placeSheets,
@@ -151,6 +152,7 @@ export const clearingSheets = {
   axolot,
   goldBat,
   goldDog,
+  ...petSheets,
 } as const;
 
 /**
@@ -230,7 +232,7 @@ const coinFrom = { x: slimeAt.x + 3, y: slimeAt.y + 6 };
 /**
  * Where the coins of a victory land, in the order they fall: on a grid around where the slime
  * was, nearest first, far enough apart for a child's finger to pick each one up, and clear of
- * the hero. Twenty, enough for six players' coins.
+ * the hero. Twenty, enough for four players' three coins each.
  */
 export const coinSpots: readonly { x: number; y: number }[] = Array.from(
   { length: 20 },
@@ -774,8 +776,9 @@ export interface Staging {
   hero?: Doing;
   monster?: Doing;
   /**
-   * The companions by the heroes, each by its place: `friend` the heroes' friend the dog, and
-   * later each player's pet by their id.
+   * The companions by the heroes: `friend` the heroes' friend the dog, `pet` the pet of the
+   * player whose turn it is, and each other player's pet by their id, which comes out only as
+   * it is staged, for the victory dance.
    */
   companions?: Readonly<Record<string, Doing>>;
   bench?: Readonly<Record<string, Doing>>;
@@ -789,7 +792,10 @@ export interface Staging {
 export interface Party {
   front: Hero;
   held?: Held | undefined;
-  bench: readonly { id: string; hero: Hero }[];
+  /** The pet along with the player whose turn it is, if they have one. */
+  pet?: Pet | undefined;
+  /** The others, each with the pet along with them, if they have one. */
+  bench: readonly { id: string; hero: Hero; pet?: Pet | undefined }[];
   /** Their friend the dog, if one is with them (`friendOf` in `companions.ts`). */
   friend?: Companion | undefined;
 }
@@ -894,8 +900,26 @@ export const stickFree = (at: number): Effect => ({
 });
 
 /**
+ * The pets out on the stage, each with how it is staged: the pet of the player whose turn it
+ * is, and the others' pets only while they are staged, as they come out for the victory dance.
+ */
+function petsOut(
+  staging: Staging,
+  party: Party,
+): readonly { pet: Pet; doing: Doing | undefined }[] {
+  const { companions = {} } = staging;
+  return [
+    ...(party.pet ? [{ pet: party.pet, doing: companions.pet }] : []),
+    ...party.bench.flatMap((one) =>
+      one.pet && companions[one.id] ? [{ pet: one.pet, doing: companions[one.id] }] : [],
+    ),
+  ];
+}
+
+/**
  * The clearing with the heroes and a monster facing each other, as staged: the hero whose turn
- * it is in front, the others behind, and their friend the dog by them if one is with them; the
+ * it is in front with their pet at their heels, the others behind, and their friend the dog by
+ * them if one is with them; the other players' pets as they come out for a victory; the
  * monster as it looks now (a sheet's name); the berry bush with the berries it has; in the
  * clearing, or another place, as the monster's ward has it now (`wards.ts`).
  */
@@ -907,6 +931,7 @@ export function clearing(
   scenery: Scenery = 'clearing',
 ): Scene {
   const places = benchAt(party.bench.length);
+  const { pets } = companionsAt(heroAt);
   // The bush holds from none to two berries, each with a cut.
   const berryBush = { sheet: 'nature', cut: bushes[berries] as Cut, ...bushAt };
   const stand = {
@@ -957,6 +982,10 @@ export function clearing(
             },
           ]
         : []),
+      ...petsOut(staging, party).map(({ pet, doing }, index) => ({
+        ...petFigure(pet, pets[index] as { x: number; y: number }, 'right'),
+        ...doing,
+      })),
     ],
     effects: [...setting.effects, ...(staging.effects ?? [])],
   };

@@ -6,7 +6,6 @@ import { sound as defaultSound, type SoundEngine } from '../../lib/sound/engine'
 import { common } from '../../ui/text';
 import { hud, topFrames } from './art';
 import { ChooseOne } from './ChooseOne';
-import { clearingSheets } from './clearing';
 import type { Land } from './forest';
 import { Hand } from './Hand';
 import { PixelIcon } from './PixelIcon';
@@ -72,15 +71,6 @@ export function Chest({
         <img src={chooser.weapon} alt="" />
         <img src={chooser.weapon} alt="" />
         <PixelIcon icon="bolt" />
-      </>
-    ),
-    goldPouch: (
-      <>
-        <span
-          className="rs-purse-coin"
-          style={{ backgroundImage: `url("${clearingSheets.coin}")` }}
-        />
-        ×{formatNumber(locale, 2)}
       </>
     ),
     guardCharm: (

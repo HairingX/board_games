@@ -117,7 +117,8 @@ Left out, and why:
 - **A shield that blocks one blow.** It is the guard charm again, used up; two helps that look
   the same and last differently would confuse.
 - **More coins.** The economy is decided and tuned (`rewards`, `prices`), and coins from crystals
-  would make the shop's prices wrong. The gold pouch, a treasure, waits for the same reason.
+  would make the shop's prices wrong. The gold pouch, a treasure, is out of the game for good
+  for the same reason.
 - **Two answers instead of three for good** (the owner's "diamond upgrade"). Research says three
   answers are right, and that elimination teaches little. The sniff is its small, spent form.
 - **The monster falls asleep through its strike-back.** It is a blow avoided, so the guard charm

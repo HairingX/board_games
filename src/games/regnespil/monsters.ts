@@ -118,10 +118,12 @@ export const slime: Monster = {
 };
 
 /**
- * The giant slime, a boss to try the fight's phases on, as the owner asked: three times as
- * tough; at two thirds of its lives enraged, striking back more often and with a body slam,
- * warned and dodged like any blow; at a third a shield rises, which every right answer breaks
- * a piece off and a power stroke shatters at once. It has no berry bush.
+ * The giant slime, a boss to try the fight's phases on, as the owner asked: two and a half
+ * times as tough, at least six strokes, the first rung of the bosses' ladder after the copper
+ * dog (`docs/regnespil-whole.md`, section E); at two thirds of its lives enraged, striking back
+ * more often and with a body slam, warned and dodged like any blow; at a third a shield rises,
+ * which every right answer breaks a piece off and a power stroke shatters at once. It has no
+ * berry bush.
  */
 export const giantSlime: Monster = {
   kind: 'giantSlime',
@@ -129,8 +131,8 @@ export const giantSlime: Monster = {
   face: { calm: giantFace, enraged: giantFace },
   big: { width: 62, height: 52, frames: 5, front: 11 },
   voice: voices.giant,
-  toughness: 3,
-  least: 8,
+  toughness: 2.5,
+  least: 6,
   plan: { rage: 2 / 3, shield: 1 / 3, bush: false },
   strikes: ['charge', 'spit'],
   enragedStrikes: ['slam', 'spit', 'slam'],
@@ -225,8 +227,8 @@ export const silverDog: Monster = {
   size: silverDogSize,
   stands: true,
   voice: voices.troll,
-  toughness: 2,
-  least: 6,
+  toughness: 2.5,
+  least: 7,
   befriends: true,
   plan: { rage: 2 / 3, shield: 1 / 2, bush: false },
   ward: 'wheel',

@@ -18,7 +18,10 @@ describe('pets', () => {
 
   it('are never a creature the heroes fight: a creature is either a friend or a foe', () => {
     const foes = new Set<string>([
-      ...Object.values(clearingSheets),
+      // The fights' pictures, but for the pets', which stand by the heroes there.
+      ...Object.entries(clearingSheets)
+        .filter(([name]) => !(name in petSheets))
+        .map(([, url]) => url),
       ...Object.values(monsterFaces),
       ...Object.values(monsters).flatMap((monster) => Object.values(monster.face)),
     ]);

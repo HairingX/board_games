@@ -31,15 +31,17 @@ export type Shelf = (typeof shelves)[number];
 
 /**
  * What everything in the shop costs, in coins, all in this one table, so a price is changed in
- * one place. Coins are few, so the players save up (`rewards` in `battle.ts`: one a monster, two
- * a tougher one, five a boss; a chapter gives each player about sixteen or seventeen).
+ * one place. Coins are few, so the players save up, by the reward table (`rewards` in
+ * `battle.ts`). **A chapter pays each player about 15 coins (12 to 19, by the roads taken and
+ * what waits behind its "?" roads; about 111 over the seven chapters planned), so the first time
+ * through buys nothing.** This is the one place that says so; every other place quotes it.
  *
  * The weapons, as the owner decided (December 2026): the first time through buys nothing at
  * all, the second the cheapest, the spear; the others come after, rising to the flame sword,
- * the finest, some six times through. The club is everyone's from the start.
+ * the finest, which takes the whole book and more.
  *
- * The pets, in four steps from the spear's price, as proposed to the owner and not yet decided
- * (December 2026): something saved up for over a chapter or two, as the weapons are.
+ * The pets, in four steps from the spear's price, as the owner decided (December 2026):
+ * something saved up for over a chapter or two, as the weapons are.
  */
 export const prices: {
   readonly weapons: Readonly<Record<Weapon, number>>;

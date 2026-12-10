@@ -4,7 +4,7 @@ import { copperDog, silverDog, type Foe, type Monster } from './monsters';
 
 /*
  * The companions who go with the heroes, kept in one place, so whatever walks with them stands
- * by them the same way: the copper dog, the one friend that travels with them, and later each
+ * by them the same way: the copper dog, the one friend that travels with them, and each
  * player's pet. The story's dogs are here too, so their art is taken from one place.
  */
 
@@ -65,13 +65,23 @@ interface Place {
   y: number;
 }
 
+/** The widest a pet stands, in pixels (the donkey and the horse), which the places leave room for. */
+export const widestPet = 23;
+
 /**
  * Where the companions stand in a fight, by the hero whose turn it is (`at`, the hero's top left
  * corner): their friend the dog at the hero's feet, a little before them, facing the monster;
- * and the player's pet behind their heels. Each is clear of the other, of the hero, of where a
- * victory's coins land and of the flag.
+ * and the pets, one place for each player there can be. The first is at the heels of the hero
+ * whose turn it is, just behind the dog, for their pet, the only one out while the sums come;
+ * the others are where the other players' pets come out to for the victory dance, beside it
+ * and in a row in front of it, so the heroes waiting behind are never hidden. Each is clear of
+ * the others, of every hero, of where a victory's coins land and of the flag.
  */
-export const companionsAt = (at: Place): { friend: Place; pet: Place } => ({
-  friend: { x: at.x - 4, y: at.y + 18 },
-  pet: { x: at.x - 22, y: at.y + 14 },
-});
+export const companionsAt = (at: Place): { friend: Place; pets: readonly Place[] } => {
+  const heels = { x: at.x - 19, y: at.y + 34 };
+  const nearer = { x: heels.x, y: heels.y + 16 };
+  return {
+    friend: { x: at.x - 4, y: at.y + 18 },
+    pets: [heels, { x: heels.x - widestPet - 2, y: heels.y }, nearer, { ...nearer, x: 0 }],
+  };
+};

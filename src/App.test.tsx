@@ -9,7 +9,7 @@ import FakeGame from '../tests/fixtures/FakeGame';
 import { App } from './App';
 import { cards } from './games/parkort/cards';
 import { newDeck } from './games/parkort/deck';
-import type { GameInfo } from './lib/games';
+import { games as allGames, type GameInfo } from './lib/games';
 import { betaSaveKey } from './lib/beta';
 import { saves } from './lib/saves';
 import { about } from '../tests/games';
@@ -245,6 +245,19 @@ describe('App', () => {
     await startAs('Far', [fakeGame, grownUpGame]);
     goTo(hash);
     expect(await screen.findByRole('heading', { name: 'Hvem er med?' })).toBeInTheDocument();
+  });
+
+  it('asks who joins Regnespil when a saved address names more than its four heroes', async () => {
+    const regnespil = allGames.find((game) => game.id === 'regnespil') as GameInfo;
+    const more = ['ida', 'bo', 'liv'].map((id) => ({ ...mille, id, name: id }));
+    await seedFamily({ profiles: [far, mor, mille, ...more] });
+    render(<App games={[{ ...regnespil, beta: false }]} />);
+    await playAs('Far');
+    await screen.findByRole('button', { name: 'Far, skift spiller' });
+    for (const named of ['far+mor+mille+ida+bo', 'far+mor+mille+ida+bo+liv']) {
+      goTo(`#/spil/regnespil/${named}`);
+      expect(await screen.findByRole('heading', { name: 'Hvem er med?' })).toBeInTheDocument();
+    }
   });
 
   it('starts a game for one at once for whoever is on the home screen', async () => {

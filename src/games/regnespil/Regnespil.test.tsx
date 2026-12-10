@@ -219,7 +219,7 @@ describe('Regnespil', () => {
         go={vi.fn()}
       />,
     );
-    expect(await screen.findByRole('img', { name: 'Kæmpeslimets liv: 18' })).toBeInTheDocument();
+    expect(await screen.findByRole('img', { name: 'Kæmpeslimets liv: 11' })).toBeInTheDocument();
   });
 
   it('starts a quick fight with its music from the tap', async () => {
@@ -542,9 +542,9 @@ describe('Regnespil', () => {
     expect(await screen.findByRole('img', { name: 'Kæmpeslimets liv: 1' })).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: '2' }));
     fireEvent.click(await screen.findByRole('button', { name: 'Videre' }, { timeout: 3000 }));
-    // A boss's five coins, each worth two, from the gold pouch.
+    // The last boss's five coins, the gold pouch saved before it left the game counting none.
     await waitFor(async () => {
-      expect(await saves.read('regnespil/mille')).toMatchObject({ coins: 10 });
+      expect(await saves.read('regnespil/mille')).toMatchObject({ coins: 5 });
     });
     fireEvent.click(await screen.findByRole('button', { name: /Spring over/ }, { timeout: 4000 }));
     expect(screen.getByRole('heading', { name: 'Kapitel 1 er klaret!' })).toBeInTheDocument();

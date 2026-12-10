@@ -4,6 +4,7 @@ import {
   afterEnd,
   ahead,
   chapterOf,
+  chapters,
   filmSeen,
   fightWon,
   isSeen,
@@ -21,6 +22,7 @@ import {
   walkTo,
   sentBack,
   type Journey,
+  type Step,
 } from './journey';
 
 /** The heroes at the fork of the second chapter, by a journey of this seed, on the map. */
@@ -138,6 +140,21 @@ describe('the chapters', () => {
   });
 });
 
+describe('a chapter’s pay', () => {
+  it('ends every chapter at a boss that pays the most, as a bag, about fifteen in all', () => {
+    for (const chapter of chapters) {
+      const steps = Object.values(chapter.steps);
+      const last = steps.filter((step) => step.kind === 'boss' && step.next.length === 0);
+      expect(last).toHaveLength(1);
+      expect(rewardOf(last[0] as Step)).toBe(rewards.last);
+      // Every other fight pays less.
+      for (const step of steps.filter((one) => one !== last[0])) {
+        expect(rewardOf(step)).toBeLessThan(rewards.last);
+      }
+    }
+  });
+});
+
 describe('the unknown road', () => {
   it('is a "?" until it is found, and the stretch behind it hidden', () => {
     const fork = atFork(2);
@@ -163,19 +180,19 @@ describe('the unknown road', () => {
     expect(ahead(after)).toEqual(['krystaller']);
   });
 
-  it('may hide a monster, a little tougher, the road going on', () => {
+  it('may hide a monster, a little tougher, paying as a tougher one, the road going on', () => {
     const there = atUnknown(4);
     expect(unknownAt(there, 'gåde').found).toBe('fight');
     expect(screenOf(there)).toMatchObject({
       kind: 'fight',
       toughness: 1.5,
-      reward: rewards.monster,
+      reward: rewards.tough,
       mega: false,
     });
     expect(ahead(fightWon(there, 0))).toEqual(['krystaller']);
   });
 
-  it('may hide a mega monster, drawn twice its size, three times as tough, with a boss’s coins', () => {
+  it('may hide a mega monster, drawn twice its size, three times as tough, with three coins', () => {
     const mole = atUnknown(1);
     expect(unknownAt(mole, 'gåde')).toEqual({ found: 'mega', foe: 'mole' });
     expect(screenOf(mole)).toEqual({
@@ -183,10 +200,10 @@ describe('the unknown road', () => {
       foe: 'mole',
       toughness: 3,
       scenery: 'cave',
-      reward: rewards.boss,
+      reward: rewards.mega,
       mega: true,
     });
-    expect(rewardOf(stepAt(mole, 'gåde'))).toBe(rewards.boss);
+    expect(rewardOf(stepAt(mole, 'gåde'))).toBe(rewards.mega);
     expect(unknownAt(atUnknown(10), 'gåde')).toEqual({ found: 'mega', foe: 'snail' });
   });
 
@@ -198,6 +215,7 @@ describe('the unknown road', () => {
     expect(screenOf(there)).toMatchObject({ kind: 'fight', toughness: 1.5, mega: false });
     const won = fightWon(there, 0);
     expect(ahead(won)).toEqual(['dybet']);
+    expect(rewardOf(stepAt(won, 'dybet'))).toBe(rewards.monster);
     // From the stretch, the way on is the waterfall's chest, then back past the fork.
     const deep = walkTo(won, 'dybet');
     expect(stepsLeft(deep)).toBe(1 + stepsLeft({ ...atFork(2), done: deep.done }));

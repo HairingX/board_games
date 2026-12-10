@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { rewards } from './battle';
+import { dropsOf, rewards } from './battle';
 import {
   ahead,
   chestAt,
@@ -19,20 +19,32 @@ import {
   type Journey,
   type Step,
 } from './journey';
+import { prices } from './shop';
 
 const begun = startJourney(42);
 
 describe('the journey through the first chapter', () => {
-  it('gives a monster one coin each, a tougher one two, a boss five, about sixteen a chapter', () => {
+  it('pays by the reward table, about fifteen a chapter, never the spear’s price', () => {
     const steps = copperChapter.steps;
     const coins = (ids: readonly string[]) =>
       ids.reduce((sum, id) => sum + rewardOf(steps[id] as Step), 0);
+    // A common monster one, a detour's two, a stretch's one; the copper dog met on the way
+    // three, the giant slime at the chapter's end five.
     expect(rewardOf(steps.eng as Step)).toBe(1);
     expect(rewardOf(steps.krat as Step)).toBe(2);
-    expect(rewardOf(steps.hund as Step)).toBe(5);
+    expect(rewardOf(steps.skrænt as Step)).toBe(1);
+    expect(rewardOf(steps.hund as Step)).toBe(3);
+    expect(rewardOf(steps.træet as Step)).toBe(5);
+    expect(dropsOf(1, rewardOf(steps.træet as Step))).toEqual([{ worth: 5, bag: true }]);
     const road = ['hund', 'eng', 'blomster', 'dam', 'svampe', 'lysning', 'træet'];
-    expect(coins([...road, 'siv'])).toBe(16);
-    expect(coins([...road, 'krat'])).toBe(17);
+    expect(coins([...road, 'siv'])).toBe(14);
+    expect(coins([...road, 'krat'])).toBe(15);
+    // Even the luckiest way through, a mega monster behind both "?" roads in place of the
+    // fights beside them, pays less than the spear's price, so the first time through buys
+    // nothing.
+    const luckiest = coins([...road, 'krat']) - coins(['blomster', 'svampe']) + 2 * rewards.mega;
+    expect(luckiest).toBe(19);
+    expect(luckiest).toBeLessThan(prices.weapons.spyd);
   });
 
   it('begins with the film, then the copper dog on the road, and its chest', () => {
@@ -116,7 +128,7 @@ describe('the journey through the first chapter', () => {
     expect(toChest.scene).toBe('chest');
     const offers = chestAt(toChest);
     expect(offers).toHaveLength(3);
-    const found = treasureChosen(toChest, offers[0] ?? 'goldPouch');
+    const found = treasureChosen(toChest, offers[0] ?? 'heartJar');
     // The detour leads back to the main road, to the pedlar.
     expect(ahead(found)).toEqual(['kræmmer']);
     const shop = walkTo(found, 'kræmmer');
@@ -143,7 +155,7 @@ describe('the journey through the first chapter', () => {
       foe: 'giantSlime',
       toughness: 1,
       scenery: 'tree',
-      reward: rewards.boss,
+      reward: rewards.last,
       mega: false,
     });
     expect(fightWon(tree, 0)).toMatchObject({ scene: 'end' });
@@ -154,7 +166,7 @@ describe('the journey through the first chapter', () => {
       steps: { ...copperChapter.steps, kiste: { kind: 'chest', x: 0, y: 0, next: [] } },
     } as const;
     expect(
-      treasureChosen({ ...begun, at: 'kiste', scene: 'chest' }, 'goldPouch', lastChest).scene,
+      treasureChosen({ ...begun, at: 'kiste', scene: 'chest' }, 'heartJar', lastChest).scene,
     ).toBe('end');
   });
 
@@ -163,13 +175,21 @@ describe('the journey through the first chapter', () => {
       ...begun,
       at: 'kiste',
       scene: 'chest',
-      treasures: ['heartJar', 'powerRing', 'goldPouch', 'guardCharm'],
+      treasures: ['heartJar', 'powerRing', 'guardCharm'],
     } as const;
     expect(chestAt(all)).toEqual([]);
     expect(treasureChosen(all, undefined)).toMatchObject({
       scene: 'map',
       treasures: all.treasures,
     });
+  });
+
+  it('opens a journey saved with the gold pouch without it, the other treasures kept', () => {
+    const saved = treasureChosen(fightWon(filmSeen(begun), 0), 'powerRing');
+    const withPouch = { ...saved, treasures: ['goldPouch', 'powerRing'] };
+    expect(reviveJourney(withPouch)).toEqual(saved);
+    // Anything else not a treasure is still not a journey this game knows.
+    expect(reviveJourney({ ...saved, treasures: ['sword'] })).toBeNull();
   });
 
   it('shows the chest at a chest step, however it was saved', () => {

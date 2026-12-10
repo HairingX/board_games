@@ -36,11 +36,14 @@ export const fullHealth = 10;
 export const strikeBackEvery = 3;
 
 /**
- * How many coins a victory gives each player, to pick up and keep in their purse: few, as the
- * owner decided (December 2026), so the players save up for what they buy: a monster one, a
- * tougher one two, a boss five.
+ * How many coins a victory gives each player, to pick up and keep in their purse, the same
+ * whatever the party's size or difficulty: few, as the owner decided (December 2026), so the
+ * players save up for what they buy (`shop.ts` says what a chapter pays). A common monster
+ * gives one, as does each fight of a stretch behind a "?" (its chest is the prize); a tougher
+ * one, a detour's or one found alone behind a "?", two; a mega monster behind a "?" three, and
+ * a boss met on the way, as the copper dog, three; a chapter's last boss five, as a bag.
  */
-export const rewards = { monster: 1, tough: 2, boss: 5 } as const;
+export const rewards = { monster: 1, tough: 2, mega: 3, boss: 3, last: 5 } as const;
 
 /** From how many coins a player's share springs out as one bag of coins, not coin by coin. */
 export const bagFrom = 5;
@@ -164,17 +167,16 @@ export const noAids: Aids = { sniff: [] };
 /**
  * What the heroes carry, from the treasures they found on their way (`treasures.ts`), as it
  * changes a fight: hearts more, in half hearts; right answers in a row for a power stroke;
- * blows turned aside in each fight; and what each coin of a victory is worth.
+ * and blows turned aside in each fight.
  */
 export interface Gear {
   hearts: number;
   powerAfter: number;
   guards: number;
-  coinWorth: number;
 }
 
 /** No treasures: the fight as it is without them. */
-export const noGear: Gear = { hearts: 0, powerAfter, guards: 0, coinWorth: 1 };
+export const noGear: Gear = { hearts: 0, powerAfter, guards: 0 };
 
 /**
  * How a monster's fight goes, by the share of its lives left: when it grows enraged, and when

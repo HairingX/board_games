@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { drawScene } from '../../lib/scene/scene';
+import { petWidth, type Pet } from './pets';
 import { copperChapter, isTough, startJourney, walkTo, type Journey } from './journey';
 import {
   heroesAt,
@@ -7,7 +8,7 @@ import {
   mapScene,
   mapSheets,
   markOver,
-  petsBehind,
+  partyFile,
   roads,
   walkSeconds,
   walking,
@@ -40,8 +41,8 @@ describe('the map', () => {
     expect(sheets.slice(-4)).toEqual(['dog', 'Knight', 'Monkey', 'Samurai']);
     const lead = heroesAt(steps.hund ?? { x: 0, y: 0 });
     expect(scene.figures.at(-3)).toMatchObject(lead);
-    expect(scene.figures.at(-2)).toMatchObject({ x: lead.x - 7, y: lead.y + 5 });
-    expect(scene.figures.at(-1)).toMatchObject({ x: lead.x + 7, y: lead.y + 10 });
+    expect(scene.figures.at(-2)).toMatchObject({ x: lead.x + 4, y: lead.y + 9 });
+    expect(scene.figures.at(-1)).toMatchObject({ x: lead.x, y: lead.y + 18 });
     // The copper dog's chest stands open where it was won over; a shut chest waits up ahead.
     expect(
       scene.things.filter((thing) => thing.sheet === 'chest').map((thing) => thing.cut.x),
@@ -89,7 +90,7 @@ describe('the map', () => {
     );
   });
 
-  it('walks the players’ pets in a row of their own behind the heroes, those with none alone', () => {
+  it('walks each player’s pet right behind their own hero, those with none alone', () => {
     const from = steps.eng ?? { x: 0, y: 0 };
     const to = steps.blomster ?? { x: 0, y: 0 };
     const walk = { to: 'blomster', at: 5, lasts: 1 };
@@ -111,11 +112,12 @@ describe('the map', () => {
     const lead = heroesAt(to);
     const hamster = scene.figures.at(-5);
     const dino = scene.figures.at(-4);
-    // Side by side behind the last hero, two pixels between them, centred under the leader; the
-    // hamster, a pixel short, on the same ground.
-    expect(hamster).toMatchObject({ x: lead.x - 8, y: lead.y + 18 + 1, facing: 'right' });
-    expect(dino).toMatchObject({ x: lead.x + 9, y: lead.y + 18, facing: 'right' });
-    expect(petsBehind(1, ['æsel'])).toEqual([{ pet: 'æsel', x: -3, y: 8 }]);
+    const samurai = scene.figures.at(-1);
+    // The hamster at the leader's heels, tucked in under their side, a pixel short on the same
+    // ground; the dino at the third hero's.
+    expect(hamster).toMatchObject({ x: lead.x - 15 + 4, y: lead.y + 5 + 1, facing: 'right' });
+    expect(samurai).toMatchObject({ x: lead.x, y: lead.y + 18 });
+    expect(dino).toMatchObject({ x: lead.x - 16 + 4, y: lead.y + 18 + 5, facing: 'right' });
     // Setting out from where they stood, with their heroes.
     const back = { x: heroesAt(from).x - lead.x, y: heroesAt(from).y - lead.y };
     expect(hamster?.acts).toEqual([{ kind: 'step', at: 5, from: back, lasts: 1 }]);
@@ -123,6 +125,30 @@ describe('the map', () => {
     expect(mapScene(atFork, ['Knight']).figures.some((one) => one.sheet.startsWith('pet-'))).toBe(
       false,
     );
+  });
+
+  it('walks the party in single file, each pet behind its own hero and none under the dog', () => {
+    const four = partyFile(4, ['æsel', 'hamster', 'hest', 'dino']);
+    expect(four.heroes).toHaveLength(4);
+    four.heroes.forEach((hero, index) => {
+      // Each hero behind the one before, and their pet behind them, before the next comes.
+      const pet = four.pets[index] as { x: number; y: number; pet: Pet };
+      expect(pet.y).toBeGreaterThan(hero.y);
+      expect(pet.y).toBeLessThan(four.heroes[index + 1]?.y ?? Number.POSITIVE_INFINITY);
+      // At their heels, its right side tucked in under theirs, on the side away from the dog.
+      expect(pet.x + petWidth(pet.pet)).toBeGreaterThan(hero.x);
+      expect(pet.x).toBeLessThan(hero.x);
+    });
+    // The dog walks at the leader's side, to the right, clear of every pet.
+    const dog = { x: 14, y: 6 };
+    for (const pet of four.pets) expect(pet.x + petWidth(pet.pet)).toBeLessThanOrEqual(dog.x);
+    expect(partyFile(2)).toEqual({
+      heroes: [
+        { x: 0, y: 0 },
+        { x: 4, y: 9 },
+      ],
+      pets: [],
+    });
   });
 
   it('dots the roads on the ground, clear of the steps: open ones white, walked ones sand', () => {

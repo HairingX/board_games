@@ -4,7 +4,7 @@ import { rewards } from './battle';
 import { seeds } from './fightSave';
 import type { Scenery } from './forest';
 import type { Foe } from './monsters';
-import { chestOffers, isTreasure, type Treasure } from './treasures';
+import { chestOffers, isTreasure, retiredTreasures, type Treasure } from './treasures';
 
 /*
  * The adventure's journey through a chapter, as rules apart from how it is shown: a map of
@@ -52,6 +52,11 @@ export type Step = {
       scenery?: Scenery;
       /** Whether it is a mega monster, found behind an unknown road: drawn twice its size. */
       mega?: boolean;
+      /**
+       * Whether it is a monster found alone behind an unknown road, tougher than its kind, so it
+       * pays as a tougher one does: the gamble never pays less than the road not taken.
+       */
+      risked?: boolean;
     }
   | {
       /**
@@ -77,10 +82,17 @@ export const isPeaceful = (
 /** Whether a step's fight is a tougher one than most: twice the lives or more. */
 export const isTough = (step: Step): boolean => step.kind === 'fight' && step.toughness >= 2;
 
-/** The coins a step's victory gives each player: a boss's more, and a mega monster's; a tougher fight's more. */
+/**
+ * The coins a step's victory gives each player (`rewards`): a chapter's last boss, where the
+ * road ends, the most; a boss met on the way and a mega monster fewer; a tougher monster, a
+ * detour's or one found alone behind a "?", two; any other one, a stretch's too.
+ */
 export function rewardOf(step: Step): number {
-  if (step.kind === 'boss' || (step.kind === 'fight' && step.mega === true)) return rewards.boss;
-  return isTough(step) ? rewards.tough : rewards.monster;
+  if (step.kind === 'boss') return step.next.length === 0 ? rewards.last : rewards.boss;
+  if (step.kind === 'fight' && step.mega === true) return rewards.mega;
+  return isTough(step) || (step.kind === 'fight' && step.risked === true)
+    ? rewards.tough
+    : rewards.monster;
 }
 
 /** What may be behind an unknown road: a chest just round the corner, a monster, a mega monster, or a whole stretch. */
@@ -646,7 +658,7 @@ export function stepAt(journey: Journey, id: string, chapter: Chapter = chapterO
         kind: 'fight',
         foe: behind.foe,
         toughness: unknownToughness[behind.found],
-        ...(behind.found === 'mega' ? { mega: true } : {}),
+        ...(behind.found === 'mega' ? { mega: true } : { risked: true }),
         ...where,
         x,
         y,
@@ -806,11 +818,15 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
  * The journey as saved, or null when none is, or what is saved is not one this game knows. One
  * saved before there were chapters goes through the first, none cleared; one saved on a chapter's
  * earlier, shorter map, at steps it no longer has, begins the chapter again, keeping the
- * chapters cleared; and one saved as the stream washed the heroes back is as they are sent back.
+ * chapters cleared; one saved as the stream washed the heroes back is as they are sent back; and
+ * one holding a treasure taken out of the game, as the gold pouch, is read without it.
  */
 export function reviveJourney(saved: unknown): Journey | null {
   if (!isRecord(saved)) return null;
-  const { chapter: number = 1, cleared = 0, wounds = 0, seed, at, done, treasures } = saved;
+  const { chapter: number = 1, cleared = 0, wounds = 0, seed, at, done } = saved;
+  const treasures = Array.isArray(saved.treasures)
+    ? (saved.treasures as unknown[]).filter((one) => !retiredTreasures.includes(one as string))
+    : saved.treasures;
   const scene = saved.scene === 'washed' ? 'back' : saved.scene;
   const isChapter = (value: unknown): value is number =>
     Number.isInteger(value) && (value as number) >= 1 && (value as number) <= chapters.length;
@@ -847,7 +863,7 @@ export function reviveJourney(saved: unknown): Journey | null {
     (scene === 'back' && step.back === undefined);
   return misplaced
     ? null
-    : ({ ...saved, chapter: number, cleared, wounds, scene } as unknown as Journey);
+    : ({ ...saved, chapter: number, cleared, wounds, scene, treasures } as unknown as Journey);
 }
 
 /** What the journey shows now, with what it needs. */

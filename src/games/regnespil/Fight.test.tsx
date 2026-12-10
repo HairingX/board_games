@@ -287,7 +287,7 @@ describe('Fight', () => {
       ],
       [far, mille],
     );
-    expect(lives(5)).toBeInTheDocument();
+    expect(lives(4)).toBeInTheDocument();
     expect(screen.getByText('Nu er det Fars tur')).toBeInTheDocument();
     expect(screen.getByRole('img', { name: '12 gange 2' })).toBeInTheDocument();
     await choose('12');
@@ -301,7 +301,7 @@ describe('Fight', () => {
     expect(screen.getByText('Nu er det Fars tur')).toBeInTheDocument();
   });
 
-  it('wins together, the monster as tough as both swords', async () => {
+  it('wins together, the monster as tough as both difficulties over the root of two', async () => {
     const { onCoins } = open(
       [
         { level: 1, difficulty: 'let' },
@@ -309,7 +309,7 @@ describe('Fight', () => {
       ],
       [mille, far],
     );
-    expect(lives(4)).toBeInTheDocument();
+    expect(lives(3)).toBeInTheDocument();
     for (let turn = 0; turn < 4; turn++) {
       await choose('2');
       await next(right);
@@ -361,7 +361,7 @@ describe('Fight', () => {
     );
     click('12');
     const after = onSave.mock.lastCall?.[0];
-    expect(after?.fight).toMatchObject({ health: 8, lives: 5, last: 'bumped' });
+    expect(after?.fight).toMatchObject({ health: 8, lives: 4, last: 'bumped' });
     expect(after?.activeId).toBe('mille');
     expect(after?.task.sum).toEqual([1, '+', 1]);
     expect(after?.recent).toEqual(['[12,"×",2]']);
@@ -514,8 +514,8 @@ describe('Fight', () => {
     expect(hearts('0')).toBeInTheDocument();
   });
 
-  it('lets the treasures help: a heart more, a charm that turns a blow aside, coins worth two', async () => {
-    const gear = gearOf(['heartJar', 'guardCharm', 'goldPouch']);
+  it('lets the treasures help: a heart more, a charm that turns a blow aside', async () => {
+    const gear = gearOf(['heartJar', 'guardCharm']);
     const { played, onCoins } = open(
       [{ level: 7, difficulty: 'mellem' }],
       [mille],
@@ -538,10 +538,10 @@ describe('Fight', () => {
       await next(wrong);
       await choose('24');
     }
-    expect(onCoins).toHaveBeenCalledWith([6]);
+    expect(onCoins).toHaveBeenCalledWith([3]);
     await pause(2);
     fireEvent.click(screen.getAllByRole('button', { name: 'Saml mønten op' })[0] as HTMLElement);
-    expect(screen.getByRole('img', { name: 'Milles pung: 2 mønter' })).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: 'Milles pung: 1 mønt' })).toBeInTheDocument();
   });
 
   it('lets the charm turn aside the blow of a monster that reaches the hero in time', async () => {
@@ -631,9 +631,9 @@ describe('Fight', () => {
     expect(played()).toContainEqual([sounds.slash.url, sounds.slash.gain, reveal]);
   });
 
-  it('fights the giant slime, three times as tough and no fewer than eight lives, its portrait at the top', () => {
+  it('fights the giant slime, two and a half times as tough and no fewer than six lives, its portrait at the top', () => {
     const { container } = open([{ level: 1, difficulty: 'let' }], [mille], null, 'giantSlime');
-    expect(lives(8, 'Kæmpeslimets')).toBeInTheDocument();
+    expect(lives(6, 'Kæmpeslimets')).toBeInTheDocument();
     expect(container.querySelector('.rs-foe-face')).toHaveAttribute('src', giantSlime.face.calm);
   });
 

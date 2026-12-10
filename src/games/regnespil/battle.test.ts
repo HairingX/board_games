@@ -27,8 +27,23 @@ const after = (fight: Fight, verdicts: readonly Verdict[], difficulty: Difficult
   verdicts.reduce((now, verdict) => answerFight(now, verdict, difficulty, () => 0), fight);
 
 describe('a fight', () => {
-  it('starts with five hearts, and the monster as tough as every difficulty together', () => {
-    expect(startFight(monsterLives(['let', 'mellem']))).toEqual({
+  it('gives a monster every difficulty’s lives together over the root of how many play', () => {
+    // A child alone meets the monster as ever: two lives at Let, three at Mellem, four at Svær.
+    expect(monsterLives(['let'])).toBe(2);
+    expect(monsterLives(['mellem'])).toBe(3);
+    expect(monsterLives(['svær'])).toBe(4);
+    // Two take about 1.4 times as long as one, four about twice: 6 over √2, 12 over √4.
+    expect(monsterLives(['mellem', 'mellem'])).toBe(5);
+    expect(monsterLives(['mellem', 'mellem', 'mellem', 'mellem'])).toBe(6);
+    expect(monsterLives(['svær', 'let'])).toBe(5);
+    // Times its toughness, rounded up to whole lives, and never fewer than its least.
+    expect(monsterLives(['let'], 1.5)).toBe(3);
+    expect(monsterLives(['let'], 2.5, 6)).toBe(6);
+    expect(monsterLives(['svær', 'svær'], 2.5, 6)).toBe(15);
+  });
+
+  it('starts with five hearts, and the monster with its lives', () => {
+    expect(startFight(5)).toEqual({
       health: fullHealth,
       lives: 5,
       outcome: 'fighting',
@@ -49,8 +64,6 @@ describe('a fight', () => {
       guards: 0,
       aids: noAids,
     });
-    expect(monsterLives(['let'])).toBe(2);
-    expect(monsterLives(['svær', 'let'])).toBe(6);
   });
 
   it('lets treasures help: a heart more, a power stroke sooner, a blow turned aside', () => {

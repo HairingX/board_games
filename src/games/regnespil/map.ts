@@ -1,14 +1,7 @@
 import chest from '../../../assets/ninja-adventure/Items/Treasure/BigTreasureChest.png';
 import ripples from '../../../assets/ninja-adventure/Backgrounds/Animated/Water Ripples/SpriteSheet16x16.png';
 import pedlar from '../../../assets/ninja-adventure/Actor/Character/OldMan2/SpriteSheet.png';
-import {
-  tile,
-  type Cut,
-  type Effect,
-  type Figure,
-  type Scene,
-  type Thing,
-} from '../../lib/scene/scene';
+import { type Cut, type Effect, type Figure, type Scene, type Thing } from '../../lib/scene/scene';
 import { millWheel, waterfall } from './cave';
 import { darkGrass, grassTiles, groundOf, type Tile } from './forest';
 import { clearingSheets } from './clearing';
@@ -27,7 +20,7 @@ import {
   type Step,
 } from './journey';
 import { boarFrames, dogFrames, frogFrames, goldFrames, silverFrames, type Foe } from './monsters';
-import { petFigure, petSheets, petWidth, type Pet } from './pets';
+import { petFigure, petWidth, type Pet } from './pets';
 import { bar, flicker, floors, heap, lantern, mined, rocks, slab, statues } from './deep';
 
 /*
@@ -48,7 +41,6 @@ export const mapSheets = {
   pedlar,
   camp: filmSheets.camp,
   fire: filmSheets.fire,
-  ...petSheets,
 } as const;
 
 const cut = (x: number, y: number, width: number, height: number): Cut => ({ x, y, width, height });
@@ -440,33 +432,41 @@ export const heroesAt = (step: { x: number; y: number }) => ({ x: step.x - 10, y
 const friendAt = (step: { x: number; y: number }) => ({ x: step.x + 4, y: step.y + 12 });
 
 /**
- * Where the pets walk, from the leading hero, in pixels: in a row of their own at the heels of
- * the last of the party (`heroes` of them), side by side with a little room between them and
- * centred under the leader, so no pet hides another, and the party stays together, clear of the
- * step behind them.
+ * Where the party walks, from the leading hero, in pixels: the heroes one behind another in
+ * single file, weaving a little so each is seen, and each pet right behind its own hero, at
+ * their heels on the side away from the friend dog, who walks at the leader's side. A hero with
+ * no pet along walks alone.
  */
-export function petsBehind(
+export function partyFile(
   heroes: number,
-  pets: readonly Pet[],
-): { pet: Pet; x: number; y: number }[] {
-  const across = pets.reduce((sum, pet) => sum + petWidth(pet) + petsApart, -petsApart);
-  let x = Math.round((tile - across) / 2);
-  return pets.map((pet) => {
-    const spot = { pet, x, y: behind(heroes - 1).y + petsDown };
-    x += petWidth(pet) + petsApart;
-    return spot;
-  });
+  pets: readonly (Pet | undefined)[] = [],
+): {
+  heroes: readonly { x: number; y: number }[];
+  pets: readonly { pet: Pet; x: number; y: number }[];
+} {
+  const file = Array.from({ length: heroes }, (_, index) => ({
+    x: index % 2 === 0 ? 0 : fileWeave,
+    y: fileStep * index,
+  }));
+  return {
+    heroes: file,
+    pets: file.flatMap((hero, index) => {
+      const pet = pets[index];
+      return pet === undefined
+        ? []
+        : [{ pet, x: hero.x - petWidth(pet) + petTucked, y: hero.y + petBehind }];
+    }),
+  };
 }
 
-/** The room between two pets side by side, and how far below the last hero they walk, in pixels. */
-const petsApart = 2;
-const petsDown = 8;
-
-/** Where each hero after the first walks, behind and beside the one in front, in pixels. */
-const behind = (index: number) => ({
-  x: (index % 2 === 0 ? 1 : -1) * 7 * Math.ceil(index / 2),
-  y: 5 * index,
-});
+/**
+ * How far each hero walks behind the one in front, and to the side every other one, how far a
+ * pet walks behind its hero, and how far it is tucked in under its hero's side, in pixels.
+ */
+const fileStep = 9;
+const fileWeave = 4;
+const petBehind = 5;
+const petTucked = 4;
 
 /** How fast the heroes walk the road, in pixels a second, and the shortest walk, in seconds. */
 export const walking = { speed: 45, least: 0.6 } as const;
@@ -599,8 +599,8 @@ function atStep(
 /**
  * The map as it stands on the journey: each step as it is, and the heroes at their
  * step, the first player's hero leading and the others behind, with their friend the dog, and
- * the pets the players have along (`pets`, in the heroes' order) behind them; walking to another
- * step, if they are.
+ * the pets the players have along (`pets`, in the heroes' order), each behind its hero; walking
+ * to another step, if they are.
  */
 export function mapScene(
   journey: Journey,
@@ -628,6 +628,7 @@ export function mapScene(
   const here = stepAt(journey, journey.at, chapter);
   const there = walk ? stepAt(journey, walk.to, chapter) : here;
   const ways = roads(journey, chapter, walk);
+  const file = partyFile(heroes.length, pets);
   // Walking, they set out from where they stood, and step by step come to the next.
   const from = (place: (step: Step) => { x: number; y: number }) =>
     walk
@@ -668,11 +669,8 @@ export function mapScene(
         big: dogFrames,
         acts: from(friendAt),
       },
-      // The players' pets along, in a row of their own behind the heroes.
-      ...petsBehind(
-        heroes.length,
-        pets.filter((pet) => pet !== undefined),
-      ).map((spot) => {
+      // Each player's pet along, right behind their hero.
+      ...file.pets.map((spot) => {
         const place = (step: Step) => {
           const lead = heroesAt(step);
           return { x: lead.x + spot.x, y: lead.y + spot.y };
@@ -680,9 +678,10 @@ export function mapScene(
         return petFigure(spot.pet, place(there), 'right', from(place));
       }),
       ...heroes.map((hero, index): Figure => {
+        const offset = file.heroes[index] as { x: number; y: number };
         const place = (step: Step) => {
           const lead = heroesAt(step);
-          return { x: lead.x + behind(index).x, y: lead.y + behind(index).y };
+          return { x: lead.x + offset.x, y: lead.y + offset.y };
         };
         return {
           sheet: hero,

@@ -270,12 +270,14 @@ const da = {
   treasures: {
     heartJar: { name: 'Hjertekrukken', does: 'Et hjerte mere i hver kamp' },
     powerRing: { name: 'Kraftringen', does: 'Kraftslag allerede efter to rigtige i træk' },
-    goldPouch: { name: 'Guldpungen', does: 'Hver mønt er to værd' },
     guardCharm: { name: 'Skjoldamuletten', does: 'Første slag i hver kamp preller af' },
   } satisfies Record<Treasure, { name: string; does: string }>,
   /** Whose turn it is to choose, said for the face over the choices. */
   chooses: (name: string) => `${name} vælger`,
-  /** The two pools each kind of monster's names are made from (`names.ts`). */
+  /**
+   * The two pools each kind of monster's names are made from (`names.ts`): silly, kind words,
+   * never a first name, which could be someone's in the family playing.
+   */
   names: {
     slime: {
       describe: [
@@ -290,11 +292,11 @@ const da = {
         'Brummende',
         'Grinende',
       ],
-      name: ['Bob', 'Svend', 'Sylvester', 'Bertil', 'Gustav', 'Klatten', 'Pip', 'Gerda', 'Kurt'],
+      name: ['Slimklat', 'Sjask', 'Bobbel', 'Blob', 'Klister', 'Klat', 'Gelé', 'Gummi', 'Pløre'],
     },
     giantSlime: {
       describe: ['Kæmpestore', 'Vældige', 'Tunge', 'Mægtige', 'Brølende', 'Bobbede', 'Gumlende'],
-      name: ['Klatten', 'Bjarne', 'Bastian', 'Valdemar', 'Tove', 'Mogens', 'Gumme'],
+      name: ['Klatten', 'Kæmpeklat', 'Vabbel', 'Tyksak', 'Mammutklat', 'Brølebasse', 'Bobbelbjerg'],
     },
     copperDog: {
       describe: ['Brummende', 'Gnavne', 'Pjuskede', 'Snusende', 'Knurrende', 'Kvikke', 'Tossede'],
@@ -302,39 +304,39 @@ const da = {
     },
     bat: {
       describe: ['Flagrende', 'Pibende', 'Søvnige', 'Hængende', 'Kvikke', 'Svirrende', 'Fnisende'],
-      name: ['Flora', 'Frede', 'Pip', 'Pernille', 'Svend', 'Hugo', 'Kaj'],
+      name: ['Flagre', 'Fnis', 'Pip', 'Piv', 'Hængebuk', 'Kvidder', 'Svirp'],
     },
     mole: {
       describe: ['Gravende', 'Gnavne', 'Mumlende', 'Støvede', 'Snusende', 'Morske', 'Klodsede'],
-      name: ['Gunnar', 'Grete', 'Muld', 'Mona', 'Søren', 'Svante', 'Kalle'],
+      name: ['Grus', 'Gnask', 'Muld', 'Mudder', 'Støvbold', 'Snude', 'Klump'],
     },
     silverDog: {
       describe: ['Brummende', 'Våde', 'Store', 'Sølvblanke', 'Knurrende', 'Tunge', 'Mumlende'],
-      name: ['Bjørn', 'Valde', 'Stella', 'Sigurd', 'Kvist', 'Tordis', 'Møllehjul'],
+      name: ['Brumbasse', 'Vovse', 'Sølvpote', 'Snude', 'Kvist', 'Tuttelut', 'Møllehjul'],
     },
     snake: {
       describe: ['Hvæsende', 'Snoede', 'Sindige', 'Sure', 'Kvikke', 'Lange', 'Snurrige'],
-      name: ['Hilda', 'Sigrid', 'Slasse', 'Svend', 'Karla', 'Lis', 'Snurre'],
+      name: ['Hvæs', 'Slynge', 'Slasse', 'Snurre', 'Kringle', 'Lakrids', 'Snøre'],
     },
     frog: {
       describe: ['Kvækkende', 'Våde', 'Hoppende', 'Kvikke', 'Grønne', 'Plaskende', 'Fede'],
-      name: ['Kvak', 'Vibe', 'Hugo', 'Kurt', 'Grethe', 'Pjaske', 'Frede'],
+      name: ['Kvak', 'Vandkande', 'Hoppelop', 'Grøde', 'Pjaske', 'Plumps', 'Flue'],
     },
     mushroom: {
       describe: ['Prikkede', 'Sure', 'Fnisende', 'Små', 'Sprøde', 'Pudsige', 'Fede'],
-      name: ['Peder', 'Svampe', 'Fie', 'Pernille', 'Sofus', 'Prik', 'Folmer'],
+      name: ['Prik', 'Paddehat', 'Svampe', 'Spore', 'Fnuller', 'Puf', 'Fluesvamp'],
     },
     boar: {
       describe: ['Gryntende', 'Gnavne', 'Buttede', 'Grove', 'Vilde', 'Brummende', 'Bøse'],
-      name: ['Gorm', 'Grynte', 'Bodil', 'Gustav', 'Valborg', 'Brian', 'Bøffe'],
+      name: ['Grynte', 'Gnubbe', 'Bøffe', 'Børste', 'Vildbasse', 'Tryne', 'Bulder'],
     },
     troll: {
       describe: ['Brummende', 'Stenede', 'Tunge', 'Tossede', 'Sure', 'Knudrede', 'Store'],
-      name: ['Bjarke', 'Sten', 'Trine', 'Thor', 'Signe', 'Knud', 'Klippe'],
+      name: ['Brask', 'Stenbuk', 'Stenklump', 'Tusse', 'Knold', 'Klippe', 'Kampesten'],
     },
     snail: {
       describe: ['Slimede', 'Langsomme', 'Søvnige', 'Snøvlende', 'Sure', 'Glatte', 'Lune'],
-      name: ['Sille', 'Laurits', 'Sonja', 'Slim', 'Søs', 'Grete', 'Lasse'],
+      name: ['Slim', 'Sneglehus', 'Snork', 'Slæbe', 'Glid', 'Lunte', 'Spiral'],
     },
     spider: {
       describe: [
@@ -346,9 +348,8 @@ const da = {
         'Krøllede',
         'Pjuskede',
       ],
-      name: ['Kirsten', 'Otto', 'Edith', 'Kaj', 'Spinne', 'Kurt', 'Pia'],
+      name: ['Kravl', 'Otteben', 'Edderkop', 'Spind', 'Spinne', 'Krymmel', 'Pjusk'],
     },
-    // The deep halls' pools hold only silly words, never a child's first name.
     mouse: {
       describe: ['Pibende', 'Mumlende', 'Kvikke', 'Små', 'Snusende', 'Pjuskede', 'Fnisende'],
       name: ['Pip', 'Mumle', 'Ostebid', 'Snude', 'Knurhår', 'Pjevs', 'Fims'],
@@ -825,7 +826,6 @@ export const text: Translations<typeof da> = {
     treasures: {
       heartJar: { name: 'Heart jar', does: 'One heart more in every fight' },
       powerRing: { name: 'Power ring', does: 'A power stroke after just two right in a row' },
-      goldPouch: { name: 'Gold pouch', does: 'Every coin is worth two' },
       guardCharm: { name: 'Guard charm', does: 'The first blow in every fight glances off' },
     },
     chooses: (name) => `${name} chooses`,
@@ -843,55 +843,55 @@ export const text: Translations<typeof da> = {
           'Giggly',
           'Bouncy',
         ],
-        name: ['Bob', 'Sid', 'Sam', 'Bert', 'Gus', 'Wendy', 'Gloria', 'Billy', 'Molly', 'Pip'],
+        name: ['Splat', 'Slurp', 'Blob', 'Bubbles', 'Goo', 'Gloop', 'Wobble', 'Squelch', 'Pip'],
       },
       giantSlime: {
         describe: ['Giant', 'Mighty', 'Massive', 'Rumbling', 'Wobbling', 'Grand', 'Gulping'],
-        name: ['Gloop', 'Moe', 'Rex', 'Wally', 'Gus', 'Bertha', 'Monty'],
+        name: ['Gloop', 'Mudslide', 'Mountain', 'Rumbletum', 'Wobblebelly', 'Gulp', 'Bigbelly'],
       },
       copperDog: {
         describe: ['Grumpy', 'Growly', 'Scruffy', 'Sniffy', 'Huffy', 'Bouncy', 'Barky'],
-        name: ['Biscuit', 'Buster', 'Copper', 'Patch', 'Rusty', 'Teacup', 'Bramble'],
+        name: ['Biscuit', 'Bones', 'Copper', 'Patch', 'Rusty', 'Teacup', 'Bramble'],
       },
       bat: {
         describe: ['Flappy', 'Squeaky', 'Sleepy', 'Dangly', 'Zippy', 'Fluttery', 'Giggly'],
-        name: ['Flo', 'Fred', 'Squeak', 'Zed', 'Dot', 'Gil', 'Pip'],
+        name: ['Flap', 'Flutter', 'Squeak', 'Zip', 'Dangle', 'Giggles', 'Pip'],
       },
       mole: {
         describe: ['Digging', 'Dusty', 'Mumbling', 'Grumbly', 'Sniffy', 'Muddy', 'Clumsy'],
-        name: ['Doug', 'Dora', 'Monty', 'Gus', 'Midge', 'Sid', 'Clem'],
+        name: ['Dirt', 'Dustball', 'Mudpie', 'Mumble', 'Grumble', 'Snuffle', 'Clod'],
       },
       silverDog: {
         describe: ['Soggy', 'Silver', 'Big', 'Growly', 'Rumbly', 'Mighty', 'Heavy'],
-        name: ['Sterling', 'Bruno', 'Shimmer', 'Gus', 'Moose', 'Rumble', 'Millwheel'],
+        name: ['Silverpaw', 'Soggypaws', 'Shimmer', 'Growler', 'Moose', 'Rumble', 'Millwheel'],
       },
       snake: {
         describe: ['Hissing', 'Slithery', 'Sneaky', 'Wiggly', 'Zippy', 'Long', 'Squiggly'],
-        name: ['Hattie', 'Sid', 'Sally', 'Wanda', 'Zeke', 'Lou', 'Squiggles'],
+        name: ['Hiss', 'Slither', 'Sneak', 'Wiggle', 'Zigzag', 'Noodle', 'Squiggles'],
       },
       frog: {
         describe: ['Croaky', 'Soggy', 'Hoppy', 'Puddly', 'Green', 'Splashy', 'Plump'],
-        name: ['Croak', 'Sam', 'Hank', 'Polly', 'Gert', 'Splodge', 'Pip'],
+        name: ['Croak', 'Splash', 'Hopper', 'Puddle', 'Greenbean', 'Splodge', 'Pip'],
       },
       mushroom: {
         describe: ['Spotty', 'Grumpy', 'Giggly', 'Tiny', 'Squishy', 'Puffy', 'Funny'],
-        name: ['Spud', 'Gil', 'Gigi', 'Tilly', 'Squib', 'Puck', 'Fern'],
+        name: ['Spud', 'Spore', 'Giggles', 'Toadstool', 'Squib', 'Puffball', 'Fungus'],
       },
       boar: {
         describe: ['Grunting', 'Grumpy', 'Bristly', 'Burly', 'Wild', 'Huffy', 'Stompy'],
-        name: ['Gordon', 'Gertie', 'Bruce', 'Bertie', 'Wilma', 'Hector', 'Stan'],
+        name: ['Grunt', 'Grumbletusk', 'Bristles', 'Bumble', 'Wildthing', 'Huff', 'Stomp'],
       },
       troll: {
         describe: ['Rumbly', 'Rocky', 'Heavy', 'Bumpy', 'Grumpy', 'Craggy', 'Stony'],
-        name: ['Rocco', 'Rita', 'Hal', 'Bram', 'Greta', 'Craig', 'Stan'],
+        name: ['Rubble', 'Rock', 'Boulder', 'Bump', 'Gravel', 'Crag', 'Stone'],
       },
       snail: {
         describe: ['Slimy', 'Slow', 'Sleepy', 'Shelly', 'Grumpy', 'Glossy', 'Snoozy'],
-        name: ['Sheldon', 'Sue', 'Stella', 'Shelby', 'Gus', 'Glen', 'Snooze'],
+        name: ['Shell', 'Slowcoach', 'Sludge', 'Swirl', 'Goo', 'Glide', 'Snooze'],
       },
       spider: {
         describe: ['Creepy', 'Eight-legged', 'Crabby', 'Scuttly', 'Spindly', 'Wiggly', 'Fuzzy'],
-        name: ['Cora', 'Ed', 'Crispin', 'Scott', 'Spinner', 'Wendy', 'Fizz'],
+        name: ['Crawler', 'Eightlegs', 'Cobweb', 'Scuttle', 'Spinner', 'Wiggles', 'Fuzz'],
       },
       mouse: {
         describe: ['Squeaky', 'Mumbling', 'Quick', 'Tiny', 'Sniffy', 'Scruffy', 'Giggly'],

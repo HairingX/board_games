@@ -286,6 +286,25 @@ describe('the fight’s beats', () => {
     });
   });
 
+  it('has every pet join the dance, those waiting coming out from the edge of the stage', () => {
+    const won = { ...startFight(2), lives: 0, outcome: 'won' } as const;
+    const party = {
+      front: 'Knight',
+      pet: 'hamster',
+      bench: [{ id: 'far', hero: 'Samurai', pet: 'dino' }],
+    } as const;
+    const pets = (staging: Parameters<typeof clearing>[0], time: number) =>
+      drawScene(clearing(staging, party, { look: slime.look.calm, bush: false }), time)
+        .map((draw) => draw.sheet)
+        .filter((sheet) => sheet.startsWith('pet-'));
+    // Before the victory only the active player's pet stands on the stage.
+    expect(pets({}, 0)).toEqual(['pet-hamster']);
+    const after = aftermath(won, 5, ['far'], 108);
+    expect(pets(after, 5).sort()).toEqual(['pet-dino', 'pet-hamster']);
+    expect(after.companions?.far?.acts?.[0]).toMatchObject({ kind: 'cheer' });
+    expect(after.companions?.pet?.acts?.[0]).toMatchObject({ kind: 'cheer' });
+  });
+
   it('lets the friend dog bark as it sniffs a wrong answer away, moving nothing on the stage', () => {
     const sniffed = sniff();
     expect(sniffed.staging).toEqual({});

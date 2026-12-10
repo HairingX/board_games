@@ -27,9 +27,9 @@ describe('the shop', () => {
     const sorted = weapons.map((weapon) => prices[weapon]);
     expect(sorted).toEqual([...sorted].sort((a, b) => a - b));
     expect(weapons.at(-1)).toBe('flammesværd');
-    // A chapter gives each player at most fourteen coins: the first time through buys nothing,
-    // the second the cheapest weapon.
-    expect(Math.min(...weapons.slice(1).map((weapon) => prices[weapon]))).toBeGreaterThan(14);
+    // A chapter pays each player about 15 coins, 19 at most (`shop.ts`): the first time through
+    // buys nothing, the second the cheapest weapon.
+    expect(Math.min(...weapons.slice(1).map((weapon) => prices[weapon]))).toBeGreaterThan(19);
     expect(prices.spyd).toBeLessThanOrEqual(26);
     expect(prices.flammesværd).toBe(100);
   });

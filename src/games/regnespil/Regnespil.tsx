@@ -492,7 +492,7 @@ export default function Regnespil({ players, saveKey, place, go }: GameProps) {
           settings={settings}
           saved={null}
           foe={foe}
-          reward={foe === 'giantSlime' ? rewards.boss : rewards.monster}
+          reward={foe === 'giantSlime' ? rewards.last : rewards.monster}
           onSave={() => undefined}
           onCoins={() => undefined}
           onBack={back}

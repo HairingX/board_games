@@ -1,8 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { benchAt, coinSpots, heroAt, slimeAt } from './clearing';
-import { companionsAt, dogs, friendOf } from './companions';
+import { games } from '../../lib/games';
+import { stageSize } from '../../lib/scene/scene';
+import { benchAt, clearing, coinSpots, heroAt, slimeAt } from './clearing';
+import { companionsAt, dogs, friendOf, widestPet } from './companions';
 import { startJourney } from './journey';
 import { copperDog, silverDog } from './monsters';
+import { pets, petWidth } from './pets';
+
+/** The most who may play Regnespil together. */
+const maxPlayers = games.find((game) => game.id === 'regnespil')?.players.max ?? 0;
 
 /** A figure's box on the stage, from its top left corner and size. */
 const box = (at: { x: number; y: number }, width: number, height = width) => ({
@@ -46,13 +52,19 @@ describe('the companions', () => {
     expect(friendOf({ ...startJourney(1, 2, 0), done: ['hund'] })).toBeUndefined();
   });
 
-  it('stand by the hero, clear of each other, the hero, the coins that land and the flag', () => {
-    const { friend, pet } = companionsAt(heroAt);
+  it('stand by the hero, clear of each other, every hero, the coins that land and the flag', () => {
+    const { friend, pets: places } = companionsAt(heroAt);
     const dog = box(friend, 18, 16);
-    const small = box(pet, 16);
-    expect(apart(dog, small)).toBe(true);
-    for (const one of [dog, small]) {
+    // A place for every player's pet, each as wide as the widest pet.
+    expect(places).toHaveLength(maxPlayers);
+    expect(Math.max(...pets.map(petWidth))).toBeLessThanOrEqual(widestPet);
+    const all = [dog, ...places.map((place) => box(place, widestPet, 16))];
+    const scene = clearing({}, { front: 'Knight', bench: [] }, { look: 'slime', bush: true });
+    const { height } = stageSize(scene);
+    all.forEach((one, index) => {
+      for (const other of all.slice(index + 1)) expect(apart(one, other)).toBe(true);
       expect(one.x).toBeGreaterThanOrEqual(0);
+      expect(one.bottom).toBeLessThanOrEqual(height);
       expect(apart(one, box(heroAt, 16))).toBe(true);
       // A coin's button is 18 pixels round the middle of where it lands.
       for (const spot of coinSpots) {
@@ -60,10 +72,14 @@ describe('the companions', () => {
       }
       // The flag lands where the monster stood.
       expect(apart(one, box(slimeAt, 16))).toBe(true);
-    }
-    // The dog is clear of every hero waiting behind, however many.
-    for (const count of [1, 2, 3]) {
-      for (const seat of benchAt(count)) expect(apart(dog, box(seat, 16))).toBe(true);
-    }
+      // Every hero waiting behind is seen, however many wait.
+      for (let count = 1; count < maxPlayers; count++) {
+        for (const seat of benchAt(count)) expect(apart(one, box(seat, 16))).toBe(true);
+      }
+    });
+    // The first pet at the heels of the hero whose turn it is, behind them.
+    const heels = places[0] as { x: number; y: number };
+    expect(heels.x).toBeLessThan(heroAt.x);
+    expect(heels.x + widestPet).toBeGreaterThan(heroAt.x);
   });
 });

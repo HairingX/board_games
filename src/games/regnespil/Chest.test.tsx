@@ -26,7 +26,7 @@ describe('Chest', () => {
     const onBack = vi.fn();
     render(
       <Chest
-        offers={['heartJar', 'powerRing', 'goldPouch']}
+        offers={['heartJar', 'powerRing', 'guardCharm']}
         onChoose={onChoose}
         onBack={onBack}
         chooser={ida}
@@ -48,7 +48,9 @@ describe('Chest', () => {
     // The power stroke's bolt is the game's own pixel sign, never an emoji.
     expect(ring.querySelector('[data-icon="bolt"]')).toBeInTheDocument();
     expect(ring).not.toHaveTextContent('⚡');
-    expect(screen.getByRole('button', { name: /Guldpungen/ })).toHaveTextContent('×2');
+    expect(
+      screen.getByRole('button', { name: /Skjoldamuletten/ }).querySelector('[data-icon="right"]'),
+    ).toBeInTheDocument();
     // Picked, it can be changed, until the tick takes it.
     fireEvent.click(screen.getByRole('button', { name: /^Hjertekrukken/ }));
     expect(screen.getByRole('button', { name: /^Hjertekrukken/ })).toHaveAttribute(
@@ -57,7 +59,7 @@ describe('Chest', () => {
     );
     fireEvent.click(ring);
     expect(ring).toHaveAttribute('aria-pressed', 'true');
-    expect(screen.getByRole('button', { name: /Guldpungen/ })).toHaveAttribute(
+    expect(screen.getByRole('button', { name: /Skjoldamuletten/ })).toHaveAttribute(
       'data-other',
       'true',
     );

@@ -105,7 +105,7 @@ last seconds, can always be skipped, and never sit between a task and its answer
 ### A. Fyrtøjet: under the hollow tree (recommended)
 
 **Premise.** The hero marches home along the road ("én, to! én, to!"). At a huge hollow tree an
-old woman in a pointed hat asks them, in pictures, to climb down and fetch the old tinderbox.
+kind old woman with a stick asks them, in pictures, to climb down and fetch the old tinderbox.
 Below are three halls, each with a chest of coins and a dog guarding it: eyes as big as
 teacups (copper), as mill wheels (silver), and as the Round Tower (gold). In our telling the
 dogs are not fierce. They are bored, lonely or bothered by something, and each one the hero
@@ -135,7 +135,7 @@ lights it up a little more.
 | Thief          | The old woman's masked raccoon snatches a coin bag and scampers off. It always turns up again later in the run, bag and all                                                                                                   |
 | Shop           | A pedlar at a lantern in the roots; coins are copper, silver and gold                                                                                                                                                         |
 | Upgrade slots  | The soldier's kit: knapsack, boots, cap, amulet, ring                                                                                                                                                                         |
-| Hearts run out | The teacup dog carries the hero home to the attic room. No death, no game-over screen                                                                                                                                         |
+| Hearts run out | The hero rests where they fell, the teacup dog nuzzling them; "Prøv igen" brings every heart back, the monster keeping its wounds. No death, no game-over screen                                                              |
 | Modes          | Mission: "fetch the tinderbox". Lightning: run the spark tunnels before the spark fades. Off by default                                                                                                                       |
 
 **Cast**
@@ -295,7 +295,11 @@ for joy, and shows what waits further down: the gold dog, still a dark shape (th
 tinderbox's flame was in that bubble too, until the cross-review left it for chapter 3's end,
 so each chapter shows only the next step); chapter 3 locked. When the
 stream washes the heroes back from the "?" road's stretch, a second shot lands them, wet but
-glad, at the fork with the treasure safe, so no child takes it for a punishment. The turning wheel as a task and the splashing pounce are not built.
+glad, at the fork with the treasure safe, so no child takes it for a punishment. Since then
+the turning wheel is built as the task the proposal asks for: midway through the fight the
+stick is stuck in the wheel's spokes, and each right answer turns the wheel a notch, three in
+all, until the stick flies free (`ward: 'wheel'`, `wards.ts`); the end's film then has the
+hero throw it for the dog to fetch. The splashing pounce is not built.
 
 ### A boss: the gold dog who is afraid of the dark (gold hall)
 

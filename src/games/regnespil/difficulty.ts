@@ -43,10 +43,14 @@ export const swordDifficulty: ReadonlyMap<unknown, Difficulty> = new Map([
 ]);
 
 /**
- * How many strokes a monster takes when these players fight it together: every player's
- * difficulty's added together, so each gets about as many strokes however many play, as the
- * owner decided.
+ * How many strokes a monster takes when these players fight it together, `toughness` times its
+ * usual lives, at least `least`: every player's difficulty's added together and divided by the
+ * square root of how many play, as the owner decided (December 2026), so a child alone meets
+ * the same monster as before, two take about 1.4 times as long as one, and a family of four
+ * about twice, rather than four times, each still striking often enough to matter. Rounded up,
+ * so a stroke is never a part of a life.
  */
-export function monsterLives(chosen: readonly Difficulty[]): number {
-  return chosen.reduce((sum, difficulty) => sum + difficultyRules[difficulty].lives, 0);
+export function monsterLives(chosen: readonly Difficulty[], toughness = 1, least = 1): number {
+  const sum = chosen.reduce((total, difficulty) => total + difficultyRules[difficulty].lives, 0);
+  return Math.max(least, Math.ceil((sum / Math.sqrt(chosen.length)) * toughness));
 }

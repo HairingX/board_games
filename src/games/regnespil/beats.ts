@@ -153,6 +153,43 @@ const friendDance = (moment: Moment, shown: number): Doing => ({
 });
 
 /**
+ * How the other players' pets come out for the victory dance: from this many pixels off the
+ * stage's side, when the heroes first cheer, taking this long, in seconds.
+ */
+export const comingOut = { from: -48, lasts: 1 } as const;
+
+/**
+ * Every pet at a victory, to dance from `at`, after the heroes and the friend dog (the heroes
+ * waiting behind are `others`): the pet of the player whose turn it was where it stands, by
+ * `pet`, and the others' pets, by their players' ids, coming out from the stage's side to dance
+ * by it from `out`, if they are not already there.
+ */
+function petsDance(
+  others: readonly string[],
+  at: number,
+  out?: number,
+): Readonly<Record<string, Doing>> {
+  const first = others.length + 2;
+  const comeOut = (when: number): Act => ({
+    kind: 'step',
+    at: when,
+    from: { x: comingOut.from, y: 0 },
+    lasts: comingOut.lasts,
+  });
+  return {
+    pet: { acts: [dance(at, first)] },
+    ...Object.fromEntries(
+      others.map((id, index) => [
+        id,
+        {
+          acts: [...(out === undefined ? [] : [comeOut(out)]), dance(at, first + 1 + index)],
+        },
+      ]),
+    ),
+  };
+}
+
+/**
  * How a monster won over comes to the heroes: a moment after the last treat shows, in seconds,
  * it runs this many pixels towards them, taking this long, and stays by them, hopping.
  */
@@ -499,6 +536,10 @@ export const attacks = {
           acts: [{ kind: 'attack', at: moment.at }, ...cheers, dance(shown + celebration.dance, 0)],
           sign: { sheet: 'heart', at: shown + victory.cheers[0] },
         },
+        companions: {
+          ...petsDance(moment.others, shown + celebration.dance, shown + victory.cheers[0]),
+          friend: friendDance(moment, shown),
+        },
         monster: {
           acts: [
             ...hurry(moment),
@@ -542,7 +583,10 @@ export const attacks = {
           acts: [...strike(moment), ...cheers, dance(shown + celebration.dance, 0)],
           sign: { sheet: 'heart', at: shown + victory.cheers[0] },
         },
-        companions: { friend: friendDance(moment, shown) },
+        companions: {
+          ...petsDance(moment.others, shown + celebration.dance, shown + victory.cheers[0]),
+          friend: friendDance(moment, shown),
+        },
         monster: { acts: [...hurry(moment), { kind: 'vanish', at: shown + victory.vanish }] },
         effects: [
           ...cuts(moment, power),
@@ -1166,7 +1210,7 @@ export function aftermath(
         bench: Object.fromEntries(
           others.map((id, index) => [id, { acts: [dance(at, index + 1)] }]),
         ),
-        companions: { friend: { acts: [dance(at, others.length + 1)] } },
+        companions: { ...petsDance(others, at), friend: { acts: [dance(at, others.length + 1)] } },
         // A monster won over stays by the heroes; one beaten is gone, the flag where it stood.
         monster: {
           acts: [
