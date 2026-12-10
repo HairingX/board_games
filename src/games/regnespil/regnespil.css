@@ -252,7 +252,6 @@
 
 .fight-over p {
   margin: 0;
-  font-family: var(--font-display);
   font-size: 1.6rem;
   font-weight: 600;
 }
@@ -278,8 +277,9 @@
   line-height: 0;
 }
 
-/* A task: the sum large, three answers to tap, and how it went. */
+/* A task: the sum large, three answers to tap, and how it went; its width sizes the sum. */
 .task {
+  container-type: inline-size;
   display: grid;
   gap: var(--space-4);
   margin-top: var(--space-6);
@@ -287,10 +287,11 @@
 
 .sum {
   margin: 0;
-  font-family: var(--font-display);
-  font-size: clamp(2.6rem, 13vw, 3.6rem);
+  font-family: var(--font-child);
+  font-size: var(--pixel-text-sum);
   font-weight: 600;
   text-align: center;
+  text-wrap: balance;
   font-variant-numeric: lining-nums tabular-nums;
 }
 
@@ -302,7 +303,7 @@
 
 .task-choice {
   min-height: 84px;
-  font-family: var(--font-display);
+  font-family: var(--font-child);
   font-size: 2rem;
   font-weight: 600;
   color: var(--text);
@@ -382,9 +383,15 @@
   flex-direction: column;
   overflow-y: auto;
   padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+  font-family: var(--font-child);
   color: var(--pixel-text);
   background: var(--pixel-backdrop);
   color-scheme: dark;
+}
+
+/* Headings too are in Andika there, never the printed cards' serif. */
+.rs-fight :is(h1, h2, h3) {
+  font-family: inherit;
 }
 
 /*
@@ -488,14 +495,11 @@
   border-radius: var(--radius-sm);
 }
 
+/* The next stroke a power stroke: a steady glow, as nothing moves while a sum waits. */
 .rs-combo[data-full='true'] {
-  animation: rs-ready var(--duration-ready) ease-in-out infinite alternate;
-}
-
-@keyframes rs-ready {
-  to {
-    transform: scale(1.12);
-  }
+  box-shadow:
+    0 0 0 2px var(--pixel-attack-light),
+    0 0 12px 2px var(--pixel-attack-light);
 }
 
 .rs-combo-pip {
@@ -511,14 +515,16 @@
 
 /*
  * A victory's coins, to pick up: each shows where it lands, spinning, a button large enough for
- * a child's finger around it; tapped, it flashes, grows and flies up into its player's purse.
+ * a child's finger around it, at least --touch even where the stage is small, overlapping its
+ * neighbours' as each coin is shared out whoever taps it; tapped, it flashes, grows and flies
+ * up into its player's purse.
  */
 .rs-coin {
   position: absolute;
   display: grid;
   place-items: center;
-  width: calc(var(--px) * 18);
-  height: calc(var(--px) * 18);
+  width: max(var(--touch), calc(var(--px) * 18));
+  height: max(var(--touch), calc(var(--px) * 18));
   padding: 0;
   background: none;
   border: 0;
@@ -559,7 +565,9 @@
   }
 }
 
+/* Taken, it lets taps through to a coin its hit area overlaps. */
 .rs-coin[data-taken='true'] {
+  pointer-events: none;
   cursor: default;
   animation: rs-coin-take var(--duration-coin-fly) ease-in forwards;
 }
@@ -610,7 +618,7 @@
   height: calc(var(--px) * 12);
   padding: 0 calc(var(--px) * 3);
   font-weight: 800;
-  color: var(--pixel-close);
+  color: var(--pixel-gold);
   background: var(--pixel-plate);
   border-radius: var(--radius-sm);
 }
@@ -638,7 +646,6 @@
 /* The lives a stroke took, floating up over the monster and fading. */
 .rs-damage {
   position: absolute;
-  font-family: var(--font-body);
   font-size: calc(var(--px) * 9);
   font-weight: 800;
   color: var(--pixel-text);
@@ -679,7 +686,7 @@
   position: absolute;
   margin: 0;
   padding: 0 var(--space-2);
-  font-size: 0.8rem;
+  font-size: var(--pixel-text-label);
   font-weight: 700;
   line-height: 1.5;
   white-space: nowrap;
@@ -738,7 +745,7 @@
 .rs-foe-name {
   display: -webkit-box;
   overflow: hidden;
-  font-size: 1.15rem;
+  font-size: var(--pixel-text-label);
   font-weight: 800;
   line-height: 1.15;
   -webkit-box-orient: vertical;
@@ -808,7 +815,7 @@
   flex: 1;
   background: var(--pixel-life);
   border-radius: 1px;
-  box-shadow: inset 0 -2px 0 rgb(0 0 0 / 25%);
+  box-shadow: inset 0 -2px 0 var(--pixel-shade);
 }
 
 .rs-life-piece[data-left='false'] {
@@ -879,7 +886,7 @@
   align-items: center;
   margin: 0;
   padding: var(--space-1) var(--space-4) var(--space-1) var(--space-2);
-  font-size: 1.3rem;
+  font-size: var(--pixel-text-button);
   font-weight: 800;
   color: var(--pixel-text);
   text-shadow: 0 2px 0 var(--pixel-attack-dark);
@@ -959,7 +966,7 @@
   gap: var(--space-6);
   justify-content: center;
   margin: 0;
-  font-size: 1.2rem;
+  font-size: var(--pixel-text-label);
   font-weight: 800;
 }
 
@@ -1000,7 +1007,7 @@
 .rs-panel .task-choice,
 .rs-button {
   min-height: 84px;
-  font-size: 2.2rem;
+  font-size: var(--pixel-text-answer);
   color: var(--pixel-text);
   text-shadow: 0 2px 0 var(--pixel-attack-dark);
   background: var(--pixel-attack);
@@ -1012,12 +1019,45 @@
 }
 
 .rs-button {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+  justify-content: center;
   width: 100%;
   min-height: var(--touch-lg);
-  font-family: var(--font-body);
-  font-size: 1.3rem;
+  font-size: var(--pixel-text-button);
   font-weight: 800;
   cursor: pointer;
+}
+
+/*
+ * The game's own signs (PixelIcon.tsx), each pixel a whole --pixel-icon-cell, outlined in ink:
+ * a tick green, a cross red, the bolt the light of an attack, the arrow the text's.
+ */
+.rs-icon {
+  flex-shrink: 0;
+  width: calc(var(--cells-x) * var(--pixel-icon-cell));
+  height: calc(var(--cells-y) * var(--pixel-icon-cell));
+}
+
+.rs-icon-ink {
+  fill: var(--pixel-ink);
+}
+
+.rs-icon[data-icon='right'] {
+  color: var(--pixel-good);
+}
+
+.rs-icon[data-icon='wrong'] {
+  color: var(--pixel-bad);
+}
+
+.rs-icon[data-icon='to'] {
+  color: var(--pixel-text);
+}
+
+.rs-icon[data-icon='bolt'] {
+  color: var(--pixel-attack-light);
 }
 
 /* Chosen, before it shows how it went: pressed in, and ringed. */
@@ -1036,8 +1076,8 @@
   color: var(--pixel-ink);
   text-shadow: none;
   box-shadow:
-    inset 0 -6px 0 rgb(0 0 0 / 25%),
-    inset 0 4px 0 rgb(255 255 255 / 25%);
+    inset 0 -6px 0 var(--pixel-shade),
+    inset 0 4px 0 var(--pixel-shine);
 }
 
 .rs-panel .task-choice[data-state='right'] {
@@ -1195,16 +1235,14 @@
 }
 
 .rs-title-number {
-  font-family: var(--font-body);
   font-size: calc(var(--px) * 7);
   font-weight: 800;
-  color: var(--pixel-close);
+  color: var(--pixel-gold);
   text-transform: uppercase;
   letter-spacing: 0.18em;
 }
 
 .rs-title-name {
-  font-family: var(--font-display);
   font-size: calc(var(--px) * 15);
   font-weight: 600;
   color: var(--pixel-text);
@@ -1251,8 +1289,7 @@
   justify-self: center;
   min-height: var(--touch);
   padding: 0 var(--space-4);
-  font-family: var(--font-body);
-  font-size: 1rem;
+  font-size: var(--pixel-text-label);
   font-weight: 700;
   color: var(--pixel-text);
   cursor: pointer;
@@ -1307,7 +1344,7 @@
 }
 
 .rs-step:focus-visible {
-  outline: 3px solid var(--pixel-close);
+  outline: 3px solid var(--pixel-pick);
 }
 
 /* The leader's face in a pin over the heroes: here you are. It walks with them. */
@@ -1345,7 +1382,7 @@
   width: calc(var(--px) * 10);
   height: calc(var(--px) * 8);
   pointer-events: none;
-  background: var(--pixel-close);
+  background: var(--pixel-gold);
   clip-path: polygon(0 0, 100% 0, 50% 100%);
   filter: drop-shadow(0 calc(var(--px) * 1) 0 var(--pixel-ink));
   transform: translate(-50%, calc(-100% - var(--px) * 2));
@@ -1388,12 +1425,25 @@
   border-radius: var(--radius-sm);
 }
 
-/* The chest: big, in the middle, bouncing until it is tapped open. */
+/*
+ * The chest: big, in the middle, bouncing until it is tapped open; open, it stands smaller, at
+ * the pack's own size, so the choices and the button that takes one fit a low phone.
+ */
 .rs-chest-stage {
   display: grid;
   flex: 1 0 auto;
   place-items: center;
   min-height: 160px;
+}
+
+.rs-chest-stage:has([data-open='true']) {
+  flex: 0 0 auto;
+  min-height: 0;
+  padding: var(--space-2) 0;
+}
+
+.rs-chest .rs-panel {
+  padding-top: var(--space-4);
 }
 
 .rs-chest-box {
@@ -1410,9 +1460,20 @@
 }
 
 .rs-chest-box[data-open='true'] {
+  width: 64px;
+  height: 56px;
   cursor: default;
-  background-position: -128px 0;
+  background-position: -64px 0;
+  background-size: 128px 56px;
   animation: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .rs-chest-box[data-open='true'] {
+    transition-duration: var(--duration-rise);
+    transition-property: width, height, background-position, background-size;
+    transition-timing-function: ease-out;
+  }
 }
 
 @keyframes rs-beckon-chest {
@@ -1421,23 +1482,47 @@
   }
 }
 
-.rs-chest-title {
-  margin: 0 0 var(--space-3);
-  font-family: var(--font-body);
-  font-size: 1.2rem;
-  text-align: center;
+/*
+ * The one chooser (ChooseOne.tsx): the chooser's face and what is chosen on top, the choices a
+ * column of full-width rows rising one after another (the picture, its name, what it does as
+ * pictures, and one line), the one picked ringed in white with a tick, the others faded.
+ */
+.rs-choose {
+  display: grid;
+  gap: var(--space-3);
 }
 
-.rs-treasures {
+.rs-choose-head {
+  display: flex;
+  gap: var(--space-3);
+  align-items: center;
+  justify-content: center;
+}
+
+.rs-choose-face {
+  width: 48px;
+  height: 48px;
+  object-fit: cover;
+  object-position: top;
+  image-rendering: pixelated;
+  border: 2px solid var(--pixel-ink);
+  border-radius: var(--radius-sm);
+}
+
+.rs-choose-title {
+  margin: 0;
+  font-size: var(--pixel-text-button);
+}
+
+.rs-choices {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--space-2);
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.rs-treasures li {
+.rs-choices li {
   animation: rs-rise var(--duration-rise) var(--ease-spring) backwards;
 }
 
@@ -1448,15 +1533,22 @@
   }
 }
 
-.rs-treasure {
+.rs-choice {
+  position: relative;
   display: grid;
-  gap: var(--space-1);
-  justify-items: center;
+  grid-template-areas:
+    'picture name shows'
+    'picture line line';
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: var(--space-1) var(--space-3);
+  align-items: center;
   width: 100%;
-  height: 100%;
-  padding: var(--space-3) var(--space-1);
-  font-family: var(--font-body);
+  min-height: var(--touch-lg);
+  padding: var(--space-2) var(--space-3);
+  font-size: var(--pixel-text-label);
+  line-height: 1.25;
   color: var(--pixel-text);
+  text-align: start;
   cursor: pointer;
   background: var(--pixel-plate);
   border: 3px solid var(--pixel-ink);
@@ -1466,52 +1558,65 @@
     transform var(--duration-press) var(--ease-spring);
 }
 
-.rs-treasure[data-chosen='true'] {
-  border-color: var(--pixel-close);
-  transform: scale(1.06);
+.rs-choice:active:not(:disabled) {
+  transform: scale(var(--press-scale));
 }
 
-.rs-treasure[data-other='true'] {
-  opacity: 0.35;
+.rs-choice[aria-pressed='true'] {
+  border-color: var(--pixel-pick);
 }
 
-.rs-treasure-icon {
-  width: 72px;
-  height: 72px;
+.rs-choice[data-other='true'] {
+  opacity: 0.45;
+}
+
+.rs-choice-picture {
+  grid-area: picture;
+  width: 48px;
+  height: 48px;
   image-rendering: pixelated;
 }
 
-.rs-treasure-shows {
+.rs-choice-name {
+  grid-area: name;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.rs-choice-shows {
   display: flex;
+  grid-area: shows;
   gap: 2px;
   align-items: center;
   min-height: 32px;
-  font-weight: 800;
+  font-weight: 700;
 }
 
-.rs-treasure-shows img {
+.rs-choice-shows img {
   width: 24px;
   height: 24px;
   object-fit: contain;
   image-rendering: pixelated;
 }
 
-.rs-treasure-shows .rs-purse-coin {
+.rs-choice-shows .rs-purse-coin {
   --px: 2px;
 }
 
-.rs-treasure-name {
-  max-width: 100%;
-  font-size: 0.95rem;
-  font-weight: 800;
-  overflow-wrap: anywhere;
-  hyphens: auto;
+.rs-choice-line {
+  grid-area: line;
 }
 
-.rs-treasure-does {
-  font-size: 0.85rem;
-  line-height: 1.25;
-  text-align: center;
+/* The tick on the one picked, at the ring's corner by its picture. */
+.rs-choice-tick {
+  position: absolute;
+  top: calc(var(--space-3) * -1);
+  left: calc(var(--space-2) * -1);
+  visibility: hidden;
+}
+
+.rs-choice[aria-pressed='true'] .rs-choice-tick {
+  visibility: visible;
 }
 
 /* The chapter's end: their friend the dog, what was done, and the chapter to play again. */
@@ -1531,7 +1636,6 @@
 
 .rs-end-title {
   margin: 0;
-  font-family: var(--font-display);
   font-size: 1.8rem;
 }
 
@@ -1541,7 +1645,7 @@
 }
 
 .rs-end-found {
-  font-size: 1rem;
+  font-size: var(--pixel-text-label);
 }
 
 .rs-end-treasures {
@@ -1636,8 +1740,7 @@
   align-items: center;
   justify-content: center;
   margin: 0;
-  font-family: var(--font-body);
-  font-size: 1.3rem;
+  font-size: var(--pixel-text-button);
   font-weight: 800;
   color: var(--pixel-text);
 }
@@ -1677,7 +1780,6 @@
   min-width: 0;
   max-width: 140px;
   padding: var(--space-2) var(--space-1);
-  font-family: var(--font-body);
   color: var(--pixel-text);
   background: var(--pixel-plate);
   border: 3px solid var(--pixel-ink);
@@ -1697,7 +1799,7 @@ button.rs-shopper:active {
 }
 
 button.rs-shopper[aria-checked='true'] {
-  border-color: var(--pixel-close);
+  border-color: var(--pixel-pick);
   opacity: 1;
 }
 
@@ -1715,7 +1817,7 @@ button.rs-shopper[aria-checked='true'] {
 }
 
 .rs-shopper .rs-player-purse {
-  color: var(--pixel-close);
+  color: var(--pixel-gold);
 }
 
 .rs-wares {
@@ -1735,7 +1837,6 @@ button.rs-shopper[aria-checked='true'] {
   width: 100%;
   height: 100%;
   padding: var(--space-2) var(--space-1);
-  font-family: var(--font-body);
   color: var(--pixel-text);
   cursor: pointer;
   background: var(--pixel-plate);
@@ -1749,7 +1850,7 @@ button.rs-shopper[aria-checked='true'] {
 }
 
 .rs-ware[aria-pressed='true'] {
-  border-color: var(--pixel-close);
+  border-color: var(--pixel-pick);
 }
 
 /* Too dear yet: the weapon greyed, its price still to be read. */
@@ -1790,8 +1891,8 @@ button.rs-shopper[aria-checked='true'] {
 
 .rs-ware-tag {
   min-height: 20px;
-  font-size: 0.9rem;
-  color: var(--pixel-close);
+  font-size: var(--pixel-text-label);
+  color: var(--pixel-gold);
 }
 
 .rs-ware[data-standing='worn'] .rs-ware-tag,
@@ -1837,8 +1938,7 @@ button.rs-shopper[aria-checked='true'] {
   justify-content: center;
   min-height: var(--touch);
   padding: var(--space-1) var(--space-2);
-  font-family: var(--font-body);
-  font-size: 1rem;
+  font-size: var(--pixel-text-label);
   font-weight: 800;
   color: var(--pixel-text);
   cursor: pointer;
@@ -1856,7 +1956,7 @@ button.rs-shopper[aria-checked='true'] {
 }
 
 .rs-shelf[aria-selected='true'] {
-  border-color: var(--pixel-close);
+  border-color: var(--pixel-pick);
   opacity: 1;
 }
 

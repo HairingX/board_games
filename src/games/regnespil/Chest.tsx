@@ -1,11 +1,14 @@
-import { useEffect, useEffectEvent, useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import bigChest from '../../../assets/ninja-adventure/Items/Treasure/BigTreasureChest.png';
 import { formatNumber } from '../../i18n/format';
 import { useLocale, useMessages } from '../../i18n/I18n';
 import { sound as defaultSound, type SoundEngine } from '../../lib/sound/engine';
 import { common } from '../../ui/text';
 import { hud, topFrames } from './art';
+import { ChooseOne } from './ChooseOne';
 import { clearingSheets } from './clearing';
+import type { Land } from './forest';
+import { PixelIcon } from './PixelIcon';
 import { sounds } from './sounds';
 import { text } from './text';
 import { treasurePictures, type Treasure } from './treasures';
@@ -17,46 +20,37 @@ interface Props {
   /** Keeps the treasure chosen; with none, as when the chest holds nothing new, goes on. */
   onChoose: (treasure?: Treasure) => void;
   onBack: () => void;
-  /** The weapon of the one choosing, shown in what the power ring does. */
-  weapon: string;
+  /** Whose turn it is to choose: their name, their hero's face and their weapon's picture. */
+  chooser: { name: string; face: string; weapon: string };
+  /** Where the chest stands, whose frame the top bar has. */
+  land: Land;
   aside?: ReactNode;
   sound?: SoundEngine;
 }
 
-/** How long the treasure chosen is shown, before the journey goes on, in seconds. */
-export const chosenFor = 1.4;
-
 /**
  * A chest, as the owner's design has it: tapped, it springs open with a jingle and three
- * treasures rise from it, each with its picture and, as pictures, what it does in a fight. One
- * is picked, and can be changed, until the tick takes it: kept for the rest of the journey, and
- * the journey goes on.
+ * treasures rise from it, each with its picture and, as pictures, what it does in a fight, on
+ * the game's one chooser (`ChooseOne`): one is picked, and can be changed, until the tick takes
+ * it, kept for the rest of the journey, and the journey goes on.
  */
-export function Chest({ offers, onChoose, onBack, weapon, aside, sound = defaultSound }: Props) {
+export function Chest({
+  offers,
+  onChoose,
+  onBack,
+  chooser,
+  land,
+  aside,
+  sound = defaultSound,
+}: Props) {
   const t = useMessages(text);
   const c = useMessages(common);
   const locale = useLocale();
   const [open, setOpen] = useState(false);
-  /** The treasure picked, and whether it is taken. */
-  const [picked, setPicked] = useState<Treasure>();
-  const [chosen, setChosen] = useState<Treasure>();
 
   useEffect(() => {
-    void sound.prepareEffects([sounds.chest.url, sounds.coin.url, sounds.choose.url]);
+    void sound.prepareEffects([sounds.chest.url]);
   }, [sound]);
-
-  const done = useEffectEvent((treasure: Treasure) => {
-    onChoose(treasure);
-  });
-  useEffect(() => {
-    if (chosen === undefined) return;
-    const timer = setTimeout(() => {
-      done(chosen);
-    }, chosenFor * 1000);
-    return () => {
-      clearTimeout(timer);
-    };
-  }, [chosen]);
 
   /** What each treasure does, as pictures. */
   const shows: Readonly<Record<Treasure, ReactNode>> = {
@@ -67,9 +61,9 @@ export function Chest({ offers, onChoose, onBack, weapon, aside, sound = default
     ),
     powerRing: (
       <>
-        <img src={weapon} alt="" />
-        <img src={weapon} alt="" />
-        <span>⚡</span>
+        <img src={chooser.weapon} alt="" />
+        <img src={chooser.weapon} alt="" />
+        <PixelIcon icon="bolt" />
       </>
     ),
     goldPouch: (
@@ -85,14 +79,14 @@ export function Chest({ offers, onChoose, onBack, weapon, aside, sound = default
       <>
         <img src={hud.guard} alt="" />
         <img src={hud.heartIcon} alt="" />
-        <span>✓</span>
+        <PixelIcon icon="right" />
       </>
     ),
   };
 
   return (
     <section className="rs-fight rs-chest">
-      <header className="rs-topbar" style={{ borderImageSource: `url("${topFrames.forest}")` }}>
+      <header className="rs-topbar" style={{ borderImageSource: `url("${topFrames[land]}")` }}>
         <button type="button" className="game-header-button" aria-label={c.back} onClick={onBack}>
           <span aria-hidden="true">‹</span>
         </button>
@@ -114,66 +108,34 @@ export function Chest({ offers, onChoose, onBack, weapon, aside, sound = default
         />
       </div>
       <div className="rs-panel">
-        {open && (
-          <>
-            <h2 className="rs-chest-title">{t.chest.choose}</h2>
-            <ul className="rs-treasures">
-              {offers.map((treasure, index) => (
-                <li key={treasure} style={{ animationDelay: `${String(index * 0.15)}s` }}>
-                  <button
-                    type="button"
-                    className="rs-treasure"
-                    aria-pressed={picked === treasure}
-                    data-chosen={picked === treasure}
-                    data-other={picked !== undefined && picked !== treasure}
-                    disabled={chosen !== undefined}
-                    onClick={() => {
-                      setPicked(treasure);
-                      void sound.effect(sounds.choose.url, sounds.choose.gain);
-                    }}
-                  >
-                    <img src={treasurePictures[treasure]} alt="" className="rs-treasure-icon" />
-                    <span className="rs-treasure-shows" aria-hidden="true">
-                      {shows[treasure]}
-                    </span>
-                    <span className="rs-treasure-name">{t.treasures[treasure].name}</span>
-                    <span className="rs-treasure-does">{t.treasures[treasure].does}</span>
-                  </button>
-                </li>
-              ))}
-            </ul>
-            {picked && (
-              <button
-                type="button"
-                className="rs-button rs-take"
-                disabled={chosen !== undefined}
-                onClick={() => {
-                  setChosen(picked);
-                  void sound.effect(sounds.coin.url, sounds.coin.gain);
-                }}
-              >
-                <span aria-hidden="true">✓ </span>
-                {t.chest.take(t.treasures[picked].name)}
-              </button>
-            )}
-            {offers.length === 0 && (
-              <button
-                type="button"
-                className="rs-button"
-                onClick={() => {
-                  onChoose();
-                }}
-              >
-                {t.adventure.onward}
-              </button>
-            )}
-            {chosen && (
-              <p className="visually-hidden" role="status">
-                {t.chest.took(t.treasures[chosen].name)}
-              </p>
-            )}
-          </>
-        )}
+        {open &&
+          (offers.length > 0 ? (
+            <ChooseOne
+              title={t.chest.choose}
+              choices={offers.map((treasure) => ({
+                id: treasure,
+                picture: treasurePictures[treasure],
+                shows: shows[treasure],
+                name: t.treasures[treasure].name,
+                line: t.treasures[treasure].does,
+              }))}
+              chooser={chooser}
+              take={t.chest.take}
+              took={t.chest.took}
+              onChoose={onChoose}
+              sound={sound}
+            />
+          ) : (
+            <button
+              type="button"
+              className="rs-button"
+              onClick={() => {
+                onChoose();
+              }}
+            >
+              {t.adventure.onward}
+            </button>
+          ))}
       </div>
     </section>
   );

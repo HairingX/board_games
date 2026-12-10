@@ -212,6 +212,8 @@ const da = {
     goldPouch: { name: 'Guldpungen', does: 'Hver mønt er to værd' },
     guardCharm: { name: 'Skjoldamuletten', does: 'Første slag i hver kamp preller af' },
   } satisfies Record<Treasure, { name: string; does: string }>,
+  /** Whose turn it is to choose, said for the face over the choices. */
+  chooses: (name: string) => `${name} vælger`,
   /** The two pools each kind of monster's names are made from (`names.ts`). */
   names: {
     slime: {
@@ -626,6 +628,7 @@ export const text: Translations<typeof da> = {
       goldPouch: { name: 'Gold pouch', does: 'Every coin is worth two' },
       guardCharm: { name: 'Guard charm', does: 'The first blow in every fight glances off' },
     },
+    chooses: (name) => `${name} chooses`,
     names: {
       slime: {
         describe: [

@@ -9,6 +9,7 @@ import { petFaces } from './pets';
 import type { Land } from './forest';
 import { clearingSheets } from './clearing';
 import { heroFaces } from './heroes';
+import { PixelIcon } from './PixelIcon';
 import type { PlayerSettings } from './players';
 import {
   buy,
@@ -192,7 +193,7 @@ export function Shop({
       <button type="button" className="rs-button rs-shop-action" disabled>
         {ware.standing === 'worn' ? (
           <>
-            <span aria-hidden="true">✓ </span>
+            <PixelIcon icon="right" />
             {t.shop.chosen}
           </>
         ) : (
@@ -307,7 +308,7 @@ export function Shop({
                     <span className="rs-ware-tag" aria-hidden="true">
                       {ware.standing === 'worn' || ware.standing === 'owned' ? (
                         <>
-                          {ware.standing === 'worn' && '✓ '}
+                          {ware.standing === 'worn' && <PixelIcon icon="right" />}
                           {tag}
                         </>
                       ) : (

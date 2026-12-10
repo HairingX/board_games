@@ -433,9 +433,11 @@ describe('Regnespil', () => {
     await saves.write(journeyKey, { ...startJourney(3), scene: 'chest', done: ['hund'] });
     open([adventurePlace]);
     fireEvent.click(await screen.findByRole('button', { name: 'Åbn kisten' }));
+    // No treasure taken yet on the journey, so the first player chooses.
+    expect(screen.getByRole('img', { name: `${far.name} vælger` })).toBeInTheDocument();
     const [first] = screen
       .getAllByRole('button')
-      .filter((one) => one.classList.contains('rs-treasure'));
+      .filter((one) => one.classList.contains('rs-choice'));
     fireEvent.click(first as HTMLElement);
     fireEvent.click(screen.getByRole('button', { name: /^Tag / }));
     const step = await screen.findByRole(
@@ -450,6 +452,29 @@ describe('Regnespil', () => {
     const saved = (await saves.read(journeyKey)) as Journey;
     expect(saved).toMatchObject({ at: 'eng', scene: 'fight' });
     expect(saved.treasures).toHaveLength(1);
+  });
+
+  it('lets the next player choose at the next chest, with their own weapon', async () => {
+    await saves.write('regnespil/mille', {
+      level: 1,
+      difficulty: 'let',
+      weapon: 'spyd',
+      owned: ['kølle', 'spyd'],
+      economy,
+    });
+    await saves.write(journeyKey, {
+      ...startJourney(3),
+      at: 'kiste',
+      scene: 'chest',
+      done: ['hund', 'eng', 'blomster', 'dam', 'krat', 'kiste'],
+      treasures: ['heartJar'],
+    });
+    open([adventurePlace]);
+    fireEvent.click(await screen.findByRole('button', { name: 'Åbn kisten' }));
+    expect(screen.getByRole('img', { name: `${mille.name} vælger` })).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: /Kraftringen/ }).querySelector('.rs-choice-shows img'),
+    ).toHaveAttribute('src', expect.stringContaining('Lance'));
   });
 
   it('goes on from a fight won on the journey, and ends the chapter at the hollow tree', async () => {

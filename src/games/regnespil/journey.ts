@@ -642,6 +642,18 @@ export function chestAt(
   return chestOffers(journey.treasures, seeded((journey.seed + salt * 7919) % seeds));
 }
 
+/**
+ * Whose turn it is to choose, by their place among the players, as choices go round them: the
+ * next after whoever chose last, by how many choices were made on the journey (the treasures
+ * taken; a chest with nothing new is no choice).
+ */
+export function chooserOf(
+  journey: Pick<Journey, 'treasures'>,
+  players: readonly unknown[],
+): number {
+  return journey.treasures.length % players.length;
+}
+
 /** The fewest steps left from the heroes' step to the chapter's last, counting it. */
 export function stepsLeft(journey: Journey, chapter: Chapter = chapterOf(journey)): number {
   const from = (id: string): number => {

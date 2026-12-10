@@ -131,3 +131,37 @@ describe('every game’s colours', () => {
     expect(contrast(colourOf('--on-game-fine', 0, quiz), hex(quiz.card))).toBeCloseTo(5.14, 1);
   });
 });
+
+/*
+ * The adventure's own screens are always dark, in the pack's colours: their words and signs keep
+ * 4.5 : 1 on the grounds they stand on, and a choice's white ring stands out at 3 : 1, as a
+ * control's outline must.
+ */
+describe('the adventure’s colours', () => {
+  const pixel = (name: string) => colourOf(name, 0, { card: '#000000', accent: '#000000' });
+
+  it.each([
+    ['--pixel-text', '--pixel-panel-attack'],
+    ['--pixel-text', '--pixel-panel-defend'],
+    ['--pixel-gold', '--pixel-backdrop'],
+    ['--pixel-gold', '--pixel-panel'],
+    ['--pixel-good', '--pixel-panel-attack'],
+    ['--pixel-bad', '--pixel-panel-attack'],
+    ['--pixel-ink', '--pixel-good'],
+    ['--pixel-ink', '--pixel-close'],
+    ['--pixel-ink', '--pixel-bad'],
+  ])('keep %s on %s at 4.5 : 1', (text, ground) => {
+    expect(contrast(pixel(text), pixel(ground))).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it.each([['--pixel-panel'], ['--pixel-backdrop'], ['--pixel-panel-attack']])(
+    'ring a choice in --pixel-pick at 3 : 1 on %s',
+    (ground) => {
+      expect(contrast(pixel('--pixel-pick'), pixel(ground))).toBeGreaterThanOrEqual(3);
+    },
+  );
+
+  it('keep gold apart from close, so yellow means close and nothing else', () => {
+    expect(token('--pixel-gold')).not.toBe(token('--pixel-close'));
+  });
+});
