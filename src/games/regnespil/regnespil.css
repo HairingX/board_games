@@ -2482,6 +2482,22 @@ button.rs-shopper[aria-checked='true'] {
   border-radius: var(--radius-sm);
 }
 
+/* In a low room, as on a short phone, the face sits beside the name, so all of it fits. */
+@container (height < 170px) {
+  .rs-spark-who {
+    flex-direction: row;
+  }
+
+  .rs-spark-who-face {
+    width: clamp(32px, 48cqh, 64px);
+    height: clamp(32px, 48cqh, 64px);
+  }
+
+  .rs-spark-quiet .rs-spark-star {
+    --unit: 1px;
+  }
+}
+
 .rs-spark-quiet {
   display: flex;
   gap: var(--space-2);
