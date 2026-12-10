@@ -1164,49 +1164,87 @@
 }
 
 /*
- * A chapter's title card before its film, over the stage in the dark: the tinderbox's flame
- * flickering, the chapter's number in gold and its name under it, fading in and out as the
- * sting plays, as a tale's "once upon a time".
+ * A chapter's title card before its film, over the stage in the dark, read without words: the
+ * chapter's boss as a dark shape beside the tinderbox's flickering flame, a pip for each of the
+ * story's chapters (those cleared lit in gold, this one glowing), then the chapter's number in
+ * gold and its name, fading in and out as the sting plays, as a tale's "once upon a time".
  */
 .rs-title {
   position: absolute;
   inset: 0;
   display: flex;
   flex-direction: column;
-  gap: calc(var(--px) * 3);
+  gap: calc(var(--px) * 4);
   align-items: center;
   justify-content: center;
   background: var(--pixel-backdrop);
 }
 
+.rs-title-scene {
+  display: flex;
+  gap: calc(var(--px) * 6);
+  align-items: flex-end;
+}
+
+/* The boss still to meet: its sprite's first frame as a dark shape, nothing of it showing. */
+.rs-title-boss {
+  background: var(--pixel-shape);
+  mask-repeat: no-repeat;
+  mask-position: 0 0;
+}
+
 .rs-title-flame {
-  width: calc(var(--px) * 32);
-  height: calc(var(--px) * 48);
-  margin-bottom: calc(var(--px) * 2);
+  width: calc(var(--px) * 24);
+  height: calc(var(--px) * 36);
   image-rendering: pixelated;
   background-repeat: no-repeat;
-  background-size: calc(var(--px) * 384) 100%;
+  background-size: calc(var(--px) * 288) 100%;
+}
+
+.rs-title-pips {
+  display: flex;
+  gap: calc(var(--px) * 5);
+  align-items: center;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.rs-title-pips li {
+  width: calc(var(--px) * 5);
+  height: calc(var(--px) * 5);
+  background: var(--pixel-shape);
+  box-shadow: 0 0 0 calc(var(--px) * 1) var(--pixel-ink);
+}
+
+.rs-title-pips [data-pip='lit'] {
+  background: var(--pixel-gold);
+}
+
+/* This chapter's pip: gold, ringed in light, as the one the tale is at. */
+.rs-title-pips [data-pip='now'] {
+  background: var(--pixel-gold);
+  box-shadow: 0 0 0 calc(var(--px) * 1) var(--pixel-text);
 }
 
 .rs-title p {
   margin: 0;
+  font-family: var(--font-body);
   line-height: 1.1;
   text-align: center;
 }
 
 .rs-title-number {
-  font-family: var(--font-body);
-  font-size: calc(var(--px) * 7);
+  font-size: calc(var(--px) * 6);
   font-weight: 800;
-  color: var(--pixel-close);
+  color: var(--pixel-gold);
   text-transform: uppercase;
   letter-spacing: 0.18em;
 }
 
 .rs-title-name {
-  font-family: var(--font-display);
-  font-size: calc(var(--px) * 15);
-  font-weight: 600;
+  font-size: calc(var(--px) * 12);
+  font-weight: 800;
   color: var(--pixel-text);
   text-shadow: 0 calc(var(--px) * 1) 0 var(--pixel-ink);
 }
@@ -1216,10 +1254,12 @@
     animation: rs-title-show var(--title-time) ease-in-out both;
   }
 
-  .rs-title > .rs-title-flame {
-    animation:
-      rs-title-show var(--title-time) ease-in-out both,
-      rs-flicker var(--flame-time) steps(12) infinite;
+  .rs-title-flame {
+    animation: rs-flicker var(--flame-time) steps(12) infinite;
+  }
+
+  .rs-title-pips [data-pip='now'] {
+    animation: rs-pip-glow calc(var(--title-time) / 2) ease-in-out infinite alternate;
   }
 }
 
@@ -1237,7 +1277,13 @@
 
 @keyframes rs-flicker {
   to {
-    background-position-x: calc(var(--px) * -384);
+    background-position-x: calc(var(--px) * -288);
+  }
+}
+
+@keyframes rs-pip-glow {
+  to {
+    box-shadow: 0 0 0 calc(var(--px) * 2) var(--pixel-text);
   }
 }
 

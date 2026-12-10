@@ -1,17 +1,9 @@
-import {
-  useEffect,
-  useEffectEvent,
-  useMemo,
-  useState,
-  type CSSProperties,
-  type ReactNode,
-} from 'react';
+import { useEffect, useEffectEvent, useMemo, useState, type ReactNode } from 'react';
 import { useMessages } from '../../i18n/I18n';
 import { sound as defaultSound, type SoundEngine } from '../../lib/sound/engine';
 import { voices } from '../../lib/sound/voices';
 import { useWakeLock } from '../../lib/wakeLock';
 import { SceneCanvas, type LoadPicture } from '../../ui/SceneCanvas';
-import { motionTokens } from '../../ui/motion';
 import { common } from '../../ui/text';
 import { topFrames } from './art';
 import { filmSheets, type Bubble, type Picture, type Shot } from './film';
@@ -20,6 +12,7 @@ import type { Hero } from './heroes';
 import type { Chapter } from './journey';
 import { sounds } from './sounds';
 import { text } from './text';
+import { TitleCard, titleSeconds } from './TitleCard';
 import './regnespil.css';
 
 interface Props {
@@ -34,10 +27,11 @@ interface Props {
   /** The land the film is in, which gives its top bar its frame. */
   land?: Land;
   /**
-   * The chapter the film opens, if it does: a title card with its number and name, the
-   * tinderbox's flame and a sting of music, before the first shot.
+   * The chapter the film opens, if it does: a title card (`TitleCard.tsx`) and a sting of
+   * music before the first shot; and the last chapter the players have cleared, for its pips.
    */
-  chapter?: Pick<Chapter, 'id' | 'number'>;
+  chapter?: Pick<Chapter, 'id' | 'number' | 'steps'>;
+  cleared?: number;
   /**
    * The shot to begin at, as when the film was left part-way; then the title card, already
    * seen, is not shown again.
@@ -62,13 +56,6 @@ const bubbleZoom = 2;
 export const skipAfter = 3;
 
 /**
- * How long a chapter's title card shows before its film, in seconds: a moment, the "once upon
- * a time" of the tale; and how many frames the flame on it flickers through.
- */
-export const titleSeconds = 1.6;
-const flameFrames = 12;
-
-/**
  * How large a dialog box draws its pictures, beyond the size each says: twice that, or as it
  * is if they would not then fit side by side beside the portrait on a stage this wide, in its
  * pixels.
@@ -89,6 +76,7 @@ const dialogRoom = 64;
 const filmVoices = {
   hero: voices.hero,
   crone: voices.crone,
+  raccoon: voices.fairy,
   dog: voices.dog,
   silverDog: voices.troll,
   bat: voices.fairy,
@@ -109,6 +97,7 @@ export function Film({
   aside,
   land = 'forest',
   chapter,
+  cleared = 0,
   from,
   onShot,
   sound = defaultSound,
@@ -278,24 +267,7 @@ export function Film({
       <p className="rs-dialog-pictures">{drawn(bubble, dialogZoom(bubble.pictures, width))}</p>
     </div>
   ));
-  const front = title ? (
-    <div
-      className="rs-title"
-      aria-hidden="true"
-      style={
-        {
-          '--title-time': `${String(titleSeconds)}s`,
-          '--flame-time': `${String(flameFrames / motionTokens.effect.framesPerSecond)}s`,
-        } as CSSProperties
-      }
-    >
-      <span className="rs-title-flame" style={{ backgroundImage: `url("${filmSheets.fire}")` }} />
-      <p className="rs-title-number">{t.film.chapter(title.number)}</p>
-      <p className="rs-title-name">{t.film.chapterName[title.id]}</p>
-    </div>
-  ) : (
-    dialogs
-  );
+  const front = title ? <TitleCard chapter={title} cleared={cleared} /> : dialogs;
 
   return (
     <section className="rs-fight rs-film">

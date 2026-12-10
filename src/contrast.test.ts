@@ -131,3 +131,13 @@ describe('every game’s colours', () => {
     expect(contrast(colourOf('--on-game-fine', 0, quiz), hex(quiz.card))).toBeCloseTo(5.14, 1);
   });
 });
+
+describe('the adventure’s pixel colours', () => {
+  const any = { card: '#000000', accent: '#000000' };
+  it.each([
+    ['--pixel-gold', '--pixel-backdrop'],
+    ['--pixel-text', '--pixel-backdrop'],
+  ] as const)('keep %s readable on %s', (text, ground) => {
+    expect(contrast(colourOf(text, 0, any), colourOf(ground, 0, any))).toBeGreaterThanOrEqual(4.5);
+  });
+});

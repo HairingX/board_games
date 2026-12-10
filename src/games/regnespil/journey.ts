@@ -1,3 +1,4 @@
+import { groupKey } from '../../lib/games';
 import { seeded } from '../../lib/random';
 import { rewards } from './battle';
 import { seeds } from './fightSave';
@@ -373,10 +374,7 @@ export const adventureKey = (saveKey: string) => `${saveKey}/eventyr`;
 
 /** Where the journey of these players is saved: the same whatever order they were chosen in. */
 export function journeySaveKey(saveKey: string, players: readonly { id: string }[]): string {
-  return `${adventureKey(saveKey)}/rejse/${players
-    .map((player) => player.id)
-    .sort()
-    .join('+')}`;
+  return `${adventureKey(saveKey)}/rejse/${groupKey(players)}`;
 }
 
 /** Whether a journey is under way, to go on with: begun and not yet at its end. */

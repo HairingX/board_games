@@ -456,7 +456,8 @@ built (`CLAUDE.md`). These change something the owner decided, or are bigger, an
 A film director and an expert in children's media reviewed the prologue, as the owner asked
 ("film koreografisk korrekt og giver en super følelse"). Their must-haves are built
 (`CLAUDE.md`): the real tree, pictures one at a time, the dogs each bigger, the treat that
-wins a dog, the old woman vanishing in a puff rather than fleeing, a moment's quiet before the
+wins a dog, the old woman leaving gently rather than fleeing (first in a puff; since the
+whole review, hobbling off with her stick, her raccoon after her), a moment's quiet before the
 bark, cuts rather than pans, and the jump down the hole. The owner then chose to build all
 three of these too ("Titelkort før filmen, Venligere ansigt til konen, Kampmusik på sidste
 klip"), and they are built (`CLAUDE.md`):
@@ -469,7 +470,10 @@ klip"), and they are built (`CLAUDE.md`):
    uses (standing, a hop, vanishing). The film's words say "en venlig gammel kone".
 2. Built: **a title card** of a second and a half before each chapter's film, with the
    tinderbox's flame, the chapter's number and name, and the pack's "Secret4" jingle: the "once
-   upon a time" moment.
+   upon a time" moment. Since the whole review (`docs/regnespil-whole.md`, section C) it also
+   shows the chapter's boss as a dark shape and seven pips for the chapters, those cleared lit
+   in gold and this one glowing, the number in `--pixel-gold` and the name in the app's sans
+   until Andika comes.
 3. Built: **the music marking the fight**: the fight's music starting on the film's last cut,
    and the fight going on with it.
 

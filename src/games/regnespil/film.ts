@@ -6,6 +6,9 @@ import fire from '../../../assets/ninja-adventure/FX/Particle/Fire.png';
 import whiteDog from '../../../assets/ninja-adventure/Actor/Animal/DogBlack/SpriteSheetWhite.png';
 import goldDog from '../../../assets/ninja-adventure/Actor/Animal/DogYellow/SpriteSheet.png';
 import camp from '../../../assets/ninja-adventure/Backgrounds/Tilesets/tileset_camp.png';
+import raccoon from '../../../assets/ninja-adventure/Actor/Monster/Racoon/SpriteSheet.png';
+import stick from '../../../assets/ninja-adventure/Items/Weapons/Stick/SpriteInHand.png';
+import giggle from '../../../assets/ninja-adventure/Ui/Emote/emote6.png';
 import type {
   Act,
   Camera,
@@ -56,7 +59,17 @@ import type { sounds } from './sounds';
  */
 
 /** The pictures the films are drawn from, beside the clearing's. */
-export const filmSheets = { ...clearingSheets, crone, leaf, rays, camp, fire } as const;
+export const filmSheets = {
+  ...clearingSheets,
+  crone,
+  leaf,
+  rays,
+  camp,
+  fire,
+  raccoon,
+  cane: stick,
+  giggle,
+} as const;
 
 /** A part of a picture: a cut of an image, by its address, the whole image's size, and where. */
 export interface Part {
@@ -98,7 +111,11 @@ export interface Bubble {
 /** A sound or a voice, `after` seconds into the shot. */
 export type FilmCue =
   | { sound: keyof typeof sounds; after: number }
-  | { voice: 'hero' | 'crone' | 'dog' | 'silverDog' | 'bat'; syllables: number; after: number };
+  | {
+      voice: 'hero' | 'crone' | 'raccoon' | 'dog' | 'silverDog' | 'bat';
+      syllables: number;
+      after: number;
+    };
 
 /** What each shot shows, told in words to those who cannot see it (`film` in `text.ts`). */
 export type Telling =
@@ -106,6 +123,7 @@ export type Telling =
   | 'quest'
   | 'dogs'
   | 'treats'
+  | 'leave'
   | 'bark'
   | 'dog'
   | 'tree'
@@ -322,8 +340,21 @@ const boneHeld = (at: number): Effect => ({
   float: { height: 1, every: 0.8 },
 });
 
-/** The old woman's puff of smoke as she vanishes, where she stands. */
-const croneGone = (at: number): Effect => ({ ...puff(at), x: croneAt.x - 8, y: croneAt.y - 12 });
+/**
+ * The old woman's raccoon, her animal, hidden behind her, facing `facing`, doing what it is
+ * given: peeking out and giggling, or scampering after her.
+ */
+const raccoonBehind = (facing: Figure['facing'], doing: Partial<Figure>): Figure =>
+  figure('raccoon', { x: croneAt.x + 2, y: croneAt.y - 1 }, facing, doing);
+
+/** A giggle over the raccoon's head, a grin in a balloon, from `at`. */
+const giggling = (at: number) => ({ sign: { sheet: 'giggle', at } });
+
+/** How far the old woman hobbles, slowly, out of the stage, and how long she takes. */
+const hobble = { reach: 64, seconds: 4.2 } as const;
+
+/** Her stick, in the hand before her, going with her as she hobbles off. */
+const caneCarried = { sheet: 'cane', width: 3, height: 12, x: 13, y: 4 } as const;
 
 /** A tap as each picture of a bubble pops up in turn. */
 const pops = (bubble: Bubble): FilmCue[] =>
@@ -367,13 +398,15 @@ const treatBubble: Bubble = {
  * the kindest face for her, as the owner asked, where a masked mage could read as a bandit).
  * In pictures she shows them a hollow tree with the tinderbox's flame down in it, and the three
  * dogs that keep it, each bigger than the last; the hero is worried, and she shows how a dog
- * is won over: with a treat, it loves you. The hero holds a treat up, glad; she waves and
- * vanishes in a puff. A moment's quiet, a bark, and the copper dog bursts onto the road,
+ * is won over: with a treat, it loves you. The hero holds a treat up, glad; she waves, and
+ * hobbles off with her stick, slowly, as one who could not climb down the tree herself, her
+ * raccoon (her animal, peeking out from behind her when they met, giggling) scampering after
+ * her. A moment's quiet, a bark, and the copper dog bursts onto the road,
  * grumpy; the hero offers it the treat, it wonders, and growls: the fight to win it over begins.
  */
 export const prologue: readonly Shot[] = [
   {
-    seconds: 5.4,
+    seconds: 6.6,
     tells: 'road',
     scene: (at, party) =>
       stage(
@@ -387,6 +420,14 @@ export const prologue: readonly Shot[] = [
             acts: [{ kind: 'cheer', at: at + 4.2 }],
             ...sign('heart', at + 4.3),
           }),
+          // Her raccoon peeks out from behind her, giggles, and hides again.
+          raccoonBehind('left', {
+            acts: [
+              { kind: 'approach', at: at + 4.9, reach: 10, lasts: 0.35 },
+              { kind: 'return', at: at + 6, reach: 10 },
+            ],
+            ...giggling(at + 5.2),
+          }),
         ],
         [],
         shoot(views.whole, [{ at: at + 3, to: views.both, seconds: 1 }]),
@@ -397,6 +438,7 @@ export const prologue: readonly Shot[] = [
       { voice: 'hero', syllables: 2, after: 1 },
       { voice: 'hero', syllables: 2, after: 1.8 },
       { voice: 'crone', syllables: 4, after: 4.2 },
+      { voice: 'raccoon', syllables: 4, after: 5.2 },
     ],
   },
   {
@@ -465,12 +507,12 @@ export const prologue: readonly Shot[] = [
           figure('crone', croneAt, 'left', {
             acts: [
               { kind: 'cheer', at: at + 5 },
-              { kind: 'vanish', at: at + 5.6 },
+              { kind: 'cheer', at: at + 5.7 },
             ],
             ...sign('heart', at + 5),
           }),
         ],
-        [boneHeld(at + 3.9), croneGone(at + 5.5)],
+        [boneHeld(at + 3.9)],
         shoot(views.crone, [
           { at: at + 3.8, to: views.hero },
           { at: at + 4.9, to: views.both },
@@ -483,7 +525,41 @@ export const prologue: readonly Shot[] = [
       { sound: 'treat', after: 2.4 },
       { voice: 'hero', syllables: 3, after: 4 },
       { voice: 'crone', syllables: 3, after: 5 },
-      { sound: 'gather', after: 5.5 },
+    ],
+  },
+  {
+    seconds: 4.4,
+    tells: 'leave',
+    scene: (at, party) =>
+      stage(
+        [
+          ...heroes(
+            party,
+            (index) => [
+              { kind: 'cheer', at: at + 0.3 + index * 0.15 },
+              { kind: 'cheer', at: at + 1.2 + index * 0.15 },
+            ],
+            (index) => (index === 0 ? sign('heart', at + 0.2) : {}),
+          ),
+          // She hobbles off slowly with her stick, out of the stage, as she cannot climb down.
+          figure('crone', croneAt, 'right', {
+            walkRows: 2,
+            carried: caneCarried,
+            acts: [{ kind: 'approach', at, reach: hobble.reach, lasts: hobble.seconds }],
+          }),
+          // Her raccoon, left behind for a moment, giggles and scampers after her.
+          raccoonBehind('right', {
+            acts: [{ kind: 'approach', at: at + 0.9, reach: 80, lasts: 3.2 }],
+            ...giggling(at + 0.3),
+          }),
+        ],
+        [boneHeld(at)],
+      ),
+    bubbles: [],
+    cues: [
+      { voice: 'crone', syllables: 2, after: 0.1 },
+      { voice: 'raccoon', syllables: 3, after: 0.4 },
+      { voice: 'hero', syllables: 2, after: 1.2 },
     ],
   },
   {

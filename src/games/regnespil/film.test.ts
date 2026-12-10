@@ -128,10 +128,46 @@ describe('the films', () => {
     }
   });
 
-  it('send the old woman off in a puff of smoke, and the heroes and the dog down the hole', () => {
+  it('let the raccoon peek out from behind the old woman, giggling, and hide again', () => {
+    const road = prologue[0] as Shot;
+    const scene = road.scene(100, ['Knight']);
+    const raccoon = scene.figures.find((figure) => figure.sheet === 'raccoon');
+    expect(raccoon?.sign?.sheet).toBe('giggle');
+    expect(road.cues).toContainEqual({ voice: 'raccoon', syllables: 4, after: 5.2 });
+    const at = (seconds: number) =>
+      drawScene(scene, 100 + seconds).find((draw) => draw.sheet === 'raccoon');
+    const crone = drawScene(scene, 100).find((draw) => draw.sheet === 'crone');
+    // Behind her, drawn first, and out beside her while it giggles.
+    const order = drawScene(scene, 100).map((draw) => draw.sheet);
+    expect(order.indexOf('raccoon')).toBeLessThan(order.indexOf('crone'));
+    expect(Math.abs((at(0)?.x ?? 0) - (crone?.x ?? 0))).toBeLessThanOrEqual(2);
+    expect(at(5.4)?.x).toBe((at(0)?.x ?? 0) - 10);
+    expect(at(road.seconds)?.x).toBe(at(0)?.x);
+  });
+
+  it('send the old woman off hobbling with her stick, her raccoon after her, and the heroes and the dog down the hole', () => {
     const party = ['Knight', 'Samurai', 'Monkey'] as const;
     const treats = (prologue[3] as Shot).scene(100, party);
-    expect(treats.effects?.some((effect) => effect.sheet === 'smoke')).toBe(true);
+    expect(treats.effects?.some((effect) => effect.sheet === 'smoke')).toBe(false);
+    const leave = prologue[4] as Shot;
+    expect(leave.tells).toBe('leave');
+    const off = leave.scene(100, party);
+    const width = off.columns * 16;
+    const crone = (seconds: number) =>
+      drawScene(off, 100 + seconds).find((draw) => draw.sheet === 'crone');
+    const stick = (seconds: number) =>
+      drawScene(off, 100 + seconds).find((draw) => draw.sheet === 'cane');
+    // Slowly, with her stick before her, her walk in the two rows her sheet has.
+    expect(stick(1)?.x).toBe((crone(1)?.x ?? 0) + 13);
+    // Drawn with her, so it hides with her behind the trees she passes.
+    const drawn = drawScene(off, 102).map((draw) => draw.sheet);
+    expect(drawn.indexOf('cane')).toBe(drawn.indexOf('crone') + 1);
+    expect(crone(0.15)?.cut.y).toBe(16);
+    expect(crone(0.25)?.cut.y).toBe(0);
+    // By the shot's end she and her raccoon are off the stage.
+    expect(crone(leave.seconds)?.x).toBeGreaterThanOrEqual(width);
+    const raccoon = drawScene(off, 100 + leave.seconds).find((draw) => draw.sheet === 'raccoon');
+    expect(raccoon?.x).toBeGreaterThanOrEqual(width);
     const down = (epilogue[1] as Shot).scene(100, party);
     // At the end, everyone has gone down the hole, wherever they stood.
     const gone = drawScene(down, 100 + (epilogue[1] as Shot).seconds);

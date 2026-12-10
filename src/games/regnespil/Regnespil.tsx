@@ -284,6 +284,7 @@ export default function Regnespil({ players, saveKey, place, go }: GameProps) {
             land={land}
             heroes={heroes}
             chapter={chapter}
+            cleared={current.cleared}
             {...resumedFilm(prologue)}
             onDone={() => {
               saveJourney(filmSeen(current));

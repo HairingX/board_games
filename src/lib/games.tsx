@@ -114,13 +114,22 @@ export interface GameInfo {
 }
 
 /**
+ * A group of players as one key, the same whoever chose them and in whatever order: their ids,
+ * sorted, joined by "+".
+ */
+export const groupKey = (players: readonly { id: string }[]): string =>
+  players
+    .map((player) => player.id)
+    .sort()
+    .join('+');
+
+/**
  * Where the game is saved for these players: for a game played together, one key for the
- * group, the same whoever chose them and in whatever order; otherwise the game's own key.
+ * group (`groupKey`); otherwise the game's own key.
  */
 export function gameSaveKey(game: GameInfo, players: readonly Profile[]): string {
   if (game.players.progress === 'hver') return game.id;
-  const ids = players.map((player) => player.id).sort();
-  return `${game.id}/${ids.join('+')}`;
+  return `${game.id}/${groupKey(players)}`;
 }
 
 /** Where a game where each plays for themselves saves one player's progress. */

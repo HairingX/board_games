@@ -784,19 +784,28 @@ game builds on them, and everything must stay smooth on a phone.
     (`dialogZoom`); babble and sound, each shot told in words to screen readers. The heroes
     march in ("én, to!"), already in sight; a kind old woman (the pack's `OldWoman`, figure
     and portrait, the kindest face the pack has for her, as the owner asked, where the
-    `NinjaMageOrange` she was had a black mask a child could take for a bandit's) shows the hollow tree with its hole, an arrow down and a flame (the
+    `NinjaMageOrange` she was had a black mask a child could take for a bandit's), her raccoon
+    (the pack's `Racoon`, her animal) hidden behind her, peeking out with a giggle (a grin in a
+    balloon, its own high babble) and hiding again; she shows the hollow tree with its hole, an arrow down and a flame (the
     tinderbox); then the three dogs one at a time, each bigger, the silver and gold still dark
     shapes as at the chapter's end; the hero is worried, and she shows how a dog is won: dog,
     treat, heart, so the fight with treats makes sense; the hero holds a treat up, glad, and she
-    waves and vanishes in a puff, not fleeing. A moment's quiet, a bark that shakes the stage,
+    waves, and in a shot of its own hobbles slowly off the stage with the pack's stick in her
+    hand (`carried`), her raccoon giggling and scampering after her, as the owner chose over
+    vanishing in a puff. A moment's quiet, a bark that shakes the stage,
     the hero gasps; the copper dog bursts in from the right, scowls and swells, the hero offers
     the treat with a heart, and the dog lunges, growling, as the fight begins. It can be
     skipped from a quiet button at the top that comes after three seconds (`skipAfter`), so a
     child's first tap does not end it. As the owner decided (December 2026), every chapter's
     film opens on a title card, part of the film and skipped with it: for a second and a half
-    (`titleSeconds`) the tinderbox's flame flickers in the dark over the chapter's number and
-    name ("Kapitel 1", "Kobberhunden"; `chapterName` in `text.ts`, by the chapter's id, its
-    number from `chapters`), fading in and out, with the pack's "Secret4" jingle rising to a
+    (`titleSeconds`, `TitleCard.tsx`) the tinderbox's flame flickers in the dark beside the
+    chapter's boss as a dark shape (its sprite as a mask in `--pixel-shape`; `bossOf`, the boss
+    the chapter wins over), over a row of seven pips for the story's chapters (those cleared
+    lit in `--pixel-gold`, this one glowing), so it reads without words, and then the
+    chapter's number in gold and its name in the app's sans, never EB Garamond on the dark
+    screens (Andika once the pixel screens' typeface comes) ("Kapitel 1", "Kobberhunden";
+    `chapterName` in `text.ts`, by the chapter's id, its number from `chapters`), fading in and
+    out, with the pack's "Secret4" jingle rising to a
     sparkle (`sting`), told to screen readers as "Kapitel 1: Kobberhunden". A film the app
     closed on or reloaded in opens again at the start of the shot it was on, without the title
     card (`filmSave.ts`: the film, by the journey's seed, step and scene, and its shot, kept
@@ -1054,7 +1063,8 @@ game builds on them, and everything must stay smooth on a phone.
   without closing the game first (`changePlayers` in `src/ui/GameFrame.tsx`). It is not offered
   where no one else could play, as Parkort for the only two grown-ups.
 - A game's progress belongs either to the group (`players.progress: 'sammen'`), saved under
-  one key per group whatever the order (`gameSaveKey`), or to each player (`'hver'`), saved
+  one key per group whatever the order (`gameSaveKey`, on `groupKey`, which every save of a
+  group uses, as Regnespil's journeys, fights and films), or to each player (`'hver'`), saved
   under `playerSaveKey`. Parkort is for two grown-ups and saved per couple; the deck saved
   before players were chosen went to the first couple to play (`formerSaveKey`).
 - The lock works inside the app only; choosing its code tells the owner about the phone's own
@@ -1149,7 +1159,10 @@ game builds on them, and everything must stay smooth on a phone.
   A figure can be drawn a whole number of times larger (`size`, about its feet), a big sheet
   that faces one way is mirrored to face the other (`big.faces`), a step may take its own
   time (`lasts`, as heroes walking on the map), one lies down for good (`lie`), and one dives
-  into a hole where it is told (`dive`, `to`), dropping out of sight for good. One paint
+  into a hole where it is told (`dive`, `to`), dropping out of sight for good. A sheet with
+  fewer walking rows than the pack's four walks through those it has (`walkRows`, as the old
+  woman's two), and what a figure carries wherever it goes (`carried`, as her stick) is drawn
+  just after it, so it hides with it behind what stands in front. One paint
   transform grows, mirrors and turns a draw (`paint` in `SceneCanvas.tsx`).
 - A scene may have a camera (`camera`: a first view and moves, a view being the point in the
   middle and how many times enlarged, eased in and out, or a cut), so a film shows close-ups;

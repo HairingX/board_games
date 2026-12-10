@@ -1,4 +1,5 @@
 import type { Profile } from '../../family/family';
+import { groupKey } from '../../lib/games';
 import { bush, fullHealth, powerAfter, rageAt, shieldPieces, type Fight } from './battle';
 import { isFoe, type Foe } from './monsters';
 import type { Task } from './tasks';
@@ -31,10 +32,7 @@ export const seeds = 2 ** 32;
 
 /** Where the fight of these players is saved: the same whatever order they were chosen in. */
 export function fightSaveKey(saveKey: string, players: readonly Profile[]): string {
-  return `${saveKey}/kamp/${players
-    .map((player) => player.id)
-    .sort()
-    .join('+')}`;
+  return `${saveKey}/kamp/${groupKey(players)}`;
 }
 
 /** What a fight came to hold after it was first saved. */
