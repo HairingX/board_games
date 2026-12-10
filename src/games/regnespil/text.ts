@@ -302,8 +302,15 @@ const da = {
   film: {
     label: 'Eventyrets film',
     skip: 'Spring over',
+    /** The title card before a chapter's film: its number and its name, and both told. */
+    chapter: (number: number) => `Kapitel ${formatNumber('da', number)}`,
+    chapterName: {
+      copper: 'Kobberhunden',
+      silver: 'Sølvhunden',
+    } satisfies Record<ChapterId, string>,
+    titled: (number: number, name: string) => `Kapitel ${formatNumber('da', number)}: ${name}`,
     shots: {
-      road: 'Heltene går ad vejen gennem skoven: én, to! én, to! De møder en gammel kone med en spids hat.',
+      road: 'Heltene går ad vejen gennem skoven: én, to! én, to! De møder en venlig gammel kone.',
       quest:
         'Konen viser dem i billeder et stort hult træ, hvor der nede i hullet ligger et fyrtøj med en lille flamme.',
       dogs: 'Men tre hunde vogter det, den ene større end den anden. Helten bliver lidt bekymret.',
@@ -669,8 +676,11 @@ export const text: Translations<typeof da> = {
     film: {
       label: 'The adventure’s film',
       skip: 'Skip',
+      chapter: (number) => `Chapter ${formatNumber('en', number)}`,
+      chapterName: { copper: 'The Copper Dog', silver: 'The Silver Dog' },
+      titled: (number, name) => `Chapter ${formatNumber('en', number)}: ${name}`,
       shots: {
-        road: 'The heroes march along the road through the forest: one, two! one, two! They meet an old woman in a pointed hat.',
+        road: 'The heroes march along the road through the forest: one, two! one, two! They meet a kind old woman.',
         quest:
           'In pictures, she shows them a big hollow tree with a tinderbox down in its hole, a little flame burning.',
         dogs: 'But three dogs keep it, each bigger than the last. The hero grows a little worried.',

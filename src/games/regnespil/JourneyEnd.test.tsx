@@ -2,6 +2,7 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fakeSoundBrowser } from '../../../tests/audio';
 import { SoundEngine } from '../../lib/sound/engine';
+import { epilogue } from './film';
 import { copperChapter, silverChapter, type Chapter } from './journey';
 import { JourneyEnd } from './JourneyEnd';
 
@@ -17,6 +18,7 @@ function open(
   treasures: Parameters<typeof JourneyEnd>[0]['treasures'],
   chapter: Chapter = copperChapter,
   onOnward?: () => void,
+  more: { from?: number; onShot?: (index: number) => void } = {},
 ) {
   const onAgain = vi.fn();
   const onBack = vi.fn();
@@ -31,12 +33,28 @@ function open(
       sound={new SoundEngine(fakeSoundBrowser().browser)}
       now={() => 0}
       load={() => new Promise(() => undefined)}
+      {...more}
     />,
   );
   return { onAgain, onBack };
 }
 
 describe('JourneyEnd', () => {
+  it('goes on with its film where it was left, and says when it has been seen', async () => {
+    const onShot = vi.fn();
+    open([], copperChapter, undefined, { from: 1, onShot });
+    expect(onShot).toHaveBeenLastCalledWith(1);
+    fireEvent.click(await screen.findByRole('button', { name: /Spring over/ }, { timeout: 4000 }));
+    expect(onShot).toHaveBeenLastCalledWith(epilogue.length);
+    expect(screen.getByRole('heading', { name: 'Kapitel 1 er klaret!' })).toBeInTheDocument();
+  });
+
+  it('shows the chapter done at once when its film was seen', () => {
+    open([], copperChapter, undefined, { from: epilogue.length });
+    expect(screen.queryByRole('img', { name: 'Eventyrets film' })).not.toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Kapitel 1 er klaret!' })).toBeInTheDocument();
+  });
+
   it('plays the end’s film, then shows the chapter done, the treasures found, and to play again', async () => {
     const { onAgain } = open(['heartJar', 'guardCharm']);
     expect(screen.getByRole('img', { name: 'Eventyrets film' })).toBeInTheDocument();

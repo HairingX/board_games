@@ -1,14 +1,23 @@
-import { useEffect, useEffectEvent, useMemo, useState, type ReactNode } from 'react';
+import {
+  useEffect,
+  useEffectEvent,
+  useMemo,
+  useState,
+  type CSSProperties,
+  type ReactNode,
+} from 'react';
 import { useMessages } from '../../i18n/I18n';
 import { sound as defaultSound, type SoundEngine } from '../../lib/sound/engine';
 import { voices } from '../../lib/sound/voices';
 import { useWakeLock } from '../../lib/wakeLock';
 import { SceneCanvas, type LoadPicture } from '../../ui/SceneCanvas';
+import { motionTokens } from '../../ui/motion';
 import { common } from '../../ui/text';
 import { topFrames } from './art';
 import { filmSheets, type Bubble, type Picture, type Shot } from './film';
 import type { Land } from './forest';
 import type { Hero } from './heroes';
+import type { Chapter } from './journey';
 import { sounds } from './sounds';
 import { text } from './text';
 import './regnespil.css';
@@ -24,6 +33,18 @@ interface Props {
   aside?: ReactNode;
   /** The land the film is in, which gives its top bar its frame. */
   land?: Land;
+  /**
+   * The chapter the film opens, if it does: a title card with its number and name, the
+   * tinderbox's flame and a sting of music, before the first shot.
+   */
+  chapter?: Pick<Chapter, 'id' | 'number'>;
+  /**
+   * The shot to begin at, as when the film was left part-way; then the title card, already
+   * seen, is not shown again.
+   */
+  from?: number;
+  /** Told as each shot begins, so where the film is can be kept. */
+  onShot?: (index: number) => void;
   sound?: SoundEngine;
   /** The page's clock in seconds; the tests give their own. */
   now?: () => number;
@@ -39,6 +60,13 @@ const pageClock = () => performance.now() / 1000;
  */
 const bubbleZoom = 2;
 export const skipAfter = 3;
+
+/**
+ * How long a chapter's title card shows before its film, in seconds: a moment, the "once upon
+ * a time" of the tale; and how many frames the flame on it flickers through.
+ */
+export const titleSeconds = 1.6;
+const flameFrames = 12;
 
 /**
  * How large a dialog box draws its pictures, beyond the size each says: twice that, or as it
@@ -69,8 +97,9 @@ const filmVoices = {
 /**
  * A film of the story, played shot by shot on the puppet theatre's stage, with the
  * characters' sounds and voices and their picture bubbles, each at its moment. What each shot
- * shows is told in words to screen readers. After its first moments it can be skipped, from a
- * quiet button at the top, and the screen is kept on while it plays.
+ * shows is told in words to screen readers. A chapter's film opens on its title card; one left
+ * part-way begins again at the shot it was on, without the title card. After its first moments
+ * it can be skipped, from a quiet button at the top, and the screen is kept on while it plays.
  */
 export function Film({
   shots,
@@ -79,14 +108,20 @@ export function Film({
   onBack,
   aside,
   land = 'forest',
+  chapter,
+  from,
+  onShot,
   sound = defaultSound,
   now = pageClock,
   load,
 }: Props) {
   const t = useMessages(text);
   const c = useMessages(common);
+  /** The chapter whose title card shows, if one does: only before a film begun from its start. */
+  const [title, setTitle] = useState(() => (from === undefined ? chapter : undefined));
+  const titled = title !== undefined;
   /** Which shot plays, from when on the page's clock, and how far into it the bubbles are. */
-  const [playing, setPlaying] = useState(() => ({ index: 0, at: now() }));
+  const [playing, setPlaying] = useState(() => ({ index: from ?? 0, at: now() }));
   const [into, setInto] = useState(0);
   /** Whether the stage has shaken in this shot, as at a sudden bark; once a shot at most. */
   const [shaking, setShaking] = useState(false);
@@ -107,6 +142,27 @@ export function Film({
   useEffect(() => {
     void sound.prepareEffects(Object.values(sounds).map(({ url }) => url));
   }, [sound]);
+
+  /** After the title card, the first shot begins. */
+  const titleDone = useEffectEvent(() => {
+    setPlaying({ index: 0, at: now() });
+    setTitle(undefined);
+  });
+
+  // The title card shows for a moment with its sting, and gives way to the first shot.
+  useEffect(() => {
+    if (!titled) return;
+    void sound.effect(sounds.sting.url, sounds.sting.gain);
+    const timer = setTimeout(titleDone, titleSeconds * 1000);
+    return () => {
+      clearTimeout(timer);
+    };
+  }, [titled, sound]);
+
+  /** A shot has begun: said, so where the film is can be kept. */
+  const begun = useEffectEvent((index: number) => {
+    onShot?.(index);
+  });
 
   /** The next shot begins, or, after the last, the film ends. */
   const advance = useEffectEvent((index: number) => {
@@ -134,7 +190,9 @@ export function Film({
   // Each shot plays its sounds, shows its bubbles as they come and go, and gives way to the
   // next, or ends the film; once, however often the screen is drawn meanwhile.
   useEffect(() => {
+    if (titled) return;
     const played = shots[playing.index] as Shot;
+    begun(playing.index);
     cue(played);
     const marks = played.bubbles.flatMap((bubble) => [bubble.at, bubble.at + bubble.lasts]);
     const timers = marks.map((mark) =>
@@ -155,7 +213,7 @@ export function Film({
       shakes.forEach(clearTimeout);
       clearTimeout(next);
     };
-  }, [playing, shots]);
+  }, [playing, shots, titled]);
 
   const scene = useMemo(() => shot.scene(playing.at, heroes), [shot, playing.at, heroes]);
   const px = (pixels: number) => `calc(var(--px) * ${String(pixels)})`;
@@ -213,13 +271,31 @@ export function Film({
     });
 
   // What is said in a dialog box at the foot of the screen, with the portrait of who says it,
-  // the pictures as large as the box has room for.
-  const front = showing.map((bubble) => (
+  // the pictures as large as the box has room for; or, before the film, the chapter's title card.
+  const dialogs = showing.map((bubble) => (
     <div key={bubble.at} className="rs-dialog" aria-hidden="true">
       <img src={bubble.speaks} alt="" className="rs-dialog-face" />
       <p className="rs-dialog-pictures">{drawn(bubble, dialogZoom(bubble.pictures, width))}</p>
     </div>
   ));
+  const front = title ? (
+    <div
+      className="rs-title"
+      aria-hidden="true"
+      style={
+        {
+          '--title-time': `${String(titleSeconds)}s`,
+          '--flame-time': `${String(flameFrames / motionTokens.effect.framesPerSecond)}s`,
+        } as CSSProperties
+      }
+    >
+      <span className="rs-title-flame" style={{ backgroundImage: `url("${filmSheets.fire}")` }} />
+      <p className="rs-title-number">{t.film.chapter(title.number)}</p>
+      <p className="rs-title-name">{t.film.chapterName[title.id]}</p>
+    </div>
+  ) : (
+    dialogs
+  );
 
   return (
     <section className="rs-fight rs-film">
@@ -252,7 +328,9 @@ export function Film({
         />
       </div>
       <p className="visually-hidden" aria-live="polite">
-        {t.film.shots[shot.tells]}
+        {title
+          ? t.film.titled(title.number, t.film.chapterName[title.id])
+          : t.film.shots[shot.tells]}
       </p>
     </section>
   );

@@ -1,5 +1,5 @@
-import crone from '../../../assets/ninja-adventure/Actor/Character/NinjaMageOrange/SpriteSheet.png';
-import croneFace from '../../../assets/ninja-adventure/Actor/Character/NinjaMageOrange/Faceset.png';
+import crone from '../../../assets/ninja-adventure/Actor/Character/OldWoman/SpriteSheet.png';
+import croneFace from '../../../assets/ninja-adventure/Actor/Character/OldWoman/Faceset.png';
 import leaf from '../../../assets/ninja-adventure/FX/Particle/Leaf.png';
 import rays from '../../../assets/ninja-adventure/FX/Environment/Raylight.png';
 import fire from '../../../assets/ninja-adventure/FX/Particle/Fire.png';
@@ -363,8 +363,9 @@ const treatBubble: Bubble = {
 
 /**
  * The film before the first chapter: about half a minute. "One, two! One, two!" the heroes
- * march along the road, as the tale begins, and meet an old woman in a pointed hat. In
- * pictures she shows them a hollow tree with the tinderbox's flame down in it, and the three
+ * march along the road, as the tale begins, and meet a kind old woman (the pack's `OldWoman`,
+ * the kindest face for her, as the owner asked, where a masked mage could read as a bandit).
+ * In pictures she shows them a hollow tree with the tinderbox's flame down in it, and the three
  * dogs that keep it, each bigger than the last; the hero is worried, and she shows how a dog
  * is won over: with a treat, it loves you. The hero holds a treat up, glad; she waves and
  * vanishes in a puff. A moment's quiet, a bark, and the copper dog bursts onto the road,

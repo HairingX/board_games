@@ -744,8 +744,9 @@ game builds on them, and everything must stay smooth on a phone.
     is shown in a dialog box at the foot of the screen with her portrait, its pictures popping
     up one after another (`reveal`) with a tap, twice their size where there is room
     (`dialogZoom`); babble and sound, each shot told in words to screen readers. The heroes
-    march in ("én, to!"), already in sight; an old woman in a pointed hat (the pack's
-    `NinjaMageOrange`) shows the hollow tree with its hole, an arrow down and a flame (the
+    march in ("én, to!"), already in sight; a kind old woman (the pack's `OldWoman`, figure
+    and portrait, the kindest face the pack has for her, as the owner asked, where the
+    `NinjaMageOrange` she was had a black mask a child could take for a bandit's) shows the hollow tree with its hole, an arrow down and a flame (the
     tinderbox); then the three dogs one at a time, each bigger, the silver and gold still dark
     shapes as at the chapter's end; the hero is worried, and she shows how a dog is won: dog,
     treat, heart, so the fight with treats makes sense; the hero holds a treat up, glad, and she
@@ -753,7 +754,19 @@ game builds on them, and everything must stay smooth on a phone.
     the hero gasps; the copper dog bursts in from the right, scowls and swells, the hero offers
     the treat with a heart, and the dog lunges, growling, as the fight begins. It can be
     skipped from a quiet button at the top that comes after three seconds (`skipAfter`), so a
-    child's first tap does not end it.
+    child's first tap does not end it. As the owner decided (December 2026), every chapter's
+    film opens on a title card, part of the film and skipped with it: for a second and a half
+    (`titleSeconds`) the tinderbox's flame flickers in the dark over the chapter's number and
+    name ("Kapitel 1", "Kobberhunden"; `chapterName` in `text.ts`, by the chapter's id, its
+    number from `chapters`), fading in and out, with the pack's "Secret4" jingle rising to a
+    sparkle (`sting`), told to screen readers as "Kapitel 1: Kobberhunden". A film the app
+    closed on or reloaded in opens again at the start of the shot it was on, without the title
+    card (`filmSave.ts`: the film, by the journey's seed, step and scene, and its shot, kept
+    apart from the journey under `regnespil/eventyr/film/…` as each shot begins; a film of
+    another journey, or none kept, begins from its start); the chapter's end's film too, and
+    once it is seen the end shows at once. A chapter's film that leads into a fight starts the
+    fight's music on its last cut (`intoFight` in `Regnespil.tsx`), so the move into the fight
+    is felt, and the fight goes on with that music, never begun again.
   - The first boss at once, the copper dog (`copperDog` in `monsters.ts`): the pack's running
     dog drawn twice its size, mirrored to face the heroes, standing still on its first frame
     and running through its two only as it moves (`stands`), as the owner found it running on

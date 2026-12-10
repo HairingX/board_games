@@ -13,6 +13,7 @@ import {
   washedAway,
   type Shot,
 } from './film';
+import { chapters } from './journey';
 import { sounds } from './sounds';
 import { text } from './text';
 
@@ -73,6 +74,22 @@ describe('the films', () => {
       expect(text.da.film.shots[shot.tells]).toBeTruthy();
       expect(text.en.film.shots[shot.tells]).toBeTruthy();
     }
+  });
+
+  it('name every chapter on its title card, by its number, in each language', () => {
+    for (const chapter of chapters) {
+      for (const language of [text.da, text.en]) {
+        const name = language.film.chapterName[chapter.id];
+        expect(name).toBeTruthy();
+        expect(language.film.titled(chapter.number, name)).toContain(name);
+        expect(language.film.titled(chapter.number, name)).toContain(
+          language.film.chapter(chapter.number),
+        );
+      }
+    }
+    expect(text.en.film.titled(1, text.en.film.chapterName.copper)).toBe(
+      'Chapter 1: The Copper Dog',
+    );
   });
 
   it('let the dog stand still, running only as it moves', () => {

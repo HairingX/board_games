@@ -432,22 +432,31 @@ built (`CLAUDE.md`). These change something the owner decided, or are bigger, an
    fight, an early form of the owner's "only two answers" upgrade), treasures shown in the
    fight and glowing when they work, and the choices at chests and forks taken in turn, the
    chooser's face shown.
-9. **The film resumes at the shot it was left on**, rather than from its start.
+9. Built (owner's decision, December 2026): **the film resumes at the shot it was left on**,
+   rather than from its start, the title card not shown again (`filmSave.ts`); the chapter's
+   end's film too, and once seen, the end shows at once.
 
-## 10b. From the review of the film (proposed, for the owner)
+## 10b. From the review of the film (decided by the owner, built)
 
 A film director and an expert in children's media reviewed the prologue, as the owner asked
 ("film koreografisk korrekt og giver en super følelse"). Their must-haves are built
 (`CLAUDE.md`): the real tree, pictures one at a time, the dogs each bigger, the treat that
 wins a dog, the old woman vanishing in a puff rather than fleeing, a moment's quiet before the
-bark, cuts rather than pans, and the jump down the hole. These wait for the owner:
+bark, cuts rather than pans, and the jump down the hole. The owner then chose to build all
+three of these too ("Titelkort før filmen, Venligere ansigt til konen, Kampmusik på sidste
+klip"), and they are built (`CLAUDE.md`):
 
-1. **A kinder face for the old woman.** The pack's `NinjaMageOrange` portrait wears a black
-   mask, which children may read as a bandit. Proposed: the `OldWoman` figure and portrait (no
-   pointed hat), or a portrait cut below the mask.
-2. **A title card** of a second and a half before the film, with the flame and the chapter's
-   number and a short sting of music: the "once upon a time" moment.
-3. **The music marking the fight**: the fight's music starting on the film's last cut.
+1. Built: **a kinder face for the old woman.** The pack's `NinjaMageOrange` portrait wears a
+   black mask, which children may read as a bandit. Rendered beside the pack's other figures,
+   the `OldWoman` figure and portrait (no pointed hat; grey-lilac hair, closed, kindly eyes)
+   was the kindest that still reads as an old woman; `SorcererOrange` has a small pointed hat
+   and a friendly face, but reads as a girl. Her sheet has only walking rows, which is all she
+   uses (standing, a hop, vanishing). The film's words say "en venlig gammel kone".
+2. Built: **a title card** of a second and a half before each chapter's film, with the
+   tinderbox's flame, the chapter's number and name, and the pack's "Secret4" jingle: the "once
+   upon a time" moment.
+3. Built: **the music marking the fight**: the fight's music starting on the film's last cut,
+   and the fight going on with it.
 
 ## 11. The owner's ideas, as raised
 

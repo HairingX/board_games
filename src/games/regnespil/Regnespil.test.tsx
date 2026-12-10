@@ -7,6 +7,8 @@ import { saves } from '../../lib/saves';
 import { sound } from '../../lib/sound/engine';
 import { soundSaveKey } from '../../lib/sound/settings';
 import { suggestHero } from './heroes';
+import { epilogue, prologue } from './film';
+import { music as pieces } from './sounds';
 import { startJourney, type Journey } from './journey';
 import Regnespil, {
   adventurePlace,
@@ -34,8 +36,12 @@ beforeEach(async () => {
 });
 
 afterEach(async () => {
+  // The game is closed while the sound is still the tests' own, as its music is chosen only
+  // once its saves are read, which may come after a test has seen what it looks for.
+  cleanup();
   vi.restoreAllMocks();
   await saves.remove(journeyKey);
+  await saves.remove(filmKey);
 });
 
 function open(place: readonly string[] = []) {
@@ -65,6 +71,9 @@ function Opened({ go }: { go: GameProps['go'] }) {
 
 /** Where the journey of Far and Mille is saved. */
 const journeyKey = 'regnespil/eventyr/rejse/far+mille';
+
+/** Where the films of their journey are kept, as they were left. */
+const filmKey = 'regnespil/eventyr/film/far+mille';
 
 /** One player's part of the setup screen. */
 const playerPart = (name: string) =>
@@ -301,6 +310,74 @@ describe('Regnespil', () => {
     open([adventurePlace]);
     fireEvent.click(await screen.findByRole('button', { name: /Spring over/ }, { timeout: 4000 }));
     expect(await screen.findByRole('img', { name: /Kobberhunden er sur/ })).toBeInTheDocument();
+  });
+
+  it('opens the chapter’s film on its title card, and keeps each shot as it begins', async () => {
+    await saves.write(journeyKey, startJourney(3));
+    const { music } = open([adventurePlace]);
+    expect(await screen.findByText('Kobberhunden')).toBeInTheDocument();
+    expect(screen.getByText('Kapitel 1')).toBeInTheDocument();
+    await waitFor(
+      async () => {
+        expect(await saves.read(filmKey)).toEqual({ film: '3/hund/film', shot: 0 });
+      },
+      { timeout: 3000 },
+    );
+    expect(music.mock.calls).toEqual([[pieces.begins.url, pieces.begins.gain]]);
+  });
+
+  it('goes on with a film at the shot it was left on, without its title card', async () => {
+    await saves.write(journeyKey, startJourney(3));
+    await saves.write(filmKey, { film: '3/hund/film', shot: 2 });
+    const { music } = open([adventurePlace]);
+    expect(await screen.findByText(/Men tre hunde vogter det/)).toBeInTheDocument();
+    expect(screen.queryByText('Kobberhunden')).not.toBeInTheDocument();
+    expect(music.mock.calls).toEqual([[pieces.begins.url, pieces.begins.gain]]);
+  });
+
+  it('begins a film of another journey from its start', async () => {
+    await saves.write(journeyKey, startJourney(3));
+    await saves.write(filmKey, { film: '4/hund/film', shot: 2 });
+    open([adventurePlace]);
+    expect(await screen.findByText('Kobberhunden')).toBeInTheDocument();
+  });
+
+  it('plays the fight’s music from the film’s last cut, and the fight goes on with it', async () => {
+    await saves.write(journeyKey, startJourney(3));
+    await saves.write(filmKey, { film: '3/hund/film', shot: prologue.length - 1 });
+    const { music } = open([adventurePlace]);
+    expect(await screen.findByText(/Kobberhunden med øjne/)).toBeInTheDocument();
+    expect(music.mock.calls).toEqual([[pieces.fight.url, pieces.fight.gain]]);
+    fireEvent.click(await screen.findByRole('button', { name: /Spring over/ }, { timeout: 4000 }));
+    expect(await screen.findByRole('img', { name: /Kobberhunden er sur/ })).toBeInTheDocument();
+    // The fight goes on with the piece begun on the cut, never the film's.
+    expect(new Set(music.mock.calls.map(([url]) => url))).toEqual(new Set([pieces.fight.url]));
+  });
+
+  it('begins the fight’s music as the film cuts to its last shot', async () => {
+    await saves.write(journeyKey, startJourney(3));
+    await saves.write(filmKey, { film: '3/hund/film', shot: prologue.length - 2 });
+    const { music } = open([adventurePlace]);
+    expect(await screen.findByText(/Det bliver stille/)).toBeInTheDocument();
+    expect(
+      await screen.findByText(/Kobberhunden med øjne/, {}, { timeout: 3000 }),
+    ).toBeInTheDocument();
+    await waitFor(() => {
+      expect(music.mock.calls).toEqual([
+        [pieces.begins.url, pieces.begins.gain],
+        [pieces.fight.url, pieces.fight.gain],
+      ]);
+    });
+    expect(await saves.read(filmKey)).toEqual({ film: '3/hund/film', shot: prologue.length - 1 });
+  });
+
+  it('shows the chapter done at once when its end’s film was seen', async () => {
+    await saves.write(journeyKey, { ...startJourney(3), scene: 'end', at: 'træet', cleared: 1 });
+    await saves.write(filmKey, { film: '3/træet/end', shot: epilogue.length });
+    open([adventurePlace]);
+    expect(
+      await screen.findByRole('heading', { name: 'Kapitel 1 er klaret!' }),
+    ).toBeInTheDocument();
   });
 
   it('goes on with the adventure, or asks before beginning it again', async () => {

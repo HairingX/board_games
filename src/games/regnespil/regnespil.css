@@ -1159,6 +1159,84 @@
   margin: 0;
 }
 
+/*
+ * A chapter's title card before its film, over the stage in the dark: the tinderbox's flame
+ * flickering, the chapter's number in gold and its name under it, fading in and out as the
+ * sting plays, as a tale's "once upon a time".
+ */
+.rs-title {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--px) * 3);
+  align-items: center;
+  justify-content: center;
+  background: var(--pixel-backdrop);
+}
+
+.rs-title-flame {
+  width: calc(var(--px) * 32);
+  height: calc(var(--px) * 48);
+  margin-bottom: calc(var(--px) * 2);
+  image-rendering: pixelated;
+  background-repeat: no-repeat;
+  background-size: calc(var(--px) * 384) 100%;
+}
+
+.rs-title p {
+  margin: 0;
+  line-height: 1.1;
+  text-align: center;
+}
+
+.rs-title-number {
+  font-family: var(--font-body);
+  font-size: calc(var(--px) * 7);
+  font-weight: 800;
+  color: var(--pixel-close);
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+}
+
+.rs-title-name {
+  font-family: var(--font-display);
+  font-size: calc(var(--px) * 15);
+  font-weight: 600;
+  color: var(--pixel-text);
+  text-shadow: 0 calc(var(--px) * 1) 0 var(--pixel-ink);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .rs-title > * {
+    animation: rs-title-show var(--title-time) ease-in-out both;
+  }
+
+  .rs-title > .rs-title-flame {
+    animation:
+      rs-title-show var(--title-time) ease-in-out both,
+      rs-flicker var(--flame-time) steps(12) infinite;
+  }
+}
+
+@keyframes rs-title-show {
+  0%,
+  100% {
+    opacity: 0;
+  }
+
+  20%,
+  80% {
+    opacity: 1;
+  }
+}
+
+@keyframes rs-flicker {
+  to {
+    background-position-x: calc(var(--px) * -384);
+  }
+}
+
 /* The film is shown as at the cinema: the stage in the middle of the dark. */
 .rs-film .rs-stage {
   margin-block: auto;
