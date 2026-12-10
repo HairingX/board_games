@@ -110,6 +110,7 @@ describe('Regnespil', () => {
       hero: suggestHero(far),
       coins: 0,
       economy,
+      pets: [],
     });
   });
 
@@ -138,6 +139,7 @@ describe('Regnespil', () => {
         hero: 'KnightGold',
         coins: 0,
         economy,
+        pets: [],
       });
     });
   });

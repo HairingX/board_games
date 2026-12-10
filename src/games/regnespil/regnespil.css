@@ -55,8 +55,8 @@
 }
 
 /*
- * Three difficulties side by side, and the weapons owned in a row to scroll, the one chosen
- * marked with the game's colour and a tick; the row ends at the shop.
+ * Three difficulties side by side, and the weapons or pets owned in a row to scroll, the one
+ * chosen marked with the game's colour and a tick; the row ends at the shop.
  */
 .difficulty-picker {
   display: grid;
@@ -64,13 +64,13 @@
   gap: var(--space-2);
 }
 
-.weapon-picker,
-.weapon-picker-owned {
+.owned-picker,
+.owned-picker-owned {
   display: flex;
   gap: var(--space-2);
 }
 
-.weapon-picker {
+.owned-picker {
   padding-block: var(--space-1);
   overflow-x: auto;
   scroll-snap-type: x mandatory;
@@ -78,7 +78,7 @@
 }
 
 .difficulty-picker button,
-.weapon-picker button {
+.owned-picker button {
   position: relative;
   display: grid;
   gap: var(--space-1);
@@ -93,36 +93,40 @@
   transition: transform var(--duration-press) var(--ease-spring);
 }
 
-/* A weapon's name a little smaller, so "Flammesværd" keeps to its third of the row. */
-.weapon-picker button {
+/*
+ * A weapon's name a little smaller, so "Flammesværd" keeps to its third of the row; the names
+ * on one line at the foot, as a pet's portrait stands taller than the shop's bag.
+ */
+.owned-picker button {
   flex: none;
+  align-content: space-between;
   width: 88px;
   padding-inline: 0;
   font-size: 0.8rem;
   scroll-snap-align: start;
 }
 
-/* The shop at the row's end: a bag of money, its frame dashed, as it is not a weapon. */
-.weapon-picker .weapon-picker-shop {
+/* The shop at the row's end: a bag of money, its frame dashed, as it is not one owned. */
+.owned-picker .owned-picker-shop {
   border-style: dashed;
 }
 
-.weapon-picker-shop img {
+.owned-picker-shop img {
   zoom: 3;
 }
 
 .difficulty-picker button:active,
-.weapon-picker button:active {
+.owned-picker button:active {
   transform: scale(var(--press-scale));
 }
 
 .difficulty-picker button[aria-checked='true'],
-.weapon-picker button[aria-checked='true'] {
+.owned-picker button[aria-checked='true'] {
   border-color: var(--game-chosen);
 }
 
 .difficulty-picker button[aria-checked='true']::after,
-.weapon-picker button[aria-checked='true']::after {
+.owned-picker button[aria-checked='true']::after {
   position: absolute;
   top: var(--space-1);
   right: var(--space-2);
@@ -1813,4 +1817,90 @@ button.rs-shopper[aria-checked='true'] {
 
 .rs-shop-action .rs-shop-price {
   --px: 3px;
+}
+
+/*
+ * The shop's two shelves, the weapons and the pets, each its picture first and its word, the
+ * one shown marked as a shopper is.
+ */
+.rs-shelves {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+}
+
+.rs-shelf {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+  justify-content: center;
+  min-height: var(--touch);
+  padding: var(--space-1) var(--space-2);
+  font-family: var(--font-body);
+  font-size: 1rem;
+  font-weight: 800;
+  color: var(--pixel-text);
+  cursor: pointer;
+  background: var(--pixel-plate);
+  border: 3px solid var(--pixel-ink);
+  border-radius: var(--radius-sm);
+  opacity: 0.6;
+  transition:
+    opacity var(--duration-press) ease,
+    transform var(--duration-press) var(--ease-spring);
+}
+
+.rs-shelf:active {
+  transform: scale(var(--press-scale));
+}
+
+.rs-shelf[aria-selected='true'] {
+  border-color: var(--pixel-close);
+  opacity: 1;
+}
+
+/* Its picture at a whole scale: a weapon of the pack's twice its size, a pet's portrait its own. */
+.rs-shelf img {
+  image-rendering: pixelated;
+}
+
+.rs-shelf[data-shelf='weapons'] img {
+  zoom: 2;
+}
+
+.rs-shelf[data-shelf='pets'] img {
+  border-radius: var(--radius-sm);
+}
+
+/* A pet's portrait, twice its size, where a weapon's picture would stand. */
+.pet-picture {
+  display: grid;
+  place-items: center;
+  height: calc(38px * 2);
+}
+
+.pet-picture img {
+  zoom: 2;
+  border-radius: var(--radius-sm);
+  image-rendering: pixelated;
+}
+
+/* None used, as no pet along: an empty place, its frame dashed, where a portrait would be. */
+.owned-none {
+  width: calc(38px * 2);
+  height: calc(38px * 2);
+  border: 2px dashed var(--surface-border);
+  border-radius: var(--radius-sm);
+}
+
+.rs-ware[data-standing='dear'] .pet-picture {
+  opacity: 0.45;
+  filter: grayscale(1);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .rs-ware[data-hop='true'] .pet-picture {
+    animation: rs-hop var(--duration-rise) var(--ease-spring);
+  }
 }

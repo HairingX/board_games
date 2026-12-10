@@ -584,8 +584,8 @@ game builds on them, and everything must stay smooth on a phone.
   (`LevelStepper.tsx`) and difficulty (`DifficultyPicker.tsx`), both chosen by hand on the
   level step the first time (`RegnespilLevelStep` in `Setup.tsx`, each level with an example
   sum of its own), never suggested from age, as the owner decided in December 2026 (`startAt`
-  in `players.ts`), and their weapon (`WeaponPicker.tsx`, from those they own) and hero; "Til kamp!" leads to the
-  first stage (`Fight.tsx`, place `kamp`).
+  in `players.ts`), and their weapon, pet (both in `OwnedPicker.tsx`, from those they own)
+  and hero; "Til kamp!" leads to the first stage (`Fight.tsx`, place `kamp`).
 - Difficulty is chosen apart from the level and apart from the weapon (`difficulty.ts`): Let,
   Mellem and Svær, each a monster's portrait (a sweet slime, a cross bear, a fierce flame, as
   the owner suggested) with one to three stars and its word. It sets what a wrong answer costs
@@ -596,7 +596,7 @@ game builds on them, and everything must stay smooth on a phone.
   2026; `weapons.ts`): Kølle, Spyd, Bue, Tryllestav, Sværd and Flammesværd, the pack's weapons,
   all equally strong, as the owner decided, so no one has an easier fight for a weapon.
   Everyone starts with the club, as the owner decided, and buys the others in the shop, the
-  prices rising, so the players save up a long time, as the owner decided (`prices`: spear 20,
+  prices rising, so the players save up a long time, as the owner decided (`prices` in `shop.ts`: spear 20,
   bow 30, wand 40, sword 60, flame sword 100; a chapter gives each player about sixteen or
   seventeen, since chapters grew), so the first time through buys nothing at all, the second
   the spear, and the flame sword, the finest, takes some six. When the prices were raised, every purse and the
@@ -626,6 +626,22 @@ game builds on them, and everything must stay smooth on a phone.
   or a ball of fire ("Fireball") that bursts in flames, landing as the answer shows; past a
   monster that gets out of the way it flies on, falling; far off, the monster hops and bats it
   back at the hero, who is knocked over.
+- Pets are sold too, as the owner decided ("Kæledyr i butikken", December 2026; `pets.ts`):
+  only looks, never a help in a fight, kept for good on the profile (`pets`, and the one along,
+  `pet`, or none): Hamster, Abe (the pack's monkey), Æsel, Panda, Hest and Dino (its T. rex).
+  Their prices are not decided: proposed in four steps, 20, 25, 30 and 35 (hamster and monkey
+  20, donkey 25, panda and horse 30, dino 35). Every price, the weapons' too, is in one table,
+  `prices` in `shop.ts`, and the tests read them from there. A creature is either friend or foe,
+  so no pet is one the game fights or the story plans as a foe (no cat, hen, parrot, owl, fox,
+  pig, lizard, raccoon or dog), which `pets.test.ts` checks against the monsters' and the
+  fight's sheets. The shop has two shelves, "Våben" and "Kæledyr", tabs with a picture each;
+  the wares and what buying and using do are one catalogue (`catalogue` in `shop.ts`:
+  `standingOf`, `buy`, `use`), so gear can come as one kind more. The setup has a row of the
+  pets owned, beginning with "Intet" and ending at the shop's pets (place
+  `butik/<player>/kaeledyr`), as the weapons' row does (`OwnedPicker.tsx`). The pet along walks
+  with the heroes on the map, in a row of their own at the last hero's heels (`petsBehind` in
+  `map.ts`). Not yet in fights, where every companion is to be placed in one place (the friend
+  dog's too), nor in the films, which are staged by hand shot by shot.
 - A fight (`battle.ts`): the hero has five hearts, counted in halves. A right answer is a
   stroke that takes one of the monster's lives; a close answer is parried and costs half a
   heart (nothing at Let); an answer far off lets the monster bump the hero for a heart (half

@@ -9,6 +9,7 @@ import type { Telling } from './film';
 import type { Difficulty } from './difficulty';
 import type { Weapon } from './weapons';
 import type { Operator } from './tasks';
+import type { Pet } from './pets';
 
 /** Regnespil's words. Sums are shown with the signs each language writes. */
 const da = {
@@ -383,6 +384,35 @@ const da = {
     bought: (who: string, name: string) => `${who} købte ${name.toLowerCase()}`,
     using: (who: string, name: string) => `${who} bruger ${name.toLowerCase()}`,
   },
+  /** The pets, bought in the shop and taken along with the hero. */
+  pets: {
+    of: (name: string) => `${genitive('da', name)} kæledyr`,
+    names: {
+      hamster: 'Hamster',
+      abe: 'Abe',
+      æsel: 'Æsel',
+      panda: 'Panda',
+      hest: 'Hest',
+      dino: 'Dino',
+    } satisfies Record<Pet, string>,
+    /** Each pet as the one taken along. */
+    the: {
+      hamster: 'hamsteren',
+      abe: 'aben',
+      æsel: 'æslet',
+      panda: 'pandaen',
+      hest: 'hesten',
+      dino: 'dinoen',
+    } satisfies Record<Pet, string>,
+    /** No pet along. */
+    none: 'Intet',
+    /** The shop's two shelves. */
+    shelves: { weapons: 'Våben', pets: 'Kæledyr' },
+    shelvesLabel: 'Hvad vil du se?',
+    take: (the: string) => `Tag ${the} med`,
+    along: (who: string, the: string) => `${who} har ${the} med`,
+    openFor: (name: string) => `Åbn butikkens kæledyr for ${name}`,
+  },
   end: {
     title: (chapter: number) => `Kapitel ${formatNumber('da', chapter)} er klaret!`,
     text: {
@@ -748,6 +778,31 @@ export const text: Translations<typeof da> = {
       use: (name) => `Use the ${name.toLowerCase()}`,
       bought: (who, name) => `${who} bought the ${name.toLowerCase()}`,
       using: (who, name) => `${who} uses the ${name.toLowerCase()}`,
+    },
+    pets: {
+      of: (name) => `${genitive('en', name)} pet`,
+      names: {
+        hamster: 'Hamster',
+        abe: 'Monkey',
+        æsel: 'Donkey',
+        panda: 'Panda',
+        hest: 'Horse',
+        dino: 'Dino',
+      },
+      the: {
+        hamster: 'the hamster',
+        abe: 'the monkey',
+        æsel: 'the donkey',
+        panda: 'the panda',
+        hest: 'the horse',
+        dino: 'the dino',
+      },
+      none: 'None',
+      shelves: { weapons: 'Weapons', pets: 'Pets' },
+      shelvesLabel: 'What would you like to see?',
+      take: (the) => `Take ${the} along`,
+      along: (who, the) => `${who} has ${the} along`,
+      openFor: (name) => `Open the shop’s pets for ${name}`,
     },
     end: {
       title: (chapter) => `Chapter ${formatNumber('en', chapter)} is done!`,

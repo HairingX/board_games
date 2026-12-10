@@ -23,25 +23,9 @@ export const shots: ReadonlyMap<Weapon, Shot> = new Map([
 export const firstWeapon: Weapon = 'kølle';
 
 /**
- * What each weapon costs in the shop, in coins, so the players save up a long time, as the
- * owner decided (December 2026). A chapter gives each player thirteen or fourteen (`rewards` in
- * `battle.ts`: one a monster, two a tougher one, five a boss), so the first time through buys
- * nothing at all, the second the cheapest, the spear; the others come after, rising to the
- * flame sword, the finest, some seven times through.
- */
-/**
- * Which list of prices a purse was filled and weapons bought under. When the prices are made
- * over, as the owner did once the first were bought out far too soon (December 2026), the number
- * goes up, and every player's purse and weapons bought before start afresh, once, with the club
- * (`reviveSettings` in `players.ts`).
+ * Which list of prices (`prices` in `shop.ts`) a purse was filled and weapons bought under.
+ * When the prices are made over, as the owner did once the first were bought out far too soon
+ * (December 2026), the number goes up, and every player's purse and weapons bought before start
+ * afresh, once, with the club (`reviveSettings` in `players.ts`).
  */
 export const economy = 2;
-
-export const prices: Readonly<Record<Weapon, number>> = {
-  kølle: 0,
-  spyd: 20,
-  bue: 30,
-  tryllestav: 40,
-  sværd: 60,
-  flammesværd: 100,
-};
