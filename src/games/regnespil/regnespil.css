@@ -1904,3 +1904,368 @@ button.rs-shopper[aria-checked='true'] {
     animation: rs-hop var(--duration-rise) var(--ease-spring);
   }
 }
+
+/*
+ * Gnister, the spark tunnel: the fight's bands, with a violet panel and no tab, as nothing is
+ * attacked; the answers violet, never yellow, which means "close".
+ */
+.rs-sparks .rs-foe {
+  font-size: inherit;
+}
+
+.rs-panel[data-turn='spark'] {
+  padding-top: var(--space-5);
+  background: var(--pixel-panel-spark);
+}
+
+.rs-panel[data-turn='spark'] .task-choice {
+  text-shadow: 0 2px 0 var(--pixel-spark-dark);
+  background: var(--pixel-spark);
+  box-shadow:
+    inset 0 -6px 0 var(--pixel-spark-dark),
+    inset 0 4px 0 var(--pixel-spark-light);
+}
+
+.rs-panel[data-turn='spark'] .task-choice[data-state='right'],
+.rs-panel[data-turn='spark'] .task-choice[data-state='close'],
+.rs-panel[data-turn='spark'] .task-choice[data-state='far'] {
+  text-shadow: none;
+  box-shadow:
+    inset 0 -6px 0 rgb(0 0 0 / 25%),
+    inset 0 4px 0 rgb(255 255 255 / 25%);
+}
+
+.rs-panel[data-turn='spark'] .task-choice[data-state='right'] {
+  background: var(--pixel-good);
+}
+
+.rs-panel[data-turn='spark'] .task-choice[data-state='close'] {
+  background: var(--pixel-close);
+}
+
+.rs-panel[data-turn='spark'] .task-choice[data-state='far'] {
+  background: var(--pixel-bad);
+}
+
+/* The sum and its answers, fading away if the fuse reaches the rocket while it waits. */
+.rs-spark-sum {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  transition: opacity var(--duration-rise) ease;
+}
+
+.rs-spark-sum[data-faded='true'] {
+  opacity: 0.3;
+}
+
+/* The big pale star the heroes catch, cut from the pack's sparkle; in the scene, at its scale. */
+.rs-spark-star {
+  --unit: 2px;
+
+  display: inline-block;
+  flex-shrink: 0;
+  width: calc(var(--unit) * 15);
+  height: calc(var(--unit) * 20);
+  background-repeat: no-repeat;
+  background-position: calc(var(--unit) * -63) 0;
+  background-size: calc(var(--unit) * 270) calc(var(--unit) * 35);
+  image-rendering: pixelated;
+}
+
+.rs-hud .rs-spark-star {
+  --unit: calc(var(--px) * 0.6);
+}
+
+/* The sparks caught, by the runner's face, on a plate in the scene's corner. */
+.rs-spark-plate {
+  position: absolute;
+  top: var(--space-2);
+  left: var(--space-2);
+  display: flex;
+  gap: calc(var(--px) * 2);
+  align-items: center;
+  padding: var(--space-1) var(--space-2);
+  font-size: 1.3rem;
+  font-weight: 800;
+  background: var(--pixel-plate);
+  border-radius: var(--radius-sm);
+}
+
+.rs-spark-face {
+  width: calc(var(--px) * 12);
+  height: calc(var(--px) * 12);
+  image-rendering: pixelated;
+}
+
+.rs-spark-tally {
+  display: inline-block;
+  min-width: 1.5ch;
+  animation: rs-purse-bump var(--duration-press) var(--ease-spring);
+}
+
+/* The fuse along the floor to the rocket, burning from where it was lit only while a sum waits. */
+.rs-fuse {
+  position: absolute;
+  height: calc(var(--px) * 2);
+}
+
+.rs-fuse-cord {
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: calc(var(--left) * 100%);
+  background: var(--pixel-fuse);
+  box-shadow: 0 var(--px) 0 var(--pixel-ink);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .rs-fuse-cord[data-burning='true'] {
+    animation: rs-fuse-burn var(--burn) linear forwards;
+  }
+}
+
+@keyframes rs-fuse-burn {
+  to {
+    width: 0;
+  }
+}
+
+/* The flame at the fuse's burning end; with reduced motion the fuse is a plain cord. */
+.rs-fuse-flame {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  display: none;
+  width: calc(var(--px) * 8);
+  height: calc(var(--px) * 12);
+  background-size: calc(var(--px) * 96) 100%;
+  transform: translateX(-50%);
+  image-rendering: pixelated;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .rs-fuse-flame {
+    display: block;
+    animation: rs-fuse-flicker var(--duration-flicker) steps(4) infinite;
+  }
+}
+
+@keyframes rs-fuse-flicker {
+  to {
+    background-position-x: calc(var(--px) * -32);
+  }
+}
+
+/* Before a run: whose it is, their best quietly, and the fuse to light. */
+.rs-spark-ready,
+.rs-spark-result {
+  display: grid;
+  flex: 1;
+  gap: var(--space-3);
+  align-content: end;
+  justify-items: center;
+  text-align: center;
+}
+
+.rs-spark-who {
+  display: flex;
+  gap: var(--space-3);
+  align-items: center;
+  margin: 0;
+  font-size: 1.4rem;
+  font-weight: 800;
+}
+
+.rs-spark-who-face {
+  width: 64px;
+  height: 64px;
+  image-rendering: pixelated;
+  border: 2px solid var(--pixel-ink);
+  border-radius: var(--radius-sm);
+}
+
+.rs-spark-quiet {
+  margin: 0;
+  opacity: 0.8;
+}
+
+.rs-spark-go {
+  display: flex;
+  gap: var(--space-3);
+  align-items: center;
+  justify-content: center;
+  text-shadow: 0 2px 0 var(--pixel-spark-dark);
+  background: var(--pixel-spark);
+  box-shadow:
+    inset 0 -6px 0 var(--pixel-spark-dark),
+    inset 0 4px 0 var(--pixel-spark-light);
+}
+
+.rs-spark-go:disabled {
+  opacity: 0.6;
+}
+
+.rs-spark-lighter {
+  width: 32px;
+  height: 32px;
+  image-rendering: pixelated;
+}
+
+/* After a run: the sparks caught, large; a new best stamped, or the best quietly. */
+.rs-spark-done {
+  margin: 0;
+  font-size: 1.4rem;
+  font-weight: 800;
+}
+
+.rs-spark-count {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+  margin: 0;
+  font-size: 1.6rem;
+  font-weight: 800;
+  color: var(--pixel-spark-glow);
+}
+
+.rs-spark-stamp {
+  margin: 0;
+  padding: var(--space-1) var(--space-3);
+  font-weight: 800;
+  color: var(--pixel-ink);
+  background: var(--pixel-spark-glow);
+  border: 3px solid var(--pixel-ink);
+  border-radius: var(--radius-sm);
+  transform: rotate(-4deg);
+}
+
+.rs-spark-result .rs-button {
+  justify-self: stretch;
+}
+
+/* The end: each player on a line of their own, in seat order, never sorted. */
+.rs-spark-lines {
+  display: grid;
+  gap: var(--space-2);
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* A new best is stamped under the name, so the name keeps its room; without one it is centred. */
+.rs-spark-line {
+  display: grid;
+  grid-template-areas:
+    'face name count'
+    'face stamp count';
+  grid-template-columns: auto 1fr auto;
+  column-gap: var(--space-3);
+  align-items: center;
+  min-height: var(--touch);
+}
+
+.rs-spark-line[data-stamped='false'] {
+  grid-template-areas:
+    'face name count'
+    'face name count';
+}
+
+.rs-spark-line .rs-spark-face {
+  grid-area: face;
+  width: 40px;
+  height: 40px;
+}
+
+.rs-spark-line .rs-spark-stamp {
+  grid-area: stamp;
+  justify-self: start;
+  padding: 0 var(--space-2);
+  font-size: 0.85rem;
+  border-width: 2px;
+}
+
+.rs-spark-name {
+  grid-area: name;
+  min-width: 0;
+  overflow: hidden;
+  font-weight: 800;
+  text-align: start;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rs-spark-line .rs-spark-count {
+  grid-area: count;
+  font-size: 1.3rem;
+}
+
+.rs-spark-line .rs-spark-star {
+  --unit: 1.5px;
+}
+
+/* The jar the players fill together, large in the tunnel, filling with this game's sparks. */
+.rs-jar-place {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  align-items: center;
+  justify-content: center;
+}
+
+.rs-jar {
+  --unit: calc(var(--px) * 4);
+
+  position: relative;
+  width: calc(var(--unit) * 9);
+  height: calc(var(--unit) * 11);
+}
+
+.rs-jar-glass {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+}
+
+.rs-jar-fill {
+  position: absolute;
+  bottom: calc(var(--unit) * 2);
+  left: calc(var(--unit) * 2);
+  width: calc(var(--unit) * 5);
+  height: calc(var(--unit) * 5 * var(--after));
+  background: var(--pixel-spark-glow);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .rs-jar-fill {
+    animation: rs-jar-fill var(--duration-fill) ease-out both;
+  }
+}
+
+@keyframes rs-jar-fill {
+  from {
+    height: calc(var(--unit) * 5 * var(--before));
+  }
+}
+
+.rs-jar-together {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+  margin: 0;
+  padding: var(--space-1) var(--space-3);
+  font-size: 1.6rem;
+  font-weight: 800;
+  background: var(--pixel-plate);
+  border-radius: var(--radius-sm);
+}
+
+/* The setup's way into the tunnel: the bolt and its name. */
+.rs-sparks-open {
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+}

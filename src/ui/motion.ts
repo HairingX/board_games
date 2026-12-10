@@ -130,6 +130,13 @@ export const motionTokens = {
   effect: { framesPerSecond: 14, flight: 0.45 },
   /** How long a fight waits after an answer before the next sum: shorter when it was right. */
   fightPause: { right: 0.9, wrong: 1.8 },
+  /**
+   * Regnespil's spark tunnel, Gnister, in seconds: the flint struck before the fuse burns; a
+   * dash to the next spark; the pause after a right and a wrong answer, which the fuse does not
+   * burn, long enough to read the right answer; the rocket's rise, and its fireworks; and how
+   * long after the fuse is out the run's sparks are counted.
+   */
+  sparks: { light: 1, dash: 0.25, right: 0.7, wrong: 1.8, launch: 0.8, fireworks: 3.6, result: 2 },
 } as const;
 
 /**

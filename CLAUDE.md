@@ -905,6 +905,32 @@ game builds on them, and everything must stay smooth on a phone.
     Road", fights "17 - Fight", the end "13 - Mystical", and in the cave "2 - The Cave" for
     its films, map and chests, chosen by their titles, for the owner to hear. A journey's fight is saved with its journey (`fightPlaceOf`), so a journey begun
     again never goes on with the fight of the one before.
+- Gnister, the spark tunnel, the lightning mode on time, as the owner decided (December 2026;
+  `docs/regnespil-whole.md`, `docs/regnespil-modes.md` part 2): always offered on the setup
+  ("Gnister", with a bolt, never folded away and never suggested by the game), its own mode
+  and its own place (`gnister`, `Gnister.tsx`, rules in `gnister.ts`, the scene in
+  `tunnel.ts`). The tunnel is drawn from the cave land's places (the spark grotto's look),
+  with the cave's stone frame and the pack's "35 - Adventure" (`sparkMusic`, chosen by its
+  title, for the owner to hear). The players run in turn, in seat order: each lights a fuse
+  of 60 seconds (`fuseSeconds`) that burns along the floor to a rocket in sight at its end
+  from the start, only while a sum waits; with flint before chapter 4 and with the tinderbox
+  after it (`lighterOf`; until chapter 4 draws the tinderbox, its picture is a flame). Sums
+  are one level below the player's own (`sparkLevel`), level 1 staying level 1, and a player
+  at level 1 runs with no fuse at all, ten sums (`untimedSums`), so time is only ever here and
+  at Svær. A right answer dashes the hero on to the next of four sparks hanging ahead and
+  catches it (a cut to the next stretch after the fourth), the copper dog at their heels once
+  it is won (`dogAlong`); a wrong one shows how it went as in a fight, right, close or far with
+  the right answer, kindly, the spark ahead fizzling, and burns a little of the fuse at once by
+  difficulty (`fizzle`: Let 0 and 3 seconds, Mellem 2 and 4, Svær 3 and 6, close and far).
+  Out of sight, the fuse stops. When it reaches the rocket, the rocket goes up and bursts as
+  fireworks, and the sparks are counted ("Sikke et løb!"); no coins. Nothing of a run is
+  saved while it goes on; the moment the fuse is out, each player's quiet best per level of
+  sums and their sparks in all are kept on their profile (`<player>/gnister`, `recordAfter`),
+  "Ny rekord!" with the victory's jingle when beaten, else "Din bedste: 12" quietly; and the
+  sparks go in a jar kept with the group (`gnister/krukke/<players>`, so the attic to come can
+  show it), drawn at the end over the tunnel with "Sammen" for more than one, everyone's
+  count in seat order, never ranked, and "Løb igen". The panel is violet
+  (`--pixel-panel-spark`, `--pixel-spark*`), so yellow means only "close".
 - The stage is the forest clearing (`forest.ts`, `clearing.ts`), ten tiles by nine. A big
   monster stands with its front where the slime's is and its feet on the same ground, however
   many times its size it is drawn (`foeAt`, `foeMiddle`).

@@ -473,6 +473,33 @@ klip"), and they are built (`CLAUDE.md`):
 3. Built: **the music marking the fight**: the fight's music starting on the film's last cut,
    and the fight going on with it.
 
+## 10c. Gnister, the spark tunnel (decided by the owner, built)
+
+The lightning mode on time, from the owner's first design ("a mission, and a lightning mode on
+time"), as the owner decided it in December 2026 with the whole design
+(`docs/regnespil-whole.md`; the detail in part 2 of `docs/regnespil-modes.md`), and built
+(`CLAUDE.md`; `gnister.ts`, `tunnel.ts`, `Gnister.tsx`):
+
+1. Decided and built: always offered on the setup, never suggested by the game; its own mode
+   and its own place.
+2. Decided and built: the tunnel is drawn from the cave land's tiles, the spark grotto's look.
+3. Decided and built: the fuse is lit with flint before chapter 4 and with the tinderbox after
+   it. Chapter 4 is not built, so it is flint for now; the switch is ready (`lighterOf`), and
+   the tinderbox's picture waits for chapter 4's art.
+4. Decided and built: a 60-second fuse that burns only while a sum waits, the rocket in sight
+   at its end from the start; the players take turns as in fights.
+5. Decided and built: sums one level below the player's own, level 1 staying level 1; a
+   player at level 1 runs without a fuse (ten sums). Time is only here and at Svær, so the
+   fuse is the one sign of time.
+6. Decided and built: a wrong answer burns a little of the fuse, by difficulty, and still shows
+   right, close or far with the right answer, kindly.
+7. Decided and built: no coins; a quiet personal best per level of sums and a big total on the
+   profile, and a jar the players fill together, shown at the end and kept with the group so
+   the attic to come can show it.
+8. Built as proposed, for the owner to hear and see: the pack's "35 - Adventure" as its music;
+   our own pixel rocket in the pack's colours, as the pack has none; the jar the pack's empty
+   pot, full at 300 sparks.
+
 ## 11. The owner's ideas, as raised
 
 Kept as close to the owner's words as possible, newest last, so none is forgotten.

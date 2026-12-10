@@ -1,0 +1,382 @@
+import { act, fireEvent, render, screen } from '@testing-library/react';
+import { MotionConfig } from 'motion/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { fakeSoundBrowser } from '../../../tests/audio';
+import { far, mille } from '../../../tests/family';
+import type { Profile } from '../../family/family';
+import { saves } from '../../lib/saves';
+import { chimes } from '../../lib/sound/chimes';
+import { SoundEngine } from '../../lib/sound/engine';
+import { motionTokens } from '../../ui/motion';
+import { fizzle, fuseSeconds, untimedSums } from './gnister';
+import { Gnister } from './Gnister';
+import type { PlayerSettings } from './players';
+import { sounds, sparkMusic, sparkSounds } from './sounds';
+import { lighterPictures } from './tunnel';
+import { economy } from './weapons';
+
+const recordOf = (player: Profile) => `regnespil/${player.id}/gnister`;
+const jarOf = 'regnespil/gnister/krukke/far+mille';
+const jarAlone = 'regnespil/gnister/krukke/far';
+
+beforeEach(() => {
+  vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
+});
+
+afterEach(async () => {
+  vi.useRealTimers();
+  vi.restoreAllMocks();
+  Reflect.deleteProperty(document, 'visibilityState');
+  for (const key of [recordOf(far), recordOf(mille), jarOf, jarAlone]) await saves.remove(key);
+});
+
+const click = (name: string | RegExp) => {
+  fireEvent.click(screen.getByRole('button', { name }));
+};
+
+/** Lets the clock run on, with what it sets off. */
+async function pass(seconds: number): Promise<void> {
+  await act(async () => {
+    await vi.advanceTimersByTimeAsync(seconds * 1000);
+  });
+}
+
+/** What is saved under a key, once the writes under way have reached it. */
+async function saved(key: string): Promise<unknown> {
+  await act(async () => {
+    for (let task = 0; task < 20; task += 1) {
+      await new Promise((done) => {
+        setImmediate(done);
+      });
+    }
+  });
+  return saves.read(key);
+}
+
+/** The app goes out of sight, or comes back. */
+function sight(state: 'hidden' | 'visible'): void {
+  Object.defineProperty(document, 'visibilityState', { value: state, configurable: true });
+  act(() => {
+    document.dispatchEvent(new Event('visibilitychange'));
+  });
+}
+
+/**
+ * The tunnel for Far, and Mille if she plays, with the sums made the same every time: Far at
+ * level 8 runs at level 7, "12 · 2" (12 and 36 far off); Mille at level 2 runs at level 1,
+ * "1 + 1" (1 and 3 close); at level 1 she runs with no fuse.
+ */
+async function open({
+  players = [far],
+  levels = [8],
+  dog = false,
+  lighter = 'flint',
+  still = false,
+}: {
+  players?: readonly Profile[];
+  levels?: readonly PlayerSettings['level'][];
+  dog?: boolean;
+  lighter?: 'flint' | 'tinderbox';
+  still?: boolean;
+} = {}) {
+  const settings = levels.map((level, index): PlayerSettings => ({
+    level,
+    difficulty: index === 0 ? 'svær' : 'let',
+    hero: 'Knight',
+    owned: ['kølle'],
+    weapon: 'kølle',
+    coins: 0,
+    economy,
+    pets: [],
+    pet: undefined,
+  }));
+  const engine = new SoundEngine(fakeSoundBrowser().browser);
+  const effect = vi.spyOn(engine, 'effect').mockResolvedValue(undefined);
+  const chime = vi.spyOn(engine, 'chime').mockReturnValue(undefined);
+  const music = vi.spyOn(engine, 'music').mockReturnValue(undefined);
+  const prepare = vi.spyOn(engine, 'prepareEffects').mockResolvedValue(undefined);
+  const onBack = vi.fn();
+  render(
+    <MotionConfig reducedMotion={still ? 'always' : 'never'}>
+      <Gnister
+        players={players}
+        settings={settings}
+        saveKey="regnespil"
+        lighter={lighter}
+        dog={dog}
+        onBack={onBack}
+        aside={<span>lyd</span>}
+        random={() => 0}
+        sound={engine}
+        now={() => Date.now() / 1000}
+        load={() => new Promise(() => undefined)}
+      />
+    </MotionConfig>,
+  );
+  await screen.findByRole('heading', { name: 'Gnisttunnellen' });
+  // Once its saves are read, the clock and its timers are the tests' own; the saves run on.
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] });
+  const played = () => effect.mock.calls.map(([url, , after]) => [url, after ?? 0]);
+  const chimed = () => chime.mock.calls.map(([made]) => made);
+  return { effect, played, chimed, music, prepare, onBack };
+}
+
+/** Lights the fuse, and lets it catch. */
+async function light(): Promise<void> {
+  click('Tænd lunten');
+  await pass(motionTokens.sparks.light);
+}
+
+const { right, wrong, result } = motionTokens.sparks;
+
+describe('Gnister', () => {
+  it('waits by the fuse, with the player’s own best, quietly, until it is lit', async () => {
+    await saves.write(recordOf(far), { best: { 7: 12 }, total: 40 });
+    const { prepare, onBack } = await open();
+    expect(prepare).toHaveBeenCalledOnce();
+    expect(screen.getByRole('status')).toHaveTextContent('Far');
+    expect(screen.getByText('Nu er det Fars tur')).toBeInTheDocument();
+    expect(screen.getByText('Bedste: 12')).toBeInTheDocument();
+    expect(
+      screen.getByRole('img', { name: 'Lunten brænder hen mod raketten' }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: 'Far: 0 gnister' })).toBeInTheDocument();
+    expect(screen.getByText('lyd')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: '24' })).not.toBeInTheDocument();
+    click('Tilbage');
+    expect(onBack).toHaveBeenCalledOnce();
+  });
+
+  it('strikes the flint, and the first sum burns the fuse only once it catches', async () => {
+    const { played, music } = await open();
+    expect(screen.getByText('Ingen løb endnu')).toBeInTheDocument();
+    const lighterPicture = screen.getByRole('button', { name: 'Tænd lunten' }).querySelector('img');
+    expect(lighterPicture).toHaveAttribute('src', lighterPictures.flint);
+    click('Tænd lunten');
+    expect(music).toHaveBeenCalledWith(sparkMusic.url, sparkMusic.gain);
+    expect(played()).toEqual([
+      [sparkSounds.strike.url, 0],
+      [sounds.crackle.url, motionTokens.sparks.light / 2],
+    ]);
+    expect(screen.getByRole('button', { name: 'Tænd lunten' })).toBeDisabled();
+    await pass(motionTokens.sparks.light);
+    expect(screen.getByRole('button', { name: '24' })).toBeInTheDocument();
+    expect(document.querySelector('.rs-fuse-cord')).toHaveAttribute('data-burning', 'true');
+  });
+
+  it('lights it with the tinderbox once it is found', async () => {
+    await open({ lighter: 'tinderbox' });
+    const lighterPicture = screen.getByRole('button', { name: 'Tænd lunten' }).querySelector('img');
+    expect(lighterPicture).toHaveAttribute('src', lighterPictures.tinderbox);
+  });
+
+  it('catches a spark for a right answer, and shows the right answer kindly for a wrong one', async () => {
+    const { played, chimed, effect } = await open({ dog: true });
+    await light();
+    effect.mockClear();
+    click('24');
+    expect(chimed()).toEqual([chimes.right]);
+    expect(played()).toEqual([[sparkSounds.caught.url, motionTokens.sparks.dash]]);
+    expect(screen.getByRole('img', { name: 'Far: 1 gnist' })).toBeInTheDocument();
+    // The sum answered stays while it shows how it went, though the next is drawn.
+    expect(screen.getByRole('button', { name: '24' })).toHaveAttribute('data-state', 'right');
+    await pass(right);
+    expect(screen.getByRole('button', { name: '24' })).not.toHaveAttribute('data-state');
+    effect.mockClear();
+    click('36');
+    expect(chimed()).toEqual([chimes.right, chimes.far]);
+    expect(played()).toEqual([[sparkSounds.sputter.url, 0]]);
+    expect(screen.getByText('Det rigtige svar er 24.')).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: 'Far: 1 gnist' })).toBeInTheDocument();
+    await pass(wrong);
+    expect(screen.queryByText('Det rigtige svar er 24.')).not.toBeInTheDocument();
+    // Four sparks along a stretch, then a cut to the next.
+    for (let caught = 2; caught <= 5; caught += 1) {
+      click('24');
+      await pass(right);
+    }
+    expect(screen.getByRole('img', { name: 'Far: 5 gnister' })).toBeInTheDocument();
+    // The dog cheers with the hero as the rocket goes up.
+    effect.mockClear();
+    await pass(fuseSeconds);
+    expect(played()[0]).toEqual([sparkSounds.launch.url, 0]);
+  });
+
+  it('sends the rocket up when the fuse is out, keeping the record at once, then counts', async () => {
+    await saves.write(jarOf, 100);
+    const { played, effect } = await open({ players: [far, mille], levels: [8, 2] });
+    await light();
+    click('24');
+    await pass(right);
+    effect.mockClear();
+    // A sum left waiting burns the fuse to the rocket.
+    await pass(fuseSeconds);
+    const { launch } = motionTokens.sparks;
+    expect(played()).toEqual([
+      [sparkSounds.launch.url, 0],
+      [sparkSounds.pop.url, launch],
+      [sparkSounds.pop.url, launch + 0.4],
+      [sparkSounds.pop.url, launch + 0.8],
+    ]);
+    expect(await saved(recordOf(far))).toEqual({ best: { 7: 1 }, total: 1 });
+    expect(await saved(jarOf)).toBe(101);
+    // The sum fades and can no longer be answered.
+    expect(document.querySelector('.rs-spark-sum')).toHaveAttribute('data-faded', 'true');
+    expect(document.querySelector('.rs-fuse-cord')).toHaveAttribute('data-burning', 'false');
+    effect.mockClear();
+    await pass(result);
+    expect(screen.getByText('Sikke et løb!')).toBeInTheDocument();
+    expect(screen.getByText('1 gnist')).toBeInTheDocument();
+    expect(screen.getByText('Ny rekord!')).toBeInTheDocument();
+    expect(played()).toEqual([[sounds.victory.url, 0]]);
+    // Mille's turn: her own run, with the sums one level below hers.
+    click('Videre');
+    expect(screen.getByText('Nu er det Milles tur')).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: 'Mille: 0 gnister' })).toBeInTheDocument();
+    await light();
+    click('3');
+    expect(screen.getByText('Tæt på. Det rigtige svar er 2.')).toBeInTheDocument();
+    await pass(wrong);
+    click('2');
+    await pass(right);
+    await pass(fuseSeconds);
+    await pass(result);
+    expect(screen.getByText('Ny rekord!')).toBeInTheDocument();
+    click('Videre');
+    // The end: everyone in seat order, and the jar the players fill together.
+    expect(screen.getAllByRole('listitem').map((line) => line.textContent)).toEqual([
+      'Far1 gnistNy rekord!',
+      'Mille1 gnistNy rekord!',
+    ]);
+    expect(screen.getByRole('img', { name: '102 gnister i krukken' })).toBeInTheDocument();
+    expect(screen.getByText('Sammen: 2')).toBeInTheDocument();
+    expect(await saved(recordOf(mille))).toEqual({ best: { 1: 1 }, total: 1 });
+    click('Løb igen');
+    expect(screen.getByText('Nu er det Fars tur')).toBeInTheDocument();
+    expect(screen.getByText('Bedste: 1')).toBeInTheDocument();
+  });
+
+  it('counts quietly against the best when it is not beaten, and says nothing of none', async () => {
+    await saves.write(recordOf(far), { best: { 7: 12 }, total: 40 });
+    const { played, effect } = await open();
+    await light();
+    await pass(fuseSeconds);
+    effect.mockClear();
+    await pass(result);
+    expect(screen.getByText('Din bedste: 12')).toBeInTheDocument();
+    expect(screen.queryByText('Ny rekord!')).not.toBeInTheDocument();
+    expect(played()).toEqual([]);
+    click('Videre');
+    expect(screen.getByRole('listitem')).toHaveTextContent('Far0 gnister');
+    // Played alone, the jar is not shared out.
+    expect(screen.queryByText(/Sammen/)).not.toBeInTheDocument();
+    click('Løb igen');
+    await light();
+    await pass(fuseSeconds);
+    await pass(result);
+    expect(screen.queryByText(/Din bedste/)).toBeInTheDocument();
+  });
+
+  it('says nothing of a best when there is none and no spark was caught', async () => {
+    await open();
+    await light();
+    await pass(fuseSeconds);
+    await pass(result);
+    expect(screen.getByText('0 gnister')).toBeInTheDocument();
+    expect(screen.queryByText(/Din bedste|Ny rekord/)).not.toBeInTheDocument();
+  });
+
+  it('burns a little of the fuse at once for a wrong answer, by difficulty', async () => {
+    await open();
+    await light();
+    // Far plays at Svær: an answer far off burns six seconds more.
+    await pass(fuseSeconds - fizzle.svær.far - 1);
+    click('12');
+    await pass(wrong);
+    // One second left, and the fuse burns out with the next sum.
+    expect(screen.queryByText('Sikke et løb!')).not.toBeInTheDocument();
+    await pass(1);
+    await pass(result);
+    expect(screen.getByText('Sikke et løb!')).toBeInTheDocument();
+  });
+
+  it('sends the rocket up after the answer that burnt the last of the fuse', async () => {
+    await open();
+    await light();
+    await pass(fuseSeconds - 2);
+    click('36');
+    await pass(wrong);
+    await pass(result);
+    expect(screen.getByText('Sikke et løb!')).toBeInTheDocument();
+  });
+
+  it('counts nothing for an answer tapped once the fuse is out', async () => {
+    const { played, effect } = await open();
+    await light();
+    effect.mockClear();
+    // The clock has passed the fuse's end before its timer has run.
+    vi.setSystemTime(Date.now() + (fuseSeconds + 1) * 1000);
+    click('24');
+    expect(played()[0]).toEqual([sparkSounds.launch.url, 0]);
+    await pass(result);
+    expect(screen.getByText('0 gnister')).toBeInTheDocument();
+  });
+
+  it('stops the fuse while the app is out of sight, and burns on when it is back', async () => {
+    await open();
+    await light();
+    sight('hidden');
+    await pass(fuseSeconds * 2);
+    expect(screen.queryByText('Sikke et løb!')).not.toBeInTheDocument();
+    sight('visible');
+    expect(document.querySelector('.rs-fuse-cord')).toHaveAttribute('data-burning', 'true');
+    // An answer while out of sight: the next sum waits, unburnt, until the app is back.
+    click('24');
+    sight('hidden');
+    await pass(right);
+    expect(document.querySelector('.rs-fuse-cord')).toHaveAttribute('data-burning', 'false');
+    await pass(fuseSeconds * 2);
+    sight('visible');
+    expect(document.querySelector('.rs-fuse-cord')).toHaveAttribute('data-burning', 'true');
+    await pass(fuseSeconds);
+    await pass(result);
+    expect(screen.getByText('1 gnist')).toBeInTheDocument();
+  });
+
+  it('comes back into sight before the fuse is lit without lighting it', async () => {
+    await open();
+    sight('hidden');
+    sight('visible');
+    expect(screen.getByRole('button', { name: 'Tænd lunten' })).toBeEnabled();
+  });
+
+  it('runs a player at level 1 without a fuse, a set number of sums', async () => {
+    const { played, effect } = await open({ players: [mille], levels: [1] });
+    expect(screen.queryByRole('img', { name: 'Lunten brænder hen mod raketten' })).toBeNull();
+    click('Løb!');
+    expect(played()).toEqual([]);
+    await pass(fuseSeconds * 3);
+    for (let sum = 1; sum <= untimedSums; sum += 1) {
+      effect.mockClear();
+      click(sum % 2 === 0 ? '3' : '2');
+      await pass(sum % 2 === 0 ? wrong : right);
+    }
+    expect(played()).toContainEqual([sparkSounds.launch.url, 0]);
+    await pass(result);
+    expect(screen.getByText(`${String(untimedSums / 2)} gnister`)).toBeInTheDocument();
+  });
+
+  it('shortens the fuse a second at a time, never gliding, with motion reduced', async () => {
+    await open({ still: true });
+    await light();
+    const cord = () => document.querySelector<HTMLElement>('.rs-fuse-cord');
+    const left = () => Number(cord()?.style.getPropertyValue('--left'));
+    expect(left()).toBe(1);
+    await pass(15);
+    expect(left()).toBeCloseTo(0.75);
+    click('24');
+    await pass(right);
+    await pass(1);
+    expect(left()).toBeCloseTo(44 / 60);
+  });
+});

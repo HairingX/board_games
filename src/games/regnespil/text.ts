@@ -444,6 +444,28 @@ const da = {
     troll: 'Trold',
     giant: 'Kæmpe',
   },
+  /** Gnister, the spark tunnel: a run on time, chosen on the setup. */
+  sparks: {
+    open: 'Gnister',
+    openLabel: 'Gnister, et løb på tid',
+    title: 'Gnisttunnellen',
+    label: 'Gnisttunnellen under det hule træ. For enden står en raket.',
+    fuse: 'Lunten brænder hen mod raketten',
+    count: (count: number) =>
+      `${formatNumber('da', count)} ${plural('da', count, { one: 'gnist', other: 'gnister' })}`,
+    best: (count: number) => `Bedste: ${formatNumber('da', count)}`,
+    none: 'Ingen løb endnu',
+    light: 'Tænd lunten',
+    run: 'Løb!',
+    done: 'Sikke et løb!',
+    newBest: 'Ny rekord!',
+    yourBest: (count: number) => `Din bedste: ${formatNumber('da', count)}`,
+    together: (count: number) => `Sammen: ${formatNumber('da', count)}`,
+    jar: (count: number) =>
+      `${formatNumber('da', count)} ${plural('da', count, { one: 'gnist', other: 'gnister' })} i krukken`,
+    onward: 'Videre',
+    again: 'Løb igen',
+  },
 };
 
 export const text: Translations<typeof da> = {
@@ -832,6 +854,27 @@ export const text: Translations<typeof da> = {
       slime: 'Slime',
       troll: 'Troll',
       giant: 'Giant',
+    },
+    sparks: {
+      open: 'Sparks',
+      openLabel: 'Sparks, a run on time',
+      title: 'The spark tunnel',
+      label: 'The spark tunnel under the hollow tree. A rocket stands at its end.',
+      fuse: 'The fuse is burning towards the rocket',
+      count: (count) =>
+        `${formatNumber('en', count)} ${plural('en', count, { one: 'spark', other: 'sparks' })}`,
+      best: (count) => `Best: ${formatNumber('en', count)}`,
+      none: 'No runs yet',
+      light: 'Light the fuse',
+      run: 'Run!',
+      done: 'What a run!',
+      newBest: 'New best!',
+      yourBest: (count) => `Your best: ${formatNumber('en', count)}`,
+      together: (count) => `Together: ${formatNumber('en', count)}`,
+      jar: (count) =>
+        `${formatNumber('en', count)} ${plural('en', count, { one: 'spark', other: 'sparks' })} in the jar`,
+      onward: 'On',
+      again: 'Run again',
     },
   },
 };

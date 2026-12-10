@@ -9,6 +9,8 @@ import { useLevelStep } from '../../ui/useLevelStep';
 import { weaponPictures } from './art';
 import { Chest } from './Chest';
 import { Fight, fightMusic } from './Fight';
+import { Gnister } from './Gnister';
+import { dogAlong, lighterOf } from './gnister';
 import { films, restFilm, type Shot } from './film';
 import { Film } from './Film';
 import { fightSaveKey, reviveFight, seeds, type SavedFight } from './fightSave';
@@ -44,7 +46,7 @@ import { reviveSettings, startAt, type PlayerSettings } from './players';
 import { RegnespilLevelStep, Setup } from './Setup';
 import type { Shelf } from './shop';
 import { Shop } from './Shop';
-import { music, type Mixed } from './sounds';
+import { music, sparkMusic, type Mixed } from './sounds';
 import { rewards } from './battle';
 import { gearOf } from './treasures';
 
@@ -76,6 +78,12 @@ export const shopPlace = 'butik';
 
 /** The shop's place on its pets' shelf, after the player whose purse pays first. */
 export const petsPlace = 'kaeledyr';
+
+/**
+ * Gnister's place, the spark tunnel, a mode of its own on time: reached only from the setup's
+ * button, never offered by the game, and left by the back gesture for the setup.
+ */
+export const sparksPlace = 'gnister';
 
 /** A new journey's seed, from which its fights and chests are drawn. */
 const newSeed = () => Math.floor(Math.random() * seeds);
@@ -178,12 +186,15 @@ export default function Regnespil({ players, saveKey, place, go }: GameProps) {
           ? intoFight
             ? music.fight
             : screenMusic[chapter.id][screen.kind]
-          : undefined;
+          : place[0] === sparksPlace
+            ? sparkMusic
+            : undefined;
 
   // The music is read into memory before it is needed, so it plays without the internet.
   useEffect(() => {
     void sound.prepareMusic([
       ...fightMusic,
+      sparkMusic.url,
       ...Object.values(screenMusic).flatMap((tunes) =>
         (['film', 'map', 'end', 'rest', 'pedlar'] as const).map(
           (kind) => (tunes[kind] as Mixed).url,
@@ -439,6 +450,18 @@ export default function Regnespil({ players, saveKey, place, go }: GameProps) {
     }
     case listeningPlace:
       return <Listening onBack={back} />;
+    case sparksPlace:
+      return (
+        <Gnister
+          players={players}
+          settings={settings}
+          saveKey={saveKey}
+          lighter={lighterOf(journey?.cleared ?? 0)}
+          dog={dogAlong(journey)}
+          onBack={back}
+          aside={aside}
+        />
+      );
     default:
       return (
         <Setup
@@ -481,6 +504,10 @@ export default function Regnespil({ players, saveKey, place, go }: GameProps) {
           }}
           onListen={() => {
             go([listeningPlace]);
+          }}
+          onSparks={() => {
+            sound.music(sparkMusic.url, sparkMusic.gain);
+            go([sparksPlace]);
           }}
           onShop={(player, shelf) => {
             go(shelf === 'pets' ? [shopPlace, player.id, petsPlace] : [shopPlace, player.id]);

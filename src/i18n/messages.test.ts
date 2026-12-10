@@ -108,6 +108,18 @@ describe('the messages that are made from values', () => {
     expect(t.chooseLevel('Ida')).toBe('Choose Ida’s level');
     expect(koreturText.en.someTopics(8, 10)).toBe('8 of 10 topics');
     expect(regnespilText.en.chooseDifficulty('Ida')).toBe('Choose Ida’s difficulty');
+    const sparks = regnespilText.en.sparks;
+    expect([sparks.count(1), sparks.count(12), sparks.jar(1), sparks.jar(300)]).toEqual([
+      '1 spark',
+      '12 sparks',
+      '1 spark in the jar',
+      '300 sparks in the jar',
+    ]);
+    expect([sparks.best(9), sparks.yourBest(9), sparks.together(31)]).toEqual([
+      'Best: 9',
+      'Your best: 9',
+      'Together: 31',
+    ]);
     expect(t.going('Mille and Oscar')).toBe(
       'A game is going for Mille and Oscar. It carries on where it left off.',
     );

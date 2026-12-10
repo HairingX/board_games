@@ -131,3 +131,17 @@ describe('every game’s colours', () => {
     expect(contrast(colourOf('--on-game-fine', 0, quiz), hex(quiz.card))).toBeCloseTo(5.14, 1);
   });
 });
+
+describe('the spark tunnel’s colours', () => {
+  const none = { card: '#000000', accent: '#000000' };
+  it.each([
+    ['--pixel-text', '--pixel-panel-spark'],
+    ['--pixel-text', '--pixel-spark'],
+    ['--pixel-spark-glow', '--pixel-panel-spark'],
+    ['--pixel-ink', '--pixel-spark-glow'],
+  ] as const)('keep %s on %s at 4.5 : 1', (text, ground) => {
+    expect(contrast(colourOf(text, 0, none), colourOf(ground, 0, none))).toBeGreaterThanOrEqual(
+      4.5,
+    );
+  });
+});

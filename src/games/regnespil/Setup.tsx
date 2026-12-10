@@ -8,6 +8,7 @@ import { common } from '../../ui/text';
 import { seeded } from '../../lib/random';
 import { GameHeader } from '../../ui/GameHeader';
 import { GameName } from '../../ui/GameName';
+import { Icon } from '../../ui/Icon';
 import { about } from './about';
 import { weaponPictures } from './art';
 import { clearingSheets } from './clearing';
@@ -102,6 +103,8 @@ interface Props {
   onStart: (foe: Foe) => void;
   /** Opens the sounds to compare, while the game's sounds are being chosen. */
   onListen: () => void;
+  /** Opens Gnister, the spark tunnel, a run on time, always offered and never suggested. */
+  onSparks: () => void;
   /** Opens the shop, this player's purse paying first, on its weapons or its pets. */
   onShop: (player: Profile, shelf: Shelf) => void;
   /** Shown at the right of the header: the sound's levels. */
@@ -124,6 +127,7 @@ export function Setup({
   onRestart,
   onStart,
   onListen,
+  onSparks,
   onShop,
   aside,
 }: Props) {
@@ -253,6 +257,15 @@ export function Setup({
             {t.adventure.restart}
           </button>
         ))}
+      <button
+        type="button"
+        className="btn btn-ghost btn-block rs-sparks-open"
+        aria-label={t.sparks.openLabel}
+        onClick={onSparks}
+      >
+        <Icon name="bolt" />
+        {t.sparks.open}
+      </button>
       <details className="rs-trials">
         <summary>{t.adventure.trials}</summary>
         <button

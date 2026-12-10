@@ -8,7 +8,7 @@ import { sound } from '../../lib/sound/engine';
 import { soundSaveKey } from '../../lib/sound/settings';
 import { suggestHero } from './heroes';
 import { epilogue, prologue } from './film';
-import { music as pieces } from './sounds';
+import { music as pieces, sparkMusic } from './sounds';
 import { startJourney, type Journey } from './journey';
 import Regnespil, {
   adventurePlace,
@@ -16,6 +16,7 @@ import Regnespil, {
   fightPlace,
   listeningPlace,
   shopPlace,
+  sparksPlace,
 } from './Regnespil';
 import { economy } from './weapons';
 
@@ -243,6 +244,29 @@ describe('Regnespil', () => {
     const { go } = open();
     fireEvent.click(await screen.findByRole('button', { name: 'Lyttetest' }));
     expect(go).toHaveBeenCalledWith([listeningPlace]);
+  });
+
+  it('offers Gnister on the setup, never suggested, and starts its music from the tap', async () => {
+    const { go, music } = open();
+    fireEvent.click(await screen.findByRole('button', { name: 'Gnister, et løb på tid' }));
+    expect(music).toHaveBeenCalledWith(sparkMusic.url, sparkMusic.gain);
+    expect(go).toHaveBeenCalledWith([sparksPlace]);
+  });
+
+  it('shows the spark tunnel in its place, the dog along once it is won', async () => {
+    await saves.write(journeyKey, { ...startJourney(3), scene: 'map', done: ['hund'] });
+    const { go, music } = open([sparksPlace]);
+    expect(await screen.findByRole('heading', { name: 'Gnisttunnellen' })).toBeInTheDocument();
+    expect(music).toHaveBeenCalledWith(sparkMusic.url, sparkMusic.gain);
+    // Before chapter 4, the fuse is lit with flint.
+    expect(screen.getByText('Nu er det Fars tur')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Tilbage' }));
+    expect(go).toHaveBeenCalledWith([]);
+    // Players who have not begun the adventure run it too, with flint and without the dog.
+    cleanup();
+    await saves.remove(journeyKey);
+    open([sparksPlace]);
+    expect(await screen.findByRole('button', { name: 'Tænd lunten' })).toBeInTheDocument();
   });
 
   it('shows the listening test in its place', async () => {

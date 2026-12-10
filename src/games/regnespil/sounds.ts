@@ -30,6 +30,12 @@ import fireShot from '../../../assets/ninja-adventure/Audio/Sounds/Elemental/Fir
 import crackle from '../../../assets/ninja-adventure/Audio/Sounds/Elemental/Fire.m4a';
 import rumble from '../../../assets/ninja-adventure/Audio/Sounds/Elemental/Explosion.m4a';
 import gush from '../../../assets/ninja-adventure/Audio/Sounds/Elemental/Water1.m4a';
+import adventure from '../../../assets/ninja-adventure/Audio/Musics/35 - Adventure.m4a';
+import tinkle from '../../../assets/ninja-adventure/Audio/Sounds/Bonus/Bonus2.m4a';
+import sputter from '../../../assets/ninja-adventure/Audio/Sounds/Elemental/Fire2.m4a';
+import strike from '../../../assets/ninja-adventure/Audio/Sounds/Hit & Impact/Impact2.m4a';
+import launch from '../../../assets/ninja-adventure/Audio/Sounds/Whoosh & Slash/Launch.m4a';
+import pop from '../../../assets/ninja-adventure/Audio/Sounds/Elemental/Explosion6.m4a';
 
 /*
  * The math game's sounds and music, mixed: the pack's files were recorded at very different
@@ -118,3 +124,22 @@ export const music = {
 
 /** How long the victory's jingle lasts, in seconds, before the victory's music takes over. */
 export const victoryLength = 1.6;
+
+/**
+ * Gnister's sounds, the spark tunnel's: a tinkle for a spark caught; a soft sputter, never a
+ * buzzer, as a wrong answer burns the fuse; the flint struck and the fuse catching; the rocket
+ * going up, and its fireworks popping. A new best plays the victory's jingle.
+ */
+export const sparkSounds = {
+  caught: mixed(tinkle, -22.9, loudness.action),
+  sputter: mixed(sputter, -10.1, loudness.tap),
+  strike: mixed(strike, -18.6, loudness.tap),
+  launch: mixed(launch, -30.2, loudness.action),
+  pop: mixed(pop, -13.1, loudness.action),
+} as const;
+
+/**
+ * The tunnel's music: steady and bright, the same however short the fuse, never one that
+ * quickens, chosen by its title for the owner to hear.
+ */
+export const sparkMusic = mixed(adventure, -16.7, loudness.music);

@@ -230,6 +230,9 @@
   /* A step on the map bouncing under its arrow, and treasures rising from a chest. */
   --duration-beckon: 900ms;
   --duration-rise: 500ms;
+  /* Gnister: the fuse's flame flickering, and the jar filling with the game's sparks. */
+  --duration-flicker: 300ms;
+  --duration-fill: 1400ms;
   --press-scale: 0.96;
 
   /* The phone's notch and home indicator */
@@ -265,6 +268,16 @@
   --pixel-close: #f2c94c;
   --pixel-bad: #f29a80;
   --pixel-life: #e43b44;
+  /*
+   * Gnister, the spark tunnel: its panel a deep violet and its answers violet, never yellow,
+   * which means "close"; the fuse's cord, and the sparks' glow in the jar.
+   */
+  --pixel-panel-spark: #2b2445;
+  --pixel-spark: #6e4fc0;
+  --pixel-spark-light: #a48ae8;
+  --pixel-spark-dark: #43307e;
+  --pixel-fuse: #d9a066;
+  --pixel-spark-glow: #ffd36e;
   /* The light laid over a scene: warm at evening, blue at night, multiplied over it. */
   --scene-evening: #fbe0c4;
   --scene-night: #8f9ccc;
