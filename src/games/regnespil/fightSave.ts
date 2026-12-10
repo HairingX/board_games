@@ -10,6 +10,7 @@ import {
   sniffsAFight,
   type Fight,
 } from './battle';
+import { isBelt, isCrystal } from './crystals';
 import { isFoe, type Foe } from './monsters';
 import type { Task } from './tasks';
 import { same, type Value } from './values';
@@ -66,7 +67,9 @@ type Added =
   | 'maxHealth'
   | 'powerAt'
   | 'guards'
-  | 'aids';
+  | 'aids'
+  | 'belt'
+  | 'fired';
 
 const outcomes: readonly string[] = ['fighting', 'won', 'lost'];
 const blows: readonly (string | undefined)[] = [
@@ -100,7 +103,8 @@ const isCount = (value: unknown, most: number): value is number =>
  * blow announced; one saved before monsters grew enraged is not yet enraged, and grows so at
  * half its lives; one saved before combos has none; one saved before monsters had seeds gets
  * the first; one saved before the berry bush finds it full, and the monster not hungry; one
- * saved before treasures has none to help; one saved before the helps has none.
+ * saved before treasures has none to help; one saved before the helps has none; one saved
+ * before crystals carries none.
  */
 export function reviveFight(saved: unknown): SavedFight | null {
   if (!isRecord(saved)) return null;
@@ -146,6 +150,8 @@ export function reviveFight(saved: unknown): SavedFight | null {
       (isRecord(fight.aids) &&
         Array.isArray(fight.aids.sniff) &&
         fight.aids.sniff.every((left) => isCount(left, sniffsAFight)))) &&
+    (fight.belt === undefined || isBelt(fight.belt)) &&
+    (fight.fired === undefined || (Array.isArray(fight.fired) && fight.fired.every(isCrystal))) &&
     (gone === undefined ||
       (isCount(gone, 2) && !same(task.choices[gone] as Value, task.answer as Value)));
   if (!known) return null;
@@ -175,6 +181,8 @@ export function reviveFight(saved: unknown): SavedFight | null {
       powerAt: kept.fight.powerAt ?? powerAfter,
       guards: kept.fight.guards ?? 0,
       aids: kept.fight.aids ?? noAids,
+      belt: kept.fight.belt ?? [],
+      fired: kept.fight.fired ?? [],
     },
   };
 }

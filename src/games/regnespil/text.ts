@@ -1,10 +1,11 @@
-import { capital, formatNumber, genitive, plural } from '../../i18n/format';
+import { capital, formatList, formatNumber, genitive, plural } from '../../i18n/format';
 import type { Translations } from '../../i18n/locales';
 import type { Hero } from './heroes';
 import type { Scenery } from './forest';
 import type { ChapterId } from './journey';
 import type { Foe } from './monsters';
 import type { Treasure } from './treasures';
+import type { Crystal } from './crystals';
 import type { Telling } from './film';
 import type { Difficulty } from './difficulty';
 import type { Weapon } from './weapons';
@@ -271,7 +272,34 @@ const da = {
     heartJar: { name: 'Hjertekrukken', does: 'Et hjerte mere i hver kamp' },
     powerRing: { name: 'Kraftringen', does: 'Kraftslag allerede efter to rigtige i træk' },
     guardCharm: { name: 'Skjoldamuletten', does: 'Første slag i hver kamp preller af' },
+    mendingAmulet: { name: 'Plasteramuletten', does: 'Et hjerte igen efter hver vundet kamp' },
   } satisfies Record<Treasure, { name: string; does: string }>,
+  /** The helper crystals, each with what it does, said plainly, and as it fires. */
+  crystals: {
+    rescue: {
+      name: 'Redningskrystallen',
+      does: 'Nede på ét hjerte får I to igen',
+      fired: 'Redningskrystallen gav jer to hjerter',
+    },
+    power: {
+      name: 'Kraftkrystallen',
+      does: 'Første rigtige i næste kamp er et kraftslag',
+      fired: 'Kraftkrystallen gav et kraftslag',
+    },
+    guard: {
+      name: 'Hundekrystallen',
+      does: 'Hunden springer frem og tager næste slag',
+      fired: 'Hunden sprang frem og tog slaget',
+    },
+    breaker: {
+      name: 'Knusekrystallen',
+      does: 'Næste skjold eller plage har et stykke mindre',
+      fired: 'Knusekrystallen slog et stykke af',
+    },
+  } satisfies Record<Crystal, { name: string; does: string; fired: string }>,
+  /** The belt of crystals the heroes carry, said for the gems in a row. */
+  belt: (names: readonly string[]) =>
+    names.length === 0 ? 'Ingen krystaller' : `Krystaller: ${formatList('da', names)}`,
   /** Whose turn it is to choose, said for the face over the choices. */
   chooses: (name: string) => `${name} vælger`,
   /**
@@ -469,6 +497,8 @@ const da = {
     left: (count: number, goal: string) => `${formatNumber('da', count)} skridt til ${goal}`,
     fight: (the: string) => `Gå videre og kæmp mod ${the}`,
     tough: (strong: string) => `Gå videre og kæmp mod ${strong}`,
+    /** A monster on the main road that leaves a crystal, marked with its gem. */
+    crystal: (the: string) => `Gå videre og kæmp mod ${the}, der har en krystal`,
     chest: 'Gå hen til kisten',
     /** An unknown road, a "?": no one knows what is behind it. */
     unknown: 'Tag den ukendte vej og se, hvad der venter',
@@ -481,6 +511,16 @@ const da = {
     choose: 'Vælg én skat',
     take: (name: string) => `Tag ${name}`,
     took: (name: string) => `I tog ${name}`,
+  },
+  /** The crystal rock a beaten monster leaves, and crystals offered in its place or a chest's. */
+  rock: {
+    open: 'Slå stenen op',
+    choose: 'Vælg én krystal',
+    /** With the belt full, which crystal in it the new one takes the place of. */
+    swap: 'Bæltet er fuldt',
+    swapTake: (name: string) => `Byt ${name} ud`,
+    swapped: (name: string) => `I byttede ${name} ud`,
+    keep: 'Behold bæltet',
   },
   shop: {
     title: 'Butik',
@@ -540,6 +580,11 @@ const da = {
       gold: 'Guldhunden er ikke bange for mørket mere og er blevet jeres ven.',
     } satisfies Record<ChapterId, string>,
     found: 'Skattene I fandt',
+    /** Taking one treasure found into the next chapter. */
+    takeHome: 'Tag én skat med videre',
+    take: (name: string) => `Tag ${name} med`,
+    took: (name: string) => `I tager ${name} med`,
+    carried: 'Med i næste kapitel',
     /** What waits in the next chapter: open to go on to, or the one still to come, locked. */
     next: {
       copper: 'Kapitel 2: sølvhunden venter',
@@ -827,7 +872,31 @@ export const text: Translations<typeof da> = {
       heartJar: { name: 'Heart jar', does: 'One heart more in every fight' },
       powerRing: { name: 'Power ring', does: 'A power stroke after just two right in a row' },
       guardCharm: { name: 'Guard charm', does: 'The first blow in every fight glances off' },
+      mendingAmulet: { name: 'Mending amulet', does: 'A heart back after every fight won' },
     },
+    crystals: {
+      rescue: {
+        name: 'Rescue crystal',
+        does: 'Down to one heart, you get two back',
+        fired: 'The rescue crystal gave you two hearts',
+      },
+      power: {
+        name: 'Power crystal',
+        does: 'The first right answer next fight is a power stroke',
+        fired: 'The power crystal gave a power stroke',
+      },
+      guard: {
+        name: 'Dog crystal',
+        does: 'The dog leaps in front and takes the next blow',
+        fired: 'The dog leapt in front and took the blow',
+      },
+      breaker: {
+        name: 'Breaking crystal',
+        does: 'The next shield or trouble has one piece less',
+        fired: 'The breaking crystal knocked a piece off',
+      },
+    },
+    belt: (names) => (names.length === 0 ? 'No crystals' : `Crystals: ${formatList('en', names)}`),
     chooses: (name) => `${name} chooses`,
     names: {
       slime: {
@@ -994,6 +1063,7 @@ export const text: Translations<typeof da> = {
         `${formatNumber('en', count)} ${plural('en', count, { one: 'step', other: 'steps' })} to ${goal}`,
       fight: (the) => `Go on and fight ${the}`,
       tough: (strong) => `Go on and fight ${strong}`,
+      crystal: (the) => `Go on and fight ${the}, who has a crystal`,
       chest: 'Go to the chest',
       unknown: 'Take the unknown road and see what waits',
       rest: 'Go to the campfire and rest',
@@ -1005,6 +1075,14 @@ export const text: Translations<typeof da> = {
       choose: 'Choose one treasure',
       take: (name) => `Take the ${name.toLowerCase()}`,
       took: (name) => `You took the ${name.toLowerCase()}`,
+    },
+    rock: {
+      open: 'Crack the rock open',
+      choose: 'Choose one crystal',
+      swap: 'The belt is full',
+      swapTake: (name) => `Swap out the ${name.toLowerCase()}`,
+      swapped: (name) => `You swapped out the ${name.toLowerCase()}`,
+      keep: 'Keep the belt',
     },
     shop: {
       title: 'Shop',
@@ -1057,6 +1135,10 @@ export const text: Translations<typeof da> = {
         gold: 'The gold dog is not afraid of the dark any more and is your friend now.',
       },
       found: 'The treasures you found',
+      takeHome: 'Take one treasure along',
+      take: (name) => `Take the ${name.toLowerCase()} along`,
+      took: (name) => `You take the ${name.toLowerCase()} along`,
+      carried: 'Along into the next chapter',
       next: {
         copper: 'Chapter 2: the silver dog waits',
         silver: 'Chapter 3: the gold dog waits',

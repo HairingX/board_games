@@ -249,6 +249,8 @@
   --duration-puff: 430ms;
   /* How long the dots of the right answer take to count up, after a wrong one. */
   --duration-count: 1000ms;
+  /* How long a helper crystal's gem glows and breaks in the belt as it fires. */
+  --duration-gem: 900ms;
   --press-scale: 0.96;
 
   /* The phone's notch and home indicator */
@@ -305,6 +307,8 @@
   --pixel-gold: #ffad5d;
   /* The ring round whatever is chosen, with a tick. */
   --pixel-pick: #ffffff;
+  /* The light about a helper crystal's gem as it fires, warm, never a gem's own colour. */
+  --pixel-glow: rgb(255 248 220 / 90%);
   /* The chunky bevel of a coloured button whatever its colour: its shaded foot and lit top. */
   --pixel-shade: rgb(0 0 0 / 25%);
   --pixel-shine: rgb(255 255 255 / 25%);

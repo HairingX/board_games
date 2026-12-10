@@ -1,8 +1,9 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fakeSoundBrowser } from '../../../tests/audio';
 import { SoundEngine } from '../../lib/sound/engine';
 import { epilogue } from './film';
+import { chosenFor } from './ChooseOne';
 import { copperChapter, silverChapter, type Chapter } from './journey';
 import { JourneyEnd } from './JourneyEnd';
 
@@ -87,6 +88,40 @@ describe('JourneyEnd', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Videre til kapitel 2' }));
     expect(onOnward).toHaveBeenCalledOnce();
     expect(screen.getByRole('button', { name: 'Til start' })).toBeInTheDocument();
+  });
+
+  it('asks which treasure found to take into the next chapter, then shows it carried', async () => {
+    const onHome = vi.fn();
+    const engine = new SoundEngine(fakeSoundBrowser().browser);
+    const effect = vi.spyOn(engine, 'effect');
+    const props = {
+      chapter: copperChapter,
+      heroes: ['Knight'],
+      treasures: ['heartJar', 'guardCharm'],
+      chooser: { name: 'Ida', face: 'ida.png', weapon: 'club.png' },
+      onHome,
+      onAgain: vi.fn(),
+      onBack: vi.fn(),
+      sound: engine,
+      from: epilogue.length,
+      now: () => 0,
+      load: () => new Promise<never>(() => undefined),
+    } as const;
+    const { rerender } = render(<JourneyEnd {...props} />);
+    expect(screen.getByRole('heading', { name: 'Tag én skat med videre' })).toBeInTheDocument();
+    vi.useFakeTimers();
+    fireEvent.click(screen.getByRole('button', { name: /^Skjoldamuletten/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Tag Skjoldamuletten med' }));
+    expect(effect).toHaveBeenCalled();
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(chosenFor * 1000);
+    });
+    vi.useRealTimers();
+    expect(onHome).toHaveBeenCalledWith('guardCharm');
+    rerender(<JourneyEnd {...props} home="guardCharm" />);
+    expect(screen.getByRole('heading', { name: 'Med i næste kapitel' })).toBeInTheDocument();
+    expect(screen.getByText('Skjoldamuletten')).toBeInTheDocument();
+    expect(screen.queryByText('Hjertekrukken')).not.toBeInTheDocument();
   });
 
   it('ends the second chapter with the silver dog as a friend and the gold dog still to come', async () => {

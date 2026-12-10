@@ -1,10 +1,19 @@
 import { groupKey } from '../../lib/games';
 import { seeded } from '../../lib/random';
 import { rewards } from './battle';
+import { crystalOffers, crystalsFrom, isBelt, withCrystal, type Crystal } from './crystals';
 import { seeds } from './fightSave';
 import type { Scenery } from './forest';
-import type { Foe } from './monsters';
-import { chestOffers, isTreasure, retiredTreasures, type Treasure } from './treasures';
+import { monsters, type Foe } from './monsters';
+import {
+  chestOffers,
+  gearOf,
+  isTreasure,
+  placesIn,
+  poolIn,
+  retiredTreasures,
+  type Treasure,
+} from './treasures';
 
 /*
  * The adventure's journey through a chapter, as rules apart from how it is shown: a map of
@@ -18,8 +27,9 @@ import { chestOffers, isTreasure, retiredTreasures, type Treasure } from './trea
  * the hollow tree, where a giant slime blocks the way down. In the second, the cave under the
  * tree, past bats and moles, to the silver hall, where the silver dog keeps the silver chest by
  * the mill wheel. In the third, the deep halls below it, past mice, woodlice, salamanders, an
- * axolotl, miner moles and gold bats, to the gold hall, where the gold dog keeps the gold chest. Each chapter is a journey of its own, begun with no treasures; once one
- * is cleared, the next is open to these players.
+ * axolotl, miner moles and gold bats, to the gold hall, where the gold dog keeps the gold chest. Each chapter is a journey of its own, begun with only the one treasure the
+ * heroes took home from the chapter before; once one is cleared, the next is open to these
+ * players. From the second chapter, the heroes carry helper crystals too (`crystals.ts`).
  */
 
 /**
@@ -57,6 +67,11 @@ export type Step = {
        * pays as a tougher one does: the gamble never pays less than the road not taken.
        */
       risked?: boolean;
+      /**
+       * Whether it leaves a crystal rock once beaten, as the main road's monster at each fork
+       * does from the second chapter, marked on the map, and a monster found behind a "?".
+       */
+      crystal?: boolean;
     }
   | {
       /**
@@ -306,7 +321,15 @@ export const silverChapter: Chapter = {
       next: ['vandfaldet'],
     },
     vandfaldet: { kind: 'chest', behind: 'gåde', back: 'rødder', x: 126, y: 252, next: [] },
-    bæk: { kind: 'fight', foe: 'snail', toughness: 1, x: 72, y: 316, next: ['krystaller'] },
+    bæk: {
+      kind: 'fight',
+      foe: 'snail',
+      toughness: 1,
+      crystal: true,
+      x: 72,
+      y: 316,
+      next: ['krystaller'],
+    },
     krystaller: {
       kind: 'fight',
       foe: 'troll',
@@ -350,6 +373,7 @@ export const silverChapter: Chapter = {
       kind: 'fight',
       foe: 'spider',
       toughness: 1,
+      crystal: true,
       scenery: 'nest',
       x: 72,
       y: 140,
@@ -424,7 +448,15 @@ export const goldChapter: Chapter = {
       next: ['gemmested'],
     },
     gemmested: { kind: 'chest', behind: 'port', back: 'søjler', x: 126, y: 252, next: [] },
-    buen: { kind: 'fight', foe: 'mouse', toughness: 1, x: 72, y: 316, next: ['gløder'] },
+    buen: {
+      kind: 'fight',
+      foe: 'mouse',
+      toughness: 1,
+      crystal: true,
+      x: 72,
+      y: 316,
+      next: ['gløder'],
+    },
     gløder: {
       kind: 'fight',
       foe: 'salamander',
@@ -479,6 +511,7 @@ export const goldChapter: Chapter = {
       kind: 'fight',
       foe: 'miner',
       toughness: 1,
+      crystal: true,
       scenery: 'mine',
       x: 72,
       y: 140,
@@ -521,10 +554,17 @@ export function journeySaveKey(saveKey: string, players: readonly { id: string }
   return `${adventureKey(saveKey)}/rejse/${groupKey(players)}`;
 }
 
-/** Whether a journey is under way, to go on with: begun and not yet at its end. */
+/**
+ * Whether a journey is under way, to go on with: begun and not yet at its end, or at its end
+ * with a treasure still to take home.
+ */
 export function isUnderway(journey: Journey | null): boolean {
-  return journey !== null && journey.scene !== 'end';
+  return journey !== null && (journey.scene !== 'end' || toTakeHome(journey));
 }
+
+/** Whether the heroes at a chapter's end still choose a treasure found to take into the next. */
+export const toTakeHome = (journey: Journey): boolean =>
+  journey.scene === 'end' && journey.home === undefined && journey.treasures.length > 0;
 
 /** Whether these players have a journey under way in what is saved, as "Hvem er med?" asks. */
 export async function journeyGoing(
@@ -536,13 +576,24 @@ export async function journeyGoing(
 }
 
 /**
- * What the journey shows: the film, the fight at its step, a chest, the heroes resting by a
- * campfire, the pedlar's shop, the map, the heroes sent back from a stretch's end (washed by the
- * stream in the cave, tumbling down the hill as an old tree falls in the forest),
- * or the end.
+ * What the journey shows: the film, the fight at its step, a chest, the crystal rock a beaten
+ * monster left, the heroes resting by a campfire, the pedlar's shop, the map, the heroes sent
+ * back from a stretch's end (washed by the stream in the cave, tumbling down the hill as an old
+ * tree falls in the forest), or the end.
  */
-export type Scene = 'film' | 'fight' | 'chest' | 'rest' | 'pedlar' | 'map' | 'back' | 'end';
-const scenes: readonly Scene[] = ['film', 'fight', 'chest', 'rest', 'pedlar', 'map', 'back', 'end'];
+export type Scene =
+  'film' | 'fight' | 'chest' | 'crystal' | 'rest' | 'pedlar' | 'map' | 'back' | 'end';
+const scenes: readonly Scene[] = [
+  'film',
+  'fight',
+  'chest',
+  'crystal',
+  'rest',
+  'pedlar',
+  'map',
+  'back',
+  'end',
+];
 
 export interface Journey {
   /** The chapter it goes through, by its number. */
@@ -554,8 +605,16 @@ export interface Journey {
   /** The step where the heroes are, and the steps done, in the order they were. */
   at: string;
   done: readonly string[];
-  /** The treasures found, in the order they were. */
+  /** The treasures carried: the one brought from the chapter before, then those found. */
   treasures: readonly Treasure[];
+  /** The treasure taken home from the chapter before, which the journey began with. */
+  brought?: Treasure | undefined;
+  /** At the chapter's end, the treasure the heroes take home into the next. */
+  home?: Treasure | undefined;
+  /** The helper crystals in the belt, in the order they were taken. */
+  crystals: readonly Crystal[];
+  /** How many choices have been made on the journey, of treasures and crystals, as they go round. */
+  picks: number;
   /**
    * The half hearts the heroes have lost, carried from fight to fight through the chapter, as
    * the owner decided, until they rest by a campfire.
@@ -572,9 +631,10 @@ export const fightPlaceOf = (journey: Journey): string => `${String(journey.seed
 
 /**
  * A new journey through a chapter, the first unless said, for players who have cleared those up
- * to `cleared`: its film first, then the first step's fight.
+ * to `cleared`, with the treasure they `brought` from a chapter's end, if any: its film first,
+ * then the first step's fight.
  */
-export function startJourney(seed: number, chapter = 1, cleared = 0): Journey {
+export function startJourney(seed: number, chapter = 1, cleared = 0, brought?: Treasure): Journey {
   const { first } = chapters[chapter - 1] as Chapter;
   return {
     chapter,
@@ -582,11 +642,26 @@ export function startJourney(seed: number, chapter = 1, cleared = 0): Journey {
     seed,
     at: first,
     done: [],
-    treasures: [],
+    treasures: brought === undefined ? [] : [brought],
+    ...(brought === undefined ? {} : { brought }),
+    crystals: [],
+    picks: 0,
     wounds: 0,
     scene: 'film',
   };
 }
+
+/**
+ * The same chapter begun again, with what the journey began with: at its end, with the treasure
+ * taken home, as every journey begun from a chapter's end is.
+ */
+export const againOf = (journey: Journey, seed: number): Journey =>
+  startJourney(
+    seed,
+    journey.chapter,
+    journey.cleared,
+    journey.scene === 'end' ? journey.home : journey.brought,
+  );
 
 /** The chapter after this journey's, once it is cleared, if there is one. */
 export function nextChapter(journey: Journey): number | undefined {
@@ -600,7 +675,7 @@ export function nextChapter(journey: Journey): number | undefined {
  * there is none.
  */
 export const afterEnd = (journey: Journey, seed: number): Journey =>
-  startJourney(seed, nextChapter(journey) ?? journey.chapter, journey.cleared);
+  startJourney(seed, nextChapter(journey) ?? journey.chapter, journey.cleared, journey.home);
 
 /** The step the heroes are at. */
 export const stepOf = (journey: Journey, chapter: Chapter = chapterOf(journey)): Step =>
@@ -640,6 +715,8 @@ export function stepAt(journey: Journey, id: string, chapter: Chapter = chapterO
   const { x, y, next } = step;
   const behind = unknownAt(journey, id, chapter);
   const where = step.scenery === undefined ? {} : { scenery: step.scenery };
+  // A monster found there leaves a crystal rock, from the chapter crystals come in.
+  const crystal = chapter.number >= crystalsFrom ? { crystal: true } : {};
   switch (behind.found) {
     case 'chest':
       return { kind: 'chest', x, y, next };
@@ -659,6 +736,7 @@ export function stepAt(journey: Journey, id: string, chapter: Chapter = chapterO
         foe: behind.foe,
         toughness: unknownToughness[behind.found],
         ...(behind.found === 'mega' ? { mega: true } : { risked: true }),
+        ...crystal,
         ...where,
         x,
         y,
@@ -709,19 +787,25 @@ export function sentBack(journey: Journey, chapter: Chapter = chapterOf(journey)
 }
 
 /**
- * The fight at the step won, with the half hearts the heroes have lost by its end: its chest
- * opens, if it has one, or the journey goes on.
+ * The fight at the step won, with the half hearts the heroes have lost by its end, less those
+ * a mending amulet gives back, and the crystals left in the `belt`: its chest opens, if it has
+ * one, or the crystal rock it leaves, or the journey goes on.
  */
 export function fightWon(
   journey: Journey,
   wounds: number,
+  belt: readonly Crystal[] = journey.crystals,
   chapter: Chapter = chapterOf(journey),
 ): Journey {
   const done = [...journey.done, journey.at];
   const step = stepOf(journey, chapter);
-  const chest = (step.kind === 'fight' || step.kind === 'boss') && step.chest === true;
-  const won = { ...journey, done, wounds };
-  return chest ? { ...won, scene: 'chest' } : onward(won, chapter);
+  const mended = Math.max(0, wounds - gearOf(journey.treasures).mends);
+  const won = { ...journey, done, wounds: mended, crystals: belt };
+  if ((step.kind === 'fight' || step.kind === 'boss') && step.chest === true) {
+    return { ...won, scene: 'chest' };
+  }
+  if (step.kind === 'fight' && step.crystal === true) return { ...won, scene: 'crystal' };
+  return onward(won, chapter);
 }
 
 /** The heroes rested by the campfire at the step: their hearts whole again, and on they go. */
@@ -753,9 +837,41 @@ export function treasureChosen(
       ...journey,
       done,
       treasures: treasure === undefined ? journey.treasures : [...journey.treasures, treasure],
+      picks: treasure === undefined ? journey.picks : journey.picks + 1,
     },
     chapter,
   );
+}
+
+/**
+ * A crystal chosen from the rock or the chest at the step, which is done with it: put in the
+ * belt, or, with the belt full, in the place of the one at `swap`, or left; or none, when
+ * nothing was offered.
+ */
+export function crystalChosen(
+  journey: Journey,
+  crystal: Crystal | undefined,
+  swap?: number,
+  chapter: Chapter = chapterOf(journey),
+): Journey {
+  const done = journey.done.includes(journey.at) ? journey.done : [...journey.done, journey.at];
+  return onward(
+    {
+      ...journey,
+      done,
+      crystals:
+        crystal === undefined ? journey.crystals : withCrystal(journey.crystals, crystal, swap),
+      picks: crystal === undefined ? journey.picks : journey.picks + 1,
+    },
+    chapter,
+  );
+}
+
+/** At the chapter's end, the treasure found that the heroes take home into the next chapter. */
+export function homeChosen(journey: Journey, treasure: Treasure): Journey {
+  return toTakeHome(journey) && journey.treasures.includes(treasure)
+    ? { ...journey, home: treasure, picks: journey.picks + 1 }
+    : journey;
 }
 
 /** The steps the heroes can walk to now: those the roads from their step lead to. */
@@ -777,26 +893,62 @@ export function walkTo(
   return { ...there, scene: isPeaceful(step) ? step.kind : 'fight' };
 }
 
-/** What the chest at the heroes' step offers, the same each time it is opened. */
+/** Each step's own draw, from the journey's seed and the step's place on the map. */
+function drawAt(journey: Journey, chapter: Chapter, apart: number) {
+  const salt = Object.keys(chapter.steps).indexOf(journey.at) + 1;
+  return seeded((journey.seed + salt * apart) % seeds);
+}
+
+/**
+ * Whether a chest at a step is the chapter's last, after its last fight, whose treasure is not
+ * wasted: it is one the heroes may take home.
+ */
+const isLastChest = (step: Step): boolean => step.next.length === 0 && step.back === undefined;
+
+/**
+ * What the chest at the heroes' step offers, the same each time it is opened: treasures of the
+ * chapter's pool the heroes do not have, while they have a place for one; the chapter's last
+ * chest whatever places are taken, as its treasure joins the choice of the one taken home.
+ */
 export function chestAt(
   journey: Journey,
   chapter: Chapter = chapterOf(journey),
 ): readonly Treasure[] {
-  // Each step's chest is drawn from the journey's seed and the step's place on the map.
-  const salt = Object.keys(chapter.steps).indexOf(journey.at) + 1;
-  return chestOffers(journey.treasures, seeded((journey.seed + salt * 7919) % seeds));
+  const full = journey.treasures.length >= placesIn(chapter.number);
+  if (full && !isLastChest(stepOf(journey, chapter))) return [];
+  return chestOffers(journey.treasures, drawAt(journey, chapter, 7919), poolIn(chapter.number));
+}
+
+/** Whether a boss with a ward (a shield, the mill wheel, the lanterns) is still ahead. */
+const wardAhead = (journey: Journey, chapter: Chapter): boolean =>
+  Object.entries(chapter.steps).some(
+    ([id, step]) =>
+      !journey.done.includes(id) && 'foe' in step && monsters[step.foe].plan.shield > 0,
+  );
+
+/**
+ * The crystals offered at the heroes' step, the same each time: the rock a beaten monster left,
+ * or a chest with no treasure to offer, from the chapter crystals come in; but not the
+ * chapter's last chest, after which there is no fight to help in.
+ */
+export function crystalAt(
+  journey: Journey,
+  chapter: Chapter = chapterOf(journey),
+): readonly Crystal[] {
+  const step = stepOf(journey, chapter);
+  const offered =
+    chapter.number >= crystalsFrom &&
+    (journey.scene === 'crystal' || (chestAt(journey, chapter).length === 0 && !isLastChest(step)));
+  return offered ? crystalOffers(drawAt(journey, chapter, 6151), wardAhead(journey, chapter)) : [];
 }
 
 /**
  * Whose turn it is to choose, by their place among the players, as choices go round them: the
- * next after whoever chose last, by how many choices were made on the journey (the treasures
- * taken; a chest with nothing new is no choice).
+ * next after whoever chose last, by how many choices were made on the journey (the treasures and
+ * crystals taken; a chest with nothing new is no choice).
  */
-export function chooserOf(
-  journey: Pick<Journey, 'treasures'>,
-  players: readonly unknown[],
-): number {
-  return journey.treasures.length % players.length;
+export function chooserOf(journey: Pick<Journey, 'picks'>, players: readonly unknown[]): number {
+  return journey.picks % players.length;
 }
 
 /** The fewest steps left from the heroes' step to the chapter's last, counting it. */
@@ -823,10 +975,14 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
  */
 export function reviveJourney(saved: unknown): Journey | null {
   if (!isRecord(saved)) return null;
-  const { chapter: number = 1, cleared = 0, wounds = 0, seed, at, done } = saved;
+  const { chapter: number = 1, cleared = 0, wounds = 0, crystals = [], seed, at, done } = saved;
+  // A treasure taken out of the game is read as never found, carried or chosen to take home.
+  const kept = (one: unknown) => !retiredTreasures.includes(one as string);
   const treasures = Array.isArray(saved.treasures)
-    ? (saved.treasures as unknown[]).filter((one) => !retiredTreasures.includes(one as string))
+    ? (saved.treasures as unknown[]).filter(kept)
     : saved.treasures;
+  const brought = kept(saved.brought) ? saved.brought : undefined;
+  const home = kept(saved.home) ? saved.home : undefined;
   const scene = saved.scene === 'washed' ? 'back' : saved.scene;
   const isChapter = (value: unknown): value is number =>
     Number.isInteger(value) && (value as number) >= 1 && (value as number) <= chapters.length;
@@ -847,28 +1003,48 @@ export function reviveJourney(saved: unknown): Journey | null {
     new Set(done).size === done.length &&
     Array.isArray(treasures) &&
     treasures.every(isTreasure) &&
+    (brought === undefined || isTreasure(brought)) &&
+    (home === undefined || (isTreasure(home) && treasures.includes(home))) &&
+    isBelt(crystals) &&
     Number.isInteger(wounds) &&
     (wounds as number) >= 0 &&
     scenes.includes(scene as Scene);
   if (!known) return null;
-  // A chest is open only at a chest, or after a fight that has one, won; the heroes rest only by
-  // a campfire and shop only with the pedlar; they are sent back only at a stretch's end.
+  // A chest is open only at a chest, or after a fight that has one, won, and a crystal rock
+  // only after a fight that leaves one; the heroes rest only by a campfire and shop only with
+  // the pedlar; they are sent back only at a stretch's end.
   const step = stepAt(saved as unknown as Journey, at, chapter);
   const chestHere =
     step.kind === 'chest' ||
     ((step.kind === 'fight' || step.kind === 'boss') && step.chest === true && done.includes(at));
+  const rockHere = step.kind === 'fight' && step.crystal === true && done.includes(at);
   const misplaced =
     (scene === 'chest' && !chestHere) ||
+    (scene === 'crystal' && !rockHere) ||
     ((scene === 'rest' || scene === 'pedlar') && step.kind !== scene) ||
     (scene === 'back' && step.back === undefined);
-  return misplaced
-    ? null
-    : ({ ...saved, chapter: number, cleared, wounds, scene, treasures } as unknown as Journey);
+  // One saved before crystals has none, and its choices counted from the treasures found.
+  const picks = Number.isInteger(saved.picks) ? (saved.picks as number) : treasures.length;
+  if (misplaced) return null;
+  const journey: Record<string, unknown> = {
+    ...saved,
+    chapter: number,
+    cleared,
+    wounds,
+    crystals,
+    picks,
+    scene,
+    treasures,
+  };
+  if (brought === undefined) delete journey.brought;
+  if (home === undefined) delete journey.home;
+  return journey as unknown as Journey;
 }
 
 /** What the journey shows now, with what it needs. */
 export type Screen =
   | { kind: 'film' | 'map' | 'back' | 'end' | 'rest' | 'pedlar' }
+  | { kind: 'crystal'; crystals: readonly Crystal[] }
   | {
       kind: 'fight';
       foe: Foe;
@@ -877,18 +1053,25 @@ export type Screen =
       reward: number;
       mega: boolean;
     }
-  | { kind: 'chest'; offers: readonly Treasure[] };
+  | { kind: 'chest'; offers: readonly Treasure[]; crystals: readonly Crystal[] };
 
 /**
- * What the journey shows now: its film, the map or its end; the fight at the heroes' step; or
- * a chest, at a step that is one or after a fight that has one.
+ * What the journey shows now: its film, the map or its end; the fight at the heroes' step; a
+ * chest, at a step that is one or after a fight that has one, with its treasures, or crystals
+ * instead; or the crystal rock a beaten monster left.
  */
 export function screenOf(journey: Journey, chapter: Chapter = chapterOf(journey)): Screen {
   const step = stepOf(journey, chapter);
-  const chest = { kind: 'chest', offers: chestAt(journey, chapter) } as const;
+  const chest = {
+    kind: 'chest',
+    offers: chestAt(journey, chapter),
+    crystals: crystalAt(journey, chapter),
+  } as const;
   switch (journey.scene) {
     case 'chest':
       return chest;
+    case 'crystal':
+      return { kind: 'crystal', crystals: crystalAt(journey, chapter) };
     case 'fight':
       return step.kind === 'fight' || step.kind === 'boss'
         ? {

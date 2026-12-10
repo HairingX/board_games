@@ -896,13 +896,44 @@ game builds on them, and everything must stay smooth on a phone.
     over a column of full-width rows, each the pack's icon, its name, what it does as pictures
     (with the chooser's own weapon) and what it does in words; one is picked, ringed in white
     with a tick (`--pixel-pick`), and can be changed, until "Tag …" with a tick takes it, kept
-    for the rest of the journey. Choices go round the players, as the owner accepted
-    (`chooserOf` in `journey.ts`, by the treasures taken so far), so each chest is the next
-    player's. The treasures (`treasures.ts`): the heart jar (a heart more), the power ring (a power
-    stroke after two right in a row) and the guard charm (the first blow in each fight that
-    would cost hearts glances off, in a golden glow, its icon by the hearts greying once used).
-    The gold pouch (each coin worth two) is out of the game for good, as coins come from
-    fights only; a journey saved holding it is read without it (`retiredTreasures`). A chest with nothing new is left with "Videre".
+    for the rest of the chapter. Choices go round the players, as the owner accepted
+    (`chooserOf` in `journey.ts`, by the choices made so far, `picks`: treasures, crystals and
+    the treasure taken home), so each choice is the next player's. The treasures
+    (`treasures.ts`): the heart jar (a heart more), the power ring (a power stroke after two
+    right in a row), the guard charm (the first blow in each fight that would cost hearts
+    glances off, in a golden glow, its icon by the hearts greying once used) and, from chapter
+    3, the mending amulet (a heart back after each fight won); which chapter each joins the
+    chests is data (`foundFrom`, `poolIn`). The gold pouch (each coin worth two) is out of the
+    game for good, as coins come from fights only; a journey saved holding it, carrying it or
+    taking it home is read without it (`retiredTreasures`).
+  - Treasure places, as the owner decided (`docs/regnespil-whole.md`): three, a fourth to come
+    from the knapsack of chapter 6 (`placesFrom`, data). Once they are full, a chest offers
+    none, and from chapter 2 three crystals instead; before chapter 2 it is left with "Videre",
+    as one with nothing new always is. The chapter's last chest, the boss's, offers its
+    treasure whatever places are taken, never crystals, as no fight is left. At a chapter's end
+    the players choose on the end screen, on the same chooser, the one treasure found that they
+    take into the next chapter ("Tag én skat med videre", then "Med i næste kapitel"), saved
+    as the journey's `home`; the next chapter, or the same played again from its end, begins
+    with it (`brought`), and a chapter begun again on the way keeps only what it was begun with.
+  - Helper crystals (`crystals.ts`, rules in `battle.ts`), as the owner decided, from chapter 2:
+    four, each used once and firing by itself, never tapped: red rescue (a blow that would
+    leave the team at one heart or none gives two back), yellow power (the first right answer
+    in the next fight is a power stroke), green dog's guard (the next blow that would cost
+    hearts, the copper dog leaps in front of and it glances off, after the guard charm) and
+    purple breaker (the next shield or trouble rises with a piece less, offered only while a
+    boss with one is ahead). A belt of three at most (`beltHolds`), the same crystal more than
+    once allowed, carried through a chapter with the journey (`crystals`, an older journey
+    read with none), in the fight's HUD under the hearts with the guard charm (`.rs-carried`)
+    and on the map. They come from the crystal rock: the main road's monster at each fork from
+    chapter 2 (`crystal` on its step, `bæk` and `rede`, `buen` and `skakt`, marked on the map
+    with a blue crystal and named so, "der har en krystal") and a monster found behind a "?"
+    leave one, cracked open with a clang (the journey's `crystal` scene, on `Chest.tsx`),
+    offering three on the chooser; with the belt full, the one taken swaps with one in it, or
+    the belt is kept ("Behold bæltet"). Each firing is seen and heard (`firings` in
+    `beats.ts`): the gem glows over where it helps and breaks in a sparkle, with its own
+    moment (hearts rising, the power stroke, the dog's pounce with a bark and a clang, a piece
+    of the ward knocked off as it forms), and the gem glows and fades in the HUD. The gems
+    are the pack's (`Items/Resource/Gem*`), their colours only on gems.
   - A chapter lasts about fifteen minutes, as the owner decided when it was "alt for hurtigt
     done" at five fights: some nine steps on the main road and two forks, through several
     landscapes, each step fought on a stage of its own (`sceneries` in `forest.ts`: in the
@@ -938,11 +969,11 @@ game builds on them, and everything must stay smooth on a phone.
     `forest.ts`); beaten, a film shows the heroes and the dog at the tree, the dog barking at
     the hole, the camera going close as eyes glint in the dark, the heroes starting, then
     diving down it one by one (the `dive` act) and the dog after them, the hole left
-    glinting, and "Kapitel 1 er klaret!" shows the treasures found, the next chapter's silver
+    glinting, and "Kapitel 1 er klaret!" shows the treasure taken home, the next chapter's silver
     dog in the open, "Videre til kapitel 2", "Til start", and, quieter, the chapter again
     (`JourneyEnd.tsx`).
   - Chapters (`chapters` in `journey.ts`), as the owner asked ("Lav kapitel 2 med
-    sølvhunden"): each a journey of its own, begun with no treasures, the journey keeping its
+    sølvhunden"): each a journey of its own, begun with only the treasure taken home, the journey keeping its
     `chapter` and the last chapter the players have `cleared`; once one is cleared the next
     opens, from its end ("Videre til kapitel 2") or the setup ("Start kapitel 2"), and a
     journey saved before there were chapters goes through the first. Chapter 2, the cave under

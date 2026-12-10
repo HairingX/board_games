@@ -46,7 +46,7 @@ function open(
   foe?: Foe,
   gear?: Gear,
   reward = 3,
-  more: Pick<ComponentProps<typeof Fight>, 'friend' | 'onTaught'> = {},
+  more: Pick<ComponentProps<typeof Fight>, 'friend' | 'onTaught' | 'belt' | 'onDone'> = {},
 ) {
   const settings = chosen.map((one): PlayerSettings => ({
     hero: 'Knight',
@@ -395,6 +395,8 @@ describe('Fight', () => {
         powerAt: 3,
         guards: 0,
         aids: { sniff: [] },
+        belt: [],
+        fired: [],
       },
       lives: 3,
       activeId: 'mille',
@@ -553,6 +555,73 @@ describe('Fight', () => {
     expect(played()).toContainEqual([sounds.clang.url, sounds.clang.gain, 0]);
     await pause(19);
     expect(hearts('4')).toBeInTheDocument();
+  });
+
+  it('carries the crystals in the belt, each firing by itself, glowing and breaking', async () => {
+    const onDone = vi.fn();
+    open([{ level: 7, difficulty: 'mellem' }], [mille], null, 'slime', undefined, 3, {
+      belt: ['power', 'guard'],
+      onDone,
+    });
+    expect(
+      screen.getByRole('img', { name: 'Krystaller: Kraftkrystallen og Hundekrystallen' }),
+    ).toBeInTheDocument();
+    // The first right answer is a power stroke: two lives.
+    await choose('24');
+    expect(screen.getByAltText('Kraftkrystallen gav et kraftslag')).toHaveAttribute(
+      'data-firing',
+      'true',
+    );
+    expect(screen.getByRole('img', { name: 'Krystaller: Hundekrystallen' })).toBeInTheDocument();
+    // The next blow that would cost hearts, the friend dog takes.
+    await next(right);
+    await choose('12');
+    expect(hearts('5')).toBeInTheDocument();
+    expect(screen.getByAltText('Hunden sprang frem og tog slaget')).toBeInTheDocument();
+    expect(screen.queryByAltText('Kraftkrystallen gav et kraftslag')).not.toBeInTheDocument();
+    expect(screen.queryByRole('img', { name: /^Krystaller/ })).not.toBeInTheDocument();
+    for (let turn = 0; turn < 10 && !screen.queryByText(won); turn++) {
+      await next(wrong);
+      await choose('24');
+    }
+    await pause(4);
+    click('Videre');
+    // The belt goes on with what is left of it: nothing.
+    expect(onDone).toHaveBeenCalledWith(0, []);
+  });
+
+  it('lets the friend dog take the blow of a monster that reaches the hero, with the crystal', async () => {
+    open([{ level: 1, difficulty: 'svær' }], [mille], null, 'slime', undefined, 3, {
+      belt: ['guard'],
+    });
+    await pause(16);
+    expect(hearts('5')).toBeInTheDocument();
+    expect(screen.getByAltText('Hunden sprang frem og tog slaget')).toBeInTheDocument();
+  });
+
+  it('has the breaking crystal knock a piece off the boss’s shield as it forms', async () => {
+    const task = { sum: [1, '+', 1], answer: 2, choices: [1, 2, 3], near: 2 } as const;
+    const { played, onSave } = open([{ level: 1, difficulty: 'let' }], [mille], {
+      fight: {
+        ...startFight(6, giantSlime.plan, { belt: ['breaker'] }),
+        lives: 3,
+        enraged: true,
+        round: 3,
+      },
+      lives: 6,
+      activeId: 'mille',
+      task,
+      recent: [],
+      seed: 0,
+      foe: 'giantSlime',
+    });
+    await choose('2');
+    expect(screen.getByAltText('Knusekrystallen slog et stykke af')).toBeInTheDocument();
+    expect(onSave.mock.lastCall?.[0].fight).toMatchObject({ shield: 2, fired: ['breaker'] });
+    await pause(right);
+    await pause(phaseSeconds.shield);
+    expect(screen.getByRole('img', { name: 'Skjoldets stykker: 2' })).toBeInTheDocument();
+    expect(played()).toContainEqual([sounds.clang.url, sounds.clang.gain, expect.any(Number)]);
   });
 
   it('sends the slime home when an answer comes, and keeps the player’s pace for the next walk', async () => {

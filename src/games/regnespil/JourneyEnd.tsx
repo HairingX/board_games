@@ -7,6 +7,8 @@ import type { SoundEngine } from '../../lib/sound/engine';
 import type { LoadPicture } from '../../ui/SceneCanvas';
 import { common } from '../../ui/text';
 import { topFrames } from './art';
+import { TreasureShows } from './Chest';
+import { ChooseOne } from './ChooseOne';
 import { films } from './film';
 import { Film } from './Film';
 import { sceneries } from './forest';
@@ -49,6 +51,12 @@ interface Props {
   heroes: readonly Hero[];
   /** The treasures found on the journey. */
   treasures: readonly Treasure[];
+  /** The treasure taken home into the next chapter, once chosen. */
+  home?: Treasure | undefined;
+  /** Keeps the treasure taken home; while none is, and some were found, it is asked first. */
+  onHome?: (treasure: Treasure) => void;
+  /** Whose turn it is to choose: their name, their hero's face and their weapon's picture. */
+  chooser?: { name: string; face: string; weapon: string };
   /** Begins the chapter again, from its film. */
   onAgain: () => void;
   /** Goes on to the next chapter, when there is one to go on to. */
@@ -68,15 +76,19 @@ interface Props {
 }
 
 /**
- * The chapter's end: its film, going on where it was left, and then what was done: the chapter
- * cleared, with the dog won over, the treasures found on the way, and what waits in the next
- * chapter, its dog or the tinderbox: to go on to, once there is a chapter for it, or a dark
- * shape with a lock; the way home, and the chapter to play again.
+ * The chapter's end: its film, going on where it was left; then, with treasures found, the
+ * one the heroes take into the next chapter, chosen on the game's one chooser; and then what was
+ * done: the chapter cleared, with the dog won over, the treasure taken along, and what waits in
+ * the next chapter, its dog or the tinderbox: to go on to, once there is a chapter for it, or a
+ * dark shape with a lock; the way home, and the chapter to play again.
  */
 export function JourneyEnd({
   chapter,
   heroes,
   treasures,
+  home,
+  onHome,
+  chooser,
   onAgain,
   onOnward,
   onBack,
@@ -113,31 +125,70 @@ export function JourneyEnd({
       />
     );
   }
+  const header = (
+    <header className="rs-topbar" style={{ borderImageSource: `url("${topFrames[land]}")` }}>
+      <button type="button" className="game-header-button" aria-label={c.back} onClick={onBack}>
+        <span aria-hidden="true">‹</span>
+      </button>
+      <span />
+      {aside}
+    </header>
+  );
+  if (home === undefined && treasures.length > 0 && onHome && chooser) {
+    return (
+      <section className="rs-fight rs-end">
+        {header}
+        <div className="rs-panel">
+          <ChooseOne
+            title={t.end.takeHome}
+            choices={treasures.map((treasure) => ({
+              id: treasure,
+              picture: treasurePictures[treasure],
+              shows: <TreasureShows treasure={treasure} weapon={chooser.weapon} />,
+              name: t.treasures[treasure].name,
+              line: t.treasures[treasure].does,
+            }))}
+            chooser={chooser}
+            take={t.end.take}
+            took={t.end.took}
+            onChoose={onHome}
+            {...(sound ? { sound } : {})}
+          />
+        </div>
+      </section>
+    );
+  }
   return (
     <section className="rs-fight rs-end">
-      <header className="rs-topbar" style={{ borderImageSource: `url("${topFrames[land]}")` }}>
-        <button type="button" className="game-header-button" aria-label={c.back} onClick={onBack}>
-          <span aria-hidden="true">‹</span>
-        </button>
-        <span />
-        {aside}
-      </header>
+      {header}
       <div className="rs-panel rs-end-panel">
         <img src={friends[chapter.id].face.calm} alt="" className="rs-end-friend" />
         <h2 className="rs-end-title">{t.end.title(chapter.number)}</h2>
         <p>{t.end.text[chapter.id]}</p>
-        {treasures.length > 0 && (
+        {home !== undefined ? (
           <>
-            <h3 className="rs-end-found">{t.end.found}</h3>
+            <h3 className="rs-end-found">{t.end.carried}</h3>
             <ul className="rs-end-treasures">
-              {treasures.map((treasure) => (
-                <li key={treasure}>
-                  <img src={treasurePictures[treasure]} alt="" />
-                  {t.treasures[treasure].name}
-                </li>
-              ))}
+              <li>
+                <img src={treasurePictures[home]} alt="" />
+                {t.treasures[home].name}
+              </li>
             </ul>
           </>
+        ) : (
+          treasures.length > 0 && (
+            <>
+              <h3 className="rs-end-found">{t.end.found}</h3>
+              <ul className="rs-end-treasures">
+                {treasures.map((treasure) => (
+                  <li key={treasure}>
+                    <img src={treasurePictures[treasure]} alt="" />
+                    {t.treasures[treasure].name}
+                  </li>
+                ))}
+              </ul>
+            </>
+          )
         )}
         <figure className="rs-end-next" data-open={onOnward !== undefined}>
           <span

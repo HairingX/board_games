@@ -173,4 +173,23 @@ describe('JourneyMap', () => {
     ).toBeInTheDocument();
     expect(screen.getByRole('img', { name: '8 skridt til sølvsalen' })).toBeInTheDocument();
   });
+
+  it('marks the monster at the fork that leaves a crystal, and shows the crystals in the belt', () => {
+    const { container } = open({
+      ...startJourney(2, 2, 1),
+      at: 'rødder',
+      done: ['gang', 'rødder'],
+      scene: 'map',
+      crystals: ['rescue', 'guard'],
+    });
+    expect(
+      screen.getByRole('button', { name: /^Gå videre og kæmp mod .+, der har en krystal$/ }),
+    ).toBeInTheDocument();
+    // Both of the chapter's: at this fork and at the next.
+    expect(container.querySelectorAll('.rs-map-crystal')).toHaveLength(2);
+    const belt = screen.getByRole('img', {
+      name: 'Krystaller: Redningskrystallen og Hundekrystallen',
+    });
+    expect(belt.querySelectorAll('img')).toHaveLength(2);
+  });
 });

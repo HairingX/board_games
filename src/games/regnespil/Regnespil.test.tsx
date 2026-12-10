@@ -508,6 +508,7 @@ describe('Regnespil', () => {
       scene: 'chest',
       done: ['hund', 'eng', 'blomster', 'dam', 'krat', 'kiste'],
       treasures: ['heartJar'],
+      picks: 1,
     });
     open([adventurePlace]);
     fireEvent.click(await screen.findByRole('button', { name: 'Åbn kisten' }));
@@ -524,7 +525,7 @@ describe('Regnespil', () => {
       ...startJourney(3),
       at: 'træet',
       done: ['hund', 'eng', 'blomster', 'dam', 'bål', 'siv', 'kræmmer', 'svampe', 'lysning'],
-      treasures: ['goldPouch'],
+      treasures: ['goldPouch', 'powerRing'],
       scene: 'fight',
     });
     await saves.write('regnespil/eventyr/kamp/mille', {
@@ -547,10 +548,26 @@ describe('Regnespil', () => {
       expect(await saves.read('regnespil/mille')).toMatchObject({ coins: 5 });
     });
     fireEvent.click(await screen.findByRole('button', { name: /Spring over/ }, { timeout: 4000 }));
-    expect(screen.getByRole('heading', { name: 'Kapitel 1 er klaret!' })).toBeInTheDocument();
+    // The treasure found is the one taken into the next chapter, chosen first; the gold pouch,
+    // out of the game, is not among them.
+    expect(screen.queryByRole('button', { name: /^Guldpungen/ })).not.toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Tag én skat med videre' })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /^Kraftringen/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Tag Kraftringen med' }));
+    expect(
+      await screen.findByRole('heading', { name: 'Kapitel 1 er klaret!' }, { timeout: 3000 }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Med i næste kapitel' })).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Spil kapitlet igen' }));
     expect(await screen.findByRole('img', { name: 'Eventyrets film' })).toBeInTheDocument();
-  });
+    // The chapter begun again begins with the treasure taken home.
+    expect(await saves.read(journeyKey.replace('far+mille', 'mille'))).toMatchObject({
+      chapter: 1,
+      treasures: ['powerRing'],
+      brought: 'powerRing',
+      scene: 'film',
+    });
+  }, 15000);
 
   it('rests the heroes by the campfire, every heart theirs again, and meets the pedlar', async () => {
     const road = ['hund', 'eng', 'blomster', 'dam'];
@@ -613,6 +630,31 @@ describe('Regnespil', () => {
     await waitFor(async () => {
       expect(await saves.read(journeyKey)).toMatchObject({ at: 'rødder', scene: 'map' });
     });
+  });
+
+  it('cracks open the crystal rock the marked monster left, the crystal put in the belt', async () => {
+    await saves.write(journeyKey, {
+      ...startJourney(4, 2, 1),
+      at: 'bæk',
+      done: ['gang', 'rødder', 'bæk'],
+      scene: 'crystal',
+    });
+    open([adventurePlace]);
+    fireEvent.click(await screen.findByRole('button', { name: 'Slå stenen op' }));
+    expect(screen.getByRole('heading', { name: 'Vælg én krystal' })).toBeInTheDocument();
+    const [first] = screen.getAllByRole('button', { name: /^\S+krystallen/ });
+    fireEvent.click(first as HTMLElement);
+    fireEvent.click(screen.getByRole('button', { name: /^Tag \S+krystallen$/ }));
+    await waitFor(
+      async () => {
+        expect(await saves.read(journeyKey)).toMatchObject({
+          crystals: [expect.any(String)],
+          picks: 1,
+          scene: 'map',
+        });
+      },
+      { timeout: 3000 },
+    );
   });
 
   it('fights a mega monster in the cave behind the unknown road', async () => {

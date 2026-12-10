@@ -270,6 +270,19 @@ describe('the messages that are made from values', () => {
     expect(r.map.left(1, r.map.goal.copper)).toBe('1 step to the hollow tree');
     expect(r.map.left(3, r.map.goal.silver)).toBe('3 steps to the silver hall');
     expect(r.map.fight(r.foes.slime.the)).toBe('Go on and fight the slime');
+    expect(r.map.crystal(r.foes.mole.the)).toBe('Go on and fight the mole, who has a crystal');
+    expect([r.belt([]), r.belt([r.crystals.rescue.name, r.crystals.power.name])]).toEqual([
+      'No crystals',
+      'Crystals: Rescue crystal and Power crystal',
+    ]);
+    expect([r.rock.swapTake('Dog crystal'), r.rock.swapped('Dog crystal')]).toEqual([
+      'Swap out the dog crystal',
+      'You swapped out the dog crystal',
+    ]);
+    expect([r.end.take('Power ring'), r.end.took('Power ring')]).toEqual([
+      'Take the power ring along',
+      'You take the power ring along',
+    ]);
     expect(r.map.tough(r.foes.slime.strong)).toBe('Go on and fight a strong slime');
     expect(r.map.boss(r.foes.giantSlime.the, r.map.goal.copper)).toBe(
       'Go to the hollow tree and fight the giant slime',
@@ -297,6 +310,11 @@ describe('the messages that are made from values', () => {
     expect(r.shop.bought('Jonas', r.weapons.spyd)).toBe('Jonas bought the spear');
     expect(r.shop.using('Jonas', r.weapons.kølle)).toBe('Jonas uses the club');
     expect(regnespilText.da.shop.lacking(1)).toBe('Mangler 1 mønt');
+    const rd = regnespilText.da;
+    expect([rd.belt([]), rd.belt([rd.crystals.guard.name, rd.crystals.breaker.name])]).toEqual([
+      'Ingen krystaller',
+      'Krystaller: Hundekrystallen og Knusekrystallen',
+    ]);
     expect(r.pets.of('Jonas')).toBe('Jonas’s pet');
     expect(r.pets.take(r.pets.the.æsel)).toBe('Take the donkey along');
     expect(r.pets.along('Jonas', r.pets.the.dino)).toBe('Jonas has the dino along');

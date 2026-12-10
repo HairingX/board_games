@@ -45,6 +45,9 @@ import {
   phaseEntered,
   phases,
   phaseSeconds,
+  phasing,
+  fired as firedBeat,
+  firings,
   sniff as sniffBeat,
   type Beat,
   type Phase,
@@ -65,6 +68,7 @@ import {
   type Staging,
 } from './clearing';
 import type { Companion } from './companions';
+import { crystalPicture, type Crystal } from './crystals';
 import { sceneries, type Scenery } from './forest';
 import { monsters, sizeOf, type Foe } from './monsters';
 import { needsHand, type Lesson, type PlayerSettings } from './players';
@@ -205,6 +209,8 @@ interface Props {
   foe?: Foe;
   /** What the heroes carry from the treasures they found, as it changes a fight. */
   gear?: Gear;
+  /** The helper crystals the heroes carry into a new fight, each firing by itself once. */
+  belt?: readonly Crystal[];
   /** How many times its usual lives the monster has, as further on a journey. */
   toughness?: number;
   /** Whether it is a mega monster, found behind an unknown road: drawn twice its size. */
@@ -219,10 +225,11 @@ interface Props {
    */
   wounds?: number;
   /**
-   * On a journey, goes on once the fight is won, with the half hearts lost by its end, instead
-   * of offering a new one; a fight lost is tried again either way.
+   * On a journey, goes on once the fight is won, with the half hearts lost by its end and the
+   * crystals left in the belt, instead of offering a new one; a fight lost is tried again
+   * either way.
    */
-  onDone?: (wounds: number) => void;
+  onDone?: (wounds: number, belt: readonly Crystal[]) => void;
   /** How many coins a victory gives each player, a boss's in a bag. */
   reward: number;
   /**
@@ -247,6 +254,9 @@ interface Props {
 }
 
 const pageClock = () => performance.now() / 1000;
+
+/** No crystals: the same every time, as a default. */
+const noCrystals: readonly Crystal[] = [];
 
 /** The sums shown lately, with the task's, the latest last. */
 function shownWith(recent: readonly string[], task: Task): readonly string[] {
@@ -274,6 +284,7 @@ export function Fight({
   onCoins,
   foe = 'slime',
   gear = noGear,
+  belt = noCrystals,
   toughness = 1,
   mega = false,
   scenery = 'clearing',
@@ -307,7 +318,7 @@ export function Fight({
       against.least,
     );
     return {
-      fight: startFight(lives, against.plan, { gear, wounds: hurt, aids: aidsOf(helped) }),
+      fight: startFight(lives, against.plan, { gear, wounds: hurt, aids: aidsOf(helped), belt }),
       lives,
       activeId: first.id,
       task: makeTask(own(0).level, random, recent),
@@ -379,6 +390,11 @@ export function Fight({
   );
   /** The phase the monster entered at the last answer, until its beginning has been played. */
   const [phase, setPhase] = useState<Phase>();
+  /**
+   * The crystals that fired, shown glowing and breaking in the belt, by the answers given (or
+   * the walks ended), so each firing plays afresh.
+   */
+  const [burst, setBurst] = useState<{ fired: readonly Crystal[]; key: string }>();
   /** How long each player took over their latest sums, by their profile's id. */
   const [paces, setPaces] = useState<Readonly<Record<string, readonly number[]>>>({});
   /** The slime's walk up to the hero now, or the next one. */
@@ -529,6 +545,7 @@ export function Fight({
     });
     setChosen(undefined);
     setRevealed(false);
+    setBurst(undefined);
     setWalk(walkFor(paces, save, now()));
     const at = now();
     const ids = players.map((one) => one.id);
@@ -554,7 +571,12 @@ export function Fight({
     if (phase) {
       const at = now();
       setTeaseEnds(at + phaseSeconds[phase]);
-      perform(phases[phase](at, middle));
+      const begins = phases[phase](at, middle);
+      // The purple crystal knocks a piece off the ward as it forms.
+      const broken = phase !== 'rage' && fight.fired.includes('breaker');
+      perform(
+        broken ? firings.breaker(begins, at, phaseSeconds[phase] - phasing.after, middle) : begins,
+      );
       return;
     }
     const how =
@@ -579,6 +601,9 @@ export function Fight({
       const timer = setTimeout(() => {
         setRevealed(true);
         setView((before) => ({ ...before, fight: save.fight }));
+        if (save.fight.fired.length > 0) {
+          setBurst({ fired: save.fight.fired, key: `answer-${String(answers)}` });
+        }
       }, reveal * 1000);
       return () => {
         clearTimeout(timer);
@@ -608,7 +633,7 @@ export function Fight({
     return () => {
       clearTimeout(timer);
     };
-  }, [chosen, revealed, fight, save, now, teaseEnds]);
+  }, [chosen, revealed, fight, save, now, teaseEnds, answers]);
 
   // The slime walks up to the hero while the sum is thought over; once there, it roars and
   // steps back, or, at a difficulty whose monsters strike in time, strikes.
@@ -627,11 +652,18 @@ export function Fight({
     }
     if (pounced) {
       const moment = { at, walked: 0, others: [], lost: next.outcome === 'lost', middle };
-      perform(reachedBeats.pounce(moment, approachOf(walk)));
+      perform(firedBeat(reachedBeats.pounce(moment, approachOf(walk)), next.fired, at, 0, middle));
     } else {
       const roar = reachedBeats.roar(at, approachOf(walk));
-      perform(next === fight ? roar : guarded(roar, at, 0));
+      perform(
+        next === fight
+          ? roar
+          : next.fired.length > 0
+            ? firedBeat(roar, next.fired, at, 0, middle)
+            : guarded(roar, at, 0),
+      );
     }
+    if (next.fired.length > 0) setBurst({ fired: next.fired, key: `walk-${String(walks)}` });
     const rested = pounced ? knocked.fall + knocked.down + knocked.rise : 0;
     setWalk(
       next.outcome === 'fighting'
@@ -679,6 +711,7 @@ export function Fight({
     });
     setChosen(undefined);
     setRevealed(false);
+    setBurst(undefined);
     setStaging({});
     setLoot(undefined);
     setBack(0);
@@ -837,13 +870,39 @@ export function Fight({
   const overlay = (
     <div className="rs-hud">
       <Hearts health={shown.health} most={shown.maxHealth} />
-      {gear.guards > 0 && (
-        <img
-          src={treasurePictures.guardCharm}
-          className="rs-charm"
-          alt={t.charm(shown.guards)}
-          data-used={shown.guards === 0}
-        />
+      {(gear.guards > 0 || shown.belt.length > 0 || burst) && (
+        // What the heroes carry, on a line under the hearts: the charm, then the crystals,
+        // never tapped, as each fires by itself.
+        <span className="rs-carried">
+          {gear.guards > 0 && (
+            <img
+              src={treasurePictures.guardCharm}
+              className="rs-charm"
+              alt={t.charm(shown.guards)}
+              data-used={shown.guards === 0}
+            />
+          )}
+          {shown.belt.length > 0 && (
+            <span
+              className="rs-belt"
+              role="img"
+              aria-label={t.belt(shown.belt.map((crystal) => t.crystals[crystal].name))}
+            >
+              {shown.belt.map((crystal, index) => (
+                <img key={index} src={crystalPicture(crystal)} alt="" className="rs-gem" />
+              ))}
+            </span>
+          )}
+          {burst?.fired.map((crystal) => (
+            <img
+              key={`${burst.key}-${crystal}`}
+              src={crystalPicture(crystal)}
+              alt={t.crystals[crystal].fired}
+              className="rs-gem"
+              data-firing="true"
+            />
+          ))}
+        </span>
       )}
       {shown.outcome !== 'won' && (
         <span
@@ -1136,7 +1195,7 @@ export function Fight({
                 type="button"
                 className="rs-button"
                 onClick={() => {
-                  onDone(shown.maxHealth - shown.health);
+                  onDone(shown.maxHealth - shown.health, shown.belt);
                 }}
               >
                 {t.adventure.onward}

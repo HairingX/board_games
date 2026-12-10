@@ -28,6 +28,12 @@ interface Props<Id extends string> {
   took: (name: string) => string;
   /** Keeps the one chosen, a moment after it is taken. */
   onChoose: (id: Id) => void;
+  /**
+   * Whether the rows leave out their line, each its picture, name and pictures alone: for the
+   * crystals already in the belt, which the players know, so the swap fits a low phone with
+   * the way to keep the belt under it.
+   */
+  compact?: boolean;
   sound?: SoundEngine;
 }
 
@@ -47,6 +53,7 @@ export function ChooseOne<Id extends string>({
   take,
   took,
   onChoose,
+  compact = false,
   sound = defaultSound,
 }: Props<Id>) {
   const t = useMessages(text);
@@ -71,7 +78,7 @@ export function ChooseOne<Id extends string>({
   }, [chosen]);
 
   return (
-    <div className="rs-choose">
+    <div className="rs-choose" data-compact={compact}>
       <div className="rs-choose-head">
         <img src={chooser.face} alt={t.chooses(chooser.name)} className="rs-choose-face" />
         <h2 className="rs-choose-title">{title}</h2>

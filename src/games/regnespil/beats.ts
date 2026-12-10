@@ -44,9 +44,15 @@ import {
   lampPuff,
   lampSpark,
   tinderGlint,
+  gemBurst,
+  dogGuard,
+  friendAt,
+  heroAt,
+  slimeAt,
   type Doing,
   type Staging,
 } from './clearing';
+import { gemOf, type Crystal } from './crystals';
 import type { sounds } from './sounds';
 import type { Ward } from './wards';
 
@@ -1045,10 +1051,16 @@ export function answerBeat(
   befriends = false,
   warded: Warded = (at, _, left) => attacks.shielded(at, left === 0),
 ): Beat {
-  return comforted(
-    playedBeat(next, before, moment, ways, drops, befriends, warded),
-    moment,
-    moment.at + reveal,
+  return fired(
+    comforted(
+      playedBeat(next, before, moment, ways, drops, befriends, warded),
+      moment,
+      moment.at + reveal,
+    ),
+    next.fired,
+    moment.at,
+    reveal,
+    moment.middle,
   );
 }
 
@@ -1062,9 +1074,12 @@ function playedBeat(
   befriends: boolean,
   warded: Warded,
 ): Beat {
+  // A blow the friend dog takes, with the green crystal, is its crystal's beat, not the charm's.
+  const charm = (beat: Beat) =>
+    next.fired.includes('guard') ? beat : guarded(beat, moment.at, reveal);
   if (before.threat) {
     const strike = strikes[ways.strike];
-    if (next.last === 'guarded') return guarded(strike.dodged(moment), moment.at, reveal);
+    if (next.last === 'guarded') return charm(strike.dodged(moment));
     return next.last === 'dodged' ? strike.dodged(moment) : strike.hit(moment);
   }
   if (next.last === 'fed') return attacks.fed(moment);
@@ -1075,12 +1090,10 @@ function playedBeat(
   const power = next.last === 'smashed';
   if (next.last === 'guarded') {
     // A charm turned the blow aside: as a dodge, the charm glowing about the hero.
-    return guarded(
+    return charm(
       befriends
         ? attacks.missed(moment, ways.evasion, false)
         : attacks.evaded(moment, ways.evasion, false),
-      moment.at,
-      reveal,
     );
   }
   const nicked = next.last === 'nicked';
@@ -1107,6 +1120,105 @@ export function guarded(beat: Beat, at: number, after: number): Beat {
     staging: { ...beat.staging, effects: [...(beat.staging.effects ?? []), charmGlow(at + after)] },
     cues: [...beat.cues, sound('clang', after)],
   };
+}
+
+/**
+ * How a helper crystal fires: its gem glows for `glow` seconds where it helps, then breaks; the
+ * friend dog leaps `reach` pixels out, landing in front as the blow it takes comes.
+ */
+export const firing = { glow: 0.5, reach: 10 } as const;
+
+/** Where a crystal fires over a figure's head, from its top left corner, in pixels. */
+const over = (place: { x: number; y: number }) => ({ x: place.x + 8, y: place.y - 4 });
+
+/**
+ * What each helper crystal adds to the beat it fires in (begun at `at`, the help coming `after`
+ * seconds in; `middle` the monster's), so each firing is seen and heard: its gem glowing where
+ * it helps and breaking, and its own moment.
+ */
+export const firings: Readonly<
+  Record<Crystal, (beat: Beat, at: number, after: number, middle: number) => Beat>
+> = {
+  /** Red: the gem bursts over the hero as the blow lands, and hearts rise as two come back. */
+  rescue: (beat, at, after) => {
+    const helped = at + after;
+    return {
+      staging: {
+        ...beat.staging,
+        hero: { ...beat.staging.hero, sign: { sheet: 'heart', at: helped + firing.glow } },
+        effects: [
+          ...(beat.staging.effects ?? []),
+          ...gemBurst(gemOf.rescue, helped, firing.glow, over(heroAt).x, over(heroAt).y),
+        ],
+      },
+      cues: [...beat.cues, sound('powerUp', after + firing.glow)],
+    };
+  },
+  /** Yellow: the gem glows over the monster as the hero runs at it, breaking as the stroke lands. */
+  power: (beat, at, after, middle) => {
+    const lit = Math.max(0, after - firing.glow);
+    return {
+      staging: {
+        ...beat.staging,
+        effects: [
+          ...(beat.staging.effects ?? []),
+          ...gemBurst(gemOf.power, at + lit, firing.glow, middle, slimeAt.y - 8),
+        ],
+      },
+      cues: [...beat.cues, sound('powerUp', lit)],
+    };
+  },
+  /**
+   * Green: the friend dog leaps in front of the hero with a bark as the blow comes, and it
+   * glances off the dog in a golden glow, the gem breaking over it.
+   */
+  guard: (beat, at, after) => {
+    const leaps = Math.max(0, after - motionTokens.act.pounce.out);
+    return {
+      staging: {
+        ...beat.staging,
+        companions: {
+          ...beat.staging.companions,
+          friend: { acts: [{ kind: 'pounce', at: at + leaps, reach: firing.reach }] },
+        },
+        effects: [
+          ...(beat.staging.effects ?? []),
+          dogGuard(at + after),
+          ...gemBurst(gemOf.guard, at + leaps, firing.glow, over(friendAt).x, over(friendAt).y),
+        ],
+      },
+      cues: [...beat.cues, sound('bark', leaps), sound('clang', after)],
+    };
+  },
+  /** Purple: the gem bursts over the monster as its ward forms, knocking a piece off. */
+  breaker: (beat, at, after, middle) => ({
+    staging: {
+      ...beat.staging,
+      effects: [
+        ...(beat.staging.effects ?? []),
+        ...gemBurst(gemOf.breaker, at + after, firing.glow, middle, slimeAt.y - 8),
+      ],
+    },
+    cues: [...beat.cues, sound('clang', after + firing.glow)],
+  }),
+};
+
+/**
+ * A beat with the crystals that `fired` in it, each as it helps, `after` seconds in; the
+ * breaker plays with the ward's phase instead, as it is formed (`phases`).
+ */
+export function fired(
+  beat: Beat,
+  crystals: readonly Crystal[],
+  at: number,
+  after: number,
+  middle: number,
+): Beat {
+  return crystals.reduce(
+    (played, crystal) =>
+      crystal === 'breaker' ? played : firings[crystal](played, at, after, middle),
+    beat,
+  );
 }
 
 /**

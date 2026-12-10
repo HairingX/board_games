@@ -3,7 +3,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fakeSoundBrowser } from '../../../tests/audio';
 import { SoundEngine } from '../../lib/sound/engine';
 import { topFrames } from './art';
-import { Chest } from './Chest';
+import { Chest, CrystalShows, TreasureShows } from './Chest';
+import { dogs } from './companions';
 import { chosenFor } from './ChooseOne';
 import { sounds } from './sounds';
 
@@ -112,6 +113,138 @@ describe('Chest', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Åbn kisten' }));
     fireEvent.click(screen.getByRole('button', { name: 'Videre' }));
     expect(onChoose).toHaveBeenCalledWith();
+  });
+
+  it('offers crystals when it has no treasure to offer, the one chosen put in the belt', async () => {
+    const engine = new SoundEngine(fakeSoundBrowser().browser);
+    const onTake = vi.fn();
+    const onChoose = vi.fn();
+    render(
+      <Chest
+        offers={[]}
+        crystals={{ offers: ['rescue', 'power', 'guard'], belt: ['breaker'], onTake }}
+        onChoose={onChoose}
+        onBack={vi.fn()}
+        chooser={ida}
+        land="cave"
+        sound={engine}
+      />,
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Åbn kisten' }));
+    expect(screen.getByRole('heading', { name: 'Vælg én krystal' })).toBeInTheDocument();
+    // What the dog crystal does, as pictures: the friend dog before a shield.
+    const dog = screen.getByRole('button', { name: /^Hundekrystallen/ });
+    expect(dog.querySelector('.rs-choice-shows img')).toHaveAttribute('src', dogs.copper.face);
+    fireEvent.click(screen.getByRole('button', { name: /^Kraftkrystallen/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Tag Kraftkrystallen' }));
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(chosenFor * 1000);
+    });
+    expect(onTake).toHaveBeenCalledWith('power');
+    expect(onChoose).not.toHaveBeenCalled();
+  });
+
+  it('is a crystal rock cracked open with a clang, and swaps a crystal into a full belt', async () => {
+    const engine = new SoundEngine(fakeSoundBrowser().browser);
+    const effect = vi.spyOn(engine, 'effect');
+    const onTake = vi.fn();
+    render(
+      <Chest
+        offers={[]}
+        crystals={{
+          offers: ['rescue', 'power', 'guard'],
+          belt: ['rescue', 'breaker', 'guard'],
+          onTake,
+        }}
+        rock
+        onChoose={vi.fn()}
+        onBack={vi.fn()}
+        chooser={ida}
+        land="cave"
+        sound={engine}
+      />,
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Slå stenen op' }));
+    expect(effect).toHaveBeenCalledWith(sounds.clang.url, sounds.clang.gain);
+    fireEvent.click(screen.getByRole('button', { name: /^Kraftkrystallen/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Tag Kraftkrystallen' }));
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(chosenFor * 1000);
+    });
+    // The belt is full: which of its crystals the new one takes the place of.
+    expect(screen.getByRole('heading', { name: 'Bæltet er fuldt' })).toBeInTheDocument();
+    expect(onTake).not.toHaveBeenCalled();
+    // The belt's crystals, known already, as short rows, so the way to keep it fits under them.
+    expect(
+      screen.getByRole('button', { name: /^Knusekrystallen/ }).closest('.rs-choose'),
+    ).toHaveAttribute('data-compact', 'true');
+    fireEvent.click(screen.getByRole('button', { name: /^Knusekrystallen/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Byt Knusekrystallen ud' }));
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(chosenFor * 1000);
+    });
+    expect(onTake).toHaveBeenCalledWith('power', 1);
+  });
+
+  it('keeps a full belt as it is, the crystal left', async () => {
+    const engine = new SoundEngine(fakeSoundBrowser().browser);
+    const onTake = vi.fn();
+    render(
+      <Chest
+        offers={[]}
+        crystals={{
+          offers: ['rescue', 'power', 'guard'],
+          belt: ['guard', 'guard', 'guard'],
+          onTake,
+        }}
+        rock
+        onChoose={vi.fn()}
+        onBack={vi.fn()}
+        chooser={ida}
+        land="forest"
+        sound={engine}
+      />,
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Slå stenen op' }));
+    fireEvent.click(screen.getByRole('button', { name: /^Redningskrystallen/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Tag Redningskrystallen' }));
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(chosenFor * 1000);
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Behold bæltet' }));
+    expect(onTake).toHaveBeenCalledWith('rescue');
+  });
+
+  it('goes on with no crystals to offer either', () => {
+    const onChoose = vi.fn();
+    render(
+      <Chest
+        offers={[]}
+        crystals={{ offers: [], belt: [], onTake: vi.fn() }}
+        onChoose={onChoose}
+        onBack={vi.fn()}
+        chooser={ida}
+        land="forest"
+        sound={new SoundEngine(fakeSoundBrowser().browser)}
+      />,
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Åbn kisten' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Videre' }));
+    expect(onChoose).toHaveBeenCalledWith();
+  });
+
+  it('shows what every treasure and crystal does as pictures', () => {
+    const { container } = render(
+      <>
+        <TreasureShows treasure="mendingAmulet" weapon="club.png" />
+        <CrystalShows crystal="rescue" weapon="club.png" />
+        <CrystalShows crystal="power" weapon="club.png" />
+        <CrystalShows crystal="breaker" weapon="club.png" />
+      </>,
+    );
+    expect(container).toHaveTextContent('+1+2');
+    expect(container).toHaveTextContent('−1');
+    expect(container.querySelector('img[src="club.png"]')).not.toBeNull();
   });
 
   it('points a hand at the chest the first time, gone once it is tapped open', () => {

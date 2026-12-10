@@ -63,6 +63,8 @@ describe('a fight', () => {
       powerAt: powerAfter,
       guards: 0,
       aids: noAids,
+      belt: [],
+      fired: [],
     });
   });
 
@@ -268,5 +270,116 @@ describe('a fight', () => {
     expect(tryAgain(fight).aids).toEqual({ sniff: [0] });
     const going = startFight(3);
     expect(tryAgain(going)).toBe(going);
+  });
+});
+
+describe('helper crystals in a fight', () => {
+  const plan = { rage: 1, shield: 1 / 3, bush: false };
+
+  it('carry the belt into the fight, and fire nothing until one helps', () => {
+    const fight = startFight(6, slimePlan, { belt: ['rescue'] });
+    expect(fight).toMatchObject({ belt: ['rescue'], fired: [] });
+    expect(answerFight(fight, 'close', 'mellem')).toMatchObject({ belt: ['rescue'], fired: [] });
+  });
+
+  it('red: a blow that would leave one heart or none gives two hearts back, once', () => {
+    const low = startFight(6, slimePlan, { belt: ['rescue'], wounds: 7 });
+    expect(low.health).toBe(3);
+    // Down to one heart: two back.
+    const saved = answerFight(low, 'close', 'mellem');
+    expect(saved).toMatchObject({ health: 2 + 4, belt: [], fired: ['rescue'], last: 'nicked' });
+    // A blow that would end the fight is turned to a rescue too, never past the most.
+    const last = startFight(6, slimePlan, { belt: ['rescue', 'rescue'], wounds: 9 });
+    expect(answerFight(last, 'far', 'mellem')).toMatchObject({
+      health: 4,
+      outcome: 'fighting',
+      belt: ['rescue'],
+    });
+    const most = { ...startFight(6, slimePlan, { belt: ['rescue'] }), maxHealth: 3, health: 2 };
+    expect(answerFight(most, 'close', 'mellem').health).toBe(3);
+    // A parry that costs nothing leaves it in the belt; the next answer fires nothing.
+    expect(answerFight(low, 'close', 'let')).toMatchObject({ belt: ['rescue'], fired: [] });
+    expect(answerFight(saved, 'right', 'mellem').fired).toEqual([]);
+    // After the guard charm has had its chance; and also when the monster reaches the hero.
+    const charmed = startFight(6, slimePlan, {
+      belt: ['rescue'],
+      wounds: 8,
+      gear: gearOf(['guardCharm']),
+    });
+    expect(answerFight(charmed, 'far', 'svær')).toMatchObject({ last: 'guarded', guards: 0 });
+    expect(reachedHero(low, 'svær')).toMatchObject({ health: 5, fired: ['rescue'] });
+  });
+
+  it('yellow: the first right answer of the fight is a power stroke', () => {
+    const fight = startFight(6, slimePlan, { belt: ['power'] });
+    const struck = answerFight(fight, 'right', 'mellem');
+    expect(struck).toMatchObject({
+      last: 'smashed',
+      lives: 6 - powerStroke,
+      combo: 0,
+      belt: [],
+      fired: ['power'],
+    });
+    expect(answerFight(struck, 'right', 'mellem')).toMatchObject({ last: 'struck', fired: [] });
+    // Not on a dodge: it waits for the next stroke.
+    const threatened = { ...fight, threat: true };
+    expect(answerFight(threatened, 'right', 'mellem')).toMatchObject({
+      last: 'dodged',
+      belt: ['power'],
+    });
+    // Against a shield it shatters it at once.
+    const shielded = { ...fight, shield: shieldPieces, shieldRaised: true };
+    expect(answerFight(shielded, 'right', 'mellem')).toMatchObject({
+      shield: 0,
+      last: 'shattered',
+      combo: 0,
+      fired: ['power'],
+    });
+  });
+
+  it('green: the friend dog takes the next blow that would cost hearts, after the charm', () => {
+    const fight = startFight(6, slimePlan, { belt: ['guard'], gear: gearOf(['guardCharm']) });
+    const charmed = answerFight(fight, 'far', 'mellem');
+    expect(charmed).toMatchObject({ last: 'guarded', guards: 0, belt: ['guard'], fired: [] });
+    const dog = answerFight(charmed, 'far', 'mellem');
+    expect(dog).toMatchObject({
+      last: 'guarded',
+      health: fullHealth,
+      belt: [],
+      fired: ['guard'],
+    });
+    expect(answerFight(dog, 'far', 'mellem')).toMatchObject({
+      health: fullHealth - 2,
+      fired: [],
+    });
+    expect(reachedHero(startFight(6, slimePlan, { belt: ['guard'] }), 'svær')).toMatchObject({
+      last: 'guarded',
+      fired: ['guard'],
+    });
+  });
+
+  it('purple: the next ward rises with a piece less, breaking as it forms', () => {
+    const boss = { ...startFight(9, plan, { belt: ['breaker'] }), lives: 4 };
+    const raised = answerFight(boss, 'right', 'mellem');
+    expect(raised).toMatchObject({
+      lives: 3,
+      shield: shieldPieces - 1,
+      shieldRaised: true,
+      belt: [],
+      fired: ['breaker'],
+    });
+    // A power crystal and a breaker may fire at one answer.
+    const both = startFight(4, { ...plan, shield: 3 / 4 }, { belt: ['power', 'breaker'] });
+    expect(answerFight(both, 'right', 'mellem')).toMatchObject({
+      lives: 2,
+      shield: shieldPieces - 1,
+      fired: ['power', 'breaker'],
+    });
+  });
+
+  it('stay spent when the heroes rest and try again', () => {
+    const fight = startFight(6, slimePlan, { belt: ['rescue', 'guard'] });
+    const lost = { ...answerFight(fight, 'far', 'mellem'), health: 0, outcome: 'lost' as const };
+    expect(tryAgain(lost)).toMatchObject({ belt: ['rescue'], fired: [], health: fullHealth });
   });
 });

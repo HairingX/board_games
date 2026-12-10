@@ -5,6 +5,7 @@ import {
   ahead,
   chapterOf,
   chapters,
+  crystalChosen,
   filmSeen,
   fightWon,
   isSeen,
@@ -51,6 +52,8 @@ describe('the chapters', () => {
       at: 'gang',
       done: [],
       treasures: [],
+      crystals: [],
+      picks: 0,
       wounds: 0,
       scene: 'film',
     });
@@ -189,7 +192,10 @@ describe('the unknown road', () => {
       reward: rewards.tough,
       mega: false,
     });
-    expect(ahead(fightWon(there, 0))).toEqual(['krystaller']);
+    // Found behind a "?", it leaves a crystal rock, and the road goes on after it.
+    const won = fightWon(there, 0);
+    expect(won.scene).toBe('crystal');
+    expect(ahead(crystalChosen(won, 'rescue'))).toEqual(['krystaller']);
   });
 
   it('may hide a mega monster, drawn twice its size, three times as tough, with three coins', () => {

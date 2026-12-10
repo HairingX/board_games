@@ -213,6 +213,29 @@ Two kinds, never mixed up:
   (owner's examples: an extra hit each round; only two answers to choose from, a diamond
   upgrade). Across runs: what is unlocked stays (weapons, heroes, roads); what was found in a
   run is that run's alone, so every run starts fresh but not from nothing.
+- **Decided (owner, December 2026, `docs/regnespil-whole.md` section E) and built.** Treasure
+  places: three, the owner's upgrade slots, a fourth from the knapsack of chapter 6 (`placesFrom`
+  in `treasures.ts`, data, as chapter 6 is not built). A chest with every place taken offers
+  no treasure, but from chapter 2 three crystals instead; before chapter 2 it is left with
+  "Videre". The chapter's last chest, the boss's, offers its treasure whatever places are
+  taken, so it is never wasted, and never crystals, as no fight is left. At the chapter's end
+  the players choose, on the game's one chooser, the one treasure found that they take into
+  the next chapter, which begins with it; played again from its end, the chapter begins with it
+  too. One new treasure enters the chests most chapters (`foundFrom`, `poolIn`): the mending
+  amulet, a heart back after each fight won, from chapter 3. The gold pouch is gone for good.
+- **Decided (owner, December 2026, `docs/regnespil-modes.md` and `docs/regnespil-whole.md`
+  section E) and built.** Helper crystals, from chapter 2, four kinds, each used once and
+  firing by itself, never tapped: red rescue (a blow that would leave the team at one heart or
+  none: two hearts back), yellow power (the first right answer in the next fight is a power
+  stroke), green dog's guard (the next blow that would cost hearts: the copper dog leaps in
+  front of the hero and it glances off) and purple breaker (the next shield or trouble rises
+  with a piece less; offered only while a boss with one is ahead). A belt of three at most,
+  shown under the hearts in the fight's scene and on the map; a full belt offers a swap, or is
+  kept. They come from the crystal rock, cracked open like a chest with three to choose from:
+  left by the main road's marked monster at each fork, marked on the map, and by a monster
+  found behind a "?"; and from a chest with no treasure to offer. Each firing is seen and heard
+  (the gem glowing and breaking where it helps, with its own moment). The belt is saved with
+  the journey and is the chapter's alone; a journey saved before has an empty one.
 
 - **Decided (owner, December 2026).** How hard the fights are is no longer shown as a sword,
   as Milas chose the flame sword for the sword, not thinking it was hard: it has a sign of its
@@ -533,8 +556,8 @@ refined how the four are built, and the owner accepted every recommendation (mar
    whatever gives it, back after "Prøv igen"); the answer gone is saved with the fight.
    **The choices taken in turn built for chests**, as the owner accepted with
    `docs/regnespil-whole.md` F9: the game's one chooser, `ChooseOne.tsx`, the chooser's face on
-   top, the choices going round the players by `chooserOf`; the crystal rock and the take-home
-   are to use it too.
+   top, the choices going round the players by `chooserOf`; the crystal rock, a full belt's swap
+   and the take-home at a chapter's end use it too (built).
 9. Built (owner's decision, December 2026): **the film resumes at the shot it was left on**,
    rather than from its start, the title card not shown again (`filmSave.ts`); the chapter's
    end's film too, and once seen, the end shows at once.

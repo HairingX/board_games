@@ -79,6 +79,7 @@ import type { WardSpec, WardState } from './wards';
 import { heroSheets, type Hero } from './heroes';
 import { companionsAt, type Companion } from './companions';
 import { petFigure, petSheets, type Pet } from './pets';
+import { gems, type Gem } from './crystals';
 import type { Shot, Weapon } from './weapons';
 
 /**
@@ -153,7 +154,19 @@ export const clearingSheets = {
   goldBat,
   goldDog,
   ...petSheets,
+  gemRed: gems.red.picture,
+  gemYellow: gems.yellow.picture,
+  gemGreen: gems.green.picture,
+  gemPurple: gems.purple.picture,
 } as const;
+
+/** Each gem's sheet among the fight's pictures. */
+const gemSheets: Readonly<Record<Gem, keyof typeof clearingSheets>> = {
+  red: 'gemRed',
+  yellow: 'gemYellow',
+  green: 'gemGreen',
+  purple: 'gemPurple',
+};
 
 /**
  * Each weapon as a hero holds it out to strike: the pack's weapon in the hand, and for the bow
@@ -744,6 +757,42 @@ export const charmGlow = (at: number): Effect => ({
   frames: 6,
   x: heroAt.x - 4,
   y: heroAt.y - 6,
+  at,
+});
+
+/**
+ * A helper crystal firing where it helps, its middle at `x` and `y`, from `at`: its gem glowing
+ * in a ring of light for `glow` seconds, then breaking in a sparkle.
+ */
+export function gemBurst(gem: Gem, at: number, glow: number, x: number, y: number): Effect[] {
+  const { size } = gems[gem];
+  return [
+    { sheet: 'ring', width: 32, height: 32, frames: 6, x: x - 16, y: y - 16, at },
+    {
+      sheet: gemSheets[gem],
+      width: size,
+      height: size,
+      frames: 1,
+      x: x - Math.floor(size / 2),
+      y: y - Math.floor(size / 2),
+      at,
+      lasts: glow,
+    },
+    { sheet: 'sparkle', width: 30, height: 35, frames: 9, x: x - 15, y: y - 18, at: at + glow },
+  ];
+}
+
+/** Where the friend dog stands by the hero in front, its top left corner. */
+export const friendAt = companionsAt(heroAt).friend;
+
+/** The friend dog taking a blow for the hero, a golden shield glowing about it, from `at`. */
+export const dogGuard = (at: number): Effect => ({
+  sheet: 'guard',
+  width: 24,
+  height: 26,
+  frames: 6,
+  x: friendAt.x + 4,
+  y: friendAt.y - 10,
   at,
 });
 

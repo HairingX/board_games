@@ -91,6 +91,13 @@ const nature = {
 const tree = (part: Cut, x: number, y: number) => at('nature', part, x, y);
 
 /**
+ * The blue crystals of the nature tiles: a little one marking a monster that leaves a crystal,
+ * and the rock it leaves; blue, as no gem is, so neither says which crystal it will be, and
+ * only these, so the maps' crystals about the roads are orange and pink.
+ */
+export const crystalCuts = { mark: nature.crystalBlue, rock: nature.blueCrystalRock } as const;
+
+/**
  * The forest from the road to the hollow tree, from the bottom up: the meadow at the forest's
  * edge with its flowers, the pond with its reeds, the dark thicket of pines, and the hollow
  * tree at the top, with the dark hole at its foot; trees at the edges, leaving the roads free.
@@ -139,9 +146,9 @@ const caveThings: readonly Thing[] = [
   tree(nature.rockPile, 126, -12),
   // The crystal hall, about the troll in it, near the top.
   tree(nature.crystalRock, -10, 88),
-  tree(nature.blueCrystalRock, 28, 70),
+  tree(nature.pinkCrystalRock, 28, 70),
   tree(nature.crystalPink, 104, 96),
-  tree(nature.crystalBlue, 46, 110),
+  tree(nature.crystalOrange, 46, 110),
   // The spider's nest.
   tree(nature.greyRock, -46, 128),
   tree(nature.hole, 44, 150),
@@ -150,7 +157,7 @@ const caveThings: readonly Thing[] = [
   // The underground lake.
   at('water', cut(208, 96, 48, 48), -24, 196),
   tree(nature.rock, 112, 204),
-  tree(nature.crystalBlue, 26, 196),
+  tree(nature.crystalPink, 26, 196),
   // The crystals about the troll on the main road.
   tree(nature.pinkCrystalRock, 100, 266),
   tree(nature.crystalOrange, 48, 272),
@@ -160,7 +167,7 @@ const caveThings: readonly Thing[] = [
   tree(nature.rockPile, 136, 360),
   tree(nature.rock, 140, 300),
   tree(nature.stone, 104, 384),
-  tree(nature.crystalBlue, 30, 396),
+  tree(nature.crystalOrange, 30, 396),
   tree(nature.stone, 40, 340),
 ];
 

@@ -470,13 +470,62 @@
 
 /* Right answers in a row: the player's weapon, lit one by one; at the third, a power stroke. */
 /* The guard charm by the hearts, grey once it has taken a blow in this fight. */
-.rs-charm {
+/*
+ * What the heroes carry, on a line under the hearts: the guard charm, then the helper crystals'
+ * gems, still pictures, as nothing in the scene is tapped while a sum waits.
+ */
+.rs-carried {
   position: absolute;
   top: calc(var(--space-2) + var(--px) * 15);
   left: var(--space-2);
+  display: flex;
+  gap: calc(var(--px) * 2);
+  align-items: center;
+}
+
+.rs-belt {
+  display: flex;
+  gap: calc(var(--px) * 1);
+  align-items: center;
+}
+
+.rs-charm,
+.rs-gem {
   width: calc(var(--px) * 12);
   height: calc(var(--px) * 12);
+  object-fit: contain;
   image-rendering: pixelated;
+}
+
+/* A crystal firing glows and breaks, and is gone; with reduced motion, simply gone. */
+.rs-gem[data-firing='true'] {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .rs-gem[data-firing='true'] {
+    animation: rs-gem-fire var(--duration-gem) ease-out;
+  }
+}
+
+@keyframes rs-gem-fire {
+  0% {
+    opacity: 1;
+    filter: drop-shadow(0 0 0 var(--pixel-glow));
+    transform: scale(1);
+  }
+
+  45% {
+    opacity: 1;
+    filter: drop-shadow(0 0 6px var(--pixel-glow));
+    transform: scale(1.5);
+  }
+
+  100% {
+    opacity: 0;
+    filter: drop-shadow(0 0 6px var(--pixel-glow));
+    transform: scale(2) rotate(20deg);
+  }
 }
 
 .rs-charm[data-used='true'] {
@@ -1370,8 +1419,17 @@
   margin-block: 0 env(safe-area-inset-bottom);
 }
 
-.rs-map-view > .rs-hearts {
+.rs-map-view > .rs-hearts,
+.rs-map-view > .rs-carried {
   left: max(var(--space-2), calc((100% - var(--content-width)) / 2 + var(--space-2)));
+}
+
+/* A monster on the map that leaves a crystal, a little blue crystal by it, from the nature tiles. */
+.rs-map-crystal {
+  position: absolute;
+  pointer-events: none;
+  background-size: calc(var(--px) * 384) calc(var(--px) * 336);
+  image-rendering: pixelated;
 }
 
 /* A step the heroes can go to: what stands there can be tapped, a marker over it. */
@@ -1513,6 +1571,30 @@
   animation: none;
 }
 
+/*
+ * The crystal rock a beaten monster leaves, cut from the nature tiles (384 by 336 pixels) where
+ * --rock-x and --rock-y say, four times its size until it is cracked open, then twice.
+ */
+.rs-rock-box {
+  --rock-scale: 4;
+
+  width: calc(32px * var(--rock-scale));
+  height: calc(32px * var(--rock-scale));
+  background-position: calc(var(--rock-x) * var(--rock-scale) * -1px)
+    calc(var(--rock-y) * var(--rock-scale) * -1px);
+  background-size: calc(384px * var(--rock-scale)) calc(336px * var(--rock-scale));
+}
+
+.rs-rock-box[data-open='true'] {
+  --rock-scale: 2;
+
+  width: calc(32px * var(--rock-scale));
+  height: calc(32px * var(--rock-scale));
+  background-position: calc(var(--rock-x) * var(--rock-scale) * -1px)
+    calc(var(--rock-y) * var(--rock-scale) * -1px);
+  background-size: calc(384px * var(--rock-scale)) calc(336px * var(--rock-scale));
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .rs-chest-box[data-open='true'] {
     transition-duration: var(--duration-rise);
@@ -1650,6 +1732,15 @@
 
 .rs-choice-line {
   grid-area: line;
+}
+
+/* Rows of crystals already in the belt: the picture, the name and the pictures alone. */
+.rs-choose[data-compact='true'] .rs-choice {
+  grid-template-areas: 'picture name shows';
+}
+
+.rs-choose[data-compact='true'] .rs-choice-line {
+  display: none;
 }
 
 /* The tick on the one picked, at the ring's corner by its picture. */

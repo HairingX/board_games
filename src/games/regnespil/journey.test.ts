@@ -236,12 +236,12 @@ describe('the journey through the first chapter', () => {
 });
 
 describe('chooserOf', () => {
-  it('lets the choices go round the players, by the treasures taken so far', () => {
+  it('lets the choices go round the players, by the choices made so far', () => {
     const players = ['Ida', 'Bo', 'Mila'];
     expect(chooserOf(startJourney(1), players)).toBe(0);
-    expect(chooserOf({ treasures: ['heartJar'] }, players)).toBe(1);
-    expect(chooserOf({ treasures: ['heartJar', 'powerRing', 'guardCharm'] }, players)).toBe(0);
+    expect(chooserOf({ picks: 1 }, players)).toBe(1);
+    expect(chooserOf({ picks: 3 }, players)).toBe(0);
     // One alone always chooses.
-    expect(chooserOf({ treasures: ['heartJar', 'powerRing'] }, ['Ida'])).toBe(0);
+    expect(chooserOf({ picks: 2 }, ['Ida'])).toBe(0);
   });
 });

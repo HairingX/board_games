@@ -9,6 +9,9 @@ import {
   attacks,
   befriending,
   evasions,
+  fired,
+  firing,
+  firings,
   reached,
   reveal,
   shooting,
@@ -26,6 +29,7 @@ import { clearing, foeAt, foeMiddle, heldWeapons, slimeAt } from './clearing';
 import { copperDog, giantSlime, slime } from './monsters';
 import { motionTokens } from '../../ui/motion';
 import { sounds } from './sounds';
+import { crystals } from './crystals';
 
 const moment: Moment = { at: 10, walked: 0, others: [], lost: false, middle: 108 };
 
@@ -477,6 +481,47 @@ describe('the fight’s beats', () => {
       expect(beat.cues).toContainEqual({ sound: 'clang', after: reveal });
       expect(beat.staging.hero?.acts?.some((act) => act.kind === 'knocked')).toBe(false);
     }
+  });
+
+  it('shows each helper crystal firing, its gem glowing and breaking where it helps', () => {
+    const plain: Beat = { staging: {}, cues: [] };
+    const lit: Beat = { staging: { effects: [] }, cues: [] };
+    for (const crystal of crystals) {
+      for (const beat of [plain, lit]) {
+        const played = firings[crystal](beat, 10, reveal, 108);
+        // A ring, the gem glowing, and a sparkle as it breaks.
+        expect(played.staging.effects?.filter((effect) => effect.sheet.startsWith('gem'))).toEqual([
+          expect.objectContaining({ lasts: firing.glow }),
+        ]);
+        expect(played.cues.length).toBeGreaterThan(0);
+      }
+    }
+    // The red one's hearts rise over the hero; the green one's dog leaps out with a bark.
+    expect(firings.rescue(plain, 10, reveal, 108).staging.hero?.sign?.sheet).toBe('heart');
+    const guarded = firings.guard(plain, 10, reveal, 108);
+    expect(guarded.staging.companions?.friend?.acts?.[0]).toMatchObject({
+      kind: 'pounce',
+      reach: firing.reach,
+    });
+    expect(guarded.cues).toContainEqual(expect.objectContaining({ sound: 'bark' }));
+    // Struck at once, the help never comes before the beat begins.
+    expect(firings.power(plain, 10, 0, 108).cues).toContainEqual({ sound: 'powerUp', after: 0 });
+    expect(firings.guard(plain, 10, 0, 108).cues).toContainEqual({ sound: 'bark', after: 0 });
+    // The breaking crystal plays with the ward's phase, not the answer's beat.
+    expect(fired(plain, ['breaker'], 10, reveal, 108)).toBe(plain);
+    expect(fired(plain, ['rescue', 'breaker'], 10, reveal, 108)).toEqual(
+      firings.rescue(plain, 10, reveal, 108),
+    );
+  });
+
+  it('lets the friend dog take a blow with the green crystal, with no charm’s glow', () => {
+    const fight = { ...startFight(4), threat: true };
+    const ways = { strike: 'spit', evasion: 'sink' } as const;
+    const taken = { ...fight, last: 'guarded', fired: ['guard'] } as const;
+    const beat = answerBeat(taken, fight, moment, ways, []);
+    expect(beat.staging.effects?.some((effect) => effect.sheet === 'guard')).toBe(true);
+    expect(beat.staging.companions?.friend?.acts?.[0]?.kind).toBe('pounce');
+    expect(beat.cues).toContainEqual(expect.objectContaining({ sound: 'bark' }));
   });
 
   it('keeps a hero out of hearts lying down to rest, also when the fight is opened again', () => {

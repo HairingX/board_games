@@ -1,4 +1,5 @@
 import type { Random } from '../../lib/random';
+import { rescue, withoutCrystal, type Crystal } from './crystals';
 import type { Difficulty } from './difficulty';
 import { difficultyRules } from './difficulty';
 import type { Verdict } from './tasks';
@@ -145,6 +146,13 @@ export interface Fight {
   guards: number;
   /** The helps the players have left in this fight, each their own. */
   aids: Aids;
+  /**
+   * The helper crystals the heroes carry, not yet fired (`crystals.ts`): each fires by itself,
+   * once, at the moment it helps, and is gone from the belt.
+   */
+  belt: readonly Crystal[];
+  /** The crystals that fired at the last answer, for the screen to show. */
+  fired: readonly Crystal[];
 }
 
 /**
@@ -167,16 +175,17 @@ export const noAids: Aids = { sniff: [] };
 /**
  * What the heroes carry, from the treasures they found on their way (`treasures.ts`), as it
  * changes a fight: hearts more, in half hearts; right answers in a row for a power stroke;
- * and blows turned aside in each fight.
+ * blows turned aside in each fight; and the half hearts that come back after each fight won.
  */
 export interface Gear {
   hearts: number;
   powerAfter: number;
   guards: number;
+  mends: number;
 }
 
 /** No treasures: the fight as it is without them. */
-export const noGear: Gear = { hearts: 0, powerAfter, guards: 0 };
+export const noGear: Gear = { hearts: 0, powerAfter, guards: 0, mends: 0 };
 
 /**
  * How a monster's fight goes, by the share of its lives left: when it grows enraged, and when
@@ -242,6 +251,8 @@ export interface Start {
   wounds?: number;
   /** The helps the players have. */
   aids?: Aids;
+  /** The helper crystals the heroes carry into it. */
+  belt?: readonly Crystal[];
 }
 
 /**
@@ -251,7 +262,7 @@ export interface Start {
 export function startFight(
   lives: number,
   plan: Plan = slimePlan,
-  { gear = noGear, wounds = 0, aids = noAids }: Start = {},
+  { gear = noGear, wounds = 0, aids = noAids, belt = [] }: Start = {},
 ): Fight {
   return {
     health: healthOf(fullHealth + gear.hearts, wounds),
@@ -273,6 +284,8 @@ export function startFight(
     shield: 0,
     shieldRaised: false,
     aids,
+    belt,
+    fired: [],
   };
 }
 
@@ -281,8 +294,8 @@ export function startFight(
  * back, and the fight going on where it was, as the owner decided, so a boss nearly won is not
  * begun again. The monster keeps the lives it lost, its rage and its shield; the helps
  * `renewed` come back (the dog's sniff, as a child who has just lost most needs it), and the
- * rest of what was used stays used (the charm's blow); the next turn is to attack, and the
- * combo begins afresh. A fight not lost stays as it is.
+ * rest of what was used stays used (the charm's blow, the crystals fired); the next turn is to
+ * attack, and the combo begins afresh. A fight not lost stays as it is.
  */
 export function tryAgain(fight: Fight, renewed: Partial<Aids> = {}): Fight {
   if (fight.outcome !== 'lost') return fight;
@@ -295,6 +308,7 @@ export function tryAgain(fight: Fight, renewed: Partial<Aids> = {}): Fight {
     hungry: false,
     combo: 0,
     aids: { ...fight.aids, ...renewed },
+    fired: [],
   };
 }
 
@@ -309,17 +323,20 @@ export function answerFight(
   random: Random = Math.random,
 ): Fight {
   if (fight.outcome !== 'fighting') return fight;
-  const done = answered(fight, verdict, difficulty);
+  const done = answered({ ...fight, fired: [] }, verdict, difficulty);
   const round = fight.round + 1;
   const regrown = round % bush.regrowEvery === 0 && done.berries < bush.berries ? 1 : 0;
-  // A shield rises once, as the monster is struck down to its share of lives.
+  // A shield rises once, as the monster is struck down to its share of lives; a purple crystal
+  // breaks a piece off it as it forms.
   const rises = !done.shieldRaised && done.outcome === 'fighting' && done.lives <= done.shieldAt;
+  const broken = rises && done.belt.includes('breaker');
   const after = {
     ...done,
     round,
     combo: comboAfter(fight, verdict, done.last),
     berries: done.berries + regrown,
     ...(rises ? { shield: shieldPieces, shieldRaised: true } : {}),
+    ...(broken ? { shield: shieldPieces - 1, ...fire(done, 'breaker') } : {}),
   };
   // Once enraged, it stays so, though it eats a life back.
   const enraged = after.outcome === 'fighting' && (fight.enraged || after.lives <= fight.rageAt);
@@ -343,8 +360,25 @@ function wantsToEat(fight: Fight, random: Random): boolean {
  */
 export function reachedHero(fight: Fight, difficulty: Difficulty): Fight {
   if (fight.outcome !== 'fighting' || !difficultyRules[difficulty].strikesInTime) return fight;
-  return hurt(fight, difficultyRules[difficulty].far, 'hit');
+  return hurt({ ...fight, fired: [] }, difficultyRules[difficulty].far, 'hit');
 }
+
+/** The belt and what fired, once a crystal has fired. */
+const fire = (fight: Fight, crystal: Crystal): Pick<Fight, 'belt' | 'fired'> => ({
+  belt: withoutCrystal(fight.belt, crystal),
+  fired: [...fight.fired, crystal],
+});
+
+/**
+ * Whether a right answer now is a power stroke: the last of right answers in a row, or the
+ * first stroke of a fight while the yellow crystal is in the belt.
+ */
+const powers = (fight: Fight): boolean =>
+  fight.combo + 1 >= fight.powerAt || fight.belt.includes('power');
+
+/** The yellow crystal fired, if a power stroke came of it. */
+const charged = (fight: Fight): Partial<Fight> =>
+  fight.belt.includes('power') ? fire(fight, 'power') : {};
 
 /** What the answer does to the hero or the monster, before the turns move on. */
 function answered(fight: Fight, verdict: Verdict, difficulty: Difficulty): Fight {
@@ -359,17 +393,18 @@ function answered(fight: Fight, verdict: Verdict, difficulty: Difficulty): Fight
   }
   if (verdict === 'right' && fight.shield > 0) {
     // The stroke lands on the shield, breaking a piece off, or all of it with a power stroke.
-    const shield = fight.combo + 1 >= fight.powerAt ? 0 : fight.shield - 1;
-    return { ...fight, shield, last: shield === 0 ? 'shattered' : 'shielded' };
+    const shield = powers(fight) ? 0 : fight.shield - 1;
+    return { ...fight, shield, last: shield === 0 ? 'shattered' : 'shielded', ...charged(fight) };
   }
   if (verdict === 'right') {
-    const power = fight.combo + 1 >= fight.powerAt;
+    const power = powers(fight);
     const lives = Math.max(0, fight.lives - (power ? powerStroke : 1));
     return {
       ...fight,
       lives,
       last: power ? 'smashed' : 'struck',
       outcome: lives === 0 ? 'won' : 'fighting',
+      ...charged(fight),
     };
   }
   const cost = costs[verdict];
@@ -378,14 +413,25 @@ function answered(fight: Fight, verdict: Verdict, difficulty: Difficulty): Fight
 
 /** The combo after the answer: one more for a right one, gone after one far off or a power stroke. */
 function comboAfter(fight: Fight, verdict: Verdict, last: Blow | undefined): number {
-  const powered = verdict === 'right' && fight.combo + 1 >= fight.powerAt;
+  const powered = verdict === 'right' && powers(fight);
   if (verdict === 'far' || last === 'smashed' || (powered && last === 'shattered')) return 0;
   return verdict === 'right' ? Math.min(fight.powerAt, fight.combo + 1) : fight.combo;
 }
 
-/** The hero hurt for `cost`, unless a charm turns the blow aside, as it does while it can. */
+/**
+ * The hero hurt for `cost`, unless a charm turns the blow aside, as it does while it can, or,
+ * then, the friend dog leaps in front with the green crystal; a blow that would leave one
+ * heart or none fires the red crystal, giving two hearts back.
+ */
 function hurt(fight: Fight, cost: number, last: Blow): Fight {
   if (cost > 0 && fight.guards > 0) return { ...fight, guards: fight.guards - 1, last: 'guarded' };
+  if (cost > 0 && fight.belt.includes('guard')) {
+    return { ...fight, ...fire(fight, 'guard'), last: 'guarded' };
+  }
   const health = Math.max(0, fight.health - cost);
+  if (cost > 0 && health <= rescue.below && fight.belt.includes('rescue')) {
+    const rescued = Math.min(fight.maxHealth, health + rescue.gives);
+    return { ...fight, ...fire(fight, 'rescue'), health: rescued, last, outcome: 'fighting' };
+  }
   return { ...fight, health, last, outcome: health === 0 ? 'lost' : 'fighting' };
 }

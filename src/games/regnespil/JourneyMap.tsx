@@ -17,11 +17,14 @@ import { sceneries } from './forest';
 import { heroFaces, type Hero } from './heroes';
 import type { Pet } from './pets';
 import { fullHealth, healthOf } from './battle';
+import { crystalPicture } from './crystals';
+import { forestSheets } from './forest';
 import { Hearts } from './Hearts';
 import {
   ahead,
   chapterOf,
   isPeaceful,
+  isSeen,
   isTough,
   stepAt,
   stepsLeft,
@@ -29,7 +32,15 @@ import {
   type Step,
 } from './journey';
 import { gearOf } from './treasures';
-import { heroesAt, mapScene, mapSheets, markOver, walkSeconds, type Walk } from './map';
+import {
+  crystalCuts,
+  heroesAt,
+  mapScene,
+  mapSheets,
+  markOver,
+  walkSeconds,
+  type Walk,
+} from './map';
 import { monsters } from './monsters';
 import { sounds } from './sounds';
 import { text } from './text';
@@ -150,6 +161,7 @@ export function JourneyMap({
     if (isPeaceful(step)) return t.map[step.kind];
     const called = t.foes[step.foe];
     if (step.kind === 'boss') return t.map.boss(called.the, goal);
+    if (step.crystal === true) return t.map.crystal(called.the);
     return isTough(step) ? t.map.tough(called.strong) : t.map.fight(called.the);
   };
 
@@ -173,8 +185,34 @@ export function JourneyMap({
 
   /** The most hearts the heroes can have, with what they found, in half hearts. */
   const most = fullHealth + gearOf(journey.treasures).hearts;
+  /** The monsters still to fight that leave a crystal, each marked with its gem. */
+  const carriers = Object.keys(chapter.steps).flatMap((id) => {
+    const step = stepAt(journey, id);
+    return step.kind === 'fight' &&
+      step.crystal === true &&
+      !journey.done.includes(id) &&
+      isSeen(journey, id)
+      ? [markOver(step)]
+      : [];
+  });
   const overlay = (
     <div className="rs-hud">
+      {carriers.map((mark) => (
+        // A little blue crystal by the monster, still, as only what can be done now moves.
+        <span
+          key={`${String(mark.x)}/${String(mark.y)}`}
+          className="rs-map-crystal"
+          aria-hidden="true"
+          style={{
+            left: px(mark.x + 4),
+            top: px(mark.y - 6),
+            width: px(crystalCuts.mark.width),
+            height: px(crystalCuts.mark.height),
+            backgroundImage: `url("${forestSheets.nature}")`,
+            backgroundPosition: `${px(-crystalCuts.mark.x)} ${px(-crystalCuts.mark.y)}`,
+          }}
+        />
+      ))}
       <span
         // Placed anew as the heroes set out, so it goes with them.
         key={walk?.to ?? journey.at}
@@ -274,6 +312,17 @@ export function JourneyMap({
         </div>
         {/* The hearts the heroes have left stay in sight wherever the map is scrolled to. */}
         <Hearts health={healthOf(most, journey.wounds)} most={most} />
+        {journey.crystals.length > 0 && (
+          <span
+            className="rs-carried rs-belt"
+            role="img"
+            aria-label={t.belt(journey.crystals.map((crystal) => t.crystals[crystal].name))}
+          >
+            {journey.crystals.map((crystal, index) => (
+              <img key={index} src={crystalPicture(crystal)} alt="" className="rs-gem" />
+            ))}
+          </span>
+        )}
       </div>
     </section>
   );

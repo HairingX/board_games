@@ -19,8 +19,11 @@ import { filmPlaceOf, filmSaveKey, leftAt, reviveFilmLeft } from './filmSave';
 import {
   adventureKey,
   afterEnd,
+  againOf,
   chapterOf,
   chooserOf,
+  crystalChosen,
+  homeChosen,
   nextChapter,
   pedlarLeft,
   rested,
@@ -107,6 +110,7 @@ const screenMusic: Readonly<Record<ChapterId, Readonly<Record<Screen['kind'], Mi
     film: music.begins,
     fight: 'own',
     chest: music.road,
+    crystal: music.road,
     rest: music.rest,
     pedlar: music.pedlar,
     map: music.road,
@@ -117,6 +121,7 @@ const screenMusic: Readonly<Record<ChapterId, Readonly<Record<Screen['kind'], Mi
     film: music.cave,
     fight: 'own',
     chest: music.cave,
+    crystal: music.cave,
     rest: music.rest,
     pedlar: music.pedlar,
     map: music.cave,
@@ -127,6 +132,7 @@ const screenMusic: Readonly<Record<ChapterId, Readonly<Record<Screen['kind'], Mi
     film: music.deep,
     fight: 'own',
     chest: music.deep,
+    crystal: music.deep,
     rest: music.rest,
     pedlar: music.pedlar,
     map: music.deep,
@@ -319,6 +325,15 @@ export default function Regnespil({ players, saveKey, place, go }: GameProps) {
   /** The chapter the heroes can go on to from this one's end, if there is one. */
   const onward = nextChapter(current);
 
+  /** Choices go round the players: whose turn it is chooses, with their own weapon shown. */
+  const choosing = chooserOf(current, players);
+  const theirs = settings[choosing] as PlayerSettings;
+  const chooser = {
+    name: (players[choosing] as Profile).name,
+    face: heroFaces[theirs.hero],
+    weapon: weaponPictures[theirs.weapon],
+  };
+
   /** The adventure's screen, as the journey stands. */
   const adventureScreen = () => {
     switch (screen.kind) {
@@ -350,6 +365,7 @@ export default function Regnespil({ players, saveKey, place, go }: GameProps) {
             toughness={screen.toughness}
             scenery={screen.scenery}
             gear={gearOf(current.treasures)}
+            belt={current.crystals}
             mega={screen.mega}
             reward={screen.reward}
             step={fightPlaceOf(current)}
@@ -358,26 +374,28 @@ export default function Regnespil({ players, saveKey, place, go }: GameProps) {
             onTaught={onTaught}
             friend={friendOf(current, screen.foe)}
             wounds={current.wounds}
-            onDone={(lost) => {
-              saveJourney(fightWon(current, lost));
+            onDone={(lost, belt) => {
+              saveJourney(fightWon(current, lost, belt));
             }}
             onBack={back}
             aside={aside}
           />
         );
-      case 'chest': {
-        // Choices go round the players: whose turn it is chooses, with their own weapon shown.
-        const chooser = chooserOf(current, players);
-        const theirs = settings[chooser] as PlayerSettings;
+      case 'chest':
+      case 'crystal':
         return (
           <Chest
-            key={current.at}
-            offers={screen.offers}
-            chooser={{
-              name: (players[chooser] as Profile).name,
-              face: heroFaces[theirs.hero],
-              weapon: weaponPictures[theirs.weapon],
+            key={`${current.at}/${screen.kind}`}
+            offers={screen.kind === 'chest' ? screen.offers : []}
+            crystals={{
+              offers: screen.crystals,
+              belt: current.crystals,
+              onTake: (crystal, swap) => {
+                saveJourney(crystalChosen(current, crystal, swap));
+              },
             }}
+            rock={screen.kind === 'crystal'}
+            chooser={chooser}
             land={land}
             hand={toTeach('chest').length > 0}
             onOpen={() => {
@@ -392,7 +410,6 @@ export default function Regnespil({ players, saveKey, place, go }: GameProps) {
             aside={aside}
           />
         );
-      }
       case 'rest':
         return (
           <Film
@@ -448,15 +465,20 @@ export default function Regnespil({ players, saveKey, place, go }: GameProps) {
             chapter={chapter}
             heroes={heroes}
             treasures={current.treasures}
+            home={current.home}
+            chooser={chooser}
+            onHome={(treasure) => {
+              saveJourney(homeChosen(current, treasure));
+            }}
             {...resumed(films[chapter.id].epilogue.length)}
             onAgain={() => {
-              saveJourney(startJourney(newSeed(), current.chapter, current.cleared));
+              saveJourney(againOf(current, newSeed()));
             }}
             {...(onward === undefined
               ? {}
               : {
                   onOnward: () => {
-                    saveJourney(startJourney(newSeed(), onward, current.cleared));
+                    saveJourney(afterEnd(current, newSeed()));
                   },
                 })}
             onBack={back}
@@ -544,7 +566,7 @@ export default function Regnespil({ players, saveKey, place, go }: GameProps) {
             go([adventurePlace]);
           }}
           onRestart={() => {
-            const again = startJourney(newSeed(), current.chapter, current.cleared);
+            const again = againOf(current, newSeed());
             saveJourney(again);
             const tuneThen = musicFor(again, 'film');
             sound.music(tuneThen.url, tuneThen.gain);
