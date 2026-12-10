@@ -14,7 +14,6 @@ import { useWakeLock } from '../../lib/wakeLock';
 import {
   answerFight,
   dropsOf,
-  noGear,
   shieldPieces,
   reachedHero,
   aidsOf,
@@ -24,10 +23,8 @@ import {
   tryAgain,
   type Blow,
   type Drop,
-  type Gear,
 } from './battle';
 import { hud, topFrames, weaponPictures } from './art';
-import { Hearts } from './Hearts';
 import { heroFaces } from './heroes';
 import { PixelIcon } from './PixelIcon';
 import {
@@ -68,7 +65,7 @@ import {
   type Staging,
 } from './clearing';
 import type { Companion } from './companions';
-import { crystalPicture, type Crystal } from './crystals';
+import type { Crystal } from './crystals';
 import { sceneries, type Scenery } from './forest';
 import { monsters, sizeOf, type Foe } from './monsters';
 import { needsHand, type Lesson, type PlayerSettings } from './players';
@@ -84,7 +81,8 @@ import { SniffButton } from './SniffButton';
 import { TaskAnswers } from './TaskAnswers';
 import { freshFor, judge, makeTask, sniffAway, sumKey, type Task } from './tasks';
 import { text } from './text';
-import { treasurePictures } from './treasures';
+import { TeamPlate } from './TeamPlate';
+import { gearOf, type Treasure } from './treasures';
 import { wards, type Picture } from './wards';
 import type { Value } from './values';
 import './regnespil.css';
@@ -207,8 +205,8 @@ interface Props {
   onSave: (fight: SavedFight) => void;
   /** Which monster a new fight is against; a saved fight goes on against its own. */
   foe?: Foe;
-  /** What the heroes carry from the treasures they found, as it changes a fight. */
-  gear?: Gear;
+  /** The treasures the heroes found and carry, each changing the fight, shown by the hearts. */
+  treasures?: readonly Treasure[];
   /** The helper crystals the heroes carry into a new fight, each firing by itself once. */
   belt?: readonly Crystal[];
   /** How many times its usual lives the monster has, as further on a journey. */
@@ -258,6 +256,9 @@ const pageClock = () => performance.now() / 1000;
 /** No crystals: the same every time, as a default. */
 const noCrystals: readonly Crystal[] = [];
 
+/** No treasures: the same every time, as a default. */
+const noTreasures: readonly Treasure[] = [];
+
 /** The sums shown lately, with the task's, the latest last. */
 function shownWith(recent: readonly string[], task: Task): readonly string[] {
   return [...recent, sumKey(task.sum)].slice(-freshFor);
@@ -283,7 +284,7 @@ export function Fight({
   reward,
   onCoins,
   foe = 'slime',
-  gear = noGear,
+  treasures = noTreasures,
   belt = noCrystals,
   toughness = 1,
   mega = false,
@@ -310,6 +311,7 @@ export function Fight({
    */
   /** What helps the players have in the fight: with a friend dog, each its sniff. */
   const helped = { friend: friend !== undefined, players: players.length };
+  const gear = gearOf(treasures);
   const fresh = (recent: readonly string[], hurt: number): SavedFight => {
     const against = monsters[foe];
     const lives = monsterLives(
@@ -869,41 +871,14 @@ export function Fight({
 
   const overlay = (
     <div className="rs-hud">
-      <Hearts health={shown.health} most={shown.maxHealth} />
-      {(gear.guards > 0 || shown.belt.length > 0 || burst) && (
-        // What the heroes carry, on a line under the hearts: the charm, then the crystals,
-        // never tapped, as each fires by itself.
-        <span className="rs-carried">
-          {gear.guards > 0 && (
-            <img
-              src={treasurePictures.guardCharm}
-              className="rs-charm"
-              alt={t.charm(shown.guards)}
-              data-used={shown.guards === 0}
-            />
-          )}
-          {shown.belt.length > 0 && (
-            <span
-              className="rs-belt"
-              role="img"
-              aria-label={t.belt(shown.belt.map((crystal) => t.crystals[crystal].name))}
-            >
-              {shown.belt.map((crystal, index) => (
-                <img key={index} src={crystalPicture(crystal)} alt="" className="rs-gem" />
-              ))}
-            </span>
-          )}
-          {burst?.fired.map((crystal) => (
-            <img
-              key={`${burst.key}-${crystal}`}
-              src={crystalPicture(crystal)}
-              alt={t.crystals[crystal].fired}
-              className="rs-gem"
-              data-firing="true"
-            />
-          ))}
-        </span>
-      )}
+      <TeamPlate
+        health={shown.health}
+        most={shown.maxHealth}
+        treasures={treasures}
+        guards={shown.guards}
+        belt={shown.belt}
+        firing={burst}
+      />
       {shown.outcome !== 'won' && (
         <span
           className="rs-combo"

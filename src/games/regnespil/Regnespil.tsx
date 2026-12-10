@@ -61,7 +61,6 @@ import type { Shelf } from './shop';
 import { Shop } from './Shop';
 import { music, sparkMusic, type Mixed } from './sounds';
 import { rewards } from './battle';
-import { gearOf } from './treasures';
 
 /**
  * The game's place while a quick fight is tried; its start is choosing levels and difficulties.
@@ -364,7 +363,7 @@ export default function Regnespil({ players, saveKey, place, go }: GameProps) {
             foe={screen.foe}
             toughness={screen.toughness}
             scenery={screen.scenery}
-            gear={gearOf(current.treasures)}
+            treasures={current.treasures}
             belt={current.crystals}
             mega={screen.mega}
             reward={screen.reward}

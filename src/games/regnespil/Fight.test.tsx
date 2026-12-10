@@ -15,8 +15,8 @@ import { giantSlime, goldDog, silverDog, type Foe } from './monsters';
 import { Fight } from './Fight';
 import { monsterName } from './names';
 import { text } from './text';
-import { aidsOf, slimePlan, startFight, type Gear } from './battle';
-import { gearOf } from './treasures';
+import { aidsOf, slimePlan, startFight } from './battle';
+import type { Treasure } from './treasures';
 import type { SavedFight } from './fightSave';
 import type { PlayerSettings } from './players';
 import { hits, sounds, victoryLength } from './sounds';
@@ -44,7 +44,7 @@ function open(
   players: readonly Profile[] = [mille],
   saved: SavedFight | null = null,
   foe?: Foe,
-  gear?: Gear,
+  treasures?: readonly Treasure[],
   reward = 3,
   more: Pick<ComponentProps<typeof Fight>, 'friend' | 'onTaught' | 'belt' | 'onDone'> = {},
 ) {
@@ -75,7 +75,7 @@ function open(
       reward={reward}
       onCoins={onCoins}
       {...(foe ? { foe } : {})}
-      {...(gear ? { gear } : {})}
+      {...(treasures ? { treasures } : {})}
       onBack={onBack}
       random={() => 0}
       sound={engine}
@@ -517,17 +517,15 @@ describe('Fight', () => {
   });
 
   it('lets the treasures help: a heart more, a charm that turns a blow aside', async () => {
-    const gear = gearOf(['heartJar', 'guardCharm']);
-    const { played, onCoins } = open(
-      [{ level: 7, difficulty: 'mellem' }],
-      [mille],
-      null,
-      'slime',
-      gear,
-    );
+    const { played, onCoins } = open([{ level: 7, difficulty: 'mellem' }], [mille], null, 'slime', [
+      'heartJar',
+      'guardCharm',
+    ]);
     const sixHearts = (left: string) =>
       screen.getByRole('img', { name: `Heltens hjerter: ${left} af 6` });
     expect(sixHearts('6')).toBeInTheDocument();
+    // Every treasure carried shows by the hearts, the charm with whether it is ready.
+    expect(screen.getByAltText('Hjertekrukken')).toBeInTheDocument();
     expect(screen.getByAltText('Skjoldamuletten er klar')).toBeInTheDocument();
     await choose('12');
     expect(sixHearts('6')).toBeInTheDocument();
@@ -547,9 +545,9 @@ describe('Fight', () => {
   });
 
   it('lets the charm turn aside the blow of a monster that reaches the hero in time', async () => {
-    const { played } = open([{ level: 1, difficulty: 'svær' }], [mille], null, 'slime', {
-      ...gearOf(['guardCharm']),
-    });
+    const { played } = open([{ level: 1, difficulty: 'svær' }], [mille], null, 'slime', [
+      'guardCharm',
+    ]);
     await pause(16);
     expect(hearts('5')).toBeInTheDocument();
     expect(played()).toContainEqual([sounds.clang.url, sounds.clang.gain, 0]);

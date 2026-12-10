@@ -111,6 +111,22 @@ describe('Shop', () => {
     expect(screen.getByRole('button', { name: 'Valgt' })).toBeDisabled();
   });
 
+  it('shows what the shopper owns first, keeping the order while they shop', () => {
+    open();
+    const order = () =>
+      within(screen.getByRole('list'))
+        .getAllByRole('button')
+        .map((one) => one.getAttribute('aria-label')?.split(',')[0]);
+    expect(order()).toEqual(['Kølle', 'Spyd', 'Bue', 'Tryllestav', 'Sværd', 'Flammesværd']);
+    // Far buys the bow: it stays where it stood while he shops, owned now.
+    fireEvent.click(ware('Bue'));
+    fireEvent.click(screen.getByRole('button', { name: 'Køb bue 30 mønter' }));
+    expect(order()).toEqual(['Kølle', 'Spyd', 'Bue', 'Tryllestav', 'Sværd', 'Flammesværd']);
+    // Mille owns only the club, first on her counter.
+    fireEvent.click(screen.getByRole('radio', { name: 'Mille' }));
+    expect(order()[0]).toBe('Kølle');
+  });
+
   it('uses a weapon owned, and says what a weapon too dear lacks', () => {
     const { changed } = open();
     fireEvent.click(ware('Kølle'));

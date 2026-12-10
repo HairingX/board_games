@@ -275,7 +275,12 @@ describe('the messages that are made from values', () => {
       'No crystals',
       'Crystals: Rescue crystal and Power crystal',
     ]);
-    expect([r.rock.swapTake('Dog crystal'), r.rock.swapped('Dog crystal')]).toEqual([
+    expect([
+      r.rock.coming('Power crystal'),
+      r.rock.swapTake('Dog crystal'),
+      r.rock.swapped('Dog crystal'),
+    ]).toEqual([
+      'New: Power crystal',
       'Swap out the dog crystal',
       'You swapped out the dog crystal',
     ]);

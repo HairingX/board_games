@@ -86,6 +86,21 @@ export function standingOf<Ware extends string>(
   return own.coins >= kind.prices[ware] ? 'affordable' : 'dear';
 }
 
+/**
+ * A shelf's wares as the counter shows them to a player: those they own first, then the rest,
+ * each part from the cheapest.
+ */
+export function ownedFirst<Ware extends string>(
+  own: PlayerSettings,
+  kind: Kind<Ware>,
+): readonly Ware[] {
+  const owned = kind.owned(own);
+  return [
+    ...kind.wares.filter((ware) => owned.includes(ware)),
+    ...kind.wares.filter((ware) => !owned.includes(ware)),
+  ];
+}
+
 /** How many coins a player still lacks for a ware: none once they can afford it. */
 export function lacking<Ware extends string>(
   own: PlayerSettings,

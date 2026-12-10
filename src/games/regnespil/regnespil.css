@@ -1,36 +1,66 @@
 /* Regnespil's own pieces: the level picker, and a task with its answers. */
 
-/* Before the adventure: each player with their level, difficulty, weapon and hero. */
+/*
+ * Before the adventure: each player one compact row, as the quiz's and Diktat's
+ * (PlayerLevelRow.css): their hero, name and purse, level and difficulty, the weapon in hand and
+ * the pet along, and the chevron; opened, the rows to change them.
+ */
 .rs-players {
-  display: grid;
-  gap: var(--space-4);
   margin: var(--space-4) 0 var(--space-5);
-  padding: 0;
-  list-style: none;
 }
 
-.rs-player {
-  display: grid;
+.rs-row-head {
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  gap: var(--space-2);
+}
+
+/* The hero's and the pet's portraits at their own size, the weapon twice its own. */
+.rs-row-hero,
+.rs-row-pet {
+  width: 38px;
+  height: 38px;
+  border-radius: var(--radius-sm);
+  image-rendering: pixelated;
+}
+
+.rs-row-hero {
+  background: var(--pixel-backdrop);
+}
+
+.rs-row-kit {
+  display: flex;
+  gap: var(--space-1);
+  align-items: center;
+}
+
+.rs-row-weapon {
+  zoom: 2;
+  image-rendering: pixelated;
+}
+
+/* The purse after the name, its coin the size of the words. */
+.level-row-text b {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+}
+
+.level-row-text .rs-player-purse {
+  --px: 1.5px;
+
+  gap: 2px;
+}
+
+/* Svær's hourglass, after its word: time counts in those fights. */
+.level-row-text .icon {
+  width: 1.15em;
+  height: 1.15em;
+  margin-inline-start: 2px;
+  vertical-align: -0.2em;
+}
+
+.rs-row-open {
   gap: var(--space-3);
-  padding: var(--space-4);
-  background: var(--surface);
-  border: 1px solid var(--surface-border);
-  border-radius: var(--radius-md);
-}
-
-.rs-player-head {
-  display: flex;
-  gap: var(--space-2);
-  align-items: center;
-  justify-content: space-between;
-}
-
-.rs-player-name {
-  display: flex;
-  gap: var(--space-2);
-  align-items: center;
-  margin: 0;
-  font-size: 1.3rem;
 }
 
 /* A level, a step easier or harder at a time. */
@@ -416,15 +446,26 @@
   inset: 0;
 }
 
-.rs-hearts {
+/*
+ * The team's plate in the scene's top left corner (TeamPlate.tsx): the hearts on the first line,
+ * and what the team carries on a second, the treasures, then the crystals, a little apart.
+ */
+.rs-team {
   position: absolute;
   top: var(--space-2);
   left: var(--space-2);
-  display: flex;
-  gap: 2px;
+  display: grid;
+  gap: var(--px);
+  justify-items: start;
   padding: var(--space-1) var(--space-2);
+  pointer-events: none;
   background: var(--pixel-plate);
   border-radius: var(--radius-sm);
+}
+
+.rs-hearts {
+  display: flex;
+  gap: 2px;
 }
 
 /* The hearts grow and shrink with the stage, as the pack's 16-pixel art, a little smaller. */
@@ -468,31 +509,29 @@
   }
 }
 
-/* Right answers in a row: the player's weapon, lit one by one; at the third, a power stroke. */
-/* The guard charm by the hearts, grey once it has taken a blow in this fight. */
 /*
- * What the heroes carry, on a line under the hearts: the guard charm, then the helper crystals'
- * gems, still pictures, as nothing in the scene is tapped while a sum waits.
+ * What the heroes carry, on the plate's second line: every treasure, then the helper crystals'
+ * gems, small, still pictures, as nothing in the scene is tapped while a sum waits; never wider
+ * than one line.
  */
 .rs-carried {
-  position: absolute;
-  top: calc(var(--space-2) + var(--px) * 15);
-  left: var(--space-2);
   display: flex;
-  gap: calc(var(--px) * 2);
+  gap: calc(var(--px) * 3);
   align-items: center;
+  white-space: nowrap;
 }
 
+.rs-treasures,
 .rs-belt {
   display: flex;
   gap: calc(var(--px) * 1);
   align-items: center;
 }
 
-.rs-charm,
+.rs-treasure,
 .rs-gem {
-  width: calc(var(--px) * 12);
-  height: calc(var(--px) * 12);
+  width: calc(var(--px) * 10);
+  height: calc(var(--px) * 10);
   object-fit: contain;
   image-rendering: pixelated;
 }
@@ -528,11 +567,13 @@
   }
 }
 
-.rs-charm[data-used='true'] {
+/* The guard charm, grey once it has taken a blow in this fight. */
+.rs-treasure[data-used='true'] {
   filter: grayscale(1);
   opacity: 0.6;
 }
 
+/* Right answers in a row: the player's weapon, lit one by one; at the third, a power stroke. */
 .rs-combo {
   position: absolute;
   top: var(--space-2);
@@ -1419,8 +1460,7 @@
   margin-block: 0 env(safe-area-inset-bottom);
 }
 
-.rs-map-view > .rs-hearts,
-.rs-map-view > .rs-carried {
+.rs-map-view > .rs-team {
   left: max(var(--space-2), calc((100% - var(--content-width)) / 2 + var(--space-2)));
 }
 
@@ -1639,6 +1679,22 @@
 .rs-choose-title {
   margin: 0;
   font-size: var(--pixel-text-button);
+}
+
+/* The crystal coming into a full belt, small, over the belt's rows: its gem, twice its size. */
+.rs-coming {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  font-size: var(--pixel-text-label);
+  font-weight: 700;
+}
+
+.rs-coming img {
+  zoom: 2;
+  image-rendering: pixelated;
 }
 
 .rs-choices {
@@ -1865,9 +1921,17 @@
 }
 
 /*
- * The shop: whoever shops, chosen by their hero with their purse, the weapons on the counter
- * with their prices, those the purse cannot pay for yet greyed, and the big button.
+ * The shop (F8 in docs/regnespil-whole.md): whoever shops, chosen by their hero with their
+ * purse, the shelves, the wares on the counter in two columns, owned first, those the purse
+ * cannot pay for yet greyed, and the big button, all on a phone of 375 by 667 without scrolling.
  */
+.rs-shop-panel {
+  gap: var(--space-2);
+  margin-top: var(--space-1);
+  padding-top: var(--space-4);
+  padding-bottom: var(--space-3);
+}
+
 .rs-shop-title {
   display: flex;
   gap: var(--space-2);
@@ -1903,7 +1967,6 @@
   display: flex;
   gap: var(--space-2);
   justify-content: center;
-  margin-bottom: var(--space-4);
 }
 
 .rs-shopper {
@@ -1913,7 +1976,7 @@
   justify-items: center;
   min-width: 0;
   max-width: 140px;
-  padding: var(--space-2) var(--space-1);
+  padding: var(--space-1);
   color: var(--pixel-text);
   background: var(--pixel-plate);
   border: 3px solid var(--pixel-ink);
@@ -1937,9 +2000,18 @@ button.rs-shopper[aria-checked='true'] {
   opacity: 1;
 }
 
+/* The hero's portrait at its own size, so four shoppers leave the counter room. */
 .rs-shopper-face {
-  zoom: 2;
   image-rendering: pixelated;
+}
+
+/* One shopper alone, chosen by no one: the portrait, the name and the purse on one line. */
+.rs-shopper[data-alone='true'] {
+  display: flex;
+  gap: var(--space-3);
+  align-items: center;
+  max-width: none;
+  padding-inline: var(--space-3);
 }
 
 .rs-shopper-name {
@@ -1956,27 +2028,50 @@ button.rs-shopper[aria-checked='true'] {
 
 .rs-wares {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--space-2);
-  margin: 0 0 var(--space-4);
+  margin: 0;
   padding: 0;
   list-style: none;
 }
 
+/*
+ * A ware: its picture and its price (or "Din", "Valgt") side by side, and under them its name on
+ * one line at the reading size, as wide as the ware, so "Flammesværd" never breaks.
+ */
 .rs-ware {
   position: relative;
   display: grid;
-  gap: var(--space-1);
-  justify-items: center;
+  grid-template-areas:
+    'picture tag'
+    'name name';
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--space-1) var(--space-2);
+  align-items: center;
   width: 100%;
   height: 100%;
-  padding: var(--space-2) var(--space-1);
+  padding: var(--space-1) var(--space-2);
   color: var(--pixel-text);
   cursor: pointer;
   background: var(--pixel-plate);
   border: 3px solid var(--pixel-ink);
   border-radius: var(--radius-sm);
   transition: transform var(--duration-press) var(--ease-spring);
+}
+
+/* On the counter a weapon twice its size, in the height of the tallest, and a pet's portrait. */
+.rs-ware .weapon-picture,
+.rs-ware .pet-picture {
+  grid-area: picture;
+  height: calc(23px * 2);
+}
+
+.rs-ware .weapon-picture img {
+  zoom: 2;
+}
+
+.rs-ware .pet-picture img {
+  zoom: 1;
 }
 
 .rs-ware:active {
@@ -2007,10 +2102,11 @@ button.rs-shopper[aria-checked='true'] {
 }
 
 .rs-ware-name {
-  max-width: 100%;
-  font-size: 0.8rem;
-  font-weight: 800;
-  overflow-wrap: anywhere;
+  grid-area: name;
+  font-size: var(--pixel-text-label);
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
 }
 
 .rs-ware-tag,
@@ -2024,6 +2120,8 @@ button.rs-shopper[aria-checked='true'] {
 }
 
 .rs-ware-tag {
+  grid-area: tag;
+  justify-self: end;
   min-height: 20px;
   font-size: var(--pixel-text-label);
   color: var(--pixel-gold);
@@ -2295,23 +2393,24 @@ button.rs-shopper[aria-checked='true'] {
 }
 
 /*
- * The shop's two shelves, the weapons and the pets, each its picture first and its word, the
- * one shown marked as a shopper is.
+ * The shop's shelves, the weapons and the pets (and the gear to come), side by side, each its
+ * picture first, over its word, so three fit across a phone; the one shown marked as a shopper
+ * is.
  */
 .rs-shelves {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
   gap: var(--space-2);
-  margin-bottom: var(--space-3);
 }
 
 .rs-shelf {
-  display: flex;
-  gap: var(--space-2);
-  align-items: center;
-  justify-content: center;
+  display: grid;
+  grid-template-rows: 38px auto;
+  gap: 2px;
+  place-items: center;
   min-height: var(--touch);
-  padding: var(--space-1) var(--space-2);
+  padding: var(--space-1);
   font-size: var(--pixel-text-label);
   font-weight: 800;
   color: var(--pixel-text);
