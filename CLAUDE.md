@@ -543,6 +543,28 @@ game builds on them, and everything must stay smooth on a phone.
   raised, in a list kept as close to the owner's words as possible. The owner fears losing
   ideas: whenever the owner raises one, add it there in the same change, and move it to
   "Decided" (and into this file) when the owner says yes.
+- `docs/regnespil-whole.md` holds the pieces together, as the owner asked ("en hel pakke, der
+  er blevet analyseret af jer agenter på kryds og tværs … ikke spildele, som slet ikke hører
+  sammen"): six reviewers read the December 2026 package across each other, and the owner
+  accepted every recommendation ("Ja til alle anbefalinger"). Where the design, story, chapters
+  (`docs/regnespil-chapters.md`, chapters 4–7) or modes (`docs/regnespil-modes.md`, crystals
+  and Gnister) differ from it, it holds, and new work follows its principles: one picture one
+  meaning; one creature one role, friend or foe, never both (no pet is ever a monster); one
+  help per kind (the copper dog's sniff alone removes an answer); time only where chosen (Svær
+  and Gnister); everything tapped during a sum in the panel. Decided with it: at most four
+  players (the stage has four heroes' places); monsters' lives grow with the square root of
+  the players, so a family of four takes about half an hour a chapter, a child alone as before;
+  one price list (weapons as they are, pets 20–35, the glass diving helmet 30 and the flying
+  cloud 40, gear opening its road for the whole party when anyone owns it); rewards by the
+  table there (a chapter's last boss 5, the copper dog 3, so chapter 1 buys nothing); a boss
+  ladder rising chapter by chapter; four helper crystals from chapter 2, each used once and
+  firing by itself, three at most; Gnister always on the setup, never suggested, no fuse at
+  level 1, no coins, its sparks in a jar in the attic; three treasure places, a fourth from the
+  knapsack in chapter 6, one treasure carried into the next chapter, the gold pouch gone; the
+  story of chapters 4–7 with the review's corrections (lamps outside in 5, warmth inside in 6,
+  the old woman lighting her own stove, the raccoon her animal and the thief of chapter 4);
+  Andika, a typeface for children learning to read, on the game's own screens and in every
+  sum. Each chapter is tried by the family before the next is begun.
 - The owner's design, from the start: the children cannot read yet, so the math drives a
   roguelite adventure told in pictures and sound. Fights are won by answering sums, with heart
   lives. A sword chosen at the start sets how forgiving it is (an easy sword allows many
@@ -628,9 +650,9 @@ game builds on them, and everything must stay smooth on a phone.
   back at the hero, who is knocked over.
 - Pets are sold too, as the owner decided ("Kæledyr i butikken", December 2026; `pets.ts`):
   only looks, never a help in a fight, kept for good on the profile (`pets`, and the one along,
-  `pet`, or none): Hamster, Abe (the pack's monkey), Æsel, Panda, Hest and Dino (its T. rex).
-  Their prices are not decided: proposed in four steps, 20, 25, 30 and 35 (hamster and monkey
-  20, donkey 25, panda and horse 30, dino 35). Every price, the weapons' too, is in one table,
+  `pet`, or none): Hamster, Abekat (the pack's monkey, named so as a hero is "Abe", as the owner chose), Æsel,
+  Panda, Hest and Dino (its T. rex), priced in four steps as the owner chose: hamster and
+  abekat 20, donkey and panda 25, horse 30, dino 35. Every price, the weapons' too, is in one table,
   `prices` in `shop.ts`, and the tests read them from there. A creature is either friend or foe,
   so no pet is one the game fights or the story plans as a foe (no cat, hen, parrot, owl, fox,
   pig, lizard, raccoon or dog), which `pets.test.ts` checks against the monsters' and the

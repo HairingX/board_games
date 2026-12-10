@@ -389,7 +389,7 @@ const da = {
     of: (name: string) => `${genitive('da', name)} kæledyr`,
     names: {
       hamster: 'Hamster',
-      abe: 'Abe',
+      abekat: 'Abekat',
       æsel: 'Æsel',
       panda: 'Panda',
       hest: 'Hest',
@@ -398,7 +398,7 @@ const da = {
     /** Each pet as the one taken along. */
     the: {
       hamster: 'hamsteren',
-      abe: 'aben',
+      abekat: 'abekatten',
       æsel: 'æslet',
       panda: 'pandaen',
       hest: 'hesten',
@@ -783,7 +783,7 @@ export const text: Translations<typeof da> = {
       of: (name) => `${genitive('en', name)} pet`,
       names: {
         hamster: 'Hamster',
-        abe: 'Monkey',
+        abekat: 'Little monkey',
         æsel: 'Donkey',
         panda: 'Panda',
         hest: 'Horse',
@@ -791,7 +791,7 @@ export const text: Translations<typeof da> = {
       },
       the: {
         hamster: 'the hamster',
-        abe: 'the monkey',
+        abekat: 'the little monkey',
         æsel: 'the donkey',
         panda: 'the panda',
         hest: 'the horse',

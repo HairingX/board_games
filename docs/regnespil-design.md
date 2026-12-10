@@ -156,9 +156,10 @@ From `docs/regnespil-research.md` and the wider literature on games for learning
 - **Decided (owner, December 2026).** "Kæledyr i butikken": pets are bought in the shop and kept
   for good on the player's profile, one along at a time or none; only looks, never an advantage
   in a fight. Built: a shelf of its own beside the weapons ("Våben", "Kæledyr"), the wares and
-  their buying and using one catalogue in `shop.ts` for every kind; the pets Hamster, Abe (a
-  monkey), Æsel, Panda, Hest and Dino. **Proposed, not decided:** their prices in four steps,
-  20, 25, 30 and 35 coins (hamster and monkey 20, donkey 25, panda and horse 30, dino 35), so
+  their buying and using one catalogue in `shop.ts` for every kind; the pets Hamster, Abekat (a
+  monkey, so it is not taken for the hero "Abe"), Æsel, Panda, Hest and Dino. **Decided:** their
+  prices in four steps, 20, 25, 30 and 35 coins (hamster and abekat 20, donkey and panda 25,
+  horse 30, dino 35), so
   a pet is saved up for over a chapter or two; every price, the weapons' too, is one table
   (`prices` in `shop.ts`), so a change is one edit. A creature is either a friend or a foe,
   never both, so no pet is one the fights or the planned chapters use as a monster (cat, hen,

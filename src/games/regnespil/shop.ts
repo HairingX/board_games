@@ -46,7 +46,7 @@ export const prices: {
   readonly pets: Readonly<Record<Pet, number>>;
 } = {
   weapons: { kølle: 0, spyd: 20, bue: 30, tryllestav: 40, sværd: 60, flammesværd: 100 },
-  pets: { hamster: 20, abe: 20, æsel: 25, panda: 30, hest: 30, dino: 35 },
+  pets: { hamster: 20, abekat: 20, æsel: 25, panda: 25, hest: 30, dino: 35 },
 };
 
 /** Everything the shop sells, by its shelf. */

@@ -195,18 +195,18 @@ describe('Shop', () => {
   });
 
   it('takes a pet owned along, and says what a pet too dear lacks', () => {
-    const { changed } = open(undefined, false, undefined, 'pets', cost.hamster + cost.abe);
+    const { changed } = open(undefined, false, undefined, 'pets', cost.hamster + cost.abekat);
     fireEvent.click(ware('Hamster'));
     fireEvent.click(screen.getByRole('button', { name: /^Køb hamster/ }));
-    fireEvent.click(ware('Abe'));
-    fireEvent.click(screen.getByRole('button', { name: /^Køb abe/ }));
+    fireEvent.click(ware('Abekat'));
+    fireEvent.click(screen.getByRole('button', { name: /^Køb abekat/ }));
     expect(ware('Hamster')).toHaveAccessibleName('Hamster, Din');
     fireEvent.click(ware('Hamster'));
     fireEvent.click(screen.getByRole('button', { name: 'Tag hamsteren med' }));
     expect(changed).toHaveBeenLastCalledWith(0, {
       ...fars,
       coins: 0,
-      pets: ['hamster', 'abe'],
+      pets: ['hamster', 'abekat'],
       pet: 'hamster',
     });
     expect(screen.getByRole('status')).toHaveTextContent('Far har hamsteren med');

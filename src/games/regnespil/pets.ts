@@ -23,7 +23,7 @@ import { tile, type Act, type Facing, type Figure } from '../../lib/scene/scene'
  */
 
 /** The pets, from the cheapest to the dearest, as the shop and the setup show them. */
-export const pets = ['hamster', 'abe', 'æsel', 'panda', 'hest', 'dino'] as const;
+export const pets = ['hamster', 'abekat', 'æsel', 'panda', 'hest', 'dino'] as const;
 export type Pet = (typeof pets)[number];
 
 export function isPet(value: unknown): value is Pet {
@@ -33,7 +33,7 @@ export function isPet(value: unknown): value is Pet {
 /** Each pet's portrait, as the shop and the setup show it. */
 export const petFaces: Readonly<Record<Pet, string>> = {
   hamster: hamsterFace,
-  abe: monkeyFace,
+  abekat: monkeyFace,
   æsel: donkeyFace,
   panda: pandaFace,
   hest: horseFace,
@@ -46,7 +46,7 @@ const sheetOf = (pet: Pet) => `pet-${pet}` as const;
 /** Each pet's sprite sheet, by its name in a scene, to be added to the scenes' sheets. */
 export const petSheets: Readonly<Record<ReturnType<typeof sheetOf>, string>> = {
   'pet-hamster': hamster,
-  'pet-abe': monkey,
+  'pet-abekat': monkey,
   'pet-æsel': donkey,
   'pet-panda': panda,
   'pet-hest': horse,
@@ -60,7 +60,7 @@ export const petSheets: Readonly<Record<ReturnType<typeof sheetOf>, string>> = {
  */
 const looks: Readonly<Record<Pet, Figure['big']>> = {
   hamster: { width: 15, height: 15, frames: 2, faces: 'right' },
-  abe: { width: 16, height: 16, frames: 2, faces: 'right' },
+  abekat: { width: 16, height: 16, frames: 2, faces: 'right' },
   æsel: { width: 23, height: 16, frames: 2, faces: 'right' },
   panda: undefined,
   hest: { width: 23, height: 16, frames: 2, faces: 'right' },
