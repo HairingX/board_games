@@ -1,0 +1,51 @@
+import { describe, expect, it } from 'vitest';
+import { clearingSheets } from './clearing';
+import { faces as monsterFaces } from './art';
+import { monsters } from './monsters';
+import { isPet, petFaces, petFigure, pets, petSheets } from './pets';
+
+describe('pets', () => {
+  it('are told apart from anything else saved', () => {
+    expect(pets.every(isPet)).toBe(true);
+    expect(isPet('kat')).toBe(false);
+    expect(isPet(undefined)).toBe(false);
+  });
+
+  it('each have a portrait and a sprite sheet', () => {
+    expect(Object.keys(petFaces)).toEqual([...pets]);
+    expect(Object.keys(petSheets)).toEqual(pets.map((pet) => `pet-${pet}`));
+  });
+
+  it('are never a creature the heroes fight: a creature is either a friend or a foe', () => {
+    const foes = new Set<string>([
+      ...Object.values(clearingSheets),
+      ...Object.values(monsterFaces),
+      ...Object.values(monsters).flatMap((monster) => Object.values(monster.face)),
+    ]);
+    for (const sheet of Object.values(petSheets)) expect(foes.has(sheet)).toBe(false);
+    for (const face of Object.values(petFaces)) expect(foes.has(face)).toBe(false);
+  });
+
+  it('stand with their feet on the ground a 16-pixel figure stands on, facing as told', () => {
+    // The hamster's frames are a pixel lower than a figure's.
+    expect(petFigure('hamster', { x: 10, y: 20 }, 'right')).toEqual({
+      sheet: 'pet-hamster',
+      x: 10,
+      y: 21,
+      facing: 'right',
+      doing: 'standing',
+      big: { width: 15, height: 15, frames: 2, faces: 'right' },
+    });
+    expect(petFigure('hest', { x: 10, y: 20 }, 'right').y).toBe(20);
+    // The dinosaur is one of the pack's 16-pixel figures, a column for each way it faces.
+    const dino = petFigure('dino', { x: 10, y: 20 }, 'up', [{ kind: 'cheer', at: 2 }]);
+    expect(dino).toEqual({
+      sheet: 'pet-dino',
+      x: 10,
+      y: 20,
+      facing: 'up',
+      doing: 'standing',
+      acts: [{ kind: 'cheer', at: 2 }],
+    });
+  });
+});

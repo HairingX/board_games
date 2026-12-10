@@ -1,18 +1,28 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useId, useState, type ReactNode } from 'react';
 import type { Profile } from '../../family/family';
 import { formatNumber } from '../../i18n/format';
 import { useLocale, useMessages } from '../../i18n/I18n';
 import { sound as defaultSound, type SoundEngine } from '../../lib/sound/engine';
 import { common } from '../../ui/text';
 import { pedlarFace, shopPicture, topFrames, weaponPictures } from './art';
+import { petFaces } from './pets';
 import type { Land } from './forest';
 import { clearingSheets } from './clearing';
 import { heroFaces } from './heroes';
 import type { PlayerSettings } from './players';
-import { buy, lacking, standingOf, wear } from './shop';
+import {
+  buy,
+  catalogue,
+  lacking,
+  shelves,
+  standingOf,
+  use,
+  type Kind,
+  type Shelf,
+  type Standing,
+} from './shop';
 import { sounds } from './sounds';
 import { text } from './text';
-import { prices, weapons, type Weapon } from './weapons';
 import './regnespil.css';
 
 interface Props {
@@ -22,6 +32,8 @@ interface Props {
   onChange: (index: number, settings: PlayerSettings) => void;
   /** Who shops first, by their place among the players. */
   first?: number;
+  /** The shelf the shop opens on: the weapons, or the pets. */
+  firstShelf?: Shelf;
   onBack: () => void;
   /**
    * The pedlar met on the road, if it is his: the shop then wears his face and the land's look,
@@ -30,6 +42,44 @@ interface Props {
   pedlar?: { land: Land; onLeave: () => void };
   aside?: ReactNode;
   sound?: SoundEngine;
+}
+
+/** How a ware is shown: its picture in its frame, its name, and the words for using it. */
+interface Shown {
+  picture: ReactNode;
+  /** The class of the frame its picture stands in. */
+  frame: string;
+  name: string;
+  /** The big button's words for taking one owned into use, and what is said once it is. */
+  useLabel: string;
+  using: string;
+}
+
+/** A ware on a shelf, whichever kind: how it stands for the shopper, and what buying it does. */
+interface Ware extends Shown {
+  key: string;
+  standing: Standing;
+  price: number;
+  lacking: number;
+  buy: () => PlayerSettings;
+  use: () => PlayerSettings;
+}
+
+/** Each ware on a shelf, as it stands for a player, shown as `show` shows it. */
+function waresOf<Kept extends string>(
+  own: PlayerSettings,
+  kind: Kind<Kept>,
+  show: (ware: Kept) => Shown,
+): Ware[] {
+  return kind.wares.map((ware) => ({
+    key: ware,
+    ...show(ware),
+    standing: standingOf(own, kind, ware),
+    price: kind.prices[ware],
+    lacking: lacking(own, kind, ware),
+    buy: () => buy(own, kind, ware),
+    use: () => use(own, kind, ware),
+  }));
 }
 
 /** A coin from the pack, beside a price or in a purse. */
@@ -41,17 +91,19 @@ function Coin() {
 
 /**
  * The shop, as the owner asked: opened whenever the players like, from the map or the setup.
- * Whoever shops is chosen by their hero, with their purse; the weapons stand on the counter,
- * from the cheapest, each with its price, those the purse cannot pay for yet greyed, those
- * owned marked. A weapon is picked, and then the big button buys it, or takes one owned into
- * the hero's hands, so a stray tap never spends a coin. A weapon bought is kept for good and
- * used at once, as it was bought to be tried.
+ * Whoever shops is chosen by their hero, with their purse; on two shelves, each its picture
+ * first, the weapons and the pets stand on the counter, from the cheapest, each with its price,
+ * those the purse cannot pay for yet greyed, those owned marked. A ware is picked, and then the
+ * big button buys it, or takes one owned into the hero's hands or along with them, so a stray
+ * tap never spends a coin. What is bought is kept for good and used at once, as it was bought to
+ * be tried.
  */
 export function Shop({
   players,
   settings,
   onChange,
   first = 0,
+  firstShelf = 'weapons',
   onBack,
   pedlar,
   aside,
@@ -61,9 +113,12 @@ export function Shop({
   const c = useMessages(common);
   const locale = useLocale();
   const [who, setWho] = useState(first);
-  const [picked, setPicked] = useState<Weapon>();
-  /** What was just done, said to screen readers and shown by a hop of the weapon. */
-  const [done, setDone] = useState<{ weapon: Weapon; said: string }>();
+  const [shelf, setShelf] = useState<Shelf>(firstShelf);
+  const counter = useId();
+  /** The ware picked on the shelf shown, by its key. */
+  const [picked, setPicked] = useState<string>();
+  /** What was just done, said to screen readers and shown by a hop of the ware. */
+  const [done, setDone] = useState<{ ware: string; said: string }>();
 
   useEffect(() => {
     void sound.prepareEffects([sounds.coin.url, sounds.choose.url]);
@@ -71,7 +126,6 @@ export function Shop({
 
   const shopper = players[who] as Profile;
   const own = settings[who] as PlayerSettings;
-  const name = (weapon: Weapon) => t.weapons[weapon];
 
   const purse = (player: Profile, coins: number) => (
     <span className="rs-player-purse" role="img" aria-label={t.purse(player.name, coins)}>
@@ -80,56 +134,74 @@ export function Shop({
     </span>
   );
 
-  /** The big button, for the weapon picked: buy it, use it, or what is lacking. */
-  const action = (weapon: Weapon) => {
-    const standing = standingOf(own, weapon);
-    if (standing === 'affordable') {
+  /** What is on the shelf shown: each ware with its picture, name, standing and price. */
+  const wares: readonly Ware[] =
+    shelf === 'weapons'
+      ? waresOf(own, catalogue.weapons, (weapon) => ({
+          picture: <img src={weaponPictures[weapon]} alt="" />,
+          frame: 'weapon-picture',
+          name: t.weapons[weapon],
+          useLabel: t.shop.use(t.weapons[weapon]),
+          using: t.shop.using(shopper.name, t.weapons[weapon]),
+        }))
+      : waresOf(own, catalogue.pets, (pet) => ({
+          picture: <img src={petFaces[pet]} alt="" />,
+          frame: 'pet-picture',
+          name: t.pets.names[pet],
+          useLabel: t.pets.take(t.pets.the[pet]),
+          using: t.pets.along(shopper.name, t.pets.the[pet]),
+        }));
+
+  /** The big button, for the ware picked: buy it, use it, or what is lacking. */
+  const action = (ware: Ware) => {
+    if (ware.standing === 'affordable') {
       return (
         <button
           type="button"
           className="rs-button rs-shop-action"
           onClick={() => {
-            onChange(who, buy(own, weapon));
-            setDone({ weapon, said: t.shop.bought(shopper.name, name(weapon)) });
+            onChange(who, ware.buy());
+            setDone({ ware: ware.key, said: t.shop.bought(shopper.name, ware.name) });
             void sound.effect(sounds.coin.url, sounds.coin.gain);
           }}
         >
-          {t.shop.buy(name(weapon))}{' '}
-          <span className="rs-shop-price" role="img" aria-label={t.shop.price(prices[weapon])}>
+          {t.shop.buy(ware.name)}{' '}
+          <span className="rs-shop-price" role="img" aria-label={t.shop.price(ware.price)}>
             <Coin />
-            <span aria-hidden="true">{formatNumber(locale, prices[weapon])}</span>
+            <span aria-hidden="true">{formatNumber(locale, ware.price)}</span>
           </span>
         </button>
       );
     }
-    if (standing === 'owned') {
+    if (ware.standing === 'owned') {
       return (
         <button
           type="button"
           className="rs-button rs-shop-action"
           onClick={() => {
-            onChange(who, wear(own, weapon));
-            setDone({ weapon, said: t.shop.using(shopper.name, name(weapon)) });
+            onChange(who, ware.use());
+            setDone({ ware: ware.key, said: ware.using });
             void sound.effect(sounds.choose.url, sounds.choose.gain);
           }}
         >
-          {t.shop.use(name(weapon))}
+          {ware.useLabel}
         </button>
       );
     }
     return (
       <button type="button" className="rs-button rs-shop-action" disabled>
-        {standing === 'worn' ? (
+        {ware.standing === 'worn' ? (
           <>
             <span aria-hidden="true">✓ </span>
             {t.shop.chosen}
           </>
         ) : (
-          t.shop.lacking(lacking(own, weapon))
+          t.shop.lacking(ware.lacking)
         )}
       </button>
     );
   };
+  const chosen = wares.find((ware) => ware.key === picked);
 
   return (
     <section className="rs-fight rs-shop">
@@ -183,55 +255,75 @@ export function Shop({
             </div>
           </div>
         )}
-        <ul className="rs-wares">
-          {weapons.map((weapon) => {
-            const standing = standingOf(own, weapon);
-            const tag =
-              standing === 'worn'
-                ? t.shop.chosen
-                : standing === 'owned'
-                  ? t.shop.owned
-                  : t.shop.price(prices[weapon]);
-            return (
-              <li key={weapon}>
-                <button
-                  type="button"
-                  className="rs-ware"
-                  aria-pressed={picked === weapon}
-                  aria-label={`${name(weapon)}, ${tag}`}
-                  data-standing={standing}
-                  data-hop={done?.weapon === weapon}
-                  onClick={() => {
-                    setPicked(weapon);
-                    setDone(undefined);
-                    void sound.effect(sounds.choose.url, sounds.choose.gain);
-                  }}
-                >
-                  <span className="weapon-picture">
-                    <img src={weaponPictures[weapon]} alt="" />
-                  </span>
-                  <span className="rs-ware-name" aria-hidden="true">
-                    {name(weapon)}
-                  </span>
-                  <span className="rs-ware-tag" aria-hidden="true">
-                    {standing === 'worn' || standing === 'owned' ? (
-                      <>
-                        {standing === 'worn' && '✓ '}
-                        {tag}
-                      </>
-                    ) : (
-                      <>
-                        <Coin />
-                        {formatNumber(locale, prices[weapon])}
-                      </>
-                    )}
-                  </span>
-                </button>
-              </li>
-            );
-          })}
-        </ul>
-        {picked && action(picked)}
+        <div className="rs-shelves" role="tablist" aria-label={t.pets.shelvesLabel}>
+          {shelves.map((one) => (
+            <button
+              key={one}
+              type="button"
+              role="tab"
+              className="rs-shelf"
+              data-shelf={one}
+              aria-selected={shelf === one}
+              aria-controls={counter}
+              onClick={() => {
+                setShelf(one);
+                setPicked(undefined);
+                setDone(undefined);
+              }}
+            >
+              <img src={one === 'weapons' ? weaponPictures.sværd : petFaces.hamster} alt="" />
+              {t.pets.shelves[one]}
+            </button>
+          ))}
+        </div>
+        <div role="tabpanel" id={counter} aria-label={t.pets.shelves[shelf]}>
+          <ul className="rs-wares">
+            {wares.map((ware) => {
+              const tag =
+                ware.standing === 'worn'
+                  ? t.shop.chosen
+                  : ware.standing === 'owned'
+                    ? t.shop.owned
+                    : t.shop.price(ware.price);
+              return (
+                <li key={ware.key}>
+                  <button
+                    type="button"
+                    className="rs-ware"
+                    aria-pressed={picked === ware.key}
+                    aria-label={`${ware.name}, ${tag}`}
+                    data-standing={ware.standing}
+                    data-hop={done?.ware === ware.key}
+                    onClick={() => {
+                      setPicked(ware.key);
+                      setDone(undefined);
+                      void sound.effect(sounds.choose.url, sounds.choose.gain);
+                    }}
+                  >
+                    <span className={ware.frame}>{ware.picture}</span>
+                    <span className="rs-ware-name" aria-hidden="true">
+                      {ware.name}
+                    </span>
+                    <span className="rs-ware-tag" aria-hidden="true">
+                      {ware.standing === 'worn' || ware.standing === 'owned' ? (
+                        <>
+                          {ware.standing === 'worn' && '✓ '}
+                          {tag}
+                        </>
+                      ) : (
+                        <>
+                          <Coin />
+                          {formatNumber(locale, ware.price)}
+                        </>
+                      )}
+                    </span>
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+        {chosen && action(chosen)}
         {pedlar && (
           <button type="button" className="rs-button rs-shop-leave" onClick={pedlar.onLeave}>
             {t.shop.leave} <span aria-hidden="true">›</span>

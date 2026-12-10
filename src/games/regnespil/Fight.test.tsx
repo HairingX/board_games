@@ -36,8 +36,9 @@ afterEach(() => {
 
 /** A fight with the sums made the same every time: at level 1 "1 + 1", at level 7 "12 · 2". */
 function open(
-  chosen: readonly (Omit<PlayerSettings, 'hero' | 'coins' | 'weapon' | 'owned' | 'economy'> &
-    Partial<PlayerSettings>)[] = [{ level: 1, difficulty: 'mellem' }],
+  chosen: readonly (Pick<PlayerSettings, 'level' | 'difficulty'> & Partial<PlayerSettings>)[] = [
+    { level: 1, difficulty: 'mellem' },
+  ],
   players: readonly Profile[] = [mille],
   saved: SavedFight | null = null,
   foe?: Foe,
@@ -50,6 +51,8 @@ function open(
     weapon: 'sværd',
     coins: 0,
     economy,
+    pets: [],
+    pet: undefined,
     ...one,
   }));
   const onCoins = vi.fn<(gains: readonly number[]) => void>();
@@ -773,6 +776,8 @@ describe('Fight', () => {
             hero: 'Samurai',
             coins: 0,
             economy,
+            pets: [],
+            pet: undefined,
           },
         ]}
         saved={null}

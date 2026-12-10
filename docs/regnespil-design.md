@@ -142,7 +142,7 @@ From `docs/regnespil-research.md` and the wider literature on games for learning
   som helst. Anden gennemgang måske det billigste." Prices: spear 20, bow 30, wand 40, sword 60,
   flame sword 100, so the first time through buys nothing, the second the spear, and the flame
   sword takes some seven. Small numbers, as children count coins, rather than thousands; all of
-  it is a table to tune (`rewards`, `prices`). The purses filled and weapons bought under the
+  it is a table to tune (`rewards`, `prices` in `shop.ts`). The purses filled and weapons bought under the
   old prices start afresh, once, with the club, as the owner chose over keeping them ("ellers
   så spiller de jo kun 3 gange, så er de færdige"): the one exception to nothing bought being
   taken away, made by the list of prices a profile was filled under (`economy`).
@@ -153,6 +153,20 @@ From `docs/regnespil-research.md` and the wider literature on games for learning
   difficulty again on the level step.
 - **Decided (owner, December 2026).** "Prøv dele af spillet" is only for trying parts of the
   game, a pure test: nothing of it is kept, neither the fight tried nor its coins.
+- **Decided (owner, December 2026).** "Kæledyr i butikken": pets are bought in the shop and kept
+  for good on the player's profile, one along at a time or none; only looks, never an advantage
+  in a fight. Built: a shelf of its own beside the weapons ("Våben", "Kæledyr"), the wares and
+  their buying and using one catalogue in `shop.ts` for every kind; the pets Hamster, Abe (a
+  monkey), Æsel, Panda, Hest and Dino. **Proposed, not decided:** their prices in four steps,
+  20, 25, 30 and 35 coins (hamster and monkey 20, donkey 25, panda and horse 30, dino 35), so
+  a pet is saved up for over a chapter or two; every price, the weapons' too, is one table
+  (`prices` in `shop.ts`), so a change is one edit. A creature is either a friend or a foe,
+  never both, so no pet is one the fights or the planned chapters use as a monster (cat, hen,
+  parrot, owl, fox, pig, axolotl, and the lizard, of chapter 3's salamander's family) or the
+  raccoon of the story's cast. The
+  setup has a row of the pets owned (with "Intet") ending at the shop's pets; the pet along
+  walks behind the heroes on the map. Still to come: the pets in fights, placed with the friend
+  dog as companions in one place, and in the films, which are staged shot by shot.
 
 ## 4. Progression
 

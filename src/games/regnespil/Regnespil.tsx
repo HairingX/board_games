@@ -41,6 +41,7 @@ import { Listening } from './Listening';
 import type { Foe } from './monsters';
 import { reviveSettings, startAt, type PlayerSettings } from './players';
 import { RegnespilLevelStep, Setup } from './Setup';
+import type { Shelf } from './shop';
 import { Shop } from './Shop';
 import { music, type Mixed } from './sounds';
 import { rewards } from './battle';
@@ -71,6 +72,9 @@ export const adventurePlace = 'eventyr';
  * opened from its map, so the way back leads where it was opened.
  */
 export const shopPlace = 'butik';
+
+/** The shop's place on its pets' shelf, after the player whose purse pays first. */
+export const petsPlace = 'kaeledyr';
 
 /** A new journey's seed, from which its fights and chests are drawn. */
 const newSeed = () => Math.floor(Math.random() * seeds);
@@ -215,12 +219,13 @@ export default function Regnespil({ players, saveKey, place, go }: GameProps) {
    * The shop, with whose purse pays first, and the way back to where it was opened; or the
    * pedlar's on the road, left to go on.
    */
-  const shop = (first: number, onBack: () => void, onLeave?: () => void) => (
+  const shop = (first: number, onBack: () => void, onLeave?: () => void, shelf?: Shelf) => (
     <Shop
       players={players}
       settings={settings}
       onChange={change}
       first={first}
+      {...(shelf ? { firstShelf: shelf } : {})}
       onBack={onBack}
       {...(onLeave ? { pedlar: { land, onLeave } } : {})}
       aside={aside}
@@ -320,6 +325,7 @@ export default function Regnespil({ players, saveKey, place, go }: GameProps) {
           <JourneyMap
             journey={current}
             heroes={heroes}
+            pets={settings.map((one) => one.pet)}
             onGo={(step) => {
               saveJourney(walkTo(current, step));
             }}
@@ -367,6 +373,8 @@ export default function Regnespil({ players, saveKey, place, go }: GameProps) {
           players.findIndex((player) => player.id === place[1]),
         ),
         back,
+        undefined,
+        place[2] === petsPlace ? 'pets' : 'weapons',
       );
     case fightPlace: {
       const foe: Foe = place[1] === bossPlace ? 'giantSlime' : 'slime';
@@ -430,8 +438,8 @@ export default function Regnespil({ players, saveKey, place, go }: GameProps) {
           onListen={() => {
             go([listeningPlace]);
           }}
-          onShop={(player) => {
-            go([shopPlace, player.id]);
+          onShop={(player, shelf) => {
+            go(shelf === 'pets' ? [shopPlace, player.id, petsPlace] : [shopPlace, player.id]);
           }}
         />
       );

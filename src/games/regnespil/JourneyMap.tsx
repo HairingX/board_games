@@ -15,6 +15,7 @@ import { common } from '../../ui/text';
 import { shopPicture, topFrames } from './art';
 import { sceneries } from './forest';
 import { heroFaces, type Hero } from './heroes';
+import type { Pet } from './pets';
 import { fullHealth, healthOf } from './battle';
 import { Hearts } from './Hearts';
 import {
@@ -38,6 +39,8 @@ interface Props {
   journey: Journey;
   /** The players' heroes, the first leading the way on the map. */
   heroes: readonly Hero[];
+  /** Each player's pet along, in the heroes' order, walking at their hero's heels. */
+  pets?: readonly (Pet | undefined)[];
   /** Goes on to a step ahead, once the heroes have walked there. */
   onGo: (step: string) => void;
   /** Opens the shop, whenever the players like. */
@@ -51,6 +54,9 @@ interface Props {
 }
 
 const pageClock = () => performance.now() / 1000;
+
+/** No pets along, the same every time, so the map is not drawn afresh for nothing. */
+const none: readonly (Pet | undefined)[] = [];
 
 /**
  * The journey's map, as the owner asked, so it is plain the adventure is under way, where the
@@ -67,6 +73,7 @@ const pageClock = () => performance.now() / 1000;
 export function JourneyMap({
   journey,
   heroes,
+  pets = none,
   onGo,
   onShop,
   onBack,
@@ -81,8 +88,8 @@ export function JourneyMap({
   const chapter = chapterOf(journey);
   const goal = t.map.goal[chapter.id];
   const scene = useMemo(
-    () => mapScene(journey, heroes, walk, chapter),
-    [journey, heroes, walk, chapter],
+    () => mapScene(journey, heroes, walk, chapter, pets),
+    [journey, heroes, walk, chapter, pets],
   );
   const px = (pixels: number) => `calc(var(--px) * ${String(pixels)})`;
 

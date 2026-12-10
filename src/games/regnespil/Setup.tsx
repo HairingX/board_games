@@ -9,18 +9,21 @@ import { seeded } from '../../lib/random';
 import { GameHeader } from '../../ui/GameHeader';
 import { GameName } from '../../ui/GameName';
 import { about } from './about';
+import { weaponPictures } from './art';
 import { clearingSheets } from './clearing';
 import type { Difficulty } from './difficulty';
 import { DifficultyPicker } from './DifficultyPicker';
 import { HeroPicker } from './HeroPicker';
 import { LevelStepper } from './LevelStepper';
+import { OwnedPicker } from './OwnedPicker';
+import { petFaces } from './pets';
 import { guides, levels, type Level } from './levels';
 import type { Foe } from './monsters';
 import type { PlayerSettings } from './players';
+import { catalogue, use, type Shelf } from './shop';
 import { SumView } from './SumView';
 import { makeTask } from './tasks';
 import { text } from './text';
-import { WeaponPicker } from './WeaponPicker';
 import './regnespil.css';
 
 /**
@@ -99,8 +102,8 @@ interface Props {
   onStart: (foe: Foe) => void;
   /** Opens the sounds to compare, while the game's sounds are being chosen. */
   onListen: () => void;
-  /** Opens the shop, this player's purse paying first. */
-  onShop: (player: Profile) => void;
+  /** Opens the shop, this player's purse paying first, on its weapons or its pets. */
+  onShop: (player: Profile, shelf: Shelf) => void;
   /** Shown at the right of the header: the sound's levels. */
   aside: ReactNode;
 }
@@ -108,7 +111,8 @@ interface Props {
 /**
  * Before the adventure: each player's own level for the sums and how hard their fights are,
  * chosen by hand on the level step the first time and kept on their profile after, the weapon
- * they attack with, from those they own, with the shop at the row's end, and the hero they are.
+ * they attack with, from those they own, with the shop at the row's end, the hero they are, and
+ * the pet that goes with them, from those they own or none, the shop again at the row's end.
  */
 export function Setup({
   players,
@@ -166,15 +170,23 @@ export function Setup({
                   onChange(index, { ...own, difficulty });
                 }}
               />
-              <WeaponPicker
-                name={player.name}
-                owned={own.owned}
-                weapon={own.weapon}
+              <OwnedPicker
+                label={t.weaponOf(player.name)}
+                owned={own.owned.map((weapon) => ({
+                  id: weapon,
+                  picture: weaponPictures[weapon],
+                  frame: 'weapon-picture',
+                  name: t.weapons[weapon],
+                }))}
+                chosen={own.weapon}
                 onChange={(weapon) => {
-                  onChange(index, { ...own, weapon });
+                  onChange(index, use(own, catalogue.weapons, weapon));
                 }}
-                onShop={() => {
-                  onShop(player);
+                shop={{
+                  label: t.shop.openFor(player.name),
+                  onOpen: () => {
+                    onShop(player, 'weapons');
+                  },
                 }}
               />
               <HeroPicker
@@ -182,6 +194,26 @@ export function Setup({
                 hero={own.hero}
                 onChange={(hero) => {
                   onChange(index, { ...own, hero });
+                }}
+              />
+              <OwnedPicker
+                label={t.pets.of(player.name)}
+                owned={own.pets.map((pet) => ({
+                  id: pet,
+                  picture: petFaces[pet],
+                  frame: 'pet-picture',
+                  name: t.pets.names[pet],
+                }))}
+                chosen={own.pet}
+                none={t.pets.none}
+                onChange={(pet) => {
+                  onChange(index, use(own, catalogue.pets, pet));
+                }}
+                shop={{
+                  label: t.pets.openFor(player.name),
+                  onOpen: () => {
+                    onShop(player, 'pets');
+                  },
                 }}
               />
             </li>
