@@ -7,12 +7,17 @@ import {
   filmLength,
   films,
   filmSheets,
+  goldEpilogue,
+  goldPrologue,
+  lever,
   prologue,
+  slidBack,
   restFilm,
   tumbledBack,
   washedAway,
   type Shot,
 } from './film';
+import { silverFrames } from './monsters';
 import { sounds } from './sounds';
 import { text } from './text';
 
@@ -28,8 +33,12 @@ const every = [
   ...caveEpilogue,
   ...washedAway,
   ...tumbledBack,
+  ...goldPrologue,
+  ...goldEpilogue,
+  ...slidBack,
   ...restFilm('copper'),
   ...restFilm('silver'),
+  ...restFilm('gold'),
 ];
 
 describe('the films', () => {
@@ -131,10 +140,63 @@ describe('the films', () => {
     expect(wheel.effects?.some((effect) => effect.sheet === 'mill')).toBe(true);
     expect(
       caveEpilogue.flatMap((shot) => shot.bubbles.map((bubble) => bubble.pictures.length)),
-    ).toEqual([3]);
+    ).toEqual([2]);
     // The hero throws the stick, freed from the wheel in the fight, for the silver dog to fetch.
     const fetch = (caveEpilogue[0] as Shot).scene(100, ['Knight']);
     expect(fetch.effects?.some((effect) => effect.sheet === 'stick' && effect.arc)).toBe(true);
+  });
+
+  it('film the third chapter in the deep halls, the silver dog staying home and the gold dog calm', () => {
+    // The silver dog wags the heroes off by the stair, and only the copper dog comes.
+    const stairs = (goldPrologue[0] as Shot).scene(100, ['Knight']);
+    const silver = stairs.figures.find((figure) => figure.sheet === 'silverDog');
+    // On the floor at the stair's foot, not up in the wall, where the wall hid it.
+    const stair = stairs.effects?.find((effect) => effect.sheet === 'element');
+    expect((silver?.y ?? 0) + silverFrames.height).toBe((stair?.y ?? 0) + (stair?.height ?? 0));
+    expect(silver?.sign?.sheet).toBe('heart');
+    expect(silver?.acts?.every((act) => act.kind === 'cheer')).toBe(true);
+    expect(stairs.figures.some((figure) => figure.sheet === 'dog')).toBe(true);
+    // Far off a golden glow, at night; the gold hall's lanterns all burn again at the end.
+    expect((goldPrologue[1] as Shot).scene(100, ['Knight']).light).toBe('night');
+    const calm = (goldEpilogue[0] as Shot).scene(100, ['Knight']);
+    expect(calm.effects?.filter((effect) => effect.sheet === 'fire').length).toBeGreaterThanOrEqual(
+      3,
+    );
+    // The gold dog shows only the next chapter's goal: on, to the tinderbox's flame.
+    expect(
+      goldEpilogue.flatMap((shot) => shot.bubbles.map((bubble) => bubble.pictures.length)),
+    ).toEqual([2]);
+  });
+
+  it('send the heroes back down a slide, the copper dog stepping on a lever, with nothing sudden', () => {
+    const shot = slidBack[0] as Shot;
+    expect(shot.shake).toBeUndefined();
+    expect(slidBack.every((one) => one.shake === undefined)).toBe(true);
+    const scene = shot.scene(100, ['Knight', 'Samurai']);
+    const plates = (at: number) =>
+      drawScene(scene, at)
+        .filter((draw) => draw.sheet === 'dungeon')
+        .map((draw) => draw.cut.x);
+    // The lever's plate is up until the dog steps on it, then pressed.
+    expect(plates(100.5)).toEqual([0]);
+    expect(plates(100 + lever.press + 0.1)).toEqual([16]);
+    // No click, rumble or crash anywhere in it.
+    for (const sound of ['clang', 'rumble', 'crackle'])
+      for (const one of slidBack)
+        expect(one.cues).not.toContainEqual(expect.objectContaining({ sound }));
+    // They slide out at the fork, glad, as a slab slides across the slide behind them.
+    const out = (slidBack[1] as Shot).scene(100, ['Knight']);
+    expect(out.effects?.some((effect) => effect.sheet === 'rockfall')).toBe(false);
+    const slabs = (at: number) =>
+      drawScene(out, at)
+        .filter((draw) => draw.sheet === 'dungeon' && draw.cut.x === 128 && draw.cut.y === 48)
+        .map((draw) => draw.x);
+    expect(slabs(100.3)).toEqual([]);
+    const sliding = slabs(100.9);
+    const shut = slabs(102);
+    expect(sliding).toHaveLength(1);
+    expect(shut).toEqual([2]);
+    expect(sliding[0]).toBeLessThan(2);
   });
 
   it('sweep the heroes and their dog away in the stream, wherever they stood', () => {

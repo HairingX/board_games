@@ -64,6 +64,8 @@ const filmVoices = {
   dog: voices.dog,
   silverDog: voices.troll,
   bat: voices.fairy,
+  goldDog: voices.giant,
+  mouse: voices.fairy,
 } as const;
 
 /**

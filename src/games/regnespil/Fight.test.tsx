@@ -8,8 +8,8 @@ import { sound, SoundEngine } from '../../lib/sound/engine';
 import { voices } from '../../lib/sound/voices';
 import { motionTokens } from '../../ui/motion';
 import { faces, weaponPictures } from './art';
-import { shooting } from './beats';
-import { giantSlime, silverDog, type Foe } from './monsters';
+import { phaseSeconds, shooting } from './beats';
+import { giantSlime, goldDog, silverDog, type Foe } from './monsters';
 import { Fight } from './Fight';
 import { monsterName } from './names';
 import { text } from './text';
@@ -684,14 +684,15 @@ describe('Fight', () => {
       fight: { ...atWheel.fight, lives: 3, shield: 3, shieldRaised: true, round: 3 },
     };
     const wheel = open([{ level: 1, difficulty: 'let' }], [mille], stuck);
-    expect(screen.getByRole('img', { name: 'Hak, før pinden er fri: 3' })).toHaveAttribute(
-      'data-ward',
-      'wheel',
-    );
+    expect(
+      screen
+        .getByRole('img', { name: 'Hak, før pinden er fri: 3' })
+        .style.getPropertyValue('--piece'),
+    ).toBe('var(--pixel-wood)');
     expect(
       screen.getByLabelText('Rigtigt: møllehjulet drejer et hak, så pinden kommer fri'),
     ).toBeInTheDocument();
-    expect(wheel.container.querySelector('.rs-stake-wheel')).toBeInTheDocument();
+    expect(wheel.container.querySelector('.rs-stake-ward')).toHaveStyle({ width: '34px' });
     await choose('2');
     expect(screen.getByRole('img', { name: 'Hak, før pinden er fri: 2' })).toBeInTheDocument();
     expect(wheel.played()).toContainEqual([sounds.clang.url, sounds.clang.gain, reveal]);
@@ -705,6 +706,54 @@ describe('Fight', () => {
     expect(screen.queryByRole('img', { name: /Hak/ })).toBeNull();
     expect(last.played()).toContainEqual([sounds.bark.url, sounds.bark.gain, reveal + 0.9]);
     expect(screen.getByLabelText(/Rigtigt: sølvhunden får en godbid/)).toBeInTheDocument();
+  });
+
+  it('has the gold hall go dark for the gold dog, a lantern lit again at a time until it is calm', async () => {
+    const task = { sum: [1, '+', 1], answer: 2, choices: [1, 2, 3], near: 2 } as const;
+    const lit: SavedFight = {
+      fight: { ...startFight(9, goldDog.plan), lives: 4, enraged: true, round: 1 },
+      lives: 9,
+      activeId: 'mille',
+      task,
+      recent: [],
+      seed: 0,
+      foe: 'goldDog',
+    };
+    const first = open([{ level: 1, difficulty: 'let' }], [mille], lit);
+    // Struck down to a third of its lives, its lanterns burn low and go out by themselves.
+    await choose('2');
+    expect(first.onSave.mock.lastCall?.[0].fight).toMatchObject({ shield: 3, lives: 3 });
+    await pause(right);
+    expect(screen.queryByRole('img', { name: 'Lygter, der er gået ud: 3' })).toBeNull();
+    expect(first.played()).toContainEqual([sounds.crackle.url, sounds.crackle.gain, 1.2]);
+    await pause(phaseSeconds.lights);
+    expect(
+      screen
+        .getByRole('img', { name: 'Lygter, der er gået ud: 3' })
+        .style.getPropertyValue('--piece'),
+    ).toBe('var(--pixel-gloom)');
+    first.unmount();
+    const dark: SavedFight = {
+      ...lit,
+      fight: { ...lit.fight, lives: 3, shield: 3, shieldRaised: true, round: 3 },
+    };
+    const lamps = open([{ level: 1, difficulty: 'let' }], [mille], dark);
+    expect(
+      screen.getByLabelText('Rigtigt: en lygte bliver tændt igen, så guldhunden ikke er så bange'),
+    ).toBeInTheDocument();
+    await choose('2');
+    expect(screen.getByRole('img', { name: 'Lygter, der er gået ud: 2' })).toBeInTheDocument();
+    expect(lamps.played()).toContainEqual([sounds.fire.url, sounds.fire.gain, reveal]);
+    lamps.unmount();
+    // The last lantern lit, the dog is calm and barks for joy, and treats count again.
+    const last = open([{ level: 1, difficulty: 'let' }], [mille], {
+      ...dark,
+      fight: { ...dark.fight, shield: 1 },
+    });
+    await choose('2');
+    expect(screen.queryByRole('img', { name: /Lygter/ })).toBeNull();
+    expect(last.played()).toContainEqual([sounds.bark.url, sounds.bark.gain, reveal + 0.9]);
+    expect(screen.getByLabelText(/Rigtigt: guldhunden får en godbid/)).toBeInTheDocument();
   });
 
   it('defends: the slime warns, the panel turns blue, and a right answer dodges', async () => {

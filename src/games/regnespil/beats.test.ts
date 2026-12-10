@@ -19,6 +19,7 @@ import {
   type Moment,
 } from './beats';
 import { bagFrom, dropsOf, startFight } from './battle';
+import { wards } from './wards';
 import { clearing, foeAt, foeMiddle, heldWeapons, slimeAt } from './clearing';
 import { copperDog, giantSlime, slime } from './monsters';
 import { sounds } from './sounds';
@@ -33,7 +34,7 @@ function drawn(beat: Beat): number {
   const scene = clearing(
     beat.staging,
     { front: 'Knight', bench: [] },
-    { look: slime.look.calm, bush: true, shielded: false },
+    { look: slime.look.calm, bush: true },
   );
   return throughout.reduce((count, at) => count + drawScene(scene, at).length, 0);
 }
@@ -85,7 +86,7 @@ describe('the fight’s beats', () => {
     const celebrated = clearing(
       won.staging,
       { front: 'Knight', bench: [] },
-      { look: slime.look.calm, bush: true, shielded: false },
+      { look: slime.look.calm, bush: true },
     );
     const atParty = [1, 2, 3, 4].flatMap((after) =>
       drawScene(celebrated, moment.at + reveal + after).map((draw) => draw.sheet),
@@ -165,7 +166,7 @@ describe('the fight’s beats', () => {
     const scene = clearing(
       batted.staging,
       { front: 'Knight', held: heldWeapons.tryllestav, bench: [] },
-      { look: slime.look.calm, bush: false, shielded: false },
+      { look: slime.look.calm, bush: false },
     );
     expect(drawScene(scene, moment.at + 0.1).map((draw) => draw.sheet)).toContain('wandHeld');
   });
@@ -229,7 +230,7 @@ describe('the fight’s beats', () => {
         look: giantSlime.look.calm,
         big: giantSlime.big,
         bush: false,
-        shielded: true,
+        ward: { state: { left: 3, raised: true }, stage: wards.shield.stage },
       },
     );
     const boss = scene.figures.at(-1);
@@ -252,17 +253,16 @@ describe('the fight’s beats', () => {
     const scene = clearing(
       aftermath(won, 5, ['far'], 108),
       { front: 'Knight', bench: [{ id: 'far', hero: 'Samurai' }] },
-      { look: slime.look.calm, bush: true, shielded: false },
+      { look: slime.look.calm, bush: true },
     );
     const drawnNow = drawScene(scene, 5).map((draw) => draw.sheet);
     expect(drawnNow).toContain('Knight');
     expect(drawnNow).toEqual(expect.arrayContaining(['flag', 'Samurai']));
     expect(drawnNow).toContain('ring');
-    expect(drawnNow).not.toContain({ look: slime.look.calm, bush: true, shielded: false });
+    expect(drawnNow).not.toContain({ look: slime.look.calm, bush: true });
     expect(drawScene(scene, 5, true).map((draw) => draw.sheet)).not.toContain({
       look: slime.look.calm,
       bush: true,
-      shielded: false,
     });
     // Later the fireworks are over, and the heroes still dance by the flag.
     const later = drawScene(scene, 5 + 60).map((draw) => draw.sheet);
@@ -324,9 +324,20 @@ describe('the fight’s beats', () => {
       true,
     );
     expect(strong.staging.effects?.filter((effect) => effect.sheet === 'bone')).toHaveLength(2);
+    // One the stage's edge pushed nearer runs only as far as the heroes, and stays there.
+    const near = answerBeat(
+      { ...dog, last: 'struck', lives: 0, outcome: 'won' },
+      dog,
+      { ...moment, toHeroes: 10 },
+      ways,
+      [],
+      true,
+    );
+    expect(near.staging.monster?.acts?.at(-1)).toMatchObject({ kind: 'approach', reach: 10 });
     const won = { ...dog, lives: 0, outcome: 'won' } as const;
     const after = aftermath(won, 5, [], 116, true);
-    expect(after.monster?.acts?.[0]?.kind).toBe('approach');
+    expect(after.monster?.acts?.[0]).toMatchObject({ kind: 'approach', reach: befriending.reach });
+    expect(aftermath(won, 5, [], 116, true, 10).monster?.acts?.[0]).toMatchObject({ reach: 10 });
     expect(after.effects?.some((effect) => effect.sheet === 'flag')).toBe(false);
   });
 
@@ -341,7 +352,6 @@ describe('the fight’s beats', () => {
           size: 2,
           stands: copperDog.stands,
           bush: false,
-          shielded: false,
         },
       );
     const frames = (scene: ReturnType<typeof clearing>, from: number) =>
@@ -358,15 +368,11 @@ describe('the fight’s beats', () => {
   });
 
   it('stages a fight by the hollow tree, its hole at its foot', () => {
-    const inClearing = clearing(
-      {},
-      { front: 'Knight', bench: [] },
-      { look: 'slime', bush: false, shielded: false },
-    );
+    const inClearing = clearing({}, { front: 'Knight', bench: [] }, { look: 'slime', bush: false });
     const byTree = clearing(
       {},
       { front: 'Knight', bench: [] },
-      { look: 'slime', bush: false, shielded: false },
+      { look: 'slime', bush: false },
       2,
       'tree',
     );
@@ -385,7 +391,7 @@ describe('the fight’s beats', () => {
     const scene = clearing(
       {},
       { front: 'Knight', bench: [] },
-      { look: 'dog', big: copperDog.big, size: 2, bush: false, shielded: false },
+      { look: 'dog', big: copperDog.big, size: 2, bush: false },
     );
     expect(drawScene(scene, 1).find((draw) => draw.sheet === 'dog')).toMatchObject({
       grow: 2,

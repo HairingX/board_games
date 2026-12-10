@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import whiteDog from '../../../assets/ninja-adventure/Actor/Animal/DogBlack/SpriteSheetWhite.png';
 import goldDog from '../../../assets/ninja-adventure/Actor/Animal/DogYellow/SpriteSheet.png';
+import flame from '../../../assets/ninja-adventure/FX/Particle/Fire.png';
 import { useMessages } from '../../i18n/I18n';
 import type { SoundEngine } from '../../lib/sound/engine';
 import type { LoadPicture } from '../../ui/SceneCanvas';
@@ -11,24 +12,35 @@ import { Film } from './Film';
 import { sceneries } from './forest';
 import type { Hero } from './heroes';
 import type { Chapter, ChapterId } from './journey';
-import { copperDog, silverDog, type Monster } from './monsters';
+import { copperDog, goldDog as goldFriend, silverDog, type Monster } from './monsters';
 import { text } from './text';
 import { treasurePictures, type Treasure } from './treasures';
 import './regnespil.css';
 
 /** The dog each chapter wins over, shown as the heroes' friend at its end. */
-const friends: Readonly<Record<ChapterId, Monster>> = { copper: copperDog, silver: silverDog };
-
-/**
- * The dog of the chapter after each: its picture, two frames side by side, the first shown, and
- * its frame's width; open to go on to, or still to come, a dark shape with a lock.
- */
-const nextDogs: Readonly<Record<ChapterId, { picture: string; width: number }>> = {
-  copper: { picture: whiteDog, width: 18 },
-  silver: { picture: goldDog, width: 21 },
+const friends: Readonly<Record<ChapterId, Monster>> = {
+  copper: copperDog,
+  silver: silverDog,
+  gold: goldFriend,
 };
 
-/** How many times its size the next chapter's dog is drawn. */
+/**
+ * What waits in the chapter after each: its dog, or after the gold dog the tinderbox's flame;
+ * its picture, frames side by side, how many, the one shown, and a frame's size; open to go on
+ * to, or still to come, a dark shape with a lock.
+ */
+const nextPictures: Readonly<
+  Record<
+    ChapterId,
+    { picture: string; width: number; height: number; frames: number; frame: number }
+  >
+> = {
+  copper: { picture: whiteDog, width: 18, height: 17, frames: 2, frame: 0 },
+  silver: { picture: goldDog, width: 21, height: 17, frames: 2, frame: 0 },
+  gold: { picture: flame, width: 8, height: 12, frames: 12, frame: 3 },
+};
+
+/** How many times its size what waits in the next chapter is drawn. */
 const nextZoom = 4;
 
 interface Props {
@@ -50,8 +62,9 @@ interface Props {
 
 /**
  * The chapter's end: its film, and then what was done: the chapter cleared, with the dog won
- * over, the treasures found on the way, and the next chapter's dog: to go on to, once there is
- * a chapter for it, or a dark shape with a lock; the way home, and the chapter to play again.
+ * over, the treasures found on the way, and what waits in the next chapter, its dog or the
+ * tinderbox: to go on to, once there is a chapter for it, or a dark shape with a lock; the way
+ * home, and the chapter to play again.
  */
 export function JourneyEnd({
   chapter,
@@ -69,7 +82,7 @@ export function JourneyEnd({
   const c = useMessages(common);
   const [filmed, setFilmed] = useState(false);
   const land = sceneries[chapter.scenery].land;
-  const next = nextDogs[chapter.id];
+  const next = nextPictures[chapter.id];
   if (!filmed) {
     return (
       <Film
@@ -121,7 +134,9 @@ export function JourneyEnd({
             style={{
               backgroundImage: `url("${next.picture}")`,
               width: `${String(next.width * nextZoom)}px`,
-              backgroundSize: `${String(next.width * 2 * nextZoom)}px 100%`,
+              height: `${String(next.height * nextZoom)}px`,
+              backgroundSize: `${String(next.width * next.frames * nextZoom)}px 100%`,
+              backgroundPosition: `${String(-next.frame * next.width * nextZoom)}px 0`,
             }}
           />
           {onOnward === undefined && <figcaption aria-hidden="true">🔒</figcaption>}

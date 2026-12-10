@@ -5,6 +5,7 @@ import adventureBegins from '../../../assets/ninja-adventure/Audio/Musics/1 - Ad
 import mystical from '../../../assets/ninja-adventure/Audio/Musics/13 - Mystical.m4a';
 import road from '../../../assets/ninja-adventure/Audio/Musics/23 - Road.m4a';
 import cave from '../../../assets/ninja-adventure/Audio/Musics/2 - The Cave.m4a';
+import ruins from '../../../assets/ninja-adventure/Audio/Musics/30 - Ruins.m4a';
 import peaceful from '../../../assets/ninja-adventure/Audio/Musics/5 - Peaceful.m4a';
 import calmVillage from '../../../assets/ninja-adventure/Audio/Musics/33 - Calm Village.m4a';
 import secret from '../../../assets/ninja-adventure/Audio/Jingles/Secret1.m4a';
@@ -105,6 +106,8 @@ export const music = {
   road: mixed(road, -14.5, loudness.music),
   /** In the cave under the hollow tree: its film, its map and its chests. */
   cave: mixed(cave, -13.6, loudness.music),
+  /** In the deep halls below the silver hall: their film, their map and their chests. */
+  deep: mixed(ruins, -24.5, loudness.music),
   /** By the campfire, where the heroes rest; and at the pedlar's, on the road. */
   rest: mixed(peaceful, -13.9, loudness.music),
   pedlar: mixed(calmVillage, -19, loudness.music),

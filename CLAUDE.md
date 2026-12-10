@@ -725,9 +725,9 @@ game builds on them, and everything must stay smooth on a phone.
 - The story is _Fyrtøjet_, as the owner asked for it to be made (`docs/regnespil-story.md`,
   concept A, our own retelling of H.C. Andersen's public-domain tale): the dogs are grumpy,
   not wicked, and are won over, not beaten. Only public-domain tales may give plot, names or
-  characters; modern franchises only lessons in how to tell. Chapters 1 (the copper dog)
-  and 2 (the silver dog) are built; the later ones (the gold dog, the old woman's cold stove)
-  are still the proposal's, to be decided.
+  characters; modern franchises only lessons in how to tell. Chapters 1 (the copper dog),
+  2 (the silver dog) and 3 (the gold dog) are built; the later ones (the tinderbox, the old
+  woman's cold stove) are still the proposal's, to be decided.
 - The adventure, as the owner asked, so the players are drawn in as games do it: "Start
   eventyret" on the setup begins a journey (`journey.ts`, saved per group of players under
   `regnespil/eventyr/rejse/…` after every step, its fights under `regnespil/eventyr/kamp/…`
@@ -830,8 +830,27 @@ game builds on them, and everything must stay smooth on a phone.
     wheel a notch with a clang, the stick glinting (three notches, counted where a shield's
     pieces are, in wood), until the stick flies free and the dog cheers. Its end's film
     (`caveEpilogue`): the hero throws the stick for it to fetch, the dog leaps for joy and
-    shows the gold dog further down, still a dark shape, and the tinderbox's flame beyond it;
-    "Kapitel 2 er klaret!" with the gold dog locked.
+    shows the gold dog further down, still a dark shape, and only that, so each chapter shows
+    the next step; "Kapitel 2 er klaret!" with the gold dog locked.
+  - Chapter 3, "Guldhunden", as the owner asked ("Vi skal have flere kapitler. Bare gå i gang
+    med at lave det hele."), as rich as the others: the deep halls below the silver hall
+    (`deep.ts`; its top frame metal, its music "30 - Ruins"). A film (`goldPrologue`): the
+    silver dog wags goodbye by the stair, as a won dog stays at its own hall and only the
+    copper dog, the first friend, travels with the heroes; down in great halls of stone a
+    golden glow far off with two great eyes; a mouse squeaks and the first fight begins. The
+    lands and who lives there: the old halls (mice, woodlice), the ember cavern (a salamander
+    and a gold bat), a campfire and a pedlar, the underground river (an axolotl), the old mine
+    (miner moles) and the treasury (a tougher salamander); two forks with a detour to a chest,
+    and two "?" roads. The gold dog (the pack's `DogYellow`, four times its size, toughness 3,
+    at least eight treats) is afraid of the dark, a phase of its own (`ward: 'lights'`): midway
+    the gold hall's three lanterns burn low by themselves, one after another, flickering back
+    twice before each goes out, and the hall grows dark; each right answer lifts a spark from
+    the tinderbox's little flame at the back of the hall, which glints, to one lantern, which
+    lights again, the light spreading (counted where a shield's pieces are, in gloom); no
+    light comes from the hero's hand; with the last the dog barks for joy. Its end's film
+    (`goldEpilogue`): every lantern burns, the dog hops with hearts, and shows the tinderbox's
+    flame far ahead; "Kapitel 3 er klaret!" with chapter 4, a dark flame, locked. Lanterns
+    stand below the top of the stage, clear of the hearts and the monster's life.
   - The "?" road, as the owner decided and asked ("husk nu der med sidevejen"), two in each
     chapter as the owner chose: a road at a fork whose end is a floating question mark, never
     saying what is behind it until taken; drawn once from the journey's seed and the road
@@ -843,7 +862,10 @@ game builds on them, and everything must stay smooth on a phone.
     the road behind them: in the forest an old tree on the hill creaks and falls, the heroes
     tumbling down the slope with their dog (`tumbledBack`), and it lies across the road, a
     log and a bush; in the cave the stream sweeps them away (`washedAway`) and the road is
-    flooded, puddles rippling along it. Nothing bought or earned is lost. A journey saved on
+    flooded, puddles rippling along it; in the deep halls the copper dog sniffs about and steps
+    on a lever, a floor flap tips the heroes, laughing, down a slide back to the fork, and a
+    slab of stone slides quietly across behind them (`slidBack`; no click, rumble or shake),
+    slabs then lying across the road on the map. Nothing bought or earned is lost. A journey saved on
     the shorter chapters' map begins its chapter again (`reviveJourney`).
   - The quick fight, the giant slime and the listening test are folded
     away on the setup under "Prøv dele af spillet", only for the owner to try parts of the
@@ -851,12 +873,15 @@ game builds on them, and everything must stay smooth on a phone.
     is begun afresh every time and its coins never reach a purse.
   - Each screen has its music, chosen by the game (`Regnespil.tsx`), a fight its own as it
     begins (`Fight.tsx`): the film the pack's "1 - Adventure Begin", the map and chests "23 -
-    Road", fights "17 - Fight", the end "13 - Mystical", and in the cave "2 - The Cave" for
-    its films, map and chests, chosen by their titles, for the owner to hear. A journey's fight is saved with its journey (`fightPlaceOf`), so a journey begun
+    Road", fights "17 - Fight", the end "13 - Mystical", in the cave "2 - The Cave" and in the
+    deep halls "30 - Ruins" for their films, map and chests, chosen by their titles, for the
+    owner to hear. A journey's fight is saved with its journey (`fightPlaceOf`), so a journey begun
     again never goes on with the fight of the one before.
 - The stage is the forest clearing (`forest.ts`, `clearing.ts`), ten tiles by nine. A big
   monster stands with its front where the slime's is and its feet on the same ground, however
-  many times its size it is drawn (`foeAt`, `foeMiddle`).
+  many times its size it is drawn (`foeAt`, `foeMiddle`), unless that would cut it off at the
+  stage's edge: then it is pushed in towards the heroes (`foeShift`), and, won over, runs that
+  much less to them; its coins land clear of it (`spotsClearOf`).
 - A fight keeps the screen on while it goes on (`useWakeLock`), and lets it go dark once it is
   won or the hero rests, as the owner chose. A hero out of hearts lies resting where they fell,
   also when a lost fight is opened again.
@@ -900,6 +925,10 @@ game builds on them, and everything must stay smooth on a phone.
   - the monsters as data (`monsters.ts`): what a monster looks and sounds like, how tough it
     is, its plan (when it rages, when a shield rises, a berry bush), and which ways of striking
     back (calm and enraged), evasions and teases it has; a new monster is an entry there;
+    what guards its lives at the plan's shield is its `ward`, data in `wards.ts` (the shield,
+    the mill wheel, the lanterns): how a right answer lands on it, how it changes the stage,
+    the colour of its pieces and its picture in the stakes, so neither the fight's screen nor
+    the beats name a ward; a new one is an entry there and its phase's beat in `phases`;
   - the antics (`antics.ts`): which of its ways a monster uses at a turn, from the fight's
     seed;
   - the beats (`beats.ts`): for each thing that can happen, what is seen (the staging: acts,

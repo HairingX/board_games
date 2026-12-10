@@ -16,8 +16,9 @@ import { chestOffers, isTreasure, type Treasure } from './treasures';
  * the copper dog met on the road, won over, with a chest of its own; then through the forest to
  * the hollow tree, where a giant slime blocks the way down. In the second, the cave under the
  * tree, past bats and moles, to the silver hall, where the silver dog keeps the silver chest by
- * the mill wheel. Each chapter is a journey of its own, begun with no treasures; once one is
- * cleared, the next is open to these players.
+ * the mill wheel. In the third, the deep halls below it, past mice, woodlice, salamanders, an
+ * axolotl, miner moles and gold bats, to the gold hall, where the gold dog keeps the gold chest. Each chapter is a journey of its own, begun with no treasures; once one
+ * is cleared, the next is open to these players.
  */
 
 /**
@@ -61,6 +62,8 @@ export type Step = {
       kind: 'unknown';
       foes: readonly Foe[];
       stretch: string;
+      /** Where a monster found there is fought, if not where the chapter's fights are. */
+      scenery?: Scenery;
     }
 );
 
@@ -98,7 +101,7 @@ export const unknownOdds: Readonly<Record<Unknown, number>> = {
 export const unknownToughness = { fight: 1.5, mega: 3 } as const;
 
 /** The chapters there are, by what the screens that show them know them by. */
-export type ChapterId = 'copper' | 'silver';
+export type ChapterId = 'copper' | 'silver' | 'gold';
 
 /** A chapter: its number, its steps and the first, and where its fights take place. */
 export interface Chapter {
@@ -361,8 +364,137 @@ export const silverChapter: Chapter = {
   },
 };
 
+/**
+ * The third chapter, "Guldhunden", about a quarter of an hour: down the old stair below the
+ * silver hall into the deep halls, to the gold hall, where the gold dog keeps the gold chest,
+ * through the deep halls' own places, each with the monsters that live there: the old halls
+ * (mice and woodlice), the ember cavern (a salamander and a gold bat), the underground river
+ * (the axolotl), the old mine (miner moles) and the treasury (a tougher salamander). At the first fork the main road goes on,
+ * a detour past a tougher woodlouse leads left to a chest and back, and a "?" goes right
+ * through an old gate; then a campfire in the ember cavern, the pedlar, and a second fork, with
+ * a detour along the river to a chest and a "?" down into the old mine. A stretch behind one
+ * ends at a chest where the copper dog steps on a lever, and the heroes slide back down a slide
+ * to where its road left from, rocks closing it behind them.
+ */
+export const goldChapter: Chapter = {
+  id: 'gold',
+  number: 3,
+  scenery: 'halls',
+  first: 'trappe',
+  steps: {
+    trappe: { kind: 'fight', foe: 'mouse', toughness: 1, x: 72, y: 388, next: ['søjler'] },
+    søjler: {
+      kind: 'fight',
+      foe: 'woodlouse',
+      toughness: 1,
+      x: 72,
+      y: 352,
+      next: ['buen', 'statuer', 'port'],
+    },
+    statuer: { kind: 'fight', foe: 'woodlouse', toughness: 2, x: 22, y: 330, next: ['kiste'] },
+    kiste: { kind: 'chest', x: 22, y: 292, next: ['gløder'] },
+    port: {
+      kind: 'unknown',
+      foes: ['mouse', 'woodlouse'],
+      stretch: 'trin',
+      x: 124,
+      y: 330,
+      next: ['gløder'],
+    },
+    trin: {
+      kind: 'fight',
+      foe: 'mouse',
+      toughness: 1.5,
+      behind: 'port',
+      x: 130,
+      y: 290,
+      next: ['gemmested'],
+    },
+    gemmested: { kind: 'chest', behind: 'port', back: 'søjler', x: 126, y: 252, next: [] },
+    buen: { kind: 'fight', foe: 'mouse', toughness: 1, x: 72, y: 316, next: ['gløder'] },
+    gløder: {
+      kind: 'fight',
+      foe: 'salamander',
+      toughness: 1,
+      scenery: 'embers',
+      x: 72,
+      y: 280,
+      next: ['bål'],
+    },
+    bål: { kind: 'rest', x: 72, y: 246, next: ['ildsø'] },
+    ildsø: {
+      kind: 'fight',
+      foe: 'goldBat',
+      toughness: 1.5,
+      scenery: 'embers',
+      x: 72,
+      y: 212,
+      next: ['kræmmer'],
+    },
+    kræmmer: { kind: 'pedlar', x: 72, y: 176, next: ['skakt', 'flod', 'dyb'] },
+    flod: {
+      kind: 'fight',
+      foe: 'axolot',
+      toughness: 2,
+      scenery: 'river',
+      x: 22,
+      y: 154,
+      next: ['flodkiste'],
+    },
+    flodkiste: { kind: 'chest', x: 22, y: 116, next: ['mønter'] },
+    dyb: {
+      kind: 'unknown',
+      foes: ['miner', 'axolot'],
+      stretch: 'minegang',
+      scenery: 'mine',
+      x: 124,
+      y: 156,
+      next: ['mønter'],
+    },
+    minegang: {
+      kind: 'fight',
+      foe: 'miner',
+      toughness: 1.5,
+      scenery: 'mine',
+      behind: 'dyb',
+      x: 130,
+      y: 118,
+      next: ['guldåre'],
+    },
+    guldåre: { kind: 'chest', behind: 'dyb', back: 'kræmmer', x: 126, y: 80, next: [] },
+    skakt: {
+      kind: 'fight',
+      foe: 'miner',
+      toughness: 1,
+      scenery: 'mine',
+      x: 72,
+      y: 140,
+      next: ['mønter'],
+    },
+    mønter: {
+      kind: 'fight',
+      foe: 'salamander',
+      toughness: 1.5,
+      scenery: 'treasury',
+      x: 72,
+      y: 100,
+      next: ['guldsalen'],
+    },
+    guldsalen: {
+      kind: 'boss',
+      foe: 'goldDog',
+      toughness: 1,
+      chest: true,
+      scenery: 'goldHall',
+      x: 72,
+      y: 58,
+      next: [],
+    },
+  },
+};
+
 /** The chapters, in order, each open once the one before it is cleared. */
-export const chapters: readonly Chapter[] = [copperChapter, silverChapter];
+export const chapters: readonly Chapter[] = [copperChapter, silverChapter, goldChapter];
 
 /** The chapter a journey goes through. */
 export const chapterOf = (journey: Pick<Journey, 'chapter'>): Chapter =>
@@ -497,6 +629,7 @@ export function stepAt(journey: Journey, id: string, chapter: Chapter = chapterO
   if (step.kind !== 'unknown' || !found(journey, id)) return step;
   const { x, y, next } = step;
   const behind = unknownAt(journey, id, chapter);
+  const where = step.scenery === undefined ? {} : { scenery: step.scenery };
   switch (behind.found) {
     case 'chest':
       return { kind: 'chest', x, y, next };
@@ -505,6 +638,7 @@ export function stepAt(journey: Journey, id: string, chapter: Chapter = chapterO
         kind: 'fight',
         foe: behind.foe,
         toughness: unknownToughness.fight,
+        ...where,
         x,
         y,
         next: [step.stretch],
@@ -515,6 +649,7 @@ export function stepAt(journey: Journey, id: string, chapter: Chapter = chapterO
         foe: behind.foe,
         toughness: unknownToughness[behind.found],
         ...(behind.found === 'mega' ? { mega: true } : {}),
+        ...where,
         x,
         y,
         next,
