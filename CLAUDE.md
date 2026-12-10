@@ -645,8 +645,10 @@ game builds on them, and everything must stay smooth on a phone.
   weighs its moves (utility scoring, `appetite` in `battle.ts`): wounded, it may turn to the
   bush the turn before, the more likely the more it is hurt, never twice in a row; a right
   answer strikes it first, any other lets it eat a life back ("+1") but costs no hearts, and
-  the stakes show it. No death: out of hearts, the hero rests and
-  tries again, with every heart. The players take turns (`src/lib/turns.ts`); whose turn it is shows as their
+  the stakes show it. No death: out of hearts, the hero rests, and "Prøv igen" goes on with
+  every heart, as the owner decided (December 2026): the monster keeps the lives it lost, its
+  rage and its shield (`tryAgain`), the dog's sniff comes back and a charm's blow stays used;
+  grown-ups and children still share the hearts, as the owner kept it. The players take turns (`src/lib/turns.ts`); whose turn it is shows as their
   name, small, over their hero, said in full to screen readers ("Nu er det Idas tur"). The next sum comes by itself after a short pause (`fightPause`). The fight
   has its music (the pack's "17 - Fight"); victory is a fanfare, a puff of smoke, coins
   springing out in arcs, and the heroes cheering, a heart over the head of the one who struck,
@@ -683,6 +685,48 @@ game builds on them, and everything must stay smooth on a phone.
   what their own mistakes cost, and a monster has the lives of every player's difficulty added
   together
   (`monsterLives`), so each gets about as many strokes however many play.
+- Help the first time and for the youngest, as the owner decided (December 2026: "Hånd viser
+  vej 1. gang, Hunden snuser et svar væk, Tal som ting på niveau 1–2"), built as a
+  children's-learning review and the cross-review, both accepted by the owner, refined it:
+  - A hand points the way the first time (`Hand.tsx`, our own pixel hand, as the pack has
+    none): at the answers on the first sum and the first defence, at the first chest (a prop
+    on `Chest.tsx`), and at the dog's face the first time it may sniff; only for children,
+    each lesson once, kept on their profile (`taught` in `players.ts`, read as none from older
+    saves). It comes only after three seconds without a tap (`--duration-hand-wait`), so a
+    child who knows what to do is never interrupted; under the answers it sweeps slowly to
+    and fro across them all, never resting on one, and stands still in the middle with motion
+    reduced; it goes at the first tap. A fight tried keeps nothing, so shows it each time.
+  - At levels 1–2 the sum's numbers have plain dots to count (`Dots.tsx`, `countingAt` in
+    `levels.ts`), drawn in CSS in rows of five, so 7 is 5 and 2, in the panel under the
+    numbers and never in the scene, as pictures far from the numerals split attention; a
+    number taken away is hollow dots. Level 1 has them under every number, and after a wrong
+    answer the right answer's dots count up once under the "?" (`--duration-count`), simply
+    shown with motion reduced; level 2 only under the second number, as a child counts on
+    from the first, with no count-up yet (it may follow). The sum then stands a little
+    smaller, in the sum's own room (`--pixel-sum-room`), so the panel keeps its height from
+    sum to sum and level to level.
+  - The panel is fitted, as the quiz's card is: `panelFit.ts` holds the panel as measured in
+    the built app with the hand, the dots and the dog's face all in it, and its test checks
+    that the stage keeps its pixels at one and a half times on a 375 × 667 phone, installed
+    under the status bar too, at two on 375 × 812, that every counting level's sum fits one
+    line with its dots, the sum with its dots stays in its room (at most 88 px), and the
+    answers stay 84 px. In a browser with bars on that phone (553 px) the stage was already
+    smaller and still is.
+  - The friend dog: the companions are kept in one place (`companions.ts`: `dogs`, `friendOf`,
+    `companionsAt`, which says where a friend and later a player's pet stand by the hero
+    whose turn it is, clear of each other, the coins and the flag; on the stage
+    `Party.friend` and `Staging.companions`). The copper dog, once won over, is the one that
+    travels: it stands by the hero in every journey fight but its own, cheers and dances at a
+    victory, and nuzzles a hero who rests, hopping with a heart. Each player may let it sniff
+    once a fight, before answering a sum to attack, by its face at the right of the panel's
+    tab (`SniffButton.tsx`, the face alone, its word only for screen readers, smaller than an
+    answer, never orange or blue, shown only while it may, and hidden in a child's very first
+    fight until they have attacked once): it barks, and the wrong answer furthest from the
+    right one is greyed at once with the dog's face over it (`sniffAway`), so the near
+    mistake stays to be told apart; nothing moves on the stage while the sum waits. The
+    fight's helps are one `Aids` (`battle.ts`), given at the start with
+    `startFight(lives, plan, { gear, wounds, aids })`, and back after "Prøv igen"; the answer
+    gone is saved with the fight (`gone`). Not in a fight tried.
 - A livelier fight, as agreed: the lives a stroke took float up over the monster ("−1"), the
   scene shakes a little when a hero is hurt or a power stroke lands, and right answers in a
   row light the player's weapon on a plate in the scene's corner (`powerAfter`, three): the

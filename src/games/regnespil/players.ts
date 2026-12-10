@@ -5,6 +5,14 @@ import { levels, type Level } from './levels';
 import { economy, firstWeapon, weapons, type Weapon } from './weapons';
 
 /**
+ * What a hand pointing shows a child the first time, once, as they play on (10a.7 of
+ * `docs/regnespil-design.md`): to answer a sum by tapping one of the answers, to defend in the
+ * same way when the panel turns blue, to tap a chest open, and to let the friend dog sniff.
+ */
+export const lessons = ['attack', 'defend', 'chest', 'sniff'] as const;
+export type Lesson = (typeof lessons)[number];
+
+/**
  * What each player has in the math game, kept on their profile: their level, how hard their
  * fights are, the weapons they own and the one they attack with, their hero, and the coins in
  * their purse, all kept for good, as the owner decided: nothing bought is ever taken away, save
@@ -21,6 +29,8 @@ export interface PlayerSettings {
   coins: number;
   /** The list of prices the purse and weapons are of (`economy` in `weapons.ts`). */
   economy: number;
+  /** What a hand has shown the player, each once: none, until one has. */
+  taught?: readonly Lesson[];
 }
 
 /**
@@ -48,6 +58,7 @@ export function startAt(player: Profile, level: Level, difficulty: Difficulty): 
  * and before weapons were bought, only the club, as everyone starts with it. A purse filled and
  * weapons bought under older prices start afresh, with the club and no coins, as the owner
  * decided when the prices were raised: otherwise the children were done after a few games.
+ * Settings saved before a hand pointed the way have been shown nothing.
  */
 export function reviveSettings(saved: unknown, player: Profile): PlayerSettings | undefined {
   if (typeof saved !== 'object' || saved === null) return undefined;
@@ -60,6 +71,7 @@ export function reviveSettings(saved: unknown, player: Profile): PlayerSettings 
     hero,
     coins,
     economy: of,
+    taught,
   } = saved as Record<string, unknown>;
   const hard = isDifficulty(difficulty) ? difficulty : swordDifficulty.get(sword);
   if (!levels.includes(level as Level) || hard === undefined) return undefined;
@@ -74,5 +86,23 @@ export function reviveSettings(saved: unknown, player: Profile): PlayerSettings 
     hero: isHero(hero) ? hero : suggestHero(player),
     coins: current && Number.isSafeInteger(coins) && (coins as number) >= 0 ? (coins as number) : 0,
     economy,
+    ...(Array.isArray(taught)
+      ? { taught: lessons.filter((lesson) => (taught as unknown[]).includes(lesson)) }
+      : {}),
   };
 }
+
+/** Whether a player has not yet been shown a lesson. */
+const needsTeaching = (own: PlayerSettings, lesson: Lesson): boolean =>
+  !(own.taught ?? []).includes(lesson);
+
+/**
+ * Whether a hand should point the way for this player, once: only for a child, as grown-ups read
+ * the game's few words, and only until they have been shown.
+ */
+export const needsHand = (player: Profile, own: PlayerSettings, lesson: Lesson): boolean =>
+  player.role === 'barn' && needsTeaching(own, lesson);
+
+/** The player once a hand has shown them a lesson, kept so they are not shown it again. */
+export const withTaught = (own: PlayerSettings, lesson: Lesson): PlayerSettings =>
+  needsTeaching(own, lesson) ? { ...own, taught: [...(own.taught ?? []), lesson] } : own;

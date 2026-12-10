@@ -12,6 +12,8 @@ import {
   reached,
   reveal,
   shooting,
+  nuzzling,
+  sniff,
   strikes,
   teases,
   teasing,
@@ -21,6 +23,7 @@ import {
 import { bagFrom, dropsOf, startFight } from './battle';
 import { clearing, foeAt, foeMiddle, heldWeapons, slimeAt } from './clearing';
 import { copperDog, giantSlime, slime } from './monsters';
+import { motionTokens } from '../../ui/motion';
 import { sounds } from './sounds';
 
 const moment: Moment = { at: 10, walked: 0, others: [], lost: false, middle: 108 };
@@ -93,6 +96,11 @@ describe('the fight’s beats', () => {
     expect(atParty).toEqual(expect.arrayContaining(['flag', 'sparkle']));
     // Two cheers, then the dance, again and again.
     expect(won.staging.bench?.far?.acts?.at(-1)).toMatchObject({ kind: 'cheer', repeat: 2.4 });
+    // The friend dog, if one is with them, cheers along and dances after the last hero.
+    expect(won.staging.companions?.friend?.acts?.at(-1)).toMatchObject({
+      kind: 'cheer',
+      repeat: 2.4,
+    });
     expect(heard(won)).toBe(true);
     expect(attacks.bumped({ ...moment, walked: 12 }).staging.monster?.acts?.[0]).toMatchObject({
       kind: 'return',
@@ -273,6 +281,44 @@ describe('the fight’s beats', () => {
     );
     expect(hops[0]).not.toBe(hops[1]);
     expect(aftermath(startFight(2), 5, [], 108)).toEqual({});
+    expect(aftermath(won, 5, ['far'], 108).companions?.friend?.acts?.[0]).toMatchObject({
+      kind: 'cheer',
+    });
+  });
+
+  it('lets the friend dog bark as it sniffs a wrong answer away, moving nothing on the stage', () => {
+    const sniffed = sniff();
+    expect(sniffed.staging).toEqual({});
+    expect(sniffed.cues).toEqual([
+      { sound: 'bark', after: 0 },
+      { sound: 'whoosh', after: 0 },
+    ]);
+    expect(heard(sniffed)).toBe(true);
+  });
+
+  it('has the friend dog nuzzle a hero who falls out of hearts, and no other', () => {
+    const { fall, down } = motionTokens.act.knocked;
+    const lost = { ...moment, lost: true };
+    const fight = { ...startFight(3), health: 0, outcome: 'lost' } as const;
+    const ways = { strike: 'charge', evasion: 'leap' } as const;
+    const bumped = answerBeat({ ...fight, last: 'bumped' }, startFight(3), lost, ways, []);
+    expect(bumped.staging.companions?.friend).toEqual({
+      acts: [{ kind: 'cheer', at: lost.at + reveal + fall + down, repeat: nuzzling.every }],
+      sign: { sheet: 'heart', at: lost.at + reveal + fall + down },
+    });
+    const standing = answerBeat(
+      { ...startFight(3), health: 4, last: 'bumped' },
+      startFight(3),
+      moment,
+      ways,
+      [],
+    );
+    expect(standing.staging.companions).toBeUndefined();
+    const walking = { kind: 'approach', at: 0, reach: 40, lasts: 15 } as const;
+    expect(reached.pounce(lost, walking).staging.companions?.friend?.sign?.at).toBe(
+      lost.at + fall + down,
+    );
+    expect(reached.pounce(moment, walking).staging.companions).toBeUndefined();
   });
 
   it('throws treats at a monster won over: caught at a right answer, dodged at a close one', () => {
@@ -416,6 +462,7 @@ describe('the fight’s beats', () => {
     expect(attacks.bumped(moment).staging.hero?.acts?.at(-1)?.kind).toBe('knocked');
     const resting = aftermath({ ...startFight(2), health: 0, outcome: 'lost' }, 5, [], 108);
     expect(resting.hero).toMatchObject({ acts: [{ kind: 'lie' }], sign: { sheet: 'sleepy' } });
+    expect(resting.companions?.friend).toMatchObject({ sign: { sheet: 'heart', at: 5 } });
   });
 
   it('shows how an answer went as the hero or the monster arrives', () => {

@@ -6,6 +6,7 @@ import { sound as defaultSound, type SoundEngine } from '../../lib/sound/engine'
 import { common } from '../../ui/text';
 import { hud, topFrames } from './art';
 import { clearingSheets } from './clearing';
+import { Hand } from './Hand';
 import { sounds } from './sounds';
 import { text } from './text';
 import { treasurePictures, type Treasure } from './treasures';
@@ -19,6 +20,10 @@ interface Props {
   onBack: () => void;
   /** The weapon of the one choosing, shown in what the power ring does. */
   weapon: string;
+  /** Whether a hand points at the chest, the first time a child meets one. */
+  hand?: boolean;
+  /** Told when the chest is tapped open, as the hand has then been followed. */
+  onOpen?: () => void;
   aside?: ReactNode;
   sound?: SoundEngine;
 }
@@ -30,9 +35,18 @@ export const chosenFor = 1.4;
  * A chest, as the owner's design has it: tapped, it springs open with a jingle and three
  * treasures rise from it, each with its picture and, as pictures, what it does in a fight. One
  * is picked, and can be changed, until the tick takes it: kept for the rest of the journey, and
- * the journey goes on.
+ * the journey goes on. The first time a child meets a chest, a hand points at it.
  */
-export function Chest({ offers, onChoose, onBack, weapon, aside, sound = defaultSound }: Props) {
+export function Chest({
+  offers,
+  onChoose,
+  onBack,
+  weapon,
+  hand = false,
+  onOpen,
+  aside,
+  sound = defaultSound,
+}: Props) {
   const t = useMessages(text);
   const c = useMessages(common);
   const locale = useLocale();
@@ -109,9 +123,11 @@ export function Chest({ offers, onChoose, onBack, weapon, aside, sound = default
           style={{ backgroundImage: `url("${bigChest}")` }}
           onClick={() => {
             setOpen(true);
+            onOpen?.();
             void sound.effect(sounds.chest.url, sounds.chest.gain);
           }}
         />
+        {hand && !open && <Hand className="rs-chest-hand" />}
       </div>
       <div className="rs-panel">
         {open && (

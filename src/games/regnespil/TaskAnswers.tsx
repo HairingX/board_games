@@ -1,6 +1,8 @@
 import { useLocale, useMessages } from '../../i18n/I18n';
+import { Hand } from './Hand';
 import { SumView } from './SumView';
-import { judge, type Task } from './tasks';
+import type { Counting } from './levels';
+import { judge, sumKey, type Task } from './tasks';
 import { text } from './text';
 import { formatValue, ValueView } from './ValueView';
 import { same, valueKey, type Value } from './values';
@@ -16,14 +18,38 @@ interface Props {
    */
   revealed: boolean;
   onChoose: (choice: Value) => void;
+  /**
+   * How the sum's numbers are shown as dots to count too, if they are; after a wrong answer,
+   * the right one's dots may be counted up under the "?".
+   */
+  counted?: Counting | undefined;
+  /** The answer sniffed away, by its place among the choices: greyed, not to be chosen. */
+  gone?: number | undefined;
+  /** The face of the dog that sniffed it away, shown over it. */
+  goneBy?: string | undefined;
+  /**
+   * Whether a hand points the way to the answers, the first time: it comes after a few seconds
+   * without a tap, so a child who knows what to do is never interrupted.
+   */
+  hand?: boolean;
 }
 
 /**
  * A sum and its three answers. Once one is chosen and revealed, it shows how it went: the
  * right answer green, a wrong one yellow if close and red if far off, the others faded, and in
- * words how it went.
+ * words how it went. One answer may have been sniffed away, greyed; and the first time, a hand
+ * points the way, going to and fro under all three, so it never rests on one of them alone.
  */
-export function TaskAnswers({ task, chosen, revealed, onChoose }: Props) {
+export function TaskAnswers({
+  task,
+  chosen,
+  revealed,
+  onChoose,
+  counted,
+  gone,
+  goneBy,
+  hand = false,
+}: Props) {
   const t = useMessages(text);
   const locale = useLocale();
   const verdict =
@@ -32,34 +58,56 @@ export function TaskAnswers({ task, chosen, revealed, onChoose }: Props) {
 
   return (
     <div className="task">
-      <SumView sum={task.sum} />
+      <SumView
+        sum={task.sum}
+        counted={
+          counted === undefined
+            ? undefined
+            : {
+                ...counted,
+                answer:
+                  verdict !== undefined && verdict !== 'right' && typeof task.answer === 'number'
+                    ? task.answer
+                    : undefined,
+              }
+        }
+      />
       <div className="task-choices">
-        {task.choices.map((choice) => (
+        {task.choices.map((choice, index) => (
           <button
             key={valueKey(choice)}
             type="button"
             className="task-choice"
+            {...(index === gone
+              ? { 'aria-label': t.sniffedAway(formatValue(locale, choice)) }
+              : {})}
             data-state={
-              chosen === undefined
-                ? undefined
-                : !revealed
-                  ? same(choice, chosen)
-                    ? 'chosen'
-                    : undefined
-                  : same(choice, task.answer)
-                    ? 'right'
-                    : same(choice, chosen)
-                      ? verdict
-                      : 'other'
+              index === gone
+                ? 'gone'
+                : chosen === undefined
+                  ? undefined
+                  : !revealed
+                    ? same(choice, chosen)
+                      ? 'chosen'
+                      : undefined
+                    : same(choice, task.answer)
+                      ? 'right'
+                      : same(choice, chosen)
+                        ? verdict
+                        : 'other'
             }
-            disabled={chosen !== undefined}
+            disabled={chosen !== undefined || index === gone}
             onClick={() => {
               onChoose(choice);
             }}
           >
             <ValueView value={choice} />
+            {index === gone && goneBy !== undefined && (
+              <img src={goneBy} alt="" className="task-gone-by" />
+            )}
           </button>
         ))}
+        {hand && chosen === undefined && <Hand key={sumKey(task.sum)} className="task-hand" />}
       </div>
       <p className="task-verdict" role="status">
         {verdict === 'right'

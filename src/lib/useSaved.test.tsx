@@ -182,6 +182,33 @@ describe('useSavedEach', () => {
     unmount();
   });
 
+  it('makes two changes to one value from its newest, so both hold', async () => {
+    const saves = savesOf({ a: 4, b: 1 });
+    function Both() {
+      const [values, , update] = useSavedEach(['a', 'b'], revive, saves);
+      return (
+        <button
+          type="button"
+          onClick={() => {
+            update(0, (newest) => newest + 1);
+            update(0, (newest) => newest * 10);
+            update(1, (newest) => newest + 1);
+          }}
+        >
+          {values?.join(' ') ?? 'Henter'}
+        </button>
+      );
+    }
+    render(<Both />);
+    const button = await screen.findByRole('button', { name: '4 1' });
+    act(() => {
+      button.click();
+    });
+    expect(screen.getByRole('button', { name: '50 2' })).toBeInTheDocument();
+    expect(saves.write).toHaveBeenCalledWith('a', 50);
+    expect(saves.write).toHaveBeenCalledWith('b', 2);
+  });
+
   it('ignores what is read after the component is gone', async () => {
     const saves = savesOf({ a: 1 });
     const { unmount } = render(<Scores keys={['a']} saves={saves} />);
