@@ -121,3 +121,17 @@ export function judge(chosen: Value, answer: Value, near: number): Verdict {
   if (same(chosen, answer)) return 'right';
   return Math.abs(numeric(chosen) - numeric(answer)) <= near ? 'close' : 'far';
 }
+
+/**
+ * Which of a task's answers the heroes' friend the dog sniffs away, by its place among the
+ * choices: the wrong one further from the right answer, so the near mistake stays to be told
+ * apart from it, as a mistake a child truly makes teaches; of two as far, the first.
+ */
+export function sniffAway(task: Task): number {
+  const distance = (index: number) =>
+    Math.abs(numeric(task.choices[index] as Value) - numeric(task.answer));
+  return task.choices
+    .map((_, index) => index)
+    .filter((index) => !same(task.choices[index] as Value, task.answer))
+    .reduce((far, index) => (distance(index) > distance(far) ? index : far));
+}

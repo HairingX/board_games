@@ -1,7 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import {
+  aidsOf,
   answerFight,
   bush,
+  hasAid,
+  noAids,
+  sniffsAFight,
+  spendAid,
+  tryAgain,
   reachedHero,
   fullHealth,
   powerAfter,
@@ -41,6 +47,7 @@ describe('a fight', () => {
       maxHealth: fullHealth,
       powerAt: powerAfter,
       guards: 0,
+      aids: noAids,
     });
     expect(monsterLives(['let'])).toBe(2);
     expect(monsterLives(['svær', 'let'])).toBe(6);
@@ -48,7 +55,7 @@ describe('a fight', () => {
 
   it('lets treasures help: a heart more, a power stroke sooner, a blow turned aside', () => {
     const gear = gearOf(['heartJar', 'powerRing', 'guardCharm']);
-    const helped = startFight(4, slimePlan, gear);
+    const helped = startFight(4, slimePlan, { gear });
     expect(helped).toMatchObject({ health: fullHealth + 2, maxHealth: fullHealth + 2, guards: 1 });
     const twice = answerFight(answerFight(helped, 'right', 'mellem'), 'right', 'mellem');
     expect(twice).toMatchObject({ last: 'smashed', lives: 1, combo: 0 });
@@ -204,5 +211,49 @@ describe('a fight', () => {
     fight = answerFight(fight, 'far', 'mellem');
     expect(fight).toMatchObject({ health: 0, outcome: 'lost' });
     expect(answerFight(fight, 'right', 'mellem')).toBe(fight);
+  });
+
+  it('gives each player their own sniff with a friend dog, spent once, and none without', () => {
+    expect(aidsOf({ friend: false, players: 2 })).toEqual({ sniff: [0, 0] });
+    const aids = aidsOf({ friend: true, players: 2 });
+    expect(aids).toEqual({ sniff: [sniffsAFight, sniffsAFight] });
+    const fight = startFight(4, slimePlan, { aids });
+    expect(hasAid(fight, 'sniff', 1)).toBe(true);
+    const spent = spendAid(fight, 'sniff', 1);
+    expect(spent.aids.sniff).toEqual([1, 0]);
+    expect(hasAid(spent, 'sniff', 1)).toBe(false);
+    expect(hasAid(spent, 'sniff', 0)).toBe(true);
+    // None left, none for a player not in the fight, none once it is over: nothing changes.
+    expect(spendAid(spent, 'sniff', 1)).toBe(spent);
+    expect(hasAid(fight, 'sniff', 5)).toBe(false);
+    const won = { ...fight, outcome: 'won' } as const;
+    expect(spendAid(won, 'sniff', 0)).toBe(won);
+    expect(startFight(4).aids).toBe(noAids);
+  });
+
+  it('lets the heroes try again with every heart, the monster keeping its wounds', () => {
+    const gear = gearOf(['guardCharm']);
+    const aids = aidsOf({ friend: true, players: 1 });
+    let fight = { ...startFight(6, slimePlan, { gear, aids }), health: 1, combo: 2, lives: 2 };
+    fight = spendAid(answerFight(fight, 'far', 'mellem'), 'sniff', 0);
+    expect(fight).toMatchObject({ outcome: 'fighting', guards: 0, aids: { sniff: [0] } });
+    fight = answerFight({ ...fight, threat: true }, 'far', 'mellem');
+    expect(fight).toMatchObject({ health: 0, outcome: 'lost' });
+    const again = tryAgain(fight, { sniff: aids.sniff });
+    expect(again).toMatchObject({
+      health: fullHealth,
+      outcome: 'fighting',
+      last: undefined,
+      threat: false,
+      hungry: false,
+      combo: 0,
+      lives: 2,
+      // The charm's blow stays used; the dog's sniff comes back.
+      guards: 0,
+      aids: { sniff: [1] },
+    });
+    expect(tryAgain(fight).aids).toEqual({ sniff: [0] });
+    const going = startFight(3);
+    expect(tryAgain(going)).toBe(going);
   });
 });

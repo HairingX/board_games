@@ -441,7 +441,11 @@ objects, which the engine makes cheap to vary. More free art packs can be added 
 
 Four critics reviewed the first chapter (a game designer, a children's learning expert, a
 sceptical parent and a code reviewer). What could be fixed without changing a decision is
-built (`CLAUDE.md`). These change something the owner decided, or are bigger, and wait:
+built (`CLAUDE.md`). These change something the owner decided, or are bigger, and waited
+for the owner, who answered (December 2026): "Hånd viser vej 1. gang, Hunden snuser et svar
+væk, Tal som ting på niveau 1–2, 'Prøv igen' beholder sår", and kept grown-ups and children
+sharing hearts. A children's-learning review of the whole package, and then a cross-review,
+refined how the four are built, and the owner accepted every recommendation (marked below):
 
 1. **Grown-ups and children together.** Hearts are shared, so a grown-up at level 13 with the
    flame sword can lose the team the fight; monsters have every sword's lives added and are
@@ -449,9 +453,12 @@ built (`CLAUDE.md`). These change something the owner decided, or are bigger, an
    waits long. Proposed: grown-ups' mistakes cost the monster's lives back rather than the
    team's hearts, or grown-ups have hearts of their own; lives grow slower than the number of
    players (about its square root), and a boss has a most as well as a least.
+   **Decided (owner): kept as now**, grown-ups and children sharing the hearts.
 2. **"Prøv igen" begins the fight afresh**, the monster whole again, so losing near the end of
    a boss is a game over in all but name. Proposed: resting refills the hearts and the monster
-   keeps its wounds.
+   keeps its wounds. **Decided and built**: every heart back, the fight going on where it was,
+   the monster keeping its lost lives, rage and shield (`tryAgain` in `battle.ts`); the dog's
+   sniff comes back, as a child who has just lost most needs it; a charm's blow stays used.
 3. **The adventure belongs to the group that played it**, so a child playing alone in the
    morning and with a sibling at night has two journeys. Proposed: show whose journey waits, or
    keep the journey per player.
@@ -463,13 +470,39 @@ built (`CLAUDE.md`). These change something the owner decided, or are bigger, an
    or a reward on the main road too.
 6. **The first levels as things, not only numerals**: at levels 1–2, the numbers shown as
    things in the scene (the dog wants three treats and has one), the numerals under them.
+   **Decided and built**, refined by the reviews: not in the scene but in the panel, under
+   the sum's numbers, as plain dots drawn in CSS in rows of five (not treats or coins, which
+   hurt the step to numerals), a number taken away hollow (`Dots.tsx`, `countingAt` in
+   `levels.ts`). Level 1 under every number, and after a wrong answer the right answer's dots
+   count up once under the "?", simply shown with motion reduced; level 2 only under the
+   second number, as a child counts on from the first. The sum stands in a room of its own
+   (`--pixel-sum-room`), so the panel keeps its height from sum to sum and level to level, and
+   a test fits the panel to the phone (`panelFit.ts`, as the quiz's card is fitted). Proposed,
+   not decided: a count-up at level 2 too.
 7. **Teaching by doing**: a hand pointing the first time, on the first sum, the first
-   defence and the first chest, kept per child.
+   defence and the first chest, kept per child. **Decided and built** (`Hand.tsx`, `taught`
+   on the profile): our own pixel hand, as the pack has none, only for children; it comes
+   after three seconds without a tap, so a child who knows what to do is never interrupted; on
+   a sum it sweeps slowly to and fro across all three answers, never resting on one, and stands
+   still in the middle with motion reduced; it goes at the first tap. In the chest it is a
+   prop the chest keeps. It also shows the dog's sniff the first time one waits.
 8. **More to see**: other monster families than slimes, a stage of its own for each step (a
    thicket, a meadow), the friend dog in the fights (sniffing away one wrong answer once a
    fight, an early form of the owner's "only two answers" upgrade), treasures shown in the
    fight and glowing when they work, and the choices at chests and forks taken in turn, the
-   chooser's face shown.
+   chooser's face shown. **The friend dog's sniff decided and built**, refined by the reviews:
+   the companions are kept in one place (`companions.ts`: `dogs`, `friendOf`, `companionsAt`,
+   with `Party.friend` and `Staging.companions`, so a player's pet can later stand behind the
+   heels of the hero whose turn it is). Only the copper dog travels: once won over it stands by
+   the hero in every journey fight but its own, and nuzzles a hero who rests. Each player may
+   let it sniff once a fight, before answering a sum to attack, tapping its face at the right
+   of the panel's tab (the face alone, its word only for screen readers, smaller than an
+   answer, never orange or blue, never in the answers' row; hidden in a child's very first
+   fight until they have attacked once). It barks, and the wrong answer furthest from the right
+   one is greyed at once with the dog's face over it, so the near mistake stays to be told
+   apart; nothing is animated while the sum waits (`sniffAway` in `tasks.ts`, `Aids` in
+   `battle.ts`, given with `startFight(lives, plan, { gear, wounds, aids })`, one sniff for
+   whatever gives it, back after "Prøv igen"); the answer gone is saved with the fight.
 9. Built (owner's decision, December 2026): **the film resumes at the shot it was left on**,
    rather than from its start, the title card not shown again (`filmSave.ts`); the chapter's
    end's film too, and once seen, the end shows at once.

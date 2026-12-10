@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { far, mille } from '../../../tests/family';
 import { heroes, suggestHero } from './heroes';
-import { reviveSettings, startAt } from './players';
+import { needsHand, reviveSettings, startAt, withTaught } from './players';
 import { economy } from './weapons';
 
 describe('startAt', () => {
@@ -143,5 +143,26 @@ describe('reviveSettings', () => {
     { level: 3, sword: 'constructor' },
   ])('leaves out %j', (saved) => {
     expect(reviveSettings(saved, mille)).toBeUndefined();
+  });
+});
+
+describe('the hand that points the way', () => {
+  it('shows a child each lesson once, and never a grown-up', () => {
+    const own = startAt(mille, 1, 'let');
+    expect(own.taught).toBeUndefined();
+    expect(needsHand(mille, own, 'attack')).toBe(true);
+    expect(needsHand(far, own, 'attack')).toBe(false);
+    const taught = withTaught(own, 'attack');
+    expect(taught.taught).toEqual(['attack']);
+    expect(needsHand(mille, taught, 'attack')).toBe(false);
+    expect(needsHand(mille, taught, 'sniff')).toBe(true);
+    expect(withTaught(taught, 'attack')).toBe(taught);
+    expect(withTaught(taught, 'chest').taught).toEqual(['attack', 'chest']);
+  });
+
+  it('keeps the lessons shown, of those the game has, and nothing for settings saved before', () => {
+    const saved = { level: 1, difficulty: 'let', economy, taught: ['chest', 'dance', 'attack', 3] };
+    expect(reviveSettings(saved, mille)?.taught).toEqual(['attack', 'chest']);
+    expect(reviveSettings({ ...saved, taught: 'attack' }, mille)).not.toHaveProperty('taught');
   });
 });

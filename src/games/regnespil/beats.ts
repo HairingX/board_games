@@ -142,6 +142,17 @@ const dance = (at: number, index: number): Act => ({
 });
 
 /**
+ * The heroes' friend the dog, if it is with them, at a victory shown at `shown`: it hops with
+ * the heroes' cheers and dances after the last of them.
+ */
+const friendDance = (moment: Moment, shown: number): Doing => ({
+  acts: [
+    ...victory.cheers.map((cheer) => ({ kind: 'cheer', at: shown + cheer }) as const),
+    dance(shown + celebration.dance, moment.others.length + 1),
+  ],
+});
+
+/**
  * How a monster won over comes to the heroes: a moment after the last treat shows, in seconds,
  * it runs this many pixels towards them, taking this long, and stays by them, hopping.
  */
@@ -531,6 +542,7 @@ export const attacks = {
           acts: [...strike(moment), ...cheers, dance(shown + celebration.dance, 0)],
           sign: { sheet: 'heart', at: shown + victory.cheers[0] },
         },
+        companions: { friend: friendDance(moment, shown) },
         monster: { acts: [...hurry(moment), { kind: 'vanish', at: shown + victory.vanish }] },
         effects: [
           ...cuts(moment, power),
@@ -989,6 +1001,23 @@ export function answerBeat(
   befriends = false,
   warded: Warded = (at, _, left) => attacks.shielded(at, left === 0),
 ): Beat {
+  return comforted(
+    playedBeat(next, before, moment, ways, drops, befriends, warded),
+    moment,
+    moment.at + reveal,
+  );
+}
+
+/** The beat an answer plays, before the friend dog comforts a hero who lies down to rest. */
+function playedBeat(
+  next: Fight,
+  before: Fight,
+  moment: Moment,
+  ways: Ways,
+  drops: readonly Drop[],
+  befriends: boolean,
+  warded: Warded,
+): Beat {
   if (before.threat) {
     const strike = strikes[ways.strike];
     if (next.last === 'guarded') return guarded(strike.dodged(moment), moment.at, reveal);
@@ -1036,6 +1065,41 @@ export function guarded(beat: Beat, at: number, after: number): Beat {
   };
 }
 
+/**
+ * The heroes' friend the dog sniffing a wrong answer away: a bark, and the answer going in a
+ * puff in the panel. The dog stays where it stands, as nothing new moves on the stage while a
+ * sum waits.
+ */
+export function sniff(): Beat {
+  return { staging: {}, cues: [sound('bark'), sound('whoosh')] };
+}
+
+/** How often the friend dog nuzzles a hero resting, a hop with a heart, for good. */
+export const nuzzling = { every: 2.4 } as const;
+
+/** The friend dog nuzzling the hero who rests, from `at`: a gentle hop and a heart, again and again. */
+const nuzzle = (at: number): Doing => ({
+  acts: [{ kind: 'cheer', at, repeat: nuzzling.every }],
+  sign: { sheet: 'heart', at },
+});
+
+/**
+ * A beat in which the hero may be knocked over at `knocked`: if it leaves them out of hearts,
+ * the friend dog, if with them, comes to nuzzle them as they lie, so the moment is comforted at
+ * once.
+ */
+function comforted(beat: Beat, moment: Moment, knocked: number): Beat {
+  if (!moment.lost) return beat;
+  const { fall, down } = motionTokens.act.knocked;
+  return {
+    ...beat,
+    staging: {
+      ...beat.staging,
+      companions: { ...beat.staging.companions, friend: nuzzle(knocked + fall + down) },
+    },
+  };
+}
+
 /** How long the monster glares at the hero it has walked up to, before it turns back. */
 export const glare = 0.6;
 
@@ -1054,21 +1118,29 @@ export const reached = {
     },
     cues: [voice('monster', 8)],
   }),
-  pounce: (moment: Moment, walking: Act): Beat => ({
-    staging: {
-      monster: { acts: [walking, { kind: 'return', at: moment.at + glare, reach: reach.slime }] },
-      hero: knockedOver(moment, moment.at),
-    },
-    cues: [voice('monster', 4), sound('bump'), voice('hero', 2, moments.ouch)],
-  }),
+  pounce: (moment: Moment, walking: Act): Beat =>
+    comforted(
+      {
+        staging: {
+          monster: {
+            acts: [walking, { kind: 'return', at: moment.at + glare, reach: reach.slime }],
+          },
+          hero: knockedOver(moment, moment.at),
+        },
+        cues: [voice('monster', 4), sound('bump'), voice('hero', 2, moments.ouch)],
+      },
+      moment,
+      moment.at,
+    ),
 } as const;
 
 /**
  * How the stage stands when a fight is opened again at `at`, rather than played to where it
- * is: a hero out of hearts lies resting; a monster won over (`befriends`) stays by the
- * heroes, as far as it ran there (`toHeroes`); a beaten monster is gone, as it vanished at the
- * victory, and the heroes (`others` the ones waiting behind, by their players' ids) dance by the
- * flag where the monster stood (its `middle`) while fireworks burst a little again.
+ * is: a hero out of hearts lies resting, nuzzled by the friend dog; a monster won over
+ * (`befriends`) stays by the heroes, as far as it ran there (`toHeroes`); a beaten monster is
+ * gone, as it vanished at the victory, and the heroes (`others` the ones waiting behind, by
+ * their players' ids) dance by the flag where the monster stood (its `middle`) while fireworks
+ * burst a little again.
  */
 export function aftermath(
   fight: Fight,
@@ -1079,12 +1151,13 @@ export function aftermath(
   toHeroes: number = befriending.reach,
 ): Staging {
   if (fight.outcome === 'lost') {
-    // The hero rests where they lay down, out of hearts, sleepy.
+    // The hero rests where they lay down, out of hearts, sleepy, the friend dog nuzzling them.
     return {
       hero: {
         acts: [{ kind: 'lie', at: Number.NEGATIVE_INFINITY }],
         sign: { sheet: 'sleepy', at },
       },
+      companions: { friend: nuzzle(at) },
     };
   }
   return fight.outcome === 'won'
@@ -1093,6 +1166,7 @@ export function aftermath(
         bench: Object.fromEntries(
           others.map((id, index) => [id, { acts: [dance(at, index + 1)] }]),
         ),
+        companions: { friend: { acts: [dance(at, others.length + 1)] } },
         // A monster won over stays by the heroes; one beaten is gone, the flag where it stood.
         monster: {
           acts: [

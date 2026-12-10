@@ -17,7 +17,11 @@ import {
   noGear,
   shieldPieces,
   reachedHero,
+  aidsOf,
+  hasAid,
+  spendAid,
   startFight,
+  tryAgain,
   type Blow,
   type Drop,
   type Gear,
@@ -40,6 +44,7 @@ import {
   phaseEntered,
   phases,
   phaseSeconds,
+  sniff as sniffBeat,
   type Beat,
   type Phase,
 } from './beats';
@@ -57,9 +62,11 @@ import {
   type Party,
   type Staging,
 } from './clearing';
+import type { Companion } from './companions';
 import { sceneries, type Scenery } from './forest';
 import { monsters, sizeOf, type Foe } from './monsters';
-import type { PlayerSettings } from './players';
+import { needsHand, type Lesson, type PlayerSettings } from './players';
+import { countingAt } from './levels';
 import { evasionFor, strikeFor, teaseFor } from './antics';
 import { seeds, type SavedFight } from './fightSave';
 import { monsterName } from './names';
@@ -67,8 +74,9 @@ import { approachSeconds, withTime } from './pace';
 import { difficultyRules, monsterLives } from './difficulty';
 import { hits, music, sounds, victoryLength, type Mixed } from './sounds';
 import { pick } from './sums';
+import { SniffButton } from './SniffButton';
 import { TaskAnswers } from './TaskAnswers';
-import { freshFor, judge, makeTask, sumKey, type Task } from './tasks';
+import { freshFor, judge, makeTask, sniffAway, sumKey, type Task } from './tasks';
 import { text } from './text';
 import { treasurePictures } from './treasures';
 import { wards, type Picture } from './wards';
@@ -210,6 +218,16 @@ interface Props {
   onDone?: (wounds: number) => void;
   /** How many coins a victory gives each player, a boss's in a bag. */
   reward: number;
+  /**
+   * The heroes' friend the dog, if one is with them (`friendOf` in `companions.ts`): it stands
+   * by them, and each player may let it sniff a wrong answer away once in the fight.
+   */
+  friend?: Companion | undefined;
+  /**
+   * Keeps that a hand has shown a player, by their place round the table, a lesson, so it is not
+   * shown them again; a fight that keeps nothing, as one only tried, leaves it out.
+   */
+  onTaught?: (index: number, lesson: Lesson) => void;
   /** Puts coins in the players' purses, as many as each is given, in the players' order. */
   onCoins: (gains: readonly number[]) => void;
   /** Shown at the right of the header: the sound's levels. */
@@ -255,6 +273,8 @@ export function Fight({
   step,
   wounds = 0,
   onDone,
+  friend,
+  onTaught,
   aside,
   random = Math.random,
   sound = defaultSound,
@@ -270,6 +290,8 @@ export function Fight({
    * A new fight, the first player's turn, its sum none of those shown lately, begun with the
    * heroes' hearts as they are.
    */
+  /** What helps the players have in the fight: with a friend dog, each its sniff. */
+  const helped = { friend: friend !== undefined, players: players.length };
   const fresh = (recent: readonly string[], hurt: number): SavedFight => {
     const against = monsters[foe];
     const lives = Math.max(
@@ -279,7 +301,7 @@ export function Fight({
       ),
     );
     return {
-      fight: startFight(lives, against.plan, gear, hurt),
+      fight: startFight(lives, against.plan, { gear, wounds: hurt, aids: aidsOf(helped) }),
       lives,
       activeId: first.id,
       task: makeTask(own(0).level, random, recent),
@@ -302,6 +324,7 @@ export function Fight({
     threat: save.fight.threat,
     hungry: save.fight.hungry,
     fight: save.fight,
+    gone: save.gone,
   });
   const { lives } = save;
   const fight = save.fight;
@@ -360,6 +383,39 @@ export function Fight({
   const [back, setBack] = useState(0);
   /** How many walks ended in a roar or a blow, so the life bar comes back afresh. */
   const [walks, setWalks] = useState(0);
+  /**
+   * The lessons a hand has shown in this fight, by player and lesson, so it goes the moment the
+   * player taps, even in a fight that keeps nothing.
+   */
+  const [learned, setLearned] = useState<ReadonlySet<string>>(() => new Set());
+  /** Whether a hand should still show the player whose turn it is this lesson. */
+  const toLearn = (lesson: Lesson) =>
+    needsHand(players[active] as Profile, own(active), lesson) &&
+    !learned.has(`${view.activeId}/${lesson}`);
+  /**
+   * What a hand shows the player whose turn it is, the first time, while they choose: to answer
+   * a sum, or to defend.
+   */
+  const turnLesson: Lesson = view.threat ? 'defend' : 'attack';
+  const lesson =
+    shown.outcome === 'fighting' && chosen === undefined && toLearn(turnLesson)
+      ? turnLesson
+      : undefined;
+  /**
+   * Whether the player whose turn it is may let the friend dog sniff a wrong answer away from
+   * the sum to attack waiting: not until a child has answered their first sum, so the first
+   * thing they learn is the sum.
+   */
+  const canSniff =
+    friend !== undefined &&
+    hasAid(fight, 'sniff', active) &&
+    shown.outcome === 'fighting' &&
+    !view.threat &&
+    chosen === undefined &&
+    view.gone === undefined &&
+    !toLearn('attack');
+  /** Whether a hand shows the player the dog's sniff, the first time. */
+  const sniffLesson = canSniff && toLearn('sniff');
 
   function keep(next: SavedFight): void {
     setSave(next);
@@ -436,9 +492,12 @@ export function Fight({
     void sound.effect(url, gain, after);
   }
 
-  /** Plays a beat: shows its staging, and plays its sounds and voices, each at its moment. */
-  function perform(beat: Beat): void {
-    setStaging(beat.staging);
+  /**
+   * Plays a beat: shows its staging, and plays its sounds and voices, each at its moment; `along`
+   * keeps what the others on the stage are doing, for a beat of one figure alone.
+   */
+  function perform(beat: Beat, along = false): void {
+    setStaging((before) => (along ? { ...before, ...beat.staging } : beat.staging));
     for (const cue of beat.cues) {
       if ('voice' in cue) {
         const voice = cue.voice === 'monster' ? monster.voice : voices.hero;
@@ -460,6 +519,7 @@ export function Fight({
       threat: save.fight.threat,
       hungry: save.fight.hungry,
       fight: save.fight,
+      gone: save.gone,
     });
     setChosen(undefined);
     setRevealed(false);
@@ -596,8 +656,12 @@ export function Fight({
 
   function restart(): void {
     play(music.fight);
-    // Rested, or won and begun again, the heroes have every heart.
-    const next = fresh(shownWith(save.recent, task), 0);
+    // Rested, the heroes have every heart, and the fight goes on where it was, the monster
+    // keeping its wounds, with the turn and the sum that were next; won, a new fight begins.
+    const next =
+      fight.outcome === 'lost'
+        ? { ...save, fight: tryAgain(fight, { sniff: aidsOf(helped).sniff }) }
+        : fresh(shownWith(save.recent, task), 0);
     keep(next);
     setView({
       activeId: next.activeId,
@@ -605,6 +669,7 @@ export function Fight({
       threat: false,
       hungry: false,
       fight: next.fight,
+      gone: next.gone,
     });
     setChosen(undefined);
     setRevealed(false);
@@ -618,13 +683,20 @@ export function Fight({
   function answer(choice: Value): void {
     // The music starts from a tap, as browsers ask; it goes on if it already plays.
     play(music.fight);
+    // A hand pointing the way goes the moment it is followed, and is not shown again.
+    if (lesson !== undefined) {
+      setLearned(new Set([...learned, `${view.activeId}/${lesson}`]));
+      onTaught?.(active, lesson);
+    }
     const verdict = judge(choice, task.answer, task.near);
     const next = answerFight(fight, verdict, own(active).difficulty, random);
-    // Saved at once with the next turn and its sum, so a closed app goes on from there.
+    // Saved at once with the next turn and its sum, so a closed app goes on from there; the
+    // answer sniffed away was this sum's.
     const following = nextTurn(active, players.length);
     const recent = shownWith(save.recent, task);
     keep({
       ...save,
+      gone: undefined,
       fight: next,
       activeId: (players[following] as Profile).id,
       task: makeTask(own(following).level, random, recent),
@@ -680,6 +752,23 @@ export function Fight({
     }
   }
 
+  /**
+   * The friend dog sniffs a wrong answer away from the sum waiting, as the player whose turn it
+   * is asks, once in the fight; a hand showing them how goes.
+   */
+  function sniff(): void {
+    play(music.fight);
+    if (sniffLesson) {
+      setLearned(new Set([...learned, `${view.activeId}/sniff`]));
+      onTaught?.(active, 'sniff');
+    }
+    const gone = sniffAway(task);
+    const next = spendAid(fight, 'sniff', active);
+    keep({ ...save, fight: next, gone });
+    setView((before) => ({ ...before, fight: next, gone }));
+    perform(sniffBeat(), true);
+  }
+
   const player = players[active] as Profile;
   /** What the player strikes with: their weapon, or a treat for a monster won over. */
   const weapon = befriends ? hud.treat : weaponPictures[own(active).weapon];
@@ -697,6 +786,7 @@ export function Fight({
     bench: players.flatMap((one, index) =>
       index === active ? [] : [{ id: one.id, hero: own(index).hero }],
     ),
+    friend,
   };
   /** Whether the monster's ward is up: once it has formed or been shown, not while it is. */
   const warded = shown.shield > 0 && phase !== ward;
@@ -949,9 +1039,15 @@ export function Fight({
       <div
         className="rs-panel"
         data-turn={shown.outcome !== 'fighting' ? undefined : view.threat ? 'defend' : 'attack'}
+        style={
+          {
+            '--puff': `url("${clearingSheets.smoke}")`,
+          } as CSSProperties
+        }
       >
         {shown.outcome === 'fighting' ? (
           <>
+            {canSniff && <SniffButton face={friend.face} onSniff={sniff} hand={sniffLesson} />}
             {view.threat ? (
               <p className="rs-tab" data-defend="true">
                 <img src={hud.guard} alt="" className="rs-tab-guard" />
@@ -1007,7 +1103,16 @@ export function Fight({
                 </span>
               )}
             </p>
-            <TaskAnswers task={task} chosen={chosen} revealed={revealed} onChoose={answer} />
+            <TaskAnswers
+              task={task}
+              chosen={chosen}
+              revealed={revealed}
+              onChoose={answer}
+              counted={countingAt(own(active).level)}
+              gone={view.gone}
+              goneBy={friend?.face}
+              hand={lesson !== undefined}
+            />
           </>
         ) : (
           <div className="fight-over">

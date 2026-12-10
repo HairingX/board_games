@@ -77,6 +77,7 @@ import { tinderAt } from './deep';
 import { forest, placeSheets, sceneries, type Scenery } from './forest';
 import type { WardSpec, WardState } from './wards';
 import { heroSheets, type Hero } from './heroes';
+import { companionsAt, type Companion } from './companions';
 import type { Shot, Weapon } from './weapons';
 
 /**
@@ -772,6 +773,11 @@ export interface Doing {
 export interface Staging {
   hero?: Doing;
   monster?: Doing;
+  /**
+   * The companions by the heroes, each by its place: `friend` the heroes' friend the dog, and
+   * later each player's pet by their id.
+   */
+  companions?: Readonly<Record<string, Doing>>;
   bench?: Readonly<Record<string, Doing>>;
   effects?: readonly Effect[];
 }
@@ -784,6 +790,8 @@ export interface Party {
   front: Hero;
   held?: Held | undefined;
   bench: readonly { id: string; hero: Hero }[];
+  /** Their friend the dog, if one is with them (`friendOf` in `companions.ts`). */
+  friend?: Companion | undefined;
 }
 
 /**
@@ -887,9 +895,9 @@ export const stickFree = (at: number): Effect => ({
 
 /**
  * The clearing with the heroes and a monster facing each other, as staged: the hero whose turn
- * it is in front, the others behind; the monster as it looks now (a sheet's name); the
- * berry bush with the berries it has; in the clearing, or another place, as the monster's ward
- * has it now (`wards.ts`).
+ * it is in front, the others behind, and their friend the dog by them if one is with them; the
+ * monster as it looks now (a sheet's name); the berry bush with the berries it has; in the
+ * clearing, or another place, as the monster's ward has it now (`wards.ts`).
  */
 export function clearing(
   staging: Staging,
@@ -937,6 +945,18 @@ export function clearing(
         doing: foe.stands === true ? 'standing' : 'bouncing',
         ...staging.monster,
       },
+      ...(party.friend !== undefined
+        ? [
+            {
+              sheet: party.friend.sheet,
+              ...companionsAt(heroAt).friend,
+              big: party.friend.big,
+              facing: 'right' as const,
+              doing: 'standing' as const,
+              ...staging.companions?.friend,
+            },
+          ]
+        : []),
     ],
     effects: [...setting.effects, ...(staging.effects ?? [])],
   };

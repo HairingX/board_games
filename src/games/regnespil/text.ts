@@ -94,6 +94,10 @@ const da = {
   /** The tab when the players throw treats to win a monster over. */
   treat: 'Godbid',
   defend: 'Forsvar',
+  /** The friend dog's sniff, what its button does, to screen readers. */
+  sniff: 'Snus – lad hunden snuse et forkert svar væk',
+  /** The answer the friend dog sniffed away, greyed. */
+  sniffedAway: (answer: string) => `${answer}, snuset væk`,
   /**
    * Each monster as named in a sentence: "the slime", "the slime's", and what the heroes face,
    * for screen readers.
@@ -627,6 +631,8 @@ export const text: Translations<typeof da> = {
     attack: 'Attack',
     treat: 'Treat',
     defend: 'Defend',
+    sniff: 'Sniff – let the dog sniff a wrong answer away',
+    sniffedAway: (answer) => `${answer}, sniffed away`,
     foes: {
       slime: {
         the: 'the slime',

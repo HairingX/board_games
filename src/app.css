@@ -230,6 +230,17 @@
   /* A step on the map bouncing under its arrow, and treasures rising from a chest. */
   --duration-beckon: 900ms;
   --duration-rise: 500ms;
+  /*
+   * The hand pointing the way the first time: how long it waits for a tap before it comes,
+   * going to and fro under the three answers, and tapping at a chest or the dog; and the puff
+   * an answer the dog sniffed away goes in.
+   */
+  --duration-hand-wait: 3000ms;
+  --duration-hand-sweep: 3600ms;
+  --duration-hand-tap: 900ms;
+  --duration-puff: 430ms;
+  /* How long the dots of the right answer take to count up, after a wrong one. */
+  --duration-count: 1000ms;
   --press-scale: 0.96;
 
   /* The phone's notch and home indicator */
@@ -270,6 +281,17 @@
   --pixel-shape: #453c4f;
   --pixel-bad: #f29a80;
   --pixel-life: #e43b44;
+  /* The shade on the hand that points the way, the first time. */
+  --pixel-hand-shade: #c4ae96;
+  /*
+   * The room a fight's sum is given in the panel: a line of it at its size, so numbers with
+   * their dots to count take no more than a sum without, and the panel keeps its height from
+   * sum to sum and level to level. `panelFit.ts` holds it, with the panel as measured.
+   */
+  --pixel-sum-room: 71px;
+  /* The dots under a number to count, and the gap between them. */
+  --pixel-dot: 7px;
+  --pixel-dot-gap: 2px;
   /* The light laid over a scene: warm at evening, blue at night, multiplied over it. */
   --scene-evening: #fbe0c4;
   --scene-night: #8f9ccc;

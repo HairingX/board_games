@@ -52,18 +52,26 @@ export function useSaved<T>(
  * Like `useSaved`, for several keys at once, such as each player's own progress in a game:
  * undefined until every one has been read. `revive` makes each from what was saved under its
  * key, given its place in `keys`; it may change between renders. A change made to one before
- * they have been read wins over what is read for it.
+ * they have been read wins over what is read for it. Besides setting one, a change can be made
+ * from the newest value it has (the third of what it gives), so two changes to the same one in
+ * the same moment, such as coins won and a lesson learned at one tap, both hold.
  */
 export function useSavedEach<T>(
   keys: readonly string[],
   revive: (saved: unknown, index: number) => T,
   saves: Saves = defaultSaves,
-): [readonly T[] | undefined, (index: number, next: T) => void] {
+): [
+  readonly T[] | undefined,
+  (index: number, next: T) => void,
+  (index: number, change: (newest: T) => T) => void,
+] {
   /** The keys as one value, so the same keys read once however often the list is made. */
   const joined = keys.join('\n');
   const [state, setState] = useState<{ keys: string; values: readonly T[] }>();
   /** The values changed since these keys were read, by their place, so the read keeps them. */
   const changed = useRef(new Map<number, T>());
+  /** The values as last read, for a change made from the newest value. */
+  const read = useRef<readonly T[]>([]);
   const onRead = useEffectEvent((saved: readonly unknown[]) =>
     saved.map((value, index) =>
       changed.current.has(index) ? (changed.current.get(index) as T) : revive(value, index),
@@ -75,7 +83,10 @@ export function useSavedEach<T>(
     changed.current = new Map();
     void Promise.all(joined.split('\n').map((key) => saves.read(key).catch(() => undefined))).then(
       (saved) => {
-        if (current) setState({ keys: joined, values: onRead(saved) });
+        if (!current) return;
+        const values = onRead(saved);
+        read.current = values;
+        setState({ keys: joined, values });
       },
     );
     return () => {
@@ -100,5 +111,13 @@ export function useSavedEach<T>(
     [joined, saves],
   );
 
-  return [state?.keys === joined ? state.values : undefined, save];
+  const update = useCallback(
+    (index: number, change: (newest: T) => T) => {
+      const newest = changed.current.has(index) ? changed.current.get(index) : read.current[index];
+      save(index, change(newest as T));
+    },
+    [save],
+  );
+
+  return [state?.keys === joined ? state.values : undefined, save, update];
 }

@@ -12,6 +12,7 @@ import {
   spotsClearOf,
 } from './clearing';
 import { sceneries } from './forest';
+import { companionsAt, dogs } from './companions';
 
 describe('the clearing', () => {
   it('stands the heroes waiting behind the one whose turn it is, apart and on the stage', () => {
@@ -89,5 +90,22 @@ describe('the clearing', () => {
       }
     }
     expect(spotsClearOf({})).toBe(coinSpots);
+  });
+
+  it('stands the heroes’ friend the dog by the hero whose turn it is, as staged', () => {
+    const copper = dogs.copper;
+    const scene = clearing(
+      { companions: { friend: { acts: [{ kind: 'cheer', at: 2 }] } } },
+      { front: 'Knight', bench: [], friend: copper },
+      { look: 'slime', bush: true },
+    );
+    expect(scene.figures.at(-1)).toMatchObject({
+      sheet: copper.sheet,
+      ...companionsAt(heroAt).friend,
+      big: copper.big,
+      facing: 'right',
+      doing: 'standing',
+      acts: [{ kind: 'cheer', at: 2 }],
+    });
   });
 });

@@ -1,4 +1,5 @@
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import type { ComponentProps } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fakeSoundBrowser, FakeOscillator } from '../../../tests/audio';
 import { far, mille } from '../../../tests/family';
@@ -9,11 +10,12 @@ import { voices } from '../../lib/sound/voices';
 import { motionTokens } from '../../ui/motion';
 import { faces, weaponPictures } from './art';
 import { phaseSeconds, shooting } from './beats';
+import { dogs } from './companions';
 import { giantSlime, goldDog, silverDog, type Foe } from './monsters';
 import { Fight } from './Fight';
 import { monsterName } from './names';
 import { text } from './text';
-import { startFight, type Gear } from './battle';
+import { aidsOf, slimePlan, startFight, type Gear } from './battle';
 import { gearOf } from './treasures';
 import type { SavedFight } from './fightSave';
 import type { PlayerSettings } from './players';
@@ -44,6 +46,7 @@ function open(
   foe?: Foe,
   gear?: Gear,
   reward = 3,
+  more: Pick<ComponentProps<typeof Fight>, 'friend' | 'onTaught'> = {},
 ) {
   const settings = chosen.map((one): PlayerSettings => ({
     hero: 'Knight',
@@ -79,6 +82,7 @@ function open(
       // The fake timers' clock, so the scene's times go with them.
       now={() => Date.now() / 1000}
       load={() => new Promise(() => undefined)}
+      {...more}
     />,
   );
   const played = () => effect.mock.calls.map(([url, volume, after]) => [url, volume, after]);
@@ -390,6 +394,7 @@ describe('Fight', () => {
         maxHealth: 10,
         powerAt: 3,
         guards: 0,
+        aids: { sniff: [] },
       },
       lives: 3,
       activeId: 'mille',
@@ -403,6 +408,42 @@ describe('Fight', () => {
     expect(lives(1)).toBeInTheDocument();
     expect(screen.getByRole('img', { name: '3 plus 4' })).toBeInTheDocument();
     expect(container.querySelector('.rs-foe-face')).toHaveAttribute('src', faces.slimeRage);
+  });
+
+  it('goes on when the heroes try again: every heart back, the monster keeping its wounds', async () => {
+    const copper = dogs.copper;
+    const task = { sum: [1, '+', 1], answer: 2, choices: [1, 2, 3], near: 2 } as const;
+    const saved: SavedFight = {
+      fight: { ...startFight(3, slimePlan, { aids: { sniff: [0] } }), lives: 1, health: 1 },
+      lives: 3,
+      activeId: 'mille',
+      task,
+      recent: [],
+      seed: 3,
+      foe: 'slime',
+    };
+    const { onSave } = open(
+      [{ level: 1, difficulty: 'mellem', taught: ['attack', 'sniff'] }],
+      [mille],
+      saved,
+      undefined,
+      undefined,
+      3,
+      { friend: copper },
+    );
+    expect(screen.queryByRole('button', { name: /^Snus/ })).not.toBeInTheDocument();
+    await choose('3');
+    await pause(wrong);
+    expect(hearts('0')).toBeInTheDocument();
+    click('Prøv igen');
+    expect(hearts('5')).toBeInTheDocument();
+    expect(lives(1)).toBeInTheDocument();
+    expect(onSave.mock.lastCall?.[0]).toMatchObject({
+      fight: { health: 10, lives: 1, outcome: 'fighting', aids: { sniff: [1] } },
+      lives: 3,
+    });
+    // The dog's sniff is back for the child who has just lost.
+    expect(screen.getByRole('button', { name: /^Snus/ })).toBeInTheDocument();
   });
 
   it('saves a new fight when one begins again', async () => {
@@ -862,5 +903,125 @@ describe('Fight', () => {
     expect(again.audios).toHaveLength(0);
     await pause(victoryLength);
     expect(again.audios).toHaveLength(1);
+  });
+
+  it('lets each player have the friend dog sniff the far wrong answer away once', async () => {
+    const copper = dogs.copper;
+    const { onSave, played, container } = open(
+      [
+        { level: 1, difficulty: 'mellem' },
+        { level: 1, difficulty: 'mellem', taught: ['attack'] },
+      ],
+      [far, mille],
+      null,
+      undefined,
+      undefined,
+      3,
+      { friend: copper },
+    );
+    // The friend stands by the heroes, its face alone on the button by the tab, its word only
+    // for screen readers.
+    const sniff = screen.getByRole('button', {
+      name: 'Snus – lad hunden snuse et forkert svar væk',
+    });
+    expect(sniff.querySelector('img')).toHaveAttribute('src', copper.face);
+    expect(sniff).toHaveTextContent('');
+    // A grown-up is shown no hand.
+    expect(container.querySelector('.rs-hand')).toBeNull();
+    fireEvent.click(sniff);
+    const gone = screen.getByRole('button', { name: /snuset væk/ });
+    expect(gone).toBeDisabled();
+    expect(gone).toHaveAttribute('data-state', 'gone');
+    // Greyed at once, the dog's face over it.
+    expect(gone.querySelector('.task-gone-by')).toHaveAttribute('src', copper.face);
+    expect(onSave.mock.lastCall?.[0]).toMatchObject({ fight: { aids: { sniff: [0, 1] } } });
+    expect(onSave.mock.lastCall?.[0].gone).toBeDefined();
+    expect(played()).toContainEqual([sounds.bark.url, sounds.bark.gain, 0]);
+    // Used, the button goes until the next player's turn, who has their own.
+    expect(screen.queryByRole('button', { name: /^Snus/ })).not.toBeInTheDocument();
+    await choose('2');
+    expect(onSave.mock.lastCall?.[0].gone).toBeUndefined();
+    await next(right);
+    expect(screen.queryByRole('button', { name: /snuset væk/ })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /^Snus/ })).toBeInTheDocument();
+  });
+
+  it('opens a fight again with the answer the dog sniffed away still gone', () => {
+    const copper = dogs.copper;
+    const task = { sum: [1, '+', 1], answer: 2, choices: [1, 2, 3], near: 2 } as const;
+    open(
+      [{ level: 1, difficulty: 'mellem' }],
+      [mille],
+      {
+        fight: startFight(3, slimePlan, { aids: aidsOf({ friend: true, players: 1 }) }),
+        lives: 3,
+        activeId: 'mille',
+        task,
+        recent: [],
+        seed: 0,
+        foe: 'slime',
+        gone: 0,
+      },
+      undefined,
+      undefined,
+      3,
+      { friend: copper },
+    );
+    expect(screen.getByRole('button', { name: '1, snuset væk' })).toBeDisabled();
+    expect(screen.queryByRole('button', { name: /^Snus/ })).not.toBeInTheDocument();
+  });
+
+  it('points a hand the first time a child answers, defends and lets the dog sniff', async () => {
+    const copper = dogs.copper;
+    const onTaught = vi.fn();
+    const { container, unmount } = open(
+      [{ level: 1, difficulty: 'mellem' }],
+      [mille],
+      null,
+      undefined,
+      undefined,
+      3,
+      { friend: copper, onTaught },
+    );
+    // The answers first; the dog's sniff waits until the child has attacked once.
+    expect(container.querySelector('.task-choices > .rs-hand')).not.toBeNull();
+    expect(screen.queryByRole('button', { name: /^Snus/ })).not.toBeInTheDocument();
+    await choose('2');
+    expect(onTaught).toHaveBeenCalledWith(0, 'attack');
+    await next(right);
+    // Shown once in the fight, even before it is kept, and then the sniff's turn.
+    expect(container.querySelector('.task-choices > .rs-hand')).toBeNull();
+    expect(container.querySelector('.rs-sniff .rs-hand')).not.toBeNull();
+    click(/^Snus/);
+    expect(onTaught).toHaveBeenLastCalledWith(0, 'sniff');
+    expect(container.querySelector('.rs-hand')).toBeNull();
+    unmount();
+    // Defending, the first time: a hand under the answers, and no sniff.
+    const task = { sum: [1, '+', 1], answer: 2, choices: [1, 2, 3], near: 2 } as const;
+    const defending = open(
+      [{ level: 1, difficulty: 'mellem', taught: ['attack'] }],
+      [mille],
+      {
+        fight: {
+          ...startFight(3, slimePlan, { aids: aidsOf({ friend: true, players: 1 }) }),
+          round: 2,
+          threat: true,
+        },
+        lives: 3,
+        activeId: 'mille',
+        task,
+        recent: [],
+        seed: 0,
+        foe: 'slime',
+      },
+      undefined,
+      undefined,
+      3,
+      { friend: copper, onTaught },
+    );
+    expect(defending.container.querySelector('.task-choices > .rs-hand')).not.toBeNull();
+    expect(screen.queryByRole('button', { name: /^Snus/ })).not.toBeInTheDocument();
+    await choose('2');
+    expect(onTaught).toHaveBeenLastCalledWith(0, 'defend');
   });
 });

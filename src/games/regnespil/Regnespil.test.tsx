@@ -431,8 +431,22 @@ describe('Regnespil', () => {
 
   it('opens the chest after the copper dog, and walks on from the map to the next fight', async () => {
     await saves.write(journeyKey, { ...startJourney(3), scene: 'chest', done: ['hund'] });
-    open([adventurePlace]);
-    fireEvent.click(await screen.findByRole('button', { name: 'Åbn kisten' }));
+    const { container } = render(
+      <Regnespil
+        players={[far, mille]}
+        saveKey="regnespil"
+        place={[adventurePlace]}
+        go={vi.fn()}
+      />,
+    );
+    const chest = await screen.findByRole('button', { name: 'Åbn kisten' });
+    // A hand points at the first chest, for Mille, the child; kept once it is tapped open.
+    expect(container.querySelector('.rs-chest-hand')).not.toBeNull();
+    fireEvent.click(chest);
+    await waitFor(async () => {
+      expect(await saves.read('regnespil/mille')).toMatchObject({ taught: ['chest'] });
+    });
+    expect(await saves.read('regnespil/far')).not.toHaveProperty('taught');
     const [first] = screen
       .getAllByRole('button')
       .filter((one) => one.classList.contains('rs-treasure'));
@@ -450,6 +464,8 @@ describe('Regnespil', () => {
     const saved = (await saves.read(journeyKey)) as Journey;
     expect(saved).toMatchObject({ at: 'eng', scene: 'fight' });
     expect(saved.treasures).toHaveLength(1);
+    // The copper dog, won over, goes with them and may sniff.
+    expect(screen.getByRole('button', { name: /^Snus/ })).toBeInTheDocument();
   });
 
   it('goes on from a fight won on the journey, and ends the chapter at the hollow tree', async () => {

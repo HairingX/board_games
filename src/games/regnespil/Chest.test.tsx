@@ -90,4 +90,24 @@ describe('Chest', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Videre' }));
     expect(onChoose).toHaveBeenCalledWith();
   });
+
+  it('points a hand at the chest the first time, gone once it is tapped open', () => {
+    const onOpen = vi.fn();
+    const engine = new SoundEngine(fakeSoundBrowser().browser);
+    const { container } = render(
+      <Chest
+        offers={['heartJar']}
+        onChoose={vi.fn()}
+        onBack={vi.fn()}
+        weapon="club.png"
+        hand
+        onOpen={onOpen}
+        sound={engine}
+      />,
+    );
+    expect(container.querySelector('.rs-chest-stage > .rs-chest-hand')).not.toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Åbn kisten' }));
+    expect(onOpen).toHaveBeenCalledOnce();
+    expect(container.querySelector('.rs-chest-hand')).toBeNull();
+  });
 });
