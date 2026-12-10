@@ -300,8 +300,9 @@ describe('the messages that are made from values', () => {
     expect(r.pets.take(r.pets.the.æsel)).toBe('Take the donkey along');
     expect(r.pets.along('Jonas', r.pets.the.dino)).toBe('Jonas has the dino along');
     expect(r.pets.openFor('Jonas')).toBe('Open the shop’s pets for Jonas');
-    expect(r.shieldLeft(2)).toBe('Pieces of the shield: 2');
-    expect(r.wheelLeft(2)).toBe('Notches until the stick is free: 2');
+    expect(r.wards.shield.left(2)).toBe('Pieces of the shield: 2');
+    expect(r.wards.wheel.left(2)).toBe('Notches until the stick is free: 2');
+    expect(r.wards.lights.left(2)).toBe('Lanterns gone out: 2');
     expect(r.stakeWrong(1)).toBe('Wrong: 1 heart less');
     expect(regnespilText.da.stakeWrong(0.5)).toBe('Forkert: 0,5 hjerte mindre');
     expect(common.en.turn('Jonas')).toBe('It’s Jonas’s turn');

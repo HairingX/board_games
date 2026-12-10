@@ -172,7 +172,6 @@ describe('the spark tunnel’s rules', () => {
     expect(dogAlong(journey)).toBe(false);
     expect(dogAlong({ ...journey, done: ['hund'] })).toBe(true);
     expect(dogAlong(startJourney(1, 2, 1))).toBe(true);
-    expect(dogAlong({ ...startJourney(1, 2), cleared: 0 })).toBe(true);
     expect(dogAlong({ ...journey, cleared: 1 })).toBe(true);
   });
 });

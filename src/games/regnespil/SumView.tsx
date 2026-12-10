@@ -1,5 +1,7 @@
 import type { ReactNode } from 'react';
 import { formatPercent } from '../../i18n/format';
+import { Dots, dotsInRow } from './Dots';
+import type { Counting } from './levels';
 import { useLocale, useMessages } from '../../i18n/I18n';
 import type { Token } from './sums';
 import { text } from './text';
@@ -10,15 +12,20 @@ const operators: ReadonlySet<Token> = new Set(['+', '−', '×', '÷', 'of']);
 /**
  * A sum as the language writes it, "= ?" after it: fractions stacked, powers raised, a negative
  * number after an operator in brackets, as in 3 − (−5); and read aloud in words to screen
- * readers.
+ * readers. Counted, its numbers have dots to count under them, as the level says, a number
+ * taken away hollow; and once a wrong answer shows, the right `answer`'s dots may count up
+ * under the "?".
  */
 export function SumView({
   sum,
   inline = false,
+  counted,
 }: {
   sum: readonly Token[];
   /** Whether it stands in a line of text, as a level's example, rather than as its own paragraph. */
   inline?: boolean;
+  /** How its numbers are shown as dots too, if they are; and the right answer, to count up. */
+  counted?: (Counting & { answer?: number | undefined }) | undefined;
 }) {
   const locale = useLocale();
   const t = useMessages(text);
@@ -52,10 +59,21 @@ export function SumView({
     return t.percent(formatSigned(locale, token.percent));
   }
 
+  const rows = counted === undefined ? 0 : Math.ceil(counted.upTo / dotsInRow);
+  /** Where the sum's second number stands. */
+  const second = sum.flatMap((token, index) => (typeof token === 'number' ? [index] : []))[1];
+  /** A number, or the "?", with its dots under it. */
+  const withDots = (shownNow: ReactNode, dots: ReactNode) => (
+    <span className="sum-counted">
+      {shownNow}
+      {dots}
+    </span>
+  );
+
   const Tag = inline ? 'span' : 'p';
   return (
     <Tag
-      className={inline ? 'sum sum-inline' : 'sum'}
+      className={`${inline ? 'sum sum-inline' : 'sum'}${counted ? ' sum-dotted' : ''}`}
       role="img"
       aria-label={sum.map(spoken).join(' ')}
     >
@@ -64,11 +82,21 @@ export function SumView({
         return (
           <span key={index}>
             {close(token, before) ? '' : ' '}
-            {shown(token, before)}
+            {typeof token === 'number' &&
+            counted !== undefined &&
+            (counted.under === 'every' || index === second)
+              ? withDots(
+                  shown(token, before),
+                  <Dots count={token} rows={rows} kind={before === '−' ? 'taken' : undefined} />,
+                )
+              : shown(token, before)}
           </span>
         );
       })}{' '}
-      = ?
+      ={' '}
+      {counted?.countUp === true
+        ? withDots('?', <Dots count={counted.answer ?? 0} rows={rows} kind="counted" />)
+        : '?'}
     </Tag>
   );
 }

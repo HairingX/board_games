@@ -140,21 +140,21 @@ lights it up a little more.
 
 **Cast**
 
-| Role                    | Asset folder                                                                                                                                                                                                                                                      |
-| ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Hero(es)                | The child's own pick among `Actor/Character/Boy`, `Princess`, `Cavegirl`, `Villager3`, `EggBoy`, `EggGirl`, `Woman` (all have `SeparateAnim`; `Child` has none)                                                                                                   |
-| The old woman           | `Actor/Character/OldWoman`, chosen for her kind face (no pointed hat, no extra animations); `NinjaMageOrange` (pointed hat, but a black mask) was used first, and the `Black` one looks harsher                                                                   |
-| Her raccoon, the thief  | `Actor/Monster/Racoon` (the mask reads "thief" anywhere)                                                                                                                                                                                                          |
-| Teacup dog (copper)     | `Actor/Animal/DogOrange`, drawn ×2                                                                                                                                                                                                                                |
-| Mill-wheel dog (silver) | `Actor/Animal/DogBlack/SpriteSheetWhite.png`, drawn ×3                                                                                                                                                                                                            |
-| Round Tower dog (gold)  | `Actor/Animal/DogYellow`, drawn ×4. Alternative bosses with full animations: `Actor/Boss/GiantRacoon` and `GiantRacoonGold` (a raccoon dog, _mårhund_)                                                                                                            |
-| Side monsters           | `Actor/Monster/Slime`, `Mushroom`, `Mole`, `Butterfly` (forest); `Axolot`, `KappaGreen`, `Fish` (water); `BlueBat`, `Owl` (sky); `Flam`, `Spirit`, `LanternRed` (sparks)                                                                                          |
-| Pedlar                  | `Actor/Character/OldMan3`                                                                                                                                                                                                                                         |
-| Princess, king          | `Actor/Character/Princess` (a second one for a sibling hero), `Master` as the king                                                                                                                                                                                |
-| The old woman's cat     | `Actor/Animal/CatBlack`                                                                                                                                                                                                                                           |
-| Places                  | `Backgrounds/Tilesets/TilesetNature` and `TilesetFloor` (road, tree); `TilesetDungeon`, `TilesetHole` (halls); `TilesetWater`, `Backgrounds/Animated/WaterMill`, `Waterfall` (river); `TilesetTowers` (Round Tower, spark crystals); `TilesetHouse` (town, attic) |
-| Items                   | `Items/Treasure/Coin2`, `SilverCoin`, `GoldCoin`, `LittleTreasureChest`, `BigTreasureChest`, `SilverCup` (the teacup); `Items/Resource/Gem*` (crystals); `Ui/Skill Icon/Items & Weapon` (slots); `Items/Object/Bag` (knapsack)                                    |
-| Effects                 | `FX/Magic/Spark`, `FX/Particle/Spark`, `FX/Elemental/Thunder` (sparks); `FX/Smoke` (the raccoon's exit); `FX/Particle/Leaf`, `Snow`                                                                                                                               |
+| Role                    | Asset folder                                                                                                                                                                                                                                                              |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Hero(es)                | The child's own pick among `Actor/Character/Boy`, `Princess`, `Cavegirl`, `Villager3`, `EggBoy`, `EggGirl`, `Woman` (all have `SeparateAnim`; `Child` has none)                                                                                                           |
+| The old woman           | `Actor/Character/OldWoman`, chosen for her kind face (no pointed hat, no extra animations); `NinjaMageOrange` (pointed hat, but a black mask) was used first, and the `Black` one looks harsher. She leaves the prologue hobbling, with `Items/Weapons/Stick` in her hand |
+| Her raccoon, the thief  | `Actor/Monster/Racoon` (the mask reads "thief" anywhere). In the prologue it peeks out from behind her, giggling (`Ui/Emote/emote6`), and scampers after her as she goes                                                                                                  |
+| Teacup dog (copper)     | `Actor/Animal/DogOrange`, drawn ×2                                                                                                                                                                                                                                        |
+| Mill-wheel dog (silver) | `Actor/Animal/DogBlack/SpriteSheetWhite.png`, drawn ×3                                                                                                                                                                                                                    |
+| Round Tower dog (gold)  | `Actor/Animal/DogYellow`, drawn ×4. Alternative bosses with full animations: `Actor/Boss/GiantRacoon` and `GiantRacoonGold` (a raccoon dog, _mårhund_)                                                                                                                    |
+| Side monsters           | `Actor/Monster/Slime`, `Mushroom`, `Mole`, `Butterfly` (forest); `Axolot`, `KappaGreen`, `Fish` (water); `BlueBat`, `Owl` (sky); `Flam`, `Spirit`, `LanternRed` (sparks)                                                                                                  |
+| Pedlar                  | `Actor/Character/OldMan3`                                                                                                                                                                                                                                                 |
+| Princess, king          | `Actor/Character/Princess` (a second one for a sibling hero), `Master` as the king                                                                                                                                                                                        |
+| The old woman's cat     | `Actor/Animal/CatBlack`                                                                                                                                                                                                                                                   |
+| Places                  | `Backgrounds/Tilesets/TilesetNature` and `TilesetFloor` (road, tree); `TilesetDungeon`, `TilesetHole` (halls); `TilesetWater`, `Backgrounds/Animated/WaterMill`, `Waterfall` (river); `TilesetTowers` (Round Tower, spark crystals); `TilesetHouse` (town, attic)         |
+| Items                   | `Items/Treasure/Coin2`, `SilverCoin`, `GoldCoin`, `LittleTreasureChest`, `BigTreasureChest`, `SilverCup` (the teacup); `Items/Resource/Gem*` (crystals); `Ui/Skill Icon/Items & Weapon` (slots); `Items/Object/Bag` (knapsack)                                            |
+| Effects                 | `FX/Magic/Spark`, `FX/Particle/Spark`, `FX/Elemental/Thunder` (sparks); `FX/Smoke` (the raccoon's exit, in a later chapter); `FX/Particle/Leaf`, `Snow`                                                                                                                   |
 
 **Told without words.** Picture bubbles carry the plot: tree → arrow down → tinderbox, and cup
 → wheel → tower. The changing town tells the meta story, a window lit after each run. Every
@@ -228,6 +228,13 @@ chests, a water mill and towers.
 
 ### Opening scene (about 40 seconds; one tap skips it)
 
+As built (`CLAUDE.md`, the adventure's film), the prologue follows the review of the film
+rather than this first sketch: a title card (the flame, the copper dog's dark shape, seven pips
+and "Kapitel 1: Kobberhunden"); the heroes marching in; the old woman, her raccoon peeking out
+from behind her with a giggle and hiding again; her picture bubbles (the tree, the three dogs,
+how a dog is won with a treat); the hero glad with the treat; she waves and hobbles slowly off
+with her stick, the raccoon giggling and scampering after her; then the bark and the copper dog.
+
 1. **Road at dusk.** Music `Audio/Musics/1 - Adventure Begin`. The hero marches in from the left
    on the Walk frames. Each step gives two babble syllables, high then low, in time with the
    march: "én, to". Children who know the tale's first line hear it without words.
@@ -284,10 +291,50 @@ design, section 3). The silver dog is won over with treats, as the copper dog wa
 opens; then, in the end's film, it shows why it was grumpy: its own **stick** to fetch (the
 pack has no ball; not a bone, which the heroes throw it as treats, so a child would ask why
 one more mattered) is stuck in the mill wheel's spokes. The hero tugs it free, the dog leaps
-for joy, and shows what waits further down: the gold dog, still a dark shape, and beyond it
-the tinderbox's flame, so the old woman's errand stays in sight; chapter 3 locked. When the
+for joy, and shows what waits further down: the gold dog, still a dark shape (the
+tinderbox's flame was in that bubble too, until the cross-review left it for chapter 3's end,
+so each chapter shows only the next step); chapter 3 locked. When the
 stream washes the heroes back from the "?" road's stretch, a second shot lands them, wet but
 glad, at the fork with the treasure safe, so no child takes it for a punishment. The turning wheel as a task and the splashing pounce are not built.
+
+### A boss: the gold dog who is afraid of the dark (gold hall)
+
+**Built (chapter 3, "Guldhunden", December 2026), as told.** The tale's third dog has eyes as
+big as the Round Tower; in our telling it is not guarding its gold out of greed but because it
+is afraid of the dark, and the heroes win it over by bringing the light back.
+
+1. **The stair down.** Below the silver hall an old stair leads further down. The silver dog,
+   won over in chapter 2, wags goodbye beside the stair with a heart over its head: a won dog
+   stays at its own hall, and only the copper dog, the first friend, goes on with the heroes.
+   They come into great halls of stone, an evening light over them, and look around in wonder.
+2. **The glow.** Far inside the halls, at night, a golden light glows and two great eyes glint
+   in it. The hero grows worried; the copper dog pricks up its ears.
+3. **The first fight.** A mouse scurries out and squeaks crossly at them; the copper dog barks,
+   and the fight begins.
+4. **The road.** The deep halls run past the old halls (mice and woodlice), the ember cavern (a
+   salamander and a gold bat), a campfire, a pedlar, the underground river (an axolotl), the
+   old mine (miner moles) and the treasury (a tougher salamander), up to the gold hall. Two
+   forks have detours to chests, and two "?" roads hide what is behind them. Behind one, a
+   stretch ends at a chest; then the copper dog sniffs about, steps on a lever in the floor, and
+   a floor flap tips the heroes and the dog, laughing, down a long slide. They slide out at the
+   fork, dusty but glad, the treasure safe, and a slab of stone slides quietly across the
+   slide's mouth behind them; on the map, slabs lie across that road for good. No click, no
+   rumble and no shaking, so nothing in it is frightening.
+5. **The gold dog.** Drawn four times its size, the largest of the dogs, it stands in its hall
+   of gold, three lanterns burning at the back. It is won over with treats, as the other dogs
+   were. Midway, the lanterns burn low by themselves, one after another, flickering back twice
+   before each goes out, and the hall grows dark; the dog is frightened. Each right answer then
+   lifts a spark from the tinderbox's little flame at the back of the hall, which glints, and
+   carries it to one lantern, which lights again: the tinderbox helps, and no light comes from
+   the hero's hand. The light spreads as each lantern burns; with the last the dog barks for
+   joy, and the treats go on until it is won over.
+6. **The end.** All the lanterns burn again; the gold dog hops for joy with hearts over its
+   head while the copper dog and the heroes cheer. Then it shows what waits further on: far
+   off in the dark, the tinderbox's little flame. "Kapitel 3 er klaret!" shows the next
+   chapter, a dark flame, locked.
+
+Not built from the proposal: the gold dog's back as a way into the sky, and the Round Tower as
+a place. The fourth chapter (the tinderbox) is not designed yet.
 
 ### Ending (the final chapter)
 

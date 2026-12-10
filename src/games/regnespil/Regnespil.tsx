@@ -41,8 +41,16 @@ import { sceneries } from './forest';
 import { JourneyEnd } from './JourneyEnd';
 import { JourneyMap } from './JourneyMap';
 import { Listening } from './Listening';
+import { friendOf } from './companions';
 import type { Foe } from './monsters';
-import { reviveSettings, startAt, type PlayerSettings } from './players';
+import {
+  needsHand,
+  reviveSettings,
+  startAt,
+  withTaught,
+  type Lesson,
+  type PlayerSettings,
+} from './players';
 import { RegnespilLevelStep, Setup } from './Setup';
 import type { Shelf } from './shop';
 import { Shop } from './Shop';
@@ -90,7 +98,7 @@ const newSeed = () => Math.floor(Math.random() * seeds);
 
 /**
  * The music that plays on each of the adventure's screens in each chapter: on the road through
- * the forest, or in the cave; a fight plays its own, as it begins and as it is won (`Fight.tsx`).
+ * the forest, in the cave, or in the deep halls' ruins; a fight plays its own, as it begins and as it is won (`Fight.tsx`).
  */
 const screenMusic: Readonly<Record<ChapterId, Readonly<Record<Screen['kind'], Mixed | 'own'>>>> = {
   copper: {
@@ -111,6 +119,16 @@ const screenMusic: Readonly<Record<ChapterId, Readonly<Record<Screen['kind'], Mi
     pedlar: music.pedlar,
     map: music.cave,
     back: music.cave,
+    end: music.ends,
+  },
+  gold: {
+    film: music.deep,
+    fight: 'own',
+    chest: music.deep,
+    rest: music.rest,
+    pedlar: music.pedlar,
+    map: music.deep,
+    back: music.deep,
     end: music.ends,
   },
 };
@@ -146,7 +164,7 @@ function goesOn(
  * kept on the phone and set from the speaker in the header.
  */
 export default function Regnespil({ players, saveKey, place, go }: GameProps) {
-  const [kept, change] = useSavedEach(
+  const [kept, change, update] = useSavedEach(
     players.map((player) => playerSaveKey(saveKey, player)),
     (saved, index) => reviveSettings(saved, players[index] as Profile),
   );
@@ -243,12 +261,26 @@ export default function Regnespil({ players, saveKey, place, go }: GameProps) {
     go([]);
   };
   const heroes = settings.map((one) => one.hero);
+  /**
+   * Changes a player's settings from their newest, every player's being known by now, so coins
+   * won and a lesson learned at one tap both hold.
+   */
+  const alter = (index: number, how: (own: PlayerSettings) => PlayerSettings) => {
+    update(index, (own) => how(own as PlayerSettings));
+  };
   const onCoins = (gains: readonly number[]) => {
     gains.forEach((gain, index) => {
-      const own = settings[index] as PlayerSettings;
-      change(index, { ...own, coins: own.coins + gain });
+      alter(index, (own) => ({ ...own, coins: own.coins + gain }));
     });
   };
+  const onTaught = (index: number, lesson: Lesson) => {
+    alter(index, (own) => withTaught(own, lesson));
+  };
+  /** The players a hand should still show a lesson, by their place round the table. */
+  const toTeach = (lesson: Lesson) =>
+    players.flatMap((player, index) =>
+      needsHand(player, settings[index] as PlayerSettings, lesson) ? [index] : [],
+    );
 
   /**
    * The shop, with whose purse pays first, and the way back to where it was opened; or the
@@ -295,6 +327,7 @@ export default function Regnespil({ players, saveKey, place, go }: GameProps) {
             land={land}
             heroes={heroes}
             chapter={chapter}
+            cleared={current.cleared}
             {...resumedFilm(prologue)}
             onDone={() => {
               saveJourney(filmSeen(current));
@@ -320,6 +353,8 @@ export default function Regnespil({ players, saveKey, place, go }: GameProps) {
             step={fightPlaceOf(current)}
             onSave={saveJourneyFight}
             onCoins={onCoins}
+            onTaught={onTaught}
+            friend={friendOf(current, screen.foe)}
             wounds={current.wounds}
             onDone={(lost) => {
               saveJourney(fightWon(current, lost));
@@ -334,6 +369,12 @@ export default function Regnespil({ players, saveKey, place, go }: GameProps) {
             key={current.at}
             offers={screen.offers}
             weapon={weaponPictures[(settings[0] as PlayerSettings).weapon]}
+            hand={toTeach('chest').length > 0}
+            onOpen={() => {
+              toTeach('chest').forEach((index) => {
+                onTaught(index, 'chest');
+              });
+            }}
             onChoose={(treasure) => {
               saveJourney(treasureChosen(current, treasure));
             }}

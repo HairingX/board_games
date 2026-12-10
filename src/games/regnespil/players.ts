@@ -6,6 +6,14 @@ import { isPet, pets as allPets, type Pet } from './pets';
 import { economy, firstWeapon, weapons, type Weapon } from './weapons';
 
 /**
+ * What a hand pointing shows a child the first time, once, as they play on (10a.7 of
+ * `docs/regnespil-design.md`): to answer a sum by tapping one of the answers, to defend in the
+ * same way when the panel turns blue, to tap a chest open, and to let the friend dog sniff.
+ */
+export const lessons = ['attack', 'defend', 'chest', 'sniff'] as const;
+export type Lesson = (typeof lessons)[number];
+
+/**
  * What each player has in the math game, kept on their profile: their level, how hard their
  * fights are, the weapons they own and the one they attack with, their hero, the pets they own
  * and the one along, and the coins in their purse, all kept for good, as the owner decided:
@@ -26,6 +34,8 @@ export interface PlayerSettings {
   pets: readonly Pet[];
   /** The pet that goes with their hero, one they own, or none. */
   pet: Pet | undefined;
+  /** What a hand has shown the player, each once: none, until one has. */
+  taught?: readonly Lesson[];
 }
 
 /**
@@ -55,7 +65,8 @@ export function startAt(player: Profile, level: Level, difficulty: Difficulty): 
  * before weapons were bought, only the club, as everyone starts with it; and before pets, none.
  * A purse filled and weapons and pets bought under older prices start afresh, with the club,
  * no pet and no coins, as the owner decided when the prices were raised: otherwise the children
- * were done after a few games. A pet with them that they do not own goes home.
+ * were done after a few games. A pet with them that they do not own goes home. Settings
+ * saved before a hand pointed the way have been shown nothing.
  */
 export function reviveSettings(saved: unknown, player: Profile): PlayerSettings | undefined {
   if (typeof saved !== 'object' || saved === null) return undefined;
@@ -70,6 +81,7 @@ export function reviveSettings(saved: unknown, player: Profile): PlayerSettings 
     economy: of,
     pets,
     pet,
+    taught,
   } = saved as Record<string, unknown>;
   const hard = isDifficulty(difficulty) ? difficulty : swordDifficulty.get(sword);
   if (!levels.includes(level as Level) || hard === undefined) return undefined;
@@ -88,5 +100,23 @@ export function reviveSettings(saved: unknown, player: Profile): PlayerSettings 
     economy,
     pets: pals,
     pet: isPet(pet) && pals.includes(pet) ? pet : undefined,
+    ...(Array.isArray(taught)
+      ? { taught: lessons.filter((lesson) => (taught as unknown[]).includes(lesson)) }
+      : {}),
   };
 }
+
+/** Whether a player has not yet been shown a lesson. */
+const needsTeaching = (own: PlayerSettings, lesson: Lesson): boolean =>
+  !(own.taught ?? []).includes(lesson);
+
+/**
+ * Whether a hand should point the way for this player, once: only for a child, as grown-ups read
+ * the game's few words, and only until they have been shown.
+ */
+export const needsHand = (player: Profile, own: PlayerSettings, lesson: Lesson): boolean =>
+  player.role === 'barn' && needsTeaching(own, lesson);
+
+/** The player once a hand has shown them a lesson, kept so they are not shown it again. */
+export const withTaught = (own: PlayerSettings, lesson: Lesson): PlayerSettings =>
+  needsTeaching(own, lesson) ? { ...own, taught: [...(own.taught ?? []), lesson] } : own;

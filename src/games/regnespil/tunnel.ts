@@ -4,9 +4,9 @@ import jar from '../../../assets/ninja-adventure/Items/Potion/EmptyPot.png';
 import type { Effect, Scene, Thing } from '../../lib/scene/scene';
 import { motionTokens } from '../../ui/motion';
 import { clearingSheets, fireworks, type Doing } from './clearing';
+import { dogs } from './companions';
 import { forest, placeSheets, sceneries } from './forest';
 import { heroSheets, type Hero } from './heroes';
-import { dogFrames } from './monsters';
 import type { Lighter } from './gnister';
 import rocket from './rocket.png';
 
@@ -48,7 +48,7 @@ export const runY = 66;
 export const startX = 22;
 
 /** How far behind the hero the copper dog runs, at their heels: its own width, so neither hides. */
-const dogBehind = dogFrames.width;
+const dogBehind = dogs.copper.big.width;
 
 /** How many sparks hang along a stretch, and how far apart, in pixels. */
 export const sparksAlong = 4;
@@ -59,6 +59,7 @@ export const heroAtSpark = (index: number): number => startX + apart * (index + 
 
 /** The big pale star of the pack's sparkle, cut out of its third frame, to be caught. */
 const star = { x: 63, y: 0, width: 15, height: 20 };
+const starCut = { x: star.x, y: star.y, width: star.width, height: star.height };
 
 /** Where a spark hangs: over the place the hero stands to catch it, at the height of their head. */
 const sparkAt = (index: number) => ({
@@ -124,7 +125,15 @@ export interface TunnelView {
    * draws no effects; otherwise they float.
    */
   still?: boolean;
+  /**
+   * What an answer just did, while it shows: with motion reduced, drawn still, as the effects
+   * that show it are not drawn then; the spark held up over the hero, or a puff where it hung.
+   */
+  moment?: 'caught' | 'fizzled';
 }
+
+/** The middle frame of the pack's puff, drawn still where a spark fizzled out. */
+const puff = { x: 64, y: 0, width: 32, height: 32 };
 
 /** The tunnel as staged: the stretch's ground and rocks, the sparks ahead, the hero and the rocket. */
 export function tunnel(view: TunnelView): Scene {
@@ -144,17 +153,23 @@ export function tunnel(view: TunnelView): Scene {
       ...(view.still === true
         ? hanging.map((index): Thing => ({
             sheet: 'sparkle',
-            cut: { x: star.x, y: star.y, width: star.width, height: star.height },
+            cut: starCut,
             ...sparkAt(index),
           }))
+        : []),
+      ...(view.still === true && view.moment === 'caught'
+        ? [{ sheet: 'sparkle', cut: starCut, x: x + 8 - Math.ceil(star.width / 2), y: runY - 20 }]
+        : []),
+      ...(view.still === true && view.moment === 'fizzled'
+        ? [{ sheet: 'smoke', cut: puff, x: heroAtSpark(along) - 8, y: runY - 12 }]
         : []),
     ],
     figures: [
       ...(view.dog
         ? [
             {
-              sheet: 'dog',
-              big: dogFrames,
+              sheet: dogs.copper.sheet,
+              big: dogs.copper.big,
               x: x - dogBehind,
               y: runY + 2,
               facing: 'right' as const,

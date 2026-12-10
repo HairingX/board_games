@@ -455,8 +455,22 @@ describe('Regnespil', () => {
 
   it('opens the chest after the copper dog, and walks on from the map to the next fight', async () => {
     await saves.write(journeyKey, { ...startJourney(3), scene: 'chest', done: ['hund'] });
-    open([adventurePlace]);
-    fireEvent.click(await screen.findByRole('button', { name: 'Åbn kisten' }));
+    const { container } = render(
+      <Regnespil
+        players={[far, mille]}
+        saveKey="regnespil"
+        place={[adventurePlace]}
+        go={vi.fn()}
+      />,
+    );
+    const chest = await screen.findByRole('button', { name: 'Åbn kisten' });
+    // A hand points at the first chest, for Mille, the child; kept once it is tapped open.
+    expect(container.querySelector('.rs-chest-hand')).not.toBeNull();
+    fireEvent.click(chest);
+    await waitFor(async () => {
+      expect(await saves.read('regnespil/mille')).toMatchObject({ taught: ['chest'] });
+    });
+    expect(await saves.read('regnespil/far')).not.toHaveProperty('taught');
     const [first] = screen
       .getAllByRole('button')
       .filter((one) => one.classList.contains('rs-treasure'));
@@ -474,6 +488,8 @@ describe('Regnespil', () => {
     const saved = (await saves.read(journeyKey)) as Journey;
     expect(saved).toMatchObject({ at: 'eng', scene: 'fight' });
     expect(saved.treasures).toHaveLength(1);
+    // The copper dog, won over, goes with them and may sniff.
+    expect(screen.getByRole('button', { name: /^Snus/ })).toBeInTheDocument();
   });
 
   it('goes on from a fight won on the journey, and ends the chapter at the hollow tree', async () => {
@@ -587,7 +603,7 @@ describe('Regnespil', () => {
     ).toBeInTheDocument();
   });
 
-  it('ends the second chapter with no chapter yet to go on to', async () => {
+  it('ends the second chapter by going on to the third, down to the gold dog', async () => {
     await saves.write(journeyKey, {
       ...startJourney(3, 2, 2),
       at: 'møllen',
@@ -597,6 +613,23 @@ describe('Regnespil', () => {
     open([adventurePlace]);
     fireEvent.click(await screen.findByRole('button', { name: /Spring over/ }, { timeout: 4000 }));
     expect(screen.getByRole('heading', { name: 'Kapitel 2 er klaret!' })).toBeInTheDocument();
+    expect(screen.getByLabelText('Kapitel 3: guldhunden venter')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /Videre til kapitel 3/ }));
+    await waitFor(async () => {
+      expect(await saves.read(journeyKey)).toMatchObject({ chapter: 3, at: 'trappe' });
+    });
+  });
+
+  it('ends the third chapter with no chapter yet to go on to', async () => {
+    await saves.write(journeyKey, {
+      ...startJourney(3, 3, 3),
+      at: 'guldsalen',
+      done: ['trappe', 'søjler', 'buen', 'gløder', 'bål', 'ildsø', 'kræmmer', 'skakt', 'mønter'],
+      scene: 'end',
+    });
+    open([adventurePlace]);
+    fireEvent.click(await screen.findByRole('button', { name: /Spring over/ }, { timeout: 4000 }));
+    expect(screen.getByRole('heading', { name: 'Kapitel 3 er klaret!' })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Videre til kapitel/ })).not.toBeInTheDocument();
   });
 });

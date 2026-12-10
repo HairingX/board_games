@@ -1,7 +1,9 @@
 import type { Profile } from '../../family/family';
+import { groupKey } from '../../lib/games';
 import type { Random } from '../../lib/random';
 import type { Difficulty } from './difficulty';
-import { copperChapter, type Journey } from './journey';
+import { friendOf } from './companions';
+import type { Journey } from './journey';
 import { levels, type Level } from './levels';
 import { freshFor, makeTask, sumKey, type Task, type Verdict } from './tasks';
 
@@ -189,10 +191,7 @@ export const recordKey = (playerKey: string) => `${playerKey}/gnister`;
  * chosen in, so the attic can show it on its shelf once there is one.
  */
 export function jarKey(saveKey: string, players: readonly Profile[]): string {
-  return `${saveKey}/gnister/krukke/${players
-    .map((player) => player.id)
-    .sort()
-    .join('+')}`;
+  return `${saveKey}/gnister/krukke/${groupKey(players)}`;
 }
 
 /** How many sparks the jar holds when full; it fills toward it, and stays full after. */
@@ -218,7 +217,6 @@ export const tinderboxChapter = 4;
 export const lighterOf = (cleared: number): Lighter =>
   cleared >= tinderboxChapter ? 'tinderbox' : 'flint';
 
-/** Whether the copper dog runs with the heroes: once it is won over, on the first step. */
+/** Whether the copper dog runs with the heroes: once it is won over, as on the journey. */
 export const dogAlong = (journey: Journey | null): boolean =>
-  journey !== null &&
-  (journey.cleared > 0 || journey.chapter > 1 || journey.done.includes(copperChapter.first));
+  journey !== null && friendOf(journey) !== undefined;

@@ -378,6 +378,9 @@ export function Gnister({
     rocket: phase.kind !== 'out' && phase.kind !== 'end',
     staging,
     still,
+    ...(answered === undefined || phase.kind !== 'running'
+      ? {}
+      : { moment: answered.right ? ('caught' as const) : ('fizzled' as const) }),
   });
   const at = now();
   const left = fuseLeft(run, at) / fuseSeconds;
@@ -457,12 +460,17 @@ export function Gnister({
 
   const ready = (
     <div className="rs-spark-ready">
-      <p className="rs-spark-who" role="status">
-        <img src={face(active)} alt="" className="rs-spark-who-face" />
-        <span aria-hidden="true">{player.name}</span>
-        <span className="visually-hidden">{c.turn(player.name)}</span>
-      </p>
-      <p className="rs-spark-quiet">{best === undefined ? s.none : s.best(best)}</p>
+      <div className="rs-spark-room">
+        <p className="rs-spark-who" role="status">
+          <img src={face(active)} alt="" className="rs-spark-who-face" />
+          <span aria-hidden="true">{player.name}</span>
+          <span className="visually-hidden">{c.turn(player.name)}</span>
+        </p>
+        <p className="rs-spark-quiet">
+          {best !== undefined && <Star />}
+          {best === undefined ? s.none : s.best(best)}
+        </p>
+      </div>
       <button
         type="button"
         className="rs-button rs-spark-go"
@@ -487,18 +495,20 @@ export function Gnister({
   const counted =
     phase.kind === 'out' && phase.shown ? (
       <div className="rs-spark-result">
-        <p className="rs-spark-done" role="status">
-          {s.done}
-        </p>
-        <p className="rs-spark-count">
-          <Star />
-          {s.count(run.sparks)}
-        </p>
-        {phase.newBest ? (
-          <p className="rs-spark-stamp">{s.newBest}</p>
-        ) : (
-          phase.best !== undefined && <p className="rs-spark-quiet">{s.yourBest(phase.best)}</p>
-        )}
+        <div className="rs-spark-room">
+          <p className="rs-spark-done" role="status">
+            {s.done}
+          </p>
+          <p className="rs-spark-count rs-spark-big">
+            <Star />
+            {s.count(run.sparks)}
+          </p>
+          {phase.newBest ? (
+            <p className="rs-spark-stamp">{s.newBest}</p>
+          ) : (
+            phase.best !== undefined && <p className="rs-spark-quiet">{s.yourBest(phase.best)}</p>
+          )}
+        </div>
         <button
           type="button"
           className="rs-button"
@@ -514,19 +524,21 @@ export function Gnister({
 
   const end = (
     <div className="rs-spark-result">
-      <ul className="rs-spark-lines">
-        {players.map((one, index) => (
-          <li key={one.id} className="rs-spark-line" data-stamped={bests[index] === true}>
-            <img src={face(index)} alt="" className="rs-spark-face" />
-            <span className="rs-spark-name">{one.name}</span>
-            <span className="rs-spark-count">
-              <Star />
-              {s.count(caughtBy[index] as number)}
-            </span>
-            {bests[index] === true && <span className="rs-spark-stamp">{s.newBest}</span>}
-          </li>
-        ))}
-      </ul>
+      <div className="rs-spark-room">
+        <ul className="rs-spark-lines">
+          {players.map((one, index) => (
+            <li key={one.id} className="rs-spark-line" data-stamped={bests[index] === true}>
+              <img src={face(index)} alt="" className="rs-spark-face" />
+              <span className="rs-spark-name">{one.name}</span>
+              <span className="rs-spark-count">
+                <Star />
+                {s.count(caughtBy[index] as number)}
+              </span>
+              {bests[index] === true && <span className="rs-spark-stamp">{s.newBest}</span>}
+            </li>
+          ))}
+        </ul>
+      </div>
       <button
         type="button"
         className="rs-button"

@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { far, mille, mor } from '../../../tests/family';
 import { startFight } from './battle';
 import { fightSaveKey, reviveFight, type SavedFight } from './fightSave';
-import { makeTask } from './tasks';
+import { makeTask, sniffAway } from './tasks';
+import { same } from './values';
 
 const saved: SavedFight = {
   fight: { ...startFight(3), health: 7, lives: 2, last: 'struck' },
@@ -13,6 +14,9 @@ const saved: SavedFight = {
   seed: 7,
   foe: 'slime',
 };
+
+/** Where the right answer stands among the saved sum's choices. */
+const right = saved.task.choices.findIndex((choice) => same(choice, saved.task.answer));
 
 describe('fightSaveKey', () => {
   it('is the same for the same players in any order', () => {
@@ -32,7 +36,9 @@ describe('reviveFight', () => {
 
   it('upgrades a fight saved before treasures, with none to help', () => {
     const older: Record<string, unknown> = { ...saved.fight, combo: 2 };
-    for (const added of ['maxHealth', 'powerAt', 'guards']) Reflect.deleteProperty(older, added);
+    for (const added of ['maxHealth', 'powerAt', 'guards', 'aids']) {
+      Reflect.deleteProperty(older, added);
+    }
     expect(reviveFight({ ...saved, fight: older })?.fight).toEqual({ ...saved.fight, combo: 2 });
   });
 
@@ -52,6 +58,13 @@ describe('reviveFight', () => {
       fight: { ...saved.fight, maxHealth: 12, health: 12, powerAt: 2, combo: 2, guards: 1 },
     };
     expect(reviveFight(structuredClone(helped))).toEqual(helped);
+    // The sniffs each player has left, and the answer the dog sniffed away from the sum waiting.
+    const sniffed = {
+      ...saved,
+      fight: { ...saved.fight, aids: { sniff: [0, 1] } },
+      gone: sniffAway(saved.task),
+    };
+    expect(reviveFight(structuredClone(sniffed))).toEqual(sniffed);
   });
 
   it.each([
@@ -88,6 +101,11 @@ describe('reviveFight', () => {
     ['no nearness', { ...saved, task: { ...saved.task, near: '2' } }],
     ['no answer', { ...saved, task: { ...saved.task, answer: '2' } }],
     ['sums shown not as keys', { ...saved, recent: [1] }],
+    ['helps that are no record', { ...saved, fight: { ...saved.fight, aids: 'snus' } }],
+    ['sniffs not a list', { ...saved, fight: { ...saved.fight, aids: { sniff: 1 } } }],
+    ['sniffs beyond a fight’s', { ...saved, fight: { ...saved.fight, aids: { sniff: [2] } } }],
+    ['an answer gone beyond three', { ...saved, gone: 3 }],
+    ['the right answer gone', { ...saved, gone: right }],
     ['no sums shown', { ...saved, recent: 'x' }],
   ])('begins afresh from %s', (_what, value) => {
     expect(reviveFight(value)).toBeNull();

@@ -4,8 +4,11 @@ import leaf from '../../../assets/ninja-adventure/FX/Particle/Leaf.png';
 import rays from '../../../assets/ninja-adventure/FX/Environment/Raylight.png';
 import fire from '../../../assets/ninja-adventure/FX/Particle/Fire.png';
 import whiteDog from '../../../assets/ninja-adventure/Actor/Animal/DogBlack/SpriteSheetWhite.png';
-import goldDog from '../../../assets/ninja-adventure/Actor/Animal/DogYellow/SpriteSheet.png';
+import goldDogSheet from '../../../assets/ninja-adventure/Actor/Animal/DogYellow/SpriteSheet.png';
 import camp from '../../../assets/ninja-adventure/Backgrounds/Tilesets/tileset_camp.png';
+import raccoon from '../../../assets/ninja-adventure/Actor/Monster/Racoon/SpriteSheet.png';
+import stick from '../../../assets/ninja-adventure/Items/Weapons/Stick/SpriteInHand.png';
+import giggle from '../../../assets/ninja-adventure/Ui/Emote/emote6.png';
 import type {
   Act,
   Camera,
@@ -18,6 +21,7 @@ import type {
   View,
 } from '../../lib/scene/scene';
 import silverFace from '../../../assets/ninja-adventure/Actor/Animal/DogBlack/FacesetWhite.png';
+import goldFace from '../../../assets/ninja-adventure/Actor/Animal/DogYellow/Faceset.png';
 import { millAt, waterfall } from './cave';
 import {
   benchAt,
@@ -27,15 +31,20 @@ import {
   puff,
   slimeAt,
   slimeSplash,
+  tinderGlint,
   type Sign,
 } from './clearing';
-import { forest, forestSheets, holeAt, sceneries } from './forest';
+import { mining, slab, tinderAt } from './deep';
+import { forest, forestSheets, holeAt, sceneries, type Scenery } from './forest';
 import type { Hero } from './heroes';
 import type { ChapterId } from './journey';
 import {
   copperDog,
   copperDogSize,
   dogFrames,
+  goldDog,
+  goldDogSize,
+  goldFrames,
   silverDog,
   silverDogSize,
   silverFrames,
@@ -56,7 +65,17 @@ import type { sounds } from './sounds';
  */
 
 /** The pictures the films are drawn from, beside the clearing's. */
-export const filmSheets = { ...clearingSheets, crone, leaf, rays, camp, fire } as const;
+export const filmSheets = {
+  ...clearingSheets,
+  crone,
+  leaf,
+  rays,
+  camp,
+  fire,
+  raccoon,
+  cane: stick,
+  giggle,
+} as const;
 
 /** A part of a picture: a cut of an image, by its address, the whole image's size, and where. */
 export interface Part {
@@ -98,7 +117,11 @@ export interface Bubble {
 /** A sound or a voice, `after` seconds into the shot. */
 export type FilmCue =
   | { sound: keyof typeof sounds; after: number }
-  | { voice: 'hero' | 'crone' | 'dog' | 'silverDog' | 'bat'; syllables: number; after: number };
+  | {
+      voice: 'hero' | 'crone' | 'raccoon' | 'dog' | 'silverDog' | 'bat' | 'goldDog' | 'mouse';
+      syllables: number;
+      after: number;
+    };
 
 /** What each shot shows, told in words to those who cannot see it (`film` in `text.ts`). */
 export type Telling =
@@ -106,6 +129,7 @@ export type Telling =
   | 'quest'
   | 'dogs'
   | 'treats'
+  | 'leave'
   | 'bark'
   | 'dog'
   | 'tree'
@@ -120,7 +144,14 @@ export type Telling =
   | 'fall'
   | 'tumbled'
   | 'rest'
-  | 'rested';
+  | 'rested'
+  | 'stairs'
+  | 'glow'
+  | 'squeak'
+  | 'calm'
+  | 'tinderbox'
+  | 'lever'
+  | 'slid';
 
 /** One shot of a film. */
 export interface Shot {
@@ -155,7 +186,7 @@ const nature = size(384, 336);
 const dogs = {
   copper: [clearingSheets.dog, cut(0, 0, 18, 16), size(36, 16)],
   silver: [whiteDog, cut(0, 0, 18, 17), size(36, 17)],
-  gold: [goldDog, cut(0, 0, 21, 17), size(42, 17)],
+  gold: [goldDogSheet, cut(0, 0, 21, 17), size(42, 17)],
 } as const;
 
 /**
@@ -322,8 +353,21 @@ const boneHeld = (at: number): Effect => ({
   float: { height: 1, every: 0.8 },
 });
 
-/** The old woman's puff of smoke as she vanishes, where she stands. */
-const croneGone = (at: number): Effect => ({ ...puff(at), x: croneAt.x - 8, y: croneAt.y - 12 });
+/**
+ * The old woman's raccoon, her animal, hidden behind her, facing `facing`, doing what it is
+ * given: peeking out and giggling, or scampering after her.
+ */
+const raccoonBehind = (facing: Figure['facing'], doing: Partial<Figure>): Figure =>
+  figure('raccoon', { x: croneAt.x + 2, y: croneAt.y - 1 }, facing, doing);
+
+/** A giggle over the raccoon's head, a grin in a balloon, from `at`. */
+const giggling = (at: number) => ({ sign: { sheet: 'giggle', at } });
+
+/** How far the old woman hobbles, slowly, out of the stage, and how long she takes. */
+const hobble = { reach: 64, seconds: 4.2 } as const;
+
+/** Her stick, in the hand before her, going with her as she hobbles off. */
+const caneCarried = { sheet: 'cane', width: 3, height: 12, x: 13, y: 4 } as const;
 
 /** A tap as each picture of a bubble pops up in turn. */
 const pops = (bubble: Bubble): FilmCue[] =>
@@ -367,13 +411,15 @@ const treatBubble: Bubble = {
  * the kindest face for her, as the owner asked, where a masked mage could read as a bandit).
  * In pictures she shows them a hollow tree with the tinderbox's flame down in it, and the three
  * dogs that keep it, each bigger than the last; the hero is worried, and she shows how a dog
- * is won over: with a treat, it loves you. The hero holds a treat up, glad; she waves and
- * vanishes in a puff. A moment's quiet, a bark, and the copper dog bursts onto the road,
+ * is won over: with a treat, it loves you. The hero holds a treat up, glad; she waves, and
+ * hobbles off with her stick, slowly, as one who could not climb down the tree herself, her
+ * raccoon (her animal, peeking out from behind her when they met, giggling) scampering after
+ * her. A moment's quiet, a bark, and the copper dog bursts onto the road,
  * grumpy; the hero offers it the treat, it wonders, and growls: the fight to win it over begins.
  */
 export const prologue: readonly Shot[] = [
   {
-    seconds: 5.4,
+    seconds: 6.6,
     tells: 'road',
     scene: (at, party) =>
       stage(
@@ -387,6 +433,14 @@ export const prologue: readonly Shot[] = [
             acts: [{ kind: 'cheer', at: at + 4.2 }],
             ...sign('heart', at + 4.3),
           }),
+          // Her raccoon peeks out from behind her, giggles, and hides again.
+          raccoonBehind('left', {
+            acts: [
+              { kind: 'approach', at: at + 4.9, reach: 10, lasts: 0.35 },
+              { kind: 'return', at: at + 6, reach: 10 },
+            ],
+            ...giggling(at + 5.2),
+          }),
         ],
         [],
         shoot(views.whole, [{ at: at + 3, to: views.both, seconds: 1 }]),
@@ -397,6 +451,7 @@ export const prologue: readonly Shot[] = [
       { voice: 'hero', syllables: 2, after: 1 },
       { voice: 'hero', syllables: 2, after: 1.8 },
       { voice: 'crone', syllables: 4, after: 4.2 },
+      { voice: 'raccoon', syllables: 4, after: 5.2 },
     ],
   },
   {
@@ -465,12 +520,12 @@ export const prologue: readonly Shot[] = [
           figure('crone', croneAt, 'left', {
             acts: [
               { kind: 'cheer', at: at + 5 },
-              { kind: 'vanish', at: at + 5.6 },
+              { kind: 'cheer', at: at + 5.7 },
             ],
             ...sign('heart', at + 5),
           }),
         ],
-        [boneHeld(at + 3.9), croneGone(at + 5.5)],
+        [boneHeld(at + 3.9)],
         shoot(views.crone, [
           { at: at + 3.8, to: views.hero },
           { at: at + 4.9, to: views.both },
@@ -483,7 +538,41 @@ export const prologue: readonly Shot[] = [
       { sound: 'treat', after: 2.4 },
       { voice: 'hero', syllables: 3, after: 4 },
       { voice: 'crone', syllables: 3, after: 5 },
-      { sound: 'gather', after: 5.5 },
+    ],
+  },
+  {
+    seconds: 4.4,
+    tells: 'leave',
+    scene: (at, party) =>
+      stage(
+        [
+          ...heroes(
+            party,
+            (index) => [
+              { kind: 'cheer', at: at + 0.3 + index * 0.15 },
+              { kind: 'cheer', at: at + 1.2 + index * 0.15 },
+            ],
+            (index) => (index === 0 ? sign('heart', at + 0.2) : {}),
+          ),
+          // She hobbles off slowly with her stick, out of the stage, as she cannot climb down.
+          figure('crone', croneAt, 'right', {
+            walkRows: 2,
+            carried: caneCarried,
+            acts: [{ kind: 'approach', at, reach: hobble.reach, lasts: hobble.seconds }],
+          }),
+          // Her raccoon, left behind for a moment, giggles and scampers after her.
+          raccoonBehind('right', {
+            acts: [{ kind: 'approach', at: at + 0.9, reach: 80, lasts: 3.2 }],
+            ...giggling(at + 0.3),
+          }),
+        ],
+        [boneHeld(at)],
+      ),
+    bubbles: [],
+    cues: [
+      { voice: 'crone', syllables: 2, after: 0.1 },
+      { voice: 'raccoon', syllables: 3, after: 0.4 },
+      { voice: 'hero', syllables: 2, after: 1.2 },
     ],
   },
   {
@@ -855,8 +944,8 @@ const goldBubble: Bubble = {
   lasts: 2.8,
   speaks: silverFace,
   reveal: 0.7,
-  // The gold dog a little smaller than in the old woman's bubble, so the flame fits beside it.
-  pictures: [pictures.down, { ...pictures.gold, zoom: 3 }, { ...pictures.flame, zoom: 2 }],
+  // Only the next chapter's goal: the tinderbox's flame is the gold dog's to show at its end.
+  pictures: [pictures.down, { ...pictures.gold, zoom: 3 }],
 };
 
 /** The silver dog's stick, thrown by the hero from `at`, tumbling off past the dog. */
@@ -1139,6 +1228,443 @@ export const tumbledBack: readonly Shot[] = [
 ];
 
 /**
+ * A place of the deep halls below the silver hall, as the camera shows it, in its own light or
+ * the one given; the gold hall with its lanterns burning.
+ */
+const inDeep = (
+  place: Scenery,
+  figures: readonly Figure[],
+  effects: readonly Effect[],
+  camera: Camera,
+  light?: Light,
+): Scene => {
+  const setting = sceneries[place];
+  const shade = light ?? setting.light;
+  return {
+    ...forest,
+    groundSheet: setting.groundSheet ?? forest.groundSheet,
+    ground: setting.ground,
+    things: setting.things,
+    figures,
+    effects: [...setting.effects, ...effects],
+    camera,
+    ...(shade === undefined ? {} : { light: shade }),
+  };
+};
+
+/** The stairs down from the silver hall, at the back of the old halls, and the heroes' way down. */
+const stairsAt = { x: 20, y: 6 };
+const stairs: Effect = {
+  sheet: mining.stairs.sheet,
+  from: { x: mining.stairs.cut.x, y: mining.stairs.cut.y },
+  width: mining.stairs.cut.width,
+  height: mining.stairs.cut.height,
+  frames: 1,
+  ...stairsAt,
+  at: 0,
+  lasts: Number.POSITIVE_INFINITY,
+};
+const downStairs = { x: stairsAt.x + 4 - heroAt.x, y: stairsAt.y + 4 - heroAt.y };
+
+/**
+ * The silver dog beside the stair it came down with them, wagging the heroes off: a won dog
+ * stays at its own hall, and only the copper dog goes on with them. It stands on the floor at
+ * the stair's foot, as higher up it would stand in the wall.
+ */
+const silverWaving = (at: number): Figure =>
+  figure(
+    'silverDog',
+    { x: stairsAt.x + stairs.width, y: stairsAt.y + stairs.height - silverFrames.height },
+    'right',
+    {
+      big: silverFrames,
+      acts: [0.8, 1.6, 2.4].map((after) => ({ kind: 'cheer' as const, at: at + after })),
+      ...sign('heart', at + 0.6),
+    },
+  );
+
+/** Close on the far end of the old halls, where a golden light glows, and the gold dog's eyes. */
+const onGlow: View = { x: 124, y: 30, zoom: 3 };
+
+/** A golden glow far off in the dark, and two great eyes glinting in it, as big as round towers. */
+const glow = (at: number): readonly Effect[] => [
+  {
+    sheet: 'ring',
+    width: 32,
+    height: 32,
+    frames: 6,
+    x: onGlow.x - 16,
+    y: onGlow.y - 18,
+    at,
+    lasts: 3,
+    opacity: 0.6,
+  },
+  ...[onGlow.x - 11, onGlow.x + 1].map((x) => ({
+    sheet: 'spark',
+    width: 10,
+    height: 8,
+    frames: 7,
+    x,
+    y: onGlow.y - 6,
+    at: at + 0.6,
+    lasts: 2.2,
+  })),
+];
+
+/**
+ * The film before the third chapter, about fifteen seconds, going on from the second's end: the
+ * heroes and their friend the copper dog come down the old stairs below the silver hall into
+ * old halls of stone, the silver dog wagging them off at the top and staying home, and they
+ * look about in wonder. Far off, at the end of the halls, a golden
+ * light glows, and two great eyes glint in it, as big as round towers: the gold dog's; the
+ * hero is worried, the copper dog alert. Then a mouse scurries out, squeaking crossly at
+ * them, and the first fight of the deep halls begins.
+ */
+export const goldPrologue: readonly Shot[] = [
+  {
+    seconds: 4.8,
+    tells: 'stairs',
+    scene: (at, party) =>
+      inDeep(
+        'halls',
+        [
+          ...heroes(
+            party,
+            (index) => [
+              { kind: 'step', at: at + index * 0.3, from: downStairs, lasts: 1.6 },
+              { kind: 'cheer', at: at + 3 + index * 0.15 },
+            ],
+            (index) => sign(index === 0 ? 'question' : 'star', at + 2.4 + index * 0.2),
+          ),
+          copperFriend({
+            acts: [
+              {
+                kind: 'step',
+                at: at + 0.6,
+                from: { x: downStairs.x + 22, y: downStairs.y - 16 },
+                lasts: 1.8,
+              },
+              { kind: 'cheer', at: at + 3.4 },
+            ],
+            ...sign('heart', at + 3.2),
+          }),
+          silverWaving(at),
+        ],
+        [stairs],
+        shoot(views.whole),
+        'evening',
+      ),
+    bubbles: [],
+    cues: [
+      { voice: 'hero', syllables: 2, after: 0.4 },
+      { voice: 'silverDog', syllables: 2, after: 0.8 },
+      { voice: 'hero', syllables: 3, after: 2.4 },
+      { voice: 'dog', syllables: 2, after: 3.2 },
+    ],
+  },
+  {
+    seconds: 4.8,
+    tells: 'glow',
+    scene: (at, party) =>
+      inDeep(
+        'halls',
+        [
+          ...heroes(
+            party,
+            () => [],
+            (index) => (index === 0 ? sign('worried', at + 3.2) : sign('gasp', at + 3.3)),
+          ),
+          copperFriend({ ...sign('alert', at + 3.4) }),
+        ],
+        [stairs, ...glow(at + 0.3)],
+        shoot(onGlow, [{ at: at + 3, to: views.hero }]),
+        'night',
+      ),
+    bubbles: [],
+    cues: [
+      { sound: 'powerUp', after: 0.3 },
+      { voice: 'goldDog', syllables: 3, after: 1.2 },
+      { voice: 'hero', syllables: 2, after: 3.2 },
+      { voice: 'dog', syllables: 1, after: 3.4 },
+    ],
+  },
+  {
+    seconds: 4.2,
+    tells: 'squeak',
+    scene: (at, party) =>
+      inDeep(
+        'halls',
+        [
+          ...heroes(
+            party,
+            () => [],
+            (index) => sign(index === 0 ? 'gasp' : 'determined', at + 1.2 + index * 0.1),
+          ),
+          copperFriend({ ...sign('alert', at + 1.3) }),
+          figure('mouse', slimeAt, 'left', {
+            doing: 'bouncing',
+            acts: [
+              { kind: 'step', at: at + 0.3, from: { x: 70, y: 0 }, lasts: 0.8 },
+              { kind: 'charge', at: at + 3.2, reach: 10 },
+            ],
+            ...sign('angry', at + 1.5),
+          }),
+        ],
+        [stairs],
+        shoot(views.whole, [{ at: at + 1.5, to: views.dog }]),
+        'evening',
+      ),
+    bubbles: [],
+    cues: [
+      { voice: 'mouse', syllables: 4, after: 0.4 },
+      { voice: 'hero', syllables: 2, after: 1.2 },
+      { sound: 'bark', after: 1.4 },
+      { voice: 'mouse', syllables: 5, after: 3.2 },
+    ],
+  },
+];
+
+/** The gold dog in the gold hall, the heroes' friend now, facing them. */
+const goldAt = foeAt(goldDog);
+const gold = (doing: Partial<Figure>): Figure =>
+  figure('goldDog', goldAt, 'left', {
+    big: goldFrames,
+    size: goldDogSize,
+    doing: 'standing',
+    ...doing,
+  });
+
+/** Where the tinderbox's little flame burns, far down beyond the gold hall, and the view on it. */
+const onTinder: View = { x: tinderAt.x - 4, y: tinderAt.y + 22, zoom: 3 };
+
+/** The tinderbox's little flame, burning for good. */
+const tinder: Effect = {
+  sheet: 'fire',
+  width: 8,
+  height: 12,
+  frames: 12,
+  ...tinderAt,
+  at: 0,
+  lasts: Number.POSITIVE_INFINITY,
+};
+
+/** Close on the gold dog, as it shows the way on. */
+const goldView: View = { x: 120, y: 60, zoom: 2 };
+
+/** What the gold dog shows at the last: on beyond the gold hall, the tinderbox's flame. */
+const tinderBubble: Bubble = {
+  at: 0.4,
+  lasts: 2.6,
+  speaks: goldFace,
+  reveal: 0.7,
+  pictures: [pictures.on, pictures.flame],
+};
+
+/**
+ * The film at the third chapter's end, after the gold chest: every lantern burns again, and the
+ * gold dog, afraid of the dark no more, leaps for joy, hearts over its head, the copper dog
+ * hopping with it and the heroes cheering. Then it shows what waits beyond: the tinderbox's
+ * little flame, burning far off in the dark; the camera finds it, and the heroes steel
+ * themselves. To be continued.
+ */
+export const goldEpilogue: readonly Shot[] = [
+  {
+    seconds: 4.4,
+    tells: 'calm',
+    scene: (at, party) =>
+      inDeep(
+        'goldHall',
+        [
+          ...heroes(
+            party,
+            (index) => [{ kind: 'cheer', at: at + 1.8 + index * 0.15 }],
+            (index) => sign('star', at + 1.7 + index * 0.1),
+          ),
+          copperFriend({
+            acts: [
+              { kind: 'cheer', at: at + 1.4 },
+              { kind: 'cheer', at: at + 2.2 },
+            ],
+          }),
+          gold({
+            acts: [
+              { kind: 'cheer', at: at + 0.3 },
+              { kind: 'cheer', at: at + 1.1 },
+              { kind: 'spin', at: at + 2 },
+              { kind: 'cheer', at: at + 3 },
+            ],
+            ...sign('heart', at + 0.6),
+          }),
+        ],
+        [tinder],
+        shoot(views.whole),
+      ),
+    bubbles: [],
+    cues: [
+      { sound: 'bark', after: 0.3 },
+      { voice: 'goldDog', syllables: 4, after: 0.8 },
+      { voice: 'hero', syllables: 3, after: 1.8 },
+      { sound: 'bark', after: 3 },
+    ],
+  },
+  {
+    seconds: 5.2,
+    tells: 'tinderbox',
+    scene: (at, party) =>
+      inDeep(
+        'goldHall',
+        [
+          ...heroes(
+            party,
+            () => [],
+            (index) => sign('determined', at + 4.2 + index * 0.1),
+          ),
+          copperFriend({}),
+          gold({}),
+        ],
+        [tinder, ...[3, 3.6].map((after) => tinderGlint(at + after))],
+        shoot(goldView, [
+          { at: at + 3, to: onTinder },
+          { at: at + 4.1, to: views.hero },
+        ]),
+      ),
+    bubbles: [tinderBubble],
+    cues: [
+      { voice: 'goldDog', syllables: 3, after: 0.4 },
+      ...pops(tinderBubble),
+      { sound: 'crackle', after: 3 },
+      { voice: 'hero', syllables: 2, after: 4.2 },
+    ],
+  },
+];
+
+/**
+ * How the copper dog finds the lever, in seconds into the shot: it sniffs its way to it, steps
+ * on it, and the floor tips the heroes gently onto a slide.
+ */
+export const lever = { sniff: 0.3, press: 1.8, slide: 2.4 } as const;
+
+/** Where the lever lies in the old halls' floor: a red plate, just in front of the dog. */
+const leverAt = { x: pal.x + 18, y: pal.y + 4 };
+
+/** The lever's plate, raised until the dog steps on it at `at`, then pressed, for good. */
+const leverPlate = (at: number): readonly Effect[] =>
+  [
+    { from: { x: 0, y: 16 }, at: 0, lasts: at },
+    { from: { x: 16, y: 16 }, at, lasts: Number.POSITIVE_INFINITY },
+  ].map((plate) => ({ sheet: 'dungeon', width: 16, height: 16, frames: 1, ...leverAt, ...plate }));
+
+/** The slide opening in the floor under a place, gently, from `at`, for good. */
+const slideUnder = (spot: { x: number; y: number }, at: number): Effect => ({
+  sheet: 'nature',
+  from: { x: 112, y: 208 },
+  width: 16,
+  height: 16,
+  frames: 1,
+  x: spot.x,
+  y: spot.y + 6,
+  at,
+  lasts: Number.POSITIVE_INFINITY,
+});
+
+/** Where the slide comes out in the old halls, at the stage's left edge. */
+const chuteMouth = { x: 2, y: 34 };
+
+/** A slab of stone sliding across the slide's mouth behind the heroes, closing it, from `at`. */
+const slabAcross = (at: number): Effect => ({
+  sheet: 'dungeon',
+  from: { x: slab.x, y: slab.y },
+  width: slab.width,
+  height: slab.height,
+  frames: 1,
+  x: chuteMouth.x - 16,
+  y: chuteMouth.y + 6,
+  at,
+  lasts: Number.POSITIVE_INFINITY,
+  arc: { dx: 16, height: 0, seconds: 0.8 },
+});
+
+/**
+ * The film at the end of a stretch behind an unknown road in the deep halls: the copper dog
+ * sniffs about the old halls and steps on a lever, and the floor tips the heroes and their
+ * dog onto a long slide, laughing as they go; they slide out back where the road left from in
+ * puffs of dust, and a slab of stone slides quietly across the slide behind them, closing it.
+ * No click, nothing sudden and no shaking: the treasure is safe, and they cheer, so no child
+ * takes it for a punishment.
+ */
+export const slidBack: readonly Shot[] = [
+  {
+    seconds: 3.8,
+    tells: 'lever',
+    scene: (at, party) => {
+      const spots = [heroAt, ...benchAt(party.length - 1)].slice(0, party.length);
+      return inDeep(
+        'halls',
+        [
+          ...heroes(
+            party,
+            (index) => [{ kind: 'dive', at: at + lever.slide + index * 0.15, to: { x: 0, y: 0 } }],
+            (index) => sign(index === 0 ? 'heart' : 'star', at + lever.press + index * 0.1),
+          ),
+          copperFriend({
+            acts: [
+              { kind: 'step', at: at + lever.sniff, from: { x: -12, y: 0 }, lasts: 1.2 },
+              { kind: 'dive', at: at + lever.slide + 0.4, to: { x: 0, y: 0 } },
+            ],
+            ...sign('question', at + lever.sniff),
+          }),
+        ],
+        [
+          ...leverPlate(at + lever.press),
+          ...[...spots, pal].map((spot) => slideUnder(spot, at + lever.slide - 0.1)),
+        ],
+        shoot(views.whole),
+      );
+    },
+    bubbles: [],
+    cues: [
+      { voice: 'dog', syllables: 2, after: lever.sniff + 0.4 },
+      { voice: 'hero', syllables: 4, after: lever.slide },
+      { sound: 'whoosh', after: lever.slide + 0.1 },
+    ],
+  },
+  {
+    seconds: 2.8,
+    tells: 'slid',
+    scene: (at, party) =>
+      inDeep(
+        'halls',
+        [
+          ...heroes(
+            party,
+            (index) => [
+              { kind: 'step', at, from: { x: -60, y: -8 }, lasts: 0.4 + index * 0.15 },
+              { kind: 'cheer', at: at + 1.5 + index * 0.15 },
+            ],
+            (index) => sign('star', at + 0.9 + index * 0.1),
+          ),
+          copperFriend({
+            acts: [
+              { kind: 'step', at, from: { x: -40, y: -8 }, lasts: 0.8 },
+              { kind: 'cheer', at: at + 1.7 },
+            ],
+            ...sign('heart', at + 1.6),
+          }),
+        ],
+        [slideUnder(chuteMouth, at), ...landing(party, at + 0.4), slabAcross(at + 0.6)],
+        shoot(views.whole),
+        'evening',
+      ),
+    bubbles: [],
+    cues: [
+      { sound: 'bump', after: 0.4 },
+      { voice: 'hero', syllables: 3, after: 1.3 },
+      { sound: 'bark', after: 1.7 },
+    ],
+  },
+];
+
+/**
  * Each chapter's films: the one before it, the one at its end, and the one that sends the heroes
  * back from a stretch's end.
  */
@@ -1147,6 +1673,7 @@ export const films: Readonly<
 > = {
   copper: { prologue, epilogue, back: tumbledBack },
   silver: { prologue: cavePrologue, epilogue: caveEpilogue, back: washedAway },
+  gold: { prologue: goldPrologue, epilogue: goldEpilogue, back: slidBack },
 };
 
 /** How long a film lasts, in seconds. */
@@ -1189,7 +1716,10 @@ const byTheFire: View = { x: 56, y: 82, zoom: 2 };
 /** How long the heroes rest, and how long they stand rested, in seconds. */
 export const resting = { sleep: 3.4, wake: 2.6 } as const;
 
-/** The campfire's scene: the forest at night, or the cave, the fire burning between the heroes. */
+/**
+ * The campfire's scene: the forest at night, the cave, or the ember cavern at night, the fire
+ * burning between the heroes.
+ */
 function byFire(
   chapter: ChapterId,
   figures: readonly Figure[],
@@ -1201,7 +1731,9 @@ function byFire(
   const place =
     chapter === 'copper'
       ? stage(figures, burning, camera, 'night')
-      : inCave(figures, burning, camera, 'cave');
+      : chapter === 'silver'
+        ? inCave(figures, burning, camera, 'cave')
+        : inDeep('embers', figures, burning, camera, 'night');
   return { ...place, things: [...place.things, fire.thing] };
 }
 
