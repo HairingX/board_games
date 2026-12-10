@@ -607,7 +607,13 @@ game builds on them, and everything must stay smooth on a phone.
   level step the first time (`RegnespilLevelStep` in `Setup.tsx`, each level with an example
   sum of its own), never suggested from age, as the owner decided in December 2026 (`startAt`
   in `players.ts`), and their weapon, pet (both in `OwnedPicker.tsx`, from those they own)
-  and hero; "Til kamp!" leads to the first stage (`Fight.tsx`, place `kamp`).
+  and hero; "Til kamp!" leads to the first stage (`Fight.tsx`, place `kamp`). Each player is
+  one compact row there (`PlayerRow`), as the quiz's and Diktat's (`PlayerLevelRow.css`),
+  numbered in the turn order, saying it all at once: their hero with the weapon in hand and the
+  pet along, their name and purse, their level and difficulty, an hourglass at Svær (F10 in
+  `docs/regnespil-whole.md`); tapped, one at a time, it opens to the heroes, the weapons owned
+  and the pets owned to scroll, each ending at the shop, then the level and the difficulty, so
+  four players fit the first screen.
 - Difficulty is chosen apart from the level and apart from the weapon (`difficulty.ts`): Let,
   Mellem and Svær, each a monster's portrait (a sweet slime, a cross bear, a fierce flame, as
   the owner suggested) with one to three stars and its word. It sets what a wrong answer costs
@@ -635,9 +641,13 @@ game builds on them, and everything must stay smooth on a phone.
   ends at the shop. The shop (`Shop.tsx`, rules in `shop.ts`) opens whenever the players like,
   as the owner asked: from a bag of money on the map's top bar (place `eventyr/butik`, the
   road's music, back to the map) and from the setup's row (place `butik/<player>`). Whoever
-  shops is chosen by their hero with their purse; the weapons stand on the counter with their
-  prices, those the purse cannot pay for greyed, those owned marked "Din" and the one used
-  "Valgt"; a weapon is picked, and the big button buys it ("Køb spyd" with the price, a
+  shops is chosen by their hero with their purse; the weapons stand on the counter in two
+  columns (F8), each its picture and price side by side and its name under them at the reading
+  size on one line, so "Flammesværd" never breaks, those owned when the shelf was opened first
+  (`ownedFirst`), then the rest from the cheapest, the order holding while they shop, those the
+  purse cannot pay for greyed, those owned marked "Din" and the one used "Valgt", all with the
+  big button on a 375 × 667 phone; the shelves stand side by side, each its picture over its
+  word, so the gear's makes three across; a weapon is picked, and the big button buys it ("Køb spyd" with the price, a
   coin's sound) or uses one owned ("Brug kølle"), so a stray tap never spends a coin; one too
   dear says what is lacking. A weapon bought is used at once, as it was bought to be tried.
   The hero holds it out in the scene as they strike (`held` on a
@@ -923,13 +933,15 @@ game builds on them, and everything must stay smooth on a phone.
     purple breaker (the next shield or trouble rises with a piece less, offered only while a
     boss with one is ahead). A belt of three at most (`beltHolds`), the same crystal more than
     once allowed, carried through a chapter with the journey (`crystals`, an older journey
-    read with none), in the fight's HUD under the hearts with the guard charm (`.rs-carried`)
-    and on the map. They come from the crystal rock: the main road's monster at each fork from
+    read with none), on the team's plate (`TeamPlate.tsx`, F2), in the fight and on the map:
+    the hearts on the first line and, on a second, every treasure carried, then the belt's
+    gems, small, still and never tapped. They come from the crystal rock: the main road's monster at each fork from
     chapter 2 (`crystal` on its step, `bæk` and `rede`, `buen` and `skakt`, marked on the map
     with a blue crystal and named so, "der har en krystal") and a monster found behind a "?"
     leave one, cracked open with a clang (the journey's `crystal` scene, on `Chest.tsx`),
-    offering three on the chooser; with the belt full, the one taken swaps with one in it, or
-    the belt is kept ("Behold bæltet"). Each firing is seen and heard (`firings` in
+    offering three on the chooser; with the belt full, the one taken (its gem and name small
+    over the belt's rows, "Ny: Kraftkrystallen") swaps with one in it, or the belt is kept
+    ("Behold bæltet"). Each firing is seen and heard (`firings` in
     `beats.ts`): the gem glows over where it helps and breaks in a sparkle, with its own
     moment (hearts rising, the power stroke, the dog's pounce with a bark and a clang, a piece
     of the ward knocked off as it forms), and the gem glows and fades in the HUD. The gems

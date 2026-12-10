@@ -1,7 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import { pets } from './pets';
 import type { PlayerSettings } from './players';
-import { buy, catalogue, lacking, prices as allPrices, shelves, standingOf, use } from './shop';
+import {
+  buy,
+  catalogue,
+  lacking,
+  ownedFirst,
+  prices as allPrices,
+  shelves,
+  standingOf,
+  use,
+} from './shop';
 import { economy, weapons } from './weapons';
 
 const prices = allPrices.weapons;
@@ -49,6 +58,18 @@ describe('the shop', () => {
     expect(standingOf(milla, arms, 'tryllestav')).toBe('dear');
     expect(lacking(milla, arms, 'sværd')).toBe(35);
     expect(lacking(milla, arms, 'spyd')).toBe(0);
+  });
+
+  it('shows the weapons owned first on the counter, then the rest, each from the cheapest', () => {
+    expect(ownedFirst(milla, arms)).toEqual([
+      'kølle',
+      'bue',
+      'spyd',
+      'tryllestav',
+      'sværd',
+      'flammesværd',
+    ]);
+    expect(ownedFirst(milla, animals)).toEqual(pets);
   });
 
   it('buys a weapon with the purse, keeps it, from the cheapest, and puts it in the hands', () => {

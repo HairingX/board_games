@@ -197,6 +197,14 @@ From `docs/regnespil-research.md` and the wider literature on games for learning
   the player whose turn it is stands at their heels, and every pet comes out for the victory
   dance, all placed with the friend dog as companions in one place (`companionsAt`). Still to
   come: the pets in the films, which are staged shot by shot.
+- **Decided (owner, December 2026: "Ja til alle anbefalinger", `docs/regnespil-whole.md` F8),
+  built.** The shop's layout: the shoppers' heroes at their own size; the shelves side by side,
+  each its picture over its word, so three fit across a phone once the gear has its shelf; the
+  wares in two columns, each with its picture and price side by side and its name under them at
+  the reading size, on one line, so "Flammesværd" never breaks; those the shopper owned when the
+  shelf was opened first (`ownedFirst` in `shop.ts`), then the rest from the cheapest, the order
+  holding while they shop; all of it, with the big button, on a phone of 375 by 667 without
+  scrolling (the pedlar's "Videre" under a picked ware's button scrolls a little there).
 
 ## 4. Progression
 
@@ -230,8 +238,9 @@ Two kinds, never mixed up:
   stroke), green dog's guard (the next blow that would cost hearts: the copper dog leaps in
   front of the hero and it glances off) and purple breaker (the next shield or trouble rises
   with a piece less; offered only while a boss with one is ahead). A belt of three at most,
-  shown under the hearts in the fight's scene and on the map; a full belt offers a swap, or is
-  kept. They come from the crystal rock, cracked open like a chest with three to choose from:
+  shown under the hearts in the fight's scene and on the map; a full belt offers a swap, the
+  crystal coming in shown small, its gem and name, over the belt's rows ("Ny:
+  Kraftkrystallen"), or is kept. They come from the crystal rock, cracked open like a chest with three to choose from:
   left by the main road's marked monster at each fork, marked on the map, and by a monster
   found behind a "?"; and from a chest with no treasure to offer. Each firing is seen and heard
   (the gem glowing and breaking where it helps, with its own moment). The belt is saved with
@@ -431,6 +440,17 @@ objects, which the engine makes cheap to vary. More free art packs can be added 
   come and how much is left of the stretch, for the satisfaction of progress.
 - **Decided (owner), built.** The party: each player chooses a hero among figures the story will not
   use; the heroes stand together; the team shares its hearts.
+- **Decided (owner, December 2026, `docs/regnespil-whole.md` F2), built.** The team's plate in
+  the scene's top left corner (`TeamPlate.tsx`), in the fight and on the map alike: the hearts on
+  the first line and, on a second, every treasure carried and then the crystals in the belt,
+  small, still pictures, never tapped; the guard charm greys once it has turned a blow aside.
+  The combo alone at the top right.
+- **Decided (owner, December 2026, `docs/regnespil-whole.md` F10), built.** The setup: each
+  player one compact row, as the quiz's and Diktat's, numbered in the turn order: their hero
+  with the weapon in hand and the pet along, their name and purse, their level and difficulty,
+  an hourglass at Svær; tapped, one at a time, it opens to the owner's rows to scroll, the
+  heroes, the weapons owned and the pets owned (each ending at the shop), and then the level and
+  the difficulty, so four players fit the first screen.
 - **Decided and built.** A livelier fight: a "−1" over the monster, a slight shake when a hero
   is hit, a power stroke at three right in a row, which only an answer far off breaks.
 

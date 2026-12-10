@@ -292,6 +292,13 @@ const drawings = {
       <path d="M12 8.9V5.8M14.95 11.04l2.95-.96M13.82 14.51l1.82 2.51M10.18 14.51l-1.82 2.51M9.05 11.04l-2.95-.96" />
     </>
   ),
+  /** Time that counts, as Regnespil's hard fights: an hourglass, its sand filled. */
+  hourglass: (
+    <>
+      <path d="M6.5 3h11M6.5 21h11M8 3v2.5c0 2.6 4 4.4 4 6.5s-4 3.9-4 6.5V21M16 3v2.5c0 2.6-4 4.4-4 6.5s4 3.9 4 6.5V21" />
+      <path d="M12 16.4l2.6 2.6H9.4z" className="icon-fill" />
+    </>
+  ),
   /** Choose below: an arrow down onto three boxes. */
   pickDown: (
     <>

@@ -533,6 +533,8 @@ const da = {
     choose: 'Vælg én krystal',
     /** With the belt full, which crystal in it the new one takes the place of. */
     swap: 'Bæltet er fuldt',
+    /** The crystal taken, coming into the full belt in place of one there. */
+    coming: (name: string) => `Ny: ${name}`,
     swapTake: (name: string) => `Byt ${name} ud`,
     swapped: (name: string) => `I byttede ${name} ud`,
     keep: 'Behold bæltet',
@@ -1099,6 +1101,7 @@ export const text: Translations<typeof da> = {
       open: 'Crack the rock open',
       choose: 'Choose one crystal',
       swap: 'The belt is full',
+      coming: (name) => `New: ${name}`,
       swapTake: (name) => `Swap out the ${name.toLowerCase()}`,
       swapped: (name) => `You swapped out the ${name.toLowerCase()}`,
       keep: 'Keep the belt',

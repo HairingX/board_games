@@ -34,6 +34,8 @@ interface Props<Id extends string> {
    * the way to keep the belt under it.
    */
   compact?: boolean;
+  /** Shown small between the heading and the choices, as the crystal coming into a full belt. */
+  lead?: ReactNode;
   sound?: SoundEngine;
 }
 
@@ -54,6 +56,7 @@ export function ChooseOne<Id extends string>({
   took,
   onChoose,
   compact = false,
+  lead,
   sound = defaultSound,
 }: Props<Id>) {
   const t = useMessages(text);
@@ -83,6 +86,7 @@ export function ChooseOne<Id extends string>({
         <img src={chooser.face} alt={t.chooses(chooser.name)} className="rs-choose-face" />
         <h2 className="rs-choose-title">{title}</h2>
       </div>
+      {lead}
       <ul className="rs-choices">
         {choices.map((choice, index) => (
           <li key={choice.id} style={{ animationDelay: `${String(index * 0.15)}s` }}>

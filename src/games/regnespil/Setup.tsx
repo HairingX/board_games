@@ -1,5 +1,4 @@
 import { useState, type ReactNode } from 'react';
-import { Avatar } from '../../family/Avatar';
 import type { Profile } from '../../family/family';
 import { formatNumber } from '../../i18n/format';
 import { useLocale, useMessages } from '../../i18n/I18n';
@@ -12,9 +11,10 @@ import { Icon } from '../../ui/Icon';
 import { about } from './about';
 import { weaponPictures } from './art';
 import { clearingSheets } from './clearing';
-import type { Difficulty } from './difficulty';
+import { difficultyRules, type Difficulty } from './difficulty';
 import { DifficultyPicker } from './DifficultyPicker';
 import { HeroPicker } from './HeroPicker';
+import { heroFaces } from './heroes';
 import { LevelStepper } from './LevelStepper';
 import { OwnedPicker } from './OwnedPicker';
 import { petFaces } from './pets';
@@ -25,6 +25,8 @@ import { catalogue, use, type Shelf } from './shop';
 import { SumView } from './SumView';
 import { makeTask } from './tasks';
 import { text } from './text';
+import '../../ui/SeatOrder.css';
+import '../../ui/PlayerLevelRow.css';
 import './regnespil.css';
 
 /**
@@ -86,6 +88,146 @@ export function RegnespilLevelStep({
   );
 }
 
+/**
+ * One player's row on the setup, as the quiz's and Diktat's (`PlayerLevelRow`): their number in
+ * the turn order and, all at once, their hero with the weapon in hand and the pet along, their
+ * name and purse, their level and difficulty, with an hourglass at Svær, where time counts.
+ * Tapped, it opens to the owner's rows to scroll, the heroes, the weapons owned and the pets
+ * owned, each weapon's and pet's row ending at the shop, and the level and the difficulty.
+ */
+function PlayerRow({
+  player,
+  index,
+  own,
+  opened,
+  onOpen,
+  onChange,
+  onShop,
+}: {
+  player: Profile;
+  index: number;
+  own: PlayerSettings;
+  opened: boolean;
+  onOpen: () => void;
+  onChange: (settings: PlayerSettings) => void;
+  onShop: (shelf: Shelf) => void;
+}) {
+  const t = useMessages(text);
+  const locale = useLocale();
+  const level = `${t.level} ${formatNumber(locale, own.level)}`;
+  const said = [
+    player.name,
+    level,
+    t.difficulties[own.difficulty],
+    t.weapons[own.weapon],
+    ...(own.pet === undefined ? [] : [t.pets.names[own.pet]]),
+    t.purse(player.name, own.coins),
+  ].join(', ');
+  return (
+    <li className="seat-order-seat" data-open={opened}>
+      <span className="level-row-number" aria-hidden="true">
+        {formatNumber(locale, index + 1)}
+      </span>
+      <button
+        type="button"
+        className="level-row-head rs-row-head"
+        aria-expanded={opened}
+        aria-label={said}
+        onClick={onOpen}
+      >
+        <img src={heroFaces[own.hero]} alt="" className="rs-row-hero" />
+        <span className="level-row-text" aria-hidden="true">
+          <b>
+            {player.name}
+            <span className="rs-player-purse">
+              <span
+                className="rs-purse-coin"
+                style={{ backgroundImage: `url("${clearingSheets.coin}")` }}
+              />
+              {formatNumber(locale, own.coins)}
+            </span>
+          </b>
+          <span>
+            {level} · {t.difficulties[own.difficulty]}
+            {difficultyRules[own.difficulty].strikesInTime && <Icon name="hourglass" />}
+          </span>
+        </span>
+        <span className="rs-row-kit" aria-hidden="true">
+          <img src={weaponPictures[own.weapon]} alt="" className="rs-row-weapon" />
+          {own.pet !== undefined && <img src={petFaces[own.pet]} alt="" className="rs-row-pet" />}
+        </span>
+        <span className="level-row-chevron" aria-hidden="true">
+          <Icon name="chevron" />
+        </span>
+      </button>
+      {opened && (
+        <div className="level-row-open rs-row-open">
+          <HeroPicker
+            name={player.name}
+            hero={own.hero}
+            onChange={(hero) => {
+              onChange({ ...own, hero });
+            }}
+          />
+          <OwnedPicker
+            label={t.weaponOf(player.name)}
+            owned={own.owned.map((weapon) => ({
+              id: weapon,
+              picture: weaponPictures[weapon],
+              frame: 'weapon-picture',
+              name: t.weapons[weapon],
+            }))}
+            chosen={own.weapon}
+            onChange={(weapon) => {
+              onChange(use(own, catalogue.weapons, weapon));
+            }}
+            shop={{
+              label: t.shop.openFor(player.name),
+              onOpen: () => {
+                onShop('weapons');
+              },
+            }}
+          />
+          <OwnedPicker
+            label={t.pets.of(player.name)}
+            owned={own.pets.map((pet) => ({
+              id: pet,
+              picture: petFaces[pet],
+              frame: 'pet-picture',
+              name: t.pets.names[pet],
+            }))}
+            chosen={own.pet}
+            none={t.pets.none}
+            onChange={(pet) => {
+              onChange(use(own, catalogue.pets, pet));
+            }}
+            shop={{
+              label: t.pets.openFor(player.name),
+              onOpen: () => {
+                onShop('pets');
+              },
+            }}
+          />
+          <LevelStepper
+            name={player.name}
+            level={own.level}
+            onChange={(chosen) => {
+              onChange({ ...own, level: chosen });
+            }}
+          />
+          <DifficultyPicker
+            name={player.name}
+            difficulty={own.difficulty}
+            onChange={(difficulty) => {
+              onChange({ ...own, difficulty });
+            }}
+          />
+        </div>
+      )}
+    </li>
+  );
+}
+
 interface Props {
   players: readonly Profile[];
   /** Each player's level, difficulty, weapon and hero, in the players' order. */
@@ -112,10 +254,11 @@ interface Props {
 }
 
 /**
- * Before the adventure: each player's own level for the sums and how hard their fights are,
- * chosen by hand on the level step the first time and kept on their profile after, the weapon
- * they attack with, from those they own, with the shop at the row's end, the hero they are, and
- * the pet that goes with them, from those they own or none, the shop again at the row's end.
+ * Before the adventure: each player one compact row (`PlayerRow`), so four fit the first screen
+ * with what follows them, opened one at a time to change the hero they are, the weapon they
+ * attack with and the pet along, from those they own, each row ending at the shop, their level
+ * for the sums and how hard their fights are, chosen by hand on the level step the first time
+ * and kept on their profile after.
  */
 export function Setup({
   players,
@@ -133,97 +276,32 @@ export function Setup({
 }: Props) {
   const t = useMessages(text);
   const c = useMessages(common);
-  const locale = useLocale();
   const [confirmRestart, setConfirmRestart] = useState(false);
+  /** The one player's row open, if any, as the quiz's and Diktat's. */
+  const [open, setOpen] = useState<string | null>(null);
   return (
     <section className="rs-setup">
       <GameHeader title={<GameName about={about} />} aside={aside} />
-      <ul className="rs-players">
-        {players.map((player, index) => {
-          const own = settings[index] as PlayerSettings;
-          return (
-            <li key={player.id} className="rs-player">
-              <div className="rs-player-head">
-                <h2 className="rs-player-name">
-                  <Avatar profile={player} size="small" />
-                  {player.name}
-                </h2>
-                <span
-                  className="rs-player-purse"
-                  role="img"
-                  aria-label={t.purse(player.name, own.coins)}
-                >
-                  <span
-                    className="rs-purse-coin"
-                    style={{ backgroundImage: `url("${clearingSheets.coin}")` }}
-                  />
-                  <span aria-hidden="true">{formatNumber(locale, own.coins)}</span>
-                </span>
-              </div>
-              <LevelStepper
-                name={player.name}
-                level={own.level}
-                onChange={(level) => {
-                  onChange(index, { ...own, level });
-                }}
-              />
-              <DifficultyPicker
-                name={player.name}
-                difficulty={own.difficulty}
-                onChange={(difficulty) => {
-                  onChange(index, { ...own, difficulty });
-                }}
-              />
-              <OwnedPicker
-                label={t.weaponOf(player.name)}
-                owned={own.owned.map((weapon) => ({
-                  id: weapon,
-                  picture: weaponPictures[weapon],
-                  frame: 'weapon-picture',
-                  name: t.weapons[weapon],
-                }))}
-                chosen={own.weapon}
-                onChange={(weapon) => {
-                  onChange(index, use(own, catalogue.weapons, weapon));
-                }}
-                shop={{
-                  label: t.shop.openFor(player.name),
-                  onOpen: () => {
-                    onShop(player, 'weapons');
-                  },
-                }}
-              />
-              <HeroPicker
-                name={player.name}
-                hero={own.hero}
-                onChange={(hero) => {
-                  onChange(index, { ...own, hero });
-                }}
-              />
-              <OwnedPicker
-                label={t.pets.of(player.name)}
-                owned={own.pets.map((pet) => ({
-                  id: pet,
-                  picture: petFaces[pet],
-                  frame: 'pet-picture',
-                  name: t.pets.names[pet],
-                }))}
-                chosen={own.pet}
-                none={t.pets.none}
-                onChange={(pet) => {
-                  onChange(index, use(own, catalogue.pets, pet));
-                }}
-                shop={{
-                  label: t.pets.openFor(player.name),
-                  onOpen: () => {
-                    onShop(player, 'pets');
-                  },
-                }}
-              />
-            </li>
-          );
-        })}
-      </ul>
+      <ol className="seat-order level-rows rs-players">
+        {players.map((player, index) => (
+          <PlayerRow
+            key={player.id}
+            player={player}
+            index={index}
+            own={settings[index] as PlayerSettings}
+            opened={open === player.id}
+            onOpen={() => {
+              setOpen(open === player.id ? null : player.id);
+            }}
+            onChange={(chosen) => {
+              onChange(index, chosen);
+            }}
+            onShop={(shelf) => {
+              onShop(player, shelf);
+            }}
+          />
+        ))}
+      </ol>
       <button type="button" className="btn btn-primary btn-block" onClick={onAdventure}>
         {adventure ? t.adventure.resume : t.adventure.start(chapter)}
       </button>

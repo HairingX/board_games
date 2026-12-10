@@ -49,9 +49,12 @@ const settings = (more: Partial<PlayerSettings> = {}): PlayerSettings => ({
   ...more,
 });
 
-/** One player's part of the setup screen. */
-const playerPart = (name: string) =>
-  within(screen.getByRole('heading', { name }).closest('li') as HTMLElement);
+/** One player's row on the setup screen, opened, as only one is at a time. */
+async function playerPart(name: string) {
+  const row = await screen.findByRole('button', { name: new RegExp(`^${name},`) });
+  if (row.getAttribute('aria-expanded') !== 'true') fireEvent.click(row);
+  return within(row.closest('li') as HTMLElement);
+}
 
 describe('the pets on the setup', () => {
   beforeEach(async () => {
@@ -64,16 +67,13 @@ describe('the pets on the setup', () => {
 
   it('chooses the pet along among those owned, or none, kept on the profile', async () => {
     render(<Regnespil players={[far, mille]} saveKey="regnespil" place={[]} go={vi.fn()} />);
-    const milles = await screen.findByRole('radiogroup', { name: 'Milles kæledyr' });
+    const milles = (await playerPart('Mille')).getByRole('radiogroup', { name: 'Milles kæledyr' });
     expect(
       within(milles)
         .getAllByRole('radio')
         .map((one) => one.textContent),
     ).toEqual(['Intet', 'Hamster', 'Panda']);
     expect(within(milles).getByRole('radio', { name: 'Panda' })).toBeChecked();
-    // Far owns none: only "none", and the shop at the row's end.
-    const fars = playerPart('Far').getByRole('radiogroup', { name: 'Fars kæledyr' });
-    expect(within(fars).getByRole('radio', { name: 'Intet' })).toBeChecked();
     fireEvent.click(within(milles).getByRole('radio', { name: 'Hamster' }));
     await waitFor(async () => {
       expect(await saves.read('regnespil/mille')).toMatchObject({ pet: 'hamster' });
@@ -85,12 +85,18 @@ describe('the pets on the setup', () => {
         pet: undefined,
       });
     });
+    // Far owns none: only "none", and the shop at the row's end; Mille's row closes.
+    const fars = (await playerPart('Far')).getByRole('radiogroup', { name: 'Fars kæledyr' });
+    expect(within(fars).getByRole('radio', { name: 'Intet' })).toBeChecked();
+    expect(screen.queryByRole('radiogroup', { name: 'Milles kæledyr' })).not.toBeInTheDocument();
   });
 
   it('opens the shop on its pets from the row’s end, the player’s purse paying first', async () => {
     const go = vi.fn();
     render(<Regnespil players={[far, mille]} saveKey="regnespil" place={[]} go={go} />);
-    fireEvent.click(await screen.findByRole('button', { name: 'Åbn butikkens kæledyr for Mille' }));
+    fireEvent.click(
+      (await playerPart('Mille')).getByRole('button', { name: 'Åbn butikkens kæledyr for Mille' }),
+    );
     expect(go).toHaveBeenCalledWith([shopPlace, 'mille', petsPlace]);
   });
 

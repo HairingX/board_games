@@ -15,6 +15,7 @@ import {
   buy,
   catalogue,
   lacking,
+  ownedFirst,
   shelves,
   standingOf,
   use,
@@ -66,13 +67,17 @@ interface Ware extends Shown {
   use: () => PlayerSettings;
 }
 
-/** Each ware on a shelf, as it stands for a player, shown as `show` shows it. */
+/**
+ * Each ware on a shelf, as it stands for a player, shown as `show` shows it: those they owned
+ * when the shelf was opened (`opened`) first, so nothing moves while they shop.
+ */
 function waresOf<Kept extends string>(
   own: PlayerSettings,
+  opened: PlayerSettings,
   kind: Kind<Kept>,
   show: (ware: Kept) => Shown,
 ): Ware[] {
-  return kind.wares.map((ware) => ({
+  return ownedFirst(opened, kind).map((ware) => ({
     key: ware,
     ...show(ware),
     standing: standingOf(own, kind, ware),
@@ -93,8 +98,9 @@ function Coin() {
 /**
  * The shop, as the owner asked: opened whenever the players like, from the map or the setup.
  * Whoever shops is chosen by their hero, with their purse; on two shelves, each its picture
- * first, the weapons and the pets stand on the counter, from the cheapest, each with its price,
- * those the purse cannot pay for yet greyed, those owned marked. A ware is picked, and then the
+ * first, the weapons and the pets stand on the counter in two columns, those owned first, then
+ * the rest from the cheapest, each with its price, those the purse cannot pay for yet greyed,
+ * those owned marked. A ware is picked, and then the
  * big button buys it, or takes one owned into the hero's hands or along with them, so a stray
  * tap never spends a coin. What is bought is kept for good and used at once, as it was bought to
  * be tried.
@@ -115,6 +121,8 @@ export function Shop({
   const locale = useLocale();
   const [who, setWho] = useState(first);
   const [shelf, setShelf] = useState<Shelf>(firstShelf);
+  /** The players as they were when the shelf was opened for the shopper, to order the counter. */
+  const [opened, setOpened] = useState(settings);
   const counter = useId();
   /** The ware picked on the shelf shown, by its key. */
   const [picked, setPicked] = useState<string>();
@@ -127,6 +135,7 @@ export function Shop({
 
   const shopper = players[who] as Profile;
   const own = settings[who] as PlayerSettings;
+  const ownOpened = opened[who] as PlayerSettings;
 
   const purse = (player: Profile, coins: number) => (
     <span className="rs-player-purse" role="img" aria-label={t.purse(player.name, coins)}>
@@ -138,14 +147,14 @@ export function Shop({
   /** What is on the shelf shown: each ware with its picture, name, standing and price. */
   const wares: readonly Ware[] =
     shelf === 'weapons'
-      ? waresOf(own, catalogue.weapons, (weapon) => ({
+      ? waresOf(own, ownOpened, catalogue.weapons, (weapon) => ({
           picture: <img src={weaponPictures[weapon]} alt="" />,
           frame: 'weapon-picture',
           name: t.weapons[weapon],
           useLabel: t.shop.use(t.weapons[weapon]),
           using: t.shop.using(shopper.name, t.weapons[weapon]),
         }))
-      : waresOf(own, catalogue.pets, (pet) => ({
+      : waresOf(own, ownOpened, catalogue.pets, (pet) => ({
           picture: <img src={petFaces[pet]} alt="" />,
           frame: 'pet-picture',
           name: t.pets.names[pet],
@@ -234,6 +243,7 @@ export function Shop({
                   aria-label={player.name}
                   onClick={() => {
                     setWho(index);
+                    setOpened(settings);
                     setPicked(undefined);
                     setDone(undefined);
                   }}
@@ -268,6 +278,7 @@ export function Shop({
               aria-controls={counter}
               onClick={() => {
                 setShelf(one);
+                setOpened(settings);
                 setPicked(undefined);
                 setDone(undefined);
               }}

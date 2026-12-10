@@ -197,6 +197,12 @@ export function Chest({
             take={t.rock.swapTake}
             took={t.rock.swapped}
             compact
+            lead={
+              <p className="rs-coming">
+                <img src={crystalPicture(swapping)} alt="" />
+                {t.rock.coming(t.crystals[swapping].name)}
+              </p>
+            }
             onChoose={(index) => {
               crystals.onTake(swapping, Number(index));
             }}

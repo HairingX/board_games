@@ -174,6 +174,8 @@ describe('Chest', () => {
     // The belt is full: which of its crystals the new one takes the place of.
     expect(screen.getByRole('heading', { name: 'Bæltet er fuldt' })).toBeInTheDocument();
     expect(onTake).not.toHaveBeenCalled();
+    // Over the belt's rows, small, the crystal coming in: its gem and its name.
+    expect(screen.getByText('Ny: Kraftkrystallen')).toHaveClass('rs-coming');
     // The belt's crystals, known already, as short rows, so the way to keep it fits under them.
     expect(
       screen.getByRole('button', { name: /^Knusekrystallen/ }).closest('.rs-choose'),

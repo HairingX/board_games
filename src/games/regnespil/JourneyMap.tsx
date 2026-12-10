@@ -16,10 +16,9 @@ import { shopPicture } from './art';
 import { heroFaces, type Hero } from './heroes';
 import type { Pet } from './pets';
 import { fullHealth, healthOf } from './battle';
-import { crystalPicture } from './crystals';
 import { forestSheets } from './forest';
-import { Hearts } from './Hearts';
 import { lands } from './lands';
+import { TeamPlate } from './TeamPlate';
 import {
   ahead,
   chapterOf,
@@ -310,19 +309,13 @@ export function JourneyMap({
             />
           </div>
         </div>
-        {/* The hearts the heroes have left stay in sight wherever the map is scrolled to. */}
-        <Hearts health={healthOf(most, journey.wounds)} most={most} />
-        {journey.crystals.length > 0 && (
-          <span
-            className="rs-carried rs-belt"
-            role="img"
-            aria-label={t.belt(journey.crystals.map((crystal) => t.crystals[crystal].name))}
-          >
-            {journey.crystals.map((crystal, index) => (
-              <img key={index} src={crystalPicture(crystal)} alt="" className="rs-gem" />
-            ))}
-          </span>
-        )}
+        {/* The team's plate stays in sight wherever the map is scrolled to. */}
+        <TeamPlate
+          health={healthOf(most, journey.wounds)}
+          most={most}
+          treasures={journey.treasures}
+          belt={journey.crystals}
+        />
       </div>
     </section>
   );

@@ -76,9 +76,12 @@ const journeyKey = 'regnespil/eventyr/rejse/far+mille';
 /** Where the films of their journey are kept, as they were left. */
 const filmKey = 'regnespil/eventyr/film/far+mille';
 
-/** One player's part of the setup screen. */
-const playerPart = (name: string) =>
-  within(screen.getByRole('heading', { name }).closest('li') as HTMLElement);
+/** One player's row on the setup screen, opened, as only one is at a time. */
+async function playerPart(name: string) {
+  const row = await screen.findByRole('button', { name: new RegExp(`^${name},`) });
+  if (row.getAttribute('aria-expanded') !== 'true') fireEvent.click(row);
+  return within(row.closest('li') as HTMLElement);
+}
 
 describe('Regnespil', () => {
   it('asks each new player’s level and difficulty, by hand, before the setup', async () => {
@@ -100,7 +103,7 @@ describe('Regnespil', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Næste' }));
     expect(await screen.findByRole('heading', { name: 'Regnespil' })).toBeInTheDocument();
     expect(go).toHaveBeenLastCalledWith([], { replace: true });
-    expect(playerPart('Far').getByRole('group', { name: 'Fars niveau' })).toHaveTextContent(
+    expect((await playerPart('Far')).getByRole('group', { name: 'Fars niveau' })).toHaveTextContent(
       'Niveau 13gymnasieniveau',
     );
     expect(await saves.read('regnespil/far')).toEqual({
@@ -118,8 +121,7 @@ describe('Regnespil', () => {
   it('keeps each player’s level, difficulty, weapon and hero on their profile', async () => {
     await saves.write('regnespil/mille', { level: 1, difficulty: 'let', owned: ['bue'], economy });
     open();
-    await screen.findByRole('heading', { name: 'Regnespil' });
-    const milles = playerPart('Mille');
+    const milles = await playerPart('Mille');
     fireEvent.click(milles.getByRole('button', { name: 'Sværere' }));
     fireEvent.click(milles.getByRole('radio', { name: /Mellem/ }));
     expect(milles.getByRole('group', { name: 'Milles niveau' })).toHaveTextContent('Niveau 2');
@@ -145,16 +147,62 @@ describe('Regnespil', () => {
     });
   });
 
+  it('shows each player as one compact row, which opens to change them, one at a time', async () => {
+    await saves.write('regnespil/mille', {
+      level: 2,
+      difficulty: 'let',
+      owned: ['kølle', 'bue'],
+      weapon: 'bue',
+      hero: 'Monkey',
+      coins: 7,
+      economy,
+      pets: ['hamster'],
+      pet: 'hamster',
+    });
+    open();
+    const fars = await screen.findByRole('button', {
+      name: 'Far, Niveau 13, Svær, Kølle, Fars pung: 0 mønter',
+    });
+    const milles = screen.getByRole('button', {
+      name: 'Mille, Niveau 2, Let, Bue, Hamster, Milles pung: 7 mønter',
+    });
+    // Nothing is open at first: every player and what follows them fit the first screen.
+    expect(screen.queryByRole('radiogroup')).not.toBeInTheDocument();
+    expect(fars).toHaveAttribute('aria-expanded', 'false');
+    // Svær, where time counts, has its hourglass; Let has none.
+    expect(fars.querySelectorAll('.level-row-text .icon')).toHaveLength(1);
+    expect(milles.querySelectorAll('.level-row-text .icon')).toHaveLength(0);
+    expect(milles.querySelector('.rs-row-pet')).not.toBeNull();
+    expect(fars.querySelector('.rs-row-pet')).toBeNull();
+    fireEvent.click(fars);
+    expect(fars).toHaveAttribute('aria-expanded', 'true');
+    // Opened: the heroes, the weapons, the pets, the level and the difficulty, in that order.
+    const opened = fars.closest('li')?.querySelector('.level-row-open') as HTMLElement;
+    expect(
+      [...opened.children].map(
+        (one) =>
+          one.getAttribute('aria-label') ??
+          one.querySelector('[aria-label]')?.getAttribute('aria-label'),
+      ),
+    ).toEqual(['Fars helt', 'Fars våben', 'Fars kæledyr', 'Fars niveau', 'Fars sværhedsgrad']);
+    fireEvent.click(milles);
+    expect(fars).toHaveAttribute('aria-expanded', 'false');
+    fireEvent.click(milles);
+    expect(screen.queryByRole('radiogroup')).not.toBeInTheDocument();
+  });
+
   it('chooses a weapon only among those owned, the club to begin with', async () => {
     open();
-    const fars = await screen.findByRole('radiogroup', { name: 'Fars våben' });
+    const fars = (await playerPart('Far')).getByRole('radiogroup', { name: 'Fars våben' });
     expect(within(fars).getAllByRole('radio')).toHaveLength(1);
     expect(within(fars).getByRole('radio', { name: 'Kølle' })).toBeChecked();
   });
 
   it('opens the shop from the setup, the player’s purse paying first', async () => {
     const { go } = open();
-    fireEvent.click(await screen.findByRole('button', { name: 'Åbn butikken for Mille' }));
+    fireEvent.click(
+      (await playerPart('Mille')).getByRole('button', { name: 'Åbn butikken for Mille' }),
+    );
     expect(go).toHaveBeenCalledWith([shopPlace, 'mille']);
   });
 
@@ -196,10 +244,10 @@ describe('Regnespil', () => {
   it('goes no further than the hardest level', async () => {
     await saves.write('regnespil/far', { level: 15, difficulty: 'mellem' });
     open();
-    const fars = await screen.findByRole('group', { name: 'Fars niveau' });
+    const fars = (await playerPart('Far')).getByRole('group', { name: 'Fars niveau' });
     expect(fars).toHaveTextContent('Niveau 15for mestre');
     expect(within(fars).getByRole('button', { name: 'Sværere' })).toBeDisabled();
-    expect(playerPart('Far').getByRole('radio', { name: /Mellem/ })).toBeChecked();
+    expect((await playerPart('Far')).getByRole('radio', { name: /Mellem/ })).toBeChecked();
   });
 
   it('offers the giant slime, as a boss to try, from the setup', async () => {
