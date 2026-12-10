@@ -55,8 +55,8 @@
 }
 
 /*
- * Three difficulties side by side, and the weapons owned in a row to scroll, the one chosen
- * marked with the game's colour and a tick; the row ends at the shop.
+ * Three difficulties side by side, and the weapons or pets owned in a row to scroll, the one
+ * chosen marked with the game's colour and a tick; the row ends at the shop.
  */
 .difficulty-picker {
   display: grid;
@@ -64,13 +64,13 @@
   gap: var(--space-2);
 }
 
-.weapon-picker,
-.weapon-picker-owned {
+.owned-picker,
+.owned-picker-owned {
   display: flex;
   gap: var(--space-2);
 }
 
-.weapon-picker {
+.owned-picker {
   padding-block: var(--space-1);
   overflow-x: auto;
   scroll-snap-type: x mandatory;
@@ -78,7 +78,7 @@
 }
 
 .difficulty-picker button,
-.weapon-picker button {
+.owned-picker button {
   position: relative;
   display: grid;
   gap: var(--space-1);
@@ -93,36 +93,40 @@
   transition: transform var(--duration-press) var(--ease-spring);
 }
 
-/* A weapon's name a little smaller, so "Flammesværd" keeps to its third of the row. */
-.weapon-picker button {
+/*
+ * A weapon's name a little smaller, so "Flammesværd" keeps to its third of the row; the names
+ * on one line at the foot, as a pet's portrait stands taller than the shop's bag.
+ */
+.owned-picker button {
   flex: none;
+  align-content: space-between;
   width: 88px;
   padding-inline: 0;
   font-size: 0.8rem;
   scroll-snap-align: start;
 }
 
-/* The shop at the row's end: a bag of money, its frame dashed, as it is not a weapon. */
-.weapon-picker .weapon-picker-shop {
+/* The shop at the row's end: a bag of money, its frame dashed, as it is not one owned. */
+.owned-picker .owned-picker-shop {
   border-style: dashed;
 }
 
-.weapon-picker-shop img {
+.owned-picker-shop img {
   zoom: 3;
 }
 
 .difficulty-picker button:active,
-.weapon-picker button:active {
+.owned-picker button:active {
   transform: scale(var(--press-scale));
 }
 
 .difficulty-picker button[aria-checked='true'],
-.weapon-picker button[aria-checked='true'] {
+.owned-picker button[aria-checked='true'] {
   border-color: var(--game-chosen);
 }
 
 .difficulty-picker button[aria-checked='true']::after,
-.weapon-picker button[aria-checked='true']::after {
+.owned-picker button[aria-checked='true']::after {
   position: absolute;
   top: var(--space-1);
   right: var(--space-2);
@@ -1159,6 +1163,130 @@
   margin: 0;
 }
 
+/*
+ * A chapter's title card before its film, over the stage in the dark, read without words: the
+ * chapter's boss as a dark shape beside the tinderbox's flickering flame, a pip for each of the
+ * story's chapters (those cleared lit in gold, this one glowing), then the chapter's number in
+ * gold and its name, fading in and out as the sting plays, as a tale's "once upon a time".
+ */
+.rs-title {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--px) * 4);
+  align-items: center;
+  justify-content: center;
+  background: var(--pixel-backdrop);
+}
+
+.rs-title-scene {
+  display: flex;
+  gap: calc(var(--px) * 6);
+  align-items: flex-end;
+}
+
+/* The boss still to meet: its sprite's first frame as a dark shape, nothing of it showing. */
+.rs-title-boss {
+  background: var(--pixel-shape);
+  mask-repeat: no-repeat;
+  mask-position: 0 0;
+}
+
+.rs-title-flame {
+  width: calc(var(--px) * 24);
+  height: calc(var(--px) * 36);
+  image-rendering: pixelated;
+  background-repeat: no-repeat;
+  background-size: calc(var(--px) * 288) 100%;
+}
+
+.rs-title-pips {
+  display: flex;
+  gap: calc(var(--px) * 5);
+  align-items: center;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.rs-title-pips li {
+  width: calc(var(--px) * 5);
+  height: calc(var(--px) * 5);
+  background: var(--pixel-shape);
+  box-shadow: 0 0 0 calc(var(--px) * 1) var(--pixel-ink);
+}
+
+.rs-title-pips [data-pip='lit'] {
+  background: var(--pixel-gold);
+}
+
+/* This chapter's pip: gold, ringed in light, as the one the tale is at. */
+.rs-title-pips [data-pip='now'] {
+  background: var(--pixel-gold);
+  box-shadow: 0 0 0 calc(var(--px) * 1) var(--pixel-text);
+}
+
+.rs-title p {
+  margin: 0;
+  font-family: var(--font-body);
+  line-height: 1.1;
+  text-align: center;
+}
+
+.rs-title-number {
+  font-size: calc(var(--px) * 6);
+  font-weight: 800;
+  color: var(--pixel-gold);
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+}
+
+.rs-title-name {
+  font-size: calc(var(--px) * 12);
+  font-weight: 800;
+  color: var(--pixel-text);
+  text-shadow: 0 calc(var(--px) * 1) 0 var(--pixel-ink);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .rs-title > * {
+    animation: rs-title-show var(--title-time) ease-in-out both;
+  }
+
+  .rs-title-flame {
+    animation: rs-flicker var(--flame-time) steps(12) infinite;
+  }
+
+  .rs-title-pips [data-pip='now'] {
+    animation: rs-pip-glow calc(var(--title-time) / 2) ease-in-out infinite alternate;
+  }
+}
+
+@keyframes rs-title-show {
+  0%,
+  100% {
+    opacity: 0;
+  }
+
+  20%,
+  80% {
+    opacity: 1;
+  }
+}
+
+@keyframes rs-flicker {
+  to {
+    background-position-x: calc(var(--px) * -288);
+  }
+}
+
+@keyframes rs-pip-glow {
+  to {
+    box-shadow: 0 0 0 calc(var(--px) * 2) var(--pixel-text);
+  }
+}
+
 /* The film is shown as at the cinema: the stage in the middle of the dark. */
 .rs-film .rs-stage {
   margin-block: auto;
@@ -1975,5 +2103,91 @@ button.rs-shopper[aria-checked='true'] {
   100% {
     background-position: -384px 0;
     opacity: 0;
+  }
+}
+
+/*
+ * The shop's two shelves, the weapons and the pets, each its picture first and its word, the
+ * one shown marked as a shopper is.
+ */
+.rs-shelves {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+}
+
+.rs-shelf {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+  justify-content: center;
+  min-height: var(--touch);
+  padding: var(--space-1) var(--space-2);
+  font-family: var(--font-body);
+  font-size: 1rem;
+  font-weight: 800;
+  color: var(--pixel-text);
+  cursor: pointer;
+  background: var(--pixel-plate);
+  border: 3px solid var(--pixel-ink);
+  border-radius: var(--radius-sm);
+  opacity: 0.6;
+  transition:
+    opacity var(--duration-press) ease,
+    transform var(--duration-press) var(--ease-spring);
+}
+
+.rs-shelf:active {
+  transform: scale(var(--press-scale));
+}
+
+.rs-shelf[aria-selected='true'] {
+  border-color: var(--pixel-close);
+  opacity: 1;
+}
+
+/* Its picture at a whole scale: a weapon of the pack's twice its size, a pet's portrait its own. */
+.rs-shelf img {
+  image-rendering: pixelated;
+}
+
+.rs-shelf[data-shelf='weapons'] img {
+  zoom: 2;
+}
+
+.rs-shelf[data-shelf='pets'] img {
+  border-radius: var(--radius-sm);
+}
+
+/* A pet's portrait, twice its size, where a weapon's picture would stand. */
+.pet-picture {
+  display: grid;
+  place-items: center;
+  height: calc(38px * 2);
+}
+
+.pet-picture img {
+  zoom: 2;
+  border-radius: var(--radius-sm);
+  image-rendering: pixelated;
+}
+
+/* None used, as no pet along: an empty place, its frame dashed, where a portrait would be. */
+.owned-none {
+  width: calc(38px * 2);
+  height: calc(38px * 2);
+  border: 2px dashed var(--surface-border);
+  border-radius: var(--radius-sm);
+}
+
+.rs-ware[data-standing='dear'] .pet-picture {
+  opacity: 0.45;
+  filter: grayscale(1);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .rs-ware[data-hop='true'] .pet-picture {
+    animation: rs-hop var(--duration-rise) var(--ease-spring);
   }
 }

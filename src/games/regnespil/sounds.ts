@@ -8,6 +8,7 @@ import cave from '../../../assets/ninja-adventure/Audio/Musics/2 - The Cave.m4a'
 import peaceful from '../../../assets/ninja-adventure/Audio/Musics/5 - Peaceful.m4a';
 import calmVillage from '../../../assets/ninja-adventure/Audio/Musics/33 - Calm Village.m4a';
 import secret from '../../../assets/ninja-adventure/Audio/Jingles/Secret1.m4a';
+import opening from '../../../assets/ninja-adventure/Audio/Jingles/Secret4.m4a';
 import whoosh from '../../../assets/ninja-adventure/Audio/Sounds/Whoosh & Slash/Whoosh.m4a';
 import hit from '../../../assets/ninja-adventure/Audio/Sounds/Hit & Impact/Hit1.m4a';
 import thud from '../../../assets/ninja-adventure/Audio/Sounds/Hit & Impact/Hit2.m4a';
@@ -81,6 +82,11 @@ export const sounds = {
   chest: mixed(secret, -17.4, loudness.celebration),
   whoosh: mixed(whoosh, -26.1, loudness.action),
   victory: mixed(victoryJingle, -17.2, loudness.celebration),
+  /**
+   * A chapter's title card: a short sting rising to a sparkle, the "once upon a time" moment
+   * before its film.
+   */
+  sting: mixed(opening, -19.3, loudness.celebration),
 } as const;
 
 /**

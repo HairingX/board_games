@@ -543,6 +543,28 @@ game builds on them, and everything must stay smooth on a phone.
   raised, in a list kept as close to the owner's words as possible. The owner fears losing
   ideas: whenever the owner raises one, add it there in the same change, and move it to
   "Decided" (and into this file) when the owner says yes.
+- `docs/regnespil-whole.md` holds the pieces together, as the owner asked ("en hel pakke, der
+  er blevet analyseret af jer agenter på kryds og tværs … ikke spildele, som slet ikke hører
+  sammen"): six reviewers read the December 2026 package across each other, and the owner
+  accepted every recommendation ("Ja til alle anbefalinger"). Where the design, story, chapters
+  (`docs/regnespil-chapters.md`, chapters 4–7) or modes (`docs/regnespil-modes.md`, crystals
+  and Gnister) differ from it, it holds, and new work follows its principles: one picture one
+  meaning; one creature one role, friend or foe, never both (no pet is ever a monster); one
+  help per kind (the copper dog's sniff alone removes an answer); time only where chosen (Svær
+  and Gnister); everything tapped during a sum in the panel. Decided with it: at most four
+  players (the stage has four heroes' places); monsters' lives grow with the square root of
+  the players, so a family of four takes about half an hour a chapter, a child alone as before;
+  one price list (weapons as they are, pets 20–35, the glass diving helmet 30 and the flying
+  cloud 40, gear opening its road for the whole party when anyone owns it); rewards by the
+  table there (a chapter's last boss 5, the copper dog 3, so chapter 1 buys nothing); a boss
+  ladder rising chapter by chapter; four helper crystals from chapter 2, each used once and
+  firing by itself, three at most; Gnister always on the setup, never suggested, no fuse at
+  level 1, no coins, its sparks in a jar in the attic; three treasure places, a fourth from the
+  knapsack in chapter 6, one treasure carried into the next chapter, the gold pouch gone; the
+  story of chapters 4–7 with the review's corrections (lamps outside in 5, warmth inside in 6,
+  the old woman lighting her own stove, the raccoon her animal and the thief of chapter 4);
+  Andika, a typeface for children learning to read, on the game's own screens and in every
+  sum. Each chapter is tried by the family before the next is begun.
 - The owner's design, from the start: the children cannot read yet, so the math drives a
   roguelite adventure told in pictures and sound. Fights are won by answering sums, with heart
   lives. A sword chosen at the start sets how forgiving it is (an easy sword allows many
@@ -584,8 +606,8 @@ game builds on them, and everything must stay smooth on a phone.
   (`LevelStepper.tsx`) and difficulty (`DifficultyPicker.tsx`), both chosen by hand on the
   level step the first time (`RegnespilLevelStep` in `Setup.tsx`, each level with an example
   sum of its own), never suggested from age, as the owner decided in December 2026 (`startAt`
-  in `players.ts`), and their weapon (`WeaponPicker.tsx`, from those they own) and hero; "Til kamp!" leads to the
-  first stage (`Fight.tsx`, place `kamp`).
+  in `players.ts`), and their weapon, pet (both in `OwnedPicker.tsx`, from those they own)
+  and hero; "Til kamp!" leads to the first stage (`Fight.tsx`, place `kamp`).
 - Difficulty is chosen apart from the level and apart from the weapon (`difficulty.ts`): Let,
   Mellem and Svær, each a monster's portrait (a sweet slime, a cross bear, a fierce flame, as
   the owner suggested) with one to three stars and its word. It sets what a wrong answer costs
@@ -596,7 +618,7 @@ game builds on them, and everything must stay smooth on a phone.
   2026; `weapons.ts`): Kølle, Spyd, Bue, Tryllestav, Sværd and Flammesværd, the pack's weapons,
   all equally strong, as the owner decided, so no one has an easier fight for a weapon.
   Everyone starts with the club, as the owner decided, and buys the others in the shop, the
-  prices rising, so the players save up a long time, as the owner decided (`prices`: spear 20,
+  prices rising, so the players save up a long time, as the owner decided (`prices` in `shop.ts`: spear 20,
   bow 30, wand 40, sword 60, flame sword 100; a chapter gives each player about sixteen or
   seventeen, since chapters grew), so the first time through buys nothing at all, the second
   the spear, and the flame sword, the finest, takes some six. When the prices were raised, every purse and the
@@ -626,6 +648,22 @@ game builds on them, and everything must stay smooth on a phone.
   or a ball of fire ("Fireball") that bursts in flames, landing as the answer shows; past a
   monster that gets out of the way it flies on, falling; far off, the monster hops and bats it
   back at the hero, who is knocked over.
+- Pets are sold too, as the owner decided ("Kæledyr i butikken", December 2026; `pets.ts`):
+  only looks, never a help in a fight, kept for good on the profile (`pets`, and the one along,
+  `pet`, or none): Hamster, Abekat (the pack's monkey, named so as a hero is "Abe", as the owner chose), Æsel,
+  Panda, Hest and Dino (its T. rex), priced in four steps as the owner chose: hamster and
+  abekat 20, donkey and panda 25, horse 30, dino 35. Every price, the weapons' too, is in one table,
+  `prices` in `shop.ts`, and the tests read them from there. A creature is either friend or foe,
+  so no pet is one the game fights or the story plans as a foe (no cat, hen, parrot, owl, fox,
+  pig, lizard, raccoon or dog), which `pets.test.ts` checks against the monsters' and the
+  fight's sheets. The shop has two shelves, "Våben" and "Kæledyr", tabs with a picture each;
+  the wares and what buying and using do are one catalogue (`catalogue` in `shop.ts`:
+  `standingOf`, `buy`, `use`), so gear can come as one kind more. The setup has a row of the
+  pets owned, beginning with "Intet" and ending at the shop's pets (place
+  `butik/<player>/kaeledyr`), as the weapons' row does (`OwnedPicker.tsx`). The pet along walks
+  with the heroes on the map, in a row of their own at the last hero's heels (`petsBehind` in
+  `map.ts`). Not yet in fights, where every companion is to be placed in one place (the friend
+  dog's too), nor in the films, which are staged by hand shot by shot.
 - A fight (`battle.ts`): the hero has five hearts, counted in halves. A right answer is a
   stroke that takes one of the monster's lives; a close answer is parried and costs half a
   heart (nothing at Let); an answer far off lets the monster bump the hero for a heart (half
@@ -788,16 +826,38 @@ game builds on them, and everything must stay smooth on a phone.
     is shown in a dialog box at the foot of the screen with her portrait, its pictures popping
     up one after another (`reveal`) with a tap, twice their size where there is room
     (`dialogZoom`); babble and sound, each shot told in words to screen readers. The heroes
-    march in ("én, to!"), already in sight; an old woman in a pointed hat (the pack's
-    `NinjaMageOrange`) shows the hollow tree with its hole, an arrow down and a flame (the
+    march in ("én, to!"), already in sight; a kind old woman (the pack's `OldWoman`, figure
+    and portrait, the kindest face the pack has for her, as the owner asked, where the
+    `NinjaMageOrange` she was had a black mask a child could take for a bandit's), her raccoon
+    (the pack's `Racoon`, her animal) hidden behind her, peeking out with a giggle (a grin in a
+    balloon, its own high babble) and hiding again; she shows the hollow tree with its hole, an arrow down and a flame (the
     tinderbox); then the three dogs one at a time, each bigger, the silver and gold still dark
     shapes as at the chapter's end; the hero is worried, and she shows how a dog is won: dog,
     treat, heart, so the fight with treats makes sense; the hero holds a treat up, glad, and she
-    waves and vanishes in a puff, not fleeing. A moment's quiet, a bark that shakes the stage,
+    waves, and in a shot of its own hobbles slowly off the stage with the pack's stick in her
+    hand (`carried`), her raccoon giggling and scampering after her, as the owner chose over
+    vanishing in a puff. A moment's quiet, a bark that shakes the stage,
     the hero gasps; the copper dog bursts in from the right, scowls and swells, the hero offers
     the treat with a heart, and the dog lunges, growling, as the fight begins. It can be
     skipped from a quiet button at the top that comes after three seconds (`skipAfter`), so a
-    child's first tap does not end it.
+    child's first tap does not end it. As the owner decided (December 2026), every chapter's
+    film opens on a title card, part of the film and skipped with it: for a second and a half
+    (`titleSeconds`, `TitleCard.tsx`) the tinderbox's flame flickers in the dark beside the
+    chapter's boss as a dark shape (its sprite as a mask in `--pixel-shape`; `bossOf`, the boss
+    the chapter wins over), over a row of seven pips for the story's chapters (those cleared
+    lit in `--pixel-gold`, this one glowing), so it reads without words, and then the
+    chapter's number in gold and its name in the app's sans, never EB Garamond on the dark
+    screens (Andika once the pixel screens' typeface comes) ("Kapitel 1", "Kobberhunden";
+    `chapterName` in `text.ts`, by the chapter's id, its number from `chapters`), fading in and
+    out, with the pack's "Secret4" jingle rising to a
+    sparkle (`sting`), told to screen readers as "Kapitel 1: Kobberhunden". A film the app
+    closed on or reloaded in opens again at the start of the shot it was on, without the title
+    card (`filmSave.ts`: the film, by the journey's seed, step and scene, and its shot, kept
+    apart from the journey under `regnespil/eventyr/film/…` as each shot begins; a film of
+    another journey, or none kept, begins from its start); the chapter's end's film too, and
+    once it is seen the end shows at once. A chapter's film that leads into a fight starts the
+    fight's music on its last cut (`intoFight` in `Regnespil.tsx`), so the move into the fight
+    is felt, and the fight goes on with that music, never begun again.
   - The first boss at once, the copper dog (`copperDog` in `monsters.ts`): the pack's running
     dog drawn twice its size, mirrored to face the heroes, standing still on its first frame
     and running through its two only as it moves (`stands`), as the owner found it running on
@@ -1047,7 +1107,8 @@ game builds on them, and everything must stay smooth on a phone.
   without closing the game first (`changePlayers` in `src/ui/GameFrame.tsx`). It is not offered
   where no one else could play, as Parkort for the only two grown-ups.
 - A game's progress belongs either to the group (`players.progress: 'sammen'`), saved under
-  one key per group whatever the order (`gameSaveKey`), or to each player (`'hver'`), saved
+  one key per group whatever the order (`gameSaveKey`, on `groupKey`, which every save of a
+  group uses, as Regnespil's journeys, fights and films), or to each player (`'hver'`), saved
   under `playerSaveKey`. Parkort is for two grown-ups and saved per couple; the deck saved
   before players were chosen went to the first couple to play (`formerSaveKey`).
 - The lock works inside the app only; choosing its code tells the owner about the phone's own
@@ -1142,7 +1203,10 @@ game builds on them, and everything must stay smooth on a phone.
   A figure can be drawn a whole number of times larger (`size`, about its feet), a big sheet
   that faces one way is mirrored to face the other (`big.faces`), a step may take its own
   time (`lasts`, as heroes walking on the map), one lies down for good (`lie`), and one dives
-  into a hole where it is told (`dive`, `to`), dropping out of sight for good. One paint
+  into a hole where it is told (`dive`, `to`), dropping out of sight for good. A sheet with
+  fewer walking rows than the pack's four walks through those it has (`walkRows`, as the old
+  woman's two), and what a figure carries wherever it goes (`carried`, as her stick) is drawn
+  just after it, so it hides with it behind what stands in front. One paint
   transform grows, mirrors and turns a draw (`paint` in `SceneCanvas.tsx`).
 - A scene may have a camera (`camera`: a first view and moves, a view being the point in the
   middle and how many times enlarged, eased in and out, or a cut), so a film shows close-ups;

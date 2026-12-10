@@ -142,7 +142,7 @@ From `docs/regnespil-research.md` and the wider literature on games for learning
   som helst. Anden gennemgang måske det billigste." Prices: spear 20, bow 30, wand 40, sword 60,
   flame sword 100, so the first time through buys nothing, the second the spear, and the flame
   sword takes some seven. Small numbers, as children count coins, rather than thousands; all of
-  it is a table to tune (`rewards`, `prices`). The purses filled and weapons bought under the
+  it is a table to tune (`rewards`, `prices` in `shop.ts`). The purses filled and weapons bought under the
   old prices start afresh, once, with the club, as the owner chose over keeping them ("ellers
   så spiller de jo kun 3 gange, så er de færdige"): the one exception to nothing bought being
   taken away, made by the list of prices a profile was filled under (`economy`).
@@ -153,6 +153,21 @@ From `docs/regnespil-research.md` and the wider literature on games for learning
   difficulty again on the level step.
 - **Decided (owner, December 2026).** "Prøv dele af spillet" is only for trying parts of the
   game, a pure test: nothing of it is kept, neither the fight tried nor its coins.
+- **Decided (owner, December 2026).** "Kæledyr i butikken": pets are bought in the shop and kept
+  for good on the player's profile, one along at a time or none; only looks, never an advantage
+  in a fight. Built: a shelf of its own beside the weapons ("Våben", "Kæledyr"), the wares and
+  their buying and using one catalogue in `shop.ts` for every kind; the pets Hamster, Abekat (a
+  monkey, so it is not taken for the hero "Abe"), Æsel, Panda, Hest and Dino. **Decided:** their
+  prices in four steps, 20, 25, 30 and 35 coins (hamster and abekat 20, donkey and panda 25,
+  horse 30, dino 35), so
+  a pet is saved up for over a chapter or two; every price, the weapons' too, is one table
+  (`prices` in `shop.ts`), so a change is one edit. A creature is either a friend or a foe,
+  never both, so no pet is one the fights or the planned chapters use as a monster (cat, hen,
+  parrot, owl, fox, pig, axolotl, and the lizard, of chapter 3's salamander's family) or the
+  raccoon of the story's cast. The
+  setup has a row of the pets owned (with "Intet") ending at the shop's pets; the pet along
+  walks behind the heroes on the map. Still to come: the pets in fights, placed with the friend
+  dog as companions in one place, and in the films, which are staged shot by shot.
 
 ## 4. Progression
 
@@ -465,22 +480,35 @@ refined how the four are built, and the owner accepted every recommendation (mar
    apart; nothing is animated while the sum waits (`sniffAway` in `tasks.ts`, `Aids` in
    `battle.ts`, given with `startFight(lives, plan, { gear, wounds, aids })`, one sniff for
    whatever gives it, back after "Prøv igen"); the answer gone is saved with the fight.
-9. **The film resumes at the shot it was left on**, rather than from its start.
+9. Built (owner's decision, December 2026): **the film resumes at the shot it was left on**,
+   rather than from its start, the title card not shown again (`filmSave.ts`); the chapter's
+   end's film too, and once seen, the end shows at once.
 
-## 10b. From the review of the film (proposed, for the owner)
+## 10b. From the review of the film (decided by the owner, built)
 
 A film director and an expert in children's media reviewed the prologue, as the owner asked
 ("film koreografisk korrekt og giver en super følelse"). Their must-haves are built
 (`CLAUDE.md`): the real tree, pictures one at a time, the dogs each bigger, the treat that
-wins a dog, the old woman vanishing in a puff rather than fleeing, a moment's quiet before the
-bark, cuts rather than pans, and the jump down the hole. These wait for the owner:
+wins a dog, the old woman leaving gently rather than fleeing (first in a puff; since the
+whole review, hobbling off with her stick, her raccoon after her), a moment's quiet before the
+bark, cuts rather than pans, and the jump down the hole. The owner then chose to build all
+three of these too ("Titelkort før filmen, Venligere ansigt til konen, Kampmusik på sidste
+klip"), and they are built (`CLAUDE.md`):
 
-1. **A kinder face for the old woman.** The pack's `NinjaMageOrange` portrait wears a black
-   mask, which children may read as a bandit. Proposed: the `OldWoman` figure and portrait (no
-   pointed hat), or a portrait cut below the mask.
-2. **A title card** of a second and a half before the film, with the flame and the chapter's
-   number and a short sting of music: the "once upon a time" moment.
-3. **The music marking the fight**: the fight's music starting on the film's last cut.
+1. Built: **a kinder face for the old woman.** The pack's `NinjaMageOrange` portrait wears a
+   black mask, which children may read as a bandit. Rendered beside the pack's other figures,
+   the `OldWoman` figure and portrait (no pointed hat; grey-lilac hair, closed, kindly eyes)
+   was the kindest that still reads as an old woman; `SorcererOrange` has a small pointed hat
+   and a friendly face, but reads as a girl. Her sheet has only walking rows, which is all she
+   uses (standing, a hop, vanishing). The film's words say "en venlig gammel kone".
+2. Built: **a title card** of a second and a half before each chapter's film, with the
+   tinderbox's flame, the chapter's number and name, and the pack's "Secret4" jingle: the "once
+   upon a time" moment. Since the whole review (`docs/regnespil-whole.md`, section C) it also
+   shows the chapter's boss as a dark shape and seven pips for the chapters, those cleared lit
+   in gold and this one glowing, the number in `--pixel-gold` and the name in the app's sans
+   until Andika comes.
+3. Built: **the music marking the fight**: the fight's music starting on the film's last cut,
+   and the fight going on with it.
 
 ## 11. The owner's ideas, as raised
 

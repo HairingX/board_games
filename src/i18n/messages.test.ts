@@ -284,6 +284,10 @@ describe('the messages that are made from values', () => {
     expect(r.shop.bought('Jonas', r.weapons.spyd)).toBe('Jonas bought the spear');
     expect(r.shop.using('Jonas', r.weapons.kølle)).toBe('Jonas uses the club');
     expect(regnespilText.da.shop.lacking(1)).toBe('Mangler 1 mønt');
+    expect(r.pets.of('Jonas')).toBe('Jonas’s pet');
+    expect(r.pets.take(r.pets.the.æsel)).toBe('Take the donkey along');
+    expect(r.pets.along('Jonas', r.pets.the.dino)).toBe('Jonas has the dino along');
+    expect(r.pets.openFor('Jonas')).toBe('Open the shop’s pets for Jonas');
     expect(r.shieldLeft(2)).toBe('Pieces of the shield: 2');
     expect(r.wheelLeft(2)).toBe('Notches until the stick is free: 2');
     expect(r.stakeWrong(1)).toBe('Wrong: 1 heart less');

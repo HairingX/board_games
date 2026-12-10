@@ -9,6 +9,7 @@ import type { Telling } from './film';
 import type { Difficulty } from './difficulty';
 import type { Weapon } from './weapons';
 import type { Operator } from './tasks';
+import type { Pet } from './pets';
 
 /** Regnespil's words. Sums are shown with the signs each language writes. */
 const da = {
@@ -306,13 +307,21 @@ const da = {
   film: {
     label: 'Eventyrets film',
     skip: 'Spring over',
+    /** The title card before a chapter's film: its number and its name, and both told. */
+    chapter: (number: number) => `Kapitel ${formatNumber('da', number)}`,
+    chapterName: {
+      copper: 'Kobberhunden',
+      silver: 'Sølvhunden',
+    } satisfies Record<ChapterId, string>,
+    titled: (number: number, name: string) => `Kapitel ${formatNumber('da', number)}: ${name}`,
     shots: {
-      road: 'Heltene går ad vejen gennem skoven: én, to! én, to! De møder en gammel kone med en spids hat.',
+      road: 'Heltene går ad vejen gennem skoven: én, to! én, to! De møder en venlig gammel kone, og bag hende kigger en lille vaskebjørn frem og fniser.',
       quest:
         'Konen viser dem i billeder et stort hult træ, hvor der nede i hullet ligger et fyrtøj med en lille flamme.',
       dogs: 'Men tre hunde vogter det, den ene større end den anden. Helten bliver lidt bekymret.',
       treats:
-        'Konen viser, hvordan man vinder en hund: giv den en godbid, så bliver den glad for dig. Helten holder en godbid op, og konen vinker farvel og forsvinder i en sky af røg.',
+        'Konen viser, hvordan man vinder en hund: giv den en godbid, så bliver den glad for dig. Helten holder en godbid op, og konen vinker farvel.',
+      leave: 'Konen humper af sted med sin stok, og vaskebjørnen piler fnisende efter hende.',
       bark: 'Det bliver stille. Så lyder et gø!',
       dog: 'Kobberhunden med øjne så store som tekopper springer frem og knurrer. Helten holder godbidden frem, men hunden knurrer igen.',
       tree: 'Heltene og deres ven kobberhunden kommer til det hule træ. Hunden gør ad hullet, og nede i mørket lyser to øjne.',
@@ -379,6 +388,35 @@ const da = {
     use: (name: string) => `Brug ${name.toLowerCase()}`,
     bought: (who: string, name: string) => `${who} købte ${name.toLowerCase()}`,
     using: (who: string, name: string) => `${who} bruger ${name.toLowerCase()}`,
+  },
+  /** The pets, bought in the shop and taken along with the hero. */
+  pets: {
+    of: (name: string) => `${genitive('da', name)} kæledyr`,
+    names: {
+      hamster: 'Hamster',
+      abekat: 'Abekat',
+      æsel: 'Æsel',
+      panda: 'Panda',
+      hest: 'Hest',
+      dino: 'Dino',
+    } satisfies Record<Pet, string>,
+    /** Each pet as the one taken along. */
+    the: {
+      hamster: 'hamsteren',
+      abekat: 'abekatten',
+      æsel: 'æslet',
+      panda: 'pandaen',
+      hest: 'hesten',
+      dino: 'dinoen',
+    } satisfies Record<Pet, string>,
+    /** No pet along. */
+    none: 'Intet',
+    /** The shop's two shelves. */
+    shelves: { weapons: 'Våben', pets: 'Kæledyr' },
+    shelvesLabel: 'Hvad vil du se?',
+    take: (the: string) => `Tag ${the} med`,
+    along: (who: string, the: string) => `${who} har ${the} med`,
+    openFor: (name: string) => `Åbn butikkens kæledyr for ${name}`,
   },
   end: {
     title: (chapter: number) => `Kapitel ${formatNumber('da', chapter)} er klaret!`,
@@ -675,13 +713,18 @@ export const text: Translations<typeof da> = {
     film: {
       label: 'The adventure’s film',
       skip: 'Skip',
+      chapter: (number) => `Chapter ${formatNumber('en', number)}`,
+      chapterName: { copper: 'The Copper Dog', silver: 'The Silver Dog' },
+      titled: (number, name) => `Chapter ${formatNumber('en', number)}: ${name}`,
       shots: {
-        road: 'The heroes march along the road through the forest: one, two! one, two! They meet an old woman in a pointed hat.',
+        road: 'The heroes march along the road through the forest: one, two! one, two! They meet a kind old woman, and from behind her a little raccoon peeks out, giggling.',
         quest:
           'In pictures, she shows them a big hollow tree with a tinderbox down in its hole, a little flame burning.',
         dogs: 'But three dogs keep it, each bigger than the last. The hero grows a little worried.',
         treats:
-          'The old woman shows how to win a dog over: give it a treat, and it will love you. The hero holds a treat up, and the old woman waves goodbye and vanishes in a puff of smoke.',
+          'The old woman shows how to win a dog over: give it a treat, and it will love you. The hero holds a treat up, and the old woman waves goodbye.',
+        leave:
+          'The old woman hobbles off with her stick, and the raccoon scampers after her, giggling.',
         bark: 'All goes quiet. Then a bark!',
         dog: 'The copper dog, with eyes as big as teacups, bursts out, growling. The hero holds out the treat, but the dog growls again.',
         tree: 'The heroes and their friend the copper dog come to the hollow tree. The dog barks at the hole, and down in the dark two eyes glint.',
@@ -744,6 +787,31 @@ export const text: Translations<typeof da> = {
       use: (name) => `Use the ${name.toLowerCase()}`,
       bought: (who, name) => `${who} bought the ${name.toLowerCase()}`,
       using: (who, name) => `${who} uses the ${name.toLowerCase()}`,
+    },
+    pets: {
+      of: (name) => `${genitive('en', name)} pet`,
+      names: {
+        hamster: 'Hamster',
+        abekat: 'Little monkey',
+        æsel: 'Donkey',
+        panda: 'Panda',
+        hest: 'Horse',
+        dino: 'Dino',
+      },
+      the: {
+        hamster: 'the hamster',
+        abekat: 'the little monkey',
+        æsel: 'the donkey',
+        panda: 'the panda',
+        hest: 'the horse',
+        dino: 'the dino',
+      },
+      none: 'None',
+      shelves: { weapons: 'Weapons', pets: 'Pets' },
+      shelvesLabel: 'What would you like to see?',
+      take: (the) => `Take ${the} along`,
+      along: (who, the) => `${who} has ${the} along`,
+      openFor: (name) => `Open the shop’s pets for ${name}`,
     },
     end: {
       title: (chapter) => `Chapter ${formatNumber('en', chapter)} is done!`,

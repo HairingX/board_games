@@ -7,6 +7,7 @@ import {
   mapScene,
   mapSheets,
   markOver,
+  petsBehind,
   roads,
   walkSeconds,
   walking,
@@ -85,6 +86,42 @@ describe('the map', () => {
     });
     expect(drawScene(scene, 5).find((draw) => draw.sheet === 'Knight')).toMatchObject(
       heroesAt(from),
+    );
+  });
+
+  it('walks the players’ pets in a row of their own behind the heroes, those with none alone', () => {
+    const from = steps.eng ?? { x: 0, y: 0 };
+    const to = steps.blomster ?? { x: 0, y: 0 };
+    const walk = { to: 'blomster', at: 5, lasts: 1 };
+    const scene = mapScene(atFork, ['Knight', 'Monkey', 'Samurai'], walk, undefined, [
+      'hamster',
+      undefined,
+      'dino',
+    ]);
+    for (const draw of drawScene(scene, 5)) expect(mapSheets).toHaveProperty(draw.sheet);
+    const sheets = scene.figures.map((figure) => figure.sheet);
+    expect(sheets.slice(-6)).toEqual([
+      'dog',
+      'pet-hamster',
+      'pet-dino',
+      'Knight',
+      'Monkey',
+      'Samurai',
+    ]);
+    const lead = heroesAt(to);
+    const hamster = scene.figures.at(-5);
+    const dino = scene.figures.at(-4);
+    // Side by side behind the last hero, two pixels between them, centred under the leader; the
+    // hamster, a pixel short, on the same ground.
+    expect(hamster).toMatchObject({ x: lead.x - 8, y: lead.y + 18 + 1, facing: 'right' });
+    expect(dino).toMatchObject({ x: lead.x + 9, y: lead.y + 18, facing: 'right' });
+    expect(petsBehind(1, ['æsel'])).toEqual([{ pet: 'æsel', x: -3, y: 8 }]);
+    // Setting out from where they stood, with their heroes.
+    const back = { x: heroesAt(from).x - lead.x, y: heroesAt(from).y - lead.y };
+    expect(hamster?.acts).toEqual([{ kind: 'step', at: 5, from: back, lasts: 1 }]);
+    // Without pets, only the heroes and their dog.
+    expect(mapScene(atFork, ['Knight']).figures.some((one) => one.sheet.startsWith('pet-'))).toBe(
+      false,
     );
   });
 

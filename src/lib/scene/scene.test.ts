@@ -156,6 +156,46 @@ describe('figures acting', () => {
     expect(held('right', at, { acts: [] })).toHaveLength(1);
   });
 
+  it('carries what it carries wherever it goes, drawn just after it, and hides it with it', () => {
+    const stick = { sheet: 'stick', width: 3, height: 12, x: 13, y: 4 };
+    const carrying = (more: Partial<Scene> = {}) =>
+      drawScene(
+        {
+          ...scene,
+          ground: [],
+          things: [{ sheet: 'tree', cut: { x: 0, y: 0, width: 32, height: 40 }, x: 0, y: 0 }],
+          figures: [
+            { sheet: 'crone', x: 20, y: 20, facing: 'right', doing: 'standing', carried: stick },
+          ],
+          ...more,
+        },
+        at,
+      );
+    expect(carrying().map((draw) => draw.sheet)).toEqual(['crone', 'stick', 'tree']);
+    expect(carrying()[1]).toEqual({
+      sheet: 'stick',
+      cut: { x: 0, y: 0, width: 3, height: 12 },
+      x: 33,
+      y: 24,
+    });
+    // Gone, it takes what it carries with it.
+    expect(
+      carrying({
+        figures: [
+          {
+            sheet: 'crone',
+            x: 20,
+            y: 20,
+            facing: 'right',
+            doing: 'standing',
+            carried: stick,
+            acts: [{ kind: 'vanish', at: at - 1 }],
+          },
+        ],
+      }).map((draw) => draw.sheet),
+    ).toEqual(['tree']);
+  });
+
   it('blinks while hurt, and jumps while cheering', () => {
     const hurt = { acts: [{ kind: 'hurt', at }] } as const;
     expect(one(hurt, at)).toBeUndefined();
@@ -330,6 +370,13 @@ describe('figures acting', () => {
     expect(one(home, at + act.return.seconds + eps)?.cut.y).toBe(0);
     const bouncing = { ...charge, doing: 'bouncing' } as const;
     expect(one(bouncing, at + step + eps)?.cut.y).toBe(one(bouncing, at + eps)?.cut.y);
+    // A sheet with only two rows of walking goes back to its first after its second.
+    const hobbling = {
+      acts: [{ kind: 'approach', at, reach: 40, lasts: 4 }],
+      walkRows: 2,
+    } as const;
+    expect(one(hobbling, at + step + eps)?.cut.y).toBe(16);
+    expect(one(hobbling, at + 2 * step + eps)?.cut.y).toBe(0);
   });
 
   it('is knocked backwards and over, lies a while, and gets up again', () => {

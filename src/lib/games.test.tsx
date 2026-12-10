@@ -6,7 +6,7 @@ import { journeySaveKey, startJourney } from '../games/regnespil/journey';
 import { newGame as newYatzy } from '../games/yatzy/game';
 import { begin as beginDiktat, newGame as newDiktat } from '../games/diktat/game';
 import { newGame as newQuiz } from '../games/koretur/game';
-import { gameSaveKey, games, playerSaveKey, type GameInfo } from './games';
+import { gameSaveKey, games, groupKey, playerSaveKey, type GameInfo } from './games';
 
 const parkort = games.find((game) => game.id === 'parkort') as GameInfo;
 const forEach: GameInfo = {
@@ -20,6 +20,11 @@ describe('save keys', () => {
     expect(gameSaveKey(parkort, [mor, far])).toBe('parkort/far+mor');
     expect(gameSaveKey(parkort, [far, mor])).toBe('parkort/far+mor');
     expect(gameSaveKey(parkort, [far, mille])).not.toBe(gameSaveKey(parkort, [far, mor]));
+  });
+
+  it('writes a group as one key, its ids sorted, for every save a group keeps', () => {
+    expect(groupKey([mor, far, mille])).toBe('far+mille+mor');
+    expect(groupKey([far])).toBe('far');
   });
 
   it('gives each player their own key in a game where each plays for themselves', () => {

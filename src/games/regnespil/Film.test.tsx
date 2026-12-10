@@ -5,6 +5,8 @@ import { SoundEngine } from '../../lib/sound/engine';
 import { voices } from '../../lib/sound/voices';
 import { epilogue, prologue } from './film';
 import { dialogZoom, Film, skipAfter } from './Film';
+import { titleSeconds } from './TitleCard';
+import { copperChapter, silverChapter } from './journey';
 import { sounds } from './sounds';
 import { text } from './text';
 
@@ -18,7 +20,7 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-function open(shots = prologue) {
+function open(shots = prologue, more: Partial<Parameters<typeof Film>[0]> = {}) {
   const engine = new SoundEngine(fakeSoundBrowser().browser);
   const babble = vi.spyOn(engine, 'babble');
   const effect = vi.spyOn(engine, 'effect');
@@ -33,6 +35,7 @@ function open(shots = prologue) {
       sound={engine}
       now={() => Date.now() / 1000}
       load={() => new Promise(() => undefined)}
+      {...more}
     />,
   );
   return { ...view, babble, effect, onDone, onBack };
@@ -88,6 +91,10 @@ describe('Film', () => {
     await pass((prologue[2]?.seconds ?? 0) - 1.5);
     expect(told()).toBe(text.da.film.shots.treats);
     await pass(prologue[3]?.seconds ?? 0);
+    // She hobbles off, and her raccoon giggles after her.
+    expect(told()).toBe(text.da.film.shots.leave);
+    expect(babble).toHaveBeenCalledWith(voices.fairy, 3, undefined, 0.4);
+    await pass(prologue[4]?.seconds ?? 0);
     // A moment's quiet, then the bark, and the stage shakes.
     expect(told()).toBe(text.da.film.shots.bark);
     expect(effect).toHaveBeenCalledWith(sounds.bark.url, sounds.bark.gain, 0.6);
@@ -95,12 +102,50 @@ describe('Film', () => {
     await pass(0.7);
     expect(stage()).toHaveAttribute('data-shake', 'true');
     // The next shot begins still, and shakes at its own bark.
-    await pass((prologue[4]?.seconds ?? 0) - 0.7);
+    await pass((prologue[5]?.seconds ?? 0) - 0.7);
     expect(stage()).toHaveAttribute('data-shake', 'false');
-    await pass((prologue[5]?.seconds ?? 0) - 0.1);
+    await pass((prologue[6]?.seconds ?? 0) - 0.1);
     expect(babble).toHaveBeenCalledWith(voices.dog, 6, undefined, 3.9);
     expect(onDone).not.toHaveBeenCalled();
     await pass(0.2);
+    expect(onDone).toHaveBeenCalledOnce();
+  });
+
+  it('opens a chapter’s film on its title card, with the flame and a sting, told in words', async () => {
+    const onShot = vi.fn();
+    const { babble, effect } = open(prologue, { chapter: copperChapter, onShot });
+    const card = document.querySelector('.rs-title');
+    expect(card).toHaveTextContent('Kapitel 1Kobberhunden');
+    expect(card?.querySelector('.rs-title-flame')).toBeInTheDocument();
+    expect(told()).toBe('Kapitel 1: Kobberhunden');
+    expect(effect).toHaveBeenCalledWith(sounds.sting.url, sounds.sting.gain);
+    // Nothing of the first shot is heard or kept until the card has given way to it.
+    expect(babble).not.toHaveBeenCalled();
+    expect(onShot).not.toHaveBeenCalled();
+    await pass(titleSeconds);
+    expect(document.querySelector('.rs-title')).toBeNull();
+    expect(told()).toBe(text.da.film.shots.road);
+    expect(babble).toHaveBeenCalledWith(voices.hero, 2, undefined, 0.2);
+    expect(onShot).toHaveBeenLastCalledWith(0);
+    await pass(prologue[0]?.seconds ?? 0);
+    expect(onShot).toHaveBeenLastCalledWith(1);
+  });
+
+  it('names every chapter on its title card from the chapter’s own number and name', () => {
+    open(prologue, { chapter: silverChapter });
+    expect(document.querySelector('.rs-title')).toHaveTextContent('Kapitel 2Sølvhunden');
+  });
+
+  it('begins again at the shot it was left on, without the title card', async () => {
+    const onShot = vi.fn();
+    const { effect, onDone } = open(prologue, { chapter: copperChapter, from: 5, onShot });
+    expect(document.querySelector('.rs-title')).toBeNull();
+    expect(effect).not.toHaveBeenCalledWith(sounds.sting.url, sounds.sting.gain);
+    expect(told()).toBe(text.da.film.shots.bark);
+    expect(onShot).toHaveBeenLastCalledWith(5);
+    await pass(prologue[5]?.seconds ?? 0);
+    expect(onShot).toHaveBeenLastCalledWith(6);
+    await pass(prologue[6]?.seconds ?? 0);
     expect(onDone).toHaveBeenCalledOnce();
   });
 

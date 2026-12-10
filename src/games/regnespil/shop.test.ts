@@ -1,7 +1,11 @@
 import { describe, expect, it } from 'vitest';
+import { pets } from './pets';
 import type { PlayerSettings } from './players';
-import { buy, lacking, standingOf, wear } from './shop';
-import { economy, prices, weapons } from './weapons';
+import { buy, catalogue, lacking, prices as allPrices, shelves, standingOf, use } from './shop';
+import { economy, weapons } from './weapons';
+
+const prices = allPrices.weapons;
+const cost = allPrices.pets;
 
 const milla: PlayerSettings = {
   level: 2,
@@ -11,7 +15,11 @@ const milla: PlayerSettings = {
   hero: 'Monkey',
   coins: 25,
   economy,
+  pets: [],
+  pet: undefined,
 };
+
+const { weapons: arms, pets: animals } = catalogue;
 
 describe('the shop', () => {
   it('sells the club for nothing and the flame sword dearest, the prices rising', () => {
@@ -26,17 +34,25 @@ describe('the shop', () => {
     expect(prices.flammesværd).toBe(100);
   });
 
+  it('holds every kind it sells in one catalogue, a shelf each', () => {
+    expect(Object.keys(catalogue)).toEqual([...shelves]);
+    expect(arms.wares).toBe(weapons);
+    expect(animals.wares).toBe(pets);
+    expect(arms.prices).toBe(prices);
+    expect(animals.prices).toBe(cost);
+  });
+
   it('tells how each weapon stands for a player', () => {
-    expect(standingOf(milla, 'bue')).toBe('worn');
-    expect(standingOf(milla, 'kølle')).toBe('owned');
-    expect(standingOf(milla, 'spyd')).toBe('affordable');
-    expect(standingOf(milla, 'tryllestav')).toBe('dear');
-    expect(lacking(milla, 'sværd')).toBe(35);
-    expect(lacking(milla, 'spyd')).toBe(0);
+    expect(standingOf(milla, arms, 'bue')).toBe('worn');
+    expect(standingOf(milla, arms, 'kølle')).toBe('owned');
+    expect(standingOf(milla, arms, 'spyd')).toBe('affordable');
+    expect(standingOf(milla, arms, 'tryllestav')).toBe('dear');
+    expect(lacking(milla, arms, 'sværd')).toBe(35);
+    expect(lacking(milla, arms, 'spyd')).toBe(0);
   });
 
   it('buys a weapon with the purse, keeps it, from the cheapest, and puts it in the hands', () => {
-    expect(buy(milla, 'spyd')).toEqual({
+    expect(buy(milla, arms, 'spyd')).toEqual({
       ...milla,
       coins: 5,
       owned: ['kølle', 'spyd', 'bue'],
@@ -45,12 +61,64 @@ describe('the shop', () => {
   });
 
   it('never buys a weapon owned or one the purse cannot pay for', () => {
-    expect(buy(milla, 'kølle')).toBe(milla);
-    expect(buy(milla, 'flammesværd')).toBe(milla);
+    expect(buy(milla, arms, 'kølle')).toBe(milla);
+    expect(buy(milla, arms, 'flammesværd')).toBe(milla);
   });
 
-  it('wears only a weapon owned', () => {
-    expect(wear(milla, 'kølle').weapon).toBe('kølle');
-    expect(wear(milla, 'sværd')).toBe(milla);
+  it('wears only a weapon owned, and never none', () => {
+    expect(use(milla, arms, 'kølle').weapon).toBe('kølle');
+    expect(use(milla, arms, 'sværd')).toBe(milla);
+    expect(use(milla, arms, undefined)).toBe(milla);
+  });
+});
+
+describe('the shop’s pets', () => {
+  it('cost something, rising from the cheapest to the dearest', () => {
+    const costs = pets.map((pet) => cost[pet]);
+    expect(costs).toEqual([...costs].sort((a, b) => a - b));
+    expect(Math.min(...costs)).toBeGreaterThan(0);
+    expect(Math.max(...costs)).toBeGreaterThan(Math.min(...costs));
+  });
+
+  /** Mille with a hamster and a panda, the panda along, and the price of a monkey to spend. */
+  const withPanda: PlayerSettings = {
+    ...milla,
+    coins: cost.abekat,
+    pets: ['hamster', 'panda'],
+    pet: 'panda',
+  };
+
+  it('tells how each pet stands for a player, by the same rules as the weapons', () => {
+    expect(standingOf(withPanda, animals, 'panda')).toBe('worn');
+    expect(standingOf(withPanda, animals, 'hamster')).toBe('owned');
+    expect(standingOf(withPanda, animals, 'abekat')).toBe('affordable');
+    expect(standingOf(withPanda, animals, 'dino')).toBe('dear');
+    expect(lacking(withPanda, animals, 'dino')).toBe(cost.dino - cost.abekat);
+    // A player who has never had a pet owns none.
+    expect(standingOf({ ...milla, coins: cost.hamster }, animals, 'hamster')).toBe('affordable');
+  });
+
+  it('buys a pet with the purse, keeps it, from the cheapest, and takes it along', () => {
+    expect(buy(withPanda, animals, 'abekat')).toEqual({
+      ...withPanda,
+      coins: 0,
+      pets: ['hamster', 'abekat', 'panda'],
+      pet: 'abekat',
+    });
+    const saved = { ...milla, coins: cost.æsel + 1 };
+    expect(buy(saved, animals, 'æsel')).toEqual({
+      ...saved,
+      coins: 1,
+      pets: ['æsel'],
+      pet: 'æsel',
+    });
+    expect(buy(withPanda, animals, 'hamster')).toBe(withPanda);
+    expect(buy(withPanda, animals, 'dino')).toBe(withPanda);
+  });
+
+  it('takes along only a pet owned, or leaves the pet at home', () => {
+    expect(use(withPanda, animals, 'hamster').pet).toBe('hamster');
+    expect(use(withPanda, animals, 'hest')).toBe(withPanda);
+    expect(use(withPanda, animals, undefined)).toEqual({ ...withPanda, pet: undefined });
   });
 });

@@ -274,6 +274,9 @@
   --pixel-wood: #b5763c;
   --pixel-good: #8fdc8f;
   --pixel-close: #f2c94c;
+  /* Gold: coins, prices, seals and a chapter's number; and a shape still to come, in the dark. */
+  --pixel-gold: #eda843;
+  --pixel-shape: #453c4f;
   --pixel-bad: #f29a80;
   --pixel-life: #e43b44;
   /* The shade on the hand that points the way, the first time. */

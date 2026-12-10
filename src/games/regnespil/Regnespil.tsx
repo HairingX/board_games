@@ -9,9 +9,10 @@ import { useLevelStep } from '../../ui/useLevelStep';
 import { weaponPictures } from './art';
 import { Chest } from './Chest';
 import { Fight, fightMusic } from './Fight';
-import { films, restFilm } from './film';
+import { films, restFilm, type Shot } from './film';
 import { Film } from './Film';
 import { fightSaveKey, reviveFight, seeds, type SavedFight } from './fightSave';
+import { filmPlaceOf, filmSaveKey, leftAt, reviveFilmLeft } from './filmSave';
 import {
   adventureKey,
   afterEnd,
@@ -49,6 +50,7 @@ import {
   type PlayerSettings,
 } from './players';
 import { RegnespilLevelStep, Setup } from './Setup';
+import type { Shelf } from './shop';
 import { Shop } from './Shop';
 import { music, type Mixed } from './sounds';
 import { rewards } from './battle';
@@ -79,6 +81,9 @@ export const adventurePlace = 'eventyr';
  * opened from its map, so the way back leads where it was opened.
  */
 export const shopPlace = 'butik';
+
+/** The shop's place on its pets' shelf, after the player whose purse pays first. */
+export const petsPlace = 'kaeledyr';
 
 /** A new journey's seed, from which its fights and chests are drawn. */
 const newSeed = () => Math.floor(Math.random() * seeds);
@@ -153,12 +158,24 @@ export default function Regnespil({ players, saveKey, place, go }: GameProps) {
     fightSaveKey(adventureKey(saveKey), players),
     reviveFight,
   );
+  const [filmLeft, saveFilmLeft] = useSaved(filmSaveKey(saveKey, players), reviveFilmLeft);
   /** A journey to begin, should none be saved when the adventure is opened. */
   const [fresh] = useState(() => startJourney(newSeed()));
   const current: Journey = journey ?? fresh;
   const chapter = chapterOf(current);
   const land = sceneries[chapter.scenery].land;
   const screen = screenOf(current);
+  /** The film the journey shows, if it shows one, by which the shot it was left on is kept. */
+  const filmPlace = filmPlaceOf(current);
+  const prologue = films[chapter.id].prologue;
+  /**
+   * Whether the chapter's film is at its last shot and leads into a fight: the fight's music
+   * then begins on that cut, so the move into the fight is felt, and the fight goes on with it.
+   */
+  const intoFight =
+    screen.kind === 'film' &&
+    screenOf(filmSeen(current)).kind === 'fight' &&
+    leftAt(filmLeft ?? null, filmPlace, prologue.length) === prologue.length - 1;
   const shopping = place[0] === adventurePlace && place[1] === shopPlace;
   const tune =
     place[0] === fightPlace
@@ -166,7 +183,9 @@ export default function Regnespil({ players, saveKey, place, go }: GameProps) {
       : shopping
         ? musicFor(current, 'map')
         : place[0] === adventurePlace
-          ? screenMusic[chapter.id][screen.kind]
+          ? intoFight
+            ? music.fight
+            : screenMusic[chapter.id][screen.kind]
           : undefined;
 
   // The music is read into memory before it is needed, so it plays without the internet.
@@ -181,14 +200,23 @@ export default function Regnespil({ players, saveKey, place, go }: GameProps) {
     ]);
   }, []);
 
-  // Each screen has its music, a fight its own; the setup has none.
+  // Each screen has its music, a fight its own; the setup has none. It is chosen once the
+  // journey and its film are read, so a film opened at its last cut never plays the film's first.
+  const reading = journey === undefined || filmLeft === undefined;
   useEffect(() => {
-    if (tune === 'own') return;
+    if (tune === 'own' || reading) return;
     if (tune) sound.music(tune.url, tune.gain);
     else sound.stopMusic();
-  }, [tune]);
+  }, [tune, reading]);
 
-  if (!kept || shown === 'wait' || !levels || journey === undefined || journeyFight === undefined) {
+  if (
+    !kept ||
+    shown === 'wait' ||
+    !levels ||
+    journey === undefined ||
+    journeyFight === undefined ||
+    filmLeft === undefined
+  ) {
     return null;
   }
 
@@ -237,17 +265,33 @@ export default function Regnespil({ players, saveKey, place, go }: GameProps) {
    * The shop, with whose purse pays first, and the way back to where it was opened; or the
    * pedlar's on the road, left to go on.
    */
-  const shop = (first: number, onBack: () => void, onLeave?: () => void) => (
+  const shop = (first: number, onBack: () => void, onLeave?: () => void, shelf?: Shelf) => (
     <Shop
       players={players}
       settings={settings}
       onChange={change}
       first={first}
+      {...(shelf ? { firstShelf: shelf } : {})}
       onBack={onBack}
       {...(onLeave ? { pedlar: { land, onLeave } } : {})}
       aside={aside}
     />
   );
+
+  /**
+   * A film of the journey begun where it was left, at the start of the shot it was on (no
+   * further than `last`), if it was left part-way; and each shot kept as it begins.
+   */
+  const resumed = (last: number) => {
+    const from = leftAt(filmLeft, filmPlace, last);
+    return {
+      ...(from === undefined ? {} : { from }),
+      onShot: (shot: number) => {
+        saveFilmLeft({ film: filmPlace, shot });
+      },
+    };
+  };
+  const resumedFilm = (shots: readonly Shot[]) => resumed(shots.length - 1);
 
   /** The chapter the heroes can go on to from this one's end, if there is one. */
   const onward = nextChapter(current);
@@ -258,9 +302,12 @@ export default function Regnespil({ players, saveKey, place, go }: GameProps) {
       case 'film':
         return (
           <Film
-            shots={films[chapter.id].prologue}
+            shots={prologue}
             land={land}
             heroes={heroes}
+            chapter={chapter}
+            cleared={current.cleared}
+            {...resumedFilm(prologue)}
             onDone={() => {
               saveJourney(filmSeen(current));
             }}
@@ -321,6 +368,7 @@ export default function Regnespil({ players, saveKey, place, go }: GameProps) {
             shots={restFilm(chapter.id)}
             land={land}
             heroes={heroes}
+            {...resumedFilm(restFilm(chapter.id))}
             onDone={() => {
               saveJourney(rested(current));
             }}
@@ -338,6 +386,7 @@ export default function Regnespil({ players, saveKey, place, go }: GameProps) {
             shots={films[chapter.id].back}
             land={land}
             heroes={heroes}
+            {...resumedFilm(films[chapter.id].back)}
             onDone={() => {
               saveJourney(sentBack(current));
             }}
@@ -350,6 +399,7 @@ export default function Regnespil({ players, saveKey, place, go }: GameProps) {
           <JourneyMap
             journey={current}
             heroes={heroes}
+            pets={settings.map((one) => one.pet)}
             onGo={(step) => {
               saveJourney(walkTo(current, step));
             }}
@@ -366,6 +416,7 @@ export default function Regnespil({ players, saveKey, place, go }: GameProps) {
             chapter={chapter}
             heroes={heroes}
             treasures={current.treasures}
+            {...resumed(films[chapter.id].epilogue.length)}
             onAgain={() => {
               saveJourney(startJourney(newSeed(), current.chapter, current.cleared));
             }}
@@ -397,6 +448,8 @@ export default function Regnespil({ players, saveKey, place, go }: GameProps) {
           players.findIndex((player) => player.id === place[1]),
         ),
         back,
+        undefined,
+        place[2] === petsPlace ? 'pets' : 'weapons',
       );
     case fightPlace: {
       const foe: Foe = place[1] === bossPlace ? 'giantSlime' : 'slime';
@@ -460,8 +513,8 @@ export default function Regnespil({ players, saveKey, place, go }: GameProps) {
           onListen={() => {
             go([listeningPlace]);
           }}
-          onShop={(player) => {
-            go([shopPlace, player.id]);
+          onShop={(player, shelf) => {
+            go(shelf === 'pets' ? [shopPlace, player.id, petsPlace] : [shopPlace, player.id]);
           }}
         />
       );

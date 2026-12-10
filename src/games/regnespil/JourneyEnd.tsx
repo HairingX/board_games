@@ -42,6 +42,13 @@ interface Props {
   /** Goes on to the next chapter, when there is one to go on to. */
   onOnward?: () => void;
   onBack: () => void;
+  /**
+   * The shot of the film it was left on, if part-way; past its last, once it was seen, so the
+   * end shows at once.
+   */
+  from?: number;
+  /** Told as each shot of the film begins, and once it has been seen. */
+  onShot?: (index: number) => void;
   aside?: ReactNode;
   sound?: SoundEngine;
   now?: () => number;
@@ -49,7 +56,7 @@ interface Props {
 }
 
 /**
- * The chapter's end: its film, and then what was done: the chapter cleared, with the dog won
+ * The chapter's end: its film, going on where it was left, and then what was done: the chapter cleared, with the dog won
  * over, the treasures found on the way, and the next chapter's dog: to go on to, once there is
  * a chapter for it, or a dark shape with a lock; the way home, and the chapter to play again.
  */
@@ -60,6 +67,8 @@ export function JourneyEnd({
   onAgain,
   onOnward,
   onBack,
+  from,
+  onShot,
   aside,
   sound,
   now,
@@ -67,17 +76,21 @@ export function JourneyEnd({
 }: Props) {
   const t = useMessages(text);
   const c = useMessages(common);
-  const [filmed, setFilmed] = useState(false);
+  const shots = films[chapter.id].epilogue;
+  const [filmed, setFilmed] = useState(from === shots.length);
   const land = sceneries[chapter.scenery].land;
   const next = nextDogs[chapter.id];
   if (!filmed) {
     return (
       <Film
-        shots={films[chapter.id].epilogue}
+        shots={shots}
         land={land}
         heroes={heroes}
+        {...(from === undefined ? {} : { from })}
+        {...(onShot ? { onShot } : {})}
         onDone={() => {
           setFilmed(true);
+          onShot?.(shots.length);
         }}
         onBack={onBack}
         aside={aside}

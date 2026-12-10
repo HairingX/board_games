@@ -2,6 +2,7 @@ import type { Profile } from '../../family/family';
 import { isDifficulty, swordDifficulty, type Difficulty } from './difficulty';
 import { isHero, suggestHero, type Hero } from './heroes';
 import { levels, type Level } from './levels';
+import { isPet, pets as allPets, type Pet } from './pets';
 import { economy, firstWeapon, weapons, type Weapon } from './weapons';
 
 /**
@@ -14,9 +15,9 @@ export type Lesson = (typeof lessons)[number];
 
 /**
  * What each player has in the math game, kept on their profile: their level, how hard their
- * fights are, the weapons they own and the one they attack with, their hero, and the coins in
- * their purse, all kept for good, as the owner decided: nothing bought is ever taken away, save
- * once, when the prices were made over (`economy`).
+ * fights are, the weapons they own and the one they attack with, their hero, the pets they own
+ * and the one along, and the coins in their purse, all kept for good, as the owner decided:
+ * nothing bought is ever taken away, save once, when the prices were made over (`economy`).
  */
 export interface PlayerSettings {
   level: Level;
@@ -29,15 +30,19 @@ export interface PlayerSettings {
   coins: number;
   /** The list of prices the purse and weapons are of (`economy` in `weapons.ts`). */
   economy: number;
+  /** The pets the player owns, from the cheapest. */
+  pets: readonly Pet[];
+  /** The pet that goes with their hero, one they own, or none. */
+  pet: Pet | undefined;
   /** What a hand has shown the player, each once: none, until one has. */
   taught?: readonly Lesson[];
 }
 
 /**
  * A new player at the level and difficulty chosen for them on the level step, with the first
- * weapon, the club, the hero their profile's face suggests (neither is difficulty) and an empty purse. No
- * level or difficulty is ever suggested, from age or anything else, as the owner decided: both
- * are chosen by hand.
+ * weapon, the club, the hero their profile's face suggests (neither is difficulty), no pet and an
+ * empty purse. No level or difficulty is ever suggested, from age or anything else, as the owner
+ * decided: both are chosen by hand.
  */
 export function startAt(player: Profile, level: Level, difficulty: Difficulty): PlayerSettings {
   return {
@@ -48,6 +53,8 @@ export function startAt(player: Profile, level: Level, difficulty: Difficulty): 
     hero: suggestHero(player),
     coins: 0,
     economy,
+    pets: [],
+    pet: undefined,
   };
 }
 
@@ -55,10 +62,11 @@ export function startAt(player: Profile, level: Level, difficulty: Difficulty): 
  * A player's settings as saved, or undefined when nothing usable was. Settings saved before
  * heroes came get the hero the player's profile suggests; before purses, an empty one; before
  * the difficulty was told apart from the weapon, the sword then chosen gives the difficulty;
- * and before weapons were bought, only the club, as everyone starts with it. A purse filled and
- * weapons bought under older prices start afresh, with the club and no coins, as the owner
- * decided when the prices were raised: otherwise the children were done after a few games.
- * Settings saved before a hand pointed the way have been shown nothing.
+ * before weapons were bought, only the club, as everyone starts with it; and before pets, none.
+ * A purse filled and weapons and pets bought under older prices start afresh, with the club,
+ * no pet and no coins, as the owner decided when the prices were raised: otherwise the children
+ * were done after a few games. A pet with them that they do not own goes home. Settings
+ * saved before a hand pointed the way have been shown nothing.
  */
 export function reviveSettings(saved: unknown, player: Profile): PlayerSettings | undefined {
   if (typeof saved !== 'object' || saved === null) return undefined;
@@ -71,6 +79,8 @@ export function reviveSettings(saved: unknown, player: Profile): PlayerSettings 
     hero,
     coins,
     economy: of,
+    pets,
+    pet,
     taught,
   } = saved as Record<string, unknown>;
   const hard = isDifficulty(difficulty) ? difficulty : swordDifficulty.get(sword);
@@ -78,6 +88,8 @@ export function reviveSettings(saved: unknown, player: Profile): PlayerSettings 
   const current = of === economy;
   const bought = current && Array.isArray(owned) ? (owned as unknown[]) : [];
   const has = weapons.filter((one) => one === firstWeapon || bought.includes(one));
+  const kept = current && Array.isArray(pets) ? (pets as unknown[]) : [];
+  const pals = allPets.filter((one) => kept.includes(one));
   return {
     level: level as Level,
     difficulty: hard,
@@ -86,6 +98,8 @@ export function reviveSettings(saved: unknown, player: Profile): PlayerSettings 
     hero: isHero(hero) ? hero : suggestHero(player),
     coins: current && Number.isSafeInteger(coins) && (coins as number) >= 0 ? (coins as number) : 0,
     economy,
+    pets: pals,
+    pet: isPet(pet) && pals.includes(pet) ? pet : undefined,
     ...(Array.isArray(taught)
       ? { taught: lessons.filter((lesson) => (taught as unknown[]).includes(lesson)) }
       : {}),

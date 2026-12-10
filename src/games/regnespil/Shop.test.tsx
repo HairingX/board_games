@@ -6,6 +6,7 @@ import { fakeSoundBrowser } from '../../../tests/audio';
 import { SoundEngine } from '../../lib/sound/engine';
 import type { PlayerSettings } from './players';
 import { Shop } from './Shop';
+import { prices } from './shop';
 import { sounds } from './sounds';
 import { economy } from './weapons';
 
@@ -21,6 +22,8 @@ const fars: PlayerSettings = {
   hero: 'Knight',
   coins: 30,
   economy,
+  pets: [],
+  pet: undefined,
 };
 const milles: PlayerSettings = {
   level: 1,
@@ -30,16 +33,25 @@ const milles: PlayerSettings = {
   hero: 'Monkey',
   coins: 0,
   economy,
+  pets: [],
+  pet: undefined,
 };
 
 /** The shop for Far and Mille, their settings changing as they shop. */
-function open(first?: number, alone = false, onLeave?: () => void) {
+function open(
+  first?: number,
+  alone = false,
+  onLeave?: () => void,
+  shelf?: 'weapons' | 'pets',
+  purse = fars.coins,
+) {
   const engine = new SoundEngine(fakeSoundBrowser().browser);
   const effect = vi.spyOn(engine, 'effect');
   const onBack = vi.fn();
   const changed = vi.fn();
   function Shopping() {
-    const [settings, setSettings] = useState(alone ? [fars] : [fars, milles]);
+    const own = { ...fars, coins: purse };
+    const [settings, setSettings] = useState(alone ? [own] : [own, milles]);
     return (
       <Shop
         players={alone ? [far] : [far, mille]}
@@ -49,6 +61,7 @@ function open(first?: number, alone = false, onLeave?: () => void) {
           setSettings(settings.map((other, at) => (at === index ? one : other)));
         }}
         {...(first === undefined ? {} : { first })}
+        {...(shelf ? { firstShelf: shelf } : {})}
         {...(onLeave ? { pedlar: { land: 'cave' as const, onLeave } } : {})}
         onBack={onBack}
         sound={engine}
@@ -140,5 +153,67 @@ describe('Shop', () => {
     expect(screen.getByRole('heading', { name: 'Kræmmeren' })).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: /^Videre/ }));
     expect(onLeave).toHaveBeenCalled();
+  });
+
+  /** What each pet costs: the shop's own table, as the prices are still to be decided. */
+  const cost = prices.pets;
+
+  it('opens on the weapons, and shows the pets on their own shelf, each with its price', () => {
+    open(undefined, false, undefined, undefined, cost.dino);
+    const shelves = screen.getByRole('tablist', { name: 'Hvad vil du se?' });
+    expect(within(shelves).getByRole('tab', { name: 'Våben' })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
+    expect(screen.getByRole('tabpanel', { name: 'Våben' })).toBeInTheDocument();
+    fireEvent.click(ware('Bue'));
+    fireEvent.click(within(shelves).getByRole('tab', { name: 'Kæledyr' }));
+    expect(screen.getByRole('tabpanel', { name: 'Kæledyr' })).toBeInTheDocument();
+    // What was picked on the other shelf is put down.
+    expect(screen.queryByRole('button', { name: /^Køb/ })).not.toBeInTheDocument();
+    expect(ware('Hamster')).toHaveAccessibleName(`Hamster, ${String(cost.hamster)} mønter`);
+    expect(ware('Dino')).toHaveAccessibleName(`Dino, ${String(cost.dino)} mønter`);
+    expect(ware('Dino')).toHaveAttribute('data-standing', 'affordable');
+    expect(screen.queryByRole('button', { name: /^Bue,/ })).not.toBeInTheDocument();
+  });
+
+  it('buys a pet picked with the big button, with a coin’s sound, and takes it along', () => {
+    const { effect, changed } = open(undefined, false, undefined, 'pets', cost.æsel);
+    fireEvent.click(ware('Æsel'));
+    fireEvent.click(screen.getByRole('button', { name: `Køb æsel ${String(cost.æsel)} mønter` }));
+    expect(changed).toHaveBeenLastCalledWith(0, {
+      ...fars,
+      coins: 0,
+      pets: ['æsel'],
+      pet: 'æsel',
+    });
+    expect(effect).toHaveBeenLastCalledWith(sounds.coin.url, sounds.coin.gain);
+    expect(screen.getByRole('status')).toHaveTextContent('Far købte æsel');
+    expect(ware('Æsel')).toHaveAttribute('data-hop', 'true');
+    expect(ware('Æsel')).toHaveAccessibleName('Æsel, Valgt');
+    expect(screen.getByRole('button', { name: 'Valgt' })).toBeDisabled();
+  });
+
+  it('takes a pet owned along, and says what a pet too dear lacks', () => {
+    const { changed } = open(undefined, false, undefined, 'pets', cost.hamster + cost.abekat);
+    fireEvent.click(ware('Hamster'));
+    fireEvent.click(screen.getByRole('button', { name: /^Køb hamster/ }));
+    fireEvent.click(ware('Abekat'));
+    fireEvent.click(screen.getByRole('button', { name: /^Køb abekat/ }));
+    expect(ware('Hamster')).toHaveAccessibleName('Hamster, Din');
+    fireEvent.click(ware('Hamster'));
+    fireEvent.click(screen.getByRole('button', { name: 'Tag hamsteren med' }));
+    expect(changed).toHaveBeenLastCalledWith(0, {
+      ...fars,
+      coins: 0,
+      pets: ['hamster', 'abekat'],
+      pet: 'hamster',
+    });
+    expect(screen.getByRole('status')).toHaveTextContent('Far har hamsteren med');
+    fireEvent.click(screen.getByRole('radio', { name: 'Mille' }));
+    fireEvent.click(ware('Hest'));
+    expect(
+      screen.getByRole('button', { name: `Mangler ${String(cost.hest)} mønter` }),
+    ).toBeDisabled();
   });
 });
