@@ -141,6 +141,7 @@ describe('the adventure’s colours', () => {
   const pixel = (name: string) => colourOf(name, 0, { card: '#000000', accent: '#000000' });
 
   it.each([
+    ['--pixel-text', '--pixel-backdrop'],
     ['--pixel-text', '--pixel-panel-attack'],
     ['--pixel-text', '--pixel-panel-defend'],
     ['--pixel-gold', '--pixel-backdrop'],

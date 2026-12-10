@@ -1,7 +1,18 @@
 import type { Profile } from '../../family/family';
-import { bush, fullHealth, powerAfter, rageAt, shieldPieces, type Fight } from './battle';
+import { groupKey } from '../../lib/games';
+import {
+  bush,
+  fullHealth,
+  noAids,
+  powerAfter,
+  rageAt,
+  shieldPieces,
+  sniffsAFight,
+  type Fight,
+} from './battle';
 import { isFoe, type Foe } from './monsters';
 import type { Task } from './tasks';
+import { same, type Value } from './values';
 
 /*
  * A fight is saved after every answer, so a closed or crashed app goes on where it was: the
@@ -24,6 +35,11 @@ export interface SavedFight {
   foe: Foe;
   /** The step of the journey the fight is at, if it is on one. */
   step?: string;
+  /**
+   * The answer the heroes' friend the dog sniffed away from the sum waiting, by its place among
+   * the choices, if it did; never the right one.
+   */
+  gone?: number | undefined;
 }
 
 /** The largest seed: any whole number that fits in 32 bits. */
@@ -31,10 +47,7 @@ export const seeds = 2 ** 32;
 
 /** Where the fight of these players is saved: the same whatever order they were chosen in. */
 export function fightSaveKey(saveKey: string, players: readonly Profile[]): string {
-  return `${saveKey}/kamp/${players
-    .map((player) => player.id)
-    .sort()
-    .join('+')}`;
+  return `${saveKey}/kamp/${groupKey(players)}`;
 }
 
 /** What a fight came to hold after it was first saved. */
@@ -52,7 +65,8 @@ type Added =
   | 'shieldRaised'
   | 'maxHealth'
   | 'powerAt'
-  | 'guards';
+  | 'guards'
+  | 'aids';
 
 const outcomes: readonly string[] = ['fighting', 'won', 'lost'];
 const blows: readonly (string | undefined)[] = [
@@ -86,11 +100,11 @@ const isCount = (value: unknown, most: number): value is number =>
  * blow announced; one saved before monsters grew enraged is not yet enraged, and grows so at
  * half its lives; one saved before combos has none; one saved before monsters had seeds gets
  * the first; one saved before the berry bush finds it full, and the monster not hungry; one
- * saved before treasures has none to help.
+ * saved before treasures has none to help; one saved before the helps has none.
  */
 export function reviveFight(saved: unknown): SavedFight | null {
   if (!isRecord(saved)) return null;
-  const { fight, lives, activeId, task, recent, seed, foe, step } = saved;
+  const { fight, lives, activeId, task, recent, seed, foe, step, gone } = saved;
   const known =
     isCount(lives, Number.MAX_SAFE_INTEGER) &&
     lives > 0 &&
@@ -127,7 +141,13 @@ export function reviveFight(saved: unknown): SavedFight | null {
     (typeof task.answer === 'number' || isRecord(task.answer)) &&
     Array.isArray(recent) &&
     recent.every((key) => typeof key === 'string') &&
-    (seed === undefined || isCount(seed, seeds - 1));
+    (seed === undefined || isCount(seed, seeds - 1)) &&
+    (fight.aids === undefined ||
+      (isRecord(fight.aids) &&
+        Array.isArray(fight.aids.sniff) &&
+        fight.aids.sniff.every((left) => isCount(left, sniffsAFight)))) &&
+    (gone === undefined ||
+      (isCount(gone, 2) && !same(task.choices[gone] as Value, task.answer as Value)));
   if (!known) return null;
   const kept = saved as unknown as Omit<SavedFight, 'fight' | 'seed' | 'foe'> & {
     fight: Omit<Fight, Added> & Partial<Pick<Fight, Added>>;
@@ -154,6 +174,7 @@ export function reviveFight(saved: unknown): SavedFight | null {
       maxHealth: kept.fight.maxHealth ?? fullHealth,
       powerAt: kept.fight.powerAt ?? powerAfter,
       guards: kept.fight.guards ?? 0,
+      aids: kept.fight.aids ?? noAids,
     },
   };
 }

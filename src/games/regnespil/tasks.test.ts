@@ -1,6 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { levels } from './levels';
-import { believable, freshFor, freshTask, judge, makeTask, sumKey, type Token } from './tasks';
+import { countingAt, levels } from './levels';
+import {
+  believable,
+  freshFor,
+  freshTask,
+  judge,
+  makeTask,
+  sniffAway,
+  sumKey,
+  type Token,
+} from './tasks';
 import { numeric, valueKey, type Value } from './values';
 
 /** A source of random numbers that repeats, so tasks can be checked by the thousand. */
@@ -215,6 +224,50 @@ describe('wrong answers to bigger sums', () => {
             `${JSON.stringify(task.sum)} ${JSON.stringify(task.choices)}`,
           ).toBeLessThanOrEqual(size * believable.within);
         }
+      }
+    }
+  });
+});
+
+describe('counting in dots', () => {
+  it('is for the first two levels, under every number at the first and the second at the next', () => {
+    expect(levels.map(countingAt).slice(0, 4)).toEqual([
+      { under: 'every', upTo: 10, countUp: true },
+      { under: 'second', upTo: 10, countUp: false },
+      undefined,
+      undefined,
+    ]);
+    for (const level of [1, 2] as const) {
+      const { under, upTo } = countingAt(level) ?? { under: 'every', upTo: 0 };
+      const random = seeded(level);
+      for (let n = 0; n < 500; n += 1) {
+        const made = makeTask(level, random);
+        const numbers = made.sum.filter((token) => typeof token === 'number');
+        // Every number dotted has room under it, and at the first level the answer counted up too.
+        const dotted = under === 'every' ? [...numbers, made.answer] : numbers.slice(1, 2);
+        for (const number of dotted) expect(number).toBeLessThanOrEqual(upTo);
+      }
+    }
+  });
+});
+
+describe('the friend dog’s sniff', () => {
+  it('takes away the wrong answer further from the right one, the first of two as far', () => {
+    const task = { sum: [3, '+', 4], answer: 7, choices: [6, 7, 17], near: 2 } as const;
+    expect(sniffAway(task)).toBe(2);
+    expect(sniffAway({ ...task, choices: [17, 6, 7] })).toBe(0);
+    expect(sniffAway({ ...task, choices: [8, 7, 6] })).toBe(0);
+    const half = { n: 1, d: 2 };
+    expect(sniffAway({ ...task, answer: half, choices: [0.4, 2, half] })).toBe(1);
+  });
+
+  it('never takes the right answer, at any level', () => {
+    const random = seeded(7);
+    for (const level of levels) {
+      for (let n = 0; n < 50; n += 1) {
+        const task = makeTask(level, random);
+        const gone = task.choices[sniffAway(task)] as Value;
+        expect(valueKey(gone)).not.toBe(valueKey(task.answer));
       }
     }
   });

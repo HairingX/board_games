@@ -8,6 +8,7 @@ import { hud, topFrames } from './art';
 import { ChooseOne } from './ChooseOne';
 import { clearingSheets } from './clearing';
 import type { Land } from './forest';
+import { Hand } from './Hand';
 import { PixelIcon } from './PixelIcon';
 import { sounds } from './sounds';
 import { text } from './text';
@@ -24,6 +25,10 @@ interface Props {
   chooser: { name: string; face: string; weapon: string };
   /** Where the chest stands, whose frame the top bar has. */
   land: Land;
+  /** Whether a hand points at the chest, the first time a child meets one. */
+  hand?: boolean;
+  /** Told when the chest is tapped open, as the hand has then been followed. */
+  onOpen?: () => void;
   aside?: ReactNode;
   sound?: SoundEngine;
 }
@@ -32,7 +37,8 @@ interface Props {
  * A chest, as the owner's design has it: tapped, it springs open with a jingle and three
  * treasures rise from it, each with its picture and, as pictures, what it does in a fight, on
  * the game's one chooser (`ChooseOne`): one is picked, and can be changed, until the tick takes
- * it, kept for the rest of the journey, and the journey goes on.
+ * it, kept for the rest of the journey, and the journey goes on. The first time
+ * a child meets a chest, a hand points at it.
  */
 export function Chest({
   offers,
@@ -40,6 +46,8 @@ export function Chest({
   onBack,
   chooser,
   land,
+  hand = false,
+  onOpen,
   aside,
   sound = defaultSound,
 }: Props) {
@@ -103,9 +111,11 @@ export function Chest({
           style={{ backgroundImage: `url("${bigChest}")` }}
           onClick={() => {
             setOpen(true);
+            onOpen?.();
             void sound.effect(sounds.chest.url, sounds.chest.gain);
           }}
         />
+        {hand && !open && <Hand className="rs-chest-hand" />}
       </div>
       <div className="rs-panel">
         {open &&

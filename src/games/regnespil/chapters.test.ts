@@ -11,6 +11,7 @@ import {
   reviveJourney,
   rewardOf,
   screenOf,
+  goldChapter,
   silverChapter,
   startJourney,
   stepAt,
@@ -51,9 +52,11 @@ describe('the chapters', () => {
       wounds: 0,
       scene: 'film',
     });
-    const last = { ...second, cleared: 2, scene: 'end' } as const;
+    const third = afterEnd({ ...second, cleared: 2, scene: 'end' }, 6);
+    expect(third).toMatchObject({ chapter: 3, cleared: 2, seed: 6, at: 'trappe', scene: 'film' });
+    const last = { ...third, cleared: 3, scene: 'end' } as const;
     expect(nextChapter(last)).toBeUndefined();
-    expect(afterEnd(last, 6)).toMatchObject({ chapter: 2, cleared: 2, seed: 6 });
+    expect(afterEnd(last, 7)).toMatchObject({ chapter: 3, cleared: 3, seed: 7 });
   });
 
   it('begins the second chapter in the cave with a bat, after its film', () => {
@@ -81,7 +84,57 @@ describe('the chapters', () => {
     expect(won.scene).toBe('chest');
     const end = treasureChosen(won, 'heartJar');
     expect(end).toMatchObject({ scene: 'end', cleared: 2 });
+    expect(nextChapter(end)).toBe(3);
+  });
+
+  it('begins the third chapter in the old halls with a mouse, after its film', () => {
+    const begun = startJourney(3, 3, 2);
+    expect(screenOf(begun)).toEqual({ kind: 'film' });
+    expect(screenOf(filmSeen(begun))).toEqual({
+      kind: 'fight',
+      foe: 'mouse',
+      toughness: 1,
+      scenery: 'halls',
+      reward: rewards.monster,
+      mega: false,
+    });
+  });
+
+  it('ends in the gold hall, where the gold dog is won over, its chest opened, and the chapter cleared', () => {
+    const hall: Journey = {
+      ...startJourney(3, 3, 2),
+      at: 'guldsalen',
+      done: ['trappe', 'søjler', 'buen', 'gløder', 'bål', 'ildsø', 'kræmmer', 'skakt', 'mønter'],
+      scene: 'fight',
+    };
+    expect(screenOf(hall)).toMatchObject({ foe: 'goldDog', scenery: 'goldHall' });
+    const end = treasureChosen(fightWon(hall, 0), 'heartJar');
+    expect(end).toMatchObject({ scene: 'end', cleared: 3 });
     expect(nextChapter(end)).toBeUndefined();
+  });
+
+  it('goes some nine steps on the main road, with two forks, a campfire and the pedlar', () => {
+    const steps = Object.values(goldChapter.steps);
+    expect(steps.filter((step) => step.kind === 'unknown')).toHaveLength(2);
+    expect(steps.filter((step) => step.kind === 'rest')).toHaveLength(1);
+    expect(steps.filter((step) => step.kind === 'pedlar')).toHaveLength(1);
+    expect(steps.filter((step) => step.kind === 'chest' && step.behind === undefined)).toHaveLength(
+      2,
+    );
+    expect(steps.filter((step) => step.next.length === 3)).toHaveLength(2);
+  });
+
+  it('fights a found monster down the old mine where its road goes', () => {
+    let seed = 0;
+    const atMine = (at: number): Journey => ({
+      ...startJourney(at, 3, 2),
+      at: 'kræmmer',
+      done: ['trappe', 'søjler', 'buen', 'gløder', 'bål', 'ildsø', 'kræmmer'],
+      scene: 'map',
+    });
+    while (unknownAt(atMine(seed), 'dyb', goldChapter).found !== 'fight') seed += 1;
+    const there = walkTo(atMine(seed), 'dyb');
+    expect(screenOf(there)).toMatchObject({ kind: 'fight', scenery: 'mine' });
   });
 });
 
@@ -205,9 +258,9 @@ describe('a journey through the chapters, opened again', () => {
   it('is begun afresh from a chapter or a clearing it does not know', () => {
     const journey = startJourney(7, 2, 1);
     expect(reviveJourney(journey)).toEqual(journey);
-    expect(reviveJourney({ ...journey, chapter: 3 })).toBeNull();
+    expect(reviveJourney({ ...journey, chapter: 4 })).toBeNull();
     expect(reviveJourney({ ...journey, chapter: 1.5 })).toBeNull();
-    expect(reviveJourney({ ...journey, cleared: 3 })).toBeNull();
+    expect(reviveJourney({ ...journey, cleared: 4 })).toBeNull();
     expect(reviveJourney({ ...journey, cleared: '1' })).toBeNull();
     // A step it no longer has, as on the chapter's earlier, shorter map, begins it again.
     expect(reviveJourney({ ...journey, at: 'hund', done: ['gang'] })).toEqual(journey);

@@ -78,8 +78,15 @@ export interface Figure {
   size?: number;
   /** A sign over its head, from a sheet of its own, shown for a while from `at`. */
   sign?: { sheet: string; at: number };
+  /** How many rows its walk has, if fewer than the pack's four, as the old woman's two. */
+  walkRows?: number;
   /** What it holds out in its hand as it strikes, as a hero's weapon; only a 16-pixel figure. */
   held?: Held;
+  /**
+   * What it carries wherever it goes, as the old woman's stick: drawn just after it, over it,
+   * with its top left corner at `x`, `y` from the figure's own.
+   */
+  carried?: { sheet: string; width: number; height: number; x: number; y: number };
 }
 
 /**
@@ -277,7 +284,7 @@ function pose(figure: Figure, seconds: number, still: boolean): Draw | undefined
   }
   const walking = (moving: boolean) => {
     if (moving && figure.doing === 'standing') {
-      row = Math.floor(into * motionTokens.walk.framesPerSecond) % 4;
+      row = Math.floor(into * motionTokens.walk.framesPerSecond) % (figure.walkRows ?? 4);
     }
   };
   if (kind === 'return') {
@@ -492,6 +499,19 @@ function drawHeld(figure: Figure, drawn: Draw | undefined): Draw | undefined {
   };
 }
 
+/** What a figure carries, where the figure is drawn (`drawn`), so it goes and hides with it. */
+function drawCarried(figure: Figure, drawn: Draw | undefined): Draw | undefined {
+  const { carried } = figure;
+  if (!carried || !drawn) return undefined;
+  const { sheet, width, height } = carried;
+  return {
+    sheet,
+    cut: { x: 0, y: 0, width, height },
+    x: drawn.x + carried.x,
+    y: drawn.y + carried.y,
+  };
+}
+
 /** The whole stage in view, as the camera shows it unless told otherwise. */
 export function wholeStage(scene: Scene): View {
   const { width, height } = stageSize(scene);
@@ -557,10 +577,11 @@ export function drawScene(scene: Scene, seconds: number, still = false): Draw[] 
     ...scene.figures.flatMap((figure) => {
       const draw = drawFigure(figure, seconds, still);
       const foot = figure.y + (figure.big?.height ?? tile);
-      // What it holds is drawn just after it, over it.
+      // What it holds or carries is drawn just after it, over it.
       return [
         { draw, foot },
         { draw: drawHeld(figure, draw), foot },
+        { draw: drawCarried(figure, draw), foot },
       ];
     }),
   ].sort((a, b) => a.foot - b.foot);

@@ -683,8 +683,10 @@ game builds on them, and everything must stay smooth on a phone.
   weighs its moves (utility scoring, `appetite` in `battle.ts`): wounded, it may turn to the
   bush the turn before, the more likely the more it is hurt, never twice in a row; a right
   answer strikes it first, any other lets it eat a life back ("+1") but costs no hearts, and
-  the stakes show it. No death: out of hearts, the hero rests and
-  tries again, with every heart. The players take turns (`src/lib/turns.ts`); whose turn it is shows as their
+  the stakes show it. No death: out of hearts, the hero rests, and "Prøv igen" goes on with
+  every heart, as the owner decided (December 2026): the monster keeps the lives it lost, its
+  rage and its shield (`tryAgain`), the dog's sniff comes back and a charm's blow stays used;
+  grown-ups and children still share the hearts, as the owner kept it. The players take turns (`src/lib/turns.ts`); whose turn it is shows as their
   name, small, over their hero, said in full to screen readers ("Nu er det Idas tur"). The next sum comes by itself after a short pause (`fightPause`). The fight
   has its music (the pack's "17 - Fight"); victory is a fanfare, a puff of smoke, coins
   springing out in arcs, and the heroes cheering, a heart over the head of the one who struck,
@@ -722,6 +724,49 @@ game builds on them, and everything must stay smooth on a phone.
   what their own mistakes cost, and a monster has the lives of every player's difficulty added
   together
   (`monsterLives`), so each gets about as many strokes however many play.
+- Help the first time and for the youngest, as the owner decided (December 2026: "Hånd viser
+  vej 1. gang, Hunden snuser et svar væk, Tal som ting på niveau 1–2"), built as a
+  children's-learning review and the cross-review, both accepted by the owner, refined it:
+  - A hand points the way the first time (`Hand.tsx`, our own pixel hand, as the pack has
+    none): at the answers on the first sum and the first defence, at the first chest (a prop
+    on `Chest.tsx`), and at the dog's face the first time it may sniff; only for children,
+    each lesson once, kept on their profile (`taught` in `players.ts`, read as none from older
+    saves). It comes only after three seconds without a tap (`--duration-hand-wait`), so a
+    child who knows what to do is never interrupted; under the answers it sweeps slowly to
+    and fro across them all, never resting on one, and stands still in the middle with motion
+    reduced; it goes at the first tap. A fight tried keeps nothing, so shows it each time.
+  - At levels 1–2 the sum's numbers have plain dots to count (`Dots.tsx`, `countingAt` in
+    `levels.ts`), drawn in CSS in rows of five, so 7 is 5 and 2, in the panel under the
+    numbers and never in the scene, as pictures far from the numerals split attention; a
+    number taken away is hollow dots. Level 1 has them under every number, and after a wrong
+    answer the right answer's dots count up once under the "?" (`--duration-count`), simply
+    shown with motion reduced; level 2 only under the second number, as a child counts on
+    from the first, with no count-up yet (it may follow). The sum then stands a little
+    smaller, in the sum's own room (`--pixel-sum-room`), so the panel keeps its height from
+    sum to sum and level to level.
+  - The panel is fitted, as the quiz's card is: `panelFit.ts` holds the panel as measured in
+    the built app with the hand, the dots and the dog's face all in it, the dotted sum's
+    glyphs as Andika sets them, and its test checks
+    that the stage keeps its pixels at one and a half times on a 375 × 667 phone, installed
+    under the status bar too, at two on 375 × 812, that every counting level's sum fits one
+    line with its dots, the sum with its dots stays in its room (at most 88 px), and the
+    answers stay 84 px. In a browser with bars on that phone (553 px) the stage was already
+    smaller and still is.
+  - The friend dog: the companions are kept in one place (`companions.ts`: `dogs`, `friendOf`,
+    `companionsAt`, which says where a friend and later a player's pet stand by the hero
+    whose turn it is, clear of each other, the coins and the flag; on the stage
+    `Party.friend` and `Staging.companions`). The copper dog, once won over, is the one that
+    travels: it stands by the hero in every journey fight but its own, cheers and dances at a
+    victory, and nuzzles a hero who rests, hopping with a heart. Each player may let it sniff
+    once a fight, before answering a sum to attack, by its face at the right of the panel's
+    tab (`SniffButton.tsx`, the face alone, its word only for screen readers, smaller than an
+    answer, never orange or blue, shown only while it may, and hidden in a child's very first
+    fight until they have attacked once): it barks, and the wrong answer furthest from the
+    right one is greyed at once with the dog's face over it (`sniffAway`), so the near
+    mistake stays to be told apart; nothing moves on the stage while the sum waits. The
+    fight's helps are one `Aids` (`battle.ts`), given at the start with
+    `startFight(lives, plan, { gear, wounds, aids })`, and back after "Prøv igen"; the answer
+    gone is saved with the fight (`gone`). Not in a fight tried.
 - A livelier fight, as agreed: the lives a stroke took float up over the monster ("−1"), the
   scene shakes a little when a hero is hurt or a power stroke lands, and right answers in a
   row light the player's weapon on a plate in the scene's corner (`powerAfter`, three): the
@@ -765,9 +810,9 @@ game builds on them, and everything must stay smooth on a phone.
 - The story is _Fyrtøjet_, as the owner asked for it to be made (`docs/regnespil-story.md`,
   concept A, our own retelling of H.C. Andersen's public-domain tale): the dogs are grumpy,
   not wicked, and are won over, not beaten. Only public-domain tales may give plot, names or
-  characters; modern franchises only lessons in how to tell. Chapters 1 (the copper dog)
-  and 2 (the silver dog) are built; the later ones (the gold dog, the old woman's cold stove)
-  are still the proposal's, to be decided.
+  characters; modern franchises only lessons in how to tell. Chapters 1 (the copper dog),
+  2 (the silver dog) and 3 (the gold dog) are built; the later ones (the tinderbox, the old
+  woman's cold stove) are still the proposal's, to be decided.
 - The adventure, as the owner asked, so the players are drawn in as games do it: "Start
   eventyret" on the setup begins a journey (`journey.ts`, saved per group of players under
   `regnespil/eventyr/rejse/…` after every step, its fights under `regnespil/eventyr/kamp/…`
@@ -786,19 +831,28 @@ game builds on them, and everything must stay smooth on a phone.
     (`dialogZoom`); babble and sound, each shot told in words to screen readers. The heroes
     march in ("én, to!"), already in sight; a kind old woman (the pack's `OldWoman`, figure
     and portrait, the kindest face the pack has for her, as the owner asked, where the
-    `NinjaMageOrange` she was had a black mask a child could take for a bandit's) shows the hollow tree with its hole, an arrow down and a flame (the
+    `NinjaMageOrange` she was had a black mask a child could take for a bandit's), her raccoon
+    (the pack's `Racoon`, her animal) hidden behind her, peeking out with a giggle (a grin in a
+    balloon, its own high babble) and hiding again; she shows the hollow tree with its hole, an arrow down and a flame (the
     tinderbox); then the three dogs one at a time, each bigger, the silver and gold still dark
     shapes as at the chapter's end; the hero is worried, and she shows how a dog is won: dog,
     treat, heart, so the fight with treats makes sense; the hero holds a treat up, glad, and she
-    waves and vanishes in a puff, not fleeing. A moment's quiet, a bark that shakes the stage,
+    waves, and in a shot of its own hobbles slowly off the stage with the pack's stick in her
+    hand (`carried`), her raccoon giggling and scampering after her, as the owner chose over
+    vanishing in a puff. A moment's quiet, a bark that shakes the stage,
     the hero gasps; the copper dog bursts in from the right, scowls and swells, the hero offers
     the treat with a heart, and the dog lunges, growling, as the fight begins. It can be
     skipped from a quiet button at the top that comes after three seconds (`skipAfter`), so a
     child's first tap does not end it. As the owner decided (December 2026), every chapter's
     film opens on a title card, part of the film and skipped with it: for a second and a half
-    (`titleSeconds`) the tinderbox's flame flickers in the dark over the chapter's number and
-    name ("Kapitel 1", "Kobberhunden"; `chapterName` in `text.ts`, by the chapter's id, its
-    number from `chapters`), fading in and out, with the pack's "Secret4" jingle rising to a
+    (`titleSeconds`, `TitleCard.tsx`) the tinderbox's flame flickers in the dark beside the
+    chapter's boss as a dark shape (its sprite as a mask in `--pixel-shape`; `bossOf`, the boss
+    the chapter wins over), over a row of seven pips for the story's chapters (those cleared
+    lit in `--pixel-gold`, this one glowing), so it reads without words, and then the
+    chapter's number in gold and its name in Andika, the pixel screens' typeface, never EB
+    Garamond on the dark screens ("Kapitel 1", "Kobberhunden";
+    `chapterName` in `text.ts`, by the chapter's id, its number from `chapters`), fading in and
+    out, with the pack's "Secret4" jingle rising to a
     sparkle (`sting`), told to screen readers as "Kapitel 1: Kobberhunden". A film the app
     closed on or reloaded in opens again at the start of the shot it was on, without the title
     card (`filmSave.ts`: the film, by the journey's seed, step and scene, and its shot, kept
@@ -889,8 +943,27 @@ game builds on them, and everything must stay smooth on a phone.
     wheel a notch with a clang, the stick glinting (three notches, counted where a shield's
     pieces are, in wood), until the stick flies free and the dog cheers. Its end's film
     (`caveEpilogue`): the hero throws the stick for it to fetch, the dog leaps for joy and
-    shows the gold dog further down, still a dark shape, and the tinderbox's flame beyond it;
-    "Kapitel 2 er klaret!" with the gold dog locked.
+    shows the gold dog further down, still a dark shape, and only that, so each chapter shows
+    the next step; "Kapitel 2 er klaret!" with the gold dog locked.
+  - Chapter 3, "Guldhunden", as the owner asked ("Vi skal have flere kapitler. Bare gå i gang
+    med at lave det hele."), as rich as the others: the deep halls below the silver hall
+    (`deep.ts`; its top frame metal, its music "30 - Ruins"). A film (`goldPrologue`): the
+    silver dog wags goodbye by the stair, as a won dog stays at its own hall and only the
+    copper dog, the first friend, travels with the heroes; down in great halls of stone a
+    golden glow far off with two great eyes; a mouse squeaks and the first fight begins. The
+    lands and who lives there: the old halls (mice, woodlice), the ember cavern (a salamander
+    and a gold bat), a campfire and a pedlar, the underground river (an axolotl), the old mine
+    (miner moles) and the treasury (a tougher salamander); two forks with a detour to a chest,
+    and two "?" roads. The gold dog (the pack's `DogYellow`, four times its size, toughness 3,
+    at least eight treats) is afraid of the dark, a phase of its own (`ward: 'lights'`): midway
+    the gold hall's three lanterns burn low by themselves, one after another, flickering back
+    twice before each goes out, and the hall grows dark; each right answer lifts a spark from
+    the tinderbox's little flame at the back of the hall, which glints, to one lantern, which
+    lights again, the light spreading (counted where a shield's pieces are, in gloom); no
+    light comes from the hero's hand; with the last the dog barks for joy. Its end's film
+    (`goldEpilogue`): every lantern burns, the dog hops with hearts, and shows the tinderbox's
+    flame far ahead; "Kapitel 3 er klaret!" with chapter 4, a dark flame, locked. Lanterns
+    stand below the top of the stage, clear of the hearts and the monster's life.
   - The "?" road, as the owner decided and asked ("husk nu der med sidevejen"), two in each
     chapter as the owner chose: a road at a fork whose end is a floating question mark, never
     saying what is behind it until taken; drawn once from the journey's seed and the road
@@ -902,7 +975,10 @@ game builds on them, and everything must stay smooth on a phone.
     the road behind them: in the forest an old tree on the hill creaks and falls, the heroes
     tumbling down the slope with their dog (`tumbledBack`), and it lies across the road, a
     log and a bush; in the cave the stream sweeps them away (`washedAway`) and the road is
-    flooded, puddles rippling along it. Nothing bought or earned is lost. A journey saved on
+    flooded, puddles rippling along it; in the deep halls the copper dog sniffs about and steps
+    on a lever, a floor flap tips the heroes, laughing, down a slide back to the fork, and a
+    slab of stone slides quietly across behind them (`slidBack`; no click, rumble or shake),
+    slabs then lying across the road on the map. Nothing bought or earned is lost. A journey saved on
     the shorter chapters' map begins its chapter again (`reviveJourney`).
   - The quick fight, the giant slime and the listening test are folded
     away on the setup under "Prøv dele af spillet", only for the owner to try parts of the
@@ -910,12 +986,15 @@ game builds on them, and everything must stay smooth on a phone.
     is begun afresh every time and its coins never reach a purse.
   - Each screen has its music, chosen by the game (`Regnespil.tsx`), a fight its own as it
     begins (`Fight.tsx`): the film the pack's "1 - Adventure Begin", the map and chests "23 -
-    Road", fights "17 - Fight", the end "13 - Mystical", and in the cave "2 - The Cave" for
-    its films, map and chests, chosen by their titles, for the owner to hear. A journey's fight is saved with its journey (`fightPlaceOf`), so a journey begun
+    Road", fights "17 - Fight", the end "13 - Mystical", in the cave "2 - The Cave" and in the
+    deep halls "30 - Ruins" for their films, map and chests, chosen by their titles, for the
+    owner to hear. A journey's fight is saved with its journey (`fightPlaceOf`), so a journey begun
     again never goes on with the fight of the one before.
 - The stage is the forest clearing (`forest.ts`, `clearing.ts`), ten tiles by nine. A big
   monster stands with its front where the slime's is and its feet on the same ground, however
-  many times its size it is drawn (`foeAt`, `foeMiddle`).
+  many times its size it is drawn (`foeAt`, `foeMiddle`), unless that would cut it off at the
+  stage's edge: then it is pushed in towards the heroes (`foeShift`), and, won over, runs that
+  much less to them; its coins land clear of it (`spotsClearOf`).
 - A fight keeps the screen on while it goes on (`useWakeLock`), and lets it go dark once it is
   won or the hero rests, as the owner chose. A hero out of hearts lies resting where they fell,
   also when a lost fight is opened again.
@@ -975,6 +1054,10 @@ game builds on them, and everything must stay smooth on a phone.
   - the monsters as data (`monsters.ts`): what a monster looks and sounds like, how tough it
     is, its plan (when it rages, when a shield rises, a berry bush), and which ways of striking
     back (calm and enraged), evasions and teases it has; a new monster is an entry there;
+    what guards its lives at the plan's shield is its `ward`, data in `wards.ts` (the shield,
+    the mill wheel, the lanterns): how a right answer lands on it, how it changes the stage,
+    the colour of its pieces and its picture in the stakes, so neither the fight's screen nor
+    the beats name a ward; a new one is an entry there and its phase's beat in `phases`;
   - the antics (`antics.ts`): which of its ways a monster uses at a turn, from the fight's
     seed;
   - the beats (`beats.ts`): for each thing that can happen, what is seen (the staging: acts,
@@ -1078,7 +1161,8 @@ game builds on them, and everything must stay smooth on a phone.
   without closing the game first (`changePlayers` in `src/ui/GameFrame.tsx`). It is not offered
   where no one else could play, as Parkort for the only two grown-ups.
 - A game's progress belongs either to the group (`players.progress: 'sammen'`), saved under
-  one key per group whatever the order (`gameSaveKey`), or to each player (`'hver'`), saved
+  one key per group whatever the order (`gameSaveKey`, on `groupKey`, which every save of a
+  group uses, as Regnespil's journeys, fights and films), or to each player (`'hver'`), saved
   under `playerSaveKey`. Parkort is for two grown-ups and saved per couple; the deck saved
   before players were chosen went to the first couple to play (`formerSaveKey`).
 - The lock works inside the app only; choosing its code tells the owner about the phone's own
@@ -1173,7 +1257,10 @@ game builds on them, and everything must stay smooth on a phone.
   A figure can be drawn a whole number of times larger (`size`, about its feet), a big sheet
   that faces one way is mirrored to face the other (`big.faces`), a step may take its own
   time (`lasts`, as heroes walking on the map), one lies down for good (`lie`), and one dives
-  into a hole where it is told (`dive`, `to`), dropping out of sight for good. One paint
+  into a hole where it is told (`dive`, `to`), dropping out of sight for good. A sheet with
+  fewer walking rows than the pack's four walks through those it has (`walkRows`, as the old
+  woman's two), and what a figure carries wherever it goes (`carried`, as her stick) is drawn
+  just after it, so it hides with it behind what stands in front. One paint
   transform grows, mirrors and turns a draw (`paint` in `SceneCanvas.tsx`).
 - A scene may have a camera (`camera`: a first view and moves, a view being the point in the
   middle and how many times enlarged, eased in and out, or a cut), so a film shows close-ups;

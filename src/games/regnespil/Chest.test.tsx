@@ -111,4 +111,27 @@ describe('Chest', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Videre' }));
     expect(onChoose).toHaveBeenCalledWith();
   });
+
+  it('points a hand at the chest the first time, gone once it is tapped open', () => {
+    const onOpen = vi.fn();
+    const engine = new SoundEngine(fakeSoundBrowser().browser);
+    const { container } = render(
+      <Chest
+        offers={['heartJar']}
+        onChoose={vi.fn()}
+        onBack={vi.fn()}
+        chooser={ida}
+        land="deep"
+        hand
+        onOpen={onOpen}
+        sound={engine}
+      />,
+    );
+    // In the deep halls of chapter 3, the top bar is framed in the halls' gilded metal.
+    expect(container.querySelector('.rs-topbar')?.getAttribute('style')).toContain(topFrames.deep);
+    expect(container.querySelector('.rs-chest-stage > .rs-chest-hand')).not.toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Åbn kisten' }));
+    expect(onOpen).toHaveBeenCalledOnce();
+    expect(container.querySelector('.rs-chest-hand')).toBeNull();
+  });
 });

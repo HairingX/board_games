@@ -140,7 +140,26 @@ export interface Fight {
   powerAt: number;
   /** How many blows that would cost hearts a charm still turns aside in this fight. */
   guards: number;
+  /** The helps the players have left in this fight, each their own. */
+  aids: Aids;
 }
+
+/**
+ * The helps the heroes may call on in a fight, apart from their gear, each counted for every
+ * player round the table, so a child in a party has as much help as a child alone and no one
+ * has a reason to rush for it. For now one: the friend dog's sniff, which takes a wrong answer
+ * away from the sum waiting (`sniffAway` in `tasks.ts`), whatever gives it; open for more.
+ */
+export interface Aids {
+  /** How many sniffs each player has left, by their place round the table. */
+  sniff: readonly number[];
+}
+
+/** A help the heroes may call on in a fight. */
+export type Aid = keyof Aids;
+
+/** No helps: a fight as it is without them. */
+export const noAids: Aids = { sniff: [] };
 
 /**
  * What the heroes carry, from the treasures they found on their way (`treasures.ts`), as it
@@ -180,15 +199,57 @@ export const shieldPieces = 3;
 export const healthOf = (most: number, wounds: number): number => Math.max(1, most - wounds);
 
 /**
- * A fight begun against a monster with these lives and this plan, by heroes with this gear who
- * have lost `wounds` half hearts on the way, as hearts are carried through a chapter; they
- * always begin it with half a heart at least.
+ * How many times in a fight each player may let the heroes' friend the dog, won over in the
+ * first chapter, sniff a wrong answer away: an early form of the owner's "only two answers"
+ * upgrade.
+ */
+export const sniffsAFight = 1;
+
+/**
+ * The helps the players of a fight have, by what is with them: with their friend the dog, each
+ * may let it sniff once.
+ */
+export function aidsOf({ friend, players }: { friend: boolean; players: number }): Aids {
+  return { sniff: Array.from({ length: players }, () => (friend ? sniffsAFight : 0)) };
+}
+
+/** Whether the player at this place round the table may still call on a help now. */
+export const hasAid = (fight: Fight, aid: Aid, player: number): boolean =>
+  fight.outcome === 'fighting' && (fight.aids[aid][player] ?? 0) > 0;
+
+/** The fight once the player at this place has called on a help, if they still may. */
+export function spendAid(fight: Fight, aid: Aid, player: number): Fight {
+  if (!hasAid(fight, aid, player)) return fight;
+  return {
+    ...fight,
+    aids: {
+      ...fight.aids,
+      [aid]: fight.aids[aid].map((left, index) => (index === player ? left - 1 : left)),
+    },
+  };
+}
+
+/**
+ * How a fight begins, apart from the monster: each left out is as without it, so a new kind of
+ * help is a field more.
+ */
+export interface Start {
+  /** What the heroes carry. */
+  gear?: Gear;
+  /** The half hearts the heroes have lost on the way, as hearts are carried through a chapter. */
+  wounds?: number;
+  /** The helps the players have. */
+  aids?: Aids;
+}
+
+/**
+ * A fight begun against a monster with these lives and this plan, by heroes with their gear and
+ * helps, who have lost their wounds on the way. They always begin it with half a heart at least.
  */
 export function startFight(
   lives: number,
   plan: Plan = slimePlan,
-  gear: Gear = noGear,
-  wounds = 0,
+  { gear = noGear, wounds = 0, aids = noAids }: Start = {},
 ): Fight {
   return {
     health: healthOf(fullHealth + gear.hearts, wounds),
@@ -209,6 +270,29 @@ export function startFight(
     shieldAt: Math.floor(lives * plan.shield),
     shield: 0,
     shieldRaised: false,
+    aids,
+  };
+}
+
+/**
+ * The fight after the heroes, out of hearts, have rested, as "Prøv igen" has it: every heart
+ * back, and the fight going on where it was, as the owner decided, so a boss nearly won is not
+ * begun again. The monster keeps the lives it lost, its rage and its shield; the helps
+ * `renewed` come back (the dog's sniff, as a child who has just lost most needs it), and the
+ * rest of what was used stays used (the charm's blow); the next turn is to attack, and the
+ * combo begins afresh. A fight not lost stays as it is.
+ */
+export function tryAgain(fight: Fight, renewed: Partial<Aids> = {}): Fight {
+  if (fight.outcome !== 'lost') return fight;
+  return {
+    ...fight,
+    health: fight.maxHealth,
+    outcome: 'fighting',
+    last: undefined,
+    threat: false,
+    hungry: false,
+    combo: 0,
+    aids: { ...fight.aids, ...renewed },
   };
 }
 

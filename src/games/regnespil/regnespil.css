@@ -828,13 +828,10 @@
   margin-bottom: 2px;
 }
 
+/* A ward's pieces in its own colour (`piece` in `wards.ts`): a shield's blue, the mill wheel's
+   wood, the dusk of the gold hall's lanterns still out. */
 .rs-shield-pieces .rs-life-piece[data-left='true'] {
-  background: var(--pixel-defend);
-}
-
-/* The mill wheel's notches, in the wood of the wheel. */
-.rs-shield-pieces[data-ward='wheel'] .rs-life-piece[data-left='true'] {
-  background: var(--pixel-wood);
+  background: var(--piece);
 }
 
 /* A stroke shakes the bar, as if the blow went through it. */
@@ -943,14 +940,13 @@
   image-rendering: pixelated;
 }
 
-/* The mill wheel the stick is stuck in, its first frame from the pack's sheet of three. */
-.rs-stake-wheel {
-  width: 34px;
-  height: 36px;
-  margin: -6px 0;
+/* A ward's picture (`stake` in `wards.ts`), cut from its sheet: the shield, the mill wheel the
+   stick is stuck in, a lantern lit again. Its size is its own; it takes no more of the line's
+   height than the other pictures do. */
+.rs-stake-ward {
+  height: var(--stake-height);
+  margin: calc((32px - var(--stake-height)) / 2) 0;
   background-repeat: no-repeat;
-  background-position: 0 0;
-  background-size: 102px 36px;
   image-rendering: pixelated;
 }
 
@@ -994,7 +990,7 @@
 /* The sum in the middle of the room there is, the answers low, where the thumbs are. */
 .rs-panel .task {
   flex: 1;
-  grid-template-rows: 1fr auto auto;
+  grid-template-rows: minmax(var(--pixel-sum-room), 1fr) auto auto;
   align-items: center;
   margin-top: var(--space-4);
 }
@@ -1204,47 +1200,87 @@
 }
 
 /*
- * A chapter's title card before its film, over the stage in the dark: the tinderbox's flame
- * flickering, the chapter's number in gold and its name under it, fading in and out as the
- * sting plays, as a tale's "once upon a time".
+ * A chapter's title card before its film, over the stage in the dark, read without words: the
+ * chapter's boss as a dark shape beside the tinderbox's flickering flame, a pip for each of the
+ * story's chapters (those cleared lit in gold, this one glowing), then the chapter's number in
+ * gold and its name, fading in and out as the sting plays, as a tale's "once upon a time".
  */
 .rs-title {
   position: absolute;
   inset: 0;
   display: flex;
   flex-direction: column;
-  gap: calc(var(--px) * 3);
+  gap: calc(var(--px) * 4);
   align-items: center;
   justify-content: center;
   background: var(--pixel-backdrop);
 }
 
+.rs-title-scene {
+  display: flex;
+  gap: calc(var(--px) * 6);
+  align-items: flex-end;
+}
+
+/* The boss still to meet: its sprite's first frame as a dark shape, nothing of it showing. */
+.rs-title-boss {
+  background: var(--pixel-shape);
+  mask-repeat: no-repeat;
+  mask-position: 0 0;
+}
+
 .rs-title-flame {
-  width: calc(var(--px) * 32);
-  height: calc(var(--px) * 48);
-  margin-bottom: calc(var(--px) * 2);
+  width: calc(var(--px) * 24);
+  height: calc(var(--px) * 36);
   image-rendering: pixelated;
   background-repeat: no-repeat;
-  background-size: calc(var(--px) * 384) 100%;
+  background-size: calc(var(--px) * 288) 100%;
+}
+
+.rs-title-pips {
+  display: flex;
+  gap: calc(var(--px) * 5);
+  align-items: center;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.rs-title-pips li {
+  width: calc(var(--px) * 5);
+  height: calc(var(--px) * 5);
+  background: var(--pixel-shape);
+  box-shadow: 0 0 0 calc(var(--px) * 1) var(--pixel-ink);
+}
+
+.rs-title-pips [data-pip='lit'] {
+  background: var(--pixel-gold);
+}
+
+/* This chapter's pip: gold, ringed in light, as the one the tale is at. */
+.rs-title-pips [data-pip='now'] {
+  background: var(--pixel-gold);
+  box-shadow: 0 0 0 calc(var(--px) * 1) var(--pixel-text);
 }
 
 .rs-title p {
   margin: 0;
+  font-family: var(--font-child);
   line-height: 1.1;
   text-align: center;
 }
 
 .rs-title-number {
-  font-size: calc(var(--px) * 7);
-  font-weight: 800;
+  font-size: calc(var(--px) * 6);
+  font-weight: 700;
   color: var(--pixel-gold);
   text-transform: uppercase;
   letter-spacing: 0.18em;
 }
 
 .rs-title-name {
-  font-size: calc(var(--px) * 15);
-  font-weight: 600;
+  font-size: calc(var(--px) * 12);
+  font-weight: 700;
   color: var(--pixel-text);
   text-shadow: 0 calc(var(--px) * 1) 0 var(--pixel-ink);
 }
@@ -1254,10 +1290,12 @@
     animation: rs-title-show var(--title-time) ease-in-out both;
   }
 
-  .rs-title > .rs-title-flame {
-    animation:
-      rs-title-show var(--title-time) ease-in-out both,
-      rs-flicker var(--flame-time) steps(12) infinite;
+  .rs-title-flame {
+    animation: rs-flicker var(--flame-time) steps(12) infinite;
+  }
+
+  .rs-title-pips [data-pip='now'] {
+    animation: rs-pip-glow calc(var(--title-time) / 2) ease-in-out infinite alternate;
   }
 }
 
@@ -1275,7 +1313,13 @@
 
 @keyframes rs-flicker {
   to {
-    background-position-x: calc(var(--px) * -384);
+    background-position-x: calc(var(--px) * -288);
+  }
+}
+
+@keyframes rs-pip-glow {
+  to {
+    box-shadow: 0 0 0 calc(var(--px) * 2) var(--pixel-text);
   }
 }
 
@@ -1430,6 +1474,7 @@
  * the pack's own size, so the choices and the button that takes one fit a low phone.
  */
 .rs-chest-stage {
+  position: relative;
   display: grid;
   flex: 1 0 auto;
   place-items: center;
@@ -1670,7 +1715,7 @@
   image-rendering: pixelated;
 }
 
-/* The next chapter's dog, a dark shape with a lock until there is a chapter for it. */
+/* What waits in the next chapter, a dark shape with a lock until there is a chapter for it. */
 .rs-end-next {
   display: flex;
   gap: var(--space-2);
@@ -1679,8 +1724,6 @@
 }
 
 .rs-end-next-dog {
-  height: 68px;
-  background-position: 0 0;
   image-rendering: pixelated;
   filter: brightness(0.15);
 }
@@ -1918,6 +1961,246 @@ button.rs-shopper[aria-checked='true'] {
 
 .rs-shop-action .rs-shop-price {
   --px: 3px;
+}
+
+/*
+ * The first two levels' numbers as plain dots to count too, under each number of the sum, in
+ * the panel's text colour, in rows of five, room kept for as many rows as the level's numbers
+ * need; a number taken away is hollow dots, and after a wrong answer the right one's dots count
+ * up under the "?". The number stands on the sum's line, the dots hang under it; the sum is
+ * set a little smaller and closer, so the dots take no room from the stage on a low phone.
+ */
+.rs-panel .sum-dotted {
+  font-size: 2.4rem;
+  line-height: 1;
+}
+
+.sum-counted {
+  display: inline-flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  align-items: center;
+}
+
+.dots {
+  display: grid;
+  grid-template-columns: repeat(5, var(--pixel-dot));
+  grid-auto-rows: var(--pixel-dot);
+  gap: var(--pixel-dot-gap);
+  align-content: start;
+  min-height: calc(var(--rows) * (var(--pixel-dot) + var(--pixel-dot-gap)) - var(--pixel-dot-gap));
+}
+
+.dot {
+  width: var(--pixel-dot);
+  height: var(--pixel-dot);
+  background: var(--pixel-text);
+  border: 2px solid var(--pixel-text);
+  border-radius: 50%;
+}
+
+.dots[data-kind='taken'] .dot {
+  background: none;
+}
+
+/* The right answer's dots, after a wrong one, counted up one after another, once. */
+@media (prefers-reduced-motion: no-preference) {
+  .dots[data-kind='counted'] .dot {
+    animation: rs-count var(--duration-press) var(--ease-spring) both;
+    animation-delay: calc(var(--duration-count) * var(--at) / var(--of));
+  }
+}
+
+@keyframes rs-count {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+}
+
+/*
+ * A hand pointing the way the first time, drawn three times its pixels: in ink, the pack's
+ * paper and a shade. It never takes a tap; what it points at does. It comes only after a few
+ * seconds without one, so a child who knows what to do is never interrupted.
+ */
+.rs-hand {
+  --hand-px: 3px;
+
+  position: absolute;
+  z-index: 1;
+  width: calc(var(--hand-px) * 13);
+  height: calc(var(--hand-px) * 15);
+  pointer-events: none;
+  filter: drop-shadow(0 2px 0 rgb(0 0 0 / 35%));
+  animation: rs-hand-in var(--duration-press) ease-out var(--duration-hand-wait) both;
+}
+
+@keyframes rs-hand-in {
+  from {
+    opacity: 0;
+  }
+}
+
+.rs-hand [data-kind='o'] {
+  fill: var(--pixel-ink);
+}
+
+.rs-hand [data-kind='w'] {
+  fill: var(--pixel-text);
+}
+
+.rs-hand [data-kind='s'] {
+  fill: var(--pixel-hand-shade);
+}
+
+/*
+ * Under the answers, its fingertip at their foot: it goes slowly to and fro under all three,
+ * never resting on one, so it shows where to tap, not what. Still in the middle, with motion
+ * reduced.
+ */
+.task-choices {
+  position: relative;
+  container-type: inline-size;
+}
+
+.task-hand {
+  top: calc(100% - var(--hand-px) * 2);
+  left: 50%;
+  margin-left: calc(var(--hand-px) * -5);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .task-hand {
+    animation:
+      rs-hand-in var(--duration-press) ease-out var(--duration-hand-wait) both,
+      rs-hand-sweep var(--duration-hand-sweep) ease-in-out var(--duration-hand-wait) infinite;
+  }
+
+  .rs-chest-hand,
+  .rs-sniff-hand {
+    animation:
+      rs-hand-in var(--duration-press) ease-out var(--duration-hand-wait) both,
+      rs-hand-tap var(--duration-hand-tap) ease-in-out var(--duration-hand-wait) infinite alternate;
+  }
+}
+
+@keyframes rs-hand-sweep {
+  0%,
+  100% {
+    transform: translateX(-33.3cqw);
+  }
+
+  50% {
+    transform: translateX(33.3cqw);
+  }
+}
+
+/* Under the chest, pointing up at it, tapping. */
+.rs-chest-hand {
+  top: calc(50% + 40px);
+  left: calc(50% + 24px);
+}
+
+@keyframes rs-hand-tap {
+  to {
+    transform: translateY(-8px);
+  }
+}
+
+/*
+ * The friend dog's sniff, at the right of the panel's tab row: its face alone, on the pack's
+ * paper, smaller than an answer and never in the answers' colours, while a sniff is left and a
+ * sum to attack waits. It neither moves nor glows, so the eyes stay on the sum.
+ */
+.rs-sniff {
+  position: absolute;
+  top: -24px;
+  right: var(--space-4);
+  display: grid;
+  place-items: center;
+  min-width: var(--touch);
+  min-height: var(--touch);
+  margin: 0;
+  padding: 2px;
+  cursor: pointer;
+  background: var(--pixel-text);
+  border: 3px solid var(--pixel-ink);
+  border-radius: var(--radius-sm);
+  box-shadow: inset 0 -4px 0 var(--pixel-hand-shade);
+}
+
+.rs-sniff:active {
+  transform: scale(var(--press-scale));
+}
+
+/* The dog's portrait, 38 pixels, at its own size. */
+.rs-sniff-face {
+  width: 38px;
+  height: 38px;
+  image-rendering: pixelated;
+}
+
+/* Under the button, pointing up at the dog's face, tapping. */
+.rs-sniff-hand {
+  top: calc(100% - var(--hand-px) * 2);
+  left: var(--space-3);
+}
+
+/*
+ * An answer the dog sniffed away: greyed at once, not to be chosen, with the dog's face over
+ * it; as it barks, the answer goes in a puff of smoke, unless motion is reduced.
+ */
+.rs-panel .task-choice[data-state='gone'] {
+  position: relative;
+  color: var(--pixel-ink);
+  text-shadow: none;
+  background: var(--pixel-panel);
+  box-shadow: none;
+}
+
+.task-gone-by {
+  position: absolute;
+  right: var(--space-1);
+  bottom: var(--space-1);
+  width: 38px;
+  height: 38px;
+  image-rendering: pixelated;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .rs-panel .task-choice[data-state='gone']::after {
+    animation: rs-puff var(--duration-puff) steps(6) both;
+  }
+}
+
+.rs-panel .task-choice[data-state='gone']::after {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  width: 64px;
+  height: 64px;
+  margin: -32px 0 0 -32px;
+  content: '';
+  background-image: var(--puff);
+  background-size: 384px 64px;
+  image-rendering: pixelated;
+  pointer-events: none;
+  opacity: 0;
+}
+
+@keyframes rs-puff {
+  0% {
+    background-position: 0 0;
+    opacity: 1;
+  }
+
+  99% {
+    opacity: 1;
+  }
+
+  100% {
+    background-position: -384px 0;
+    opacity: 0;
+  }
 }
 
 /*

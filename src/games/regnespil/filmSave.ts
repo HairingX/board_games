@@ -1,3 +1,4 @@
+import { groupKey } from '../../lib/games';
 import { adventureKey, fightPlaceOf, type Journey } from './journey';
 
 /*
@@ -15,10 +16,7 @@ export interface FilmLeft {
 
 /** Where the films of these players' journey are kept: the same whatever order they were chosen in. */
 export function filmSaveKey(saveKey: string, players: readonly { id: string }[]): string {
-  return `${adventureKey(saveKey)}/film/${players
-    .map((player) => player.id)
-    .sort()
-    .join('+')}`;
+  return `${adventureKey(saveKey)}/film/${groupKey(players)}`;
 }
 
 /**

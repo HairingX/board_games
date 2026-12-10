@@ -1,7 +1,7 @@
 import floor from '../../../assets/ninja-adventure/Backgrounds/Tilesets/TilesetFloor.png';
 import nature from '../../../assets/ninja-adventure/Backgrounds/Tilesets/TilesetNature.png';
 import water from '../../../assets/ninja-adventure/Backgrounds/Tilesets/TilesetWater.png';
-import type { Cut, Effect, Scene, Thing } from '../../lib/scene/scene';
+import type { Cut, Effect, Light, Scene, Thing } from '../../lib/scene/scene';
 import {
   caveGround,
   caveSheets,
@@ -9,10 +9,23 @@ import {
   crystalThings,
   lakeThings,
   millThings,
-  jammedMill,
   millWheel,
   nestThings,
 } from './cave';
+import {
+  deepSheets,
+  emberFlames,
+  emberThings,
+  embers,
+  floors,
+  goldHallThings,
+  hallsThings,
+  litLamps,
+  mineThings,
+  riverFalls,
+  riverThings,
+  treasuryThings,
+} from './deep';
 
 /** The pictures the forest is drawn from, all from the Ninja Adventure pack. */
 export const forestSheets = { floor, nature, water } as const;
@@ -57,8 +70,8 @@ export const darkGrass: readonly Tile[] = [
 const cut = (x: number, y: number, width: number, height: number): Cut => ({ x, y, width, height });
 const at = (sheet: string, part: Cut, x: number, y: number): Thing => ({ sheet, cut: part, x, y });
 
-/** The pictures every place is drawn from: the forest's, and the cave's mill wheel. */
-export const placeSheets = { ...forestSheets, ...caveSheets } as const;
+/** The pictures every place is drawn from: the forest's, the cave's and the deep halls'. */
+export const placeSheets = { ...forestSheets, ...caveSheets, ...deepSheets } as const;
 
 /** Plain grass, and grass with a little leaf or two in it, in the floor tiles. */
 const g = [0, 12] as const;
@@ -193,7 +206,9 @@ const pondThings: readonly Thing[] = [
 /**
  * Where a fight or a film takes place: in the forest the clearing, or the clearing by the hollow
  * tree, the meadow, the thicket and the pond; the cave under it, its crystal hall, its
- * underground lake, the spider's nest, or its silver hall with the mill wheel.
+ * underground lake, the spider's nest, or its silver hall with the mill wheel; and the deep
+ * halls below it, the old halls, the ember cavern, the old mine, the underground river, the
+ * treasury and the gold hall.
  */
 export type Scenery =
   | 'clearing'
@@ -205,10 +220,16 @@ export type Scenery =
   | 'crystals'
   | 'lake'
   | 'nest'
-  | 'mill';
+  | 'mill'
+  | 'halls'
+  | 'embers'
+  | 'mine'
+  | 'river'
+  | 'treasury'
+  | 'goldHall';
 
 /** The land a place is in, which gives the frame of the screen's top bar its look. */
-export type Land = 'forest' | 'cave';
+export type Land = 'forest' | 'cave' | 'deep';
 
 /** A place: its land, its ground, what stands on it, and what moves there for good. */
 export interface Setting {
@@ -216,8 +237,10 @@ export interface Setting {
   ground: Scene['ground'];
   things: readonly Thing[];
   effects: readonly Effect[];
-  /** What moves there instead while its wheel is jammed, where it has one. */
-  jammed?: readonly Effect[];
+  /** The tiles its ground is cut from, where they are not the floor tiles. */
+  groundSheet?: string;
+  /** The light over it, where it is not the day's. */
+  light?: Light;
 }
 
 /** Each place, as it is set. */
@@ -251,6 +274,35 @@ export const sceneries: Readonly<Record<Scenery, Setting>> = {
     ground: caveGround,
     things: millThings,
     effects: [millWheel],
-    jammed: jammedMill,
+  },
+  halls: {
+    land: 'deep',
+    groundSheet: 'interior',
+    ground: groundOf(floors.stone, 9, 10, 3),
+    things: hallsThings,
+    effects: [],
+  },
+  embers: {
+    land: 'deep',
+    ground: groundOf(embers, 9, 10, 6),
+    things: emberThings,
+    effects: emberFlames,
+    light: 'evening',
+  },
+  mine: { land: 'deep', ground: caveGround, things: mineThings, effects: [] },
+  river: { land: 'deep', ground: caveGround, things: riverThings, effects: riverFalls },
+  treasury: {
+    land: 'deep',
+    groundSheet: 'interior',
+    ground: groundOf(floors.gold, 9, 10, 1),
+    things: treasuryThings,
+    effects: [],
+  },
+  goldHall: {
+    land: 'deep',
+    groundSheet: 'interior',
+    ground: groundOf(floors.gold, 9, 10, 5),
+    things: [...goldHallThings, ...litLamps.things],
+    effects: litLamps.effects,
   },
 };

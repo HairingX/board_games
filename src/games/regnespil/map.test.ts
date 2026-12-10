@@ -235,4 +235,30 @@ describe('the map', () => {
     ).toBeGreaterThan(1);
     expect(scene.effects?.some((effect) => effect.sheet === 'ripples')).toBe(false);
   });
+
+  it('draws the deep halls, finds the chutes behind their "?" roads, and closes one with a slab after', () => {
+    const fork: Journey = {
+      ...startJourney(2, 3, 2),
+      at: 'søjler',
+      done: ['trappe', 'søjler'],
+      scene: 'map',
+    };
+    const before = mapScene(fork, ['Knight', 'Monkey']);
+    expect(before.effects?.filter((effect) => effect.sheet === 'question')).toHaveLength(2);
+    expect(before.figures.some((figure) => figure.sheet === 'goldDog')).toBe(true);
+    for (const draw of drawScene(before, 1)) expect(mapSheets).toHaveProperty(draw.sheet);
+    const back: Journey = {
+      ...fork,
+      done: ['trappe', 'søjler', 'port', 'trin', 'gemmested'],
+    };
+    expect(roads(back).filter((road) => road.state === 'closed')).toHaveLength(1);
+    const scene = mapScene(back, ['Knight']);
+    // Slabs of stone lie across the closed road, and nothing floods it.
+    expect(before.things.some((thing) => thing.cut.x === 128 && thing.cut.y === 48)).toBe(false);
+    expect(scene.things.filter((thing) => thing.cut.x === 128 && thing.cut.y === 48)).toHaveLength(
+      2,
+    );
+    expect(scene.effects?.some((effect) => effect.sheet === 'ripples')).toBe(false);
+    for (const draw of drawScene(scene, 1)) expect(mapSheets).toHaveProperty(draw.sheet);
+  });
 });
