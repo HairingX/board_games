@@ -54,6 +54,14 @@ import arrow from '../../../assets/ninja-adventure/Items/Weapons/Bow/Arrow.png';
 import fireball from '../../../assets/ninja-adventure/FX/Projectile/Fireball.png';
 import thrust from '../../../assets/ninja-adventure/FX/Attack/Cut/SpriteSheet.png';
 import burst from '../../../assets/ninja-adventure/FX/Elemental/Flam/SpriteSheet.png';
+import rockfall from '../../../assets/ninja-adventure/FX/Elemental/Rock/SpriteSheet.png';
+import mouse from '../../../assets/ninja-adventure/Actor/Monster/Mouse/SpriteSheet.png';
+import woodlouse from '../../../assets/ninja-adventure/Actor/Monster/Larva2/Larva2.png';
+import salamander from '../../../assets/ninja-adventure/Actor/Monster/Lizard2/Lizard2.png';
+import miner from '../../../assets/ninja-adventure/Actor/Monster/Mole2/Mole2.png';
+import axolot from '../../../assets/ninja-adventure/Actor/Monster/Axolot/SpriteSheet.png';
+import goldBat from '../../../assets/ninja-adventure/Actor/Monster/YellowsBat/SpriteSheet.png';
+import goldDog from '../../../assets/ninja-adventure/Actor/Animal/DogYellow/SpriteSheet.png';
 import {
   tile,
   type Act,
@@ -65,7 +73,9 @@ import {
 } from '../../lib/scene/scene';
 import { motionTokens } from '../../ui/motion';
 import { millWheel, stickIn } from './cave';
+import { tinderAt } from './deep';
 import { forest, placeSheets, sceneries, type Scenery } from './forest';
+import type { WardSpec, WardState } from './wards';
 import { heroSheets, type Hero } from './heroes';
 import type { Shot, Weapon } from './weapons';
 
@@ -132,6 +142,14 @@ export const clearingSheets = {
   fireball,
   thrust,
   burst,
+  rockfall,
+  mouse,
+  woodlouse,
+  salamander,
+  miner,
+  axolot,
+  goldBat,
+  goldDog,
 } as const;
 
 /**
@@ -220,6 +238,28 @@ export const coinSpots: readonly { x: number; y: number }[] = Array.from(
   (a, b) =>
     Math.hypot(a.x - coinFrom.x, a.y - coinFrom.y) - Math.hypot(b.x - coinFrom.x, b.y - coinFrom.y),
 );
+
+/**
+ * The coins' spots clear of a big monster, where it stands and as far towards the heroes as it
+ * runs (`reach`), so none lands under it: those below its feet, or beside it.
+ */
+export function spotsClearOf(
+  foe: Pick<Foe, 'big' | 'size'>,
+  reach = 0,
+): readonly { x: number; y: number }[] {
+  if (!foe.big) return coinSpots;
+  const size = foe.size ?? 1;
+  const middle = foeMiddle(foe);
+  const half = (foe.big.width * size) / 2;
+  const feet = slimeAt.y + tile;
+  return coinSpots.filter(
+    (spot) =>
+      spot.y >= feet || spot.x + coinWidth <= middle - half - reach || spot.x >= middle + half,
+  );
+}
+
+/** How wide a coin, or a bag, lands on the stage, in pixels. */
+const coinWidth = 14;
 
 /** A sword's sweep over the slime, and the puff it vanishes in; frames side by side. */
 export const sweep = (at: number): Effect => ({
@@ -350,6 +390,99 @@ export const fireBurst = (at: number): Effect => ({
   frames: 8,
   x: slimeAt.x - 4,
   y: slimeAt.y - 14,
+  at,
+});
+
+/**
+ * A ball of fire a lantern or a salamander puffs at the hero, skimming the ground, its head
+ * first: `dx` sideways in `seconds`; frames side by side, drawn head up and turned to fly left.
+ */
+export const emberShot = (at: number, dx: number, seconds: number): Effect => ({
+  sheet: 'fireball',
+  width: 16,
+  height: 16,
+  frames: 4,
+  x: shotFrom - 6,
+  y: slimeAt.y + 2,
+  at,
+  lasts: seconds,
+  arc: { dx, height: 0, seconds },
+  turn: -1,
+});
+
+/** Flames flaring up out of the ground where the hero stands; frames side by side. */
+export const flareUp = (at: number): Effect => ({
+  sheet: 'burst',
+  width: 25,
+  height: 30,
+  frames: 8,
+  x: heroAt.x - 4,
+  y: heroAt.y - 14,
+  at,
+});
+
+/**
+ * Which of a falling rock's frames it lands on, breaking into stones and dust, so the rock is
+ * timed to land as the answer shows.
+ */
+export const rockLands = 8;
+
+/** A rock knocked loose from the roof, falling where the hero stands and breaking; frames side by side. */
+export const rockFall = (at: number): Effect => ({
+  sheet: 'rockfall',
+  width: 30,
+  height: 30,
+  frames: 14,
+  x: heroAt.x - 7,
+  y: heroAt.y - 14,
+  at,
+});
+
+/** A puff of smoke where a lantern goes out (`lamp`, where it stands). */
+export const lampPuff = (at: number, lamp: { x: number; y: number }): Effect => ({
+  sheet: 'smoke',
+  width: 32,
+  height: 32,
+  frames: 6,
+  x: lamp.x - 8,
+  y: lamp.y - 14,
+  at,
+});
+
+/**
+ * A spark of fire flying from the tinderbox's flame, far off at the back of the gold hall, to a
+ * lantern (`lamp`) over `seconds`, to light it; frames side by side.
+ */
+export const lampSpark = (at: number, lamp: { x: number; y: number }, seconds: number): Effect => ({
+  sheet: 'spark',
+  width: 10,
+  height: 8,
+  frames: 7,
+  ...tinderAt,
+  at,
+  lasts: seconds,
+  arc: { dx: lamp.x + 3 - tinderAt.x, dy: lamp.y - 4 - tinderAt.y, height: 10, seconds },
+});
+
+/** A glint where the tinderbox's flame burns far off, as it sends a spark, from `at`. */
+export const tinderGlint = (at: number): Effect => ({
+  sheet: 'spark',
+  width: 10,
+  height: 8,
+  frames: 7,
+  x: tinderAt.x - 1,
+  y: tinderAt.y - 6,
+  at,
+});
+
+/** A ring of light flashing round a lantern (`lamp`) as it is lit; frames side by side. */
+export const lampLit = (at: number, lamp: { x: number; y: number }): Effect => ({
+  sheet: 'ring',
+  width: 32,
+  height: 32,
+  frames: 6,
+  x: lamp.x - 8,
+  y: lamp.y - 10,
   at,
 });
 
@@ -672,14 +805,13 @@ export interface Big {
  */
 export interface Foe {
   look: string;
+  /** What stands between the heroes and its lives, as it stands now, and how it sets the place. */
+  ward?: { state: WardState; stage: WardSpec['stage'] } | undefined;
   big?: Big | undefined;
   size?: number | undefined;
   /** Whether it stands, as a dog does, running only as it moves, rather than bouncing. */
   stands?: boolean | undefined;
   bush: boolean;
-  shielded: boolean;
-  /** Whether the mill wheel stands jammed, the silver dog's stick stuck in its spokes. */
-  jammed?: boolean;
 }
 
 /**
@@ -689,10 +821,22 @@ export interface Foe {
 export function foeAt(foe: Pick<Foe, 'big' | 'size'>): { x: number; y: number } {
   if (!foe.big) return slimeAt;
   const { width, height, front } = foe.big;
-  return {
-    x: slimeAt.x + (width / 2 - front) * (foe.size ?? 1) - width / 2,
-    y: slimeAt.y + tile - height,
-  };
+  const size = foe.size ?? 1;
+  // Its front where the slime's is, unless that would put any of it past the stage's edge.
+  const middle = slimeAt.x + (width / 2 - front) * size - foeShift(foe);
+  return { x: middle - width / 2, y: slimeAt.y + tile - height };
+}
+
+/**
+ * How far the stage's right edge pushes a big monster towards the heroes, so none of it is cut
+ * off, in the stage's pixels: nothing for most, whose front stands where the slime's does.
+ */
+export function foeShift(foe: Pick<Foe, 'big' | 'size'>): number {
+  if (!foe.big) return 0;
+  const { width, front } = foe.big;
+  const size = foe.size ?? 1;
+  const middle = slimeAt.x + (width / 2 - front) * size;
+  return Math.max(0, middle + (width * size) / 2 - forest.columns * tile);
 }
 
 /** Where the middle of a monster is on the stage, for its life bar and what floats over it. */
@@ -701,7 +845,7 @@ export function foeMiddle(foe: Pick<Foe, 'big' | 'size'>): number {
 }
 
 /** A shield the monster holds up before it, glinting, while it has one. */
-const shieldHeld: Effect = {
+export const shieldHeld: Effect = {
   sheet: 'guard',
   width: 24,
   height: 26,
@@ -744,7 +888,8 @@ export const stickFree = (at: number): Effect => ({
 /**
  * The clearing with the heroes and a monster facing each other, as staged: the hero whose turn
  * it is in front, the others behind; the monster as it looks now (a sheet's name); the
- * berry bush with the berries it has; in the clearing, or by the hollow tree.
+ * berry bush with the berries it has; in the clearing, or another place, as the monster's ward
+ * has it now (`wards.ts`).
  */
 export function clearing(
   staging: Staging,
@@ -756,16 +901,19 @@ export function clearing(
   const places = benchAt(party.bench.length);
   // The bush holds from none to two berries, each with a cut.
   const berryBush = { sheet: 'nature', cut: bushes[berries] as Cut, ...bushAt };
-  const place = {
+  const stand = {
     ...foeAt(foe),
     ...(foe.big ? { big: foe.big } : {}),
     ...(foe.size === undefined ? {} : { size: foe.size }),
   };
-  const setting = sceneries[scenery];
+  const place = sceneries[scenery];
+  const setting = foe.ward ? foe.ward.stage(foe.ward.state, place) : place;
   return {
     ...forest,
+    groundSheet: setting.groundSheet ?? forest.groundSheet,
     ground: setting.ground,
-    things: foe.bush ? [...setting.things, berryBush] : setting.things,
+    ...(setting.light === undefined ? {} : { light: setting.light }),
+    things: [...setting.things, ...(foe.bush ? [berryBush] : [])],
     figures: [
       ...party.bench.map((one, index) => ({
         sheet: one.hero,
@@ -784,17 +932,12 @@ export function clearing(
       },
       {
         sheet: foe.look,
-        ...place,
+        ...stand,
         facing: 'left',
         doing: foe.stands === true ? 'standing' : 'bouncing',
         ...staging.monster,
       },
     ],
-    effects: [
-      // A jammed wheel stands still, the stick in its spokes, where a place has one.
-      ...(foe.jammed === true ? (setting.jammed ?? setting.effects) : setting.effects),
-      ...(foe.shielded ? [shieldHeld] : []),
-      ...(staging.effects ?? []),
-    ],
+    effects: [...setting.effects, ...(staging.effects ?? [])],
   };
 }

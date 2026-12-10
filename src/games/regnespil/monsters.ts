@@ -10,12 +10,20 @@ import boarFace from '../../../assets/ninja-adventure/Actor/Animal/WildBoar/Face
 import trollFace from '../../../assets/ninja-adventure/Actor/Monster/Cyclope/Faceset.png';
 import snailFace from '../../../assets/ninja-adventure/Actor/Monster/Mollusc/Faceset.png';
 import spiderFace from '../../../assets/ninja-adventure/Actor/Monster/SpiderRed/Faceset.png';
+import mouseFace from '../../../assets/ninja-adventure/Actor/Monster/Mouse/Faceset.png';
+import woodlouseFace from '../../../assets/ninja-adventure/Actor/Monster/Larva2/Faceset.png';
+import salamanderFace from '../../../assets/ninja-adventure/Actor/Monster/Lizard2/Faceset.png';
+import minerFace from '../../../assets/ninja-adventure/Actor/Monster/Mole2/Faceset.png';
+import axolotFace from '../../../assets/ninja-adventure/Actor/Monster/Axolot/Faceset.png';
+import goldBatFace from '../../../assets/ninja-adventure/Actor/Monster/YellowsBat/Faceset.png';
+import goldFace from '../../../assets/ninja-adventure/Actor/Animal/DogYellow/Faceset.png';
 import type { Voice } from '../../lib/sound/babble';
 import { voices } from '../../lib/sound/voices';
 import { faces } from './art';
 import { slimePlan, type Plan } from './battle';
 import type { Evasion, StrikeName, Tease } from './beats';
 import type { Big } from './clearing';
+import type { Ward } from './wards';
 
 /*
  * The monsters as data, as the design has it (section 5.6 of `docs/regnespil-design.md`): a
@@ -39,19 +47,19 @@ export const foes = [
   'troll',
   'snail',
   'spider',
+  'mouse',
+  'woodlouse',
+  'salamander',
+  'miner',
+  'axolot',
+  'goldBat',
+  'goldDog',
 ] as const;
 export type Foe = (typeof foes)[number];
 
 export function isFoe(value: unknown): value is Foe {
   return foes.includes(value as Foe);
 }
-
-/**
- * What stands between the heroes and a monster's lives once its plan's share of them is
- * reached: a shield before it, or, for the silver dog, the mill wheel its stick is stuck in,
- * turned a notch by each right answer until the stick comes free.
- */
-export type Ward = 'shield' | 'wheel';
 
 export interface Monster {
   /** Its kind, whose name pools (in `text.ts`) its names are made from. */
@@ -353,6 +361,144 @@ export const spider: Monster = {
   teases: ['taunt'],
 };
 
+/*
+ * The monsters of the deep halls below the silver hall, where the third chapter goes, each
+ * living where it belongs: mice and woodlice in the old halls, salamanders in the ember cavern,
+ * a mole with a miner's goggles in the old mine, an axolotl in the underground river, gold bats
+ * in the ember cavern, and a tougher salamander in the treasury. None has a berry bush.
+ */
+
+/** A mouse of the old halls: it scurries at the heroes, darts aside, and throws crumbs of stone. */
+export const mouse: Monster = {
+  kind: 'mouse',
+  look: { calm: 'mouse', enraged: 'mouse' },
+  face: { calm: mouseFace, enraged: mouseFace },
+  voice: voices.fairy,
+  toughness: 1,
+  plan: cavePlan,
+  strikes: ['charge'],
+  enragedStrikes: ['charge', 'slam'],
+  evasions: ['sidestep', 'leap'],
+  teases: ['taunt', 'pebbles'],
+};
+
+/**
+ * A woodlouse of the old halls, blue and armoured, living under its old stones: it rolls at the
+ * heroes, and once grumpy bounces onto them, and it curls up in the floor out of the way.
+ */
+export const woodlouse: Monster = {
+  kind: 'woodlouse',
+  look: { calm: 'woodlouse', enraged: 'woodlouse' },
+  face: { calm: woodlouseFace, enraged: woodlouseFace },
+  voice: voices.slime,
+  toughness: 1,
+  plan: cavePlan,
+  strikes: ['charge'],
+  enragedStrikes: ['charge', 'slam'],
+  evasions: ['sink', 'sidestep'],
+  teases: ['taunt', 'pebbles'],
+};
+
+/**
+ * A salamander of the ember cavern, warm and dark with an orange face: it spits balls of fire
+ * and darts at the heroes, and once enraged makes flames flare up under them too.
+ */
+export const salamander: Monster = {
+  kind: 'salamander',
+  look: { calm: 'salamander', enraged: 'salamander' },
+  face: { calm: salamanderFace, enraged: salamanderFace },
+  voice: voices.crone,
+  toughness: 1,
+  plan: cavePlan,
+  strikes: ['ember', 'charge'],
+  enragedStrikes: ['ember', 'flare'],
+  evasions: ['sidestep', 'leap'],
+  teases: ['taunt', 'pebbles'],
+};
+
+/**
+ * A mole of the old mine, with a miner's goggles: it knocks rocks loose from the roof onto the
+ * heroes, digs down out of the way, and throws pebbles.
+ */
+export const miner: Monster = {
+  kind: 'miner',
+  look: { calm: 'miner', enraged: 'miner' },
+  face: { calm: minerFace, enraged: minerFace },
+  voice: voices.slime,
+  toughness: 1,
+  plan: cavePlan,
+  strikes: ['rocks'],
+  enragedStrikes: ['rocks', 'charge'],
+  evasions: ['sink', 'sidestep'],
+  teases: ['taunt', 'pebbles'],
+};
+
+/**
+ * An axolotl of the underground river: it spits water and raises pillars of it under the
+ * heroes, and dives out of the way.
+ */
+export const axolot: Monster = {
+  kind: 'axolot',
+  look: { calm: 'axolot', enraged: 'axolot' },
+  face: { calm: axolotFace, enraged: axolotFace },
+  voice: voices.slime,
+  toughness: 1,
+  plan: cavePlan,
+  strikes: ['spit', 'pillar'],
+  enragedStrikes: ['pillar', 'spit', 'charge'],
+  evasions: ['sink', 'leap'],
+  teases: ['taunt'],
+};
+
+/**
+ * A gold bat of the deep halls, glittering like the gold below, and tougher than most: it
+ * swoops at the heroes, once grumpy drops onto them, and flutters out of the way.
+ */
+export const goldBat: Monster = {
+  kind: 'goldBat',
+  look: { calm: 'goldBat', enraged: 'goldBat' },
+  face: { calm: goldBatFace, enraged: goldBatFace },
+  voice: voices.fairy,
+  toughness: 1.5,
+  plan: cavePlan,
+  strikes: ['charge'],
+  enragedStrikes: ['charge', 'slam'],
+  evasions: ['leap', 'sidestep'],
+  teases: ['taunt'],
+};
+
+/** The pack's yellow dog: two frames side by side, facing right, its nose at the front. */
+export const goldFrames: Big = { width: 21, height: 17, frames: 2, faces: 'right', front: 1 };
+
+/** How many times its size the gold dog is drawn: the biggest dog, as the tale has it. */
+export const goldDogSize = 4;
+
+/**
+ * The gold dog, the story's third dog, with eyes as big as round towers: the third chapter's
+ * boss in the gold hall. Grumpy, not wicked, and won over with treats, as the other dogs are;
+ * the biggest and deepest-voiced, it charges and, once grumpy, pounces, hops crossly and
+ * chases its own tail. Midway the gold hall's lanterns go out and it is afraid of the dark,
+ * until every right answer has lit one again.
+ */
+export const goldDog: Monster = {
+  kind: 'goldDog',
+  look: { calm: 'goldDog', enraged: 'goldDog' },
+  face: { calm: goldFace, enraged: goldFace },
+  big: goldFrames,
+  size: goldDogSize,
+  stands: true,
+  voice: voices.giant,
+  toughness: 3,
+  least: 8,
+  befriends: true,
+  plan: { rage: 1 / 2, shield: 1 / 3, bush: false },
+  ward: 'lights',
+  strikes: ['charge'],
+  enragedStrikes: ['charge', 'slam'],
+  evasions: ['leap', 'sidestep'],
+  teases: ['taunt', 'tail'],
+};
+
 /** How many times its size a mega monster, found behind an unknown road, is drawn. */
 export const megaSize = 2;
 
@@ -375,4 +521,11 @@ export const monsters: Readonly<Record<Foe, Monster>> = {
   troll,
   snail,
   spider,
+  mouse,
+  woodlouse,
+  salamander,
+  miner,
+  axolot,
+  goldBat,
+  goldDog,
 };

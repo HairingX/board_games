@@ -261,6 +261,8 @@
   --pixel-defend-light: #7cc4ff;
   --pixel-defend-dark: #1f4f86;
   --pixel-wood: #b5763c;
+  /* The gold hall's lanterns gone out, a dusky violet, for the gold dog's dark. */
+  --pixel-gloom: #6b6491;
   --pixel-good: #8fdc8f;
   --pixel-close: #f2c94c;
   /* Gold: coins, prices, seals and a chapter's number; and a shape still to come, in the dark. */

@@ -26,8 +26,9 @@ import {
   type Journey,
   type Step,
 } from './journey';
-import { boarFrames, dogFrames, frogFrames, silverFrames, type Foe } from './monsters';
+import { boarFrames, dogFrames, frogFrames, goldFrames, silverFrames, type Foe } from './monsters';
 import { petFigure, petSheets, petWidth, type Pet } from './pets';
+import { bar, flicker, floors, heap, lantern, mined, rocks, slab, statues } from './deep';
 
 /*
  * The journey's map: the chapter's land seen from above, ten tiles by fifteen, from the road at
@@ -172,10 +173,57 @@ const caveThings: readonly Thing[] = [
 ];
 
 /**
- * How a road is closed behind the heroes once they are sent back from a stretch's end: in the
- * forest the old tree fallen across it, in the cave the stream flooding it.
+ * The deep halls from the old stair below the silver hall up to the gold hall, from the bottom
+ * up: the old halls of grey stone with their pillars and statues, the ember cavern with its
+ * glowing rocks, the river falling down the rock on the left and the old mine's entrance on the
+ * right, and the treasury and the gold hall at the top, with sandstone pillars, lanterns and
+ * gold; leaving the roads free.
  */
-type Closing = 'fallen' | 'flooded';
+const deepThings: readonly Thing[] = [
+  // The gold hall and the treasury.
+  at('house', statues.pillar, 0, 4),
+  at('house', statues.pillar, 146, 6),
+  at('house', statues.frog, 112, -6),
+  at('dungeon', lantern.lit, 40, 34),
+  at('dungeon', lantern.lit, 104, 34),
+  ...heap(16, 78),
+  bar(100, 90),
+  ...heap(142, 54),
+  at('house', statues.stump, 0, 64),
+  // The old mine and the river.
+  mined('entrance', 108, 196),
+  mined('crate', 36, 190),
+  mined('box', 22, 200),
+  tree(rocks.boulder, 140, 140),
+  tree(rocks.boulder, -16, 172),
+  // The ember cavern.
+  tree(rocks.boulder, 134, 236),
+  tree(rocks.ember, 8, 236),
+  tree(rocks.ember, 112, 278),
+  tree(rocks.ember, 40, 262),
+  // The old halls.
+  at('house', statues.greyPillar, 0, 354),
+  at('house', statues.greyPillar, 146, 362),
+  at('house', statues.greyOrb, 108, 378),
+  at('house', statues.greyStump, 52, 300),
+  mined('stairs', 40, 392),
+];
+
+/** Flames flickering in the ember cavern's cracks on the map, and the gold hall's lanterns. */
+const deepFlames: readonly Effect[] = [
+  flicker(26, 262, 0),
+  flicker(124, 268, 0.4),
+  flicker(104, 218, 0.8),
+  flicker(44, 28, 0.2),
+  flicker(108, 28, 0.6),
+];
+
+/**
+ * How a road is closed behind the heroes once they are sent back from a stretch's end: in the
+ * forest the old tree fallen across it, in the cave the stream flooding it, in the deep halls
+ * rocks that tumbled down.
+ */
+type Closing = 'fallen' | 'flooded' | 'slab';
 
 /**
  * Each chapter's land on the map: its ground, what stands there, what moves there for good,
@@ -191,6 +239,8 @@ const lands: Readonly<
       effects: readonly Effect[];
       found: Readonly<Record<string, readonly Effect[]>>;
       closing: Closing;
+      /** The tiles its ground is cut from, where they are not the floor tiles. */
+      groundSheet?: string;
     }
   >
 > = {
@@ -215,7 +265,38 @@ const lands: Readonly<
     found: { gåde: waterfall(146, 226, 4), kløft: waterfall(146, 54, 4) },
     closing: 'flooded',
   },
+  gold: {
+    // Gold cobbles in the gold hall and the treasury, dark cobbles by the river and the mine and
+    // in the ember cavern, and old grey flagstones in the halls at the bottom.
+    groundSheet: 'interior',
+    ground: [
+      ...groundOf(floors.gold, 7, 10, 1),
+      ...groundOf(floors.cobbles, 12, 10, 4),
+      ...groundOf(floors.stone, mapRows - 19, 10, 3),
+    ],
+    things: deepThings,
+    // The river falling down the rock on the left.
+    effects: [...deepFlames, ...waterfall(0, 104, 4)],
+    // The holes the heroes fall through at the ends of the stretches, which send them back.
+    found: { port: [chute(146, 262)], dyb: [chute(146, 90)] },
+    closing: 'slab',
+  },
 };
+
+/** The hole of a chute in the floor, by a stretch's end, where the heroes slide back from. */
+function chute(x: number, y: number): Effect {
+  return {
+    sheet: 'nature',
+    from: { x: nature.hole.x, y: nature.hole.y },
+    width: nature.hole.width,
+    height: nature.hole.height,
+    frames: 1,
+    x,
+    y,
+    at: 0,
+    lasts: Number.POSITIVE_INFINITY,
+  };
+}
 
 /**
  * The roads' dots, from the floor tiles: white and larger on the roads the heroes can take now,
@@ -243,6 +324,16 @@ function fallenTree(from: Step, to: Step): Thing[] {
     at('nature', nature.log, middle.x, middle.y),
     at('nature', nature.log, middle.x + 12, middle.y - 2),
     at('nature', nature.smallBush, middle.x + 22, middle.y - 8),
+  ];
+}
+
+/** A road closed where a chute was: two slabs of stone slid across it, a pebble beside them. */
+function slabbed(from: Step, to: Step): Thing[] {
+  const middle = { x: Math.round((from.x + to.x) / 2), y: Math.round((from.y + to.y) / 2) };
+  return [
+    at('dungeon', slab, middle.x - 8, middle.y - 4),
+    at('dungeon', slab, middle.x + 8, middle.y - 4),
+    at('nature', rocks.pebble, middle.x - 18, middle.y + 4),
   ];
 }
 
@@ -327,6 +418,16 @@ const tokens: Readonly<Record<Foe, { calm: Token; tough: Token }>> = {
   troll: { calm: { sheet: 'troll' }, tough: { sheet: 'troll', size: 2 } },
   snail: { calm: { sheet: 'snail' }, tough: { sheet: 'snail', size: 2 } },
   spider: { calm: { sheet: 'spider' }, tough: { sheet: 'spider', size: 2 } },
+  mouse: { calm: { sheet: 'mouse' }, tough: { sheet: 'mouse', size: 2 } },
+  woodlouse: { calm: { sheet: 'woodlouse' }, tough: { sheet: 'woodlouse', size: 2 } },
+  salamander: { calm: { sheet: 'salamander' }, tough: { sheet: 'salamander', size: 2 } },
+  miner: { calm: { sheet: 'miner' }, tough: { sheet: 'miner', size: 2 } },
+  axolot: { calm: { sheet: 'axolot' }, tough: { sheet: 'axolot', size: 2 } },
+  goldBat: { calm: { sheet: 'goldBat' }, tough: { sheet: 'goldBat', size: 2 } },
+  goldDog: {
+    calm: { sheet: 'goldDog', big: goldFrames, doing: 'standing', size: 2 },
+    tough: { sheet: 'goldDog', big: goldFrames, doing: 'standing', size: 2 },
+  },
 };
 
 /**
@@ -542,7 +643,7 @@ export function mapScene(
   return {
     columns: 10,
     rows: mapRows,
-    groundSheet: 'floor',
+    groundSheet: land.groundSheet ?? 'floor',
     ground: land.ground,
     things: [
       ...land.things,
@@ -551,7 +652,9 @@ export function mapScene(
           ? roadDots(road.from, road.to, road.state)
           : land.closing === 'fallen'
             ? fallenTree(road.from, road.to)
-            : [],
+            : land.closing === 'slab'
+              ? slabbed(road.from, road.to)
+              : [],
       ),
       ...parts.flatMap((part) => part.things),
     ],

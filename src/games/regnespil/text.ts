@@ -162,15 +162,66 @@ const da = {
       facing: 'en sur edderkop',
       strong: 'en stærk edderkop',
     },
+    mouse: { the: 'musen', its: 'musens', facing: 'en pibende mus', strong: 'en stærk mus' },
+    woodlouse: {
+      the: 'bænkebideren',
+      its: 'bænkebiderens',
+      facing: 'en rullende bænkebider',
+      strong: 'en stærk bænkebider',
+    },
+    salamander: {
+      the: 'salamanderen',
+      its: 'salamanderens',
+      facing: 'en varm salamander',
+      strong: 'en stærk salamander',
+    },
+    miner: {
+      the: 'minemuldvarpen',
+      its: 'minemuldvarpens',
+      facing: 'en muldvarp med minebriller',
+      strong: 'en stærk minemuldvarp',
+    },
+    axolot: {
+      the: 'axolotlen',
+      its: 'axolotlens',
+      facing: 'en plaskende axolotl',
+      strong: 'en stærk axolotl',
+    },
+    goldBat: {
+      the: 'guldflagermusen',
+      its: 'guldflagermusens',
+      facing: 'en glinsende guldflagermus',
+      strong: 'en stærk guldflagermus',
+    },
+    goldDog: {
+      the: 'guldhunden',
+      its: 'guldhundens',
+      facing: 'en sur hund med øjne så store som Rundetårn',
+      strong: 'en stærk guldhund',
+    },
   } satisfies Record<Foe, { the: string; its: string; facing: string; strong: string }>,
   stakeDodge: (its: string) => `Rigtigt: du undviger ${its} angreb`,
   stakeRight: (the: string) => `Rigtigt: dit slag rammer ${the}`,
   stakeTreat: (the: string) => `Rigtigt: ${the} får en godbid og bliver gladere`,
   stakeFed: (the: string) => `Forkert: ${the} spiser bær og får et liv tilbage`,
-  stakeShield: 'Rigtigt: dit slag rammer skjoldet og slår et stykke af',
-  shieldLeft: (count: number) => `Skjoldets stykker: ${formatNumber('da', count)}`,
-  stakeWheel: 'Rigtigt: møllehjulet drejer et hak, så pinden kommer fri',
-  wheelLeft: (count: number) => `Hak, før pinden er fri: ${formatNumber('da', count)}`,
+  /**
+   * What stands between the heroes and a monster's lives (`wards.ts`): what a right answer
+   * does to it, and how much of it is left.
+   */
+  wards: {
+    shield: {
+      stake: 'Rigtigt: dit slag rammer skjoldet og slår et stykke af',
+      left: (count: number) => `Skjoldets stykker: ${formatNumber('da', count)}`,
+    },
+    wheel: {
+      stake: 'Rigtigt: møllehjulet drejer et hak, så pinden kommer fri',
+      left: (count: number) => `Hak, før pinden er fri: ${formatNumber('da', count)}`,
+    },
+    lights: {
+      stake: 'Rigtigt: en lygte bliver tændt igen, så guldhunden ikke er så bange',
+      left: (count: number) => `Lygter, der er gået ud: ${formatNumber('da', count)}`,
+    },
+  },
   boss: 'Mod kæmpeslimet',
   pickUp: 'Saml mønten op',
   pickUpBag: 'Saml posen med mønter op',
@@ -191,6 +242,12 @@ const da = {
     lake: 'ved den underjordiske sø',
     nest: 'i edderkoppens rede',
     mill: 'i sølvsalen ved møllehjulet',
+    halls: 'i de gamle haller',
+    embers: 'i glødehulen',
+    mine: 'i den gamle mine',
+    river: 'ved den underjordiske flod',
+    treasury: 'i skatkammeret',
+    goldHall: 'i guldsalen',
   } satisfies Record<Scenery, string>,
   hearts: (left: number, of: number) =>
     `Heltens hjerter: ${formatNumber('da', left)} af ${formatNumber('da', of)}`,
@@ -285,6 +342,43 @@ const da = {
       ],
       name: ['Kirsten', 'Otto', 'Edith', 'Kaj', 'Spinne', 'Kurt', 'Pia'],
     },
+    // The deep halls' pools hold only silly words, never a child's first name.
+    mouse: {
+      describe: ['Pibende', 'Mumlende', 'Kvikke', 'Små', 'Snusende', 'Pjuskede', 'Fnisende'],
+      name: ['Pip', 'Mumle', 'Ostebid', 'Snude', 'Knurhår', 'Pjevs', 'Fims'],
+    },
+    woodlouse: {
+      describe: ['Rullende', 'Bumlende', 'Krøllede', 'Blanke', 'Kuglerunde', 'Sure', 'Rumlende'],
+      name: ['Rulle', 'Bumle', 'Kugle', 'Krølle', 'Bænkebas', 'Skjold', 'Rundebold'],
+    },
+    salamander: {
+      describe: ['Snoede', 'Sindige', 'Varme', 'Sure', 'Kvikke', 'Lune', 'Smilende'],
+      name: ['Snoemand', 'Sod', 'Varmebasse', 'Gnist', 'Kvist', 'Lunte', 'Glød'],
+    },
+    miner: {
+      describe: ['Mumlende', 'Muntre', 'Støvede', 'Gravende', 'Gnavne', 'Morske', 'Grove'],
+      name: ['Muld', 'Mudder', 'Støvsuger', 'Graver', 'Gnaske', 'Muldklump', 'Grus'],
+    },
+    axolot: {
+      describe: ['Plaskende', 'Våde', 'Smilende', 'Søde', 'Sprælske', 'Glatte', 'Pjuskede'],
+      name: ['Plask', 'Vandpyt', 'Smil', 'Sprøjt', 'Glib', 'Pjask', 'Vandkop'],
+    },
+    goldBat: {
+      describe: ['Glinsende', 'Gyldne', 'Flagrende', 'Gnavne', 'Funklende', 'Pibende', 'Fnisende'],
+      name: ['Glimt', 'Guldstøv', 'Flagre', 'Gnist', 'Funkel', 'Pip', 'Flimmer'],
+    },
+    goldDog: {
+      describe: ['Gyldne', 'Gigantiske', 'Glinsende', 'Store', 'Knurrende', 'Bange', 'Brummende'],
+      name: [
+        'Guldklump',
+        'Gylden',
+        'Glimmer',
+        'Rundetårn',
+        'Solstråle',
+        'Kæmpepote',
+        'Brummebasse',
+      ],
+    },
   },
   /** The adventure: its journey, film, map, chests and end. */
   adventure: {
@@ -308,6 +402,7 @@ const da = {
     chapterName: {
       copper: 'Kobberhunden',
       silver: 'Sølvhunden',
+      gold: 'Guldhunden',
     } satisfies Record<ChapterId, string>,
     titled: (number: number, name: string) => `Kapitel ${formatNumber('da', number)}: ${name}`,
     shots: {
@@ -328,7 +423,7 @@ const da = {
       bat: 'Bumpet har vækket flagermusen. Den flagrer sur frem og piber ad heltene. Helten gør sig klar.',
       fetch:
         'Sølvhunden har fået sin pind igen. Helten kaster den, og sølvhunden springer glad efter den, mens kobberhunden logrer med.',
-      gold: 'Sølvhunden viser, hvad der venter længere nede: guldhunden, den største af dem alle, og bag den fyrtøjets flamme. Heltene gør sig klar. Fortsættes …',
+      gold: 'Sølvhunden viser, hvad der venter længere nede: guldhunden, den største af dem alle. Heltene gør sig klar. Fortsættes …',
       washed:
         'Ved vandfaldet stiger bækken med et brøl. En bølge skyller ind over heltene og hunden, og strømmen fører dem med sig.',
       back: 'Plask! Heltene og hunden lander tilbage ved vejkrydset, våde, men glade, med skatten i behold. Bag dem står vejen under vand.',
@@ -338,15 +433,31 @@ const da = {
       rest: 'Heltene sætter sig ved bålet. Hunden lægger sig, og alle falder i søvn, mens flammerne knitrer.',
       rested:
         'Om morgenen vågner heltene udhvilede. Hjerterne stiger op over dem: de har alle deres hjerter igen.',
+      stairs:
+        'Sølvhunden logrer farvel ved trappen. Heltene og kobberhunden går ned under sølvsalen og kommer ind i store haller af sten. De ser sig undrende omkring.',
+      glow: 'Langt inde i hallerne lyser et gyldent skær, og i det glimter to øjne så store som Rundetårn. Helten bliver bekymret, og kobberhunden spidser ører.',
+      squeak:
+        'En mus kommer pilende frem og piber surt ad heltene. Kobberhunden gør, og helten gør sig klar.',
+      calm: 'Alle lygterne brænder igen. Guldhunden er ikke bange mere og hopper af glæde med hjerter over hovedet, mens kobberhunden og heltene jubler med.',
+      tinderbox:
+        'Guldhunden viser, hvad der venter længere fremme: langt inde i mørket brænder fyrtøjets lille flamme. Heltene gør sig klar. Fortsættes …',
+      lever:
+        'Kobberhunden snuser rundt og træder på et håndtag i gulvet. Gulvet vipper, og heltene og hunden suser grinende ned ad en lang rutsjebane.',
+      slid: 'Bump! Heltene og hunden glider ud igen ved vejkrydset, støvede, men glade, med skatten i behold. Bag dem glider en stenplade stille for rutsjebanen.',
     } satisfies Record<Telling, string>,
   },
   map: {
     label: {
       copper: 'Kortet over skoven, fra vejen op til det hule træ.',
       silver: 'Kortet over hulen under det hule træ, fra hvor heltene landede hen til sølvsalen.',
+      gold: 'Kortet over de dybe haller under sølvsalen, fra trappen ned til guldsalen.',
     } satisfies Record<ChapterId, string>,
     /** Where each chapter's road leads. */
-    goal: { copper: 'det hule træ', silver: 'sølvsalen' } satisfies Record<ChapterId, string>,
+    goal: {
+      copper: 'det hule træ',
+      silver: 'sølvsalen',
+      gold: 'guldsalen',
+    } satisfies Record<ChapterId, string>,
     /** How many steps are left to the chapter's goal, the fewest. */
     left: (count: number, goal: string) => `${formatNumber('da', count)} skridt til ${goal}`,
     fight: (the: string) => `Gå videre og kæmp mod ${the}`,
@@ -419,12 +530,14 @@ const da = {
     text: {
       copper: 'Heltene er sprunget ned i det hule træ.',
       silver: 'Sølvhunden har fået sin pind igen og er blevet jeres ven.',
+      gold: 'Guldhunden er ikke bange for mørket mere og er blevet jeres ven.',
     } satisfies Record<ChapterId, string>,
     found: 'Skattene I fandt',
-    /** The next chapter's dog: open to go on to, or the one still to come, locked. */
+    /** What waits in the next chapter: open to go on to, or the one still to come, locked. */
     next: {
       copper: 'Kapitel 2: sølvhunden venter',
-      silver: 'Kapitel 3: guldhunden venter, låst indtil videre',
+      silver: 'Kapitel 3: guldhunden venter',
+      gold: 'Kapitel 4: fyrtøjet venter, låst indtil videre',
     } satisfies Record<ChapterId, string>,
     onward: (chapter: number) => `Videre til kapitel ${formatNumber('da', chapter)}`,
     home: 'Til start',
@@ -583,15 +696,67 @@ export const text: Translations<typeof da> = {
         facing: 'a grumpy spider',
         strong: 'a strong spider',
       },
+      mouse: {
+        the: 'the mouse',
+        its: 'the mouse’s',
+        facing: 'a squeaky mouse',
+        strong: 'a strong mouse',
+      },
+      woodlouse: {
+        the: 'the woodlouse',
+        its: 'the woodlouse’s',
+        facing: 'a rolling woodlouse',
+        strong: 'a strong woodlouse',
+      },
+      salamander: {
+        the: 'the salamander',
+        its: 'the salamander’s',
+        facing: 'a warm salamander',
+        strong: 'a strong salamander',
+      },
+      miner: {
+        the: 'the miner mole',
+        its: 'the miner mole’s',
+        facing: 'a mole in miner’s goggles',
+        strong: 'a strong miner mole',
+      },
+      axolot: {
+        the: 'the axolotl',
+        its: 'the axolotl’s',
+        facing: 'a splashing axolotl',
+        strong: 'a strong axolotl',
+      },
+      goldBat: {
+        the: 'the gold bat',
+        its: 'the gold bat’s',
+        facing: 'a glittering gold bat',
+        strong: 'a strong gold bat',
+      },
+      goldDog: {
+        the: 'the gold dog',
+        its: 'the gold dog’s',
+        facing: 'a grumpy dog with eyes as big as round towers',
+        strong: 'a strong gold dog',
+      },
     },
     stakeDodge: (its) => `Right: you dodge ${its} attack`,
     stakeRight: (the) => `Right: your stroke hits ${the}`,
     stakeTreat: (the) => `Right: ${the} gets a treat and cheers up`,
     stakeFed: (the) => `Wrong: ${the} eats berries and gets a life back`,
-    stakeShield: 'Right: your stroke hits the shield and breaks a piece off',
-    shieldLeft: (count) => `Pieces of the shield: ${formatNumber('en', count)}`,
-    stakeWheel: 'Right: the mill wheel turns a notch, to free the stick',
-    wheelLeft: (count) => `Notches until the stick is free: ${formatNumber('en', count)}`,
+    wards: {
+      shield: {
+        stake: 'Right: your stroke hits the shield and breaks a piece off',
+        left: (count) => `Pieces of the shield: ${formatNumber('en', count)}`,
+      },
+      wheel: {
+        stake: 'Right: the mill wheel turns a notch, to free the stick',
+        left: (count) => `Notches until the stick is free: ${formatNumber('en', count)}`,
+      },
+      lights: {
+        stake: 'Right: a lantern is lit again, so the gold dog is less afraid',
+        left: (count) => `Lanterns gone out: ${formatNumber('en', count)}`,
+      },
+    },
     boss: 'Fight the giant slime',
     pickUp: 'Pick up the coin',
     pickUpBag: 'Pick up the bag of coins',
@@ -611,6 +776,12 @@ export const text: Translations<typeof da> = {
       lake: 'by the underground lake',
       nest: 'in the spider’s nest',
       mill: 'in the silver hall by the mill wheel',
+      halls: 'in the old halls',
+      embers: 'in the ember cavern',
+      mine: 'in the old mine',
+      river: 'by the underground river',
+      treasury: 'in the treasury',
+      goldHall: 'in the gold hall',
     },
     hearts: (left, of) =>
       `The hero’s hearts: ${formatNumber('en', left)} of ${formatNumber('en', of)}`,
@@ -691,6 +862,34 @@ export const text: Translations<typeof da> = {
         describe: ['Creepy', 'Eight-legged', 'Crabby', 'Scuttly', 'Spindly', 'Wiggly', 'Fuzzy'],
         name: ['Cora', 'Ed', 'Crispin', 'Scott', 'Spinner', 'Wendy', 'Fizz'],
       },
+      mouse: {
+        describe: ['Squeaky', 'Mumbling', 'Quick', 'Tiny', 'Sniffy', 'Scruffy', 'Giggly'],
+        name: ['Squeak', 'Mumble', 'Cheesecrumb', 'Sniffle', 'Whiskers', 'Scamper', 'Pip'],
+      },
+      woodlouse: {
+        describe: ['Rolling', 'Rumbly', 'Roundy', 'Bumbly', 'Curly', 'Shiny', 'Grumpy'],
+        name: ['Roly', 'Rumble', 'Roundabout', 'Bumble', 'Curlyball', 'Shell', 'Pebble'],
+      },
+      salamander: {
+        describe: ['Slinky', 'Sly', 'Warm', 'Sulky', 'Swift', 'Snug', 'Smiley'],
+        name: ['Slinkytail', 'Sooty', 'Warmtoes', 'Spark', 'Swish', 'Snugglepuff', 'Ember'],
+      },
+      miner: {
+        describe: ['Mumbling', 'Merry', 'Musty', 'Digging', 'Grumpy', 'Muddy', 'Gruff'],
+        name: ['Mudpie', 'Mole-in-a-hole', 'Dusty', 'Digger', 'Grit', 'Muddle', 'Gravel'],
+      },
+      axolot: {
+        describe: ['Splashy', 'Soggy', 'Smiley', 'Sweet', 'Wriggly', 'Slippery', 'Scruffy'],
+        name: ['Splash', 'Soggybottom', 'Smiles', 'Splosh', 'Wiggle', 'Slosh', 'Puddle'],
+      },
+      goldBat: {
+        describe: ['Glittering', 'Golden', 'Flappy', 'Grumpy', 'Gleaming', 'Squeaky', 'Giggly'],
+        name: ['Glint', 'Goldust', 'Flapper', 'Glimmer', 'Gleam', 'Squeak', 'Flutter'],
+      },
+      goldDog: {
+        describe: ['Golden', 'Giant', 'Gleaming', 'Great', 'Growly', 'Gloomy', 'Grumbly'],
+        name: ['Goldnugget', 'Goldenpaws', 'Glimmer', 'Tower', 'Sunbeam', 'Grumblepaws', 'Bigfoot'],
+      },
     },
     adventure: {
       start: (chapter) =>
@@ -708,7 +907,7 @@ export const text: Translations<typeof da> = {
       label: 'The adventure’s film',
       skip: 'Skip',
       chapter: (number) => `Chapter ${formatNumber('en', number)}`,
-      chapterName: { copper: 'The Copper Dog', silver: 'The Silver Dog' },
+      chapterName: { copper: 'The Copper Dog', silver: 'The Silver Dog', gold: 'The Gold Dog' },
       titled: (number, name) => `Chapter ${formatNumber('en', number)}: ${name}`,
       shots: {
         road: 'The heroes march along the road through the forest: one, two! one, two! They meet a kind old woman, and from behind her a little raccoon peeks out, giggling.',
@@ -729,7 +928,7 @@ export const text: Translations<typeof da> = {
         bat: 'The bump has woken the bat. It flutters out, grumpy, and squeaks at the heroes. The hero gets ready.',
         fetch:
           'The silver dog has its stick back. The hero throws it, and the silver dog bounds after it, glad, the copper dog wagging along.',
-        gold: 'The silver dog shows what waits further down: the gold dog, the biggest of them all, and beyond it the tinderbox’s flame. The heroes get ready. To be continued …',
+        gold: 'The silver dog shows what waits further down: the gold dog, the biggest of them all. The heroes get ready. To be continued …',
         washed:
           'By the waterfall the stream rises with a roar. A wave splashes over the heroes and the dog, and the current carries them off.',
         back: 'Splash! The heroes and the dog land back at the fork, wet but glad, the treasure safe. Behind them, the road is under water.',
@@ -739,6 +938,17 @@ export const text: Translations<typeof da> = {
         rest: 'The heroes sit down by the campfire. The dog lies down, and they all fall asleep as the flames crackle.',
         rested:
           'In the morning the heroes wake up rested. Hearts rise over them: they have all their hearts again.',
+        stairs:
+          'The silver dog wags goodbye by the stair. The heroes and the copper dog go down below the silver hall and come into great halls of stone. They look around in wonder.',
+        glow: 'Far inside the halls a golden light glows, and in it two eyes glint, as big as round towers. The hero grows worried, and the copper dog pricks up its ears.',
+        squeak:
+          'A mouse scurries out and squeaks crossly at the heroes. The copper dog barks, and the hero gets ready.',
+        calm: 'All the lanterns burn again. The gold dog is not afraid any more and leaps for joy, hearts over its head, while the copper dog and the heroes cheer along.',
+        tinderbox:
+          'The gold dog shows what waits further on: far off in the dark the tinderbox’s little flame is burning. The heroes get ready. To be continued …',
+        lever:
+          'The copper dog sniffs about and steps on a lever in the floor. The floor tips, and the heroes and the dog whoosh down a long slide, laughing.',
+        slid: 'Bump! The heroes and the dog slide out again at the fork, dusty but glad, the treasure safe. Behind them, a slab of stone slides quietly across the slide.',
       },
     },
     map: {
@@ -746,8 +956,9 @@ export const text: Translations<typeof da> = {
         copper: 'The map of the forest, from the road up to the hollow tree.',
         silver:
           'The map of the cave under the hollow tree, from where the heroes landed on to the silver hall.',
+        gold: 'The map of the deep halls below the silver hall, from the stair down to the gold hall.',
       },
-      goal: { copper: 'the hollow tree', silver: 'the silver hall' },
+      goal: { copper: 'the hollow tree', silver: 'the silver hall', gold: 'the gold hall' },
       left: (count, goal) =>
         `${formatNumber('en', count)} ${plural('en', count, { one: 'step', other: 'steps' })} to ${goal}`,
       fight: (the) => `Go on and fight ${the}`,
@@ -812,11 +1023,13 @@ export const text: Translations<typeof da> = {
       text: {
         copper: 'The heroes have jumped down the hollow tree.',
         silver: 'The silver dog has its stick back and is your friend now.',
+        gold: 'The gold dog is not afraid of the dark any more and is your friend now.',
       },
       found: 'The treasures you found',
       next: {
         copper: 'Chapter 2: the silver dog waits',
-        silver: 'Chapter 3: the gold dog waits, locked for now',
+        silver: 'Chapter 3: the gold dog waits',
+        gold: 'Chapter 4: the tinderbox waits, locked for now',
       },
       onward: (chapter) => `On to chapter ${formatNumber('en', chapter)}`,
       home: 'Back to the start',

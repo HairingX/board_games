@@ -82,7 +82,7 @@ const newSeed = () => Math.floor(Math.random() * seeds);
 
 /**
  * The music that plays on each of the adventure's screens in each chapter: on the road through
- * the forest, or in the cave; a fight plays its own, as it begins and as it is won (`Fight.tsx`).
+ * the forest, in the cave, or in the deep halls' ruins; a fight plays its own, as it begins and as it is won (`Fight.tsx`).
  */
 const screenMusic: Readonly<Record<ChapterId, Readonly<Record<Screen['kind'], Mixed | 'own'>>>> = {
   copper: {
@@ -103,6 +103,16 @@ const screenMusic: Readonly<Record<ChapterId, Readonly<Record<Screen['kind'], Mi
     pedlar: music.pedlar,
     map: music.cave,
     back: music.cave,
+    end: music.ends,
+  },
+  gold: {
+    film: music.deep,
+    fight: 'own',
+    chest: music.deep,
+    rest: music.rest,
+    pedlar: music.pedlar,
+    map: music.deep,
+    back: music.deep,
     end: music.ends,
   },
 };

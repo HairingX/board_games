@@ -821,13 +821,10 @@
   margin-bottom: 2px;
 }
 
+/* A ward's pieces in its own colour (`piece` in `wards.ts`): a shield's blue, the mill wheel's
+   wood, the dusk of the gold hall's lanterns still out. */
 .rs-shield-pieces .rs-life-piece[data-left='true'] {
-  background: var(--pixel-defend);
-}
-
-/* The mill wheel's notches, in the wood of the wheel. */
-.rs-shield-pieces[data-ward='wheel'] .rs-life-piece[data-left='true'] {
-  background: var(--pixel-wood);
+  background: var(--piece);
 }
 
 /* A stroke shakes the bar, as if the blow went through it. */
@@ -936,14 +933,13 @@
   image-rendering: pixelated;
 }
 
-/* The mill wheel the stick is stuck in, its first frame from the pack's sheet of three. */
-.rs-stake-wheel {
-  width: 34px;
-  height: 36px;
-  margin: -6px 0;
+/* A ward's picture (`stake` in `wards.ts`), cut from its sheet: the shield, the mill wheel the
+   stick is stuck in, a lantern lit again. Its size is its own; it takes no more of the line's
+   height than the other pictures do. */
+.rs-stake-ward {
+  height: var(--stake-height);
+  margin: calc((32px - var(--stake-height)) / 2) 0;
   background-repeat: no-repeat;
-  background-position: 0 0;
-  background-size: 102px 36px;
   image-rendering: pixelated;
 }
 
@@ -1612,7 +1608,7 @@
   image-rendering: pixelated;
 }
 
-/* The next chapter's dog, a dark shape with a lock until there is a chapter for it. */
+/* What waits in the next chapter, a dark shape with a lock until there is a chapter for it. */
 .rs-end-next {
   display: flex;
   gap: var(--space-2);
@@ -1621,8 +1617,6 @@
 }
 
 .rs-end-next-dog {
-  height: 68px;
-  background-position: 0 0;
   image-rendering: pixelated;
   filter: brightness(0.15);
 }

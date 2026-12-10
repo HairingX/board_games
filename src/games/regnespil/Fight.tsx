@@ -28,6 +28,7 @@ import { heroFaces } from './heroes';
 import {
   aftermath,
   answerBeat,
+  befriending,
   coinAt,
   glare,
   reached as reachedBeats,
@@ -46,7 +47,8 @@ import {
   benchAt,
   clearing,
   clearingSheets,
-  coinSpots,
+  foeShift,
+  spotsClearOf,
   foeMiddle,
   heroAt,
   reach,
@@ -69,11 +71,31 @@ import { TaskAnswers } from './TaskAnswers';
 import { freshFor, judge, makeTask, sumKey, type Task } from './tasks';
 import { text } from './text';
 import { treasurePictures } from './treasures';
+import { wards, type Picture } from './wards';
 import type { Value } from './values';
 import './regnespil.css';
 
 /** The music a fight reads into memory before it is needed, so it plays without the internet. */
 export const fightMusic = [music.fight.url, music.victory.url];
+
+/** A part of a sheet, as a ward's picture in the stakes, drawn whole pixels larger. */
+function Cutout({ picture }: { picture: Picture }) {
+  const { sheet, size, cut, scale } = picture;
+  return (
+    <span
+      className="rs-stake-ward"
+      style={
+        {
+          '--stake-height': `${String(cut.height * scale)}px`,
+          width: cut.width * scale,
+          backgroundImage: `url("${sheet}")`,
+          backgroundPosition: `${String(-cut.x * scale)}px ${String(-cut.y * scale)}px`,
+          backgroundSize: `${String(size.width * scale)}px ${String(size.height * scale)}px`,
+        } as CSSProperties
+      }
+    />
+  );
+}
 
 /** Whether the blow was a stroke at the monster, a power stroke or not. */
 const isStroke = (blow: Blow | undefined) => blow === 'struck' || blow === 'smashed';
@@ -289,7 +311,16 @@ export function Fight({
   const middle = foeMiddle(monster);
   /** Whether the monster is won over with treats rather than beaten. */
   const befriends = monster.befriends ?? false;
+  /** How far it runs to the heroes once won over: less if the stage's edge pushed it nearer. */
+  const toHeroes = befriending.reach - foeShift({ big: monster.big, size: sizeOf(monster, mega) });
+  /** Where its coins land: clear of it, where it stands and where a friend runs to. */
+  const spots = spotsClearOf(
+    { big: monster.big, size: sizeOf(monster, mega) },
+    befriends ? toHeroes : 0,
+  );
+  /** What stands between the heroes and its lives once its plan says so: a shield, unless it has another. */
   const ward = monster.ward ?? 'shield';
+  const guarding = wards[ward];
   /** The monster as named in a sentence. */
   const called = t.foes[monster.kind];
   const shown = view.fight;
@@ -314,6 +345,7 @@ export function Fight({
       players.filter((one) => one.id !== save.activeId).map((one) => one.id),
       middle,
       befriends,
+      toHeroes,
     ),
   );
   /** The phase the monster entered at the last answer, until its beginning has been played. */
@@ -619,10 +651,12 @@ export function Fight({
       lost: next.outcome === 'lost',
       middle,
       weapon: own(active).weapon,
+      spots,
+      toHeroes,
     };
     setPhase(phaseEntered(next, fight, ward));
     effect(sounds.choose);
-    perform(answerBeat(next, fight, moment, ways, drops, befriends, ward));
+    perform(answerBeat(next, fight, moment, ways, drops, befriends, guarding.answer));
     if (walk) {
       setPaces({ ...paces, [view.activeId]: withTime(paces[view.activeId], at - walk.asked) });
     }
@@ -666,8 +700,20 @@ export function Fight({
   };
   /** Whether the monster's ward is up: once it has formed or been shown, not while it is. */
   const warded = shown.shield > 0 && phase !== ward;
-  /** Whether the mill wheel stands jammed by the silver dog's stick: until it is turned free. */
-  const jammed = ward === 'wheel' && !(shown.shieldRaised && shown.shield === 0);
+  /**
+   * The ward as it stands, and while its phase plays, when it began: not yet while the answer
+   * that brought it shows.
+   */
+  const wardState = {
+    left: shown.shield,
+    raised: shown.shieldRaised,
+    forming:
+      phase === ward
+        ? teaseEnds === undefined
+          ? Number.POSITIVE_INFINITY
+          : teaseEnds - phaseSeconds[ward]
+        : undefined,
+  };
   const scene = clearing(
     walk
       ? {
@@ -685,8 +731,7 @@ export function Fight({
       size: sizeOf(monster, mega),
       stands: monster.stands,
       bush: monster.plan.bush,
-      shielded: warded && ward === 'shield',
-      jammed,
+      ward: { state: wardState, stage: guarding.stage },
     },
     shown.berries,
     scenery,
@@ -752,7 +797,7 @@ export function Fight({
               );
             })}
           </ul>
-          {coinSpots.slice(0, loot.landed).map((spot, index) => {
+          {spots.slice(0, loot.landed).map((spot, index) => {
             const drop = drops[index] as Drop;
             // Over the middle of where it landed: a coin is ten pixels across, a bag fourteen.
             const half = drop.bag ? 7 : 5;
@@ -838,14 +883,14 @@ export function Fight({
             ))}
           </span>
           {warded && (
-            // The shield's pieces, or the wheel's notches, over the life bar, breaking off.
+            // The ward's pieces over the life bar, in its colour, breaking off.
             <span
               key={`shield-${String(shown.shield)}`}
               className="rs-life-pieces rs-shield-pieces"
               role="img"
-              aria-label={ward === 'wheel' ? t.wheelLeft(shown.shield) : t.shieldLeft(shown.shield)}
+              aria-label={t.wards[ward].left(shown.shield)}
               data-hit={shown.last === 'shielded'}
-              data-ward={ward}
+              style={{ '--piece': `var(${guarding.piece})` } as CSSProperties}
             >
               {Array.from({ length: shieldPieces }, (_, index) => (
                 <span key={index} className="rs-life-piece" data-left={index < shown.shield} />
@@ -930,9 +975,7 @@ export function Fight({
                   data-good="true"
                   aria-label={
                     shown.shield > 0
-                      ? ward === 'wheel'
-                        ? t.stakeWheel
-                        : t.stakeShield
+                      ? t.wards[ward].stake
                       : befriends
                         ? t.stakeTreat(called.the)
                         : t.stakeRight(called.the)
@@ -941,13 +984,8 @@ export function Fight({
                   <span aria-hidden="true">✓</span>
                   <img src={weapon} alt="" className="rs-stake-weapon" />
                   <span aria-hidden="true">→</span>
-                  {shown.shield > 0 && ward === 'wheel' ? (
-                    <span
-                      className="rs-stake-wheel"
-                      style={{ backgroundImage: `url("${clearingSheets.mill}")` }}
-                    />
-                  ) : shown.shield > 0 ? (
-                    <img src={hud.guard} alt="" className="rs-stake-guard" />
+                  {shown.shield > 0 ? (
+                    <Cutout picture={guarding.stake} />
                   ) : (
                     <img src={monster.face.calm} alt="" className="rs-stake-foe" />
                   )}

@@ -113,6 +113,29 @@ From `docs/regnespil-research.md` and the wider literature on games for learning
   before. The silver dog's mill wheel takes three right answers to free the stick. A chapter
   gives each player about sixteen or seventeen coins.
 
+- **Built (chapter 3, "Guldhunden", December 2026).** As the owner asked ("Vi skal have flere
+  kapitler. Bare gå i gang med at lave det hele."), a third chapter, the deep halls below the
+  silver hall (`deep.ts`), as rich as the first two: nine steps on the main road, two forks
+  with a detour to a chest, two "?" roads, a campfire and a pedlar, reached from chapter 2's
+  end ("Videre til kapitel 3") and the setup ("Start kapitel 3"). Its lands and who lives
+  there: the old halls (mice and woodlice), the ember cavern (a salamander and a gold bat), the
+  underground river (an axolotl), the old mine (miner moles) and the treasury (a tougher
+  salamander), up to the gold hall. Its "?" stretches end at a chest, where the copper dog
+  steps on a lever and a floor flap tips the heroes, laughing, down a slide back to the fork,
+  a slab of stone sliding quietly across behind them (no click, rumble or shake), and slabs
+  lie across the road on the map. The gold dog, drawn four times its size and wholly on the
+  stage (`foeShift` pushes a big monster in from the edge; its coins land clear of it,
+  `spotsClearOf`), is afraid of the dark: midway the gold hall's three lanterns burn low by
+  themselves, and each right answer lifts a spark from the tinderbox's flame at the back of
+  the hall to one lantern. The silver dog stays home, waving them off by the stair; only the
+  copper dog travels. Chapter 2's end now shows only the gold dog, and chapter 3's end the
+  tinderbox's flame. A monster's ward (the giant slime's shield, the silver dog's mill wheel,
+  the gold dog's lanterns) is now data in `wards.ts`: how a right answer lands on it, how it
+  changes the stage, the colour of its pieces and its picture in the stakes, so the fight's
+  screen and beats name none of them. Still to decide: the cast per land, the gold dog's
+  toughness (3, at least eight treats), the music ("30 - Ruins") and the top bar's metal
+  frame.
+
 ### The shop
 
 - **Decided (owner, December 2026).** Coins buy what is kept for good on the player's profile
@@ -731,3 +754,5 @@ Kept as close to the owner's words as possible, newest last, so none is forgotte
   monsters, more "?" roads, and a rest and a shop on the road, and added: "Meget større med det
   hele. Flere landskabsatyper hvor forskellige monstre lever i deres miljø etc." Much bigger,
   all of it: more kinds of landscape, where different monsters live in their own surroundings.)
+- We need more chapters. Just get going and make all of it. ("Vi skal have flere kapitler.
+  Bare gå i gang med at lave det hele." Built: chapter 3, the gold dog.)
