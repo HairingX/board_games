@@ -418,15 +418,27 @@ objects, which the engine makes cheap to vary. More free art packs can be added 
   typeface made for children who are learning to read, with the one-storey "a" and "g" they
   learn in school, such as Andika (SIL, free under the Open Font License, with æ, ø and å). The
   app around the games keeps its printed-card look. The pack's pixel font is used only for a
-  short decorative word, if at all, as it draws some letters poorly. To be shown to the owner
-  before it is built.
+  short decorative word, if at all, as it draws some letters poorly.
+- **Decided (owner, December 2026: "Ja til alle anbefalinger", `docs/regnespil-whole.md` F11),
+  built.** Andika on every pixel screen (the fight, map, chest, shop, films and the chapter's
+  end) and in every sum and answer, the level step's examples too; the setup and the level
+  step, which grown-ups read, keep the app's fonts. Sizes are tokens: at least 18 px to read,
+  22 px on tabs and buttons, and the sum as large as its room allows while the widest sums of
+  levels 1–14 stay on one line (Andika is about an eighth wider than EB Garamond, so at the old
+  fixed size a third of level 8's sums took two lines). Its figures are lining and all one
+  width; the root's sign (√) is not in Fontsource's files and is drawn by the phone's own font.
+- **Decided (owner, `docs/regnespil-whole.md` F5, F12 and G), built.** The tick, cross, arrow and
+  bolt are pixel signs in the pack's style (`PixelIcon.tsx`), never text glyphs or emoji; yellow
+  means a close answer and nothing else, gold has its own token for coins, prices and the map's
+  marker, a choice is ringed in white with a tick, and the answers' bevel has its own shade
+  tokens.
 
 ## 10. Open decisions
 
 1. Built: attack and defence, two to attack and one to defend; to tune once played.
 2. The order of work: overlays (sheets and dialogs), the design review, the party, the fight
    screen, the monster engine.
-3. A typeface for children's reading (section 9).
+3. Decided and built: Andika, a typeface for children's reading (section 9).
 4. Mood-following music (section 8).
 5. Decided (owner): the story is _Fyrtøjet_ (`docs/regnespil-story.md`, concept A); its first
    chapter is built. The later chapters are still the proposal's.
@@ -503,6 +515,10 @@ refined how the four are built, and the owner accepted every recommendation (mar
    apart; nothing is animated while the sum waits (`sniffAway` in `tasks.ts`, `Aids` in
    `battle.ts`, given with `startFight(lives, plan, { gear, wounds, aids })`, one sniff for
    whatever gives it, back after "Prøv igen"); the answer gone is saved with the fight.
+   **The choices taken in turn built for chests**, as the owner accepted with
+   `docs/regnespil-whole.md` F9: the game's one chooser, `ChooseOne.tsx`, the chooser's face on
+   top, the choices going round the players by `chooserOf`; the crystal rock and the take-home
+   are to use it too.
 9. Built (owner's decision, December 2026): **the film resumes at the shot it was left on**,
    rather than from its start, the title card not shown again (`filmSave.ts`); the chapter's
    end's film too, and once seen, the end shows at once.
@@ -528,8 +544,8 @@ klip"), and they are built (`CLAUDE.md`):
    tinderbox's flame, the chapter's number and name, and the pack's "Secret4" jingle: the "once
    upon a time" moment. Since the whole review (`docs/regnespil-whole.md`, section C) it also
    shows the chapter's boss as a dark shape and seven pips for the chapters, those cleared lit
-   in gold and this one glowing, the number in `--pixel-gold` and the name in the app's sans
-   until Andika comes.
+   in gold and this one glowing, the number in `--pixel-gold` and the name in Andika, as
+   every pixel screen's text.
 3. Built: **the music marking the fight**: the fight's music starting on the film's last cut,
    and the fight going on with it.
 

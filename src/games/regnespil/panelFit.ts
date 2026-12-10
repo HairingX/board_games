@@ -18,8 +18,8 @@ export const panel = {
   around: 114,
   /** The sum: its room (`--pixel-sum-room`) and width, and its size when dotted. */
   sum: { room: 71, width: 337, line: 38.4, gap: 4 },
-  /** The widths of the dotted sum's figures (all as wide), operators, space and "?". */
-  glyph: { digit: 19.71, operator: 23.35, space: 8.65, ask: 14.94 },
+  /** The widths of the dotted sum's figures (all as wide), operators, space and "?", in Andika. */
+  glyph: { digit: 23.25, operator: 22.5, space: 10.31, ask: 20.44 },
   /** A dot and the gap between two (`--pixel-dot`, `--pixel-dot-gap`). */
   dot: { size: 7, gap: 2 },
   /** An answer's height, never less, for a child's thumb. */

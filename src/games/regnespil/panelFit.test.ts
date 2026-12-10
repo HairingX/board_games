@@ -60,9 +60,9 @@ describe('the fight’s panel', () => {
       expect(widest).toBeLessThanOrEqual(panel.sum.width);
     }
     // Never narrower than the built app sets it: "2 + 1 = ?" at the first level, its three
-    // columns of dots, measured 209.9 px wide, is taken a space wider.
+    // columns of dots, measured 215.25 px wide in Andika, is taken a space wider.
     const first = countingAt(1);
-    const measured = 209.9;
+    const measured = 215.25;
     if (first !== undefined) {
       expect(dottedWidth([2, '+', 1], first) - measured).toBeGreaterThanOrEqual(0);
       expect(dottedWidth([2, '+', 1], first) - measured).toBeLessThan(panel.glyph.space + 1);

@@ -1,6 +1,8 @@
 @import '@fontsource-variable/plus-jakarta-sans';
 @import '@fontsource-variable/eb-garamond';
 @import '@fontsource/cormorant-sc/600.css';
+@import '@fontsource/andika/400.css';
+@import '@fontsource/andika/700.css';
 
 /*
  * The design tokens: every colour, size, space and curve the app uses is named here once.
@@ -15,6 +17,11 @@
   --font-body: 'Plus Jakarta Sans Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-display: 'EB Garamond Variable', Georgia, 'Times New Roman', serif;
   --font-small-caps: 'Cormorant SC', var(--font-display);
+  /*
+   * Andika, made for children learning to read, with the one-storey "a" and "g" they learn in
+   * school: Regnespil's own screens and every sum. Its figures are lining and all as wide.
+   */
+  --font-child: 'Andika', var(--font-body);
 
   /* Colours. --bg matches appMeta.background in src/appMeta.ts, which the phone shows. */
   --bg: light-dark(#f4efe6, #16121a);
@@ -225,8 +232,6 @@
   /* How long a coin takes to turn once, lying to be picked up, and to fly up to the purse. */
   --duration-coin-spin: 600ms;
   --duration-coin-fly: 650ms;
-  /* How long one beat of the combo's pulse lasts, when the next stroke is a power stroke. */
-  --duration-ready: 700ms;
   /* A step on the map bouncing under its arrow, and treasures rising from a chest. */
   --duration-beckon: 900ms;
   --duration-rise: 500ms;
@@ -278,22 +283,43 @@
   /* The gold hall's lanterns gone out, a dusky violet, for the gold dog's dark. */
   --pixel-gloom: #6b6491;
   --pixel-good: #8fdc8f;
+  /* How an answer went: right, close and far off. Yellow means close and nothing else. */
   --pixel-close: #f2c94c;
-  /* Gold: coins, prices, seals and a chapter's number; and a shape still to come, in the dark. */
-  --pixel-gold: #eda843;
+  /* A shape still to come, in the dark, as the next boss on a chapter's title card. */
   --pixel-shape: #453c4f;
   --pixel-bad: #f29a80;
   --pixel-life: #e43b44;
   /*
    * Gnister, the spark tunnel: its panel a deep violet and its answers violet, never yellow,
-   * which means "close"; the fuse's cord, and the sparks' glow in the jar.
+   * which means "close"; and the fuse's cord.
    */
   --pixel-panel-spark: #2b2445;
   --pixel-spark: #6e4fc0;
   --pixel-spark-light: #a48ae8;
   --pixel-spark-dark: #43307e;
   --pixel-fuse: #d9a066;
-  --pixel-spark-glow: #ffd36e;
+  /*
+   * Gold, for coins, prices, seals and a chapter's number, in the light tone of the pack's
+   * coin; never for an answer.
+   */
+  --pixel-gold: #ffad5d;
+  /* The ring round whatever is chosen, with a tick. */
+  --pixel-pick: #ffffff;
+  /* The chunky bevel of a coloured button whatever its colour: its shaded foot and lit top. */
+  --pixel-shade: rgb(0 0 0 / 25%);
+  --pixel-shine: rgb(255 255 255 / 25%);
+  /*
+   * Type on the pixel screens, for children: a label or a line to read, a tab or a button's
+   * word, and an answer. A sum is as large as its room allows (`cqi`, the width of the task it
+   * stands in) while the widest sums of levels 1–14 keep to one line in Andika, about 7.6 of
+   * its ems; only level 15's longest sums take two.
+   */
+  --pixel-text-label: 1.125rem;
+  --pixel-text-button: 1.375rem;
+  --pixel-text-answer: 2.2rem;
+  --pixel-text-sum: min(3.6rem, 13cqi);
+  /* A pixel of the game's own icons (✓, ✗, the arrow and the bolt), at a whole scale. */
+  --pixel-icon-cell: 3px;
   /* The shade on the hand that points the way, the first time. */
   --pixel-hand-shade: #c4ae96;
   /*

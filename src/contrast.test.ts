@@ -132,26 +132,41 @@ describe('every game’s colours', () => {
   });
 });
 
-describe('the spark tunnel’s colours', () => {
-  const none = { card: '#000000', accent: '#000000' };
+/*
+ * The adventure's own screens are always dark, in the pack's colours: their words and signs keep
+ * 4.5 : 1 on the grounds they stand on, and a choice's white ring stands out at 3 : 1, as a
+ * control's outline must.
+ */
+describe('the adventure’s colours', () => {
+  const pixel = (name: string) => colourOf(name, 0, { card: '#000000', accent: '#000000' });
+
   it.each([
+    ['--pixel-text', '--pixel-backdrop'],
+    ['--pixel-text', '--pixel-panel-attack'],
+    ['--pixel-text', '--pixel-panel-defend'],
+    ['--pixel-gold', '--pixel-backdrop'],
+    ['--pixel-gold', '--pixel-panel'],
+    ['--pixel-good', '--pixel-panel-attack'],
+    ['--pixel-bad', '--pixel-panel-attack'],
+    ['--pixel-ink', '--pixel-good'],
+    ['--pixel-ink', '--pixel-close'],
+    ['--pixel-ink', '--pixel-bad'],
     ['--pixel-text', '--pixel-panel-spark'],
     ['--pixel-text', '--pixel-spark'],
-    ['--pixel-spark-glow', '--pixel-panel-spark'],
-    ['--pixel-ink', '--pixel-spark-glow'],
-  ] as const)('keep %s on %s at 4.5 : 1', (text, ground) => {
-    expect(contrast(colourOf(text, 0, none), colourOf(ground, 0, none))).toBeGreaterThanOrEqual(
-      4.5,
-    );
+    ['--pixel-gold', '--pixel-panel-spark'],
+    ['--pixel-ink', '--pixel-gold'],
+  ])('keep %s on %s at 4.5 : 1', (text, ground) => {
+    expect(contrast(pixel(text), pixel(ground))).toBeGreaterThanOrEqual(4.5);
   });
-});
 
-describe('the adventure’s pixel colours', () => {
-  const any = { card: '#000000', accent: '#000000' };
-  it.each([
-    ['--pixel-gold', '--pixel-backdrop'],
-    ['--pixel-text', '--pixel-backdrop'],
-  ] as const)('keep %s readable on %s', (text, ground) => {
-    expect(contrast(colourOf(text, 0, any), colourOf(ground, 0, any))).toBeGreaterThanOrEqual(4.5);
+  it.each([['--pixel-panel'], ['--pixel-backdrop'], ['--pixel-panel-attack']])(
+    'ring a choice in --pixel-pick at 3 : 1 on %s',
+    (ground) => {
+      expect(contrast(pixel('--pixel-pick'), pixel(ground))).toBeGreaterThanOrEqual(3);
+    },
+  );
+
+  it('keep gold apart from close, so yellow means close and nothing else', () => {
+    expect(token('--pixel-gold')).not.toBe(token('--pixel-close'));
   });
 });

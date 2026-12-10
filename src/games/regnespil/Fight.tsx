@@ -29,6 +29,7 @@ import {
 import { hud, topFrames, weaponPictures } from './art';
 import { Hearts } from './Hearts';
 import { heroFaces } from './heroes';
+import { PixelIcon } from './PixelIcon';
 import {
   aftermath,
   answerBeat,
@@ -1062,7 +1063,7 @@ export function Fight({
             <p className="rs-stakes">
               {view.threat ? (
                 <span className="rs-stake" data-good="true" aria-label={t.stakeDodge(called.its)}>
-                  <span aria-hidden="true">✓</span>
+                  <PixelIcon icon="right" />
                   <img src={hud.guard} alt="" className="rs-stake-guard" />
                 </span>
               ) : (
@@ -1077,9 +1078,9 @@ export function Fight({
                         : t.stakeRight(called.the)
                   }
                 >
-                  <span aria-hidden="true">✓</span>
+                  <PixelIcon icon="right" />
                   <img src={weapon} alt="" className="rs-stake-weapon" />
-                  <span aria-hidden="true">→</span>
+                  <PixelIcon icon="to" />
                   {shown.shield > 0 ? (
                     <Cutout picture={guarding.stake} />
                   ) : (
@@ -1089,13 +1090,13 @@ export function Fight({
               )}
               {view.hungry ? (
                 <span className="rs-stake" data-good="false" aria-label={t.stakeFed(called.the)}>
-                  <span aria-hidden="true">✗</span>
+                  <PixelIcon icon="wrong" />
                   <img src={monster.face.calm} alt="" className="rs-stake-foe" />
                   <span aria-hidden="true">+{formatNumber(locale, 1)}</span>
                 </span>
               ) : (
                 <span className="rs-stake" data-good="false" aria-label={t.stakeWrong(cost / 2)}>
-                  <span aria-hidden="true">✗</span>
+                  <PixelIcon icon="wrong" />
                   <img src={hud.heartIcon} alt="" className="rs-stake-heart" />
                   <span aria-hidden="true">
                     {cost === 1 ? '−½' : `−${formatNumber(locale, cost / 2)}`}

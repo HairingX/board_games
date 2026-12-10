@@ -3,6 +3,7 @@ import { rewards } from './battle';
 import {
   ahead,
   chestAt,
+  chooserOf,
   copperChapter,
   filmSeen,
   fightWon,
@@ -211,5 +212,16 @@ describe('the journey through the first chapter', () => {
     expect(reviveJourney({ ...saved, done: ['månen'] })).toEqual(startJourney(saved.seed));
     const resting = { ...saved, at: 'bål', scene: 'rest', wounds: 4 };
     expect(reviveJourney(resting)).toEqual(resting);
+  });
+});
+
+describe('chooserOf', () => {
+  it('lets the choices go round the players, by the treasures taken so far', () => {
+    const players = ['Ida', 'Bo', 'Mila'];
+    expect(chooserOf(startJourney(1), players)).toBe(0);
+    expect(chooserOf({ treasures: ['heartJar'] }, players)).toBe(1);
+    expect(chooserOf({ treasures: ['heartJar', 'powerRing', 'guardCharm'] }, players)).toBe(0);
+    // One alone always chooses.
+    expect(chooserOf({ treasures: ['heartJar', 'powerRing'] }, ['Ida'])).toBe(0);
   });
 });

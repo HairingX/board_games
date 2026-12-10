@@ -13,12 +13,14 @@ import { Gnister } from './Gnister';
 import { dogAlong, lighterOf } from './gnister';
 import { films, restFilm, type Shot } from './film';
 import { Film } from './Film';
+import { heroFaces } from './heroes';
 import { fightSaveKey, reviveFight, seeds, type SavedFight } from './fightSave';
 import { filmPlaceOf, filmSaveKey, leftAt, reviveFilmLeft } from './filmSave';
 import {
   adventureKey,
   afterEnd,
   chapterOf,
+  chooserOf,
   nextChapter,
   pedlarLeft,
   rested,
@@ -363,12 +365,20 @@ export default function Regnespil({ players, saveKey, place, go }: GameProps) {
             aside={aside}
           />
         );
-      case 'chest':
+      case 'chest': {
+        // Choices go round the players: whose turn it is chooses, with their own weapon shown.
+        const chooser = chooserOf(current, players);
+        const theirs = settings[chooser] as PlayerSettings;
         return (
           <Chest
             key={current.at}
             offers={screen.offers}
-            weapon={weaponPictures[(settings[0] as PlayerSettings).weapon]}
+            chooser={{
+              name: (players[chooser] as Profile).name,
+              face: heroFaces[theirs.hero],
+              weapon: weaponPictures[theirs.weapon],
+            }}
+            land={land}
             hand={toTeach('chest').length > 0}
             onOpen={() => {
               toTeach('chest').forEach((index) => {
@@ -382,6 +392,7 @@ export default function Regnespil({ players, saveKey, place, go }: GameProps) {
             aside={aside}
           />
         );
+      }
       case 'rest':
         return (
           <Film

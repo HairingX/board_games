@@ -698,7 +698,8 @@ game builds on them, and everything must stay smooth on a phone.
   `Magic/Circle` and `Magic/Spark`) burst over the trees for a while (`celebration` in
   `beats.ts`); no flag in the hand, which looked stiff held still, and no gravestone, not for
   the youngest. The coins are picked up, as the owner asked, since children love
-  taking money: each lands as a button (`coinSpots`, far enough apart for a finger) and,
+  taking money: each lands as a button (`coinSpots`), its hit area at least `--touch` and
+  allowed to overlap its neighbours', as each coin is shared out whoever taps it, and,
   tapped, flashes and flies up into its player's purse with the pack's "Coin2", the purse's
   count bouncing as it grows. Each player has a purse of their own, kept for good on their
   profile (`coins` in `players.ts`), shown on the setup too. Coins are few, as the owner
@@ -744,7 +745,8 @@ game builds on them, and everything must stay smooth on a phone.
     smaller, in the sum's own room (`--pixel-sum-room`), so the panel keeps its height from
     sum to sum and level to level.
   - The panel is fitted, as the quiz's card is: `panelFit.ts` holds the panel as measured in
-    the built app with the hand, the dots and the dog's face all in it, and its test checks
+    the built app with the hand, the dots and the dog's face all in it, the dotted sum's
+    glyphs as Andika sets them, and its test checks
     that the stage keeps its pixels at one and a half times on a 375 × 667 phone, installed
     under the status bar too, at two on 375 × 812, that every counting level's sum fits one
     line with its dots, the sum with its dots stays in its room (at most 88 px), and the
@@ -770,7 +772,8 @@ game builds on them, and everything must stay smooth on a phone.
   row light the player's weapon on a plate in the scene's corner (`powerAfter`, three): the
   third is a power stroke, two crossing cuts that take two lives (`powerStroke`), or, if the
   third was a dodge, the next stroke is. A close answer keeps the combo; only one far off
-  breaks it, as the research warns against streaks that are easily lost.
+  breaks it, as the research warns against streaks that are easily lost. With the next stroke
+  a power stroke, the plate glows steadily, never pulsing, as nothing moves while a sum waits.
 - While a sum to attack is thought over, the monster walks slowly up to the hero, its life
   bar going with it, at the player's own pace (`pace.ts`: three times their usual time over
   their last five sums, and at least 15 seconds), as agreed. At Let and Mellem it roars
@@ -846,8 +849,8 @@ game builds on them, and everything must stay smooth on a phone.
     chapter's boss as a dark shape (its sprite as a mask in `--pixel-shape`; `bossOf`, the boss
     the chapter wins over), over a row of seven pips for the story's chapters (those cleared
     lit in `--pixel-gold`, this one glowing), so it reads without words, and then the
-    chapter's number in gold and its name in the app's sans, never EB Garamond on the dark
-    screens (Andika once the pixel screens' typeface comes) ("Kapitel 1", "Kobberhunden";
+    chapter's number in gold and its name in Andika, the pixel screens' typeface, never EB
+    Garamond on the dark screens ("Kapitel 1", "Kobberhunden";
     `chapterName` in `text.ts`, by the chapter's id, its number from `chapters`), fading in and
     out, with the pack's "Secret4" jingle rising to a
     sparkle (`sting`), told to screen readers as "Kapitel 1: Kobberhunden". A film the app
@@ -868,11 +871,17 @@ game builds on them, and everything must stay smooth on a phone.
     with a bone; a right answer throws it one, which it catches with a heart; a close one flies
     past as it leaps aside; at the last it spins for joy, barks and runs to the heroes, and
     stays their friend. No flag falls.
-  - Its chest (`Chest.tsx`): tapped, it springs open with a jingle and offers the treasures
-    the heroes do not have, the same from the journey's seed, each with the pack's icon, what
-    it does as pictures (with the chooser's own weapon), and its name and what it does in
-    words; one is picked, and can be changed, until "Tag …" with a tick takes it, kept for the
-    rest of the journey (`treasures.ts`): the heart jar (a heart more), the power ring (a power
+  - Its chest (`Chest.tsx`), its top bar in the land's frame as the map's and the shop's:
+    tapped, it springs open with a jingle and stands smaller, at the pack's own size, so the
+    choice fits a low phone, and offers the treasures the heroes do not have, the same from the
+    journey's seed, on the game's one chooser (`ChooseOne.tsx`, which the crystal rock and the
+    chapter's take-home are to use too, `docs/regnespil-whole.md` F9): the chooser's hero's face
+    over a column of full-width rows, each the pack's icon, its name, what it does as pictures
+    (with the chooser's own weapon) and what it does in words; one is picked, ringed in white
+    with a tick (`--pixel-pick`), and can be changed, until "Tag …" with a tick takes it, kept
+    for the rest of the journey. Choices go round the players, as the owner accepted
+    (`chooserOf` in `journey.ts`, by the treasures taken so far), so each chest is the next
+    player's. The treasures (`treasures.ts`): the heart jar (a heart more), the power ring (a power
     stroke after two right in a row) and the guard charm (the first blow in each fight that
     would cost hearts glances off, in a golden glow, its icon by the hearts greying once used).
     The gold pouch (each coin worth two) is kept out of chests (`inChests`) until there is a
@@ -901,7 +910,7 @@ game builds on them, and everything must stay smooth on a phone.
     the players always see where they are (drawn twice their size the heroes were too big, the
     owner found), and pips over it for the steps done and left, the last the boss's portrait. As the owner asked, the roads the heroes can take now stand out,
     dotted larger in white (earth further on, light sand where they walked), and what waits at
-    their ends hops, under a yellow marker pointing down at it (`markOver`); tapped, with a
+    their ends hops, under a gold marker pointing down at it (`markOver`); tapped, with a
     sound, the heroes walk there. No ring marks a step, which the owner took for where the
     heroes stood. At a fork the main road goes on to one fight, and a detour leads past a
     tougher monster (drawn twice its size) to a chest, seen on the map at its end, and
@@ -1026,11 +1035,27 @@ game builds on them, and everything must stay smooth on a phone.
   name of the player whose turn it is over their hero lie in the scene. Below, the battle
   panel to the bottom of the screen: a tab saying what the player does ("Angreb", with their
   own weapon), the stakes as pictures (✓ the weapon hitting the monster, ✗ the hearts it
-  costs), the sum in the middle, and the answers low, where the thumbs are, as the pack's
-  chunky buttons. Defending, the tab is "Forsvar" in blue, with a shield, and the stakes ✓ the
+  costs; the tick, cross, arrow and bolt drawn once as pixel signs in the pack's style,
+  `PixelIcon.tsx`, never text glyphs or emoji, as ⚡ is a colour emoji on an iPhone), the sum
+  in the middle, and the answers low, where the thumbs are, as the pack's chunky buttons, their
+  bevel `--pixel-shade` and `--pixel-shine` whatever their colour. Defending, the tab is "Forsvar" in blue, with a shield, and the stakes ✓ the
   shield, ✗ the hearts the blow costs. The whole panel shows which, as the owner asked: dark
   red with orange answers to attack, dark blue with blue answers to defend
   (`--pixel-panel-attack`, `--pixel-panel-defend`).
+- The game's own screens (the fight, map, chest, shop, films and the chapter's end, all
+  `.rs-fight`) and every sum and answer wherever shown, the level step's examples too, are in
+  Andika, as the owner decided (December 2026): a typeface for children learning to read, with
+  the one-storey "a" and "g" they learn in school (`--font-child`); the setup and the level
+  step, which grown-ups read, keep the app's fonts. Its sizes are tokens: at least 18 px to
+  read (`--pixel-text-label`), 22 px on tabs and buttons (`--pixel-text-button`), the answers
+  (`--pixel-text-answer`), and the sum as large as its task's width allows
+  (`--pixel-text-sum`, `13cqi` at most 3.6rem), so the widest sums of levels 1–14 keep to one
+  line on a 375 px phone; only level 15's longest take two, balanced, as they did before.
+  Andika's figures are lining and all one width; the Fontsource files hold no √, so a root's
+  sign is drawn by the phone's own font. Colours keep one meaning each: yellow
+  (`--pixel-close`) is a close answer and nothing else, gold (`--pixel-gold`, the pack's coin's
+  tone) is coins, prices, the map's marker and a chapter's number, and white
+  (`--pixel-pick`) rings what is chosen, each pair checked in `src/contrast.test.ts`.
 - An answer is a moment of hope, as the owner asked: choosing one plays a soft tap and the
   button only shows as chosen, while the hero shouts and runs at the monster (or, defending,
   the monster cries out and runs at the hero); only as they reach it (`charge.out`) does it
@@ -1351,7 +1376,9 @@ gradients, glow or glass.
   theme for every game (`--paper`, `--pad`), as the owner chose for a dark car at night, with
   the quiet inks on it darker there (`--pad-quiet`, `--game-accent-ink`) to keep 4.5:1.
 - Type: EB Garamond for headings and card text, Cormorant SC for small-caps labels, Plus
-  Jakarta Sans for the app's own text, all bundled with Fontsource so they work offline.
+  Jakarta Sans for the app's own text, and Andika (`--font-child`) on Regnespil's own pixel
+  screens and in its sums, for children learning to read; all bundled with Fontsource so they
+  work offline.
 - Each game has a card colour and an accent for its fine lines (`colors` in
   `src/lib/games.tsx`), set as `--game`, `--game-accent` and `--on-game`; buttons and tiles use
   them. Whatever is chosen is marked with `--game-chosen`, the game's colour in the
