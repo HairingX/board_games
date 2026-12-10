@@ -3,8 +3,6 @@ import croneFace from '../../../assets/ninja-adventure/Actor/Character/OldWoman/
 import leaf from '../../../assets/ninja-adventure/FX/Particle/Leaf.png';
 import rays from '../../../assets/ninja-adventure/FX/Environment/Raylight.png';
 import fire from '../../../assets/ninja-adventure/FX/Particle/Fire.png';
-import whiteDog from '../../../assets/ninja-adventure/Actor/Animal/DogBlack/SpriteSheetWhite.png';
-import goldDogSheet from '../../../assets/ninja-adventure/Actor/Animal/DogYellow/SpriteSheet.png';
 import camp from '../../../assets/ninja-adventure/Backgrounds/Tilesets/tileset_camp.png';
 import raccoon from '../../../assets/ninja-adventure/Actor/Monster/Racoon/SpriteSheet.png';
 import stick from '../../../assets/ninja-adventure/Items/Weapons/Stick/SpriteInHand.png';
@@ -20,8 +18,6 @@ import type {
   Thing,
   View,
 } from '../../lib/scene/scene';
-import silverFace from '../../../assets/ninja-adventure/Actor/Animal/DogBlack/FacesetWhite.png';
-import goldFace from '../../../assets/ninja-adventure/Actor/Animal/DogYellow/Faceset.png';
 import { millAt, waterfall } from './cave';
 import {
   benchAt,
@@ -29,26 +25,18 @@ import {
   foeAt,
   heroAt,
   puff,
+  sheetOf,
   slimeAt,
   slimeSplash,
   tinderGlint,
   type Sign,
 } from './clearing';
 import { mining, slab, tinderAt } from './deep';
-import { forest, forestSheets, holeAt, sceneries, type Scenery } from './forest';
+import { dogs, type Companion } from './companions';
+import { forest, forestSheets, holeAt } from './forest';
 import type { Hero } from './heroes';
-import type { ChapterId } from './journey';
-import {
-  copperDog,
-  copperDogSize,
-  dogFrames,
-  goldDog,
-  goldDogSize,
-  goldFrames,
-  silverDog,
-  silverDogSize,
-  silverFrames,
-} from './monsters';
+import { sceneries, type Camp, type Scenery } from './lands';
+import { copperDog, goldDog, silverDog } from './monsters';
 import type { sounds } from './sounds';
 
 /*
@@ -183,11 +171,15 @@ const single = (
 });
 
 const nature = size(384, 336);
-const dogs = {
-  copper: [clearingSheets.dog, cut(0, 0, 18, 16), size(36, 16)],
-  silver: [whiteDog, cut(0, 0, 18, 17), size(36, 17)],
-  gold: [goldDogSheet, cut(0, 0, 21, 17), size(42, 17)],
-} as const;
+
+/** A story dog's first frame, as a picture, `look` as `single` takes it. */
+const dogPicture = (dog: Companion, look: { zoom?: number; dark?: boolean } = {}): Picture =>
+  single(
+    sheetOf(dog.sheet),
+    cut(0, 0, dog.big.width, dog.big.height),
+    size(dog.big.width * dog.big.frames, dog.big.height),
+    look,
+  );
 
 /**
  * The pictures in the bubbles: the hollow tree, as it stands in the forest with the hole at its
@@ -206,10 +198,10 @@ const pictures = {
   down: { arrow: 'down' },
   on: { arrow: 'on' },
   flame: single(fire, cut(24, 0, 8, 12), size(96, 12), { zoom: 3 }),
-  copper: single(...dogs.copper),
-  copperBig: single(...dogs.copper, { zoom: 2 }),
-  silver: single(...dogs.silver, { zoom: 3, dark: true }),
-  gold: single(...dogs.gold, { zoom: 4, dark: true }),
+  copper: dogPicture(dogs.copper),
+  copperBig: dogPicture(dogs.copper, { zoom: 2 }),
+  silver: dogPicture(dogs.silver, { zoom: 3, dark: true }),
+  gold: dogPicture(dogs.gold, { zoom: 4, dark: true }),
   bone: single(clearingSheets.bone, cut(0, 0, 7, 12), size(7, 12)),
   heart: single(clearingSheets.heart, cut(0, 0, 14, 13), size(14, 13)),
 } satisfies Record<string, Picture>;
@@ -252,9 +244,9 @@ function heroes(
 /** The copper dog as it stands in its fight, facing the heroes. */
 const dogAt = foeAt(copperDog);
 const dog = (doing: Partial<Figure>): Figure =>
-  figure('dog', dogAt, 'left', {
-    big: dogFrames,
-    size: copperDogSize,
+  figure(dogs.copper.sheet, dogAt, 'left', {
+    big: dogs.copper.big,
+    size: dogs.copper.size,
     doing: 'standing',
     ...doing,
   });
@@ -643,8 +635,8 @@ const onHole: View = { x: holeAt.x + 8, y: holeAt.y + 10, zoom: 3 };
 /** The dog as the heroes' friend, its own size, by the hole. */
 const friendAt = { x: holeAt.x - 2, y: holeAt.y + 20 };
 const friend = (doing: Partial<Figure>): Figure =>
-  figure('dog', friendAt, 'up', {
-    big: dogFrames,
+  figure(dogs.copper.sheet, friendAt, 'up', {
+    big: dogs.copper.big,
     doing: 'standing',
     ...doing,
   });
@@ -774,7 +766,7 @@ const inCave = (
 /** Where the copper dog, the heroes' friend, stands in the cave: before them, at their feet. */
 const pal = { x: heroAt.x - 22, y: heroAt.y + 16 };
 const copperFriend = (doing: Partial<Figure>): Figure =>
-  figure('dog', pal, 'right', { big: dogFrames, doing: 'standing', ...doing });
+  figure(dogs.copper.sheet, pal, 'right', { big: dogs.copper.big, doing: 'standing', ...doing });
 
 /** How far above the stage the heroes fall from, through the hole in the cave's roof. */
 const fallFrom = -110;
@@ -931,9 +923,9 @@ export const cavePrologue: readonly Shot[] = [
 /** The silver dog by the mill wheel, the heroes' friend now, facing them. */
 const silverAt = foeAt(silverDog);
 const silver = (doing: Partial<Figure>): Figure =>
-  figure('silverDog', silverAt, 'left', {
-    big: silverFrames,
-    size: silverDogSize,
+  figure(dogs.silver.sheet, silverAt, 'left', {
+    big: dogs.silver.big,
+    size: dogs.silver.size,
     doing: 'standing',
     ...doing,
   });
@@ -942,7 +934,7 @@ const silver = (doing: Partial<Figure>): Figure =>
 const goldBubble: Bubble = {
   at: 0.4,
   lasts: 2.8,
-  speaks: silverFace,
+  speaks: dogs.silver.face,
   reveal: 0.7,
   // Only the next chapter's goal: the tinderbox's flame is the gold dog's to show at its end.
   pictures: [pictures.down, { ...pictures.gold, zoom: 3 }],
@@ -1228,10 +1220,10 @@ export const tumbledBack: readonly Shot[] = [
 ];
 
 /**
- * A place of the deep halls below the silver hall, as the camera shows it, in its own light or
- * the one given; the gold hall with its lanterns burning.
+ * A place, as the camera shows it, in its own light or the one given: the deep halls below the
+ * silver hall, the gold hall with its lanterns burning, and every land's campfire.
  */
-const inDeep = (
+const inPlace = (
   place: Scenery,
   figures: readonly Figure[],
   effects: readonly Effect[],
@@ -1273,11 +1265,11 @@ const downStairs = { x: stairsAt.x + 4 - heroAt.x, y: stairsAt.y + 4 - heroAt.y 
  */
 const silverWaving = (at: number): Figure =>
   figure(
-    'silverDog',
-    { x: stairsAt.x + stairs.width, y: stairsAt.y + stairs.height - silverFrames.height },
+    dogs.silver.sheet,
+    { x: stairsAt.x + stairs.width, y: stairsAt.y + stairs.height - dogs.silver.big.height },
     'right',
     {
-      big: silverFrames,
+      big: dogs.silver.big,
       acts: [0.8, 1.6, 2.4].map((after) => ({ kind: 'cheer' as const, at: at + after })),
       ...sign('heart', at + 0.6),
     },
@@ -1325,7 +1317,7 @@ export const goldPrologue: readonly Shot[] = [
     seconds: 4.8,
     tells: 'stairs',
     scene: (at, party) =>
-      inDeep(
+      inPlace(
         'halls',
         [
           ...heroes(
@@ -1366,7 +1358,7 @@ export const goldPrologue: readonly Shot[] = [
     seconds: 4.8,
     tells: 'glow',
     scene: (at, party) =>
-      inDeep(
+      inPlace(
         'halls',
         [
           ...heroes(
@@ -1392,7 +1384,7 @@ export const goldPrologue: readonly Shot[] = [
     seconds: 4.2,
     tells: 'squeak',
     scene: (at, party) =>
-      inDeep(
+      inPlace(
         'halls',
         [
           ...heroes(
@@ -1427,9 +1419,9 @@ export const goldPrologue: readonly Shot[] = [
 /** The gold dog in the gold hall, the heroes' friend now, facing them. */
 const goldAt = foeAt(goldDog);
 const gold = (doing: Partial<Figure>): Figure =>
-  figure('goldDog', goldAt, 'left', {
-    big: goldFrames,
-    size: goldDogSize,
+  figure(dogs.gold.sheet, goldAt, 'left', {
+    big: dogs.gold.big,
+    size: dogs.gold.size,
     doing: 'standing',
     ...doing,
   });
@@ -1455,7 +1447,7 @@ const goldView: View = { x: 120, y: 60, zoom: 2 };
 const tinderBubble: Bubble = {
   at: 0.4,
   lasts: 2.6,
-  speaks: goldFace,
+  speaks: dogs.gold.face,
   reveal: 0.7,
   pictures: [pictures.on, pictures.flame],
 };
@@ -1472,7 +1464,7 @@ export const goldEpilogue: readonly Shot[] = [
     seconds: 4.4,
     tells: 'calm',
     scene: (at, party) =>
-      inDeep(
+      inPlace(
         'goldHall',
         [
           ...heroes(
@@ -1511,7 +1503,7 @@ export const goldEpilogue: readonly Shot[] = [
     seconds: 5.2,
     tells: 'tinderbox',
     scene: (at, party) =>
-      inDeep(
+      inPlace(
         'goldHall',
         [
           ...heroes(
@@ -1598,7 +1590,7 @@ export const slidBack: readonly Shot[] = [
     tells: 'lever',
     scene: (at, party) => {
       const spots = [heroAt, ...benchAt(party.length - 1)].slice(0, party.length);
-      return inDeep(
+      return inPlace(
         'halls',
         [
           ...heroes(
@@ -1632,7 +1624,7 @@ export const slidBack: readonly Shot[] = [
     seconds: 2.8,
     tells: 'slid',
     scene: (at, party) =>
-      inDeep(
+      inPlace(
         'halls',
         [
           ...heroes(
@@ -1663,18 +1655,6 @@ export const slidBack: readonly Shot[] = [
     ],
   },
 ];
-
-/**
- * Each chapter's films: the one before it, the one at its end, and the one that sends the heroes
- * back from a stretch's end.
- */
-export const films: Readonly<
-  Record<ChapterId, { prologue: readonly Shot[]; epilogue: readonly Shot[]; back: readonly Shot[] }>
-> = {
-  copper: { prologue, epilogue, back: tumbledBack },
-  silver: { prologue: cavePrologue, epilogue: caveEpilogue, back: washedAway },
-  gold: { prologue: goldPrologue, epilogue: goldEpilogue, back: slidBack },
-};
 
 /** How long a film lasts, in seconds. */
 export const filmLength = (shots: readonly Shot[]) =>
@@ -1717,23 +1697,18 @@ const byTheFire: View = { x: 56, y: 82, zoom: 2 };
 export const resting = { sleep: 3.4, wake: 2.6 } as const;
 
 /**
- * The campfire's scene: the forest at night, the cave, or the ember cavern at night, the fire
- * burning between the heroes.
+ * The campfire's scene: the land's camp at night, the fire burning between the heroes, leaves
+ * drifting through it in the forest.
  */
 function byFire(
-  chapter: ChapterId,
+  camp: Camp,
   figures: readonly Figure[],
   effects: readonly Effect[],
   camera: Camera,
 ): Scene {
   const fire = campfire(restAt);
-  const burning = [...fire.flames, ...effects];
-  const place =
-    chapter === 'copper'
-      ? stage(figures, burning, camera, 'night')
-      : chapter === 'silver'
-        ? inCave(figures, burning, camera, 'cave')
-        : inDeep('embers', figures, burning, camera, 'night');
+  const burning = [...fire.flames, ...effects, ...(camp.leaves ? leaves : [])];
+  const place = inPlace(camp.place, figures, burning, camera, 'night');
   return { ...place, things: [...place.things, fire.thing] };
 }
 
@@ -1751,17 +1726,17 @@ const risingHeart = (spot: { x: number; y: number }, at: number): Effect => ({
 });
 
 /**
- * The heroes resting by a campfire, as the owner asked: they sit down by it at night, the dog
- * lies down, and they fall asleep as it crackles; then they wake rested, hearts rising over
- * each, every heart theirs again.
+ * The heroes resting by a campfire in a land's camp, as the owner asked: they sit down by it at
+ * night, the dog lies down, and they fall asleep as it crackles; then they wake rested, hearts
+ * rising over each, every heart theirs again.
  */
-export const restFilm = (chapter: ChapterId): readonly Shot[] => [
+export const restFilm = (camp: Camp): readonly Shot[] => [
   {
     seconds: resting.sleep,
     tells: 'rest',
     scene: (at, party) =>
       byFire(
-        chapter,
+        camp,
         [
           ...heroes(
             party,
@@ -1785,7 +1760,7 @@ export const restFilm = (chapter: ChapterId): readonly Shot[] => [
     tells: 'rested',
     scene: (at, party) =>
       byFire(
-        chapter,
+        camp,
         [
           ...heroes(
             party,

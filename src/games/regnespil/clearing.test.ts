@@ -13,7 +13,7 @@ import {
   type Staging,
 } from './clearing';
 import { games } from '../../lib/games';
-import { sceneries } from './forest';
+import { sceneries } from './lands';
 import { companionsAt, dogs } from './companions';
 import { petFigure } from './pets';
 

@@ -1,55 +1,17 @@
 import floor from '../../../assets/ninja-adventure/Backgrounds/Tilesets/TilesetFloor.png';
 import nature from '../../../assets/ninja-adventure/Backgrounds/Tilesets/TilesetNature.png';
 import water from '../../../assets/ninja-adventure/Backgrounds/Tilesets/TilesetWater.png';
-import type { Cut, Effect, Light, Scene, Thing } from '../../lib/scene/scene';
-import {
-  caveGround,
-  caveSheets,
-  caveThings,
-  crystalThings,
-  lakeThings,
-  millThings,
-  millWheel,
-  nestThings,
-} from './cave';
-import {
-  deepSheets,
-  emberFlames,
-  emberThings,
-  embers,
-  floors,
-  goldHallThings,
-  hallsThings,
-  litLamps,
-  mineThings,
-  riverFalls,
-  riverThings,
-  treasuryThings,
-} from './deep';
+import type { Cut, Scene, Thing } from '../../lib/scene/scene';
+import type { LandMap, Place } from './lands';
+import { groundOf, mapRows, natureCuts, type Tile } from './tiles';
+
+/*
+ * The forest, where the first chapter goes: the clearing and the places about it where its
+ * fights and films are, and its map from the road up to the hollow tree.
+ */
 
 /** The pictures the forest is drawn from, all from the Ninja Adventure pack. */
 export const forestSheets = { floor, nature, water } as const;
-
-/** A tile of the ground: its column and row in the floor tiles. */
-export type Tile = readonly [number, number];
-
-/**
- * A ground of a number of rows and columns from its tiles: the first plain, mostly, the others
- * here and there, the same every time for the same `seed`, so each place has its own.
- */
-export function groundOf(
-  tiles: readonly Tile[],
-  rows: number,
-  columns = 10,
-  seed = 0,
-): Scene['ground'] {
-  return Array.from({ length: rows }, (_, row) =>
-    Array.from({ length: columns }, (_, column) => {
-      const detail = (row * 7 + column * 3 + seed) % 11;
-      return tiles[detail < tiles.length ? detail : 0] as Tile;
-    }),
-  );
-}
 
 /** Grass with a leaf or two, light in the open and darker in the thicket, in the floor tiles. */
 export const grassTiles: readonly Tile[] = [
@@ -70,9 +32,6 @@ export const darkGrass: readonly Tile[] = [
 const cut = (x: number, y: number, width: number, height: number): Cut => ({ x, y, width, height });
 const at = (sheet: string, part: Cut, x: number, y: number): Thing => ({ sheet, cut: part, x, y });
 
-/** The pictures every place is drawn from: the forest's, the cave's and the deep halls'. */
-export const placeSheets = { ...forestSheets, ...caveSheets, ...deepSheets } as const;
-
 /** Plain grass, and grass with a little leaf or two in it, in the floor tiles. */
 const g = [0, 12] as const;
 const a = [1, 12] as const;
@@ -80,14 +39,8 @@ const b = [2, 12] as const;
 const c = [3, 12] as const;
 const d = [2, 11] as const;
 
-/** Trees and bushes in the nature tiles, by where they are cut from. */
-const roundTrees = { x: 64, y: 32, width: 64, height: 48 };
-const pines = { x: 0, y: 32, width: 64, height: 48 };
-const lightTrees = { x: 256, y: 32, width: 64, height: 48 };
-const bigTree = { x: 48, y: 288, width: 48, height: 48 };
-const bush = { x: 0, y: 160, width: 16, height: 16 };
-const smallBush = { x: 16, y: 160, width: 16, height: 16 };
-const sunflower = { x: 0, y: 176, width: 16, height: 16 };
+/** Trees and bushes in the nature tiles. */
+const { roundTrees, pines, lightTrees, bigTree, bush, smallBush, sunflower } = natureCuts;
 
 /** A clearing in a forest, with no one in it yet. */
 export const forest: Scene = {
@@ -127,21 +80,21 @@ export const forest: Scene = {
 export const holeAt = { x: 112, y: 56 };
 const hollowTree: readonly Thing[] = [
   { sheet: 'nature', cut: bigTree, x: 96, y: 16 },
-  { sheet: 'nature', cut: { x: 112, y: 208, width: 16, height: 16 }, ...holeAt },
+  { sheet: 'nature', cut: natureCuts.hole, ...holeAt },
 ];
 
 /** Flowers of the meadow, by where they are cut from the nature tiles. */
 const flowers = {
-  sunflower: cut(0, 176, 16, 16),
-  tall: cut(16, 176, 16, 16),
-  poppy: cut(48, 176, 16, 16),
-  daisy: cut(96, 176, 16, 16),
+  sunflower: natureCuts.sunflower,
+  tall: natureCuts.tall,
+  poppy: natureCuts.poppy,
+  daisy: natureCuts.daisy,
   fern: cut(128, 176, 16, 16),
   leaves: cut(144, 176, 16, 16),
   tuft: cut(128, 160, 16, 16),
   sprig: cut(144, 160, 16, 16),
-  reeds: cut(64, 160, 16, 16),
-  sedge: cut(80, 160, 16, 16),
+  reeds: natureCuts.reeds,
+  sedge: natureCuts.sedge,
 };
 
 /**
@@ -203,106 +156,65 @@ const pondThings: readonly Thing[] = [
   at('nature', flowers.sedge, 70, 124),
 ];
 
-/**
- * Where a fight or a film takes place: in the forest the clearing, or the clearing by the hollow
- * tree, the meadow, the thicket and the pond; the cave under it, its crystal hall, its
- * underground lake, the spider's nest, or its silver hall with the mill wheel; and the deep
- * halls below it, the old halls, the ember cavern, the old mine, the underground river, the
- * treasury and the gold hall.
- */
-export type Scenery =
-  | 'clearing'
-  | 'tree'
-  | 'meadow'
-  | 'thicket'
-  | 'pond'
-  | 'cave'
-  | 'crystals'
-  | 'lake'
-  | 'nest'
-  | 'mill'
-  | 'halls'
-  | 'embers'
-  | 'mine'
-  | 'river'
-  | 'treasury'
-  | 'goldHall';
-
-/** The land a place is in, which gives the frame of the screen's top bar its look. */
-export type Land = 'forest' | 'cave' | 'deep';
-
-/** A place: its land, its ground, what stands on it, and what moves there for good. */
-export interface Setting {
-  land: Land;
-  ground: Scene['ground'];
-  things: readonly Thing[];
-  effects: readonly Effect[];
-  /** The tiles its ground is cut from, where they are not the floor tiles. */
-  groundSheet?: string;
-  /** The light over it, where it is not the day's. */
-  light?: Light;
-}
-
-/** Each place, as it is set. */
-export const sceneries: Readonly<Record<Scenery, Setting>> = {
-  clearing: { land: 'forest', ground: forest.ground, things: forest.things, effects: [] },
+/** The forest's places: the clearing, the clearing by the hollow tree, the meadow, the thicket and the pond. */
+export const forestPlaces = {
+  clearing: { ground: forest.ground, things: forest.things, effects: [] },
   tree: {
-    land: 'forest',
     ground: forest.ground,
     things: [...forest.things.filter((thing) => thing.x < 100 || thing.y > 40), ...hollowTree],
     effects: [],
   },
-  meadow: {
-    land: 'forest',
-    ground: groundOf(grassTiles, 9, 10, 2),
-    things: meadowThings,
-    effects: [],
-  },
-  thicket: {
-    land: 'forest',
-    ground: groundOf(darkGrass, 9, 10, 5),
-    things: thicketThings,
-    effects: [],
-  },
-  pond: { land: 'forest', ground: groundOf(grassTiles, 9, 10, 4), things: pondThings, effects: [] },
-  cave: { land: 'cave', ground: caveGround, things: caveThings, effects: [] },
-  crystals: { land: 'cave', ground: caveGround, things: crystalThings, effects: [] },
-  lake: { land: 'cave', ground: caveGround, things: lakeThings, effects: [] },
-  nest: { land: 'cave', ground: caveGround, things: nestThings, effects: [] },
-  mill: {
-    land: 'cave',
-    ground: caveGround,
-    things: millThings,
-    effects: [millWheel],
-  },
-  halls: {
-    land: 'deep',
-    groundSheet: 'interior',
-    ground: groundOf(floors.stone, 9, 10, 3),
-    things: hallsThings,
-    effects: [],
-  },
-  embers: {
-    land: 'deep',
-    ground: groundOf(embers, 9, 10, 6),
-    things: emberThings,
-    effects: emberFlames,
-    light: 'evening',
-  },
-  mine: { land: 'deep', ground: caveGround, things: mineThings, effects: [] },
-  river: { land: 'deep', ground: caveGround, things: riverThings, effects: riverFalls },
-  treasury: {
-    land: 'deep',
-    groundSheet: 'interior',
-    ground: groundOf(floors.gold, 9, 10, 1),
-    things: treasuryThings,
-    effects: [],
-  },
-  goldHall: {
-    land: 'deep',
-    groundSheet: 'interior',
-    ground: groundOf(floors.gold, 9, 10, 5),
-    things: [...goldHallThings, ...litLamps.things],
-    effects: litLamps.effects,
-  },
+  meadow: { ground: groundOf(grassTiles, 9, 10, 2), things: meadowThings, effects: [] },
+  thicket: { ground: groundOf(darkGrass, 9, 10, 5), things: thicketThings, effects: [] },
+  pond: { ground: groundOf(grassTiles, 9, 10, 4), things: pondThings, effects: [] },
+} as const satisfies Readonly<Record<string, Place>>;
+
+const tree = (part: Cut, x: number, y: number) => at('nature', part, x, y);
+
+/**
+ * The forest's map from the road to the hollow tree, from the bottom up, on grass, darker in
+ * the thicket: the meadow at the forest's edge with its flowers, the pond with its reeds, the
+ * dark thicket of pines, and the hollow tree at the top, with the dark hole at its foot; trees
+ * at the edges, leaving the roads free.
+ */
+export const forestMap: LandMap = {
+  ground: [
+    ...groundOf(grassTiles, 4, 10, 1),
+    ...groundOf(darkGrass, 8, 10, 5),
+    ...groundOf(grassTiles, mapRows - 12, 10, 2),
+  ],
+  things: [
+    // The hollow tree, and the forest round it.
+    tree(natureCuts.bigTree, 56, 0),
+    tree(natureCuts.hole, 72, 36),
+    tree(natureCuts.roundTrees, -44, -10),
+    tree(natureCuts.pines, 124, -14),
+    // The thicket.
+    tree(natureCuts.pines, -50, 40),
+    tree(natureCuts.roundTrees, -48, 96),
+    tree(natureCuts.pines, -52, 140),
+    tree(natureCuts.smallBush, 148, 42),
+    tree(natureCuts.bush, 104, 186),
+    tree(natureCuts.stump, 140, 176),
+    tree(natureCuts.log, 40, 118),
+    // The pond.
+    at('water', cut(0, 96, 48, 48), -26, 250),
+    tree(natureCuts.reeds, 108, 206),
+    tree(natureCuts.reeds, 24, 252),
+    tree(natureCuts.sedge, 22, 292),
+    tree(natureCuts.reeds, 148, 220),
+    tree(natureCuts.sedge, 42, 222),
+    // The meadow.
+    tree(natureCuts.lightTrees, -46, 300),
+    tree(natureCuts.lightTrees, 136, 372),
+    tree(natureCuts.sunflower, 8, 352),
+    tree(natureCuts.poppy, 30, 376),
+    tree(natureCuts.daisy, 106, 360),
+    tree(natureCuts.tall, 146, 340),
+    tree(natureCuts.poppy, 116, 400),
+    tree(natureCuts.daisy, 18, 404),
+    tree(natureCuts.sunflower, 100, 312),
+    tree(natureCuts.tall, 38, 334),
+  ],
+  effects: [],
 };

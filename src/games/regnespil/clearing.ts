@@ -74,7 +74,8 @@ import {
 import { motionTokens } from '../../ui/motion';
 import { millWheel, stickIn } from './cave';
 import { tinderAt } from './deep';
-import { forest, placeSheets, sceneries, type Scenery } from './forest';
+import { forest } from './forest';
+import { placeSheets, sceneries, type Scenery } from './lands';
 import type { WardSpec, WardState } from './wards';
 import { heroSheets, type Hero } from './heroes';
 import { companionsAt, type Companion } from './companions';
@@ -159,6 +160,10 @@ export const clearingSheets = {
   gemGreen: gems.green.picture,
   gemPurple: gems.purple.picture,
 } as const;
+
+/** A picture among the fight's by its sheet's name, as monsters and companions name theirs. */
+export const sheetOf = (sheet: string): string =>
+  (clearingSheets as Readonly<Record<string, string>>)[sheet] as string;
 
 /** Each gem's sheet among the fight's pictures. */
 const gemSheets: Readonly<Record<Gem, keyof typeof clearingSheets>> = {
@@ -454,32 +459,6 @@ export const rockFall = (at: number): Effect => ({
   at,
 });
 
-/** A puff of smoke where a lantern goes out (`lamp`, where it stands). */
-export const lampPuff = (at: number, lamp: { x: number; y: number }): Effect => ({
-  sheet: 'smoke',
-  width: 32,
-  height: 32,
-  frames: 6,
-  x: lamp.x - 8,
-  y: lamp.y - 14,
-  at,
-});
-
-/**
- * A spark of fire flying from the tinderbox's flame, far off at the back of the gold hall, to a
- * lantern (`lamp`) over `seconds`, to light it; frames side by side.
- */
-export const lampSpark = (at: number, lamp: { x: number; y: number }, seconds: number): Effect => ({
-  sheet: 'spark',
-  width: 10,
-  height: 8,
-  frames: 7,
-  ...tinderAt,
-  at,
-  lasts: seconds,
-  arc: { dx: lamp.x + 3 - tinderAt.x, dy: lamp.y - 4 - tinderAt.y, height: 10, seconds },
-});
-
 /** A glint where the tinderbox's flame burns far off, as it sends a spark, from `at`. */
 export const tinderGlint = (at: number): Effect => ({
   sheet: 'spark',
@@ -488,17 +467,6 @@ export const tinderGlint = (at: number): Effect => ({
   frames: 7,
   x: tinderAt.x - 1,
   y: tinderAt.y - 6,
-  at,
-});
-
-/** A ring of light flashing round a lantern (`lamp`) as it is lit; frames side by side. */
-export const lampLit = (at: number, lamp: { x: number; y: number }): Effect => ({
-  sheet: 'ring',
-  width: 32,
-  height: 32,
-  frames: 6,
-  x: lamp.x - 8,
-  y: lamp.y - 10,
   at,
 });
 

@@ -26,7 +26,7 @@ import {
   type Drop,
   type Gear,
 } from './battle';
-import { hud, topFrames, weaponPictures } from './art';
+import { hud, weaponPictures } from './art';
 import { Hearts } from './Hearts';
 import { heroFaces } from './heroes';
 import { PixelIcon } from './PixelIcon';
@@ -69,7 +69,7 @@ import {
 } from './clearing';
 import type { Companion } from './companions';
 import { crystalPicture, type Crystal } from './crystals';
-import { sceneries, type Scenery } from './forest';
+import { lands, sceneries, type Scenery } from './lands';
 import { monsters, sizeOf, type Foe } from './monsters';
 import { needsHand, type Lesson, type PlayerSettings } from './players';
 import { countingAt } from './levels';
@@ -1071,7 +1071,7 @@ export function Fight({
     <section className="rs-fight">
       <header
         className="rs-topbar"
-        style={{ borderImageSource: `url("${topFrames[sceneries[scenery].land]}")` }}
+        style={{ borderImageSource: `url("${lands[sceneries[scenery].land].frame}")` }}
       >
         <button type="button" className="game-header-button" aria-label={c.back} onClick={onBack}>
           <span aria-hidden="true">‹</span>

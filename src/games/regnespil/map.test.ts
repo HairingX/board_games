@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { drawScene } from '../../lib/scene/scene';
 import { petWidth, type Pet } from './pets';
-import { copperChapter, isTough, startJourney, walkTo, type Journey } from './journey';
+import { isTough, startJourney, walkTo, type Journey } from './journey';
+import { copperChapter } from './chapters';
+import { mapRows } from './tiles';
 import {
   heroesAt,
-  mapRows,
   mapScene,
   mapSheets,
   markOver,

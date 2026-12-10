@@ -4,7 +4,7 @@ import { fakeSoundBrowser } from '../../../tests/audio';
 import { SoundEngine } from '../../lib/sound/engine';
 import { epilogue } from './film';
 import { chosenFor } from './ChooseOne';
-import { copperChapter, silverChapter, type Chapter } from './journey';
+import { copperChapter, silverChapter, type Chapter } from './chapters';
 import { JourneyEnd } from './JourneyEnd';
 
 beforeEach(() => {

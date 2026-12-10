@@ -2,7 +2,7 @@ import { act, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fakeSoundBrowser } from '../../../tests/audio';
 import { SoundEngine } from '../../lib/sound/engine';
-import { topFrames } from './art';
+import { lands } from './lands';
 import { Chest, CrystalShows, TreasureShows } from './Chest';
 import { dogs } from './companions';
 import { chosenFor } from './ChooseOne';
@@ -91,7 +91,7 @@ describe('Chest', () => {
       />,
     );
     // In the cave its top bar is the cave's stone, as the map's and the shop's are.
-    expect(screen.getByRole('banner').getAttribute('style')).toContain(topFrames.cave);
+    expect(screen.getByRole('banner').getAttribute('style')).toContain(lands.cave.frame);
     fireEvent.click(screen.getByRole('button', { name: 'Åbn kisten' }));
     const charm = screen.getByRole('button', { name: /Skjoldamuletten/ });
     expect(charm.querySelector('.rs-choice-shows [data-icon="right"]')).toBeInTheDocument();
@@ -263,7 +263,9 @@ describe('Chest', () => {
       />,
     );
     // In the deep halls of chapter 3, the top bar is framed in the halls' gilded metal.
-    expect(container.querySelector('.rs-topbar')?.getAttribute('style')).toContain(topFrames.deep);
+    expect(container.querySelector('.rs-topbar')?.getAttribute('style')).toContain(
+      lands.deep.frame,
+    );
     expect(container.querySelector('.rs-chest-stage > .rs-chest-hand')).not.toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Åbn kisten' }));
     expect(onOpen).toHaveBeenCalledOnce();

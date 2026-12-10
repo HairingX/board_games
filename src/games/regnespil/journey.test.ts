@@ -4,7 +4,6 @@ import {
   ahead,
   chestAt,
   chooserOf,
-  copperChapter,
   filmSeen,
   fightWon,
   pedlarLeft,
@@ -19,6 +18,7 @@ import {
   type Journey,
   type Step,
 } from './journey';
+import { copperChapter } from './chapters';
 import { prices } from './shop';
 
 const begun = startJourney(42);

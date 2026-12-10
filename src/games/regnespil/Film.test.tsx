@@ -6,7 +6,7 @@ import { voices } from '../../lib/sound/voices';
 import { epilogue, prologue } from './film';
 import { dialogZoom, Film, skipAfter } from './Film';
 import { titleSeconds } from './TitleCard';
-import { copperChapter, silverChapter } from './journey';
+import { copperChapter, silverChapter } from './chapters';
 import { sounds } from './sounds';
 import { text } from './text';
 

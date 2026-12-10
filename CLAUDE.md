@@ -863,12 +863,12 @@ game builds on them, and everything must stay smooth on a phone.
     child's first tap does not end it. As the owner decided (December 2026), every chapter's
     film opens on a title card, part of the film and skipped with it: for a second and a half
     (`titleSeconds`, `TitleCard.tsx`) the tinderbox's flame flickers in the dark beside the
-    chapter's boss as a dark shape (its sprite as a mask in `--pixel-shape`; `bossOf`, the boss
-    the chapter wins over), over a row of seven pips for the story's chapters (those cleared
+    chapter's boss as a dark shape (its sprite as a mask in `--pixel-shape`; the chapter's
+    `boss`, the one it wins over), over a row of seven pips for the story's chapters (those cleared
     lit in `--pixel-gold`, this one glowing), so it reads without words, and then the
     chapter's number in gold and its name in Andika, the pixel screens' typeface, never EB
     Garamond on the dark screens ("Kapitel 1", "Kobberhunden";
-    `chapterName` in `text.ts`, by the chapter's id, its number from `chapters`), fading in and
+    its `name` under `chapters` in `text.ts`, by the chapter's id, its number from `chapters`), fading in and
     out, with the pack's "Secret4" jingle rising to a
     sparkle (`sting`), told to screen readers as "Kapitel 1: Kobberhunden". A film the app
     closed on or reloaded in opens again at the start of the shot it was on, without the title
@@ -936,7 +936,7 @@ game builds on them, and everything must stay smooth on a phone.
     are the pack's (`Items/Resource/Gem*`), their colours only on gems.
   - A chapter lasts about fifteen minutes, as the owner decided when it was "alt for hurtigt
     done" at five fights: some nine steps on the main road and two forks, through several
-    landscapes, each step fought on a stage of its own (`sceneries` in `forest.ts`: in the
+    landscapes, each step fought on a stage of its own (`sceneries` in `lands.ts`: in the
     forest the meadow, the thicket, the pond and the clearing; in the cave the crystal hall,
     the underground lake, the spider's nest and the silver hall), and the monsters live where
     they belong ("forskellige monstre lever i deres miljø"), each kind with its own way of
@@ -972,7 +972,7 @@ game builds on them, and everything must stay smooth on a phone.
     glinting, and "Kapitel 1 er klaret!" shows the treasure taken home, the next chapter's silver
     dog in the open, "Videre til kapitel 2", "Til start", and, quieter, the chapter again
     (`JourneyEnd.tsx`).
-  - Chapters (`chapters` in `journey.ts`), as the owner asked ("Lav kapitel 2 med
+  - Chapters, as the owner asked ("Lav kapitel 2 med
     sølvhunden"): each a journey of its own, begun with only the treasure taken home, the journey keeping its
     `chapter` and the last chapter the players have `cleared`; once one is cleared the next
     opens, from its end ("Videre til kapitel 2") or the setup ("Start kapitel 2"), and a
@@ -1019,7 +1019,7 @@ game builds on them, and everything must stay smooth on a phone.
     mega monster (twice its size, `megaSize`, three times as tough, three coins), or, twice
     as likely, a stretch of its own (steps `behind` the road, not on the map until found)
     ending at a chest, where a film sends the heroes back (the journey's `back` scene,
-    `films[chapter].back`, `sentBack`, to the step's `back`), the treasure safe, and closes
+    the chapter's `films.back`, `sentBack`, to the step's `back`), the treasure safe, and closes
     the road behind them: in the forest an old tree on the hill creaks and falls, the heroes
     tumbling down the slope with their dog (`tumbledBack`), and it lies across the road, a
     log and a bush; in the cave the stream sweeps them away (`washedAway`) and the road is
@@ -1028,6 +1028,23 @@ game builds on them, and everything must stay smooth on a phone.
     slab of stone slides quietly across behind them (`slidBack`; no click, rumble or shake),
     slabs then lying across the road on the map. Nothing bought or earned is lost. A journey saved on
     the shorter chapters' map begins its chapter again (`reviveJourney`).
+  - Chapters and lands are data, as the owner accepted (`docs/regnespil-whole.md`, J1), so a
+    new chapter is one file and, where it goes somewhere new, one land. A chapter
+    (`chapters/<id>.ts`, gathered in order in `chapters/index.ts`, its shape in
+    `chapters/chapter.ts`) holds its steps, its land, its usual scenery, its boss, its films
+    (`prologue`, `back`, `epilogue`), its film's music, what its map shows behind its "?"
+    roads and how a road closes behind the heroes, and what waits in the chapter after it;
+    its words are under `chapters` in `text.ts` (its name, the map's label and goal, and its
+    end's lines). A land (`lands.ts`) holds its places (`forestPlaces` in `forest.ts`,
+    `cavePlaces` in `cave.ts`, `deepPlaces` in `deep.ts`, all gathered as `sceneries`), its
+    map's ground and what stands there, the top bar's frame, its music on the road, where its
+    heroes rest by a campfire, and the monsters that live there. The screens read the chapter
+    and its land and never ask which chapter it is. What every land's ground is laid with is
+    `tiles.ts`; the story's dogs are drawn from `dogs` in `companions.ts` everywhere; a lamp
+    (burning, gone out, going out, lit by a spark) is one prop (`lamp.ts`), the gold hall's
+    lanterns now, ready for the town's street lamps and the attic. `chapters/index.test.ts` is
+    the checklist a chapter must pass: a land, every step reached from its first, its boss,
+    monsters of its land, its films, its words in every language and its music.
   - The quick fight, the giant slime and the listening test are folded
     away on the setup under "Prøv dele af spillet", only for the owner to try parts of the
     game: nothing of them is kept, as the owner decided ("Det er ren test"), so a fight tried
@@ -1074,7 +1091,7 @@ game builds on them, and everything must stay smooth on a phone.
   also when a lost fight is opened again.
 - The fight looks like a game, as the owner chose from a mock-up (`Fight.tsx`): always dark,
   in the pack's colours (the `--pixel-*` tokens). A top bar outside the scene, framed in the
-  look of where the fight is (wood in the forest, `topFrames` in `art.ts`), holds the way
+  look of where the fight is (wood in the forest, the land's `frame` in `lands.ts`), holds the way
   back, the speaker, and, for interest only, what the heroes fight: its portrait and name. No
   information needed while playing goes there, as the owner said, so a child never has to
   look up; no place's name either. The stage takes the whole width, smaller only on a low

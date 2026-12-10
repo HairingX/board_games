@@ -4,11 +4,12 @@ import { formatNumber } from '../../i18n/format';
 import { useLocale, useMessages } from '../../i18n/I18n';
 import { sound as defaultSound, type SoundEngine } from '../../lib/sound/engine';
 import { common } from '../../ui/text';
-import { hud, topFrames } from './art';
+import { hud } from './art';
 import { ChooseOne } from './ChooseOne';
 import { dogs } from './companions';
 import { beltHolds, crystalPicture, type Crystal } from './crystals';
-import { forestSheets, type Land } from './forest';
+import { forestSheets } from './forest';
+import { lands, type Land } from './lands';
 import { Hand } from './Hand';
 import { crystalCuts } from './map';
 import { PixelIcon } from './PixelIcon';
@@ -244,7 +245,7 @@ export function Chest({
 
   return (
     <section className="rs-fight rs-chest">
-      <header className="rs-topbar" style={{ borderImageSource: `url("${topFrames[land]}")` }}>
+      <header className="rs-topbar" style={{ borderImageSource: `url("${lands[land].frame}")` }}>
         <button type="button" className="game-header-button" aria-label={c.back} onClick={onBack}>
           <span aria-hidden="true">‹</span>
         </button>

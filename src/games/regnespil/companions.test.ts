@@ -2,9 +2,9 @@ import { describe, expect, it } from 'vitest';
 import { games } from '../../lib/games';
 import { stageSize } from '../../lib/scene/scene';
 import { benchAt, clearing, coinSpots, heroAt, slimeAt } from './clearing';
-import { companionsAt, dogs, friendOf, widestPet } from './companions';
-import { startJourney } from './journey';
-import { copperDog, silverDog } from './monsters';
+import { companionsAt, dogs, friendOf as friendIn, widestPet } from './companions';
+import { chapterOf, startJourney, type Journey } from './journey';
+import { copperDog, goldDog, silverDog } from './monsters';
 import { pets, petWidth } from './pets';
 
 /** The most who may play Regnespil together. */
@@ -26,13 +26,18 @@ describe('the companions', () => {
       id: 'copperDog',
       sheet: copperDog.look.calm,
       big: copperDog.big,
+      size: copperDog.size,
       face: copperDog.face.calm,
       chapter: 1,
     });
     expect(dogs.silver).toMatchObject({ id: 'silverDog', face: silverDog.face.calm, chapter: 2 });
+    expect(dogs.gold).toMatchObject({ id: 'goldDog', size: goldDog.size, chapter: 3 });
   });
 
   it('send the copper dog with the heroes once it is won over, never against itself', () => {
+    /** The friend on a journey through its own chapter. */
+    const friendOf = (journey: Journey, foe?: Parameters<typeof friendIn>[2]) =>
+      friendIn(journey, chapterOf(journey), foe);
     const first = startJourney(1);
     expect(friendOf(first)).toBeUndefined();
     expect(friendOf(first, 'copperDog')).toBeUndefined();

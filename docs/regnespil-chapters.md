@@ -666,7 +666,8 @@ Built once, before or with chapter 4, so each chapter after is mostly data:
 - **Treats as data.** A befriended monster names its treat (bone, twig, meat, fish, firework), so
   `treat` and `befriended` in `beats.ts` take a picture and a sound.
 - **Lands as data.** A land names its top frame, its music, its light and its map's ground, so the
-  town and winter are entries; `map.ts` draws the forest and the cave today.
+  town and winter are entries. (Built: `lands.ts`, each land with its places, map, frame, music,
+  campfire and monsters; each chapter one file under `chapters/`.)
 - **New strikes.** `roll`, `nibble`, `spores`, `zap`, `peck`, `splash`, `ink`, `snowball`,
   `slide`, `gust`, `popup`, `dust`, `rain`; most are an existing strike with a new effect, and
   `popup` is the burrow the design has waited for.

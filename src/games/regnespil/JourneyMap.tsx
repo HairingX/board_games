@@ -12,14 +12,14 @@ import { useMessages } from '../../i18n/I18n';
 import { sound as defaultSound, type SoundEngine } from '../../lib/sound/engine';
 import { SceneCanvas, type LoadPicture } from '../../ui/SceneCanvas';
 import { common } from '../../ui/text';
-import { shopPicture, topFrames } from './art';
-import { sceneries } from './forest';
+import { shopPicture } from './art';
 import { heroFaces, type Hero } from './heroes';
 import type { Pet } from './pets';
 import { fullHealth, healthOf } from './battle';
 import { crystalPicture } from './crystals';
 import { forestSheets } from './forest';
 import { Hearts } from './Hearts';
+import { lands } from './lands';
 import {
   ahead,
   chapterOf,
@@ -97,7 +97,7 @@ export function JourneyMap({
   const c = useMessages(common);
   const [walk, setWalk] = useState<Walk>();
   const chapter = chapterOf(journey);
-  const goal = t.map.goal[chapter.id];
+  const goal = t.chapters[chapter.id].goal;
   const scene = useMemo(
     () => mapScene(journey, heroes, walk, chapter, pets),
     [journey, heroes, walk, chapter, pets],
@@ -272,7 +272,7 @@ export function JourneyMap({
     <section className="rs-fight rs-map">
       <header
         className="rs-topbar"
-        style={{ borderImageSource: `url("${topFrames[sceneries[chapter.scenery].land]}")` }}
+        style={{ borderImageSource: `url("${lands[chapter.land].frame}")` }}
       >
         <button type="button" className="game-header-button" aria-label={c.back} onClick={onBack}>
           <span aria-hidden="true">‹</span>
@@ -304,7 +304,7 @@ export function JourneyMap({
             <SceneCanvas
               scene={scene}
               sheets={mapSheets}
-              label={t.map.label[chapter.id]}
+              label={t.chapters[chapter.id].map}
               overlay={overlay}
               {...(load ? { load } : {})}
             />

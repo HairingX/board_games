@@ -8,7 +8,10 @@ import goldCup from '../../../assets/ninja-adventure/Items/Treasure/GoldCup.png'
 import goldBar from '../../../assets/ninja-adventure/Items/Resource/BarGold.png';
 import fire from '../../../assets/ninja-adventure/FX/Particle/Fire.png';
 import type { Cut, Effect, Light, Thing } from '../../lib/scene/scene';
-import { waterfall } from './cave';
+import { caveGround, waterfall } from './cave';
+import { flicker, goingOut, litLamp, outLamp } from './lamp';
+import type { LandMap, Place } from './lands';
+import { groundOf, mapRows, natureCuts, type Tile } from './tiles';
 
 /*
  * The deep halls below the silver hall, where the third chapter goes, down towards the gold
@@ -17,7 +20,8 @@ import { waterfall } from './cave';
  * stones and little flames in its cracks; the old mine, with its ladders and ore; the
  * underground river, falling over the back of the cave; the treasury, its floor of gold
  * strewn with coins; and the gold hall, where three lanterns burn, until it goes dark.
- * Nothing frightening: no skulls, no graves, and darkness always has a light in it.
+ * Nothing frightening: no skulls, no graves, and darkness always has a light in it. Its places,
+ * where its fights and films are, and its map from the old stair up to the gold hall.
  */
 
 /**
@@ -39,9 +43,6 @@ export const deepSheets = {
 
 const cut = (x: number, y: number, width: number, height: number): Cut => ({ x, y, width, height });
 const at = (sheet: string, part: Cut, x: number, y: number): Thing => ({ sheet, cut: part, x, y });
-
-/** A tile of a ground: its column and row in its tiles. */
-type Tile = readonly [number, number];
 
 /** The floors, in the old halls' floor tiles: grey stone, dark cobbles and gold cobbles. */
 export const floors = {
@@ -141,18 +142,6 @@ export const emberThings: readonly Thing[] = [
   nature(rocks.boulder, 124, 100),
   nature(rocks.ember, 82, 124),
 ];
-
-/** A little flame flickering out of a crack for good, out of step with the others by `start`. */
-export const flicker = (x: number, y: number, start: number): Effect => ({
-  sheet: 'fire',
-  width: 8,
-  height: 12,
-  frames: 12,
-  x,
-  y,
-  at: -start,
-  lasts: Number.POSITIVE_INFINITY,
-});
 
 /** The ember cavern's flames, in the cracks between the rocks, clear of the fight. */
 export const emberFlames: readonly Effect[] = [
@@ -278,62 +267,19 @@ export const goldHallThings: readonly Thing[] = [
   ...heap(64, 124),
 ];
 
-/** A lantern of stone, its light burning, or out, in the dungeon tiles. */
-export const lantern = { lit: cut(32, 32, 16, 16), out: cut(32, 48, 16, 16) } as const;
-
 /** A slab of grey stone, as slides across a chute in the old halls and closes it. */
 export const slab = cut(128, 48, 16, 16);
 
-/** How often an ember glints in a lantern gone out, in seconds, so the dark always has a light. */
-export const glinting = 2.2;
-
-/** The flame burning in a lantern, for good. */
-const lampFlame = (lamp: { x: number; y: number }, start: number): Effect =>
-  flicker(lamp.x + 4, lamp.y - 6, start);
-
-/** An ember glinting in a lantern gone out, now and then, so the dark has a light in it. */
-const lampEmber = (lamp: { x: number; y: number }, start: number): Effect => ({
-  sheet: 'spark',
-  width: 10,
-  height: 8,
-  frames: 7,
-  x: lamp.x + 3,
-  y: lamp.y + 4,
-  at: start,
-  repeat: glinting,
-});
-
 /**
  * How the gold hall goes dark, its old oil burnt low, in seconds from when it begins: the first
- * lantern goes out `first` in, the others one after another, `apart` from each other. Each
- * gutters `gutters` before it goes out, its flame flickering back twice (`flickers`, from and
- * to, before it goes out).
+ * lantern goes out `first` in, the others one after another, `apart` from each other, each
+ * guttering as a lamp does (`goingOut` in `lamp.ts`).
  */
-export const dousing = {
-  first: 1.2,
-  apart: 0.9,
-  gutters: 0.6,
-  flickers: [
-    { from: 0.45, to: 0.3 },
-    { from: 0.2, to: 0.1 },
-  ],
-} as const;
+export const dousing = { first: 1.2, apart: 0.9 } as const;
 
 /** When the lantern at `index` goes out, the hall going dark from `from`. */
 export const dousedAt = (from: number, index: number): number =>
   from + dousing.first + dousing.apart * index;
-
-/** A lantern gone out, drawn over a burning one from the moment it goes out (`at`). */
-const outOver = (lamp: { x: number; y: number }, at: number): Effect => ({
-  sheet: 'dungeon',
-  from: { x: lantern.out.x, y: lantern.out.y },
-  width: lantern.out.width,
-  height: lantern.out.height,
-  frames: 1,
-  ...lamp,
-  at,
-  lasts: Number.POSITIVE_INFINITY,
-});
 
 /**
  * The gold hall's lanterns with `out` of them gone out, the last ones first: each standing,
@@ -350,42 +296,128 @@ export function lamps(
   effects: readonly Effect[];
   light?: Light;
 } {
-  if (going !== undefined) {
-    return {
-      things: lampsAt.map((lamp) => at('dungeon', lantern.lit, lamp.x, lamp.y)),
-      effects: lampsAt.flatMap((lamp, index) => {
-        const gone = dousedAt(going, index);
-        const start = index * 0.3;
-        // Its flame burns until it gutters, then flickers back twice for a moment, and is gone.
-        const burning = [
-          { from: -start, to: gone - dousing.gutters },
-          ...dousing.flickers.map((back) => ({ from: gone - back.from, to: gone - back.to })),
-        ];
-        return [
-          ...burning.map(({ from, to }) => ({
-            ...lampFlame(lamp, start),
-            at: from,
-            lasts: to - from,
-          })),
-          outOver(lamp, gone),
-          lampEmber(lamp, gone + glinting / 2),
-        ];
-      }),
-      light: 'evening',
-    };
-  }
   const lit = lampsAt.length - out;
-  const light: Light | undefined = out === 0 ? undefined : lit === 0 ? 'night' : 'evening';
+  const each = lampsAt.map((lamp, index) =>
+    going !== undefined
+      ? goingOut(lamp, index * 0.3, dousedAt(going, index))
+      : index < lit
+        ? litLamp(lamp, index * 0.3)
+        : outLamp(lamp, index * 0.7),
+  );
+  const light: Light | undefined =
+    going !== undefined ? 'evening' : out === 0 ? undefined : lit === 0 ? 'night' : 'evening';
   return {
-    things: lampsAt.map((lamp, index) =>
-      at('dungeon', index < lit ? lantern.lit : lantern.out, lamp.x, lamp.y),
-    ),
-    effects: lampsAt.map((lamp, index) =>
-      index < lit ? lampFlame(lamp, index * 0.3) : lampEmber(lamp, index * 0.7),
-    ),
+    things: each.map((lamp) => lamp.thing),
+    effects: each.flatMap((lamp) => lamp.effects),
     ...(light === undefined ? {} : { light }),
   };
 }
 
 /** The gold hall's lanterns all burning, as they stand when no one is afraid of the dark. */
 export const litLamps = lamps();
+
+/**
+ * The deep halls' places: the old halls, the ember cavern, the old mine, the underground river,
+ * the treasury and the gold hall.
+ */
+export const deepPlaces = {
+  halls: {
+    groundSheet: 'interior',
+    ground: groundOf(floors.stone, 9, 10, 3),
+    things: hallsThings,
+    effects: [],
+  },
+  embers: {
+    ground: groundOf(embers, 9, 10, 6),
+    things: emberThings,
+    effects: emberFlames,
+    light: 'evening',
+  },
+  mine: { ground: caveGround, things: mineThings, effects: [] },
+  river: { ground: caveGround, things: riverThings, effects: riverFalls },
+  treasury: {
+    groundSheet: 'interior',
+    ground: groundOf(floors.gold, 9, 10, 1),
+    things: treasuryThings,
+    effects: [],
+  },
+  goldHall: {
+    groundSheet: 'interior',
+    ground: groundOf(floors.gold, 9, 10, 5),
+    things: [...goldHallThings, ...litLamps.things],
+    effects: litLamps.effects,
+  },
+} as const satisfies Readonly<Record<string, Place>>;
+
+/** The gold hall's two lanterns on the map, burning, out of step with each other. */
+const mapLamps = [litLamp({ x: 40, y: 34 }, 0.2), litLamp({ x: 104, y: 34 }, 0.6)];
+
+/**
+ * The deep halls' map from the old stair below the silver hall up to the gold hall, from the
+ * bottom up, on old grey flagstones in the halls at the bottom, dark cobbles by the river and
+ * the mine and in the ember cavern, and gold cobbles in the treasury and the gold hall: the old
+ * halls of grey stone with their pillars and statues, the ember cavern with its glowing rocks
+ * and flames flickering in its cracks, the river falling down the rock on the left and the old
+ * mine's entrance on the right, and the treasury and the gold hall at the top, with sandstone
+ * pillars, lanterns and gold; leaving the roads free.
+ */
+export const deepMap: LandMap = {
+  groundSheet: 'interior',
+  ground: [
+    ...groundOf(floors.gold, 7, 10, 1),
+    ...groundOf(floors.cobbles, 12, 10, 4),
+    ...groundOf(floors.stone, mapRows - 19, 10, 3),
+  ],
+  things: [
+    // The gold hall and the treasury.
+    at('house', statues.pillar, 0, 4),
+    at('house', statues.pillar, 146, 6),
+    at('house', statues.frog, 112, -6),
+    ...mapLamps.map((lamp) => lamp.thing),
+    ...heap(16, 78),
+    bar(100, 90),
+    ...heap(142, 54),
+    at('house', statues.stump, 0, 64),
+    // The old mine and the river.
+    mined('entrance', 108, 196),
+    mined('crate', 36, 190),
+    mined('box', 22, 200),
+    nature(rocks.boulder, 140, 140),
+    nature(rocks.boulder, -16, 172),
+    // The ember cavern.
+    nature(rocks.boulder, 134, 236),
+    nature(rocks.ember, 8, 236),
+    nature(rocks.ember, 112, 278),
+    nature(rocks.ember, 40, 262),
+    // The old halls.
+    at('house', statues.greyPillar, 0, 354),
+    at('house', statues.greyPillar, 146, 362),
+    at('house', statues.greyOrb, 108, 378),
+    at('house', statues.greyStump, 52, 300),
+    mined('stairs', 40, 392),
+  ],
+  effects: [
+    // Flames flickering in the ember cavern's cracks, and the gold hall's lanterns.
+    flicker(26, 262, 0),
+    flicker(124, 268, 0.4),
+    flicker(104, 218, 0.8),
+    ...mapLamps.flatMap((lamp) => lamp.effects),
+    // The river falling down the rock on the left.
+    ...waterfall(0, 104, 4),
+  ],
+};
+
+/** The hole of a chute in the floor, by a stretch's end, where the heroes slide back from. */
+export function chute(x: number, y: number): Effect {
+  return {
+    sheet: 'nature',
+    from: { x: natureCuts.hole.x, y: natureCuts.hole.y },
+    width: natureCuts.hole.width,
+    height: natureCuts.hole.height,
+    frames: 1,
+    x,
+    y,
+    at: 0,
+    lasts: Number.POSITIVE_INFINITY,
+  };
+}

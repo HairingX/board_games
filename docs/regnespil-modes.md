@@ -17,7 +17,8 @@ with a recommended answer. Once decided, the decisions go into `CLAUDE.md` and s
 `docs/regnespil-design.md`, as the repository's rules ask.
 
 It builds on what is there: the rules in `battle.ts` (`Fight`, `Gear`, `startFight`,
-`answerFight`), the journey in `journey.ts` (steps, scenes, `fightWon`, `chestAt`), the chest's
+`answerFight`), the journey in `journey.ts` (steps, scenes, `fightWon`, `chestAt`; each chapter's
+steps in `chapters/`), the chest's
 treasures in `treasures.ts` and `Chest.tsx`, the map in `map.ts` and `JourneyMap.tsx`, the
 fight's screen `Fight.tsx`, the setup `Setup.tsx`, the player's settings in `players.ts`, and the
 research in `docs/regnespil-research.md`.

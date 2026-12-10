@@ -3,8 +3,9 @@ import { shieldPieces } from './battle';
 import { attacks, type Warded } from './beats';
 import { jammedMill, millWheel } from './cave';
 import { clearingSheets, shieldHeld } from './clearing';
-import { lamps, lantern, litLamps } from './deep';
-import type { Setting } from './forest';
+import { lamps, litLamps } from './deep';
+import { lantern } from './lamp';
+import type { Setting } from './lands';
 
 /*
  * The wards as data, as the fight's other parts are: what stands between the heroes and a

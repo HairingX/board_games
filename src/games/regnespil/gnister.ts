@@ -3,7 +3,7 @@ import { groupKey } from '../../lib/games';
 import type { Random } from '../../lib/random';
 import type { Difficulty } from './difficulty';
 import { friendOf } from './companions';
-import type { Journey } from './journey';
+import { chapterOf, type Journey } from './journey';
 import { levels, type Level } from './levels';
 import { freshFor, makeTask, sumKey, type Task, type Verdict } from './tasks';
 
@@ -219,4 +219,4 @@ export const lighterOf = (cleared: number): Lighter =>
 
 /** Whether the copper dog runs with the heroes: once it is won over, as on the journey. */
 export const dogAlong = (journey: Journey | null): boolean =>
-  journey !== null && friendOf(journey) !== undefined;
+  journey !== null && friendOf(journey, chapterOf(journey)) !== undefined;

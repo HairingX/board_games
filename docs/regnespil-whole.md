@@ -466,7 +466,12 @@ each, in this order:
 1. **A tidying chore** (`chore/regnespil-whole`): lands and chapters as data (`lands.ts`,
    `chapters/<id>.ts`, `t.chapters[id]`), `groupKey`, the lamp prop (lit, out, lighting) for the
    lanterns, street lamps and the attic, and the bugs in section G; the docs brought in line
-   (`CLAUDE.md`, the design, story, chapters and modes docs).
+   (`CLAUDE.md`, the design, story, chapters and modes docs). **Built (December 2026)**, all but
+   `groupKey` and section G's bugs, which remain: lands as data (`lands.ts`: places, map,
+   frame, music, campfire, monsters), each chapter one file (`chapters/copper.ts`,
+   `silver.ts`, `gold.ts`, gathered in `chapters/index.ts`) with its words under
+   `t.chapters[id]`, the dogs drawn from `dogs` everywhere, the lamp prop (`lamp.ts`), and a
+   checklist test (`chapters/index.test.ts`) that fails until a new chapter is whole.
 2. **The typeface and the chooser**: Andika and the type tokens, `--pixel-gold` and
    `--pixel-pick`, pixel icons for ✓ ✗ → and the bolt, and `ChooseOne.tsx` with `chooserOf`;
    the chest moves onto it.

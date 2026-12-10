@@ -12,7 +12,6 @@ import { useWakeLock } from '../../lib/wakeLock';
 import { motionTokens } from '../../ui/motion';
 import { SceneCanvas, type LoadPicture } from '../../ui/SceneCanvas';
 import { common } from '../../ui/text';
-import { topFrames } from './art';
 import {
   answerRun,
   asked,
@@ -34,6 +33,7 @@ import {
   type SparkRecord,
 } from './gnister';
 import { heroFaces } from './heroes';
+import { lands } from './lands';
 import type { PlayerSettings } from './players';
 import { sounds, sparkMusic, sparkSounds, type Mixed } from './sounds';
 import { TaskAnswers } from './TaskAnswers';
@@ -555,7 +555,7 @@ export function Gnister({
 
   return (
     <section className="rs-fight rs-sparks">
-      <header className="rs-topbar" style={{ borderImageSource: `url("${topFrames.cave}")` }}>
+      <header className="rs-topbar" style={{ borderImageSource: `url("${lands.cave.frame}")` }}>
         <button type="button" className="game-header-button" aria-label={c.back} onClick={onBack}>
           <span aria-hidden="true">‹</span>
         </button>

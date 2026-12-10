@@ -14,10 +14,6 @@ import treat from '../../../assets/ninja-adventure/Items/Weapons/Bone/Sprite.png
 import guard from '../../../assets/ninja-adventure/Ui/Skill Icon/Spell/DefenseUpgrade.png';
 import slimeFace from '../../../assets/ninja-adventure/Actor/Monster/Slime/Faceset.png';
 import slimeRageFace from '../../../assets/ninja-adventure/Actor/Monster/Slime3/Faceset.png';
-import woodFrame from '../../../assets/ninja-adventure/Ui/Theme/Wip/ThemeWood2/nine_path_panel.png';
-import stoneFrame from '../../../assets/ninja-adventure/Ui/Theme/Wip/ThemeDark/nine_path_panel.png';
-import metalFrame from '../../../assets/ninja-adventure/Ui/Theme/Wip/ThemeMetal/nine_path_panel.png';
-import type { Land } from './forest';
 import type { Difficulty } from './difficulty';
 import type { Weapon } from './weapons';
 
@@ -57,14 +53,3 @@ export const hud = { heart, heartIcon, guard, treat } as const;
 
 /** The monsters' portraits, shown at the top of a fight, calm and enraged. */
 export const faces = { slime: slimeFace, slimeRage: slimeRageFace } as const;
-
-/**
- * The frame of a screen's top bar, in the look of the land it is in: wood in the forest, dark
- * stone in the cave, gilded metal in the deep halls. A 16-pixel square of the pack's, cut into
- * nine for a border image, its edge 5 pixels wide.
- */
-export const topFrames: Readonly<Record<Land, string>> = {
-  forest: woodFrame,
-  cave: stoneFrame,
-  deep: metalFrame,
-};

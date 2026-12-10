@@ -5,11 +5,10 @@ import { voices } from '../../lib/sound/voices';
 import { useWakeLock } from '../../lib/wakeLock';
 import { SceneCanvas, type LoadPicture } from '../../ui/SceneCanvas';
 import { common } from '../../ui/text';
-import { topFrames } from './art';
 import { filmSheets, type Bubble, type Picture, type Shot } from './film';
-import type { Land } from './forest';
 import type { Hero } from './heroes';
-import type { Chapter } from './journey';
+import type { Chapter } from './chapters';
+import { lands, type Land } from './lands';
 import { sounds } from './sounds';
 import { text } from './text';
 import { TitleCard, titleSeconds } from './TitleCard';
@@ -30,7 +29,7 @@ interface Props {
    * The chapter the film opens, if it does: a title card (`TitleCard.tsx`) and a sting of
    * music before the first shot; and the last chapter the players have cleared, for its pips.
    */
-  chapter?: Pick<Chapter, 'id' | 'number' | 'steps'>;
+  chapter?: Pick<Chapter, 'id' | 'number' | 'boss'>;
   cleared?: number;
   /**
    * The shot to begin at, as when the film was left part-way; then the title card, already
@@ -273,7 +272,7 @@ export function Film({
 
   return (
     <section className="rs-fight rs-film">
-      <header className="rs-topbar" style={{ borderImageSource: `url("${topFrames[land]}")` }}>
+      <header className="rs-topbar" style={{ borderImageSource: `url("${lands[land].frame}")` }}>
         <button type="button" className="game-header-button" aria-label={c.back} onClick={onBack}>
           <span aria-hidden="true">‹</span>
         </button>
@@ -302,9 +301,7 @@ export function Film({
         />
       </div>
       <p className="visually-hidden" aria-live="polite">
-        {title
-          ? t.film.titled(title.number, t.film.chapterName[title.id])
-          : t.film.shots[shot.tells]}
+        {title ? t.film.titled(title.number, t.chapters[title.id].name) : t.film.shots[shot.tells]}
       </p>
     </section>
   );

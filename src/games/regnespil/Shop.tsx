@@ -4,9 +4,9 @@ import { formatNumber } from '../../i18n/format';
 import { useLocale, useMessages } from '../../i18n/I18n';
 import { sound as defaultSound, type SoundEngine } from '../../lib/sound/engine';
 import { common } from '../../ui/text';
-import { pedlarFace, shopPicture, topFrames, weaponPictures } from './art';
+import { pedlarFace, shopPicture, weaponPictures } from './art';
 import { petFaces } from './pets';
-import type { Land } from './forest';
+import { lands, type Land } from './lands';
 import { clearingSheets } from './clearing';
 import { heroFaces } from './heroes';
 import { PixelIcon } from './PixelIcon';
@@ -208,7 +208,7 @@ export function Shop({
     <section className="rs-fight rs-shop">
       <header
         className="rs-topbar"
-        style={{ borderImageSource: `url("${topFrames[pedlar?.land ?? 'forest']}")` }}
+        style={{ borderImageSource: `url("${lands[pedlar?.land ?? 'forest'].frame}")` }}
       >
         <button type="button" className="game-header-button" aria-label={c.back} onClick={onBack}>
           <span aria-hidden="true">‹</span>

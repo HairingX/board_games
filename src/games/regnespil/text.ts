@@ -1,8 +1,8 @@
 import { capital, formatList, formatNumber, genitive, plural } from '../../i18n/format';
 import type { Translations } from '../../i18n/locales';
 import type { Hero } from './heroes';
-import type { Scenery } from './forest';
-import type { ChapterId } from './journey';
+import type { ChapterId } from './chapters';
+import type { Scenery } from './lands';
 import type { Foe } from './monsters';
 import type { Treasure } from './treasures';
 import type { Crystal } from './crystals';
@@ -429,16 +429,42 @@ const da = {
     trials: 'Prøv dele af spillet',
     onward: 'Videre',
   },
+  /**
+   * Each chapter's words: its name, on its title card; its map, told in words, and where its
+   * road leads; and at its end, what was done, and what waits in the next chapter, open to go
+   * on to, or the one still to come, locked.
+   */
+  chapters: {
+    copper: {
+      name: 'Kobberhunden',
+      map: 'Kortet over skoven, fra vejen op til det hule træ.',
+      goal: 'det hule træ',
+      done: 'Heltene er sprunget ned i det hule træ.',
+      next: 'Kapitel 2: sølvhunden venter',
+    },
+    silver: {
+      name: 'Sølvhunden',
+      map: 'Kortet over hulen under det hule træ, fra hvor heltene landede hen til sølvsalen.',
+      goal: 'sølvsalen',
+      done: 'Sølvhunden har fået sin pind igen og er blevet jeres ven.',
+      next: 'Kapitel 3: guldhunden venter',
+    },
+    gold: {
+      name: 'Guldhunden',
+      map: 'Kortet over de dybe haller under sølvsalen, fra trappen ned til guldsalen.',
+      goal: 'guldsalen',
+      done: 'Guldhunden er ikke bange for mørket mere og er blevet jeres ven.',
+      next: 'Kapitel 4: fyrtøjet venter, låst indtil videre',
+    },
+  } satisfies Record<
+    ChapterId,
+    { name: string; map: string; goal: string; done: string; next: string }
+  >,
   film: {
     label: 'Eventyrets film',
     skip: 'Spring over',
     /** The title card before a chapter's film: its number and its name, and both told. */
     chapter: (number: number) => `Kapitel ${formatNumber('da', number)}`,
-    chapterName: {
-      copper: 'Kobberhunden',
-      silver: 'Sølvhunden',
-      gold: 'Guldhunden',
-    } satisfies Record<ChapterId, string>,
     titled: (number: number, name: string) => `Kapitel ${formatNumber('da', number)}: ${name}`,
     shots: {
       road: 'Heltene går ad vejen gennem skoven: én, to! én, to! De møder en venlig gammel kone, og bag hende kigger en lille vaskebjørn frem og fniser.',
@@ -482,17 +508,6 @@ const da = {
     } satisfies Record<Telling, string>,
   },
   map: {
-    label: {
-      copper: 'Kortet over skoven, fra vejen op til det hule træ.',
-      silver: 'Kortet over hulen under det hule træ, fra hvor heltene landede hen til sølvsalen.',
-      gold: 'Kortet over de dybe haller under sølvsalen, fra trappen ned til guldsalen.',
-    } satisfies Record<ChapterId, string>,
-    /** Where each chapter's road leads. */
-    goal: {
-      copper: 'det hule træ',
-      silver: 'sølvsalen',
-      gold: 'guldsalen',
-    } satisfies Record<ChapterId, string>,
     /** How many steps are left to the chapter's goal, the fewest. */
     left: (count: number, goal: string) => `${formatNumber('da', count)} skridt til ${goal}`,
     fight: (the: string) => `Gå videre og kæmp mod ${the}`,
@@ -574,23 +589,12 @@ const da = {
   },
   end: {
     title: (chapter: number) => `Kapitel ${formatNumber('da', chapter)} er klaret!`,
-    text: {
-      copper: 'Heltene er sprunget ned i det hule træ.',
-      silver: 'Sølvhunden har fået sin pind igen og er blevet jeres ven.',
-      gold: 'Guldhunden er ikke bange for mørket mere og er blevet jeres ven.',
-    } satisfies Record<ChapterId, string>,
     found: 'Skattene I fandt',
     /** Taking one treasure found into the next chapter. */
     takeHome: 'Tag én skat med videre',
     take: (name: string) => `Tag ${name} med`,
     took: (name: string) => `I tager ${name} med`,
     carried: 'Med i næste kapitel',
-    /** What waits in the next chapter: open to go on to, or the one still to come, locked. */
-    next: {
-      copper: 'Kapitel 2: sølvhunden venter',
-      silver: 'Kapitel 3: guldhunden venter',
-      gold: 'Kapitel 4: fyrtøjet venter, låst indtil videre',
-    } satisfies Record<ChapterId, string>,
     onward: (chapter: number) => `Videre til kapitel ${formatNumber('da', chapter)}`,
     home: 'Til start',
     again: 'Spil kapitlet igen',
@@ -1003,11 +1007,33 @@ export const text: Translations<typeof da> = {
       trials: 'Try parts of the game',
       onward: 'Onward',
     },
+    chapters: {
+      copper: {
+        name: 'The Copper Dog',
+        map: 'The map of the forest, from the road up to the hollow tree.',
+        goal: 'the hollow tree',
+        done: 'The heroes have jumped down the hollow tree.',
+        next: 'Chapter 2: the silver dog waits',
+      },
+      silver: {
+        name: 'The Silver Dog',
+        map: 'The map of the cave under the hollow tree, from where the heroes landed on to the silver hall.',
+        goal: 'the silver hall',
+        done: 'The silver dog has its stick back and is your friend now.',
+        next: 'Chapter 3: the gold dog waits',
+      },
+      gold: {
+        name: 'The Gold Dog',
+        map: 'The map of the deep halls below the silver hall, from the stair down to the gold hall.',
+        goal: 'the gold hall',
+        done: 'The gold dog is not afraid of the dark any more and is your friend now.',
+        next: 'Chapter 4: the tinderbox waits, locked for now',
+      },
+    },
     film: {
       label: 'The adventure’s film',
       skip: 'Skip',
       chapter: (number) => `Chapter ${formatNumber('en', number)}`,
-      chapterName: { copper: 'The Copper Dog', silver: 'The Silver Dog', gold: 'The Gold Dog' },
       titled: (number, name) => `Chapter ${formatNumber('en', number)}: ${name}`,
       shots: {
         road: 'The heroes march along the road through the forest: one, two! one, two! They meet a kind old woman, and from behind her a little raccoon peeks out, giggling.',
@@ -1052,13 +1078,6 @@ export const text: Translations<typeof da> = {
       },
     },
     map: {
-      label: {
-        copper: 'The map of the forest, from the road up to the hollow tree.',
-        silver:
-          'The map of the cave under the hollow tree, from where the heroes landed on to the silver hall.',
-        gold: 'The map of the deep halls below the silver hall, from the stair down to the gold hall.',
-      },
-      goal: { copper: 'the hollow tree', silver: 'the silver hall', gold: 'the gold hall' },
       left: (count, goal) =>
         `${formatNumber('en', count)} ${plural('en', count, { one: 'step', other: 'steps' })} to ${goal}`,
       fight: (the) => `Go on and fight ${the}`,
@@ -1129,21 +1148,11 @@ export const text: Translations<typeof da> = {
     },
     end: {
       title: (chapter) => `Chapter ${formatNumber('en', chapter)} is done!`,
-      text: {
-        copper: 'The heroes have jumped down the hollow tree.',
-        silver: 'The silver dog has its stick back and is your friend now.',
-        gold: 'The gold dog is not afraid of the dark any more and is your friend now.',
-      },
       found: 'The treasures you found',
       takeHome: 'Take one treasure along',
       take: (name) => `Take the ${name.toLowerCase()} along`,
       took: (name) => `You take the ${name.toLowerCase()} along`,
       carried: 'Along into the next chapter',
-      next: {
-        copper: 'Chapter 2: the silver dog waits',
-        silver: 'Chapter 3: the gold dog waits',
-        gold: 'Chapter 4: the tinderbox waits, locked for now',
-      },
       onward: (chapter) => `On to chapter ${formatNumber('en', chapter)}`,
       home: 'Back to the start',
       again: 'Play the chapter again',

@@ -5,7 +5,6 @@ import {
   cavePrologue,
   epilogue,
   filmLength,
-  films,
   filmSheets,
   goldEpilogue,
   goldPrologue,
@@ -17,7 +16,8 @@ import {
   washedAway,
   type Shot,
 } from './film';
-import { chapters } from './journey';
+import { chapters, copperChapter, silverChapter } from './chapters';
+import { lands } from './lands';
 import { silverFrames } from './monsters';
 import { sounds } from './sounds';
 import { text } from './text';
@@ -37,9 +37,9 @@ const every = [
   ...goldPrologue,
   ...goldEpilogue,
   ...slidBack,
-  ...restFilm('copper'),
-  ...restFilm('silver'),
-  ...restFilm('gold'),
+  ...restFilm(lands.forest.camp),
+  ...restFilm(lands.cave.camp),
+  ...restFilm(lands.deep.camp),
 ];
 
 describe('the films', () => {
@@ -47,7 +47,9 @@ describe('the films', () => {
     expect(filmLength(prologue)).toBeGreaterThan(20);
     expect(filmLength(prologue)).toBeLessThan(40);
     expect(filmLength(epilogue)).toBeLessThan(15);
-    for (const { prologue: before, epilogue: after } of Object.values(films)) {
+    for (const {
+      films: { prologue: before, epilogue: after },
+    } of chapters) {
       expect(filmLength(before)).toBeLessThan(40);
       expect(filmLength(after)).toBeLessThan(20);
     }
@@ -88,7 +90,7 @@ describe('the films', () => {
   it('name every chapter on its title card, by its number, in each language', () => {
     for (const chapter of chapters) {
       for (const language of [text.da, text.en]) {
-        const name = language.film.chapterName[chapter.id];
+        const { name } = language.chapters[chapter.id];
         expect(name).toBeTruthy();
         expect(language.film.titled(chapter.number, name)).toContain(name);
         expect(language.film.titled(chapter.number, name)).toContain(
@@ -96,9 +98,7 @@ describe('the films', () => {
         );
       }
     }
-    expect(text.en.film.titled(1, text.en.film.chapterName.copper)).toBe(
-      'Chapter 1: The Copper Dog',
-    );
+    expect(text.en.film.titled(1, text.en.chapters.copper.name)).toBe('Chapter 1: The Copper Dog');
   });
 
   it('let the dog stand still, running only as it moves', () => {
@@ -278,8 +278,8 @@ describe('the films', () => {
     const landed = tumbledBack[1] as Shot;
     const back = drawScene(landed.scene(100, party), 100 + landed.seconds);
     expect(back.filter((draw) => [...party, 'dog'].includes(draw.sheet))).toHaveLength(4);
-    expect(films.copper.back).toBe(tumbledBack);
-    expect(films.silver.back).toBe(washedAway);
+    expect(copperChapter.films.back).toBe(tumbledBack);
+    expect(silverChapter.films.back).toBe(washedAway);
   });
 
   it('land the heroes and their dog back at the fork, wet but glad, all of them in sight', () => {
@@ -290,8 +290,8 @@ describe('the films', () => {
   });
 
   it('rest the heroes by a campfire, in the forest at night or in the cave, hearts rising', () => {
-    for (const chapter of ['copper', 'silver'] as const) {
-      const [sleep, wake] = restFilm(chapter);
+    for (const land of ['forest', 'cave'] as const) {
+      const [sleep, wake] = restFilm(lands[land].camp);
       const fire = sleep?.scene(100, ['Knight']).things.at(-1);
       expect(fire?.sheet).toBeTruthy();
       const hearts = ((wake as Shot).scene(100, ['Knight', 'Samurai']).effects ?? []).filter(
@@ -299,6 +299,6 @@ describe('the films', () => {
       );
       expect(hearts).toHaveLength(2);
     }
-    expect(restFilm('copper')[0]?.scene(100, ['Knight']).light).toBe('night');
+    expect(restFilm(lands.forest.camp)[0]?.scene(100, ['Knight']).light).toBe('night');
   });
 });

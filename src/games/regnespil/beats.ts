@@ -1,6 +1,6 @@
 import type { Act, Effect } from '../../lib/scene/scene';
 import type { Drop, Fight } from './battle';
-import { dousedAt, lampsAt } from './deep';
+import { dousedAt, lampsAt, tinderAt } from './deep';
 import { motionTokens } from '../../ui/motion';
 import {
   coinDrop,
@@ -40,9 +40,6 @@ import {
   flareUp,
   rockFall,
   rockLands,
-  lampLit,
-  lampPuff,
-  lampSpark,
   tinderGlint,
   gemBurst,
   dogGuard,
@@ -53,6 +50,7 @@ import {
   type Staging,
 } from './clearing';
 import { gemOf, type Crystal } from './crystals';
+import { lampLit, lampPuff, lampSpark } from './lamp';
 import type { sounds } from './sounds';
 import type { Ward } from './wards';
 
@@ -468,7 +466,10 @@ export const attacks = {
           : { acts: hurry(moment), sign: { sheet: 'worried', at: shown } },
         effects: [
           tinderGlint(moment.at),
-          ...places.flatMap((lamp) => [lampSpark(moment.at, lamp, reveal), lampLit(shown, lamp)]),
+          ...places.flatMap((lamp) => [
+            lampSpark(moment.at, lamp, reveal, tinderAt),
+            lampLit(shown, lamp),
+          ]),
         ],
       },
       cues: [

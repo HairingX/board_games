@@ -3,13 +3,17 @@ import fallTop from '../../../assets/ninja-adventure/Backgrounds/Animated/Waterf
 import fallMiddle from '../../../assets/ninja-adventure/Backgrounds/Animated/Waterfall/MiddleSheet16x16.png';
 import fallBottom from '../../../assets/ninja-adventure/Backgrounds/Animated/Waterfall/BottomSheet16x16.png';
 import relief from '../../../assets/ninja-adventure/Backgrounds/Tilesets/TilesetRelief.png';
-import type { Effect, Scene, Thing } from '../../lib/scene/scene';
+import type { Cut, Effect, Scene, Thing } from '../../lib/scene/scene';
+import type { LandMap, Place } from './lands';
+import { groundOf, mapRows, natureCuts, type Tile } from './tiles';
 
 /*
  * The cave under the hollow tree, where the second chapter goes: a grey-brown floor of earth
  * and pebbles, grey rocks along its walls, crystals glinting, and in the silver hall the mill
- * wheel turning in the underground stream, as the story has it (`docs/regnespil-story.md`).
- * Drawn from the same tiles as the forest, so it needs only the mill's picture besides.
+ * wheel turning in the underground stream, as the story has it (`docs/regnespil-story.md`);
+ * its places, where its fights and films are, and its map from where the heroes land up to the
+ * silver hall. Drawn from the same tiles as the forest, so it needs only the mill's picture
+ * and the waterfall besides.
  */
 
 /**
@@ -184,3 +188,63 @@ export const waterfall = (x: number, y: number, length: number): readonly Effect
       y + index * 16,
     ),
   );
+
+/** The cave's places: its passages, the crystal hall, the underground lake, the spider's nest and the silver hall. */
+export const cavePlaces = {
+  cave: { ground: caveGround, things: caveThings, effects: [] },
+  crystals: { ground: caveGround, things: crystalThings, effects: [] },
+  lake: { ground: caveGround, things: lakeThings, effects: [] },
+  nest: { ground: caveGround, things: nestThings, effects: [] },
+  mill: { ground: caveGround, things: millThings, effects: [millWheel] },
+} as const satisfies Readonly<Record<string, Place>>;
+
+/** The cave's floor on the map: plain, with a few marks or a pebble, in the floor tiles. */
+const mapFloor: readonly Tile[] = [
+  [11, 19],
+  [12, 19],
+  [13, 19],
+  [14, 19],
+];
+
+const at = (sheet: string, part: Cut, x: number, y: number): Thing => ({ sheet, cut: part, x, y });
+const tree = (part: Cut, x: number, y: number) => at('nature', part, x, y);
+
+/**
+ * The cave's map from where the heroes landed up to the silver hall, from the bottom up: its
+ * passages with rocks along the walls, the crystal hall, the underground lake, the spider's
+ * nest, and the mill wheel of the silver hall at the top, where the silver dog waits; leaving
+ * the roads free.
+ */
+export const caveMap: LandMap = {
+  ground: groundOf(mapFloor, mapRows),
+  things: [
+    tree(natureCuts.rockPile, -46, -8),
+    tree(natureCuts.rockPile, 126, -12),
+    // The crystal hall, about the troll in it, near the top.
+    tree(natureCuts.crystalRock, -10, 88),
+    tree(natureCuts.pinkCrystalRock, 28, 70),
+    tree(natureCuts.crystalPink, 104, 96),
+    tree(natureCuts.crystalOrange, 46, 110),
+    // The spider's nest.
+    tree(natureCuts.greyRock, -46, 128),
+    tree(natureCuts.hole, 44, 150),
+    tree(natureCuts.hole, 102, 128),
+    tree(natureCuts.stone, 148, 138),
+    // The underground lake.
+    at('water', { x: 208, y: 96, width: 48, height: 48 }, -24, 196),
+    tree(natureCuts.rock, 112, 204),
+    tree(natureCuts.crystalPink, 26, 196),
+    // The crystals about the troll on the main road.
+    tree(natureCuts.pinkCrystalRock, 100, 266),
+    tree(natureCuts.crystalOrange, 48, 272),
+    tree(natureCuts.crystalPink, 40, 302),
+    // The passages where the heroes landed.
+    tree(natureCuts.rock, -16, 352),
+    tree(natureCuts.rockPile, 136, 360),
+    tree(natureCuts.rock, 140, 300),
+    tree(natureCuts.stone, 104, 384),
+    tree(natureCuts.crystalOrange, 30, 396),
+    tree(natureCuts.stone, 40, 340),
+  ],
+  effects: [{ ...millWheel, x: 63, y: 4 }],
+};

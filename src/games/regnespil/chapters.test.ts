@@ -4,7 +4,6 @@ import {
   afterEnd,
   ahead,
   chapterOf,
-  chapters,
   crystalChosen,
   filmSeen,
   fightWon,
@@ -13,8 +12,6 @@ import {
   reviveJourney,
   rewardOf,
   screenOf,
-  goldChapter,
-  silverChapter,
   startJourney,
   stepAt,
   stepsLeft,
@@ -25,6 +22,7 @@ import {
   type Journey,
   type Step,
 } from './journey';
+import { chapters, goldChapter, silverChapter } from './chapters';
 
 /** The heroes at the fork of the second chapter, by a journey of this seed, on the map. */
 const atFork = (seed: number): Journey => ({

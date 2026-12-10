@@ -11,7 +11,7 @@ import { Chest } from './Chest';
 import { Fight, fightMusic } from './Fight';
 import { Gnister } from './Gnister';
 import { dogAlong, lighterOf } from './gnister';
-import { films, restFilm, type Shot } from './film';
+import { restFilm, type Shot } from './film';
 import { Film } from './Film';
 import { heroFaces } from './heroes';
 import { fightSaveKey, reviveFight, seeds, type SavedFight } from './fightSave';
@@ -38,11 +38,11 @@ import {
   startJourney,
   treasureChosen,
   walkTo,
-  type ChapterId,
   type Journey,
   type Screen,
 } from './journey';
-import { sceneries } from './forest';
+import { chapters, type Chapter } from './chapters';
+import { lands } from './lands';
 import { JourneyEnd } from './JourneyEnd';
 import { JourneyMap } from './JourneyMap';
 import { Listening } from './Listening';
@@ -102,48 +102,31 @@ export const sparksPlace = 'gnister';
 const newSeed = () => Math.floor(Math.random() * seeds);
 
 /**
- * The music that plays on each of the adventure's screens in each chapter: on the road through
- * the forest, in the cave, or in the deep halls' ruins; a fight plays its own, as it begins and as it is won (`Fight.tsx`).
+ * The music that plays on each of the adventure's screens in a chapter: its own before its
+ * film; its land's on the map, at its chests and crystal rocks, and as the heroes are sent back;
+ * the same by the campfire, at the pedlar's and at the end of every chapter; a fight plays its
+ * own, as it begins and as it is won (`Fight.tsx`).
  */
-const screenMusic: Readonly<Record<ChapterId, Readonly<Record<Screen['kind'], Mixed | 'own'>>>> = {
-  copper: {
-    film: music.begins,
-    fight: 'own',
-    chest: music.road,
-    crystal: music.road,
-    rest: music.rest,
-    pedlar: music.pedlar,
-    map: music.road,
-    back: music.road,
-    end: music.ends,
-  },
-  silver: {
-    film: music.cave,
-    fight: 'own',
-    chest: music.cave,
-    crystal: music.cave,
-    rest: music.rest,
-    pedlar: music.pedlar,
-    map: music.cave,
-    back: music.cave,
-    end: music.ends,
-  },
-  gold: {
-    film: music.deep,
-    fight: 'own',
-    chest: music.deep,
-    crystal: music.deep,
-    rest: music.rest,
-    pedlar: music.pedlar,
-    map: music.deep,
-    back: music.deep,
-    end: music.ends,
-  },
-};
+function screenMusic(chapter: Chapter, kind: Screen['kind']): Mixed | 'own' {
+  switch (kind) {
+    case 'film':
+      return chapter.music;
+    case 'fight':
+      return 'own';
+    case 'rest':
+      return music.rest;
+    case 'pedlar':
+      return music.pedlar;
+    case 'end':
+      return music.ends;
+    default:
+      return lands[chapter.land].music;
+  }
+}
 
 /** The music a tap starts for a screen of a journey, before it shows. */
 const musicFor = (journey: Journey, kind: Screen['kind']): Mixed => {
-  const tune = screenMusic[chapterOf(journey).id][kind];
+  const tune = screenMusic(chapterOf(journey), kind);
   return tune === 'own' ? music.fight : tune;
 };
 
@@ -189,11 +172,11 @@ export default function Regnespil({ players, saveKey, place, go }: GameProps) {
   const [fresh] = useState(() => startJourney(newSeed()));
   const current: Journey = journey ?? fresh;
   const chapter = chapterOf(current);
-  const land = sceneries[chapter.scenery].land;
+  const { land } = chapter;
   const screen = screenOf(current);
   /** The film the journey shows, if it shows one, by which the shot it was left on is kept. */
   const filmPlace = filmPlaceOf(current);
-  const prologue = films[chapter.id].prologue;
+  const prologue = chapter.films.prologue;
   /**
    * Whether the chapter's film is at its last shot and leads into a fight: the fight's music
    * then begins on that cut, so the move into the fight is felt, and the fight goes on with it.
@@ -211,7 +194,7 @@ export default function Regnespil({ players, saveKey, place, go }: GameProps) {
         : place[0] === adventurePlace
           ? intoFight
             ? music.fight
-            : screenMusic[chapter.id][screen.kind]
+            : screenMusic(chapter, screen.kind)
           : place[0] === sparksPlace
             ? sparkMusic
             : undefined;
@@ -221,9 +204,9 @@ export default function Regnespil({ players, saveKey, place, go }: GameProps) {
     void sound.prepareMusic([
       ...fightMusic,
       sparkMusic.url,
-      ...Object.values(screenMusic).flatMap((tunes) =>
+      ...chapters.flatMap((each) =>
         (['film', 'map', 'end', 'rest', 'pedlar'] as const).map(
-          (kind) => (tunes[kind] as Mixed).url,
+          (kind) => (screenMusic(each, kind) as Mixed).url,
         ),
       ),
     ]);
@@ -372,7 +355,7 @@ export default function Regnespil({ players, saveKey, place, go }: GameProps) {
             onSave={saveJourneyFight}
             onCoins={onCoins}
             onTaught={onTaught}
-            friend={friendOf(current, screen.foe)}
+            friend={friendOf(current, chapter, screen.foe)}
             wounds={current.wounds}
             onDone={(lost, belt) => {
               saveJourney(fightWon(current, lost, belt));
@@ -414,10 +397,10 @@ export default function Regnespil({ players, saveKey, place, go }: GameProps) {
         return (
           <Film
             key={current.at}
-            shots={restFilm(chapter.id)}
+            shots={restFilm(lands[land].camp)}
             land={land}
             heroes={heroes}
-            {...resumedFilm(restFilm(chapter.id))}
+            {...resumedFilm(restFilm(lands[land].camp))}
             onDone={() => {
               saveJourney(rested(current));
             }}
@@ -432,10 +415,10 @@ export default function Regnespil({ players, saveKey, place, go }: GameProps) {
       case 'back':
         return (
           <Film
-            shots={films[chapter.id].back}
+            shots={chapter.films.back}
             land={land}
             heroes={heroes}
-            {...resumedFilm(films[chapter.id].back)}
+            {...resumedFilm(chapter.films.back)}
             onDone={() => {
               saveJourney(sentBack(current));
             }}
@@ -470,7 +453,7 @@ export default function Regnespil({ players, saveKey, place, go }: GameProps) {
             onHome={(treasure) => {
               saveJourney(homeChosen(current, treasure));
             }}
-            {...resumed(films[chapter.id].epilogue.length)}
+            {...resumed(chapter.films.epilogue.length)}
             onAgain={() => {
               saveJourney(againOf(current, newSeed()));
             }}

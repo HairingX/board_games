@@ -4,7 +4,7 @@ import { reveal } from './beats';
 import { millWheel } from './cave';
 import { clearing, shieldHeld } from './clearing';
 import { lampsAt, litLamps, tinderAt } from './deep';
-import { sceneries } from './forest';
+import { sceneries } from './lands';
 import { wards } from './wards';
 
 const moment = {
