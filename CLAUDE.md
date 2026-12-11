@@ -933,7 +933,8 @@ game builds on them, and everything must stay smooth on a phone.
     purple breaker (the next shield or trouble rises with a piece less, offered only while a
     boss with one is ahead). A belt of three at most (`beltHolds`), the same crystal more than
     once allowed, carried through a chapter with the journey (`crystals`, an older journey
-    read with none), on the team's plate (`TeamPlate.tsx`, F2), in the fight and on the map:
+    read with none) and never into the next, as the owner decided (December 2026): each
+    chapter begins with an empty belt, the treasure taken home the one thing carried, on the team's plate (`TeamPlate.tsx`, F2), in the fight and on the map:
     the hearts on the first line and, on a second, every treasure carried, then the belt's
     gems, small, still and never tapped. They come from the crystal rock: the main road's monster at each fork from
     chapter 2 (`crystal` on its step, `bæk` and `rede`, `buen` and `skakt`, marked on the map

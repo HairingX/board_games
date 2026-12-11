@@ -244,7 +244,11 @@ Two kinds, never mixed up:
   left by the main road's marked monster at each fork, marked on the map, and by a monster
   found behind a "?"; and from a chest with no treasure to offer. Each firing is seen and heard
   (the gem glowing and breaking where it helps, with its own moment). The belt is saved with
-  the journey and is the chapter's alone; a journey saved before has an empty one.
+  the journey and is the chapter's alone; a journey saved before has an empty one. Crystals
+  never carry into the next chapter, as the owner decided (December 2026: "det bare være
+  sådan"): each chapter begins with an empty belt, so the treasure taken home stays the one
+  thing carried, chapters do not grow easier from crystals saved up, and they are there to be
+  used.
 
 - **Decided (owner, December 2026).** How hard the fights are is no longer shown as a sword,
   as Milas chose the flame sword for the sword, not thinking it was hard: it has a sign of its
