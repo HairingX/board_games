@@ -18,7 +18,6 @@
   display: grid;
   grid-template-rows: auto 90px 112px minmax(0, 1fr) 60px;
   gap: var(--space-3);
-  height: var(--play-height);
 }
 
 .yatzy-header-aside {
@@ -1256,7 +1255,11 @@
 
 /* ---------- Short phones: the same zones, smaller ---------- */
 
-@media (max-height: 700px) {
+/*
+ * Yatzy steps down a little sooner than the other games, at a play area under 701 px: its pad's
+ * fifteen boxes keep 44 px to the finger only so on the phones between (`--play-height` 676–700).
+ */
+@container play (max-height: 700px) {
   .yatzy {
     --d: 48px;
   }
@@ -1368,13 +1371,13 @@
   }
 
   .yatzy-pad {
-    grid-template-rows: minmax(0, 2fr) 24px minmax(0, 3fr);
-    gap: 5px;
-    padding: 9px;
+    grid-template-rows: minmax(0, 2fr) 20px minmax(0, 3fr);
+    gap: 4px;
+    padding: 8px;
   }
 
   .yatzy-boxes {
-    gap: 5px;
+    gap: 4px;
   }
 
   .yatzy-box {

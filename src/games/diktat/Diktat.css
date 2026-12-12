@@ -253,7 +253,7 @@
 
 /* ---------- A small phone ---------- */
 
-@media (max-height: 700px) {
+@container play (max-height: 664px) {
   .diktat-back {
     grid-template-rows: 22px minmax(0, 1fr) 22px;
     padding: 16px 18px 14px;

@@ -199,6 +199,9 @@ export function ChoosePlayers({
             >
               {t.addPlayer}
             </button>
+          </div>
+          {/* The start stays in reach as a long family and the guests scroll under it. */}
+          <div className="play-start family-start">
             <button
               type="button"
               className="btn btn-primary btn-block"

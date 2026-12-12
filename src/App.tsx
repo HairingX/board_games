@@ -15,13 +15,13 @@ import { useOfflineStatus } from './lib/offline';
 import { usePausedWhenHidden } from './lib/sound/visibility';
 import { moveSave, saves } from './lib/saves';
 import { navigate, useRoute } from './lib/router';
-import { loadNewVersion, useUpdateChecks } from './lib/updates';
+import { loadNewVersion, useUpdateChecks, type UpdateOffer } from './lib/updates';
 import { useSaved } from './lib/useSaved';
 import { Home } from './routes/Home';
 import { Settings } from './routes/Settings';
 import { Start } from './routes/Start';
 import { appText } from './routes/text';
-import { UpdateToast, type UpdateOffer } from './routes/UpdateToast';
+import { UpdateToast } from './routes/UpdateToast';
 import { common } from './ui/text';
 
 /**
@@ -163,8 +163,11 @@ function Shell({ games }: { games: readonly GameInfo[] }) {
   return (
     <>
       {screen()}
-      {/* A new version is offered on every screen, games too, as the owner wants: it can be put off. */}
-      {update && <UpdateToast offer={update} />}
+      {/*
+       * A new version is offered on every screen, games too, as the owner wants: it can be put
+       * off. In a game the game's header offers it, where it covers none of the game's actions.
+       */}
+      {update && route.name !== 'game' && <UpdateToast offer={update} />}
     </>
   );
 
@@ -265,6 +268,7 @@ function Shell({ games }: { games: readonly GameInfo[] }) {
                 icon={game.icon}
                 players={players ?? []}
                 {...(changePlayers ? { changePlayers } : {})}
+                {...(update ? { update } : {})}
               >
                 <div className="game" style={gameTheme(game)}>
                   {only ? (

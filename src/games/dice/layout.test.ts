@@ -8,7 +8,7 @@ const short = [311, 297] as const;
 
 describe('the dice layout', () => {
   it('lays one group large, in balanced rows', () => {
-    expect(layout([group({ count: 2 })], ...tall)).toMatchObject({
+    expect(layout([group({ count: 2 })], 360, 330)).toMatchObject({
       die: 136,
       single: true,
       perRow: [2],
@@ -17,7 +17,14 @@ describe('the dice layout', () => {
     expect(yatzy.perRow).toEqual([3]);
     expect(yatzy.die).toBeGreaterThan(80);
     expect(layout([group({ count: 12 })], ...short).perRow[0]).toBeGreaterThanOrEqual(4);
-    expect(layout([group({ count: 4 })], ...tall).die).toBeLessThanOrEqual(120);
+    expect(layout([group({ count: 4 })], 360, 330).die).toBeLessThanOrEqual(120);
+  });
+
+  it('lets one group grow in a tall tray, a third at most, as far as the width allows', () => {
+    expect(layout([group({ count: 1 })], 360, 330).die).toBe(136);
+    expect(layout([group({ count: 1 })], 360, 396).die).toBe(163);
+    expect(layout([group({ count: 1 })], 360, 600).die).toBe(181);
+    expect(layout([group({ count: 2 })], ...tall).die).toBe(141);
   });
 
   it('counts two places for a percentile die and for advantage', () => {
@@ -54,7 +61,25 @@ describe('the dice layout', () => {
 
   it('draws the smallest dice where nothing fits', () => {
     const many = Array.from({ length: 4 }, () => group({ count: 3 }));
-    expect(layout(many, 200, 100)).toMatchObject({ die: smallest, compact: true });
+    expect(layout(many, 200, 100)).toMatchObject({ die: smallest, compact: true, scrolls: true });
+  });
+
+  it('keeps the rows the width holds where nothing fits, so the tray scrolls a little, never far', () => {
+    // Four groups in Safari with its bars on a small iPhone: a tray of about 300 × 230 inside.
+    const four = [
+      group({ kind: 'd20', count: 1, advantage: true }),
+      group({ kind: 'd8', count: 3 }),
+      group({ count: 4 }),
+      group({ kind: 'd10', count: 3 }),
+    ];
+    const tight = layout(four, 300, 230);
+    expect(tight).toMatchObject({ die: smallest, compact: true, scrolls: true });
+    expect(tight.perRow).toEqual([2, 5, 5, 5]);
+    for (const width of [312, 336]) {
+      const fits = layout(four, width, 330);
+      expect(fits.scrolls, String(width)).toBe(false);
+      expect(fits.die, String(width)).toBeGreaterThan(smallest);
+    }
   });
 
   it('grows the words under a die with it, within limits', () => {

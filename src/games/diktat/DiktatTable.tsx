@@ -370,7 +370,7 @@ export function DiktatTable({
 
   return (
     <section
-      className="diktat turn-play play-screen"
+      className="diktat turn-play play-screen play-fit"
       data-many={order.length >= 5}
       data-alone={order.length === 1}
     >

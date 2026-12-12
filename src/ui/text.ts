@@ -10,6 +10,9 @@ const da = {
   changePlayers: 'Skift spillere',
   change: 'Skift',
   backHome: 'Tilbage til forsiden',
+  /** A new version of the app waiting, and the button that loads it. */
+  newVersion: 'Ny version klar.',
+  update: 'Opdatér',
   cancel: 'Annullér',
   start: 'Start',
   language: 'Sprog',
@@ -63,6 +66,8 @@ export const common: Translations<typeof da> = {
     changePlayers: 'Change players',
     change: 'Change',
     backHome: 'Back home',
+    newVersion: 'New version ready.',
+    update: 'Update',
     cancel: 'Cancel',
     start: 'Start',
     language: 'Language',

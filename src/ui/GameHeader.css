@@ -6,9 +6,34 @@
 .game-header {
   display: grid;
   grid-template-columns: var(--touch) 1fr auto;
-  gap: var(--space-3);
+  grid-template-rows: var(--touch) auto;
+  gap: var(--space-1) var(--space-3);
   align-items: start;
   min-height: 56px;
+}
+
+/*
+ * The title and who plays span both lines; the way back and the sound keep to the first. Each
+ * names its column, as a grid places an item with a row of its own before the rest.
+ */
+.game-header-back {
+  grid-area: 1 / 1;
+}
+
+.game-header-middle {
+  grid-area: 1 / 2 / span 2;
+}
+
+.game-header-aside {
+  grid-area: 1 / 3;
+}
+
+/*
+ * Once players are chosen the header keeps the players' line, filled or not, so it never
+ * changes shape between a game's screens or when a new version is offered there.
+ */
+.game-header[data-lines='2'] .game-header-middle {
+  min-height: calc(var(--touch) + var(--space-1) + var(--header-pill));
 }
 
 .game-header-back,
@@ -80,11 +105,26 @@
   min-width: 0;
 }
 
-/* The game's name as one word, its stress and the rest together. */
+/*
+ * The game's name as one word, its stress and the rest together, on one line. On a phone under
+ * 380 px the name is set a little smaller and nearer its emblem, so every game's name fits beside
+ * the sound at 360 px (measured in `GameHeader.test.tsx`); the ellipsis is only a safety net.
+ */
 .game-header-name {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.game-header {
+  container: game-header / inline-size;
+}
+
+@container game-header (max-width: 339px) {
+  .game-header-title {
+    gap: var(--space-2);
+    font-size: 1.25rem;
+  }
 }
 
 /* The players' pictures, small and overlapping, each ringed so they stay apart, in a pill. */
@@ -92,7 +132,7 @@
   display: flex;
   gap: var(--space-2);
   align-items: center;
-  min-height: 34px;
+  min-height: var(--header-pill);
   padding: 0 var(--space-3) 0 var(--space-1);
   font-size: 0.85rem;
   font-weight: 700;
@@ -114,8 +154,9 @@
   margin-left: calc(-1 * var(--space-2));
 }
 
-/* On a game's first screen the pill is a button that changes who plays. */
+/* On a game's first screen the pill is a button that changes who plays, 44 px to the finger. */
 .game-header-change {
+  position: relative;
   font: inherit;
   font-size: 0.85rem;
   font-weight: 700;
@@ -125,4 +166,61 @@
 
 .game-header-change:active {
   transform: scale(var(--press-scale));
+}
+
+.game-header-change::after,
+.game-header-update::after {
+  content: '';
+  position: absolute;
+  inset: calc((var(--header-pill) - var(--touch)) / 2) 0;
+}
+
+/*
+ * A new version waiting: a quiet pill at the end of the players' line, in the game's colour, or
+ * a round button in the sound's place before anyone is chosen. It fades in; nothing moves.
+ */
+.game-header-update {
+  position: relative;
+  display: inline-flex;
+  grid-area: 2 / 2 / auto / -1;
+  gap: var(--space-1);
+  align-items: center;
+  justify-self: end;
+  height: var(--header-pill);
+  padding: 0 var(--space-3) 0 var(--space-2);
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--on-game);
+  background: var(--game);
+  border: 1px solid var(--game-accent);
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+  animation: game-header-update-in var(--duration-reveal) ease both;
+}
+
+.game-header-update[data-at='beside'] {
+  grid-area: 1 / 3;
+  justify-content: center;
+  width: var(--touch);
+  height: var(--touch);
+  padding: 0;
+}
+
+.game-header-update[data-at='beside']::after {
+  inset: 0;
+}
+
+.game-header-update .icon {
+  color: var(--game-accent);
+}
+
+.game-header-update:active {
+  transform: scale(var(--press-scale));
+}
+
+@keyframes game-header-update-in {
+  from {
+    opacity: 0;
+  }
 }
