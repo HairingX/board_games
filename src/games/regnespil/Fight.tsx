@@ -16,6 +16,7 @@ import { sound as defaultSound, type SoundEngine } from '../../lib/sound/engine'
 import { voices } from '../../lib/sound/voices';
 import { nextTurn } from '../../lib/turns';
 import { motionTokens } from '../../ui/motion';
+import type { Scene } from '../../lib/scene/scene';
 import { SceneCanvas, type LoadPicture } from '../../ui/SceneCanvas';
 import { useWakeLock } from '../../lib/wakeLock';
 import {
@@ -61,6 +62,8 @@ import {
   benchAt,
   clearing,
   clearingSheets,
+  fightView,
+  wholeClearing,
   foeShift,
   spotsClearOf,
   foeMiddle,
@@ -393,6 +396,11 @@ export function Fight({
   const [leaves, setLeaves] = useState(false);
   /** How many lives the last stroke took. */
   const [damage, setDamage] = useState(0);
+  /**
+   * The hearts the last answer or blow took from the heroes, or gave back, in half hearts, and
+   * when on the page's clock they are seen to go, at the hero.
+   */
+  const [smart, setSmart] = useState<{ change: number; at: number; key: string }>();
   const [staging, setStaging] = useState<Staging>(() =>
     aftermath(
       save.fight,
@@ -684,6 +692,9 @@ export function Fight({
     if (next !== fight) {
       keep({ ...save, fight: next });
       setView((before) => ({ ...before, fight: next }));
+      if (next.health !== fight.health) {
+        setSmart({ change: next.health - fight.health, at, key: `walk-${String(walks)}` });
+      }
     }
     if (pounced) {
       const moment = { at, walked: 0, others: [], lost: next.outcome === 'lost', middle };
@@ -750,6 +761,7 @@ export function Fight({
     setBurst(undefined);
     setStaging({});
     setLoot(undefined);
+    setSmart(undefined);
     setBack(0);
     setSaid(undefined);
     setTold(undefined);
@@ -816,6 +828,21 @@ export function Fight({
     setBack(walked > 0 ? motionTokens.act.return.seconds : 0);
     setChosen(choice);
     setDamage(fight.lives - next.lives);
+    setSmart(
+      next.health === fight.health
+        ? undefined
+        : {
+            change: next.health - fight.health,
+            // A pebble flicked after a close answer lands as the hero is home again.
+            at:
+              at +
+              reveal +
+              (next.last === 'nicked'
+                ? motionTokens.act.attack.seconds + motionTokens.act.return.seconds
+                : 0),
+            key: `answer-${String(answers)}`,
+          },
+    );
     setAnswers(answers + 1);
     // How it went is heard as it shows.
     sound.chime(chimes[verdict], random, reveal);
@@ -964,7 +991,7 @@ export function Fight({
           : teaseEnds - phaseSeconds[ward]
         : undefined,
   };
-  const scene = clearing(
+  const setting = clearing(
     walk
       ? {
           ...staging,
@@ -986,9 +1013,38 @@ export function Fight({
     shown.berries,
     scenery,
   );
+  /**
+   * The camera close on the duel while the sums come; at a victory it pulls back to the whole
+   * stage as the coins spring out, and a fight opened won shows it all at once.
+   */
+  const duel = fightView(
+    { big: monster.big, size: sizeOf(monster, mega) },
+    party,
+    guarding.keep ?? [],
+  );
+  const { fightCamera } = motionTokens;
+  const scene: Scene = {
+    ...setting,
+    camera:
+      shown.outcome !== 'won'
+        ? { start: duel }
+        : loot
+          ? {
+              start: duel,
+              moves: [
+                {
+                  at: loot.at + fightCamera.after,
+                  to: wholeClearing,
+                  seconds: fightCamera.seconds,
+                },
+              ],
+            }
+          : { start: wholeClearing },
+  };
 
-  const overlay = (
-    <div className="rs-hud">
+  /** What stays put over the scene while the camera moves: the plates in its corners. */
+  const plates = (
+    <div className="rs-hud" data-front="true">
       <TeamPlate
         health={shown.health}
         most={shown.maxHealth}
@@ -1016,74 +1072,86 @@ export function Fight({
         </span>
       )}
       {loot && shown.outcome === 'won' && (
-        <>
-          <ul className="rs-purses">
-            {players.map((player, index) => {
-              const count =
-                (loot.before[index] as number) +
-                [...loot.taken]
-                  .filter((coin) => coin % players.length === index)
-                  .reduce((sum, coin) => sum + (drops[coin] as Drop).worth, 0);
-              return (
-                <li
-                  key={player.id}
-                  className="rs-purse"
-                  role="img"
-                  aria-label={t.purse(player.name, count)}
-                  style={{ top: px(purseTop(index)) }}
-                >
-                  <img src={heroFaces[own(index).hero]} alt="" className="rs-purse-face" />
-                  <span
-                    className="rs-purse-coin"
-                    style={{ backgroundImage: `url("${clearingSheets.coin}")` }}
-                  />
-                  {/* Drawn anew as it grows, so it gives a little bounce. */}
-                  <span key={count} className="rs-purse-count" aria-hidden="true">
-                    {formatNumber(locale, count)}
-                  </span>
-                </li>
-              );
-            })}
-          </ul>
-          {spots.slice(0, loot.landed).map((spot, index) => {
-            const drop = drops[index] as Drop;
-            // Over the middle of where it landed: a coin is ten pixels across, a bag fourteen.
-            const half = drop.bag ? 7 : 5;
+        <ul className="rs-purses">
+          {players.map((player, index) => {
+            const count =
+              (loot.before[index] as number) +
+              [...loot.taken]
+                .filter((coin) => coin % players.length === index)
+                .reduce((sum, coin) => sum + (drops[coin] as Drop).worth, 0);
             return (
-              <button
-                key={index}
-                type="button"
-                className="rs-coin"
-                aria-label={drop.bag ? t.pickUpBag : t.pickUp}
-                data-bag={drop.bag}
-                data-taken={loot.taken.has(index)}
-                disabled={loot.taken.has(index)}
-                style={
-                  {
-                    left: px(spot.x + half),
-                    top: px(spot.y + half),
-                    '--to-x': px(purseX - spot.x),
-                    '--to-y': px(purseTop(index % players.length) - spot.y),
-                  } as CSSProperties
-                }
-                onClick={() => {
-                  effect(sounds.coin);
-                  setLoot({ ...loot, taken: new Set([...loot.taken, index]) });
-                }}
+              <li
+                key={player.id}
+                className="rs-purse"
+                role="img"
+                aria-label={t.purse(player.name, count)}
+                style={{ top: px(purseTop(index)) }}
               >
-                {drop.bag ? (
-                  <img src={clearingSheets.bag} alt="" className="rs-bag-face" />
-                ) : (
-                  <span
-                    className="rs-coin-face"
-                    style={{ backgroundImage: `url("${clearingSheets.coin}")` }}
-                  />
-                )}
-              </button>
+                <img src={heroFaces[own(index).hero]} alt="" className="rs-purse-face" />
+                <span
+                  className="rs-purse-coin"
+                  style={{ backgroundImage: `url("${clearingSheets.coin}")` }}
+                />
+                {/* Drawn anew as it grows, so it gives a little bounce. */}
+                <span key={count} className="rs-purse-count" aria-hidden="true">
+                  {formatNumber(locale, count)}
+                </span>
+              </li>
             );
           })}
-        </>
+        </ul>
       )}
+      {said !== undefined && book && reading(book) && (
+        // Drawn anew for every line, so it rises in again.
+        <p key={said} className="rs-said" aria-hidden="true">
+          {said}
+        </p>
+      )}
+    </div>
+  );
+
+  /** What lies in the scene and goes with the camera: the coins, the monster's life, names. */
+  const overlay = (
+    <div className="rs-hud">
+      {loot &&
+        shown.outcome === 'won' &&
+        spots.slice(0, loot.landed).map((spot, index) => {
+          const drop = drops[index] as Drop;
+          // Over the middle of where it landed: a coin is ten pixels across, a bag fourteen.
+          const half = drop.bag ? 7 : 5;
+          return (
+            <button
+              key={index}
+              type="button"
+              className="rs-coin"
+              aria-label={drop.bag ? t.pickUpBag : t.pickUp}
+              data-bag={drop.bag}
+              data-taken={loot.taken.has(index)}
+              disabled={loot.taken.has(index)}
+              style={
+                {
+                  left: px(spot.x + half),
+                  top: px(spot.y + half),
+                  '--to-x': px(purseX - spot.x),
+                  '--to-y': px(purseTop(index % players.length) - spot.y),
+                } as CSSProperties
+              }
+              onClick={() => {
+                effect(sounds.coin);
+                setLoot({ ...loot, taken: new Set([...loot.taken, index]) });
+              }}
+            >
+              {drop.bag ? (
+                <img src={clearingSheets.bag} alt="" className="rs-bag-face" />
+              ) : (
+                <span
+                  className="rs-coin-face"
+                  style={{ backgroundImage: `url("${clearingSheets.coin}")` }}
+                />
+              )}
+            </button>
+          );
+        })}
       {revealed && (isStroke(fight.last) || fight.last === 'fed') && (
         <span
           // Drawn anew at every stroke, so it floats up again.
@@ -1095,6 +1163,38 @@ export function Fight({
         >
           {damage < 0 ? '+' : '−'}
           {formatNumber(locale, Math.abs(damage))}
+        </span>
+      )}
+      {smart && (
+        // The hearts lost or won, beside the hero, clear of their name, as they go: drawn anew
+        // each time, so they rise.
+        <span
+          key={smart.key}
+          className="rs-smart"
+          aria-hidden="true"
+          data-heal={smart.change > 0}
+          style={
+            {
+              left: px(heroAt.x + 26),
+              top: px(heroAt.y + 6),
+              '--after': `${String(Math.max(0, smart.at - now()))}s`,
+            } as CSSProperties
+          }
+        >
+          {smart.change > 0 ? '+' : '−'}
+          {Array.from({ length: Math.ceil(Math.abs(smart.change) / 2) }, (_, index) => (
+            <span
+              key={index}
+              className="fight-heart"
+              data-fill={
+                index === Math.ceil(Math.abs(smart.change) / 2) - 1 &&
+                Math.abs(smart.change) % 2 === 1
+                  ? 1
+                  : 2
+              }
+              style={{ backgroundImage: `url("${hud.heart}")` }}
+            />
+          ))}
         </span>
       )}
       {shown.lives > 0 && (
@@ -1157,12 +1257,6 @@ export function Fight({
           <span className="visually-hidden">{c.turn(player.name)}</span>
         </p>
       )}
-      {said !== undefined && book && reading(book) && (
-        // Drawn anew for every line, so it rises in again.
-        <p key={said} className="rs-said" aria-hidden="true">
-          {said}
-        </p>
-      )}
       {told !== undefined && (
         <p className="visually-hidden" role="status">
           {told}
@@ -1211,6 +1305,7 @@ export function Fight({
           sheets={clearingSheets}
           label={t.fightLabel(called.facing, t.where[scenery])}
           overlay={overlay}
+          front={plates}
           fit="box"
           {...(load ? { load } : {})}
         />

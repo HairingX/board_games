@@ -317,6 +317,11 @@ export function Chest({
         />
       </header>
       <div className="rs-chest-stage">
+        <span
+          className="rs-chest-ground"
+          aria-hidden="true"
+          style={{ '--ground': lands[land].ground } as CSSProperties}
+        />
         <button
           type="button"
           className={rock ? 'rs-chest-box rs-rock-box' : 'rs-chest-box'}

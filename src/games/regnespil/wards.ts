@@ -1,9 +1,16 @@
 import { hud } from './art';
 import { shieldPieces } from './battle';
 import { attacks, type Warded } from './beats';
-import { jammedMill, millWheel } from './cave';
-import { clearingSheets, shieldHeld } from './clearing';
-import { lamps, litLamps } from './deep';
+import { millWheel } from './cave';
+import {
+  clearingSheets,
+  fightWheel,
+  jammedWheel,
+  shieldHeld,
+  wheelBox,
+  type Box,
+} from './clearing';
+import { lamps, lampsAt, litLamps } from './deep';
 import { lantern } from './lamp';
 import type { Setting } from './lands';
 
@@ -57,6 +64,8 @@ export interface WardSpec {
   stake: Picture;
   /** How it is shown in the rule book, still: what the heroes see in the scene. */
   picture: Picture;
+  /** What of the stage the fight's camera keeps in view for it, beside the duel. */
+  keep?: readonly Box[];
 }
 
 /** The mill wheel with the stick in its spokes, and a lantern burning, as the stakes show them. */
@@ -80,7 +89,7 @@ export const wards: Readonly<Record<Ward, WardSpec>> = {
     // The shield held up before the monster, once it has formed, while any of it is left.
     stage: (state, setting) =>
       state.left > 0 && state.forming === undefined
-        ? { ...setting, effects: [...setting.effects, shieldHeld] }
+        ? { ...setting, effects: [...setting.effects, shieldHeld(state.left)] }
         : setting,
     piece: '--pixel-defend',
     stake: {
@@ -89,26 +98,29 @@ export const wards: Readonly<Record<Ward, WardSpec>> = {
       cut: { x: 0, y: 0, width: 24, height: 24 },
       scale: 2,
     },
-    // The blue shield as it stands before the monster, its first frame.
+    // The blue shield as it stands before the monster, whole.
     picture: {
-      sheet: clearingSheets.shield,
-      size: { width: 144, height: 26 },
-      cut: { x: 0, y: 0, width: 24, height: 26 },
+      sheet: clearingSheets.wardShield,
+      size: { width: 80, height: 24 },
+      cut: { x: 0, y: 0, width: 20, height: 24 },
       scale: 2,
     },
   },
   wheel: {
     answer: (moment, _, after) => attacks.wheel(moment, after === 0),
-    // The wheel stands still with the stick in its spokes until it has been turned free.
-    stage: (state, setting) =>
-      state.raised && state.left === 0
-        ? setting
-        : {
-            ...setting,
-            effects: setting.effects.flatMap((effect) =>
-              effect === millWheel ? jammedMill : [effect],
-            ),
-          },
+    // The wheel stands beside the dog, still, with the stick in its spokes, until it has been
+    // turned free, and then turns there.
+    stage: (state, setting) => ({
+      ...setting,
+      effects: setting.effects.flatMap((effect) =>
+        effect !== millWheel
+          ? [effect]
+          : state.raised && state.left === 0
+            ? [fightWheel]
+            : jammedWheel,
+      ),
+    }),
+    keep: [wheelBox],
     piece: '--pixel-wood',
     stake: mill,
     picture: mill,
@@ -138,6 +150,13 @@ export const wards: Readonly<Record<Ward, WardSpec>> = {
         ],
       };
     },
+    // The lanterns, flames and all, in view beside the duel.
+    keep: lampsAt.map((lamp) => ({
+      x: lamp.x,
+      y: lamp.y + lantern.flame.y,
+      width: lantern.lit.width,
+      height: lantern.lit.height - lantern.flame.y,
+    })),
     piece: '--pixel-gloom',
     stake: lit,
     picture: lit,

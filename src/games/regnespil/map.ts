@@ -1,12 +1,13 @@
 import chest from '../../../assets/ninja-adventure/Items/Treasure/BigTreasureChest.png';
 import ripples from '../../../assets/ninja-adventure/Backgrounds/Animated/Water Ripples/SpriteSheet16x16.png';
 import pedlar from '../../../assets/ninja-adventure/Actor/Character/OldMan2/SpriteSheet.png';
+import crate from '../../../assets/ninja-adventure/Items/Object/CrateEmpty.png';
 import { type Cut, type Effect, type Figure, type Scene, type Thing } from '../../lib/scene/scene';
 import type { Chapter } from './chapters';
 import { clearingSheets } from './clearing';
 import { dogs } from './companions';
 import { rocks, slab } from './deep';
-import { campfire, filmSheets } from './film';
+import { filmSheets } from './film';
 import type { Hero } from './heroes';
 import {
   ahead,
@@ -21,6 +22,7 @@ import {
 import { lands } from './lands';
 import { boarFrames, frogFrames, type Foe } from './monsters';
 import { petFigure, petWidth, type Pet } from './pets';
+import logs from './logs.png';
 import { mapRows, natureCuts } from './tiles';
 
 /*
@@ -38,7 +40,8 @@ export const mapSheets = {
   chest,
   ripples,
   pedlar,
-  camp: filmSheets.camp,
+  crate,
+  logs,
   fire: filmSheets.fire,
 } as const;
 
@@ -143,6 +146,18 @@ function roadDots(from: Step, to: Step, state: keyof typeof dots): Thing[] {
 /** A chest, shut and open, from its two frames. */
 const chests = { shut: cut(0, 0, 16, 14), open: cut(16, 0, 16, 14) } as const;
 
+/** How an opened chest stands on the map: faded, so it is plain it is empty, as the shut ones are not. */
+export const emptied = { opacity: 0.55 } as const;
+
+/**
+ * The map's campfire: our own two crossed logs, and the same burnt out once the heroes have
+ * rested by it, small, so it reads as a fire and never as a burst.
+ */
+const fireLogs = { burning: cut(0, 0, 16, 12), out: cut(16, 0, 16, 12) } as const;
+
+/** The pedlar's crate of wares beside him, so he reads as one who sells. */
+const crateCut = cut(0, 0, 16, 15);
+
 type Token = Pick<Figure, 'sheet' | 'big' | 'size'> & Partial<Pick<Figure, 'doing'>>;
 
 /**
@@ -193,8 +208,8 @@ const tokens: Readonly<Record<Foe, { calm: Token; tough: Token }>> = {
  * where they are (`JourneyMap.tsx`), as drawn twice their size they were too big, the owner
  * found.
  */
-export const heroesAt = (step: { x: number; y: number }) => ({ x: step.x - 10, y: step.y + 6 });
-const friendAt = (step: { x: number; y: number }) => ({ x: step.x + 4, y: step.y + 12 });
+export const heroesAt = (step: { x: number; y: number }) => ({ x: step.x - 14, y: step.y + 6 });
+const friendAt = (step: { x: number; y: number }) => ({ x: step.x + 6, y: step.y + 14 });
 
 /**
  * Where the party walks, from the leading hero, in pixels: the heroes one behind another in
@@ -228,8 +243,8 @@ export function partyFile(
  * How far each hero walks behind the one in front, and to the side every other one, how far a
  * pet walks behind its hero, and how far it is tucked in under its hero's side, in pixels.
  */
-const fileStep = 9;
-const fileWeave = 4;
+const fileStep = 12;
+const fileWeave = 6;
 const petBehind = 5;
 const petTucked = 4;
 
@@ -256,7 +271,7 @@ const beckoning = 1.1;
  * there, in the middle, as large as it is drawn.
  */
 export function markOver(step: Step): { x: number; y: number } {
-  if (step.kind === 'rest') return { x: step.x + 8, y: step.y - 4 };
+  if (step.kind === 'rest') return { x: step.x + 8, y: step.y - 6 };
   if (isPeaceful(step) || step.kind === 'unknown') return { x: step.x + 8, y: step.y };
   const size = tokens[step.foe][isTough(step) ? 'tough' : 'calm'].size ?? 1;
   return { x: step.x + 8, y: step.y + 16 - 16 * size };
@@ -275,8 +290,24 @@ const unknownSign = (step: Step): Effect => ({
   float: { height: 2, every: beckoning },
 });
 
-/** Where a step's campfire burns: the middle of its ring, under the middle of the step. */
+/** Where a step's campfire burns: the middle of its logs, under the middle of the step. */
 const fireAt = (step: Step) => ({ x: step.x + 8, y: step.y + 10 });
+
+/** Flames over the campfire's logs, each rising and dying down out of step with the others. */
+const flames = (middle: { x: number; y: number }): Effect[] =>
+  [
+    { dx: -6, dy: -14, start: 0 },
+    { dx: -2, dy: -15, start: 0.35 },
+  ].map(({ dx, dy, start }) => ({
+    sheet: 'fire',
+    width: 8,
+    height: 12,
+    frames: 12,
+    x: middle.x + dx,
+    y: middle.y + dy,
+    at: -start,
+    lasts: Number.POSITIVE_INFINITY,
+  }));
 
 /**
  * What stands at a step: its monster, hopping if the heroes can go there next, its chest, the
@@ -295,18 +326,35 @@ function atStep(
       case 'chest':
         return {
           things: [
-            { sheet: 'chest', cut: done ? chests.open : chests.shut, x: step.x, y: step.y + 2 },
+            {
+              sheet: 'chest',
+              cut: done ? chests.open : chests.shut,
+              x: step.x,
+              y: step.y + 2,
+              ...(done ? emptied : {}),
+            },
           ],
           figures: [],
           effects: [],
         };
       case 'rest': {
-        const fire = campfire(fireAt(step));
-        return { things: [fire.thing], figures: [], effects: done ? [] : fire.flames };
+        const middle = fireAt(step);
+        return {
+          things: [
+            {
+              sheet: 'logs',
+              cut: done ? fireLogs.out : fireLogs.burning,
+              x: middle.x - 8,
+              y: middle.y - 6,
+            },
+          ],
+          figures: [],
+          effects: done ? [] : flames(middle),
+        };
       }
       case 'pedlar':
         return {
-          things: [],
+          things: [{ sheet: 'crate', cut: crateCut, x: step.x + 14, y: step.y - 2 }],
           figures: [
             {
               ...place,
@@ -324,7 +372,7 @@ function atStep(
     // A chest it guarded stands open; a beaten monster leaves a flag waving.
     return step.chest
       ? {
-          things: [{ sheet: 'chest', cut: chests.open, x: step.x + 6, y: step.y - 4 }],
+          things: [{ sheet: 'chest', cut: chests.open, x: step.x + 6, y: step.y - 4, ...emptied }],
           figures: [],
           effects: [],
         }

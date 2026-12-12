@@ -25,7 +25,8 @@ import {
 } from './beats';
 import { bagFrom, dropsOf, startFight } from './battle';
 import { wards } from './wards';
-import { clearing, foeAt, foeMiddle, heldWeapons, slimeAt } from './clearing';
+import { backdrop, clearing, foeAt, foeMiddle, heldWeapons, rockLands, slimeAt } from './clearing';
+import { sceneries } from './lands';
 import { copperDog, giantSlime, slime } from './monsters';
 import { motionTokens } from '../../ui/motion';
 import { sounds } from './sounds';
@@ -118,9 +119,13 @@ describe('the fight’s beats', () => {
     const sheets = (beat: Beat) => (beat.staging.effects ?? []).map((effect) => effect.sheet);
     const sounded = (beat: Beat) => beat.cues.flatMap((cue) => ('sound' in cue ? [cue.sound] : []));
     // A sword and a club sweep, a spear thrusts, each running at the monster.
-    expect(sheets(attacks.stroke({ ...moment, weapon: 'kølle' }, false))).toEqual(['slash']);
+    // Each lands with a star where it hits.
+    expect(sheets(attacks.stroke({ ...moment, weapon: 'kølle' }, false))).toEqual([
+      'slash',
+      'impact',
+    ]);
     const thrust = attacks.stroke({ ...moment, weapon: 'spyd' }, true);
-    expect(sheets(thrust)).toEqual(['thrust', 'cross']);
+    expect(sheets(thrust)).toEqual(['thrust', 'cross', 'impact']);
     expect(thrust.staging.hero?.acts?.[0]).toMatchObject({ kind: 'charge' });
     expect(sounded(thrust)).toContain('slash');
     // A bow shoots from where the hero stands, the arrow landing as the answer shows.
@@ -129,13 +134,14 @@ describe('the fight’s beats', () => {
     expect(arrow.staging.hero?.acts).toEqual([{ kind: 'attack', at: moment.at }]);
     expect(arrow.staging.effects).toEqual([
       expect.objectContaining({ sheet: 'arrow', at: moment.at + shooting.release }),
+      expect.objectContaining({ sheet: 'impact', at: moment.at + reveal }),
     ]);
     const [flight] = arrow.staging.effects ?? [];
     expect((flight?.at ?? 0) + (flight?.lasts ?? 0)).toBeCloseTo(moment.at + reveal);
     expect(arrow.cues).toContainEqual({ sound: 'arrow', after: shooting.release });
     expect(sounded(arrow)).not.toContain('slash');
     // A power stroke looses two, and a magic wand's ball of fire bursts in flames.
-    expect(sheets(attacks.stroke(shot, true))).toEqual(['arrow', 'arrow', 'cross']);
+    expect(sheets(attacks.stroke(shot, true))).toEqual(['arrow', 'arrow', 'cross', 'impact']);
     const fire = { ...moment, weapon: 'tryllestav' } as const;
     expect(sheets(attacks.victory(fire, true, dropsOf(1, 3)))).toEqual(
       expect.arrayContaining(['fireball', 'fireball', 'burst', 'cross']),
@@ -191,7 +197,8 @@ describe('the fight’s beats', () => {
     const chipped = attacks.shielded(moment, false);
     expect(chipped.cues).toContainEqual({ sound: 'clang', after: reveal });
     const broken = attacks.shielded(moment, true);
-    expect(broken.staging.effects?.length).toBe(2);
+    expect(broken.staging.effects?.map((effect) => effect.sheet)).toContain('impact');
+    expect(broken.staging.effects?.length).toBe(3);
   });
 
   it('picks the beat a boss’s answer plays, on its shield and as its shield rises', () => {
@@ -200,7 +207,7 @@ describe('the fight’s beats', () => {
     const onShield = answerBeat({ ...boss, last: 'shielded' }, boss, moment, ways, dropsOf(1, 3));
     expect(onShield.cues).toContainEqual({ sound: 'clang', after: reveal });
     const shattered = answerBeat({ ...boss, last: 'shattered' }, boss, moment, ways, dropsOf(1, 3));
-    expect(shattered.staging.effects).toHaveLength(2);
+    expect(shattered.staging.effects).toHaveLength(3);
     const rising = { ...boss, last: 'struck', shieldRaised: true, shield: 3 } as const;
     expect(phaseEntered(rising, boss)).toBe('shield');
     expect(phaseEntered({ ...boss, enraged: true }, boss)).toBe('rage');
@@ -249,7 +256,7 @@ describe('the fight’s beats', () => {
     expect(boss?.big).toEqual(giantSlime.big);
     expect((boss?.y ?? 0) + (giantSlime.big?.height ?? 0)).toBe(slimeAt.y + 16);
     expect(scene.things.some((thing) => thing.cut.y === 224)).toBe(false);
-    expect(scene.effects?.[0]?.sheet).toBe('guard');
+    expect(scene.effects?.[0]?.sheet).toBe('wardShield');
   });
 
   it('roars at a hero walked up to, or pounces, knocking them over to rest when hearts are gone', () => {
@@ -436,7 +443,7 @@ describe('the fight’s beats', () => {
     expect(frames(charging, 3.05).size).toBe(2);
   });
 
-  it('stages a fight by the hollow tree, its hole at its foot', () => {
+  it('stages a fight in the hollow tree’s clearing, the tree left out over the monster', () => {
     const inClearing = clearing({}, { front: 'Knight', bench: [] }, { look: 'slime', bush: false });
     const byTree = clearing(
       {},
@@ -445,8 +452,12 @@ describe('the fight’s beats', () => {
       2,
       'tree',
     );
-    expect(byTree.things.some((thing) => thing.cut.y === 208)).toBe(true);
+    // The tree and the hole at its foot stand where the monster does, so they are left out.
+    expect(sceneries.tree.things.some((thing) => thing.cut.y === 208)).toBe(true);
+    expect(byTree.things.some((thing) => thing.cut.y === 208)).toBe(false);
     expect(inClearing.things.some((thing) => thing.cut.y === 208)).toBe(false);
+    // What is left of the place stands back, faded.
+    expect(byTree.things.every((thing) => thing.opacity === backdrop.opacity)).toBe(true);
   });
 
   it('stands a dog drawn twice its size with its nose where the slime’s front is', () => {
@@ -549,5 +560,65 @@ describe('the fight’s beats', () => {
         expect(heard(beat)).toBe(true);
       }
     }
+  });
+
+  it('lays a hero out of hearts down when a flicked pebble takes their last half heart', () => {
+    const lost = { ...moment, lost: true };
+    for (const beat of [attacks.missed(lost, 'leap', true), attacks.evaded(lost, 'sink', true)]) {
+      expect(beat.staging.hero?.acts?.at(-1)?.kind).toBe('lie');
+      expect(beat.staging.hero?.sign?.sheet).toBe('sleepy');
+      expect(beat.staging.effects?.map((effect) => effect.sheet)).toContain('pebble');
+      expect(beat.cues).toContainEqual(expect.objectContaining({ sound: 'bump' }));
+    }
+    for (const beat of [
+      attacks.missed(moment, 'leap', true),
+      attacks.evaded(moment, 'sink', true),
+    ]) {
+      expect(beat.staging.hero?.acts?.at(-1)?.kind).toBe('hurt');
+      expect(beat.staging.hero?.sign).toBeUndefined();
+    }
+    // A stroke the monster gets out of the way of swishes through the air, sword or spear.
+    const thrust = attacks.evaded({ ...moment, weapon: 'spyd' }, 'leap', false).staging.effects;
+    expect(thrust?.map((effect) => effect.sheet)).toEqual(['thrust']);
+    const swept = attacks.evaded({ ...moment, weapon: 'sværd' }, 'leap', false).staging.effects;
+    expect(swept?.map((effect) => effect.sheet)).toEqual(['slash']);
+    // An answer that does not cost a half heart flicks nothing at the hero.
+    const parried = attacks.evaded(moment, 'sink', false);
+    expect(parried.staging.effects?.map((effect) => effect.sheet)).not.toContain('pebble');
+    expect(parried.cues).not.toContainEqual(expect.objectContaining({ sound: 'bump' }));
+  });
+
+  it('has a hero who jumps clear of a slam say no “ouch”', () => {
+    expect(strikes.slam.dodged(moment).cues).not.toContainEqual(
+      expect.objectContaining({ voice: 'hero' }),
+    );
+    expect(strikes.slam.hit(moment).cues).toContainEqual(
+      expect.objectContaining({ voice: 'hero' }),
+    );
+  });
+
+  it('never lets a dodged rock come down on the hero, nor the hero walk home through it', () => {
+    const { framesPerSecond } = motionTokens.effect;
+    const beat = strikes.rocks.dodged(moment);
+    const scene = clearing(
+      beat.staging,
+      { front: 'Knight', bench: [] },
+      { look: slime.look.calm, bush: false },
+    );
+    const fall = beat.staging.effects.find((effect) => effect.sheet === 'rockfall');
+    expect(fall).toBeDefined();
+    const landed = (fall?.at ?? 0) + rockLands / framesPerSecond;
+    const gone = (fall?.at ?? 0) + 14 / framesPerSecond;
+    for (let at = landed; at < gone; at += 0.02) {
+      const draws = drawScene(scene, at);
+      const hero = draws.find((draw) => draw.sheet === 'Knight');
+      const rock = draws.find((draw) => draw.sheet === 'rockfall');
+      expect(hero).toBeDefined();
+      // The hero's figure reaches at most 15 of its 16 pixels toward the monster.
+      expect((hero?.x ?? 0) + 15).toBeLessThanOrEqual(rock?.x ?? 0);
+    }
+    // Landing on the hero, it falls where they stand.
+    const hit = strikes.rocks.hit(moment).staging.effects.find((e) => e.sheet === 'rockfall');
+    expect(hit?.x).toBeLessThan(fall?.x ?? 0);
   });
 });

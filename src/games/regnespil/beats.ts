@@ -42,6 +42,9 @@ import {
   rockLands,
   tinderGlint,
   gemBurst,
+  groundWave,
+  impactAt,
+  pebbleFlick,
   dogGuard,
   friendAt,
   heroAt,
@@ -85,6 +88,7 @@ export const moments = {
   dodge: 0.1,
   evade: 0.15,
   ouch: 0.15,
+  wave: 0.05,
   rage: 0.5,
   second: 0.12,
   freed: 0.9,
@@ -292,6 +296,28 @@ function knockedOver(moment: Moment, at: number, from = 0, before: readonly Act[
 }
 
 /**
+ * The hero hit by a pebble the monster flicks after getting out of the way, at `at`: smarting,
+ * and, out of hearts, lying down to rest there, sleepy.
+ */
+function smarting(moment: Moment, at: number): Doing {
+  return moment.lost
+    ? {
+        acts: [
+          { kind: 'hurt', at },
+          { kind: 'lie', at: at + motionTokens.act.hurt.seconds },
+        ],
+        sign: { sheet: 'sleepy', at: at + motionTokens.act.hurt.seconds },
+      }
+    : { acts: [{ kind: 'hurt', at }] };
+}
+
+/** What is heard as a flicked pebble lands on the hero `after` seconds in: a bump and an ouch. */
+const flickCues = (after: number): readonly Cue[] => [
+  sound('bump', after),
+  voice('hero', 2, after + moments.ouch),
+];
+
+/**
  * The hero running at the monster, striking as they reach it, and walking home; or, with a
  * weapon that shoots, shooting from where they stand.
  */
@@ -357,6 +383,13 @@ const cuts = (moment: Moment, power: boolean): readonly Effect[] =>
     ? [...blow(moment), ...flying(moment, true).slice(1), smash(moment.at + reveal)]
     : blow(moment);
 
+/** Where a stroke is seen to hit the monster: a white star bursting on it as it shows. */
+const hit = (moment: Moment): Effect =>
+  impactAt(moment.at + reveal, moment.middle, slimeAt.y + impactHeight);
+
+/** How far down the monster a stroke is seen to hit, from the top of a small one's frame. */
+const impactHeight = 8;
+
 /** The treats thrown at a right answer, a second a moment after for a power stroke. */
 const treats = (moment: Moment, power: boolean): readonly Effect[] => [
   treatThrown(moment.at, moment.middle, reveal),
@@ -379,8 +412,8 @@ export const attacks = {
     return {
       staging: {
         hero: { acts: strike(moment) },
-        monster: { acts: [...hurry(moment), { kind: 'hurt', at: shown + victory.vanish }] },
-        effects: cuts(moment, power),
+        monster: { acts: [...hurry(moment), { kind: 'recoil', at: shown }] },
+        effects: [...cuts(moment, power), hit(moment)],
       },
       cues: landing(moment, power),
     };
@@ -395,7 +428,7 @@ export const attacks = {
       staging: {
         hero: { acts: strike(moment) },
         monster: { acts: hurry(moment) },
-        effects: [...blow(moment), ...(broken ? [puff(shown + victory.vanish)] : [])],
+        effects: [...blow(moment), hit(moment), ...(broken ? [puff(shown + victory.vanish)] : [])],
       },
       cues: [
         shout,
@@ -509,18 +542,25 @@ export const attacks = {
    */
   missed: (moment: Moment, evasion: Evasion, nicked: boolean): Beat => {
     const shown = moment.at + reveal;
+    const flicked = shown + motionTokens.act.attack.seconds + motionTokens.act.return.seconds;
+    const smart = nicked ? smarting(moment, flicked) : undefined;
     return {
       staging: {
         hero: {
-          acts: [
-            { kind: 'attack', at: moment.at },
-            ...(nicked ? [{ kind: 'hurt', at: shown + moments.squeal } as const] : []),
-          ],
+          acts: [{ kind: 'attack', at: moment.at }, ...(smart?.acts ?? [])],
+          ...(smart?.sign ? { sign: smart.sign } : {}),
         },
         monster: { acts: [...hurry(moment), evasions[evasion](shown - moments.evade)] },
-        effects: [treatThrown(moment.at, moment.middle, reveal, true)],
+        effects: [
+          treatThrown(moment.at, moment.middle, reveal, true),
+          ...(nicked ? [pebbleFlick(flicked)] : []),
+        ],
       },
-      cues: [shout, voice('monster', 2, reveal + moments.squeal)],
+      cues: [
+        shout,
+        voice('monster', 2, reveal + moments.squeal),
+        ...(nicked ? flickCues(flicked - moment.at) : []),
+      ],
     };
   },
   /**
@@ -597,6 +637,7 @@ export const attacks = {
         monster: { acts: [...hurry(moment), { kind: 'vanish', at: shown + victory.vanish }] },
         effects: [
           ...cuts(moment, power),
+          hit(moment),
           puff(shown + victory.puff),
           ...drops.map((drop, index) =>
             coinDrop(shown + coinAt(index), (moment.spots ?? coinSpots)[index] as Spot, drop.bag),
@@ -618,15 +659,28 @@ export const attacks = {
   evaded: (moment: Moment, evasion: Evasion, nicked: boolean): Beat => {
     const shown = moment.at + reveal;
     const home = shown + motionTokens.act.attack.seconds + motionTokens.act.return.seconds;
+    const smart = nicked ? smarting(moment, home) : undefined;
     return {
       staging: {
         hero: {
-          acts: [...strike(moment), ...(nicked ? [{ kind: 'hurt', at: home } as const] : [])],
+          acts: [...strike(moment), ...(smart?.acts ?? [])],
+          ...(smart?.sign ? { sign: smart.sign } : {}),
         },
         monster: { acts: [...hurry(moment), evasions[evasion](shown - moments.evade)] },
-        effects: flying(moment, false, shooting.onward),
+        // The stroke swishes through the air where the monster was; a shot flies on past.
+        effects: [
+          ...(shotOf(moment)
+            ? flying(moment, false, shooting.onward)
+            : [moment.weapon === 'spyd' ? stab(shown) : sweep(shown)]),
+          ...(nicked ? [pebbleFlick(home)] : []),
+        ],
       },
-      cues: [shout, ...swing(moment), voice('monster', 2, reveal + moments.squeal)],
+      cues: [
+        shout,
+        ...swing(moment),
+        voice('monster', 2, reveal + moments.squeal),
+        ...(nicked ? flickCues(home - moment.at) : []),
+      ],
     };
   },
   /**
@@ -688,6 +742,16 @@ export const attacks = {
     };
   },
 } as const;
+
+/**
+ * Something coming up out of the ground where the hero stands (`eruption`), seen first running
+ * there along the ground from under the monster, as its first frame or another's (`wave`), so it
+ * is plain the monster sent it.
+ */
+const erupting = (moment: Moment, eruption: Effect, wave: Effect = eruption): readonly Effect[] => [
+  groundWave({ ...wave, at: eruption.at }, moment.at + moments.wave, moment.middle),
+  eruption,
+];
 
 /** One way a monster strikes back: what is seen when the hero dodges it, and when it lands. */
 interface Strike {
@@ -758,7 +822,7 @@ export const strikes = {
         hero: { acts: [{ kind: 'charge', at: moment.at + moments.evade, reach: -reach.sidestep }] },
         effects: [dust(moment.at + reveal)],
       },
-      cues: [voice('monster', 6), sound('bump', reveal), voice('hero', 2, reveal + moments.ouch)],
+      cues: [voice('monster', 6), sound('bump', reveal)],
     }),
     hit: (moment) => ({
       staging: {
@@ -778,8 +842,8 @@ export const strikes = {
     dodged: (moment) => ({
       staging: {
         monster: { acts: [{ kind: 'leap', at: moment.at }] },
-        hero: { acts: [{ kind: 'charge', at: moment.at + moments.evade, reach: -reach.sidestep }] },
-        effects: [rockSpikes(moment.at + reveal - moments.dodge)],
+        hero: { acts: [{ kind: 'charge', at: moment.at + moments.evade, reach: -reach.clear }] },
+        effects: erupting(moment, rockSpikes(moment.at + reveal - moments.dodge)),
       },
       cues: [voice('monster', 5), sound('rumble', reveal - moments.dodge)],
     }),
@@ -787,7 +851,7 @@ export const strikes = {
       staging: {
         monster: { acts: [{ kind: 'leap', at: moment.at }] },
         hero: knockedOver(moment, moment.at + reveal),
-        effects: [rockSpikes(moment.at + reveal - moments.dodge)],
+        effects: erupting(moment, rockSpikes(moment.at + reveal - moments.dodge)),
       },
       cues: [
         voice('monster', 5),
@@ -805,8 +869,8 @@ export const strikes = {
     dodged: (moment) => ({
       staging: {
         monster: { acts: [{ kind: 'cheer', at: moment.at }] },
-        hero: { acts: [{ kind: 'charge', at: moment.at + moments.evade, reach: -reach.sidestep }] },
-        effects: [waterPillar(moment.at + reveal - moments.dodge)],
+        hero: { acts: [{ kind: 'charge', at: moment.at + moments.evade, reach: -reach.clear }] },
+        effects: erupting(moment, waterPillar(moment.at + reveal - moments.dodge)),
       },
       cues: [voice('monster', 3), sound('gush', reveal - moments.dodge)],
     }),
@@ -814,7 +878,7 @@ export const strikes = {
       staging: {
         monster: { acts: [{ kind: 'cheer', at: moment.at }] },
         hero: knockedOver(moment, moment.at + reveal),
-        effects: [waterPillar(moment.at + reveal - moments.dodge)],
+        effects: erupting(moment, waterPillar(moment.at + reveal - moments.dodge)),
       },
       cues: [
         voice('monster', 3),
@@ -888,8 +952,8 @@ export const strikes = {
     dodged: (moment) => ({
       staging: {
         monster: { acts: [{ kind: 'leap', at: moment.at }] },
-        hero: { acts: [{ kind: 'charge', at: moment.at + moments.evade, reach: -reach.sidestep }] },
-        effects: [flareUp(moment.at + reveal - moments.dodge)],
+        hero: { acts: [{ kind: 'charge', at: moment.at + moments.evade, reach: -reach.clear }] },
+        effects: erupting(moment, flareUp(moment.at + reveal - moments.dodge)),
       },
       cues: [voice('monster', 3), sound('fire', reveal - moments.dodge)],
     }),
@@ -897,7 +961,7 @@ export const strikes = {
       staging: {
         monster: { acts: [{ kind: 'leap', at: moment.at }] },
         hero: knockedOver(moment, moment.at + reveal),
-        effects: [flareUp(moment.at + reveal - moments.dodge)],
+        effects: erupting(moment, flareUp(moment.at + reveal - moments.dodge)),
       },
       cues: [
         voice('monster', 3),
@@ -915,8 +979,12 @@ export const strikes = {
     dodged: (moment) => ({
       staging: {
         monster: { acts: [{ kind: 'leap', at: moment.at }] },
-        hero: { acts: [{ kind: 'charge', at: moment.at + moments.evade, reach: -reach.sidestep }] },
-        effects: [rockFall(moment.at + reveal - rockLands / framesPerSecond)],
+        hero: { acts: [{ kind: 'charge', at: moment.at + moments.evade, reach: -reach.clear }] },
+        effects: erupting(
+          moment,
+          rockFall(moment.at + reveal - rockLands / framesPerSecond, true),
+          rockSpikes(moment.at + reveal - rockLands / framesPerSecond),
+        ),
       },
       cues: [voice('monster', 4), sound('rumble'), sound('bump', reveal)],
     }),
@@ -924,7 +992,11 @@ export const strikes = {
       staging: {
         monster: { acts: [{ kind: 'leap', at: moment.at }] },
         hero: knockedOver(moment, moment.at + reveal),
-        effects: [rockFall(moment.at + reveal - rockLands / framesPerSecond)],
+        effects: erupting(
+          moment,
+          rockFall(moment.at + reveal - rockLands / framesPerSecond),
+          rockSpikes(moment.at + reveal - rockLands / framesPerSecond),
+        ),
       },
       cues: [
         voice('monster', 4),

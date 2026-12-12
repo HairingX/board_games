@@ -76,6 +76,11 @@ export const motionTokens = {
   act: {
     attack: { seconds: 0.35, lunge: 5 },
     hurt: { seconds: 0.6, blink: 0.08 },
+    /**
+     * Knocked back by a stroke that lands, `push` pixels, and easing home over `seconds`,
+     * blinking for the first `blinks` of them.
+     */
+    recoil: { seconds: 0.5, push: 6, blinks: 0.4 },
     cheer: { seconds: 0.7, height: 6 },
     vanish: { seconds: 0.5 },
     /**
@@ -128,8 +133,14 @@ export const motionTokens = {
   sign: { seconds: 1.6 },
   /** An effect's frames a second, such as a sword's sweep or a puff of smoke. */
   effect: { framesPerSecond: 14, flight: 0.45 },
+  /**
+   * The fight's camera at a victory: this long after the last stroke shows, as the coins spring
+   * out, it pulls back to the whole stage over `seconds`, for the coins, the flag and the
+   * fireworks.
+   */
+  fightCamera: { after: 0.3, seconds: 0.8 },
   /** How long a fight waits after an answer before the next sum: shorter when it was right. */
-  fightPause: { right: 0.9, wrong: 1.8 },
+  fightPause: { right: 1.3, wrong: 2 },
   /**
    * Regnespil's spark tunnel, Gnister, in seconds: the flint struck before the fuse burns; a
    * dash to the next spark; the pause after a right and a wrong answer, which the fuse does not

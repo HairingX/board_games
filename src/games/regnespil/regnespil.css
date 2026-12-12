@@ -446,6 +446,11 @@
   inset: 0;
 }
 
+/* The plates in the scene's corners stay put while the camera moves, and let taps through. */
+.rs-hud[data-front='true'] {
+  pointer-events: none;
+}
+
 /*
  * The team's plate in the scene's top left corner (TeamPlate.tsx): the hearts on the first line,
  * and what the team carries on a second, the treasures, then the crystals, a little apart.
@@ -585,22 +590,36 @@
   border-radius: var(--radius-sm);
 }
 
-/* The next stroke a power stroke: a steady glow, as nothing moves while a sum waits. */
+/*
+ * The next stroke a power stroke: the plate in the attack's own orange with a steady glow, as
+ * nothing moves while a sum waits; never gold or yellow, which mean coins and close.
+ */
 .rs-combo[data-full='true'] {
+  background: var(--pixel-attack);
   box-shadow:
-    0 0 0 2px var(--pixel-attack-light),
-    0 0 12px 2px var(--pixel-attack-light);
+    0 0 0 2px var(--pixel-ink),
+    0 0 0 4px var(--pixel-attack-light),
+    0 0 14px 4px var(--pixel-attack-light);
 }
 
+/* Each right answer in a row lights a weapon on a tile of the attack's light orange. */
 .rs-combo-pip {
-  width: calc(var(--px) * 10);
-  height: calc(var(--px) * 10);
+  width: calc(var(--px) * 13);
+  height: calc(var(--px) * 13);
+  padding: calc(var(--px) * 1);
   image-rendering: pixelated;
+  border-radius: var(--radius-sm);
 }
 
+.rs-combo-pip[data-lit='true'] {
+  background: var(--pixel-attack-light);
+  box-shadow: inset 0 -2px 0 var(--pixel-attack-dark);
+}
+
+/* Still to come: the weapon as a dark shape. */
 .rs-combo-pip[data-lit='false'] {
-  opacity: 0.3;
-  filter: grayscale(1);
+  opacity: 0.45;
+  filter: brightness(0);
 }
 
 /*
@@ -736,7 +755,7 @@
 /* The lives a stroke took, floating up over the monster and fading. */
 .rs-damage {
   position: absolute;
-  font-size: calc(var(--px) * 9);
+  font-size: calc(var(--px) * 12);
   font-weight: 800;
   color: var(--pixel-text);
   text-shadow:
@@ -771,6 +790,72 @@
   }
 }
 
+/*
+ * The hearts a blow took, at the hero's head as it lands (`--after`), rising and fading, so it is
+ * seen at the hero what was lost, not only in the corner; those given back in green.
+ */
+.rs-smart {
+  position: absolute;
+  display: flex;
+  gap: calc(var(--px) * 1);
+  align-items: center;
+  font-size: calc(var(--px) * 12);
+  font-weight: 800;
+  line-height: 1;
+  color: var(--pixel-bad);
+  text-shadow:
+    0 2px 0 var(--pixel-ink),
+    2px 0 0 var(--pixel-ink),
+    -2px 0 0 var(--pixel-ink),
+    0 -2px 0 var(--pixel-ink);
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(-50%, -100%);
+  animation: rs-smart var(--duration-smart) ease-out var(--after) forwards;
+}
+
+.rs-smart[data-heal='true'] {
+  color: var(--pixel-good);
+}
+
+.rs-smart .fight-heart {
+  --heart: calc(var(--px) * 12);
+
+  width: var(--heart);
+  height: var(--heart);
+  background-size: calc(var(--heart) * 5) var(--heart);
+}
+
+.rs-smart .fight-heart[data-fill='1'] {
+  background-position: calc(var(--heart) * -2) 0;
+}
+
+.rs-smart .fight-heart[data-fill='2'] {
+  background-position: calc(var(--heart) * -4) 0;
+}
+
+@keyframes rs-smart {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -100%) scale(0.6);
+  }
+
+  15% {
+    opacity: 1;
+    transform: translate(-50%, -110%) scale(1.2);
+  }
+
+  75% {
+    opacity: 1;
+    transform: translate(-50%, -150%) scale(1);
+  }
+
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -190%) scale(1);
+  }
+}
+
 /* Whose turn it is: the player's name, small, over their hero's head. */
 .rs-nameplate {
   position: absolute;
@@ -784,6 +869,10 @@
   border: 2px solid var(--game-accent);
   border-radius: var(--radius-pill);
   transform: translate(-50%, -100%);
+  transform-origin: 0 0;
+
+  /* Its own size on the page, however close the camera is. */
+  scale: calc(1 / var(--zoom, 1));
 }
 
 /*
@@ -1467,9 +1556,36 @@
 }
 
 /* A monster on the map that leaves a crystal, a little blue crystal by it, from the nature tiles. */
+/*
+ * The crystal a monster on the map will leave, in a balloon of paper with a tail down to it, as
+ * the signs over heads are, so it never reads as the crystals on the floor.
+ */
 .rs-map-crystal {
   position: absolute;
+  display: grid;
+  place-items: center;
+  width: calc(var(--px) * 20);
+  height: calc(var(--px) * 20);
   pointer-events: none;
+  background: var(--pixel-page);
+  border: var(--px) solid var(--pixel-ink);
+  border-radius: 50%;
+}
+
+.rs-map-crystal::after {
+  position: absolute;
+  bottom: calc(var(--px) * -4);
+  left: calc(var(--px) * 3);
+  width: calc(var(--px) * 4);
+  height: calc(var(--px) * 4);
+  content: '';
+  background: var(--pixel-page);
+  border-bottom: var(--px) solid var(--pixel-ink);
+  border-left: var(--px) solid var(--pixel-ink);
+  transform: skewY(-30deg);
+}
+
+.rs-map-crystal > span {
   background-size: calc(var(--px) * 384) calc(var(--px) * 336);
   image-rendering: pixelated;
 }
@@ -1584,6 +1700,39 @@
   min-height: 160px;
 }
 
+/*
+ * The patch of the land's ground the chest or the rock stands on, wider than it and under its
+ * foot, outlined in ink, so it stands on the land and never floats in the dark; as large as the
+ * chest or rock is drawn (--chest-w, --chest-h).
+ */
+.rs-chest-stage {
+  --chest-w: 128px;
+  --chest-h: 112px;
+}
+
+.rs-chest-stage:has(.rs-rock-box) {
+  --chest-h: 100px;
+}
+
+.rs-chest-stage:has([data-open='true']) {
+  --chest-w: 64px;
+  --chest-h: 56px;
+}
+
+.rs-chest-stage:has(.rs-rock-box[data-open='true']) {
+  --chest-h: 50px;
+}
+
+.rs-chest-ground {
+  grid-area: 1 / 1;
+  width: calc(var(--chest-w) * 1.8);
+  height: calc(var(--chest-h) * 0.45);
+  background: var(--ground);
+  border: 3px solid var(--pixel-ink);
+  border-radius: 50%;
+  translate: 0 calc(var(--chest-h) * 0.4);
+}
+
 .rs-chest-stage:has([data-open='true']) {
   flex: 0 0 auto;
   min-height: 0;
@@ -1595,6 +1744,7 @@
 }
 
 .rs-chest-box {
+  grid-area: 1 / 1;
   width: 128px;
   height: 112px;
   padding: 0;
@@ -2054,15 +2204,15 @@ button.rs-shopper[aria-checked='true'] {
 }
 
 /*
- * A ware: its picture and its price (or "Din", "Valgt") side by side, and under them its name on
- * one line at the reading size, as wide as the ware, so "Flammesværd" never breaks.
+ * A ware: its picture, as tall as the ware, beside its price (or "Din", "Valgt") over its name,
+ * on one line at the reading size, so "Flammesværd" never breaks.
  */
 .rs-ware {
   position: relative;
   display: grid;
   grid-template-areas:
     'picture tag'
-    'name name';
+    'picture name';
   grid-template-columns: auto minmax(0, 1fr);
   gap: var(--space-1) var(--space-2);
   align-items: center;
@@ -2077,15 +2227,18 @@ button.rs-shopper[aria-checked='true'] {
   transition: transform var(--duration-press) var(--ease-spring);
 }
 
-/* On the counter a weapon twice its size, in the height of the tallest, and a pet's portrait. */
+/*
+ * On the counter a weapon three times its size, in the height of the tallest, so a child sees
+ * which it is, and a pet's portrait.
+ */
 .rs-ware .weapon-picture,
 .rs-ware .pet-picture {
   grid-area: picture;
-  height: calc(23px * 2);
+  height: calc(23px * 3);
 }
 
 .rs-ware .weapon-picture img {
-  zoom: 2;
+  zoom: 3;
 }
 
 .rs-ware .pet-picture img {
@@ -2121,6 +2274,7 @@ button.rs-shopper[aria-checked='true'] {
 
 .rs-ware-name {
   grid-area: name;
+  justify-self: end;
   font-size: var(--pixel-text-label);
   font-weight: 700;
   line-height: 1.2;
@@ -2678,10 +2832,13 @@ button.rs-shopper[aria-checked='true'] {
   animation: rs-purse-bump var(--duration-press) var(--ease-spring);
 }
 
-/* The fuse along the floor to the rocket, burning from where it was lit only while a sum waits. */
+/*
+ * The fuse along the floor to the rocket, burning from where it was lit only while a sum waits:
+ * a thick cord outlined in ink, so it stands out on any floor, and what is left of it is plain.
+ */
 .rs-fuse {
   position: absolute;
-  height: calc(var(--px) * 2);
+  height: calc(var(--px) * 3);
 }
 
 .rs-fuse-cord {
@@ -2689,7 +2846,7 @@ button.rs-shopper[aria-checked='true'] {
   inset: 0 0 0 auto;
   width: calc(var(--left) * 100%);
   background: var(--pixel-fuse);
-  box-shadow: 0 var(--px) 0 var(--pixel-ink);
+  box-shadow: 0 0 0 var(--px) var(--pixel-ink);
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -2704,15 +2861,18 @@ button.rs-shopper[aria-checked='true'] {
   }
 }
 
-/* The flame at the fuse's burning end; with reduced motion the fuse is a plain cord. */
+/*
+ * The flame at the fuse's burning end, twice its size; with reduced motion the fuse is a plain
+ * cord.
+ */
 .rs-fuse-flame {
   position: absolute;
   bottom: 0;
   left: 0;
   display: none;
-  width: calc(var(--px) * 8);
-  height: calc(var(--px) * 12);
-  background-size: calc(var(--px) * 96) 100%;
+  width: calc(var(--px) * 16);
+  height: calc(var(--px) * 24);
+  background-size: calc(var(--px) * 192) 100%;
   transform: translateX(-50%);
   image-rendering: pixelated;
 }
@@ -2726,7 +2886,7 @@ button.rs-shopper[aria-checked='true'] {
 
 @keyframes rs-fuse-flicker {
   to {
-    background-position-x: calc(var(--px) * -32);
+    background-position-x: calc(var(--px) * -64);
   }
 }
 

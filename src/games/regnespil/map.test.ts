@@ -5,6 +5,7 @@ import { isTough, startJourney, walkTo, type Journey } from './journey';
 import { copperChapter } from './chapters';
 import { mapRows } from './tiles';
 import {
+  emptied,
   heroesAt,
   mapScene,
   mapSheets,
@@ -42,15 +43,17 @@ describe('the map', () => {
     expect(sheets.slice(-4)).toEqual(['dog', 'Knight', 'Monkey', 'Samurai']);
     const lead = heroesAt(steps.hund ?? { x: 0, y: 0 });
     expect(scene.figures.at(-3)).toMatchObject(lead);
-    expect(scene.figures.at(-2)).toMatchObject({ x: lead.x + 4, y: lead.y + 9 });
-    expect(scene.figures.at(-1)).toMatchObject({ x: lead.x, y: lead.y + 18 });
-    // The copper dog's chest stands open where it was won over; a shut chest waits up ahead.
-    expect(
-      scene.things.filter((thing) => thing.sheet === 'chest').map((thing) => thing.cut.x),
-    ).toEqual([16, 0]);
-    // A campfire burns by the pond.
-    expect(scene.things.some((thing) => thing.sheet === 'camp')).toBe(true);
-    expect(scene.effects?.filter((effect) => effect.sheet === 'fire')).toHaveLength(3);
+    // A loose file, so none hides another.
+    expect(scene.figures.at(-2)).toMatchObject({ x: lead.x + 6, y: lead.y + 12 });
+    expect(scene.figures.at(-1)).toMatchObject({ x: lead.x, y: lead.y + 24 });
+    // The copper dog's chest stands open and faded where it was won over; a shut chest waits
+    // up ahead.
+    const chests = scene.things.filter((thing) => thing.sheet === 'chest');
+    expect(chests.map((thing) => thing.cut.x)).toEqual([16, 0]);
+    expect(chests.map((thing) => thing.opacity)).toEqual([emptied.opacity, undefined]);
+    // A campfire burns by the pond: logs, never a cross, with flames over them.
+    expect(scene.things.find((thing) => thing.sheet === 'logs')?.cut.x).toBe(0);
+    expect(scene.effects?.filter((effect) => effect.sheet === 'fire')).toHaveLength(2);
   });
 
   it('draws the cave with the mill wheel at the top, and its monsters where they live', () => {
@@ -117,8 +120,8 @@ describe('the map', () => {
     // The hamster at the leader's heels, tucked in under their side, a pixel short on the same
     // ground; the dino at the third hero's.
     expect(hamster).toMatchObject({ x: lead.x - 15 + 4, y: lead.y + 5 + 1, facing: 'right' });
-    expect(samurai).toMatchObject({ x: lead.x, y: lead.y + 18 });
-    expect(dino).toMatchObject({ x: lead.x - 16 + 4, y: lead.y + 18 + 5, facing: 'right' });
+    expect(samurai).toMatchObject({ x: lead.x, y: lead.y + 24 });
+    expect(dino).toMatchObject({ x: lead.x - 16 + 4, y: lead.y + 24 + 5, facing: 'right' });
     // Setting out from where they stood, with their heroes.
     const back = { x: heroesAt(from).x - lead.x, y: heroesAt(from).y - lead.y };
     expect(hamster?.acts).toEqual([{ kind: 'step', at: 5, from: back, lasts: 1 }]);
@@ -141,12 +144,12 @@ describe('the map', () => {
       expect(pet.x).toBeLessThan(hero.x);
     });
     // The dog walks at the leader's side, to the right, clear of every pet.
-    const dog = { x: 14, y: 6 };
+    const dog = { x: 20, y: 8 };
     for (const pet of four.pets) expect(pet.x + petWidth(pet.pet)).toBeLessThanOrEqual(dog.x);
     expect(partyFile(2)).toEqual({
       heroes: [
         { x: 0, y: 0 },
-        { x: 4, y: 9 },
+        { x: 6, y: 12 },
       ],
       pets: [],
     });
@@ -195,18 +198,19 @@ describe('the map', () => {
       [steps.eng, 352],
       [steps.krat, 214 - 16],
       [steps.kiste, 176],
-      [steps.bål, 246 - 4],
+      [steps.bål, 246 - 6],
       [steps.kræmmer, 172],
       [steps.bakke, 330],
       [steps.træet, 58 - 32],
     ] as const) {
       expect(step && markOver(step).y).toBe(top);
     }
-    // The pedlar waves as the heroes can go to him.
+    // The pedlar waves as the heroes can go to him, his crate of wares beside him.
     const shop = mapScene({ ...byFire, done: [...byFire.done, 'siv'], at: 'siv' }, ['Knight']);
     expect(shop.figures.find((figure) => figure.sheet === 'pedlar')?.acts?.[0]).toMatchObject({
       kind: 'cheer',
     });
+    expect(shop.things.some((thing) => thing.sheet === 'crate')).toBe(true);
   });
 
   it('tells a tougher fight from the others', () => {

@@ -31,6 +31,10 @@ export interface Thing {
   /** Where its top left corner stands on the stage, in pixels; it may stand partly off it. */
   x: number;
   y: number;
+  /** How many times its size it is drawn, about its feet, a whole number, if larger. */
+  size?: number;
+  /** How much it shows, from 0 to 1, if toned down, as a fight's backdrop behind the actors. */
+  opacity?: number;
 }
 
 /** What a figure does once, from the moment `at`. */
@@ -82,6 +86,11 @@ export interface Figure {
   walkRows?: number;
   /** What it holds out in its hand as it strikes, as a hero's weapon; only a 16-pixel figure. */
   held?: Held;
+  /**
+   * A shadow on the ground under it, from a sheet of its own, so it stands out from the ground
+   * and is seen to leave it as it jumps.
+   */
+  shadow?: { sheet: string; width: number; height: number; opacity?: number };
   /**
    * What it carries wherever it goes, as the old woman's stick: drawn just after it, over it,
    * with its top left corner at `x`, `y` from the figure's own.
@@ -146,6 +155,8 @@ export interface Effect {
   opacity?: number;
   /** Quarter turns about its middle, clockwise, as an arrow pointing where it flies. */
   turn?: number;
+  /** How many times its size it is drawn, about its feet, a whole number, if larger. */
+  size?: number;
   /** Whether it is drawn mirrored, as an arrow flying back. */
   flip?: boolean;
   /**
@@ -350,6 +361,12 @@ function pose(figure: Figure, seconds: number, still: boolean): Draw | undefined
       turn: toward < 0 ? 1 : -1,
     };
   }
+  if (kind === 'recoil' && into < act.recoil.seconds) {
+    // Knocked back by a stroke, and easing home again, blinking as one hurt does.
+    const share = 1 - into / act.recoil.seconds;
+    x -= toward * Math.round(act.recoil.push * share);
+    if (Math.floor(into / act.hurt.blink) % 2 === 0 && into < act.recoil.blinks) return undefined;
+  }
   if (kind === 'hurt' && into < act.hurt.seconds && Math.floor(into / act.hurt.blink) % 2 === 0) {
     return undefined;
   }
@@ -461,6 +478,7 @@ function drawEffect(effect: Effect, seconds: number): Draw | undefined {
     },
     x,
     y,
+    ...(effect.size === undefined ? {} : { grow: effect.size }),
     ...(effect.opacity === undefined ? {} : { opacity: effect.opacity }),
     ...(effect.turn === undefined ? {} : { turn: effect.turn }),
     ...(effect.flip === true ? { flip: true } : {}),
@@ -496,6 +514,26 @@ function drawHeld(figure: Figure, drawn: Draw | undefined): Draw | undefined {
     x: left + box.width / 2 - width / 2,
     y: top + box.height / 2 - height / 2,
     ...(hand.turn === 0 ? {} : { turn: hand.turn }),
+  };
+}
+
+/**
+ * A figure's shadow on the ground under where it is drawn (`drawn`), as wide as it is drawn,
+ * at its feet: on the ground however high it jumps, and gone while it is.
+ */
+function drawShadow(figure: Figure, drawn: Draw | undefined): Draw | undefined {
+  const { shadow } = figure;
+  if (!shadow || !drawn || drawn.turn !== undefined) return undefined;
+  const width = figure.big?.width ?? tile;
+  const height = figure.big?.height ?? tile;
+  const size = Math.max(1, Math.round((figure.size ?? 1) * (width / tile)));
+  return {
+    sheet: shadow.sheet,
+    cut: { x: 0, y: 0, width: shadow.width, height: shadow.height },
+    x: drawn.x + Math.round((width - shadow.width) / 2),
+    y: figure.y + height - Math.ceil(shadow.height / 2),
+    ...(size === 1 ? {} : { grow: size }),
+    ...(shadow.opacity === undefined ? {} : { opacity: shadow.opacity }),
   };
 }
 
@@ -554,6 +592,42 @@ export function viewCorner(scene: Scene, view: View): { x: number; y: number } {
   };
 }
 
+/**
+ * Whether the camera is on its way between two views at a moment: a move begun and not yet
+ * done. With motion stilled it never moves.
+ */
+export function cameraMoving(scene: Scene, seconds: number, still = false): boolean {
+  if (still) return false;
+  return (scene.camera?.moves ?? []).some(
+    (move) => seconds > move.at && seconds < move.at + move.seconds,
+  );
+}
+
+/**
+ * The view as it is drawn with each of the stage's pixels `scale` of the phone's own: at rest,
+ * enlarged to a whole number of the phone's pixels, never more than asked, so all it frames
+ * stays in view, and its corner on a whole one of them, so every pixel is sharp; on its way
+ * between two views, as it is, for a smooth move.
+ */
+export function drawnView(
+  scene: Scene,
+  seconds: number,
+  scale: number,
+  still = false,
+): { zoom: number; corner: { x: number; y: number } } {
+  const view = viewAt(scene, seconds, still);
+  if (cameraMoving(scene, seconds, still))
+    return { zoom: view.zoom, corner: viewCorner(scene, view) };
+  const pixels = Math.max(scale, Math.floor(scale * view.zoom + 1e-9));
+  const zoom = pixels / scale;
+  const corner = viewCorner(scene, { ...view, zoom });
+  const { width, height } = stageSize(scene);
+  // On a whole one of the phone's pixels, never past the stage's far edge.
+  const snap = (value: number, size: number) =>
+    Math.min(Math.round(value * pixels), Math.floor((size - size / zoom) * pixels + 1e-9)) / pixels;
+  return { zoom, corner: { x: snap(corner.x, width), y: snap(corner.y, height) } };
+}
+
 /** The size of the pack's signs over heads, its emotes. */
 export const signSize: Cut = { x: 0, y: 0, width: 14, height: 13 };
 
@@ -573,12 +647,16 @@ export function drawScene(scene: Scene, seconds: number, still = false): Draw[] 
     })),
   );
   const standing = [
-    ...scene.things.map((thing) => ({ draw: thing, foot: thing.y + thing.cut.height })),
+    ...scene.things.map((thing) => ({
+      draw: thing.size === undefined ? thing : { ...thing, grow: thing.size },
+      foot: thing.y + thing.cut.height,
+    })),
     ...scene.figures.flatMap((figure) => {
       const draw = drawFigure(figure, seconds, still);
       const foot = figure.y + (figure.big?.height ?? tile);
-      // What it holds or carries is drawn just after it, over it.
+      // Its shadow just before it, under it; what it holds or carries just after it, over it.
       return [
+        { draw: drawShadow(figure, draw), foot: foot - 0.5 },
         { draw, foot },
         { draw: drawHeld(figure, draw), foot },
         { draw: drawCarried(figure, draw), foot },
