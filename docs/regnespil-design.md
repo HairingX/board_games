@@ -915,3 +915,10 @@ Kept as close to the owner's words as possible, newest last, so none is forgotte
   all of it: more kinds of landscape, where different monsters live in their own surroundings.)
 - We need more chapters. Just get going and make all of it. ("Vi skal have flere kapitler.
   Bare gå i gang med at lave det hele." Built: chapter 3, the gold dog.)
+- Do as many rounds as it takes for the design to work on phones of almost every size: not the
+  smallest iPhones, but the new iPhones and the new Samsungs that are not super small. And go
+  through every story, every scene, everything made, so one can see what it is about: "lige nu
+  her, der den grafik, vi har, er enormt dårlig … der er en gammel kone, der står med et eller
+  andet, der ligner en ildkugle og et træ og siger en eller andet. Jeg har ingen idé om, hvad
+  det er, der foregår. Der er ingen børn, der ved, hvad der foregår." Agents must analyse it to
+  make sure one can actually see it. (Decided; in rounds of audits and fixes, December 2026.)

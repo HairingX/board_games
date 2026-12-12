@@ -565,6 +565,12 @@ game builds on them, and everything must stay smooth on a phone.
   the old woman lighting her own stove, the raccoon her animal and the thief of chapter 4);
   Andika, a typeface for children learning to read, on the game's own screens and in every
   sum. Each chapter is tried by the family before the next is begun.
+- One must see what is going on, as the owner demanded (December 2026), finding the films and
+  scenes impossible to follow ("en gammel kone, der står med et eller andet, der ligner en
+  ildkugle og et træ … Der er ingen børn, der ved, hvad der foregår"): every film shot, fight
+  moment and screen is judged by agents from screenshots on real phone sizes, first blind (what
+  a child would think happens) and then against what it means, and made plain until a child
+  who cannot read gets it.
 - The owner's design, from the start: the children cannot read yet, so the math drives a
   roguelite adventure told in pictures and sound. Fights are won by answering sums, with heart
   lives. A sword chosen at the start sets how forgiving it is (an easy sword allows many
@@ -1557,6 +1563,11 @@ gradients, glow or glass.
   The adventure's own screens, such as the fight, are the exception: they are drawn as a game,
   with the players shown in the scene.
 - Large touch targets, no hover-only behaviour, and room for the phone's safe areas.
+- Every screen works on the phones families have now, as the owner decided (December 2026):
+  "de nye iPhones og de nye Samsung-enheder, der ikke er super små", from Samsung's 360 px
+  wide Galaxy S models to the 440 px Pro Max, installed and in the browser; the smallest
+  (375 × 667) must not get worse. It is checked in rounds, by agents measuring every screen on
+  each phone, until it holds.
 - One set of icons for every screen (`src/ui/Icon.tsx`), as the owner asked for icons that
   children can read before words, so nothing is a long list of text: ink lines on a grid of
   24, one stroke width, round ends, filled only for small accents, in the colour of the text
