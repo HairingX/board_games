@@ -228,7 +228,8 @@
   /* How long a picture in a film's dialog box takes to pop up. */
   --duration-reveal: 280ms;
   /* How long the lives a stroke took float up over the monster. */
-  --duration-damage: 1000ms;
+  --duration-damage: 1400ms;
+  --duration-smart: 1400ms;
   /* How long a coin takes to turn once, lying to be picked up, and to fly up to the purse. */
   --duration-coin-spin: 600ms;
   --duration-coin-fly: 650ms;
@@ -305,6 +306,13 @@
   --pixel-spark-light: #a48ae8;
   --pixel-spark-dark: #43307e;
   --pixel-fuse: #d9a066;
+  /*
+   * The ground of each land, as its map's floor, under a chest or a crystal rock, so they stand
+   * on the land and never float in the dark.
+   */
+  --pixel-ground-forest: #74a334;
+  --pixel-ground-cave: #b3957f;
+  --pixel-ground-deep: #4e484a;
   /*
    * Gold, for coins, prices, seals and a chapter's number, in the light tone of the pack's
    * coin; never for an answer.

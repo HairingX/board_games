@@ -230,20 +230,23 @@ export function JourneyMap({
   const overlay = (
     <div className="rs-hud">
       {carriers.map((mark) => (
-        // A little blue crystal by the monster, still, as only what can be done now moves.
+        // A blue crystal in a balloon by the monster, as what it will leave, so it is never
+        // taken for the crystals on the floor; still, as only what can be done now moves.
         <span
           key={`${String(mark.x)}/${String(mark.y)}`}
           className="rs-map-crystal"
           aria-hidden="true"
-          style={{
-            left: px(mark.x + 4),
-            top: px(mark.y - 6),
-            width: px(crystalCuts.mark.width),
-            height: px(crystalCuts.mark.height),
-            backgroundImage: `url("${forestSheets.nature}")`,
-            backgroundPosition: `${px(-crystalCuts.mark.x)} ${px(-crystalCuts.mark.y)}`,
-          }}
-        />
+          style={{ left: px(mark.x + 6), top: px(mark.y - 12) }}
+        >
+          <span
+            style={{
+              width: px(crystalCuts.mark.width),
+              height: px(crystalCuts.mark.height),
+              backgroundImage: `url("${forestSheets.nature}")`,
+              backgroundPosition: `${px(-crystalCuts.mark.x)} ${px(-crystalCuts.mark.y)}`,
+            }}
+          />
+        </span>
       ))}
       <span
         // Placed anew as the heroes set out, so it goes with them.

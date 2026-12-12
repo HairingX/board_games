@@ -649,8 +649,8 @@ game builds on them, and everything must stay smooth on a phone.
   (place `eventyr/butik`, the
   road's music, back to the map) and from the setup's row (place `butik/<player>`). Whoever
   shops is chosen by their hero with their purse; the weapons stand on the counter in two
-  columns (F8), each its picture and price side by side and its name under them at the reading
-  size on one line, so "Flammesværd" never breaks, those owned when the shelf was opened first
+  columns (F8), each its picture three times its size, as tall as the ware, beside its price
+  over its name at the reading size on one line, so "Flammesværd" never breaks, those owned when the shelf was opened first
   (`ownedFirst`), then the rest from the cheapest, the order holding while they shop, those the
   purse cannot pay for greyed, those owned marked "Din" and the one used "Valgt", all with the
   big button on a 375 × 667 phone; the shelves stand side by side, each its picture over its
@@ -820,6 +820,38 @@ game builds on them, and everything must stay smooth on a phone.
   third was a dodge, the next stroke is. A close answer keeps the combo; only one far off
   breaks it, as the research warns against streaks that are easily lost. With the next stroke
   a power stroke, the plate glows steadily, never pulsing, as nothing moves while a sum waits.
+  The plate's pips are the player's weapon on a tile of the attack's orange, lit, and dark
+  shapes unlit; ready, the whole plate turns orange, never gold or yellow, which mean coins
+  and close.
+- So a child sees what happens, the fight is filmed close, as a play-stage review found it a
+  wide shot of tiny figures, and accepted for the owner (December 2026): the theatre's camera
+  frames the duel (`fightView` in `clearing.ts`, `framing`): the hero whose turn it is, as far
+  as they step back, those waiting, the friend dog and the pets' place, the monster however big
+  it is drawn, a sign over each head, and what a ward keeps in view (its `keep`, as the mill
+  wheel or the gold hall's lanterns), under the plates at the top, at most twice enlarged and
+  wider for a big foe or more players, at whole pixels at rest (`drawnView` in `scene.ts`). It
+  stands still for the whole fight, so nothing moves while a sum waits but the monster walking
+  up, always in view; at a victory it pulls back to the whole stage for the coins, the flag and
+  the fireworks (`fightCamera` in `motion.ts`). What lies over the stage (the coins, the "−1",
+  the hearts, the life bar, the name) goes with the camera; the plates in the corners stay put.
+  What stands in the place where the actors act is left out and the rest faded (`backdrop`),
+  and every figure has a faint shadow under it. The small monsters (bat, frog, troll, snail,
+  spider, mouse, woodlouse) are drawn twice their size (`smallSize`).
+- Every outcome is seen where it happens: a stroke lands with a white star (our own
+  `impact.png`), the monster pushed back blinking (the `recoil` act), and the moment held a
+  little before the next sum (`fightPause`); the "−1" is large; a close answer swishes through
+  the air, and the monster flicks a pebble that lands on the hero, as what costs the half heart;
+  the hearts a hero loses or wins rise beside them ("−" and hearts, `.rs-smart`), and a hero out
+  of hearts after any answer lies down. What comes up out of the ground (the frog's pillar, the
+  troll's spikes, now grey stone, our own `spikes.png`) runs along the ground from the monster
+  to the hero first (`groundWave`), and the hero steps back clear of it (`reach.clear`); a
+  dodged rock lands just in front of them (`rockShort`), never on them as they walk home. The
+  berry bush is the pack's round bush with red berries (our own `berries.png`), drawn twice its
+  size; the giant slime's shield is our own blue shield with a crack for each piece broken off
+  (`shield.png`); in the silver dog's fight the mill wheel stands beside it, low, its stick our
+  own bright one (`stick.png`), each notch a visible turn; the gold hall's floor is dark cobbles
+  so the gold dog stands out on it. The meadow's poppies, heart-shaped where hearts mean lives,
+  are daisies.
 - While a sum to attack is thought over, the monster walks slowly up to the hero, its life
   bar going with it, at the player's own pace (`pace.ts`: three times their usual time over
   their last five sums, and at least 15 seconds), as agreed. At Let and Mellem it roars
@@ -919,7 +951,8 @@ game builds on them, and everything must stay smooth on a phone.
     with a bone; a right answer throws it one, which it catches with a heart; a close one flies
     past as it leaps aside; at the last it spins for joy, barks and runs to the heroes, and
     stays their friend. No flag falls.
-  - Its chest (`Chest.tsx`), its top bar in the land's frame as the map's and the shop's:
+  - Its chest (`Chest.tsx`), its top bar in the land's frame as the map's and the shop's,
+    standing on a patch of the land's ground (`ground` in `lands.ts`), as the crystal rock does:
     tapped, it springs open with a jingle and stands smaller, at the pack's own size, so the
     choice fits a low phone, and offers the treasures the heroes do not have, the same from the
     journey's seed, on the game's one chooser (`ChooseOne.tsx`, which the crystal rock and the
@@ -960,7 +993,8 @@ game builds on them, and everything must stay smooth on a phone.
     the hearts on the first line and, on a second, every treasure carried, then the belt's
     gems, small, still and never tapped. They come from the crystal rock: the main road's monster at each fork from
     chapter 2 (`crystal` on its step, `bæk` and `rede`, `buen` and `skakt`, marked on the map
-    with a blue crystal and named so, "der har en krystal") and a monster found behind a "?"
+    with a blue crystal in a balloon beside it, so it is never taken for the crystals on the
+    floor, and named so, "der har en krystal") and a monster found behind a "?"
     leave one, cracked open with a clang (the journey's `crystal` scene, on `Chest.tsx`),
     offering three on the chooser; with the belt full, the one taken (its gem and name small
     over the belt's rows, "Ny: Kraftkrystallen") swaps with one in it, or the belt is kept
@@ -1003,9 +1037,12 @@ game builds on them, and everything must stay smooth on a phone.
     tougher monster (drawn twice its size) to a chest, seen on the map at its end, and
     loops back to the main road. No sign stands at the fork, the owner decided: the map shows
     the chest already, and a sign with a chest of its own read as a second chest.
-    Monsters further on have more lives (`toughness` per step).
-  - At the hollow tree the giant slime, fought by the tree (the `tree` scenery in
-    `forest.ts`); beaten, a film shows the heroes and the dog at the tree, the dog barking at
+    Monsters further on have more lives (`toughness` per step). A chest opened stands open and
+    faded (`emptied`); a campfire is our own logs with flames over them (`logs.png`), burnt
+    out once the heroes have rested; the pedlar has his crate of wares beside him; and the
+    heroes stand in a loose file beside the step, so none hides another.
+  - At the hollow tree the giant slime, fought in its clearing (the `tree` scenery in
+    `forest.ts`, the tree itself left out of the fight where it would stand over the slime); beaten, a film shows the heroes and the dog at the tree, the dog barking at
     the hole, the camera going close as eyes glint in the dark, the heroes starting, then
     diving down it one by one (the `dive` act) and the dog after them, the hole left
     glinting, and "Kapitel 1 er klaret!" shows the treasure taken home, the next chapter's silver
@@ -1139,8 +1176,9 @@ game builds on them, and everything must stay smooth on a phone.
   `tunnel.ts`). The tunnel is drawn from the cave land's places (the spark grotto's look),
   with the cave's stone frame and the pack's "35 - Adventure" (`sparkMusic`, chosen by its
   title, for the owner to hear). The players run in turn, in seat order: each lights a fuse
-  of 60 seconds (`fuseSeconds`) that burns along the floor to a rocket in sight at its end
-  from the start, only while a sum waits; with flint before chapter 4 and with the tinderbox
+  of 60 seconds (`fuseSeconds`), a thick cord outlined in ink with a flame twice its size at
+  its burning end, that burns along the floor to a rocket, drawn twice its size, in sight at
+  its end from the start, only while a sum waits; with flint before chapter 4 and with the tinderbox
   after it (`lighterOf`; until chapter 4 draws the tinderbox, its picture is a flame). Sums
   are one level below the player's own (`sparkLevel`), level 1 staying level 1, and a player
   at level 1 runs with no fuse at all, ten sums (`untimedSums`), so time is only ever here and
