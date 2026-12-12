@@ -102,7 +102,9 @@ export function TaskAnswers({
       <div className="task-choices">
         {task.choices.map((choice, index) => (
           <button
-            key={valueKey(choice)}
+            // Keyed by the sum, so a new sum's answers are new buttons and none fades in from
+            // the colour an answer of the same value had on the sum before.
+            key={`${sumKey(task.sum)}/${valueKey(choice)}`}
             type="button"
             className="task-choice"
             {...(index === gone
