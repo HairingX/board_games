@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { motionTokens } from '../../ui/motion';
 import {
   breathLift,
+  cameraMoving,
+  drawnView,
   drawScene,
   signSize,
   stageSize,
@@ -665,5 +667,117 @@ describe('effects that drift and shine', () => {
     expect(drift(6)).toMatchObject({ x: 80 });
     const frames = new Set(Array.from({ length: 20 }, (_, step) => drift(step / 10)?.cut.x));
     expect(frames.size).toBe(6);
+  });
+});
+
+describe('the camera at whole pixels', () => {
+  const stage: Scene = { ...scene, columns: 10, rows: 9, ground: [], things: [], figures: [] };
+  const filmed = (start: { x: number; y: number; zoom: number }): Scene => ({
+    ...stage,
+    camera: { start, moves: [{ at: 10, to: { x: 80, y: 72, zoom: 1 }, seconds: 2 }] },
+  });
+
+  it('knows when it is on its way between two views', () => {
+    const shot = filmed({ x: 60, y: 60, zoom: 2 });
+    expect(cameraMoving(shot, 9)).toBe(false);
+    expect(cameraMoving(shot, 11)).toBe(true);
+    expect(cameraMoving(shot, 12.5)).toBe(false);
+    expect(cameraMoving(shot, 11, true)).toBe(false);
+    expect(cameraMoving(stage, 11)).toBe(false);
+  });
+
+  it('enlarges at rest by a whole number of the phone’s pixels, never more than asked', () => {
+    // Six of the phone's pixels a stage pixel: 1.58 times is drawn nine, one and a half.
+    const rest = drawnView(filmed({ x: 60, y: 60, zoom: 1.58 }), 0, 6);
+    expect(rest.zoom).toBe(1.5);
+    // Its corner on a whole one of them.
+    expect(rest.corner.x * 9).toBe(Math.round(rest.corner.x * 9));
+    expect(rest.corner.y * 9).toBe(Math.round(rest.corner.y * 9));
+    // Never past the stage's far edge.
+    const edge = drawnView(filmed({ x: 160, y: 144, zoom: 1.3 }), 0, 5);
+    expect(edge.zoom).toBe(1.2);
+    expect(edge.corner.x + 160 / edge.zoom).toBeLessThanOrEqual(160);
+    expect(edge.corner.y + 144 / edge.zoom).toBeLessThanOrEqual(144);
+    // Never smaller than the whole stage.
+    expect(drawnView(stage, 0, 3)).toEqual({ zoom: 1, corner: { x: 0, y: 0 } });
+    // On its way, as it is, for a smooth move.
+    const moving = drawnView(filmed({ x: 60, y: 60, zoom: 2 }), 11, 6);
+    expect(moving.zoom).toBe(1.5);
+  });
+});
+
+describe('what stands back and what stands out', () => {
+  const lone = (more: Partial<Scene>) =>
+    drawScene({ ...scene, ground: [], things: [], figures: [], ...more }, 0);
+
+  it('draws a thing larger, or faded, as it is told', () => {
+    const [draw] = lone({ things: [{ sheet: 'nature', cut, x: 0, y: 0, size: 2, opacity: 0.5 }] });
+    expect(draw).toMatchObject({ grow: 2, opacity: 0.5 });
+  });
+
+  it('draws an effect larger, about its feet', () => {
+    const [draw] = lone({
+      effects: [{ sheet: 'fx', width: 8, height: 8, frames: 1, x: 0, y: 0, at: 0, size: 2 }],
+    });
+    expect(draw).toMatchObject({ sheet: 'fx', grow: 2 });
+  });
+
+  it('draws a shadow under a figure, as wide as it is drawn, and none while it is gone', () => {
+    const shadow = { sheet: 'shadow', width: 12, height: 7, opacity: 0.3 };
+    const hero: Figure = {
+      sheet: 'hero',
+      x: 20,
+      y: 20,
+      facing: 'right',
+      doing: 'standing',
+      shadow,
+    };
+    const draws = lone({ figures: [hero] });
+    expect(draws.map((draw) => draw.sheet)).toEqual(['shadow', 'hero']);
+    expect(draws[0]).toMatchObject({ x: 22, y: 32, opacity: 0.3 });
+    // A big figure drawn twice its size casts a shadow as wide.
+    const big = lone({
+      figures: [{ ...hero, big: { width: 32, height: 32, frames: 2 }, size: 2 }],
+    });
+    expect(big[0]).toMatchObject({ sheet: 'shadow', grow: 4 });
+    // One without a look of its own casts none.
+    const plain = lone({
+      figures: [{ ...hero, shadow: { sheet: 'shadow', width: 12, height: 7 } }],
+    });
+    expect(plain[0]).not.toHaveProperty('opacity');
+    // Gone, nor its shadow; lying turned over, none.
+    expect(lone({ figures: [{ ...hero, acts: [{ kind: 'vanish', at: -10 }] }] })).toEqual([]);
+    const lying = lone({ figures: [{ ...hero, acts: [{ kind: 'lie', at: -10 }] }] });
+    expect(lying.map((draw) => draw.sheet)).toEqual(['hero']);
+  });
+
+  it('is pushed back by a stroke, blinking, and eases home again', () => {
+    const { recoil, hurt } = motionTokens.act;
+    const hit = (seconds: number) =>
+      drawScene(
+        {
+          ...scene,
+          ground: [],
+          things: [],
+          figures: [
+            {
+              sheet: 'foe',
+              x: 50,
+              y: 20,
+              facing: 'left',
+              doing: 'standing',
+              acts: [{ kind: 'recoil', at: 0 }],
+            },
+          ],
+        },
+        seconds,
+      ).find((draw) => draw.sheet === 'foe');
+    // Gone in a blink at first, then pushed away from where it faces, and home again.
+    expect(hit(0.001)).toBeUndefined();
+    const pushed = hit(hurt.blink + 0.001);
+    expect(pushed?.x).toBeGreaterThan(50);
+    expect(pushed?.x).toBeLessThanOrEqual(50 + recoil.push);
+    expect(hit(recoil.blinks + hurt.blink * 2 + 0.001)?.x).toBeLessThan(pushed?.x ?? 0);
+    expect(hit(recoil.seconds + 0.01)?.x).toBe(50);
   });
 });
