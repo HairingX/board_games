@@ -63,8 +63,17 @@ describe('the sum’s numbers as dots', () => {
     );
     rerender(<Dots count={4} rows={2} frames={2} />);
     expect(frames(container)).toEqual([['0/4', '1/4', '2/4', '3/4']]);
+    // A frame as wide as its longest row, so a small number's dots stand in the middle.
+    const across = () =>
+      [...container.querySelectorAll<HTMLElement>('.dots-frame')].map((frame) =>
+        frame.style.getPropertyValue('--across'),
+      );
+    expect(across()).toEqual(['4']);
+    rerender(<Dots count={13} rows={2} frames={2} />);
+    expect(across()).toEqual(['5', '3']);
     rerender(<Dots count={0} rows={2} frames={2} />);
     expect(frames(container)).toEqual([[]]);
+    expect(across()).toEqual(['1']);
     rerender(<Dots count={25} rows={2} frames={2} />);
     expect(frames(container).map((frame) => frame.length)).toEqual([10, 10]);
     expect(container.querySelector('.dots')).toHaveAttribute('data-count', '20');

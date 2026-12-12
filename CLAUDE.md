@@ -794,7 +794,8 @@ game builds on them, and everything must stay smooth on a phone.
     so the stage never jumps mid-fight and is a step larger once the lessons are learnt.
   - At levels 1–2 the sum's numbers have plain dots to count (`Dots.tsx`, `countingAt` in
     `levels.ts`), drawn in CSS in rows of five, so 7 is 5 and 2, in the panel under the
-    numbers and never in the scene, as pictures far from the numerals split attention; a
+    numbers (each block as wide as its longest row, so a number under five has its dots in
+    the middle under it) and never in the scene, as pictures far from the numerals split attention; a
     number taken away is hollow dots, faintly filled (`--pixel-dot-hollow`). Level 1 has
     them under every number, and after a wrong answer the right answer's dots count up once
     under the "?" (`--duration-count`), simply

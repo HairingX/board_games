@@ -2579,7 +2579,7 @@ button.rs-shopper[aria-checked='true'] {
 
 .dots-frame {
   display: grid;
-  grid-template-columns: repeat(5, var(--pixel-dot));
+  grid-template-columns: repeat(var(--across), var(--pixel-dot));
   grid-auto-rows: var(--pixel-dot);
   gap: var(--pixel-dot-gap);
   align-content: start;
