@@ -666,8 +666,10 @@ game builds on them, and everything must stay smooth on a phone.
   over its name at the reading size on one line, so "Flammesværd" never breaks, those owned when the shelf was opened first
   (`ownedFirst`), then the rest from the cheapest, the order holding while they shop, those the
   purse cannot pay for greyed, those owned marked "Din" and the one used "Valgt", all with the
-  big button on a 375 × 667 phone; the shelves stand side by side, each its picture over its
-  word, so the gear's makes three across; a weapon is picked, and the big button buys it ("Køb spyd" with the price, a
+  big button on a 375 × 667 phone, and on a lower one the counter scrolls inside with the
+  big button kept at its foot (`.rs-counter`); the shelves stand side by side, each its
+  picture over its word, so the gear's makes three across; a weapon is picked, and the big
+  button buys it ("Køb spyd" with the price, a
   coin's sound) or uses one owned ("Brug kølle"), so a stray tap never spends a coin; one too
   dear says what is lacking. A weapon bought is used at once, as it was bought to be tried.
   The hero holds it out in the scene as they strike (`held` on a
@@ -786,12 +788,17 @@ game builds on them, and everything must stay smooth on a phone.
     interrupted; under the answers it sweeps slowly to and fro across them all, never resting
     on one, and stands still in the middle with motion reduced; it goes at the first tap, on
     the map and in the shop a tap anywhere. A fight tried keeps nothing, so shows it each
-    time; the map and the shop belong to the adventure and keep their lessons.
+    time; the map and the shop belong to the adventure and keep their lessons. The panel
+    keeps room under the answers for the hand (`--pixel-hand-room`) only in a fight where a
+    player still has an answers' lesson to learn (`data-hand`), decided as the fight opens,
+    so the stage never jumps mid-fight and is a step larger once the lessons are learnt.
   - At levels 1–2 the sum's numbers have plain dots to count (`Dots.tsx`, `countingAt` in
     `levels.ts`), drawn in CSS in rows of five, so 7 is 5 and 2, in the panel under the
-    numbers and never in the scene, as pictures far from the numerals split attention; a
-    number taken away is hollow dots. Level 1 has them under every number, and after a wrong
-    answer the right answer's dots count up once under the "?" (`--duration-count`), simply
+    numbers (each block as wide as its longest row, so a number under five has its dots in
+    the middle under it) and never in the scene, as pictures far from the numerals split attention; a
+    number taken away is hollow dots, faintly filled (`--pixel-dot-hollow`). Level 1 has
+    them under every number, and after a wrong answer the right answer's dots count up once
+    under the "?" (`--duration-count`), simply
     shown with motion reduced; level 2 only under the second number, as a child counts on
     from the first, and after a wrong answer the count-up counts on too (`countUp: 'on'`,
     `countedUp` in `SumView.tsx`): the first number's dots there at once, as already
@@ -800,17 +807,28 @@ game builds on them, and everything must stay smooth on a phone.
     counting back, so the dots left filled are the answer, in the sum's own picture of taking
     away. Up to 20 (`answerUpTo`), in two frames of ten side by side under the "?"
     (`--pixel-dot-frames` apart), so 17 is a full ten and 7, as tall as the numbers' dots,
-    never more dots than the frames hold. The sum then stands a little smaller, in the sum's
-    own room (`--pixel-sum-room`), so the panel keeps its height from sum to sum and level to
+    never more dots than the frames hold. The dots are 9 px with 2 px gaps, and 12 px with
+    3 px gaps where the answer needs one frame (`data-frames`, `--pixel-dot-large`), which
+    level 1's widest sums allow on a 360 px phone and level 2's do not. The sum then stands
+    a little smaller, in the sum's own room (`--pixel-sum-room`), so the panel keeps its
+    height from sum to sum and level to
     level.
   - The panel is fitted, as the quiz's card is: `panelFit.ts` holds the panel as measured in
-    the built app with the hand, the dots and the dog's face all in it, the dotted sum's
-    glyphs as Andika sets them, and its test checks
-    that the stage keeps its pixels at one and a half times on a 375 × 667 phone, installed
-    under the status bar too, at two on 375 × 812, that every counting level's sum fits one
-    line with its dots, the sum with its dots stays in its room (at most 88 px), and the
-    answers stay 84 px. In a browser with bars on that phone (553 px) the stage was already
-    smaller and still is.
+    the built app (one least height for every state, `--pixel-panel-least`, so the stage
+    never jumps between a sum, its verdict, a won fight or Gnister's start and run; the hand's
+    room; the top bar and margins around), the dotted sum's glyphs as Andika sets them, and
+    the target phones by their width, height installed and in the browser, and exact pixel
+    ratio (`phones`, every phone from 360 px wide). Its test works out each phone's stage
+    (`stageScale`) and checks that every target keeps a stage at least 240 px wide, with the
+    hand's room or without, that an iPhone 13 or 15 installed draws it at 7/3 (373 px),
+    375 × 812 and 375 × 667 installed at two, that every counting level's sum fits one line
+    with its dots, the sum with its dots stays in its room (at most 88 px), and the answers
+    stay 84 px. A 375 × 667 Safari with bars (553 px) is not a target, but its stage is 160
+    px, no longer 80.
+  - What an answer brought (right, close or far off, with the right answer) takes the place
+    of the stakes over the sum (`head` on `TaskAnswers.tsx`) until the next sum, so the
+    panel keeps its height; the stakes and the verdict are measured at 360 px
+    (`words.test.ts`).
   - The friend dog: the companions are kept in one place (`companions.ts`: `dogs`, `friendOf`,
     `companionsAt`, which says where a friend and the players' pets stand by the hero
     whose turn it is, clear of each other, the coins and the flag; on the stage
@@ -986,8 +1004,11 @@ game builds on them, and everything must stay smooth on a phone.
     journey's seed, on the game's one chooser (`ChooseOne.tsx`, which the crystal rock and the
     chapter's take-home are to use too, `docs/regnespil-whole.md` F9): the chooser's hero's face
     over a column of full-width rows, each the pack's icon, its name, what it does as pictures
-    (with the chooser's own weapon) and what it does in words; one is picked, ringed in white
-    with a tick (`--pixel-pick`), and can be changed, until "Tag …" with a tick takes it, kept
+    (with the chooser's own weapon) and what it does in words (on a narrow phone the pictures
+    beside the words, under the name; the rows scroll inside the panel, and "Tag …" stays at
+    its foot, on the chest, the crystal rock and the chapter's end alike); one is picked,
+    ringed in white with a tick (`--pixel-pick`), and can be changed, until "Tag …" with a
+    tick takes it, kept
     for the rest of the chapter. Choices go round the players, as the owner accepted
     (`chooserOf` in `journey.ts`, by the choices made so far, `picks`: treasures, crystals and
     the treasure taken home), so each choice is the next player's. The treasures
@@ -1202,8 +1223,10 @@ game builds on them, and everything must stay smooth on a phone.
   - A grown-up is offered the book once on the setup ("Vis reglerne" or "OK", kept as the
     lesson `rules` with `taught`); children are taught by the hand alone.
   - The words are measured, as the quiz's card is (`words.test.ts` on Andika's advance widths,
-    `andika.json`): each film line on two lines of 343 px at 22 px, each fight line on one line
-    of the low phone's stage. The chapters' checklist asks every shot's line in every language
+    `andika.json`): each film line on two lines of a 360 px phone less its gutters at 22 px,
+    each fight line on two lines of the smallest target's stage, and every word a monster's
+    name is made of on the top bar's 130 px at 360 px (the bar a container, `bar`, that
+    closes up where narrow). The chapters' checklist asks every shot's line in every language
     and every ward's picture and words. The paper is `--pixel-page`.
 - Gnister, the spark tunnel, the lightning mode on time, as the owner decided (December 2026;
   `docs/regnespil-whole.md`, `docs/regnespil-modes.md` part 2): always offered on the setup
@@ -1245,8 +1268,8 @@ game builds on them, and everything must stay smooth on a phone.
   in the pack's colours (the `--pixel-*` tokens). A top bar outside the scene, framed in the
   look of where the fight is (wood in the forest, the land's `frame` in `lands.ts`), holds the way
   back, "?" for the rule book, the speaker, and, for interest only, what the heroes fight: its
-  portrait and name. No
-  information needed while playing goes there, as the owner said, so a child never has to
+  portrait and name, the bar's frame `--pixel-frame` thick and the portrait at its own size.
+  No information needed while playing goes there, as the owner said, so a child never has to
   look up; no place's name either. The stage takes the whole width, smaller only on a low
   phone, so the answers never fall below the screen; the hearts, the monster's life under it
   (in pieces that shake and break off as it is struck) and, with more than one player, the
@@ -1503,9 +1526,13 @@ game builds on them, and everything must stay smooth on a phone.
   ground first and then what stands, from the back to the front by where each stands.
 - `src/ui/SceneCanvas.tsx` draws it on a canvas, each of the stage's pixels the largest whole
   number of the phone's own pixels that fits the width, so it fills the width closely and every
-  pixel is sharp, or with `fit="box"` fitting a box's height too; what lies over the scene
-  (`overlay`) is placed in the stage's pixels with `--px`; it draws again
-  only when the picture changes, to spare the battery, and stands still with reduced motion.
+  pixel is sharp, or with `fit="box"` fitting a box's height too; the phone's pixels are
+  counted at its exact pixel ratio (2.625 on a Pixel 8, 2.8125 on a Galaxy S24+), never
+  rounded, and counted again when the ratio changes, so a stage pixel may be a fraction of a
+  CSS pixel and still whole on the screen; what lies over the scene (`overlay`) is placed in
+  the stage's pixels with `--px`, and `onFrame` tells a screen the width and pixel drawn, as
+  the map's plates sit on its scene; it draws again only when the picture changes, to spare
+  the battery, and stands still with reduced motion.
 - The pack has no standing animation, so a standing figure breathes by rising one pixel for
   part of each breath (`breath` in `src/ui/motion.ts`). A slime bounces through its sheet's
   four rows. Figures act one act after another (attack on the sheet's fifth row with a lunge,

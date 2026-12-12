@@ -31,13 +31,17 @@ function fakeContext() {
 }
 
 let resized: (() => void) | undefined;
+/** What the browser tells of the box's size as it is observed: by default, nothing more. */
+let sizes: readonly ResizeObserverEntry[] = [];
 
 beforeEach(() => {
   vi.stubGlobal(
     'ResizeObserver',
     class {
-      constructor(callback: () => void) {
-        resized = callback;
+      constructor(callback: (entries: readonly ResizeObserverEntry[]) => void) {
+        resized = () => {
+          callback(sizes);
+        };
       }
       observe(): void {
         resized?.();
@@ -50,6 +54,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  sizes = [];
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
 });
@@ -98,6 +103,57 @@ describe('SceneCanvas', () => {
     // Over the scene, in a layer the camera moves.
     expect(screen.getByText('Hjerter').parentElement?.parentElement).toBe(canvas.parentElement);
     vi.unstubAllGlobals();
+  });
+
+  it('counts at the phone’s exact ratio, fractional as most Android phones’, so every pixel is even', () => {
+    drawWith(null);
+    // A Pixel 8, 412 page pixels wide at 2.625: 1081.5 of its own, and 160 of the stage's
+    // pixels across; 6 of its own each, 960 in all, which is 365.71 of the page's.
+    vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(412);
+    vi.stubGlobal('devicePixelRatio', 2.625);
+    const wide: Scene = { ...scene, columns: 10, ground: [Array(10).fill([0, 0])] };
+    render(<SceneCanvas scene={wide} sheets={sheets} label="En skov" load={loadAll} />);
+    const canvas = screen.getByRole('img', { name: 'En skov' });
+    expect(canvas).toHaveAttribute('width', '960');
+    const frame = canvas.parentElement;
+    expect(Number.parseFloat(frame?.style.width ?? '')).toBeCloseTo(365.714, 3);
+    expect(Number.parseFloat(frame?.style.getPropertyValue('--px') ?? '')).toBeCloseTo(2.2857, 4);
+  });
+
+  it('takes the box’s size as the browser lays it out, to a fraction of a pixel', () => {
+    drawWith(null);
+    // The rounded width the page gives is not asked, once the browser has told the box's own.
+    vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(999);
+    vi.stubGlobal('devicePixelRatio', 2.8125);
+    sizes = [{ contentRect: { width: 102.5, height: 40 } } as unknown as ResizeObserverEntry];
+    render(<SceneCanvas scene={scene} sheets={sheets} label="En skov" load={loadAll} />);
+    // 102.5 page pixels are 288.3 of an S24+'s own: 9 for each of the stage's 32.
+    expect(screen.getByRole('img', { name: 'En skov' })).toHaveAttribute('width', String(32 * 9));
+  });
+
+  it('counts again when the phone’s ratio changes, as when its display is made larger', () => {
+    drawWith(null);
+    vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(100);
+    vi.stubGlobal('devicePixelRatio', 2);
+    const queries: EventTarget[] = [];
+    vi.spyOn(window, 'matchMedia').mockImplementation((query: string) => {
+      const list = Object.assign(new EventTarget(), { matches: true, media: query });
+      queries.push(list);
+      return list as unknown as MediaQueryList;
+    });
+    const { unmount } = render(
+      <SceneCanvas scene={scene} sheets={sheets} label="En skov" load={loadAll} />,
+    );
+    const canvas = screen.getByRole('img', { name: 'En skov' });
+    expect(canvas).toHaveAttribute('width', String(32 * 6));
+    expect(queries.at(-1)).toHaveProperty('media', '(resolution: 2dppx)');
+    vi.stubGlobal('devicePixelRatio', 3);
+    act(() => {
+      queries.at(-1)?.dispatchEvent(new Event('change'));
+    });
+    expect(canvas).toHaveAttribute('width', String(32 * 9));
+    expect(queries.at(-1)).toHaveProperty('media', '(resolution: 3dppx)');
+    unmount();
   });
 
   it('lays the light over the scene, keeps what is in front still, and moves the overlay with the camera', async () => {

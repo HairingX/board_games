@@ -12,7 +12,9 @@ export const dotsInRow = 5;
  * another, through the time of `--duration-count`, simply there with motion reduced: all of
  * them, or, counting on, the first `there` at once as already counted and only the rest after
  * them; and the last `back` of them, counting back, are then taken away one after another
- * from the end, left hollow. Only seen, as the sum says the same in words.
+ * from the end, left hollow. A frame is as wide as its longest row (`--across`), so a number
+ * under five has its dots in the middle under it, not off at the left. Only seen, as the sum
+ * says the same in words.
  */
 export function Dots({
   count,
@@ -49,22 +51,29 @@ export function Dots({
       aria-hidden="true"
       style={{ '--rows': rows, '--frames': frames } as CSSProperties}
     >
-      {Array.from({ length: Math.max(1, Math.ceil(whole / inFrame)) }, (_, frame) => (
-        <span key={frame} className="dots-frame">
-          {Array.from({ length: Math.min(inFrame, whole - frame * inFrame) }, (_, within) => {
-            const at = frame * inFrame + within;
-            const away = at >= whole - back;
-            return (
-              <span
-                key={at}
-                className="dot"
-                data-back={away ? '' : undefined}
-                style={away ? taken(at) : turn(at)}
-              />
-            );
-          })}
-        </span>
-      ))}
+      {Array.from({ length: Math.max(1, Math.ceil(whole / inFrame)) }, (_, frame) => {
+        const held = Math.min(inFrame, whole - frame * inFrame);
+        return (
+          <span
+            key={frame}
+            className="dots-frame"
+            style={{ '--across': Math.max(1, Math.min(dotsInRow, held)) } as CSSProperties}
+          >
+            {Array.from({ length: held }, (_, within) => {
+              const at = frame * inFrame + within;
+              const away = at >= whole - back;
+              return (
+                <span
+                  key={at}
+                  className="dot"
+                  data-back={away ? '' : undefined}
+                  style={away ? taken(at) : turn(at)}
+                />
+              );
+            })}
+          </span>
+        );
+      })}
     </span>
   );
 }

@@ -1,5 +1,5 @@
 import { useReducedMotionConfig } from 'motion/react';
-import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
+import { useEffect, useEffectEvent, useState, type CSSProperties, type ReactNode } from 'react';
 import { drawScene, drawnView, stageSize, type Draw, type Scene } from '../lib/scene/scene';
 import './SceneCanvas.css';
 
@@ -76,31 +76,68 @@ export function paint(
 }
 
 /**
+ * The phone's own pixels to one of the page's, exactly as the browser has it: fractional on
+ * most Android phones (2.625, 2.8125, 3.75), and changed when the display's size or the zoom
+ * is, which the browser tells as a change of the resolution.
+ */
+function useRatio(): number {
+  const [ratio, setRatio] = useState(() => window.devicePixelRatio);
+  useEffect(() => {
+    const query = window.matchMedia(`(resolution: ${String(ratio)}dppx)`);
+    const change = () => {
+      setRatio(window.devicePixelRatio);
+    };
+    query.addEventListener('change', change);
+    return () => {
+      query.removeEventListener('change', change);
+    };
+  }, [ratio]);
+  return ratio;
+}
+
+/**
+ * A box's size in the phone's own pixels: its size on the page, as the browser lays it out to
+ * a fraction of a pixel, times the ratio; until the browser has told it, as the box has it.
+ */
+function devicePixels(
+  entry: ResizeObserverEntry | undefined,
+  box: HTMLElement,
+  ratio: number,
+): { across: number; down: number } {
+  const { width, height } = entry?.contentRect ?? {
+    width: box.clientWidth,
+    height: box.clientHeight,
+  };
+  return { across: width * ratio, down: height * ratio };
+}
+
+/**
  * How many of the phone's own pixels each pixel of the stage is drawn as: the largest whole
  * number that fits the box's width, and with `fit` "box" its height too, at least 1. Counted
- * in the phone's pixels, not the page's, so the stage fills the box closely and every pixel
- * stays sharp.
+ * in the phone's pixels at its exact ratio, not the page's, so the stage fills the box closely
+ * and every pixel is the same whole number of the phone's, sharp and even, on every phone.
  */
 function useDeviceScale(
   box: HTMLElement | null,
   size: { width: number; height: number },
-  density: number,
+  ratio: number,
   fit: Fit,
 ): number {
-  const [scale, setScale] = useState(density);
+  const [scale, setScale] = useState(Math.max(1, Math.round(ratio)));
   const { width, height } = size;
   useEffect(() => {
     if (!box) return;
-    const observer = new ResizeObserver(() => {
-      const across = (box.clientWidth * density) / width;
-      const down = fit === 'box' ? (box.clientHeight * density) / height : across;
-      setScale(Math.max(1, Math.floor(Math.min(across, down))));
+    const observer = new ResizeObserver((entries) => {
+      const { across, down } = devicePixels(entries[0], box, ratio);
+      const wide = across / width;
+      const high = fit === 'box' ? down / height : wide;
+      setScale(Math.max(1, Math.floor(Math.min(wide, high))));
     });
     observer.observe(box);
     return () => {
       observer.disconnect();
     };
-  }, [box, width, height, density, fit]);
+  }, [box, width, height, ratio, fit]);
   return scale;
 }
 
@@ -152,6 +189,11 @@ interface Props {
    * height makes it, smaller on a low phone.
    */
   fit?: Fit;
+  /**
+   * Told the stage's size on the page whenever it changes: its width and one of its pixels,
+   * for what lies beside the scene and must line up with it, as the map's plates.
+   */
+  onFrame?: (frame: { width: number; pixel: number }) => void;
 }
 
 /**
@@ -168,6 +210,7 @@ export function SceneCanvas({
   overlay,
   front,
   fit = 'width',
+  onFrame,
 }: Props) {
   const [box, setBox] = useState<HTMLDivElement | null>(null);
   const [canvas, setCanvas] = useState<HTMLCanvasElement | null>(null);
@@ -177,12 +220,22 @@ export function SceneCanvas({
   /** What lies over the scene, moved with the camera. */
   const [layer, setLayer] = useState<HTMLDivElement | null>(null);
   const size = stageSize(scene);
-  const density = Math.max(1, Math.round(window.devicePixelRatio));
-  const scale = useDeviceScale(box, size, density, fit);
+  const ratio = useRatio();
+  const scale = useDeviceScale(box, size, ratio, fit);
   const pictures = usePictures(sheets, load);
   const still = useReducedMotionConfig() === true;
-  /** One of the stage's pixels on the page. */
-  const pixel = scale / density;
+  /**
+   * One of the stage's pixels on the page: a fraction of the page's pixels where the phone's
+   * ratio is one, as the browser lays it on the phone's own.
+   */
+  const pixel = scale / ratio;
+
+  const framed = useEffectEvent((width: number, at: number) => {
+    onFrame?.({ width, pixel: at });
+  });
+  useEffect(() => {
+    framed(size.width * pixel, pixel);
+  }, [size.width, pixel]);
 
   useEffect(() => {
     if (!canvas || !layer || !pictures) return;

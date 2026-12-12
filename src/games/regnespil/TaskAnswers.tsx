@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { useLocale, useMessages } from '../../i18n/I18n';
 import { Hand } from './Hand';
 import { SumView } from './SumView';
@@ -32,6 +33,12 @@ interface Props {
    * without a tap, so a child who knows what to do is never interrupted.
    */
   hand?: boolean;
+  /**
+   * What stands over the sum while it waits, as a fight's stakes: how it went takes its place
+   * once it shows, so nothing is kept empty under the answers for it. Without it, how it went
+   * shows under the answers.
+   */
+  head?: ReactNode;
 }
 
 /**
@@ -49,6 +56,7 @@ export function TaskAnswers({
   gone,
   goneBy,
   hand = false,
+  head,
 }: Props) {
   const t = useMessages(text);
   const locale = useLocale();
@@ -56,8 +64,27 @@ export function TaskAnswers({
     chosen === undefined || !revealed ? undefined : judge(chosen, task.answer, task.near);
   const answer = formatValue(locale, task.answer);
 
+  /** How it went, in words, for those who read and to screen readers, as it shows. */
+  const said = (
+    <p className="task-verdict" role="status">
+      {verdict === 'right'
+        ? t.right
+        : verdict === 'close'
+          ? t.close(answer)
+          : verdict === 'far'
+            ? t.far(answer)
+            : ''}
+    </p>
+  );
+
   return (
-    <div className="task">
+    <div className="task" data-head={head !== undefined}>
+      {head !== undefined && (
+        <div className="task-head">
+          {verdict === undefined && head}
+          {said}
+        </div>
+      )}
       <SumView
         sum={task.sum}
         counted={
@@ -109,15 +136,7 @@ export function TaskAnswers({
         ))}
         {hand && chosen === undefined && <Hand key={sumKey(task.sum)} className="task-hand" />}
       </div>
-      <p className="task-verdict" role="status">
-        {verdict === 'right'
-          ? t.right
-          : verdict === 'close'
-            ? t.close(answer)
-            : verdict === 'far'
-              ? t.far(answer)
-              : ''}
-      </p>
+      {head === undefined && said}
     </div>
   );
 }

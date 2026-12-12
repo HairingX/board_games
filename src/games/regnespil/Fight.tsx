@@ -459,6 +459,16 @@ export function Fight({
     chosen === undefined &&
     view.gone === undefined &&
     !toLearn('attack');
+  /**
+   * Whether the panel keeps room under the answers for the hand: decided as the fight begins,
+   * for the whole fight, so the stage never changes size in it; only while a child playing
+   * has still to be shown how to answer or to defend.
+   */
+  const [handRoom] = useState(() =>
+    players.some((player, index) =>
+      (['attack', 'defend'] as const).some((one) => needsHand(player, own(index), one)),
+    ),
+  );
   /** Whether a hand shows the player the dog's sniff, the first time. */
   const sniffLesson = canSniff && toLearn('sniff');
 
@@ -1265,6 +1275,52 @@ export function Fight({
     </div>
   );
 
+  /** What is at stake while a sum waits: what a right answer does, and what a wrong one costs. */
+  const stakes = (
+    <p className="rs-stakes">
+      {view.threat ? (
+        <span className="rs-stake" data-good="true" aria-label={t.stakeDodge(called.its)}>
+          <PixelIcon icon="right" />
+          <img src={hud.guard} alt="" className="rs-stake-guard" />
+        </span>
+      ) : (
+        <span
+          className="rs-stake"
+          data-good="true"
+          aria-label={
+            shown.shield > 0
+              ? t.wards[ward].stake
+              : befriends
+                ? t.stakeTreat(called.the)
+                : t.stakeRight(called.the)
+          }
+        >
+          <PixelIcon icon="right" />
+          <img src={weapon} alt="" className="rs-stake-weapon" />
+          <PixelIcon icon="to" />
+          {shown.shield > 0 ? (
+            <Cutout picture={guarding.stake} />
+          ) : (
+            <img src={monster.face.calm} alt="" className="rs-stake-foe" />
+          )}
+        </span>
+      )}
+      {view.hungry ? (
+        <span className="rs-stake" data-good="false" aria-label={t.stakeFed(called.the)}>
+          <PixelIcon icon="wrong" />
+          <img src={monster.face.calm} alt="" className="rs-stake-foe" />
+          <span aria-hidden="true">+{formatNumber(locale, 1)}</span>
+        </span>
+      ) : (
+        <span className="rs-stake" data-good="false" aria-label={t.stakeWrong(cost / 2)}>
+          <PixelIcon icon="wrong" />
+          <img src={hud.heartIcon} alt="" className="rs-stake-heart" />
+          <span aria-hidden="true">{cost === 1 ? '−½' : `−${formatNumber(locale, cost / 2)}`}</span>
+        </span>
+      )}
+    </p>
+  );
+
   return (
     <section className="rs-fight">
       <header
@@ -1313,6 +1369,7 @@ export function Fight({
       <div
         className="rs-panel"
         data-turn={shown.outcome !== 'fighting' ? undefined : view.threat ? 'defend' : 'attack'}
+        data-hand={handRoom}
         style={
           {
             '--puff': `url("${clearingSheets.smoke}")`,
@@ -1335,50 +1392,6 @@ export function Fight({
                 {befriends ? t.treat : t.attack}
               </p>
             )}
-            <p className="rs-stakes">
-              {view.threat ? (
-                <span className="rs-stake" data-good="true" aria-label={t.stakeDodge(called.its)}>
-                  <PixelIcon icon="right" />
-                  <img src={hud.guard} alt="" className="rs-stake-guard" />
-                </span>
-              ) : (
-                <span
-                  className="rs-stake"
-                  data-good="true"
-                  aria-label={
-                    shown.shield > 0
-                      ? t.wards[ward].stake
-                      : befriends
-                        ? t.stakeTreat(called.the)
-                        : t.stakeRight(called.the)
-                  }
-                >
-                  <PixelIcon icon="right" />
-                  <img src={weapon} alt="" className="rs-stake-weapon" />
-                  <PixelIcon icon="to" />
-                  {shown.shield > 0 ? (
-                    <Cutout picture={guarding.stake} />
-                  ) : (
-                    <img src={monster.face.calm} alt="" className="rs-stake-foe" />
-                  )}
-                </span>
-              )}
-              {view.hungry ? (
-                <span className="rs-stake" data-good="false" aria-label={t.stakeFed(called.the)}>
-                  <PixelIcon icon="wrong" />
-                  <img src={monster.face.calm} alt="" className="rs-stake-foe" />
-                  <span aria-hidden="true">+{formatNumber(locale, 1)}</span>
-                </span>
-              ) : (
-                <span className="rs-stake" data-good="false" aria-label={t.stakeWrong(cost / 2)}>
-                  <PixelIcon icon="wrong" />
-                  <img src={hud.heartIcon} alt="" className="rs-stake-heart" />
-                  <span aria-hidden="true">
-                    {cost === 1 ? '−½' : `−${formatNumber(locale, cost / 2)}`}
-                  </span>
-                </span>
-              )}
-            </p>
             <TaskAnswers
               task={task}
               chosen={chosen}
@@ -1388,6 +1401,7 @@ export function Fight({
               gone={view.gone}
               goneBy={friend?.face}
               hand={lesson !== undefined && !bookOpen}
+              head={stakes}
             />
           </>
         ) : (

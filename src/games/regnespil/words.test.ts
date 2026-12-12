@@ -1,7 +1,11 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import andika from './andika.json';
-import { phones, stage, stageScale } from './panelFit';
+import { panel, phones, stage, stageScale } from './panelFit';
+import { levels } from './levels';
+import { makeTask } from './tasks';
 import { text } from './text';
+import { formatValue } from './ValueView';
 
 /*
  * The words "Aa" shows are measured, not counted, as the quiz's card is: Andika's advance
@@ -56,11 +60,27 @@ const button = 22;
  */
 const filmWidth = 360 - 2 * 16;
 /**
- * The fight's words, on one line at the stage's foot, inside its plate's padding of `--space-3`,
- * on the stage as small as a 375 px phone draws it, the low phone's or the installed app's.
+ * How it went, in the stakes' place over the sum, across the panel's whole width on a phone
+ * 360 px wide: less its border of 3 each side, its padding of 16 given back but 4.
  */
-const fightWidth =
-  stage.width * Math.min(stageScale(phones.low), stageScale(phones.installed)) - 2 * 12;
+const verdictWidth = 360 - 2 * 3 - 2 * 4;
+/**
+ * The fight's words, at the stage's foot inside its plate's padding of `--space-3` and the
+ * stage's edges of `--space-2`, on the smallest stage the panel leaves on a phone the game is
+ * played on, the hand's room kept.
+ */
+const smallest = Math.min(
+  ...Object.values(phones)
+    .filter((phone) => phone.target)
+    .map((phone) => stage.width * stageScale(phone, true)),
+);
+const fightWidth = smallest - 2 * 8 - 2 * 12;
+/**
+ * The top bar's name beside the monster's portrait on a phone 360 px wide: the bar less its
+ * frame of 10 and padding of 4 each side, three buttons of 44 and their gaps of 8, the portrait
+ * of 42 and its gap of 4.
+ */
+const nameWidth = 360 - 2 * 10 - 2 * 4 - 3 * 44 - 3 * 8 - 42 - 4;
 
 describe('the words "Aa" shows', () => {
   it('knows every character it sets', () => {
@@ -85,11 +105,70 @@ describe('the words "Aa" shows', () => {
   it.each([
     ['da', text.da],
     ['en', text.en],
-  ])('sets every fight’s words in %s on one line at the stage’s foot', (_name, language) => {
-    expect(fightWidth).toBeGreaterThan(200);
-    for (const words of stringsOf(language.fightWords)) {
-      expect(widthOf(words, '700', label), words).toBeLessThanOrEqual(fightWidth);
-    }
+  ])(
+    'sets every fight’s words in %s on at most two lines at the stage’s foot',
+    (_name, language) => {
+      expect(smallest).toBeGreaterThanOrEqual(240);
+      for (const words of stringsOf(language.fightWords)) {
+        expect(linesOf(words, '700', label, fightWidth), words).toBeLessThanOrEqual(2);
+      }
+    },
+  );
+
+  it.each([
+    ['da', text.da],
+    ['en', text.en],
+  ])(
+    'fits every word of the monsters’ names in %s beside the portrait at 360 px',
+    (_name, language) => {
+      expect(nameWidth).toBe(130);
+      // The tunnel's name stands there too, beside its star, no wider than a portrait.
+      const words = [...stringsOf(language.names), language.sparks.title].flatMap((name) =>
+        name.split(' '),
+      );
+      for (const word of words) {
+        expect(widthOf(word, '700', label), word).toBeLessThanOrEqual(nameWidth);
+      }
+    },
+  );
+
+  it.each([
+    '.rs-purse',
+    '.rs-shopper',
+    '.rs-shopper .rs-player-purse',
+    '.rs-art-buy',
+    '.rs-title-number',
+    '.rs-end-treasures li',
+  ])('never sets %s under the reading size', (selector) => {
+    const css = readFileSync('src/games/regnespil/regnespil.css', 'utf8');
+    const rule = new RegExp(`\\n${selector.replaceAll('.', '\\.')} \\{([^}]*)\\}`).exec(css);
+    expect(rule?.[1]).toMatch(/font-size: (max\(|clamp\()?var\(--pixel-text-label\)/);
+  });
+
+  it.each([
+    ['da', 'da', text.da],
+    ['en', 'en', text.en],
+  ] as const)(
+    'says how an answer went in %s on one line over the sum',
+    (_name, locale, language) => {
+      let state = 7;
+      const random = () => {
+        state = (state * 1_103_515_245 + 12_345) % 2_147_483_648;
+        return state / 2_147_483_648;
+      };
+      for (const level of levels) {
+        for (let n = 0; n < 400; n += 1) {
+          const { answer } = makeTask(level, random);
+          const said = language.close(formatValue(locale, answer));
+          expect(widthOf(said, '700', label), said).toBeLessThanOrEqual(verdictWidth);
+        }
+      }
+    },
+  );
+
+  it('needs the panel’s whole width for it: a million at the eleventh level is wider than the sum', () => {
+    const said = text.da.close(formatValue('da', 1_000_000));
+    expect(widthOf(said, '700', label)).toBeGreaterThan(panel.sum.width);
   });
 
   it('breaks lines where the browser would, and never inside a word', () => {

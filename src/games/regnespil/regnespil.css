@@ -726,6 +726,7 @@
   align-items: center;
   height: calc(var(--px) * 12);
   padding: 0 calc(var(--px) * 3);
+  font-size: var(--pixel-text-label);
   font-weight: 800;
   color: var(--pixel-gold);
   background: var(--pixel-plate);
@@ -881,6 +882,7 @@
  * as it is struck, and the sound.
  */
 .rs-topbar {
+  container: bar / inline-size;
   display: grid;
   grid-template-columns: var(--touch) minmax(0, 1fr);
   grid-auto-columns: var(--touch);
@@ -891,9 +893,9 @@
   max-width: var(--content-width);
   margin: 0 auto;
   padding: var(--space-1);
-  border: 15px solid transparent;
+  border: var(--pixel-frame) solid transparent;
   border-image-slice: 5 fill;
-  border-image-width: 15px;
+  border-image-width: var(--pixel-frame);
   border-image-repeat: stretch;
   image-rendering: pixelated;
 }
@@ -914,10 +916,11 @@
   margin: 0;
 }
 
+/* The portrait at its own size, 38 pixels, inside its border. */
 .rs-foe-face {
   flex-shrink: 0;
-  width: 48px;
-  height: 48px;
+  width: calc(38px + 2 * 2px);
+  height: calc(38px + 2 * 2px);
   image-rendering: pixelated;
   border: 2px solid var(--pixel-ink);
   border-radius: var(--radius-sm);
@@ -928,10 +931,21 @@
   overflow: hidden;
   font-size: var(--pixel-text-label);
   font-weight: 800;
-  line-height: 1.15;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+  /* Room for the letters' tails under the second line, taking no more of the bar's height. */
+  margin-block: calc(-1 * var(--space-1));
+  padding-block: var(--space-1);
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
   text-shadow: 0 2px 0 var(--pixel-ink);
+}
+
+/* On a narrow phone the name keeps close to the portrait, so its longest word has room. */
+@container bar (width < 380px) {
+  .rs-foe {
+    gap: var(--space-1);
+  }
 }
 
 /* The monster's life under it, in pieces that break off as it is struck. */
@@ -1040,6 +1054,12 @@
 }
 
 /* The battle panel: what the player does now, what is at stake, the sum and its answers. */
+/*
+ * As tall in every state of its screen (`--pixel-panel-least`, as `panelFit.ts` measured it), a
+ * sum waiting, a fight won or lost, a run about to begin, so the stage over it never changes size
+ * as the screen goes from one to the next. Its top leaves room for the tab, which stands half
+ * over its edge.
+ */
 .rs-panel {
   position: relative;
   display: flex;
@@ -1047,17 +1067,19 @@
   flex-direction: column;
   width: 100%;
   max-width: var(--content-width);
-  margin: var(--space-6) auto 0;
-  padding: var(--space-8) var(--space-4) var(--space-5);
+  min-height: var(--pixel-panel-least);
+  margin: var(--space-5) auto 0;
+  padding: var(--space-7) var(--space-4) var(--space-3);
   background: var(--pixel-panel);
   border: 3px solid var(--pixel-ink);
   border-bottom: 0;
   border-radius: var(--radius-md) var(--radius-md) 0 0;
 }
 
+/* A tab half over the panel's edge, what the player does now. */
 .rs-tab {
   position: absolute;
-  top: -24px;
+  top: calc(-1 * var(--space-5));
   left: var(--space-4);
   display: flex;
   gap: var(--space-2);
@@ -1176,6 +1198,37 @@
   margin-top: var(--space-4);
 }
 
+/*
+ * In a fight, what is at stake over the sum, and how it went in its place once it shows, so
+ * nothing is kept empty under the answers but the hand's room while it has lessons to give.
+ */
+.rs-panel .task[data-head='true'] {
+  grid-template-rows: auto minmax(var(--pixel-sum-room), 1fr) auto;
+  row-gap: var(--space-2);
+  margin-top: 0;
+}
+
+.rs-panel[data-hand='true'] {
+  padding-bottom: var(--pixel-hand-room);
+}
+
+/* The stakes and how it went in one place, the words the panel's whole width, on one line. */
+.task-head {
+  display: grid;
+  place-items: center;
+  min-height: 32px;
+  margin-inline: calc(-1 * var(--space-3));
+}
+
+.task-head > * {
+  grid-area: 1 / 1;
+}
+
+.task-head .task-verdict {
+  min-height: 0;
+  line-height: 1.2;
+}
+
 .rs-panel .sum {
   color: var(--pixel-text);
 }
@@ -1272,6 +1325,11 @@
 .rs-panel .task-verdict,
 .rs-panel .fight-over p {
   color: var(--pixel-text);
+}
+
+.rs-panel .task-verdict {
+  font-size: var(--pixel-text-label);
+  font-weight: 700;
 }
 
 /* Asking before the adventure starts over, as Parkort asks. */
@@ -1444,6 +1502,7 @@
  * come; any other boss its sprite's first frame as a dark shape, nothing of it showing.
  */
 .rs-title-boss {
+  image-rendering: pixelated;
   background: var(--pixel-shape);
   mask-repeat: no-repeat;
   mask-position: 0 0;
@@ -1497,7 +1556,7 @@
 }
 
 .rs-title-number {
-  font-size: calc(var(--px) * 6);
+  font-size: max(var(--pixel-text-label), calc(var(--px) * 6));
   font-weight: 700;
   color: var(--pixel-gold);
   text-transform: uppercase;
@@ -1577,8 +1636,13 @@
   overflow: hidden;
 }
 
+/*
+ * The plates over the map line up with it as it is drawn (`onFrame` on the scene): in its own
+ * pixels and inside its width, never over the dark beside it; these until it is drawn.
+ */
 .rs-map-view {
   --px: calc(min(100vw, var(--content-width)) / 160);
+  --scene-width: min(100vw, var(--content-width));
 
   position: relative;
   flex: 1 1 auto;
@@ -1597,7 +1661,7 @@
 }
 
 .rs-map-view > .rs-team {
-  left: max(var(--space-2), calc((100% - var(--content-width)) / 2 + var(--space-2)));
+  left: calc((100% - var(--scene-width)) / 2 + var(--space-2));
 }
 
 /* A monster on the map that leaves a crystal, a little blue crystal by it, from the nature tiles. */
@@ -1850,13 +1914,47 @@
 }
 
 /*
+ * A screen that chooses (the chest, the crystal rock, the shop and the pedlar, the chapter's
+ * end) is never taller than the phone: what is chosen from scrolls inside the panel, and the big
+ * button stays at its foot, where the thumb is, never below the screen.
+ */
+.rs-chest,
+.rs-shop,
+.rs-end {
+  overflow-y: hidden;
+}
+
+.rs-chest .rs-panel,
+.rs-shop .rs-panel,
+.rs-end .rs-panel {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+/*
  * The one chooser (ChooseOne.tsx): the chooser's face and what is chosen on top, the choices a
  * column of full-width rows rising one after another (the picture, its name, what it does as
- * pictures, and one line), the one picked ringed in white with a tick, the others faded.
+ * pictures, and one line), the one picked ringed in white with a tick, the others faded; the
+ * rows scroll where the phone is low, and the big button's place is kept at the foot before one
+ * is picked, so nothing moves as it comes.
  */
 .rs-choose {
-  display: grid;
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
   gap: var(--space-3);
+  min-height: 0;
+}
+
+.rs-choose > .rs-button,
+.rs-choose::after {
+  flex: none;
+  margin-top: auto;
+}
+
+.rs-choose:not(:has(> .rs-button))::after {
+  content: '';
+  min-height: var(--touch-lg);
 }
 
 .rs-choose-head {
@@ -1898,10 +1996,15 @@
 }
 
 .rs-choices {
+  container: choices / inline-size;
   display: grid;
+  flex: 0 1 auto;
   gap: var(--space-2);
-  margin: 0;
-  padding: 0;
+  min-height: 0;
+  /* Room for the tick at the corner of the row picked, which stands out over its ring. */
+  margin: 0 calc(-1 * var(--space-2));
+  padding: var(--space-3) var(--space-2) 0;
+  overflow-y: auto;
   list-style: none;
 }
 
@@ -1939,6 +2042,15 @@
   transition:
     opacity var(--duration-press) ease,
     transform var(--duration-press) var(--ease-spring);
+}
+
+/* On a narrow phone the name has the row's whole width, what it does as pictures beside its line. */
+@container choices (width < 330px) {
+  .rs-choice {
+    grid-template-areas:
+      'picture name name'
+      'picture line shows';
+  }
 }
 
 .rs-choice:active:not(:disabled) {
@@ -2018,6 +2130,18 @@
   text-align: center;
 }
 
+.rs-end-body {
+  display: flex;
+  flex: 0 1 auto;
+  flex-direction: column;
+  gap: var(--space-3);
+  align-items: center;
+  width: 100%;
+  min-height: 0;
+  margin-bottom: auto;
+  overflow-y: auto;
+}
+
 .rs-end-friend {
   width: 96px;
   height: 96px;
@@ -2034,6 +2158,7 @@
 .rs-end-panel p,
 .rs-end-found {
   margin: 0;
+  font-size: var(--pixel-text-label);
 }
 
 .rs-end-found {
@@ -2053,6 +2178,7 @@
 .rs-end-treasures li {
   display: grid;
   justify-items: center;
+  font-size: var(--pixel-text-label);
   font-weight: 700;
 }
 
@@ -2158,7 +2284,7 @@
 .rs-map-bag {
   position: absolute;
   top: var(--space-2);
-  right: max(var(--space-2), calc((100% - var(--content-width)) / 2 + var(--space-2)));
+  right: calc((100% - var(--scene-width)) / 2 + var(--space-2));
   width: var(--touch);
   height: var(--touch);
   padding: 0;
@@ -2190,6 +2316,7 @@
   min-width: 0;
   max-width: 140px;
   padding: var(--space-1);
+  font-size: var(--pixel-text-label);
   color: var(--pixel-text);
   background: var(--pixel-plate);
   border: 3px solid var(--pixel-ink);
@@ -2237,6 +2364,25 @@ button.rs-shopper[aria-checked='true'] {
 
 .rs-shopper .rs-player-purse {
   color: var(--pixel-gold);
+  font-size: var(--pixel-text-label);
+}
+
+/* The counter scrolls where the phone is low, the big button's place kept at the foot. */
+.rs-counter {
+  flex: 0 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.rs-shop-actions,
+.rs-shop-panel::after {
+  flex: none;
+  margin-top: auto;
+}
+
+.rs-shop-panel:not(:has(> .rs-shop-actions))::after {
+  content: '';
+  min-height: var(--touch-lg);
 }
 
 .rs-wares {
@@ -2433,7 +2579,7 @@ button.rs-shopper[aria-checked='true'] {
 
 .dots-frame {
   display: grid;
-  grid-template-columns: repeat(5, var(--pixel-dot));
+  grid-template-columns: repeat(var(--across), var(--pixel-dot));
   grid-auto-rows: var(--pixel-dot);
   gap: var(--pixel-dot-gap);
   align-content: start;
@@ -2447,9 +2593,16 @@ button.rs-shopper[aria-checked='true'] {
   border-radius: 50%;
 }
 
+/* Hollow, a dot taken away, with a faint fill so it is still seen as a dot. */
 .dots[data-kind='taken'] .dot,
 .dots[data-kind='counted'] .dot[data-back] {
-  background: none;
+  background: var(--pixel-dot-hollow);
+}
+
+/* An answer of one frame (up to ten): the dots larger, as the sum's room allows. */
+.sum-dotted[data-frames='1'] {
+  --pixel-dot: var(--pixel-dot-large);
+  --pixel-dot-gap: var(--pixel-dot-gap-large);
 }
 
 /*
@@ -2603,7 +2756,7 @@ button.rs-shopper[aria-checked='true'] {
  */
 .rs-sniff {
   position: absolute;
-  top: -24px;
+  top: calc(-1 * var(--space-5));
   right: var(--space-4);
   display: grid;
   place-items: center;
@@ -2789,6 +2942,18 @@ button.rs-shopper[aria-checked='true'] {
 .rs-panel[data-turn='spark'] {
   padding-top: var(--space-5);
   background: var(--pixel-panel-spark);
+}
+
+/* The sum, its answers and how it went in the fight's panel's height, so lighting the fuse never
+   changes the stage's size. */
+.rs-panel[data-turn='spark'] .task {
+  row-gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+
+.rs-panel[data-turn='spark'] .task-verdict {
+  min-height: 1.2em;
+  line-height: 1.2;
 }
 
 .rs-panel[data-turn='spark'] .task-choice {
@@ -3638,6 +3803,7 @@ img.rs-art {
   display: flex;
   gap: var(--space-1);
   align-items: center;
+  font-size: var(--pixel-text-label);
   font-weight: 700;
 }
 
@@ -3685,19 +3851,22 @@ img.rs-art {
  */
 .rs-said {
   position: absolute;
+  right: var(--space-2);
   bottom: var(--space-1);
-  left: 50%;
+  left: var(--space-2);
   display: grid;
   place-items: center;
-  height: var(--pixel-said);
-  margin: 0;
-  padding: 0 var(--space-3);
+  width: fit-content;
+  min-height: var(--pixel-said);
+  margin: 0 auto;
+  padding: var(--space-1) var(--space-3);
   font-size: var(--pixel-text-label);
   font-weight: 700;
-  white-space: nowrap;
+  line-height: 1.2;
+  text-align: center;
+  text-wrap: balance;
   background: var(--pixel-ink);
   border-radius: var(--radius-sm);
-  transform: translateX(-50%);
 }
 
 /* The films' words, under the stage in the dark, a line a shot, two lines' room kept. */
