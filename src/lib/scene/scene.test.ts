@@ -350,6 +350,65 @@ describe('figures acting', () => {
     expect(one(far, at + 2 + eps)?.x).toBe(20);
   });
 
+  it('rolls over and over from where it was to where it is told, upright at the end', () => {
+    const away = { acts: [{ kind: 'roll', at, to: { x: -40, y: 8 }, lasts: 1 }] } as const;
+    expect(one(away, at + eps)).toMatchObject({ x: 20, y: 20, cut: { y: 0 } });
+    expect(one(away, at + 0.5)).toMatchObject({ x: 0, y: 24 });
+    // A quarter turn every so often while it rolls.
+    const turns = new Set(
+      Array.from({ length: 9 }, (_, step) => one(away, at + 0.05 + step / 10)?.turn ?? 0),
+    );
+    expect(turns).toEqual(new Set([0, 1, 2, 3]));
+    expect(one(away, at + 1 + eps)?.x).toBe(-20);
+    expect(one(away, at + 2)).not.toHaveProperty('turn');
+    // Rolling in from elsewhere, in the act's usual time, to where it stands.
+    const back = { acts: [{ kind: 'roll', at, from: { x: -40, y: 0 } }] } as const;
+    expect(one(back, at + eps)?.x).toBe(-20);
+    expect(one(back, at + act.roll.seconds + eps)?.x).toBe(20);
+    expect(one({ acts: [{ kind: 'roll', at }] }, at + 0.5)?.x).toBe(20);
+  });
+
+  it('keeps its sign over its head as it moves across the stage', () => {
+    const peeking = {
+      acts: [{ kind: 'approach', at, reach: 13, lasts: 0.3 }],
+      sign: { sheet: 'giggle', at },
+    } as const;
+    const drawn = drawScene(
+      {
+        ...scene,
+        ground: [],
+        things: [],
+        figures: [{ sheet: 'hero', x: 20, y: 20, facing: 'left', doing: 'standing', ...peeking }],
+      },
+      at + 0.5,
+    );
+    const hero = drawn.find((draw) => draw.sheet === 'hero');
+    const giggle = drawn.find((draw) => draw.sheet === 'giggle');
+    expect(hero?.x).toBe(7);
+    expect(giggle?.x).toBe(7 + 1);
+    // Gone from sight, its sign stays where it stood.
+    const hidden = drawScene(
+      {
+        ...scene,
+        ground: [],
+        things: [],
+        figures: [
+          {
+            sheet: 'hero',
+            x: 20,
+            y: 20,
+            facing: 'left',
+            doing: 'standing',
+            acts: [{ kind: 'vanish', at }],
+            sign: { sheet: 'giggle', at },
+          },
+        ],
+      },
+      at + eps,
+    );
+    expect(hidden.find((draw) => draw.sheet === 'giggle')?.x).toBe(21);
+  });
+
   it('approaches slowly over its own time, and waits there', () => {
     const near = { acts: [{ kind: 'approach', at, reach: 40, lasts: 20 }] } as const;
     expect(one(near, at + 10)?.x).toBe(40);
@@ -660,6 +719,24 @@ describe('effects that drift and shine', () => {
     expect(arrow({ flip: true })).toMatchObject({ flip: true });
     expect(arrow({ flip: false })).not.toHaveProperty('flip');
     expect(arrow({})).not.toHaveProperty('turn');
+  });
+
+  it('draws an effect larger about its foot, and lets one shine through the light', () => {
+    const flame = (more: Partial<Effect>) =>
+      drawScene(
+        {
+          ...scene,
+          ground: [],
+          things: [],
+          figures: [],
+          effects: [{ sheet: 'fire', width: 8, height: 12, frames: 1, x: 0, y: 0, at: 0, ...more }],
+        },
+        0,
+      )[0];
+    expect(flame({ size: 2 })).toMatchObject({ grow: 2 });
+    expect(flame({})).not.toHaveProperty('grow');
+    expect(flame({ glow: true })).toMatchObject({ glow: true });
+    expect(flame({ glow: false })).not.toHaveProperty('glow');
   });
 
   it('begins all over again every cycle, its frames turning all the while', () => {

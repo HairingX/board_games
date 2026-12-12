@@ -1,24 +1,25 @@
 import type { CSSProperties } from 'react';
 import { useMessages } from '../../i18n/I18n';
-import { motionTokens } from '../../ui/motion';
 import { sheetOf } from './clearing';
-import { filmSheets } from './film';
+import { dimDogs, filmSheets, tinderboxArt } from './film';
 import type { Chapter } from './chapters';
 import { monsters, type Monster } from './monsters';
 import { text } from './text';
 import './regnespil.css';
 
 /**
- * How long a chapter's title card shows before its film, in seconds: a moment, the "once upon
- * a time" of the tale; and how many frames the flame on it flickers through.
+ * How long a chapter's title card shows before its film, in seconds: long enough to take in the
+ * boss still to meet and the tinderbox, the "once upon a time" of the tale.
  */
-export const titleSeconds = 1.6;
-const flameFrames = 12;
+export const titleSeconds = 2.6;
+
+/** How many times its size the tinderbox is drawn on the title card. */
+const tinderboxZoom = 2;
 
 /** How many chapters the story has, one pip each on the title card (`docs/regnespil-whole.md`, C). */
 export const storyChapters = 7;
 
-/** How tall the boss's dark shape is drawn, at most, in the stage's pixels. */
+/** How tall the boss is drawn, at most, in the stage's pixels. */
 const bossHeight = 48;
 
 /** How a pip on the title card shows: a chapter cleared, this one, or one still to come. */
@@ -32,10 +33,11 @@ interface Props {
 }
 
 /**
- * A chapter's title card before its film, read without words: the tinderbox's flame beside the
- * chapter's boss as a dark shape, a pip for each of the story's chapters (those cleared lit,
- * this one glowing), and then the chapter's number and name. It lies over the stage, in the
- * stage's pixels (`--px`), and is told in words by the film.
+ * A chapter's title card before its film, read without words: the tinderbox beside the chapter's
+ * boss, a story dog dimmed with its eyes lit as the films show the dogs still to come, any other
+ * boss as a dark shape; a pip for each of the story's chapters (those cleared lit, this one
+ * glowing), and then the chapter's number and name. It lies over the stage, in the stage's pixels
+ * (`--px`), and is told in words by the film.
  */
 export function TitleCard({ chapter, cleared }: Props) {
   const t = useMessages(text);
@@ -43,15 +45,25 @@ export function TitleCard({ chapter, cleared }: Props) {
   const shape = (monster: Monster) => {
     const width = monster.big?.width ?? 16;
     const height = monster.big?.height ?? 16;
-    const across = monster.big ? monster.big.width * monster.big.frames : 64;
     const k = Math.max(1, Math.floor(bossHeight / height));
+    const size = { width: px(width * k), height: px(height * k) };
+    const dim = dimDogs[monster.kind];
+    if (dim !== undefined) {
+      return (
+        <span
+          className="rs-title-boss"
+          data-dim="true"
+          style={{ ...size, backgroundImage: `url("${dim}")` }}
+        />
+      );
+    }
+    const across = monster.big ? monster.big.width * monster.big.frames : 64;
     const picture = `url("${sheetOf(monster.look.calm)}")`;
     return (
       <span
         className="rs-title-boss"
         style={{
-          width: px(width * k),
-          height: px(height * k),
+          ...size,
           maskImage: picture,
           WebkitMaskImage: picture,
           maskSize: `${px(across * k)} auto`,
@@ -67,13 +79,20 @@ export function TitleCard({ chapter, cleared }: Props) {
       style={
         {
           '--title-time': `${String(titleSeconds)}s`,
-          '--flame-time': `${String(flameFrames / motionTokens.effect.framesPerSecond)}s`,
+          '--tinderbox-to': px(-tinderboxArt.width * tinderboxArt.frames * tinderboxZoom),
         } as CSSProperties
       }
     >
       <div className="rs-title-scene">
         {shape(monsters[chapter.boss])}
-        <span className="rs-title-flame" style={{ backgroundImage: `url("${filmSheets.fire}")` }} />
+        <span
+          className="rs-title-tinderbox"
+          style={{
+            width: px(tinderboxArt.width * tinderboxZoom),
+            height: px(tinderboxArt.height * tinderboxZoom),
+            backgroundImage: `url("${filmSheets.tinderbox}")`,
+          }}
+        />
       </div>
       <ol className="rs-title-pips">
         {Array.from({ length: storyChapters }, (_, index) => (

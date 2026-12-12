@@ -214,6 +214,9 @@ export function SceneCanvas({
 }: Props) {
   const [box, setBox] = useState<HTMLDivElement | null>(null);
   const [canvas, setCanvas] = useState<HTMLCanvasElement | null>(null);
+  /** What shines through the light, as eyes in the dark, drawn on a canvas of its own over it. */
+  const [glowing, setGlowing] = useState<HTMLCanvasElement | null>(null);
+  const glows = (scene.effects ?? []).some((effect) => effect.glow === true);
   /** What lies over the scene, moved with the camera. */
   const [layer, setLayer] = useState<HTMLDivElement | null>(null);
   const size = stageSize(scene);
@@ -239,6 +242,7 @@ export function SceneCanvas({
     const context = canvas.getContext('2d');
     if (!context) return;
     const pen = context;
+    const glowPen = glowing?.getContext('2d') ?? null;
     const loaded = pictures;
     const over = layer;
     const stage = stageSize(scene);
@@ -251,7 +255,24 @@ export function SceneCanvas({
       const picture = JSON.stringify([draws, view]);
       if (picture !== drawn) {
         drawn = picture;
-        paint(pen, draws, loaded, stage, scale, view);
+        paint(
+          pen,
+          draws.filter((draw) => draw.glow !== true),
+          loaded,
+          stage,
+          scale,
+          view,
+        );
+        if (glowPen) {
+          paint(
+            glowPen,
+            draws.filter((draw) => draw.glow === true),
+            loaded,
+            stage,
+            scale,
+            view,
+          );
+        }
         // What lies over the scene goes with the camera, in step with the picture; what in it
         // keeps its own size on the page reads how much it is enlarged (`--zoom`).
         over.style.transform = `translate(${String(-corner.x * pixel * zoom)}px, ${String(
@@ -265,7 +286,7 @@ export function SceneCanvas({
     return () => {
       cancelAnimationFrame(frame);
     };
-  }, [canvas, layer, scene, pictures, scale, pixel, still]);
+  }, [canvas, glowing, layer, scene, pictures, scale, pixel, still]);
 
   return (
     <div ref={setBox} className="scene" data-fit={fit}>
@@ -288,6 +309,15 @@ export function SceneCanvas({
         />
         {scene.light !== undefined && scene.light !== 'day' && (
           <div className="scene-light" data-light={scene.light} aria-hidden="true" />
+        )}
+        {glows && (
+          <canvas
+            ref={setGlowing}
+            className="scene-glow"
+            aria-hidden="true"
+            width={size.width * scale}
+            height={size.height * scale}
+          />
         )}
         <div ref={setLayer} className="scene-over">
           {overlay}

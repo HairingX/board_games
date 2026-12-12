@@ -641,6 +641,37 @@ klip"), and they are built (`CLAUDE.md`):
 3. Built: **the music marking the fight**: the fight's music starting on the film's last cut,
    and the fight going on with it.
 
+## 10d. From the review of every film (December 2026, built, awaiting the owner)
+
+A review of all the films of chapters 1–3 scored them 2.7 of 5 on average, and the old
+woman's request 1 of 5; the owner had said: "There is an old woman standing with something
+that looks like a fireball and a tree, saying something. I have no idea what is going on. No
+child knows what is going on." The films were restaged so every shot reads (`CLAUDE.md`):
+
+1. The dialog box lies in the dark under the stage, one height for the whole film, never over
+   the scene or the speaker, its pictures two to three times larger: one picture a box, or two
+   with an arrow, each at least two and a half seconds.
+2. Whatever is said is said close up (the camera at least twice the stage); wide shots only
+   set the place; no friend is cut at the frame's edge; big dogs are framed whole; leaves drift
+   only in wide shots.
+3. One tinderbox everywhere, our own small red box with the pack's flame: on the title card,
+   in the old woman's request, at the gold dog's end, as the lighter Gnister shows, and as
+   chapter 4's teaser. The treat is a bone on its side, as a dog's biscuit, so it reads as
+   food.
+4. The old woman asks at the real hollow tree: she points at the hole, the camera closes on
+   it, a warm glow rises, and her box shows the tinderbox; then why it is needed: a house of
+   the town dark and cold, and the tinderbox making it lit and warm.
+5. The dogs still to come are drawn dimmed with their eyes lit, the eyes blinking on the
+   stage, never black blobs or sparkles; the title card shows its chapter's dog so, for 2.6
+   seconds. Proposed to the owner, as it changes the title card decided above (a second and a
+   half, the boss as a dark shape).
+6. Each chapter's films: the mill wheel in its pool with the silver dog dimmed beside it; the
+   stick thrown, fetched and carried; the gold glow in an empty dark doorway; the silver dog's
+   goodbye; the old tree lying as logs across the road; a wall of water and the flooded way;
+   the stone slide in one light; the campfire twice its size under the moon.
+7. Signs mean one thing: "!" and a hop for courage, a smile for gladness, a heart only for
+   love, never at a growling dog.
+
 ## 10c. Gnister, the spark tunnel (decided by the owner, built)
 
 The lightning mode on time, from the owner's first design ("a mission, and a lightning mode on

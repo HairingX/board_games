@@ -55,11 +55,10 @@ const stringsOf = (messages: object): string[] =>
 const label = 18;
 const button = 22;
 /**
- * The film's words, under the stage on the narrowest phone, 360 px wide, inside a gutter of
- * `--space-4`, at the size they take there (`--pixel-film-words`, 5.85 % of the width, 21 px).
+ * The film's words, under the stage on the narrowest phone the films are judged on, an Android
+ * phone 360 px wide, inside a gutter of `--space-4`.
  */
 const filmWidth = 360 - 2 * 16;
-const filmSize = Math.min(button, 0.0585 * 360);
 /**
  * How it went, in the stakes' place over the sum, across the panel's whole width on a phone
  * 360 px wide: less its border of 3 each side, its padding of 16 given back but 4.
@@ -99,7 +98,7 @@ describe('the words "Aa" shows', () => {
   ])('sets every film’s line in %s in at most twelve words, on two lines', (_name, language) => {
     for (const line of stringsOf(language.film.lines)) {
       expect(line.split(' ').length, line).toBeLessThanOrEqual(12);
-      expect(linesOf(line, '400', filmSize, filmWidth), line).toBeLessThanOrEqual(2);
+      expect(linesOf(line, '400', button, filmWidth), line).toBeLessThanOrEqual(2);
     }
   });
 
@@ -133,17 +132,12 @@ describe('the words "Aa" shows', () => {
     },
   );
 
-  it('sets the film’s words at the size the app gives them', () => {
-    expect(readFileSync('src/app.css', 'utf8')).toContain('--pixel-film-words: 5.85vw;');
-  });
-
   it.each([
     '.rs-purse',
     '.rs-shopper',
     '.rs-shopper .rs-player-purse',
     '.rs-art-buy',
     '.rs-title-number',
-    '.rs-film-words',
     '.rs-end-treasures li',
   ])('never sets %s under the reading size', (selector) => {
     const css = readFileSync('src/games/regnespil/regnespil.css', 'utf8');

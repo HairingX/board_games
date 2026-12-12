@@ -52,12 +52,12 @@ export interface LandMap {
 }
 
 /**
- * Where the heroes rest by a campfire in a land, at night: one of its places, and whether
- * leaves drift through it, as in the forest.
+ * Where the heroes rest by a campfire in a land, at night: one of its places, and whether the
+ * sky is over it, as in the forest, so the moon shines there.
  */
 export interface Camp {
   place: Scenery;
-  leaves: boolean;
+  sky: boolean;
 }
 
 /** A land. */
@@ -90,7 +90,7 @@ export const lands = {
     frame: woodFrame,
     music: music.road,
     ground: 'var(--pixel-ground-forest)',
-    camp: { place: 'clearing', leaves: true },
+    camp: { place: 'clearing', sky: true },
     monsters: ['slime', 'snake', 'mushroom', 'frog', 'boar'],
   },
   cave: {
@@ -99,7 +99,7 @@ export const lands = {
     frame: stoneFrame,
     music: music.cave,
     ground: 'var(--pixel-ground-cave)',
-    camp: { place: 'cave', leaves: false },
+    camp: { place: 'cave', sky: false },
     monsters: ['bat', 'mole', 'snail', 'troll', 'spider'],
   },
   deep: {
@@ -108,7 +108,7 @@ export const lands = {
     frame: metalFrame,
     music: music.deep,
     ground: 'var(--pixel-ground-deep)',
-    camp: { place: 'embers', leaves: false },
+    camp: { place: 'embers', sky: false },
     monsters: ['mouse', 'woodlouse', 'salamander', 'miner', 'axolot', 'goldBat'],
   },
 } as const satisfies Readonly<Record<Land, LandSpec>>;

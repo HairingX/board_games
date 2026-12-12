@@ -18,6 +18,14 @@
   border-radius: var(--radius-sm);
 }
 
+/* What shines through the light, as eyes in the dark: drawn over it, in its own colours. */
+.scene .scene-glow {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  box-shadow: none;
+}
+
 /* What lies over the scene, in the stage's pixels, moved with the camera from its corner. */
 .scene-over {
   position: absolute;

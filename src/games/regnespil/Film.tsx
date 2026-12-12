@@ -1,10 +1,18 @@
-import { useEffect, useEffectEvent, useMemo, useState, type ReactNode } from 'react';
+import {
+  useEffect,
+  useEffectEvent,
+  useMemo,
+  useState,
+  type CSSProperties,
+  type ReactNode,
+} from 'react';
 import { useMessages } from '../../i18n/I18n';
 import { sound as defaultSound, type SoundEngine } from '../../lib/sound/engine';
 import { voices } from '../../lib/sound/voices';
 import { useWakeLock } from '../../lib/wakeLock';
 import { SceneCanvas, type LoadPicture } from '../../ui/SceneCanvas';
 import { motionTokens } from '../../ui/motion';
+import { useBoxSize } from '../../ui/useBoxSize';
 import { common } from '../../ui/text';
 import { filmSheets, type Bubble, type Picture, type Shot } from './film';
 import type { Hero } from './heroes';
@@ -50,26 +58,52 @@ interface Props {
 
 const pageClock = () => performance.now() / 1000;
 
-/**
- * How many times their size the pictures in a dialog box are drawn, where there is room, so a
- * child sees what they show on a phone; and how long, in seconds, before the film can be
- * skipped, so a child's first tap does not end it.
- */
-const bubbleZoom = 2;
+/** How long, in seconds, before the film can be skipped, so a child's first tap does not end it. */
 export const skipAfter = 3;
 
 /**
- * How large a dialog box draws its pictures, beyond the size each says: twice that, or as it
- * is if they would not then fit side by side beside the portrait on a stage this wide, in its
- * pixels.
+ * What an arrow between a dialog box's pictures takes, and the room between pictures, in the
+ * pictures' own pixels, so the whole row is drawn at one size.
  */
-export function dialogZoom(pictures: readonly Picture[], width: number): number {
-  const room = width - dialogRoom;
-  const across = pictures.reduce(
-    (sum, picture) => sum + ('arrow' in picture ? 0 : picture.width * (picture.zoom ?? 1)),
-    0,
+const arrowSize = { width: 10, height: 12 };
+const pictureGap = 4;
+
+/** How many of the portrait's pixels it has: the pack's facesets are 38 square. */
+const faceSize = 38;
+
+/**
+ * How large a dialog box draws its pictures, in CSS px for each of the pictures' pixels: as large
+ * as the room under the stage allows, the tallest (or the height the bubble says it stands for,
+ * so dogs shown one after another keep their sizes) filling its height, the row its width; a
+ * whole number of the phone's own pixels, at least one, so every pixel stays sharp.
+ */
+export function pictureScale(
+  bubble: Pick<Bubble, 'pictures' | 'span'>,
+  room: { width: number; height: number },
+  density: number,
+): number {
+  const drawn = bubble.pictures.filter(
+    (picture): picture is Exclude<Picture, { arrow: unknown }> => !('arrow' in picture),
   );
-  return across * bubbleZoom <= room ? bubbleZoom : 1;
+  const tall = Math.max(...drawn.map((picture) => picture.height * (picture.zoom ?? 1)));
+  const arrows = bubble.pictures.length - drawn.length;
+  const across =
+    drawn.reduce((sum, picture) => sum + picture.width * (picture.zoom ?? 1), 0) +
+    arrows * arrowSize.width +
+    (bubble.pictures.length - 1) * pictureGap;
+  const fits = Math.min(
+    (room.height * density) / (bubble.span ?? tall),
+    (room.width * density) / across,
+  );
+  return Math.max(1, Math.floor(fits)) / density;
+}
+
+/**
+ * How large the speaker's portrait is drawn, in CSS px for each of its pixels: as near `most`
+ * CSS px tall as a whole number of the phone's pixels allows, never taller than the room.
+ */
+export function faceScale(most: number, room: number, density: number): number {
+  return Math.max(1, Math.floor((Math.min(most, room) * density) / faceSize)) / density;
 }
 
 /**
@@ -80,9 +114,6 @@ export function readSeconds(line: string): number {
   const { base, word } = motionTokens.film.read;
   return base + word * line.split(/\s+/).filter((one) => /\p{L}/u.test(one)).length;
 }
-
-/** What a dialog box takes of the stage's width besides its pictures: the portrait, margins. */
-const dialogRoom = 64;
 
 /** The voices the films' characters babble in. */
 const filmVoices = {
@@ -145,6 +176,8 @@ export function Film({
   const line = t.film.lines[shot.tells];
   /** Whether the shot has played and only holds for its words, so a tap on the stage goes on. */
   const [holding, setHolding] = useState(false);
+  /** The room the dialog box has for its pictures, measured, so they are drawn as large as it allows. */
+  const [pictureRoom, setPictureRoom] = useState<HTMLParagraphElement | null>(null);
   useWakeLock(true);
 
   // The sounds are made ready as the film opens; its music is the game's to choose.
@@ -253,18 +286,23 @@ export function Film({
   }, [playing, shots, titled, words, now]);
 
   const scene = useMemo(() => shot.scene(playing.at, heroes), [shot, playing.at, heroes]);
-  const px = (pixels: number) => `calc(var(--px) * ${String(pixels)})`;
-  const showing = shot.bubbles.filter(
+  const showing = shot.bubbles.find(
     (bubble) => bubble.at <= into && into < bubble.at + bubble.lasts,
   );
-  const width = scene.columns * 16;
+  /** Whether the film has a dialog box anywhere: then its room is kept under the stage throughout. */
+  const speaks = shots.some((one) => one.bubbles.length > 0);
+  const room = useBoxSize(pictureRoom, { width: 200, height: 100 });
+  const density = Math.max(1, window.devicePixelRatio);
 
   /**
-   * A bubble's pictures, each drawn as many times larger as it says and `zoom` times again, an
-   * arrow plainly; one after another, `reveal` seconds apart, if the bubble says.
+   * A bubble's pictures, each drawn as many times larger as it says, all at one scale that fills
+   * the dialog box; an arrow in the same pixels; one after another, `reveal` seconds apart, if
+   * the bubble says.
    */
-  const drawn = (bubble: Bubble, zoom: number) =>
-    bubble.pictures.map((picture, index) => {
+  const drawn = (bubble: Bubble) => {
+    const k = pictureScale(bubble, room, density);
+    const at = (pixels: number) => `${String(pixels * k)}px`;
+    return bubble.pictures.map((picture, index) => {
       const delay = { animationDelay: `${String(index * (bubble.reveal ?? 0))}s` };
       const reveals = bubble.reveal !== undefined;
       if ('arrow' in picture) {
@@ -274,48 +312,70 @@ export function Film({
             className="rs-bubble-arrow"
             data-arrow={picture.arrow}
             data-reveal={reveals}
-            style={delay}
+            style={{ ...delay, width: at(arrowSize.width), height: at(arrowSize.height) }}
           />
         );
       }
-      const k = zoom * (picture.zoom ?? 1);
-      const zoomed = (pixels: number) => px(pixels * k);
+      const zoom = picture.zoom ?? 1;
+      const zoomed = (pixels: number) => at(pixels * zoom);
       return (
         <span
           key={index}
           className="rs-bubble-picture"
-          data-dark={picture.dark === true}
           data-reveal={reveals}
-          style={{ ...delay, width: zoomed(picture.width), height: zoomed(picture.height) }}
+          data-frames={picture.frames ?? 1}
+          style={{
+            ...delay,
+            width: zoomed(picture.width),
+            height: zoomed(picture.height),
+            marginInline: at(pictureGap / 2),
+          }}
         >
-          {picture.parts.map((part, at) => (
+          {picture.parts.map((part, which) => (
             <span
-              key={at}
+              key={which}
               className="rs-bubble-part"
-              style={{
-                left: zoomed(part.x),
-                top: zoomed(part.y),
-                width: zoomed(part.cut.width),
-                height: zoomed(part.cut.height),
-                backgroundImage: `url("${part.url}")`,
-                backgroundPosition: `${zoomed(-part.cut.x)} ${zoomed(-part.cut.y)}`,
-                backgroundSize: `${zoomed(part.image.width)} ${zoomed(part.image.height)}`,
-              }}
+              style={
+                {
+                  left: zoomed(part.x),
+                  top: zoomed(part.y),
+                  width: zoomed(part.cut.width),
+                  height: zoomed(part.cut.height),
+                  backgroundImage: `url("${part.url}")`,
+                  backgroundPosition: `${zoomed(-part.cut.x)} ${zoomed(-part.cut.y)}`,
+                  backgroundSize: `${zoomed(part.image.width)} ${zoomed(part.image.height)}`,
+                  '--flicker-to': zoomed(-part.image.width),
+                } as CSSProperties
+              }
             />
           ))}
         </span>
       );
     });
+  };
 
-  // What is said in a dialog box at the foot of the screen, with the portrait of who says it,
-  // the pictures as large as the box has room for; or, before the film, the chapter's title card.
-  const dialogs = showing.map((bubble) => (
-    <div key={bubble.at} className="rs-dialog" aria-hidden="true">
-      <img src={bubble.speaks} alt="" className="rs-dialog-face" />
-      <p className="rs-dialog-pictures">{drawn(bubble, dialogZoom(bubble.pictures, width))}</p>
+  // What is said shows in a dialog box under the stage, in the dark, never over the scene: the
+  // portrait of who says it and the pictures of what they mean, as large as the room allows. Its
+  // room is kept for the whole film, so nothing moves as a box comes and goes; before the film,
+  // the chapter's title card lies over the stage.
+  const face = faceScale(motionTokens.film.face, room.height, density) * faceSize;
+  const dialog = speaks && !titled && (
+    <div className="rs-dialog" aria-hidden="true" data-showing={showing !== undefined}>
+      <span className="rs-dialog-face" style={{ width: face, height: face }}>
+        {showing && (
+          <img key={`${String(playing.index)}-${String(showing.at)}`} src={showing.speaks} alt="" />
+        )}
+      </span>
+      <p ref={setPictureRoom} className="rs-dialog-pictures">
+        {showing && (
+          <span key={`${String(playing.index)}-${String(showing.at)}`} className="rs-dialog-row">
+            {drawn(showing)}
+          </span>
+        )}
+      </p>
     </div>
-  ));
-  const front = title ? <TitleCard chapter={title} cleared={cleared} /> : dialogs;
+  );
+  const front = title ? <TitleCard chapter={title} cleared={cleared} /> : undefined;
 
   return (
     <section className="rs-fight rs-film">
@@ -356,11 +416,14 @@ export function Film({
           {...(load ? { load } : {})}
         />
       </div>
-      {words && !titled && (
-        <p className="rs-film-words" aria-hidden="true">
-          {line}
-        </p>
-      )}
+      <div className="rs-film-room" data-speaks={speaks}>
+        {dialog}
+        {words && !titled && (
+          <p className="rs-film-words" aria-hidden="true">
+            {line}
+          </p>
+        )}
+      </div>
       <p className="visually-hidden" aria-live="polite">
         {title ? t.film.titled(title.number, t.chapters[title.id].name) : t.film.shots[shot.tells]}
       </p>
