@@ -38,4 +38,17 @@ describe('PixelIcon', () => {
     expect(svg.querySelector('.rs-icon-ink')?.getAttribute('d')).toMatch(/^M\d+ \d+h1v1h-1z/);
     expect(svg.querySelector('[fill="currentColor"]')?.getAttribute('d')).toContain('M4 1h1v1h-1z');
   });
+
+  it('says when it stands on a lit button, as "?" does in the offer on paper', () => {
+    const { container } = render(
+      <>
+        <PixelIcon icon="ask" />
+        <PixelIcon icon="ask" lit />
+      </>,
+    );
+    const [plain, lit] = container.querySelectorAll('svg');
+    expect(plain).toHaveAttribute('data-lit', 'false');
+    expect(lit).toHaveAttribute('data-lit', 'true');
+    expect(lit).toHaveAttribute('data-icon', 'ask');
+  });
 });

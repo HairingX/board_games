@@ -131,4 +131,91 @@ describe('JourneyEnd', () => {
     expect(screen.getByText(/Sølvhunden/)).toBeInTheDocument();
     expect(screen.getByRole('img', { name: /guldhund/i })).toBeInTheDocument();
   });
+
+  describe('with the rule book', () => {
+    const book = {
+      reach: { chapter: 1, dog: true },
+      readers: { players: [{ name: 'Ida', face: 'ida.png', on: false }], onRead: vi.fn() },
+    };
+    const now = () => screen.getByRole('complementary', { name: 'Lige nu' });
+
+    beforeEach(() => {
+      vi.spyOn(window.history, 'back').mockImplementation(() => undefined);
+    });
+    afterEach(() => {
+      window.history.replaceState(null, '');
+    });
+
+    it('gives its film the words switch, and shows the story’s chapters in the bar', () => {
+      const { container } = render(
+        <JourneyEnd
+          chapter={silverChapter}
+          heroes={['Knight']}
+          treasures={[]}
+          onAgain={vi.fn()}
+          onBack={vi.fn()}
+          sound={new SoundEngine(fakeSoundBrowser().browser)}
+          book={book}
+          now={() => 0}
+          load={() => new Promise(() => undefined)}
+        />,
+      );
+      expect(screen.getByRole('switch', { name: 'Tekst i spillet' })).toBeInTheDocument();
+      expect(container.querySelector('.rs-bar-pips')).toBeNull();
+    });
+
+    it('says what comes next once the chapter is cleared, its chapters lit in the bar', () => {
+      const { container } = render(
+        <JourneyEnd
+          chapter={silverChapter}
+          heroes={['Knight']}
+          treasures={[]}
+          onAgain={vi.fn()}
+          onBack={vi.fn()}
+          sound={new SoundEngine(fakeSoundBrowser().browser)}
+          from={epilogue.length}
+          book={book}
+        />,
+      );
+      const pips = [...container.querySelectorAll('.rs-bar-pips li')].map((pip) =>
+        pip.getAttribute('data-pip'),
+      );
+      expect(pips).toHaveLength(7);
+      expect(pips.slice(0, 3)).toEqual(['lit', 'now', 'dark']);
+      fireEvent.click(screen.getByRole('button', { name: 'Sådan spiller I' }));
+      expect(screen.getByRole('tab', { name: 'Skatte' })).toHaveAttribute('aria-selected', 'true');
+      expect(now()).toHaveTextContent('Gå videre til næste kapitel, eller spil det igen.');
+    });
+
+    it('says who chooses the treasure to take home, and waits once it is taken', async () => {
+      render(
+        <JourneyEnd
+          chapter={copperChapter}
+          heroes={['Knight']}
+          treasures={['heartJar', 'guardCharm']}
+          chooser={{ name: 'Ida', face: 'ida.png', weapon: 'club.png' }}
+          onHome={vi.fn()}
+          onAgain={vi.fn()}
+          onBack={vi.fn()}
+          sound={new SoundEngine(fakeSoundBrowser().browser)}
+          from={epilogue.length}
+          book={book}
+        />,
+      );
+      const ask = screen.getByRole('button', { name: 'Sådan spiller I' });
+      fireEvent.click(ask);
+      expect(now()).toHaveTextContent(
+        'Vælg én skat, I tager med ind i næste kapitel.Ida vælger en skat.',
+      );
+      fireEvent.click(document.querySelector('.rs-book-back') as HTMLElement);
+      vi.useFakeTimers();
+      fireEvent.click(screen.getByRole('button', { name: /^Skjoldamuletten/ }));
+      fireEvent.click(screen.getByRole('button', { name: 'Tag Skjoldamuletten med' }));
+      expect(ask).toBeDisabled();
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(chosenFor * 1000);
+      });
+      vi.useRealTimers();
+    });
+  });
 });

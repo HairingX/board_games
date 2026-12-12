@@ -32,6 +32,8 @@ import {
 } from './journey';
 import { gearOf } from './treasures';
 import { Hand } from './Hand';
+import { BarEnd, type Book, type Now } from './RuleBook';
+import { image } from './rules';
 import {
   crystalCuts,
   heroesAt,
@@ -65,6 +67,8 @@ interface Props {
   onSetOut?: () => void;
   onBack: () => void;
   aside?: ReactNode;
+  /** How far the party has come, for the rule book, and the players' words. */
+  book?: Book;
   sound?: SoundEngine;
   /** The page's clock in seconds; the tests give their own. */
   now?: () => number;
@@ -99,6 +103,7 @@ export function JourneyMap({
   onSetOut,
   onBack,
   aside,
+  book,
   sound = defaultSound,
   now = pageClock,
   load,
@@ -106,6 +111,8 @@ export function JourneyMap({
   const t = useMessages(text);
   const c = useMessages(common);
   const [walk, setWalk] = useState<Walk>();
+  /** Whether the rule book is open over the map. */
+  const [bookOpen, setBookOpen] = useState(false);
   /** Whether the map has been tapped, which sends the hand away. */
   const [tapped, setTapped] = useState(false);
   /** Whether the hand points the way now: until the map is tapped or the heroes set out. */
@@ -210,6 +217,16 @@ export function JourneyMap({
       ? [markOver(step)]
       : [];
   });
+  /** The rule book's "Lige nu" on the map: how far it is, how to go on, and the hearts left. */
+  const current: Now = {
+    picture: image(heroFaces[heroes[0] as Hero]),
+    title: t.chapters[chapter.id].name,
+    lines: [
+      `${t.map.left(left, goal)}.`,
+      t.rules.choose,
+      t.rules.heartsLeft(healthOf(most, journey.wounds) / 2, most / 2),
+    ],
+  };
   const overlay = (
     <div className="rs-hud">
       {carriers.map((mark) => (
@@ -314,16 +331,19 @@ export function JourneyMap({
           {/* The last step, the chapter's boss, by its portrait. */}
           <img src={monsters[last.foe].face.calm} alt="" className="rs-progress-boss" />
         </p>
-        <button
-          type="button"
-          className="game-header-button rs-shop-button"
-          aria-label={t.shop.open}
+        <BarEnd
+          book={book}
+          section="map"
+          now={current}
+          back="map"
+          backPicture={image(heroFaces[heroes[0] as Hero])}
+          frame={lands[chapter.land].frame}
+          aside={aside}
+          open={bookOpen}
+          onOpen={setBookOpen}
+          // "?" waits while the heroes walk, so the book never opens over an arrival.
           disabled={walk !== undefined}
-          onClick={onShop}
-        >
-          <img src={shopPicture} alt="" />
-        </button>
-        {aside}
+        />
       </header>
       <div className="rs-map-view">
         <div ref={scroller} className="rs-map-scroll">
@@ -344,6 +364,17 @@ export function JourneyMap({
           treasures={journey.treasures}
           belt={journey.crystals}
         />
+        {/* The bag of money in the map's top right corner, as the team's plate is in its left,
+            greyed while the heroes walk. */}
+        <button
+          type="button"
+          className="game-header-button rs-shop-button rs-map-bag"
+          aria-label={t.shop.open}
+          disabled={walk !== undefined}
+          onClick={onShop}
+        >
+          <img src={shopPicture} alt="" />
+        </button>
       </div>
     </section>
   );

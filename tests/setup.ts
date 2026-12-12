@@ -33,6 +33,15 @@ globalThis.ResizeObserver = class {
 // jsdom lays nothing out, so it has nothing to scroll; every browser the app runs in does.
 Element.prototype.scrollTo = function scrollTo(): void {};
 
+// jsdom's dialog has no modal; every browser the app runs in has. Here it is only opened and
+// closed, as the attribute says.
+HTMLDialogElement.prototype.showModal = function showModal(this: HTMLDialogElement): void {
+  this.open = true;
+};
+HTMLDialogElement.prototype.close = function close(this: HTMLDialogElement): void {
+  this.open = false;
+};
+
 afterEach(async () => {
   cleanup();
   localStorage.clear();

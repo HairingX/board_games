@@ -1,5 +1,6 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { MotionConfig } from 'motion/react';
+import type { ComponentProps } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fakeSoundBrowser } from '../../../tests/audio';
 import { far, mille } from '../../../tests/family';
@@ -72,12 +73,14 @@ async function open({
   dog = false,
   lighter = 'flint',
   still = false,
+  book,
 }: {
   players?: readonly Profile[];
   levels?: readonly PlayerSettings['level'][];
   dog?: boolean;
   lighter?: 'flint' | 'tinderbox';
   still?: boolean;
+  book?: ComponentProps<typeof Gnister>['book'];
 } = {}) {
   const settings = levels.map((level, index): PlayerSettings => ({
     level,
@@ -110,6 +113,7 @@ async function open({
         sound={engine}
         now={() => Date.now() / 1000}
         load={() => new Promise(() => undefined)}
+        {...(book ? { book } : {})}
       />
     </MotionConfig>,
   );
@@ -378,5 +382,71 @@ describe('Gnister', () => {
     await pass(right);
     await pass(1);
     expect(left()).toBeCloseTo(44 / 60);
+  });
+
+  describe('with the rule book', () => {
+    const book = { reach: { chapter: 1, dog: false } };
+    const burning = () => document.querySelector('.rs-fuse-cord')?.getAttribute('data-burning');
+    const now = () => screen.getByRole('complementary', { name: 'Lige nu' }).textContent;
+
+    beforeEach(() => {
+      vi.spyOn(window.history, 'back').mockImplementation(() => undefined);
+    });
+    afterEach(() => {
+      window.history.replaceState(null, '');
+    });
+
+    it('stops the fuse while it is open, and burns on from where it stood once it is closed', async () => {
+      await open({ book });
+      await light();
+      await pass(10);
+      click('Sådan spiller I');
+      expect(now()).toBe('Lige nuGnisttunnellenFars løb. Lunten venter, mens bogen er åben.');
+      expect(burning()).toBe('false');
+      await pass(fuseSeconds * 2);
+      expect(screen.queryByText('Sikke et løb!')).not.toBeInTheDocument();
+      // Out of sight and back while it is open, the fuse still waits.
+      sight('hidden');
+      sight('visible');
+      expect(burning()).toBe('false');
+      click('Luk reglerne');
+      expect(burning()).toBe('true');
+      await pass(fuseSeconds - 10 - 1);
+      expect(screen.queryByText('Sikke et løb!')).not.toBeInTheDocument();
+      await pass(1);
+      await pass(result);
+      expect(screen.getByText('Sikke et løb!')).toBeInTheDocument();
+    });
+
+    it('holds the next sum unburnt while it is open, and closed out of sight burns nothing', async () => {
+      await open({ book });
+      await light();
+      click('24');
+      click('Sådan spiller I');
+      await pass(right);
+      expect(burning()).toBe('false');
+      sight('hidden');
+      click('Luk reglerne');
+      expect(burning()).toBe('false');
+      sight('visible');
+      expect(burning()).toBe('true');
+    });
+
+    it('waits before the fuse is lit, and says when a run has no fuse, and when all have run', async () => {
+      await open({ players: [mille], levels: [1], book });
+      click('Sådan spiller I');
+      expect(now()).toContain('Ingen lunte på niveau 1');
+      click('Luk reglerne');
+      expect(screen.getByRole('button', { name: 'Løb!' })).toBeEnabled();
+      click('Løb!');
+      for (let sum = 1; sum <= untimedSums; sum += 1) {
+        click('2');
+        await pass(right);
+      }
+      await pass(result);
+      click('Videre');
+      click('Sådan spiller I');
+      expect(now()).toContain('Alle har løbet. Gnisterne er i krukken.');
+    });
   });
 });

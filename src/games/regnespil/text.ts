@@ -11,6 +11,26 @@ import type { Difficulty } from './difficulty';
 import type { Weapon } from './weapons';
 import type { Operator } from './tasks';
 import type { Pet } from './pets';
+import type { BackTo, Line, RuleId, Section } from './rules';
+import type { Ward } from './wards';
+
+/** What an answer costs, in half hearts, said in Danish and in English. */
+const daHearts = (halves: number) =>
+  halves === 0
+    ? 'ingenting'
+    : halves === 1
+      ? 'et halvt hjerte'
+      : halves === 2
+        ? 'et hjerte'
+        : `${formatNumber('da', halves / 2)} hjerter`;
+const enHearts = (halves: number) =>
+  halves === 0
+    ? 'nothing'
+    : halves === 1
+      ? 'half a heart'
+      : halves === 2
+        ? 'a heart'
+        : `${formatNumber('en', halves / 2)} hearts`;
 
 /** Regnespil's words. Sums are shown with the signs each language writes. */
 const da = {
@@ -293,7 +313,7 @@ const da = {
     },
     breaker: {
       name: 'Knusekrystallen',
-      does: 'Næste skjold eller plage har et stykke mindre',
+      does: 'Næste gang en boss får noget i vejen, er der ét stykke mindre',
       fired: 'Knusekrystallen slog et stykke af',
     },
   } satisfies Record<Crystal, { name: string; does: string; fired: string }>,
@@ -506,6 +526,39 @@ const da = {
         'Kobberhunden snuser rundt og træder på et håndtag i gulvet. Gulvet vipper, og heltene og hunden suser grinende ned ad en lang rutsjebane.',
       slid: 'Bump! Heltene og hunden glider ud igen ved vejkrydset, støvede, men glade, med skatten i behold. Bag dem glider en stenplade stille for rutsjebanen.',
     } satisfies Record<Telling, string>,
+    /**
+     * Each shot in one short line, for the words under the stage when "Aa" is on: what happens
+     * and what the dialog box's pictures mean, read as a picture book is read aloud.
+     */
+    lines: {
+      road: 'Heltene går gennem skoven. De møder en venlig gammel kone.',
+      quest: 'Konen peger på det hule træ. Nede i hullet ligger et fyrtøj.',
+      dogs: 'Men tre hunde vogter det. Den ene er større end den anden.',
+      treats: 'Giv en hund en godbid, så bliver den din ven.',
+      leave: 'Konen humper hjem med sin stok. Vaskebjørnen piler efter.',
+      bark: 'Så bliver det stille … Vov!',
+      dog: 'Kobberhunden springer frem. Den er sur og knurrer.',
+      tree: 'Ved det hule træ gør hunden. Nede i mørket lyser to øjne.',
+      down: 'Heltene hopper ned i hullet, én efter én. Hunden med!',
+      land: 'Bum! Heltene lander i en mørk hule under træet.',
+      wheel: 'Bag et møllehjul lyser to store øjne.',
+      bat: 'En flagermus vågner. Den er sur.',
+      fetch: 'Sølvhunden har fået sin pind igen. Den er glad!',
+      gold: 'Længere nede venter guldhunden, den største af alle.',
+      washed: 'Bækken stiger. Vandet skyller heltene af sted.',
+      back: 'Plask! Tilbage ved vejkrydset. Skatten har de endnu.',
+      fall: 'Et gammelt træ vælter. Heltene triller ned ad bakken.',
+      tumbled: 'Bump! Tilbage ved vejkrydset. Træet ligger nu over vejen.',
+      rest: 'Heltene sover ved bålet.',
+      rested: 'Om morgenen har de alle deres hjerter igen.',
+      stairs: 'Sølvhunden vinker farvel. Heltene går ned i haller af sten.',
+      glow: 'Langt inde lyser to øjne, store som Rundetårn.',
+      squeak: 'En sur mus kommer pilende.',
+      calm: 'Alle lygter brænder. Guldhunden er ikke bange mere.',
+      tinderbox: 'Langt fremme brænder fyrtøjets lille flamme.',
+      lever: 'Hunden træder på et håndtag. Gulvet vipper, og wiii!',
+      slid: 'Bump! Tilbage ved vejkrydset. En sten lukker rutsjebanen.',
+    } satisfies Record<Telling, string>,
   },
   map: {
     /** How many steps are left to the chapter's goal, the fewest. */
@@ -637,6 +690,402 @@ const da = {
       `${formatNumber('da', count)} ${plural('da', count, { one: 'gnist', other: 'gnister' })} i krukken`,
     onward: 'Videre',
     again: 'Løb igen',
+  },
+  /**
+   * The rule book behind "?" (`RuleBook.tsx`, its cards in `rules.ts`), for a grown-up reading to
+   * a child and a child of eight who reads: short sentences, "du" for the player and "I" for the
+   * team, the game's own words for its things.
+   */
+  rules: {
+    /** The bar's "?", and the same place in the book, which closes it. */
+    open: 'Sådan spiller I',
+    close: 'Luk reglerne',
+    title: 'Regler',
+    tabs: 'Reglernes afsnit',
+    sections: {
+      fight: 'Kampen',
+      map: 'Kortet',
+      treasures: 'Skatte',
+      crystals: 'Krystaller',
+      shop: 'Butikken',
+      sparks: 'Gnister',
+    } satisfies Record<Section, string>,
+    /** The first card, which says in words what is on the screen right now. */
+    now: 'Lige nu',
+    /** At a section's end, when cards are held back until the party gets there. */
+    more: 'Flere regler kommer, når I når længere.',
+    /** The way back at the foot, by the screen it goes back to. */
+    back: {
+      fight: 'Tilbage til kampen',
+      map: 'Tilbage til kortet',
+      chest: 'Tilbage til kisten',
+      rock: 'Tilbage til stenen',
+      shop: 'Tilbage til butikken',
+      run: 'Tilbage til løbet',
+      end: 'Tilbage',
+      setup: 'Tilbage',
+    } satisfies Record<BackTo, string>,
+    /** Offered once to the grown-ups on the setup. */
+    offer:
+      'Spillet fortæller med billeder. Under ? øverst i spillet står reglerne i ord og billeder.',
+    show: 'Vis reglerne',
+    ok: 'OK',
+    cards: {
+      solve: {
+        title: 'Regn og slå',
+        lines: [
+          'Vælg det rigtige svar blandt tre.',
+          'Rigtigt svar: din helt slår, og monsteret mister et liv.',
+        ],
+      },
+      answers: {
+        title: 'Tre svar at vælge imellem',
+        lines: [
+          { chip: 'right', word: 'Grøn', text: 'Rigtigt. Du rammer.' },
+          { chip: 'close', word: 'Gul', text: 'Tæt på. Monsteret smutter.' },
+          { chip: 'far', word: 'Rød', text: 'Langt fra. Monsteret skubber til dig.' },
+          'Bagefter ser du altid det rigtige svar.',
+        ],
+      },
+      costs: {
+        title: 'Hvad det koster',
+        lines: [
+          'Let: tæt på koster ingenting, langt fra et halvt hjerte.',
+          'Mellem: tæt på et halvt hjerte, langt fra et helt.',
+          'Svær: som Mellem, og monsteret kan nå dig, hvis du tænker længe.',
+          'Hver spiller har sin egen. Den vælges, før I går i gang.',
+        ],
+      },
+      hearts: {
+        title: 'Hjerterne',
+        lines: [
+          'I deler fem hjerter.',
+          'De følger med fra kamp til kamp i hele kapitlet.',
+          'Ved bålet får I dem alle igen.',
+        ],
+      },
+      rest: {
+        title: 'Når hjerterne slipper op',
+        lines: [
+          'Så hviler heltene sig.',
+          'Tryk Prøv igen: alle hjerter kommer igen, og monsteret har stadig sine sår.',
+          'Ingen taber noget.',
+        ],
+      },
+      defence: {
+        title: 'Forsvar',
+        lines: [
+          'Hver tredje tur slår monsteret igen. Først viser det ! og knurrer.',
+          'Så bliver panelet blåt. Svar rigtigt, så springer du til side.',
+        ],
+      },
+      power: {
+        title: 'Kraftslag',
+        lines: [
+          'Tre rigtige i træk tænder dit våben.',
+          'Det tredje slag er et kraftslag. Det tager to liv.',
+          'Tæt på bevarer rækken. Langt fra starter den forfra.',
+        ],
+      },
+      rage: {
+        title: 'Vred',
+        lines: [
+          'Når et monster har mistet mange af sine liv, bliver det vredt.',
+          'Så slår det igen hver anden tur.',
+        ],
+      },
+      bush: {
+        title: 'Bærbusken',
+        lines: [
+          'Et såret slim kan vende sig mod busken.',
+          'Svar rigtigt, så rammer du først. Ellers spiser det et bær og får et liv igen.',
+          'Det koster ingen hjerter.',
+        ],
+      },
+      ward: {
+        title: 'Noget i vejen',
+        lines: [
+          'Halvvejs får en boss noget i vejen.',
+          'Det har tre stykker. Hvert rigtigt svar tager ét.',
+          'Et kraftslag tager det hele på én gang. Et forkert svar sætter aldrig noget tilbage.',
+        ],
+      },
+      treats: {
+        title: 'En hund skal have godbidder',
+        lines: [
+          'En sur hund får godbidder, ikke slag.',
+          'Hvert rigtigt svar kaster en godbid. Når den er glad nok, bliver den jeres ven.',
+        ],
+      },
+      sniff: {
+        title: 'Hunden snuser',
+        lines: [
+          'Når kobberhunden er jeres ven, står den ved panelet.',
+          'Tryk på den én gang i hver kamp, så snuser den et forkert svar væk.',
+        ],
+      },
+      coins: {
+        title: 'Mønter',
+        lines: [
+          'Et besejret monster taber mønter. Tryk på dem for at samle dem op.',
+          'De deles lige mellem jer. Se Butikken.',
+        ],
+      },
+      hard: {
+        title: 'På Svær',
+        lines: [
+          'Mens du tænker, går monsteret langsomt hen mod dig.',
+          'På Let og Mellem brøler det og går hjem igen. Kun på Svær slår det.',
+          'Mens bogen er åben, venter det.',
+        ],
+      },
+      road: {
+        title: 'Vælg en vej',
+        lines: [
+          'De veje, I kan tage nu, er prikket med hvidt.',
+          'For enden hopper det, der venter, under en guldpil. Tryk, så går heltene derhen.',
+        ],
+      },
+      pips: {
+        title: 'Hvor langt er der?',
+        lines: [
+          'Prikkerne øverst er skridtene. De grønne er klaret.',
+          'Den sidste er kapitlets boss.',
+        ],
+      },
+      plate: {
+        title: 'Hjerter og skatte på kortet',
+        lines: ['Hjerterne og det, I bærer, står i hjørnet hele vejen.'],
+      },
+      detour: {
+        title: 'En omvej',
+        lines: [
+          'Ved en skillevej kan en omvej gå forbi et stærkere monster til en kiste.',
+          'Bagefter går den tilbage til hovedvejen.',
+        ],
+      },
+      crystalFoe: {
+        title: 'Et monster med en krystal',
+        lines: ['Det efterlader en krystalsten, når det er besejret. Se Krystaller.'],
+      },
+      unknown: {
+        title: '?-vejen',
+        lines: [
+          'Ingen ved, hvad der er bag den: en kiste, et monster, et kæmpemonster eller en hel vej for sig selv.',
+          'En lang vej sender jer tilbage til vejkrydset bagefter, og så er den lukket.',
+          'Det, I har fundet, beholder I altid.',
+        ],
+      },
+      campfire: {
+        title: 'Bålet',
+        lines: ['Ved bålet sover heltene. Om morgenen har de alle deres hjerter igen.'],
+      },
+      pedlar: {
+        title: 'Kræmmeren',
+        lines: ['Kræmmeren har en butik på vejen. Tryk Videre for at gå videre.'],
+      },
+      bag: {
+        title: 'Butikken',
+        lines: ['Posen øverst i hjørnet åbner butikken, når I har lyst.'],
+      },
+      chest: {
+        title: 'Kisten',
+        lines: [
+          'Tryk på kisten. Vælg én af tre skatte.',
+          'Skatten hjælper jer resten af kapitlet.',
+        ],
+      },
+      turns: {
+        title: 'I skiftes',
+        lines: ['I skiftes til at vælge: skatte, krystaller og den skat, I tager med.'],
+      },
+      places: {
+        title: 'Tre pladser',
+        lines: ['I kan bære tre skatte.', 'Er pladserne fulde, er kisten tom.'],
+      },
+      placesFull: {
+        title: 'Tre pladser',
+        lines: [
+          'I kan bære tre skatte.',
+          'Er pladserne fulde, giver en kiste krystaller i stedet.',
+        ],
+      },
+      home: {
+        title: 'Én skat med videre',
+        lines: [
+          'Når kapitlet er klaret, vælger I én skat. Den har I med fra starten af næste kapitel.',
+        ],
+      },
+      crystalsLater: {
+        title: 'Krystaller',
+        lines: ['Krystaller hjælper jer én gang hver.', 'Dem møder I i kapitel 2.'],
+      },
+      rock: {
+        title: 'Krystalstenen',
+        lines: [
+          'Et monster med en blå krystal på kortet efterlader en sten. Et monster bag et ? gør det også.',
+          'Tryk på stenen, og vælg én krystal af tre.',
+        ],
+      },
+      belt: {
+        title: 'Bæltet',
+        lines: [
+          'I kan bære tre krystaller. Er bæltet fuldt, kan I bytte én ud.',
+          'En krystal virker én gang, helt af sig selv. I skal ikke trykke på den.',
+        ],
+      },
+      oneChapter: {
+        title: 'Kun i ét kapitel',
+        lines: [
+          'Krystallerne følger ikke med ind i næste kapitel. Hvert kapitel begynder med et tomt bælte.',
+        ],
+      },
+      earn: {
+        title: 'Mønter',
+        lines: [
+          'Mønterne kommer fra kampe, I vinder. Hver har sin egen pung.',
+          'Et almindeligt monster giver én, et stærkere to, et kæmpemonster tre, kapitlets sidste boss en pose med fem.',
+        ],
+      },
+      save: {
+        title: 'Spar op',
+        lines: [
+          'Første gang igennem har man ikke råd til noget. Man sparer op.',
+          'Mønter forsvinder aldrig. Kun du selv bruger dem.',
+        ],
+      },
+      weapons: {
+        title: 'Våben',
+        lines: ['Alle våben er lige stærke. De ser bare forskellige ud, og nogle skyder.'],
+      },
+      pets: {
+        title: 'Kæledyr',
+        lines: [
+          'Et kæledyr går med din helt. Det hjælper ikke i kampen, men det danser med, når I vinder.',
+        ],
+      },
+      buy: {
+        title: 'Sådan køber du',
+        lines: ['Tryk på en ting, og så på den store knap. Det, du har købt, er dit for altid.'],
+      },
+      who: {
+        title: 'Hvem handler?',
+        lines: ['Når I er flere, vælger I først, hvis pung der betaler.'],
+      },
+      race: {
+        title: 'Et løb på tid',
+        lines: ['Gnister er et løb mod tiden, hvis I har lyst. Hver spiller tænder sin lunte.'],
+      },
+      fuse: {
+        title: 'Lunten',
+        lines: [
+          'Lunten brænder kun, mens en opgave venter.',
+          'Når den når raketten, er løbet slut, og raketten fyrer af.',
+        ],
+      },
+      sparks: {
+        title: 'Gnisterne',
+        lines: [
+          'Rigtigt svar: din helt løber frem og fanger en gnist.',
+          'Forkert svar: gnisten fiser ud, og lunten brænder lidt.',
+        ],
+      },
+      fizzle: {
+        title: 'Hvad det koster',
+        lines: [
+          'Let: tæt på ingenting, langt fra 3 sekunder.',
+          'Mellem: 2 og 4 sekunder.',
+          'Svær: 3 og 6 sekunder.',
+        ],
+      },
+      easier: {
+        title: 'Lidt lettere',
+        lines: [
+          'Opgaverne er et niveau lettere end i eventyret.',
+          'På niveau 1 er der ingen lunte: ti opgaver i ro og mag.',
+        ],
+      },
+      jar: {
+        title: 'Rekord og krukke',
+        lines: [
+          'Din bedste for hvert niveau bliver gemt.',
+          'Alle jeres gnister kommer i jeres fælles krukke.',
+          'Ingen mønter her: det er for sjov.',
+        ],
+      },
+    } satisfies Record<RuleId, { title: string; lines: readonly Line[] }>,
+    /** "Lige nu" in a fight: whose turn it is, and what each answer does at their difficulty. */
+    attacking: (name: string) => `${genitive('da', name)} tur til at angribe`,
+    treating: (name: string) => `${genitive('da', name)} tur til at give en godbid`,
+    defending: (name: string) => `${genitive('da', name)} tur til at forsvare`,
+    closeCosts: (halves: number) => `Tæt på: ${daHearts(halves)}.`,
+    farCosts: (halves: number) => `Langt fra: ${daHearts(halves)}.`,
+    wrongCosts: (halves: number) => `Forkert svar: ${daHearts(halves)}.`,
+    dodge: (the: string) =>
+      `${capital('da', the)} slår igen. Svar rigtigt, så springer du til side.`,
+    hungry: (the: string) =>
+      `${capital('da', the)} vil spise bær. Svar rigtigt, så rammer du først. Ellers får ${the} et liv igen.`,
+    befriend: (the: string) =>
+      `${capital('da', the)} skal have godbidder, ikke slag. Hvert rigtigt svar er en godbid.`,
+    enraged: (the: string) => `Pas på: nu slår ${the} igen hver anden tur.`,
+    powerNext: 'Næste rigtige svar er et kraftslag.',
+    sniffLeft: 'Kobberhunden kan snuse et forkert svar væk.',
+    hard: (the: string) =>
+      `På Svær kan ${the} nå dig, hvis du tænker længe. Mens bogen er åben, venter alt.`,
+    resting: (the: string) =>
+      `Heltene hviler sig. Tryk Prøv igen: alle hjerter kommer igen, og ${the} har stadig sine sår.`,
+    pickUp: 'Tryk på mønterne for at samle dem op.',
+    /** "Lige nu" on the map. */
+    choose: 'Vælg en vej: tryk på det, der hopper under guldpilen.',
+    heartsLeft: (left: number, of: number) =>
+      `I har ${formatNumber('da', left)} af ${formatNumber('da', of)} hjerter.`,
+    /** "Lige nu" at a chest, a rock and the chapter's end. */
+    tapChest: 'Tryk på kisten for at åbne den.',
+    tapRock: 'Tryk på stenen for at slå den op.',
+    choosesTreasure: (name: string) => `${name} vælger en skat.`,
+    choosesCrystal: (name: string) => `${name} vælger en krystal.`,
+    placesTaken: (taken: number, of: number) =>
+      `${formatNumber('da', taken)} af ${formatNumber('da', of)} pladser er fyldt.`,
+    beltHas: (has: number, of: number) =>
+      `Bæltet har ${formatNumber('da', has)} af ${formatNumber('da', of)}.`,
+    beltFull: 'Vælg en, og byt den ud, eller behold bæltet.',
+    takeHome: 'Vælg én skat, I tager med ind i næste kapitel.',
+    cleared: 'Gå videre til næste kapitel, eller spil det igen.',
+    /** "Lige nu" in the shop and at Gnister. */
+    shopping: (name: string, coins: number) =>
+      `${name} handler og har ${formatNumber('da', coins)} ${plural('da', coins, { one: 'mønt', other: 'mønter' })}.`,
+    running: (name: string) => `${genitive('da', name)} løb. Lunten venter, mens bogen er åben.`,
+    untimed: 'Ingen lunte på niveau 1: ti opgaver i ro og mag.',
+    jarNow: 'Alle har løbet. Gnisterne er i krukken.',
+  },
+  /** The "Aa" switch: words in the game, kept per player. */
+  words: {
+    label: 'Tekst i spillet',
+    for: (name: string) => `Tekst for ${name}`,
+  },
+  /**
+   * The fight's one line at the stage's foot, with "Aa" on, at the moments its rules change:
+   * short, never the monster's name, measured to fit (`wordsFit.ts`).
+   */
+  fightWords: {
+    strike: 'Pas på! Den slår!',
+    rage: 'Nu er den vred!',
+    bush: 'Den vil spise bær!',
+    ate: 'Den spiste et bær!',
+    sniff: 'Hunden snusede ét væk!',
+    charm: 'Amuletten tog slaget!',
+    ready: 'Klar til kraftslag!',
+    wards: {
+      shield: 'Et skjold rejser sig!',
+      wheel: 'Pinden sidder fast!',
+      lights: 'Lygterne går ud!',
+    } satisfies Record<Ward, string>,
+    crystals: {
+      rescue: 'To hjerter igen!',
+      power: 'Kraftslag!',
+      guard: 'Hunden tog slaget!',
+      breaker: 'Et stykke mindre!',
+    } satisfies Record<Crystal, string>,
   },
 };
 
@@ -898,7 +1347,7 @@ export const text: Translations<typeof da> = {
       },
       breaker: {
         name: 'Breaking crystal',
-        does: 'The next shield or trouble has one piece less',
+        does: 'The next time a boss gets something in the way, it has one piece less',
         fired: 'The breaking crystal knocked a piece off',
       },
     },
@@ -1078,6 +1527,35 @@ export const text: Translations<typeof da> = {
           'The copper dog sniffs about and steps on a lever in the floor. The floor tips, and the heroes and the dog whoosh down a long slide, laughing.',
         slid: 'Bump! The heroes and the dog slide out again at the fork, dusty but glad, the treasure safe. Behind them, a slab of stone slides quietly across the slide.',
       },
+      lines: {
+        road: 'The heroes walk in the forest. They meet a kind old woman.',
+        quest: 'She points at the hollow tree. Down the hole lies a tinderbox.',
+        dogs: 'But three dogs guard it, each bigger than the last.',
+        treats: 'Give a dog a treat, and it becomes your friend.',
+        leave: 'She hobbles home with her stick. The raccoon scurries after.',
+        bark: 'Then it goes quiet … Woof!',
+        dog: 'The copper dog leaps out. It is cross and growls.',
+        tree: 'At the hollow tree the dog barks. Eyes shine in the dark.',
+        down: 'The heroes jump down the hole, one by one. The dog too!',
+        land: 'Bump! The heroes land in a dark cave under the tree.',
+        wheel: 'Behind a mill wheel shine two great eyes.',
+        bat: 'A bat wakes up. It is cross.',
+        fetch: 'The silver dog has its stick back. It is happy!',
+        gold: 'Further down waits the gold dog, the biggest of them all.',
+        washed: 'The stream rises. The water sweeps the heroes away.',
+        back: 'Splash! Back at the fork. They still have the treasure.',
+        fall: 'An old tree falls. The heroes tumble down the hill.',
+        tumbled: 'Bump! Back at the fork. The tree now lies across the road.',
+        rest: 'The heroes sleep by the campfire.',
+        rested: 'In the morning they have all their hearts again.',
+        stairs: 'The silver dog waves. The heroes go down into halls of stone.',
+        glow: 'Far inside shine two eyes as big as a round tower.',
+        squeak: 'A cross mouse comes scurrying.',
+        calm: 'Every lantern burns. The gold dog is not afraid any more.',
+        tinderbox: 'Far ahead burns the tinderbox’s little flame.',
+        lever: 'The dog steps on a lever. The floor tips, and wheee!',
+        slid: 'Bump! Back at the fork. A stone closes the slide.',
+      },
     },
     map: {
       left: (count, goal) =>
@@ -1194,6 +1672,385 @@ export const text: Translations<typeof da> = {
         `${formatNumber('en', count)} ${plural('en', count, { one: 'spark', other: 'sparks' })} in the jar`,
       onward: 'On',
       again: 'Run again',
+    },
+    rules: {
+      open: 'How to play',
+      close: 'Close the rules',
+      title: 'Rules',
+      tabs: 'The rules’ sections',
+      sections: {
+        fight: 'The fight',
+        map: 'The map',
+        treasures: 'Treasures',
+        crystals: 'Crystals',
+        shop: 'The shop',
+        sparks: 'Sparks',
+      },
+      now: 'Right now',
+      more: 'More rules come as you get further.',
+      back: {
+        fight: 'Back to the fight',
+        map: 'Back to the map',
+        chest: 'Back to the chest',
+        rock: 'Back to the rock',
+        shop: 'Back to the shop',
+        run: 'Back to the run',
+        end: 'Back',
+        setup: 'Back',
+      },
+      offer:
+        'The game tells its story in pictures. The rules, in words and pictures, are under ? at the top of the game.',
+      show: 'Show the rules',
+      ok: 'OK',
+      cards: {
+        solve: {
+          title: 'Solve and strike',
+          lines: [
+            'Choose the right answer of three.',
+            'A right answer: your hero strikes, and the monster loses a life.',
+          ],
+        },
+        answers: {
+          title: 'Three answers to choose from',
+          lines: [
+            { chip: 'right', word: 'Green', text: 'Right. You hit.' },
+            { chip: 'close', word: 'Yellow', text: 'Close. The monster dodges.' },
+            { chip: 'far', word: 'Red', text: 'Far off. The monster bumps into you.' },
+            'Afterwards you always see the right answer.',
+          ],
+        },
+        costs: {
+          title: 'What it costs',
+          lines: [
+            'Easy: close costs nothing, far off half a heart.',
+            'Medium: close half a heart, far off a whole one.',
+            'Hard: as Medium, and the monster can reach you if you think for long.',
+            'Each player has their own, chosen before you begin.',
+          ],
+        },
+        hearts: {
+          title: 'Hearts',
+          lines: [
+            'You share five hearts.',
+            'They go with you from fight to fight all through the chapter.',
+            'By the campfire you get them all back.',
+          ],
+        },
+        rest: {
+          title: 'Out of hearts',
+          lines: [
+            'Then the heroes rest.',
+            'Tap Try again: every heart comes back, and the monster keeps its wounds.',
+            'No one loses anything.',
+          ],
+        },
+        defence: {
+          title: 'Defence',
+          lines: [
+            'Every third turn the monster strikes back. First it shows ! and growls.',
+            'Then the panel turns blue. Answer right, and you jump aside.',
+          ],
+        },
+        power: {
+          title: 'Power stroke',
+          lines: [
+            'Three right in a row light up your weapon.',
+            'The third stroke is a power stroke. It takes two lives.',
+            'Close keeps the row going. Far off starts it again.',
+          ],
+        },
+        rage: {
+          title: 'Cross',
+          lines: [
+            'When a monster has lost many of its lives, it gets cross.',
+            'Then it strikes back every other turn.',
+          ],
+        },
+        bush: {
+          title: 'The berry bush',
+          lines: [
+            'A wounded slime may turn to the bush.',
+            'Answer right, and you strike first. Otherwise it eats a berry and gets a life back.',
+            'It costs no hearts.',
+          ],
+        },
+        ward: {
+          title: 'Something in the way',
+          lines: [
+            'Halfway, a boss gets something in the way.',
+            'It has three pieces. Each right answer takes one.',
+            'A power stroke takes it all at once. A wrong answer never puts any back.',
+          ],
+        },
+        treats: {
+          title: 'A dog wants treats',
+          lines: [
+            'A grumpy dog gets treats, not strokes.',
+            'Each right answer throws a treat. When it is happy enough, it becomes your friend.',
+          ],
+        },
+        sniff: {
+          title: 'The dog sniffs',
+          lines: [
+            'When the copper dog is your friend, it stands by the panel.',
+            'Tap it once in each fight, and it sniffs a wrong answer away.',
+          ],
+        },
+        coins: {
+          title: 'Coins',
+          lines: [
+            'A beaten monster drops coins. Tap them to pick them up.',
+            'They are shared equally between you. See The shop.',
+          ],
+        },
+        hard: {
+          title: 'On Hard',
+          lines: [
+            'While you think, the monster walks slowly towards you.',
+            'On Easy and Medium it roars and goes home again. Only on Hard does it strike.',
+            'While the book is open, it waits.',
+          ],
+        },
+        road: {
+          title: 'Choose a road',
+          lines: [
+            'The roads you can take now are dotted in white.',
+            'At their end, what waits hops under a gold arrow. Tap it, and the heroes walk there.',
+          ],
+        },
+        pips: {
+          title: 'How far is it?',
+          lines: [
+            'The dots at the top are the steps. The green ones are done.',
+            'The last is the chapter’s boss.',
+          ],
+        },
+        plate: {
+          title: 'Hearts and treasures on the map',
+          lines: ['Your hearts and what you carry stay in the corner all the way.'],
+        },
+        detour: {
+          title: 'A detour',
+          lines: [
+            'At a fork a detour may pass a stronger monster on the way to a chest.',
+            'Afterwards it leads back to the main road.',
+          ],
+        },
+        crystalFoe: {
+          title: 'A monster with a crystal',
+          lines: ['It leaves a crystal rock when it is beaten. See Crystals.'],
+        },
+        unknown: {
+          title: 'The ? road',
+          lines: [
+            'No one knows what is behind it: a chest, a monster, a giant monster or a whole road of its own.',
+            'A long road sends you back to the fork afterwards, and then it is closed.',
+            'What you found, you always keep.',
+          ],
+        },
+        campfire: {
+          title: 'The campfire',
+          lines: [
+            'By the campfire the heroes sleep. In the morning they have all their hearts again.',
+          ],
+        },
+        pedlar: {
+          title: 'The pedlar',
+          lines: ['The pedlar has a shop on the road. Tap Onward to go on.'],
+        },
+        bag: {
+          title: 'The shop',
+          lines: ['The bag in the top corner opens the shop whenever you like.'],
+        },
+        chest: {
+          title: 'The chest',
+          lines: [
+            'Tap the chest. Choose one of three treasures.',
+            'The treasure helps you for the rest of the chapter.',
+          ],
+        },
+        turns: {
+          title: 'Taking turns',
+          lines: ['You take turns to choose: treasures, crystals and the treasure you take along.'],
+        },
+        places: {
+          title: 'Three places',
+          lines: ['You can carry three treasures.', 'When they are full, a chest is empty.'],
+        },
+        placesFull: {
+          title: 'Three places',
+          lines: [
+            'You can carry three treasures.',
+            'When they are full, a chest gives crystals instead.',
+          ],
+        },
+        home: {
+          title: 'One treasure along',
+          lines: [
+            'When the chapter is done, you choose one treasure. You have it from the start of the next chapter.',
+          ],
+        },
+        crystalsLater: {
+          title: 'Crystals',
+          lines: ['Crystals help you once each.', 'You meet them in chapter 2.'],
+        },
+        rock: {
+          title: 'The crystal rock',
+          lines: [
+            'A monster with a blue crystal on the map leaves a rock. So does a monster behind a ?\u00a0road.',
+            'Tap the rock, and choose one crystal of three.',
+          ],
+        },
+        belt: {
+          title: 'The belt',
+          lines: [
+            'You can carry three crystals. When the belt is full, you can swap one.',
+            'A crystal works once, all by itself. You do not tap it.',
+          ],
+        },
+        oneChapter: {
+          title: 'One chapter only',
+          lines: [
+            'Crystals do not come along into the next chapter. Each chapter begins with an empty belt.',
+          ],
+        },
+        earn: {
+          title: 'Coins',
+          lines: [
+            'Coins come from fights you win. Each of you has your own purse.',
+            'A common monster gives one, a stronger one two, a giant monster three, the chapter’s last boss a bag of five.',
+          ],
+        },
+        save: {
+          title: 'Saving up',
+          lines: [
+            'The first time through, you cannot afford anything. You save up.',
+            'Coins never disappear. Only you spend them.',
+          ],
+        },
+        weapons: {
+          title: 'Weapons',
+          lines: ['All weapons are equally strong. They just look different, and some shoot.'],
+        },
+        pets: {
+          title: 'Pets',
+          lines: [
+            'A pet walks with your hero. It does not help in the fight, but it dances along when you win.',
+          ],
+        },
+        buy: {
+          title: 'How to buy',
+          lines: ['Tap a thing, then the big button. What you buy is yours for good.'],
+        },
+        who: {
+          title: 'Who is shopping?',
+          lines: ['When there are more of you, first choose whose purse pays.'],
+        },
+        race: {
+          title: 'A race against time',
+          lines: [
+            'Sparks is a race against the clock, if you like. Each player lights their own fuse.',
+          ],
+        },
+        fuse: {
+          title: 'The fuse',
+          lines: [
+            'The fuse burns only while a sum waits.',
+            'When it reaches the rocket, the run is over, and the rocket goes up.',
+          ],
+        },
+        sparks: {
+          title: 'The sparks',
+          lines: [
+            'A right answer: your hero runs on and catches a spark.',
+            'A wrong answer: the spark fizzles out, and the fuse burns a little.',
+          ],
+        },
+        fizzle: {
+          title: 'What it costs',
+          lines: [
+            'Easy: close nothing, far off 3 seconds.',
+            'Medium: 2 and 4 seconds.',
+            'Hard: 3 and 6 seconds.',
+          ],
+        },
+        easier: {
+          title: 'A little easier',
+          lines: [
+            'The sums are one level easier than in the adventure.',
+            'At level 1 there is no fuse: ten sums at your own pace.',
+          ],
+        },
+        jar: {
+          title: 'Best and jar',
+          lines: [
+            'Your best for each level is kept.',
+            'All your sparks go into your shared jar.',
+            'No coins here: it is for fun.',
+          ],
+        },
+      },
+      attacking: (name) => `${genitive('en', name)} turn to attack`,
+      treating: (name) => `${genitive('en', name)} turn to give a treat`,
+      defending: (name) => `${genitive('en', name)} turn to defend`,
+      closeCosts: (halves) => `Close: ${enHearts(halves)}.`,
+      farCosts: (halves) => `Far off: ${enHearts(halves)}.`,
+      wrongCosts: (halves) => `A wrong answer: ${enHearts(halves)}.`,
+      dodge: (the) => `${capital('en', the)} strikes back. Answer right, and you jump aside.`,
+      hungry: (the) =>
+        `${capital('en', the)} wants berries. Answer right, and you strike first. Otherwise ${the} gets a life back.`,
+      befriend: (the) =>
+        `${capital('en', the)} wants treats, not strokes. Each right answer is a treat.`,
+      enraged: (the) => `Watch out: now ${the} strikes back every other turn.`,
+      powerNext: 'The next right answer is a power stroke.',
+      sniffLeft: 'The copper dog can sniff a wrong answer away.',
+      hard: (the) =>
+        `On Hard, ${the} can reach you if you think for long. While the book is open, everything waits.`,
+      resting: (the) =>
+        `The heroes rest. Tap Try again: every heart comes back, and ${the} keeps its wounds.`,
+      pickUp: 'Tap the coins to pick them up.',
+      choose: 'Choose a road: tap what hops under the gold arrow.',
+      heartsLeft: (left, of) =>
+        `You have ${formatNumber('en', left)} of ${formatNumber('en', of)} hearts.`,
+      tapChest: 'Tap the chest to open it.',
+      tapRock: 'Tap the rock to crack it open.',
+      choosesTreasure: (name) => `${name} chooses a treasure.`,
+      choosesCrystal: (name) => `${name} chooses a crystal.`,
+      placesTaken: (taken, of) =>
+        `${formatNumber('en', taken)} of ${formatNumber('en', of)} places are taken.`,
+      beltHas: (has, of) => `The belt has ${formatNumber('en', has)} of ${formatNumber('en', of)}.`,
+      beltFull: 'Choose one and swap it in, or keep the belt.',
+      takeHome: 'Choose one treasure to take into the next chapter.',
+      cleared: 'Go on to the next chapter, or play this one again.',
+      shopping: (name, coins) =>
+        `${name} is shopping and has ${formatNumber('en', coins)} ${plural('en', coins, { one: 'coin', other: 'coins' })}.`,
+      running: (name) => `${genitive('en', name)} run. The fuse waits while the book is open.`,
+      untimed: 'No fuse at level 1: ten sums at your own pace.',
+      jarNow: 'Everyone has run. The sparks are in the jar.',
+    },
+    words: {
+      label: 'Text in the game',
+      for: (name) => `Text for ${name}`,
+    },
+    fightWords: {
+      strike: 'Watch out! It strikes!',
+      rage: 'Now it is cross!',
+      bush: 'It wants berries!',
+      ate: 'It ate a berry!',
+      sniff: 'The dog sniffed!',
+      charm: 'The charm took it!',
+      ready: 'Power stroke ready!',
+      wards: {
+        shield: 'A shield rises!',
+        wheel: 'The stick is stuck!',
+        lights: 'The lanterns go out!',
+      },
+      crystals: {
+        rescue: 'Two hearts back!',
+        power: 'Power stroke!',
+        guard: 'The dog took the blow!',
+        breaker: 'One piece less!',
+      },
     },
   },
 };

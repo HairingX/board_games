@@ -20,7 +20,11 @@ import { OwnedPicker } from './OwnedPicker';
 import { petFaces } from './pets';
 import { guides, levels, type Level } from './levels';
 import type { Foe } from './monsters';
-import type { PlayerSettings } from './players';
+import { lands } from './lands';
+import { PixelIcon } from './PixelIcon';
+import { needsRules, type PlayerSettings } from './players';
+import { noBook, RuleBook, type Book } from './RuleBook';
+import { bookPicture, image } from './rules';
 import { catalogue, use, type Shelf } from './shop';
 import { SumView } from './SumView';
 import { makeTask } from './tasks';
@@ -251,6 +255,10 @@ interface Props {
   onShop: (player: Profile, shelf: Shelf) => void;
   /** Shown at the right of the header: the sound's levels. */
   aside: ReactNode;
+  /** How far the party has come, for the rule book offered to the grown-ups. */
+  book?: Book;
+  /** Told once a grown-up has answered the rule book's offer, either way, so it is not made again. */
+  onRulesSeen?: () => void;
 }
 
 /**
@@ -273,12 +281,20 @@ export function Setup({
   onSparks,
   onShop,
   aside,
+  book = noBook,
+  onRulesSeen,
 }: Props) {
   const t = useMessages(text);
   const c = useMessages(common);
   const [confirmRestart, setConfirmRestart] = useState(false);
   /** The one player's row open, if any, as the quiz's and Diktat's. */
   const [open, setOpen] = useState<string | null>(null);
+  /** Whether the rule book is open over the setup, as a grown-up asked to see it. */
+  const [reading, setReading] = useState(false);
+  /** Whether a grown-up in the party is still to be offered the rule book, once. */
+  const offer = players.some((player, index) =>
+    needsRules(player, settings[index] as PlayerSettings),
+  );
   return (
     <section className="rs-setup">
       <GameHeader title={<GameName about={about} />} aside={aside} />
@@ -302,6 +318,49 @@ export function Setup({
           />
         ))}
       </ol>
+      {offer && (
+        // Once, for the grown-ups, who read the setup: the game's rules are under "?" in it.
+        <aside className="rs-rules-offer" aria-label={t.rules.title}>
+          <span className="rs-rules-offer-sign" aria-hidden="true">
+            <PixelIcon icon="ask" lit />
+          </span>
+          <p>{t.rules.offer}</p>
+          <div className="rs-rules-offer-actions">
+            <button
+              type="button"
+              className="btn btn-ghost"
+              onClick={() => {
+                onRulesSeen?.();
+              }}
+            >
+              {t.rules.ok}
+            </button>
+            <button
+              type="button"
+              className="btn btn-primary"
+              onClick={() => {
+                setReading(true);
+                onRulesSeen?.();
+              }}
+            >
+              {t.rules.show}
+            </button>
+          </div>
+        </aside>
+      )}
+      {reading && (
+        <RuleBook
+          book={book}
+          section="fight"
+          back="setup"
+          backPicture={image(bookPicture)}
+          frame={lands.forest.frame}
+          aside={aside}
+          onClose={() => {
+            setReading(false);
+          }}
+        />
+      )}
       <button type="button" className="btn btn-primary btn-block" onClick={onAdventure}>
         {adventure ? t.adventure.resume : t.adventure.start(chapter)}
       </button>

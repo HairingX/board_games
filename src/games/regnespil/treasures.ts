@@ -1,6 +1,6 @@
 import heal from '../../../assets/ninja-adventure/Ui/Skill Icon/Spell/Heal.png';
 import ring from '../../../assets/ninja-adventure/Ui/Skill Icon/Items & Weapon/Ring.png';
-import defence from '../../../assets/ninja-adventure/Ui/Skill Icon/Spell/DefenseUpgrade.png';
+import counter from '../../../assets/ninja-adventure/Ui/Skill Icon/Spell/Counter.png';
 import amulet from '../../../assets/ninja-adventure/Ui/Skill Icon/Items & Weapon/Amulet.png';
 import { shuffle, type Random } from '../../lib/random';
 import { noGear, powerAfter, type Gear } from './battle';
@@ -29,7 +29,7 @@ export const retiredTreasures: readonly string[] = ['goldPouch'];
 export const treasurePictures: Readonly<Record<Treasure, string>> = {
   heartJar: heal,
   powerRing: ring,
-  guardCharm: defence,
+  guardCharm: counter,
   mendingAmulet: amulet,
 };
 

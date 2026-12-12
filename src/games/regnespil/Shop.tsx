@@ -11,6 +11,8 @@ import { clearingSheets } from './clearing';
 import { Hand } from './Hand';
 import { heroFaces } from './heroes';
 import { PixelIcon } from './PixelIcon';
+import { BarEnd, type Book, type Now } from './RuleBook';
+import { image } from './rules';
 import { needsHand, withTaught, type PlayerSettings } from './players';
 import {
   buy,
@@ -44,6 +46,8 @@ interface Props {
    */
   pedlar?: { land: Land; onLeave: () => void };
   aside?: ReactNode;
+  /** How far the party has come, for the rule book, and the players' words. */
+  book?: Book;
   sound?: SoundEngine;
 }
 
@@ -115,6 +119,7 @@ export function Shop({
   onBack,
   pedlar,
   aside,
+  book,
   sound = defaultSound,
 }: Props) {
   const t = useMessages(text);
@@ -131,6 +136,8 @@ export function Shop({
   const [done, setDone] = useState<{ ware: string; said: string }>();
   /** The shoppers, by their place, whose hand pointing at the big button a tap has sent away. */
   const [waved, setWaved] = useState<readonly number[]>([]);
+  /** Whether the rule book is open over the shop. */
+  const [bookOpen, setBookOpen] = useState(false);
 
   useEffect(() => {
     void sound.prepareEffects([sounds.coin.url, sounds.choose.url]);
@@ -237,6 +244,12 @@ export function Shop({
       </button>
     );
   };
+  /** The rule book's "Lige nu" in the shop: who shops, and their purse. */
+  const current: Now = {
+    picture: image(heroFaces[own.hero]),
+    title: pedlar ? t.shop.pedlar : t.shop.title,
+    lines: [t.rules.shopping(shopper.name, own.coins)],
+  };
   return (
     <section
       className="rs-fight rs-shop"
@@ -265,7 +278,18 @@ export function Shop({
           )}
           {pedlar ? t.shop.pedlar : t.shop.title}
         </h1>
-        {aside}
+        <BarEnd
+          book={book}
+          // The pedlar is met on the road, so his book opens at the map, the shop beside it.
+          section={pedlar ? 'map' : 'shop'}
+          now={current}
+          back="shop"
+          backPicture={image(pedlar ? pedlarFace : shopPicture)}
+          frame={lands[pedlar?.land ?? 'forest'].frame}
+          aside={aside}
+          open={bookOpen}
+          onOpen={setBookOpen}
+        />
       </header>
       <div className="rs-panel rs-shop-panel">
         {players.length > 1 ? (

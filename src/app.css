@@ -275,6 +275,11 @@
   --pixel-panel-defend: #182c48;
   --pixel-plate: rgb(22 18 26 / 72%);
   --pixel-text: #f4efe6;
+  /*
+   * The paper words are read on in the pixel screens: the film's dialog box, the rule book's
+   * cards and a lit bar button; its ink is --pixel-ink.
+   */
+  --pixel-page: #f4efe6;
   --pixel-attack: #ef6b33;
   --pixel-attack-light: #ffa54f;
   --pixel-attack-dark: #9c4a2e;
@@ -327,6 +332,13 @@
   /* The shade on the hand that points the way, the first time, and the shadow it casts. */
   --pixel-hand-shade: #c4ae96;
   --pixel-hand-drop: rgb(0 0 0 / 35%);
+  /*
+   * The rule book's tiles: a tab's and a card's picture column, the width of a switch for "Aa"
+   * and its height; and the room of the fight's one line at the stage's foot.
+   */
+  --pixel-tile: 52px;
+  --pixel-switch: 24px;
+  --pixel-said: 32px;
   /*
    * The room a fight's sum is given in the panel: a line of it at its size, so numbers with
    * their dots to count take no more than a sum without, and the panel keeps its height from

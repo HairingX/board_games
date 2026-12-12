@@ -13,6 +13,8 @@ import { lands, type Land } from './lands';
 import { Hand } from './Hand';
 import { crystalCuts } from './map';
 import { PixelIcon } from './PixelIcon';
+import { BarEnd, ArtView, type Book, type Now } from './RuleBook';
+import { chestArt, rockArt } from './rules';
 import { sounds } from './sounds';
 import { text } from './text';
 import { treasurePictures, type Treasure } from './treasures';
@@ -39,7 +41,7 @@ export function TreasureShows({ treasure, weapon }: { treasure: Treasure; weapon
     case 'guardCharm':
       return (
         <>
-          <img src={hud.guard} alt="" />
+          <img src={treasurePictures.guardCharm} alt="" />
           <img src={hud.heartIcon} alt="" />
           <PixelIcon icon="right" />
         </>
@@ -119,7 +121,11 @@ interface Props {
   hand?: boolean;
   /** Told when the chest is tapped open, as the hand has then been followed. */
   onOpen?: () => void;
+  /** The treasure places taken, and how many there are, for the rule book's "Lige nu". */
+  places?: { taken: number; of: number };
   aside?: ReactNode;
+  /** How far the party has come, for the rule book, and the players' words. */
+  book?: Book;
   sound?: SoundEngine;
 }
 
@@ -142,7 +148,9 @@ export function Chest({
   land,
   hand = false,
   onOpen,
+  places,
   aside,
+  book,
   sound = defaultSound,
 }: Props) {
   const t = useMessages(text);
@@ -150,6 +158,12 @@ export function Chest({
   const [open, setOpen] = useState(false);
   /** The crystal taken while the belt is full, until it is swapped or left. */
   const [swapping, setSwapping] = useState<Crystal>();
+  /** Whether the rule book is open, and whether one has been taken, so "?" then waits. */
+  const [bookOpen, setBookOpen] = useState(false);
+  const [taken, setTaken] = useState(false);
+  const onTake = () => {
+    setTaken(true);
+  };
 
   useEffect(() => {
     void sound.prepareEffects([sounds.chest.url, sounds.clang.url]);
@@ -178,6 +192,7 @@ export function Chest({
           take={t.chest.take}
           took={t.chest.took}
           onChoose={onChoose}
+          onTake={onTake}
           sound={sound}
         />
       );
@@ -206,6 +221,7 @@ export function Chest({
             onChoose={(index) => {
               crystals.onTake(swapping, Number(index));
             }}
+            onTake={onTake}
             sound={sound}
           />
           <button
@@ -232,6 +248,9 @@ export function Chest({
             if (crystals.belt.length < beltHolds) crystals.onTake(crystal);
             else setSwapping(crystal);
           }}
+          onTake={() => {
+            if (crystals.belt.length < beltHolds) onTake();
+          }}
           sound={sound}
         />
       );
@@ -249,14 +268,53 @@ export function Chest({
     );
   };
 
+  /** Whether it offers crystals, the rock's or a chest's with no treasure left to offer. */
+  const ofCrystals = rock || (offers.length === 0 && (crystals?.offers.length ?? 0) > 0);
+  const picture = rock ? rockArt : chestArt;
+  /**
+   * The rule book's "Lige nu" at a chest or a rock: to tap it, then who chooses, and how full
+   * the treasure places or the belt are.
+   */
+  const current: Now = {
+    picture,
+    title: rock ? t.rock.open : t.chest.open,
+    lines: !open
+      ? [rock ? t.rules.tapRock : t.rules.tapChest]
+      : ofCrystals
+        ? [
+            t.rules.choosesCrystal(chooser.name),
+            swapping ? t.rules.beltFull : t.rules.beltHas(crystals?.belt.length ?? 0, beltHolds),
+          ]
+        : offers.length > 0
+          ? [
+              t.rules.choosesTreasure(chooser.name),
+              ...(places ? [t.rules.placesTaken(places.taken, places.of)] : []),
+            ]
+          : [],
+  };
+
   return (
     <section className="rs-fight rs-chest">
       <header className="rs-topbar" style={{ borderImageSource: `url("${lands[land].frame}")` }}>
         <button type="button" className="game-header-button" aria-label={c.back} onClick={onBack}>
           <span aria-hidden="true">‹</span>
         </button>
-        <span />
-        {aside}
+        <p className="rs-bar-picture" aria-hidden="true">
+          <ArtView art={picture} />
+        </p>
+        <BarEnd
+          book={book}
+          section={ofCrystals ? 'crystals' : 'treasures'}
+          now={current}
+          back={rock ? 'rock' : 'chest'}
+          backPicture={picture}
+          frame={lands[land].frame}
+          aside={aside}
+          open={bookOpen}
+          onOpen={setBookOpen}
+          // Once one is taken, the chest is left a moment later, so the book does not open.
+          disabled={taken}
+        />
       </header>
       <div className="rs-chest-stage">
         <button

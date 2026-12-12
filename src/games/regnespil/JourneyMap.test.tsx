@@ -52,13 +52,31 @@ const toMain = 'Gå videre og kæmp mod slangen';
 const toDetour = 'Gå videre og kæmp mod et stærkt vildsvin';
 
 describe('JourneyMap', () => {
-  it('opens the shop from the bag of money on the top bar, but not while the heroes walk', () => {
-    const { onShop } = open(atFork);
+  it('opens the shop from the bag of money in the map’s corner, but not while the heroes walk', () => {
+    const { onShop, container } = open(atFork);
     const bag = screen.getByRole('button', { name: 'Åbn butikken' });
+    // In the map, not its top bar, which holds the way back, the pips, "?" and the sound.
+    expect(bag.closest('.rs-map-view')).not.toBeNull();
+    expect(container.querySelector('.rs-topbar .rs-map-bag')).toBeNull();
     fireEvent.click(bag);
     expect(onShop).toHaveBeenCalledTimes(1);
     fireEvent.click(screen.getByRole('button', { name: toMain }));
     expect(bag).toBeDisabled();
+  });
+
+  it('opens the rule book at the map, saying how far it is and the hearts left, but not while the heroes walk', () => {
+    vi.spyOn(window.history, 'back').mockImplementation(() => undefined);
+    open({ ...atFork, wounds: 3 });
+    const ask = screen.getByRole('button', { name: 'Sådan spiller I' });
+    fireEvent.click(ask);
+    expect(screen.getByRole('tab', { name: 'Kortet' })).toHaveAttribute('aria-selected', 'true');
+    expect(screen.getByRole('complementary', { name: 'Lige nu' })).toHaveTextContent(
+      'Lige nuKobberhunden5 skridt til det hule træ.Vælg en vej: tryk på det, der hopper under guldpilen.I har 3,5 af 5 hjerter.',
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Tilbage til kortet' }));
+    fireEvent.click(screen.getByRole('button', { name: toMain }));
+    expect(ask).toBeDisabled();
+    window.history.replaceState(null, '');
   });
 
   it('shows how far it is to the hollow tree, and the steps the heroes can go to', () => {
