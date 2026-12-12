@@ -466,8 +466,11 @@ each, in this order:
 1. **A tidying chore** (`chore/regnespil-whole`): lands and chapters as data (`lands.ts`,
    `chapters/<id>.ts`, `t.chapters[id]`), `groupKey`, the lamp prop (lit, out, lighting) for the
    lanterns, street lamps and the attic, and the bugs in section G; the docs brought in line
-   (`CLAUDE.md`, the design, story, chapters and modes docs). **Built (December 2026)**, all but
-   `groupKey` and section G's bugs, which remain: lands as data (`lands.ts`: places, map,
+   (`CLAUDE.md`, the design, story, chapters and modes docs). **Built (December 2026)**, with
+   `groupKey` (`src/lib/games.tsx`) and section G's bugs fixed in the merges of items 2–4
+   (players at most four, coins' hit areas, the steady combo glow, the chest's frame, pixel
+   icons, the colour tokens, the reward table, the boss ladder, the take-home, crystals from
+   full chests, one sentence on a chapter's pay, the stale texts): lands as data (`lands.ts`: places, map,
    frame, music, campfire, monsters), each chapter one file (`chapters/copper.ts`,
    `silver.ts`, `gold.ts`, gathered in `chapters/index.ts`) with its words under
    `t.chapters[id]`, the dogs drawn from `dogs` everywhere, the lamp prop (`lamp.ts`), and a
