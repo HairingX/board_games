@@ -766,9 +766,16 @@ game builds on them, and everything must stay smooth on a phone.
     number taken away is hollow dots. Level 1 has them under every number, and after a wrong
     answer the right answer's dots count up once under the "?" (`--duration-count`), simply
     shown with motion reduced; level 2 only under the second number, as a child counts on
-    from the first, with no count-up yet (it may follow). The sum then stands a little
-    smaller, in the sum's own room (`--pixel-sum-room`), so the panel keeps its height from
-    sum to sum and level to level.
+    from the first, and after a wrong answer the count-up counts on too (`countUp: 'on'`,
+    `countedUp` in `SumView.tsx`): the first number's dots there at once, as already
+    counted, then the rest one by one (7 + 3: seven together, then three); taking away, the
+    first number's dots there and those taken away going hollow one by one from the end,
+    counting back, so the dots left filled are the answer, in the sum's own picture of taking
+    away. Up to 20 (`answerUpTo`), in two frames of ten side by side under the "?"
+    (`--pixel-dot-frames` apart), so 17 is a full ten and 7, as tall as the numbers' dots,
+    never more dots than the frames hold. The sum then stands a little smaller, in the sum's
+    own room (`--pixel-sum-room`), so the panel keeps its height from sum to sum and level to
+    level.
   - The panel is fitted, as the quiz's card is: `panelFit.ts` holds the panel as measured in
     the built app with the hand, the dots and the dog's face all in it, the dotted sum's
     glyphs as Andika sets them, and its test checks

@@ -13,7 +13,7 @@ const task: Task = { sum: [8, '−', 3], answer: 5, choices: [4, 5, 15], near: 2
 /** How the first level counts in dots, and the second. */
 const first = countingAt(1);
 const second = countingAt(2);
-const every = { under: 'every', upTo: 20, countUp: true } as const;
+const every = { under: 'every', upTo: 20, answerUpTo: 20, countUp: 'all' } as const;
 
 /** The dots under each number and the "?", as their counts, how each is drawn, and its room. */
 const counts = (container: HTMLElement) =>
@@ -40,6 +40,54 @@ describe('the sum’s numbers as dots', () => {
     expect(none.querySelectorAll('.dot')).toHaveLength(0);
   });
 
+  /**
+   * The frames of the last dots drawn, each frame's dots as when each comes or is taken away,
+   * and whether it is taken away.
+   */
+  const frames = (container: HTMLElement) =>
+    [...([...container.querySelectorAll<HTMLElement>('.dots')].at(-1)?.children ?? [])].map(
+      (frame) =>
+        [...frame.querySelectorAll<HTMLElement>('.dot')].map(
+          (dot) =>
+            `${dot.style.getPropertyValue('--at')}/${dot.style.getPropertyValue('--of')}` +
+            (dot.dataset.back === undefined ? '' : ' back'),
+        ),
+    );
+
+  it('lays an answer past ten in a second frame, as tall, and never more than the frames hold', () => {
+    const { container, rerender } = render(<Dots count={13} rows={2} frames={2} />);
+    expect(frames(container).map((frame) => frame.length)).toEqual([10, 3]);
+    // Room is kept for both frames, those needed drawn in the middle of it.
+    expect(container.querySelector<HTMLElement>('.dots')?.style.getPropertyValue('--frames')).toBe(
+      '2',
+    );
+    rerender(<Dots count={4} rows={2} frames={2} />);
+    expect(frames(container)).toEqual([['0/4', '1/4', '2/4', '3/4']]);
+    rerender(<Dots count={0} rows={2} frames={2} />);
+    expect(frames(container)).toEqual([[]]);
+    rerender(<Dots count={25} rows={2} frames={2} />);
+    expect(frames(container).map((frame) => frame.length)).toEqual([10, 10]);
+    expect(container.querySelector('.dots')).toHaveAttribute('data-count', '20');
+  });
+
+  it('counts on: the dots already counted come together, then the rest one after another', () => {
+    const { container } = render(<Dots count={17} rows={2} frames={2} kind="counted" there={14} />);
+    expect(frames(container)).toEqual([
+      Array.from({ length: 10 }, () => '0/1'),
+      ['0/1', '0/1', '0/1', '0/1', '1/4', '2/4', '3/4'],
+    ]);
+  });
+
+  it('counts back: the dots taken away go hollow one after another from the end', () => {
+    const { container } = render(
+      <Dots count={16} rows={2} frames={2} kind="counted" there={16} back={4} />,
+    );
+    expect(frames(container)).toEqual([
+      Array.from({ length: 10 }, () => '0/1'),
+      ['0/1', '0/1', '4/5 back', '3/5 back', '2/5 back', '1/5 back'],
+    ]);
+  });
+
   it('hangs dots under each number, a number taken away hollow, and the answer’s under the "?"', () => {
     const { container, rerender } = render(<SumView sum={[12, '+', 3, '−', 4]} counted={every} />);
     expect(counts(container)).toEqual([
@@ -56,10 +104,41 @@ describe('the sum’s numbers as dots', () => {
     expect(container.querySelector('.sum-counted')).toBeNull();
   });
 
-  it('hangs dots under the second number only, as a child counts on, and none under the "?"', () => {
-    const { container } = render(<SumView sum={[12, '+', 3]} counted={second} />);
-    expect(counts(container)).toEqual([['3', 3, undefined, '2']]);
+  it('hangs dots under the second number only, as a child counts on, and counts on to the answer', () => {
+    const { container, rerender } = render(<SumView sum={[12, '+', 3]} counted={second} />);
+    expect(counts(container)).toEqual([
+      ['3', 3, undefined, '2'],
+      ['?', 0, 'counted', '2'],
+    ]);
     expect(container.querySelector('.sum')).toHaveClass('sum-dotted');
+    // Room for two frames of ten under the "?", kept before anything is counted.
+    const ask = () => [...container.querySelectorAll<HTMLElement>('.dots')].at(-1);
+    expect(ask()?.style.getPropertyValue('--frames')).toBe('2');
+    expect(frames(container)).toEqual([[]]);
+    // Adding: the first number's twelve there at once, then three counted on.
+    rerender(<SumView sum={[12, '+', 3]} counted={second && { ...second, answer: 15 }} />);
+    expect(frames(container)).toEqual([
+      Array.from({ length: 10 }, () => '0/1'),
+      ['0/1', '0/1', '1/4', '2/4', '3/4'],
+    ]);
+    // Taking away: the first number's sixteen there, then four taken away from the end.
+    rerender(<SumView sum={[16, '−', 4]} counted={second && { ...second, answer: 12 }} />);
+    expect(counts(container)).toEqual([
+      ['4', 4, 'taken', '2'],
+      ['?', 16, 'counted', '2'],
+    ]);
+    expect(frames(container)[1]).toEqual([
+      '0/1',
+      '0/1',
+      '4/5 back',
+      '3/5 back',
+      '2/5 back',
+      '1/5 back',
+    ]);
+    // With no whole number to count on from, the answer is counted up whole.
+    const half = { n: 1, d: 2 };
+    rerender(<SumView sum={[half, '+', half]} counted={second && { ...second, answer: 1 }} />);
+    expect(counts(container)).toEqual([['?', 1, 'counted', '2']]);
   });
 });
 

@@ -1,7 +1,16 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { countingAt } from './levels';
-import { dottedHeight, dottedWidth, dotsWidth, panel, phones, stage, stageScale } from './panelFit';
+import {
+  answerDotsWidth,
+  dottedHeight,
+  dottedWidth,
+  dotsWidth,
+  panel,
+  phones,
+  stage,
+  stageScale,
+} from './panelFit';
 import { makeTask } from './tasks';
 
 /** A source of random numbers that repeats, so tasks can be checked by the thousand. */
@@ -22,7 +31,11 @@ describe('the fight’s panel', () => {
     expect(token('pixel-sum-room')).toBe(panel.sum.room);
     expect(token('pixel-dot')).toBe(panel.dot.size);
     expect(token('pixel-dot-gap')).toBe(panel.dot.gap);
+    expect(token('pixel-dot-frames')).toBe(panel.dot.frames);
     expect(dotsWidth).toBe(43);
+    // The answer's dots under the "?": one frame of ten at the first level, two at the second.
+    expect(answerDotsWidth({ under: 'every', upTo: 10, answerUpTo: 10, countUp: 'all' })).toBe(43);
+    expect(answerDotsWidth({ under: 'second', upTo: 10, answerUpTo: 20, countUp: 'on' })).toBe(94);
   });
 
   it('leaves the stage its pixels at one and a half times on the small phone, installed too', () => {

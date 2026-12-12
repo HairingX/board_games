@@ -362,7 +362,8 @@ each, in this order:
 **2. Fight helps** (`agent-a40284e6ee88403cb`), as it sets the shapes the others build on.
 
 - Numbers as things: plain dots drawn in CSS in groups of five, not berries in tens; level 1
-  always, level 2 under the second number only; the count-up after a miss may follow.
+  always, level 2 under the second number only; the count-up after a miss, built at level 2
+  too since, counting on from the first number (or back, taking away), in two frames of ten.
 - The hand: shown after about three seconds without a tap, sweeping across the answers, never
   resting on one; still with reduced motion. In the chest, behind a prop that `ChooseOne` will
   keep.
@@ -483,7 +484,7 @@ each, in this order:
 6. **Gnister**: its place, the tunnel from the cave land's tiles, the fuse, the jar, the rocket;
    music chosen by ear with the owner.
 7. **Chapter 4**: the tinderbox (drawn), the thief step, the attic, the flame's trouble, its
-   films; the count-up of dots after a miss if not done.
+   films (the count-up of dots after a miss at level 2 is built).
 8. **Chapter 5**: the town land, the gear shelf and the glass helmet, the gear road and the
    underwater stage, the lamps on the map, the pearl.
 9. **Chapter 6**: the winter land, the flying cloud and the sky stage, the knapsack's fourth

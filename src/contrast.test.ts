@@ -169,4 +169,13 @@ describe('the adventure’s colours', () => {
   it('keep gold apart from close, so yellow means close and nothing else', () => {
     expect(token('--pixel-gold')).not.toBe(token('--pixel-close'));
   });
+
+  it('are all tokens in the game’s styles, never a colour written out, the bevel’s shades too', () => {
+    const styles = readFileSync('src/games/regnespil/regnespil.css', 'utf8').replace(
+      /\/\*[\s\S]*?\*\//g,
+      '',
+    );
+    const written = /rgba?\(|hsla?\(|oklch\(|#[0-9a-f]{3,8}\b|(?<![\w-])(?:white|black)(?![\w-])/gi;
+    expect(styles.match(written)).toBeNull();
+  });
 });

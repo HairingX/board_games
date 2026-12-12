@@ -552,8 +552,12 @@ refined how the four are built, and the owner accepted every recommendation (mar
    count up once under the "?", simply shown with motion reduced; level 2 only under the
    second number, as a child counts on from the first. The sum stands in a room of its own
    (`--pixel-sum-room`), so the panel keeps its height from sum to sum and level to level, and
-   a test fits the panel to the phone (`panelFit.ts`, as the quiz's card is fitted). Proposed,
-   not decided: a count-up at level 2 too.
+   a test fits the panel to the phone (`panelFit.ts`, as the quiz's card is fitted). Built
+   since: the count-up at level 2 too, in the spirit of counting on: the first number's dots
+   there at once, the rest counted one by one after them; taking away, the first number's
+   dots there and those taken away going hollow one by one from the end, counting back, so
+   the filled dots left are the answer; up to 20 in two frames of ten side by side, so the
+   sum keeps its room.
 7. **Teaching by doing**: a hand pointing the first time, on the first sum, the first
    defence and the first chest, kept per child. **Decided and built** (`Hand.tsx`, `taught`
    on the profile): our own pixel hand, as the pack has none, only for children; it comes
