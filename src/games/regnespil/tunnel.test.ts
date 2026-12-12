@@ -131,7 +131,7 @@ describe('the spark tunnel', () => {
     expect(flint.effects.filter((effect) => effect.sheet === 'spark')).toHaveLength(2);
     expect(lit(4, 'tinderbox', fuse.from).effects[0]).toMatchObject({ sheet: 'flame', width: 8 });
     expect(lighterPictures.flint).toBe(tunnelSheets.flint);
-    expect(lighterPictures.tinderbox).toBe(tunnelSheets.flame);
+    expect(lighterPictures.tinderbox).not.toBe(tunnelSheets.flame);
   });
 
   it('sends the rocket up and bursts it over the tunnel, the hero cheering', () => {
