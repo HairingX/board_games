@@ -15,8 +15,6 @@ const da = {
   beta: 'Beta',
   betaNote: 'Vis spil, der stadig bygges, så familien kan prøve dem.',
   inDevelopment: 'Under udvikling',
-  newVersion: 'Ny version klar.',
-  update: 'Opdatér',
   later: 'Senere',
   about: (app: string) => `Om ${app}`,
   offline: {
@@ -66,8 +64,6 @@ export const appText: Translations<typeof da> = {
     beta: 'Beta',
     betaNote: 'Show games that are still being built, so the family can try them.',
     inDevelopment: 'In development',
-    newVersion: 'New version ready.',
-    update: 'Update',
     later: 'Later',
     about: (app) => `About ${app}`,
     offline: {

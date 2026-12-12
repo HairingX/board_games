@@ -3,6 +3,12 @@ import { useEffect } from 'react';
 /** How often an open app asks whether a new version has been published. */
 export const updateCheckInterval = 60 * 60 * 1000;
 
+/** A new version waiting: load it now, or put it off until the app is next opened. */
+export interface UpdateOffer {
+  load: () => void;
+  later: () => void;
+}
+
 /** The part of a service worker registration this module uses: asking for a new version. */
 export interface Updatable {
   update: () => Promise<unknown>;

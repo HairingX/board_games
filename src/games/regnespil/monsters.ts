@@ -103,6 +103,13 @@ export interface Monster {
   teases: readonly Tease[];
 }
 
+/**
+ * How many times its size a small monster is drawn, so a child tells it apart at once: the
+ * frog, the troll, the snail, the spider, the mouse, the woodlouse and the bat, whose sheets
+ * hold them smaller than a hero.
+ */
+export const smallSize = 2;
+
 /** The slime of the forest clearing: the first monster. */
 export const slime: Monster = {
   kind: 'slime',
@@ -181,6 +188,7 @@ export const bat: Monster = {
   kind: 'bat',
   look: { calm: 'bat', enraged: 'bat' },
   face: { calm: batFace, enraged: batFace },
+  size: smallSize,
   voice: voices.fairy,
   toughness: 1,
   plan: cavePlan,
@@ -273,6 +281,7 @@ export const frog: Monster = {
   face: { calm: frogFace, enraged: frogFace },
   big: frogFrames,
   stands: true,
+  size: smallSize,
   voice: voices.slime,
   toughness: 1,
   plan: wildPlan,
@@ -326,6 +335,7 @@ export const troll: Monster = {
   kind: 'troll',
   look: { calm: 'troll', enraged: 'troll' },
   face: { calm: trollFace, enraged: trollFace },
+  size: smallSize,
   voice: voices.troll,
   toughness: 1.5,
   plan: cavePlan,
@@ -340,6 +350,7 @@ export const snail: Monster = {
   kind: 'snail',
   look: { calm: 'snail', enraged: 'snail' },
   face: { calm: snailFace, enraged: snailFace },
+  size: smallSize,
   voice: voices.slime,
   toughness: 1,
   plan: { ...cavePlan, rage: 1 / 3 },
@@ -354,6 +365,7 @@ export const spider: Monster = {
   kind: 'spider',
   look: { calm: 'spider', enraged: 'spider' },
   face: { calm: spiderFace, enraged: spiderFace },
+  size: smallSize,
   voice: voices.fairy,
   toughness: 1,
   plan: cavePlan,
@@ -375,6 +387,7 @@ export const mouse: Monster = {
   kind: 'mouse',
   look: { calm: 'mouse', enraged: 'mouse' },
   face: { calm: mouseFace, enraged: mouseFace },
+  size: smallSize,
   voice: voices.fairy,
   toughness: 1,
   plan: cavePlan,
@@ -392,6 +405,7 @@ export const woodlouse: Monster = {
   kind: 'woodlouse',
   look: { calm: 'woodlouse', enraged: 'woodlouse' },
   face: { calm: woodlouseFace, enraged: woodlouseFace },
+  size: smallSize,
   voice: voices.slime,
   toughness: 1,
   plan: cavePlan,

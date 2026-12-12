@@ -1,13 +1,6 @@
 import { useReducedMotionConfig } from 'motion/react';
 import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
-import {
-  drawScene,
-  stageSize,
-  viewAt,
-  viewCorner,
-  type Draw,
-  type Scene,
-} from '../lib/scene/scene';
+import { drawScene, drawnView, stageSize, type Draw, type Scene } from '../lib/scene/scene';
 import './SceneCanvas.css';
 
 /** Loads a picture for drawing; the tests give their own. */
@@ -204,19 +197,18 @@ export function SceneCanvas({
     let drawn = '';
     function tick(now: number): void {
       const draws = drawScene(scene, now / 1000, still);
-      const view = viewAt(scene, now / 1000, still);
-      const corner = viewCorner(scene, view);
+      const view = drawnView(scene, now / 1000, scale, still);
+      const { zoom, corner } = view;
       const picture = JSON.stringify([draws, view]);
       if (picture !== drawn) {
         drawn = picture;
-        const camera = { zoom: view.zoom, corner };
         paint(
           pen,
           draws.filter((draw) => draw.glow !== true),
           loaded,
           stage,
           scale,
-          camera,
+          view,
         );
         if (glowPen) {
           paint(
@@ -225,13 +217,15 @@ export function SceneCanvas({
             loaded,
             stage,
             scale,
-            camera,
+            view,
           );
         }
-        // What lies over the scene goes with the camera, in step with the picture.
-        over.style.transform = `translate(${String(-corner.x * pixel * view.zoom)}px, ${String(
-          -corner.y * pixel * view.zoom,
-        )}px) scale(${String(view.zoom)})`;
+        // What lies over the scene goes with the camera, in step with the picture; what in it
+        // keeps its own size on the page reads how much it is enlarged (`--zoom`).
+        over.style.transform = `translate(${String(-corner.x * pixel * zoom)}px, ${String(
+          -corner.y * pixel * zoom,
+        )}px) scale(${String(zoom)})`;
+        over.style.setProperty('--zoom', String(zoom));
       }
       frame = requestAnimationFrame(tick);
     }

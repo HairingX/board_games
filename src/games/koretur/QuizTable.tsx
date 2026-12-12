@@ -508,7 +508,7 @@ export function QuizTable({
 
   return (
     <section
-      className="quiz turn-play play-screen"
+      className="quiz turn-play play-screen play-fit"
       data-many={game.seats.length >= 5}
       data-alone={game.seats.length === 1}
     >

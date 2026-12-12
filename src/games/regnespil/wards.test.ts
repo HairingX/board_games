@@ -1,8 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { drawScene } from '../../lib/scene/scene';
 import { reveal } from './beats';
-import { millWheel } from './cave';
-import { clearing, shieldHeld } from './clearing';
+import { clearing, fightWheel, framing, jammedWheel, shieldHeld, wheelBox } from './clearing';
 import { lampsAt, litLamps, tinderAt } from './deep';
 import { sceneries } from './lands';
 import { wards } from './wards';
@@ -19,7 +18,13 @@ const moment = {
 describe('the wards', () => {
   it('hold a shield up before the monster once it has formed, while any of it is left', () => {
     const place = sceneries.clearing;
-    expect(wards.shield.stage({ left: 2, raised: true }, place).effects).toContain(shieldHeld);
+    expect(wards.shield.stage({ left: 2, raised: true }, place).effects).toContainEqual(
+      shieldHeld(2),
+    );
+    // Our own shield, a crack in it for each piece broken off.
+    expect(shieldHeld(3).from).toEqual({ x: 0, y: 0 });
+    expect(shieldHeld(1).from).toEqual({ x: 40, y: 0 });
+    expect(shieldHeld(0)).toEqual(shieldHeld(1));
     expect(wards.shield.stage({ left: 2, raised: true, forming: 3 }, place)).toBe(place);
     expect(wards.shield.stage({ left: 0, raised: true }, place)).toBe(place);
     expect(wards.shield.answer(moment, 2, 1).cues).toContainEqual(
@@ -35,13 +40,17 @@ describe('the wards', () => {
         .effects.map((effect) => [effect.sheet, effect.frames]);
     expect(sheets(0, false)).toEqual([
       ['mill', 1],
-      ['stick', 1],
+      ['brightStick', 1],
     ]);
     expect(sheets(2, true)).toEqual([
       ['mill', 1],
-      ['stick', 1],
+      ['brightStick', 1],
     ]);
-    expect(wards.wheel.stage({ left: 0, raised: true }, mill).effects).toEqual([millWheel]);
+    // Freed, it turns beside the dog, low, clear of the plates at the top, and in view.
+    expect(wards.wheel.stage({ left: 0, raised: true }, mill).effects).toEqual([fightWheel]);
+    expect(fightWheel.y).toBeGreaterThan(framing.plates + 40);
+    expect(wards.wheel.keep).toEqual([wheelBox]);
+    expect(jammedWheel[1]).toMatchObject({ sheet: 'brightStick', width: 5 });
     expect(wards.wheel.stage({ left: 2, raised: true }, sceneries.clearing).effects).toEqual([]);
     const embers = sceneries.embers;
     expect(wards.wheel.stage({ left: 2, raised: true }, embers).effects).toEqual(embers.effects);

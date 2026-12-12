@@ -19,6 +19,11 @@ export interface Layout {
   compact: boolean;
   /** How many dice a row holds, one group's or each lane's. */
   perRow: readonly number[];
+  /**
+   * The lanes do not fit even with the smallest dice, as on a very low screen: they keep the
+   * rows the width holds, and the tray scrolls, a safety net only.
+   */
+  scrolls: boolean;
 }
 
 /** The smallest a die is drawn, and the largest in lanes. */
@@ -31,6 +36,9 @@ const compactHead = 20;
 const laneRule = 5;
 const pillsWide = 98;
 const totalWide = 72;
+/** One group's dice keep their usual largest size up to a tray this high, and grow above it. */
+const singleRoom = 330;
+const singleGrowth = 4 / 3;
 
 /** The size of the words under a die, which grow with it, and the row they take. */
 export const labelSize = (die: number) => Math.round(Math.max(12, Math.min(16, die * 0.11)));
@@ -63,24 +71,31 @@ function lanes(
   compact: boolean,
 ): Layout & { fits: boolean } {
   const available = width - 8 - (compact ? 76 : totalWide);
-  for (let die = largest; die >= smallest; die--) {
-    const gap = gapFor(die);
-    const perRow = groups.map((g) =>
+  /** How many dice each lane's row holds at a size, by the width. */
+  const rowsAt = (die: number, gap: number) =>
+    groups.map((g) =>
       Math.max(1, Math.floor((available - (g.advantage ? pillsWide : 0) + gap) / (die + gap))),
     );
+  for (let die = largest; die >= smallest; die--) {
+    const gap = gapFor(die);
+    const perRow = rowsAt(die, gap);
     const rows = groups.map((g, at) => Math.ceil(slotsOf(g) / (perRow[at] as number)));
     const tall = rows.reduce(
       (sum, count, at) => sum + laneHeight(count, die, compact, at === 0),
       0,
     );
-    if (tall <= height) return { die, gap, single: false, compact, perRow, fits: true };
+    if (tall <= height) {
+      return { die, gap, single: false, compact, perRow, scrolls: false, fits: true };
+    }
   }
+  const gap = gapFor(smallest);
   return {
     die: smallest,
-    gap: 8,
+    gap,
     single: false,
     compact,
-    perRow: groups.map(() => 1),
+    perRow: rowsAt(smallest, gap),
+    scrolls: true,
     fits: false,
   };
 }
@@ -91,10 +106,10 @@ export function layout(groups: readonly Group[], width: number, height: number):
     // One group: balanced rows (3 + 2, never 2 + 2 + 1), fewer rows unless that costs over 12 %.
     const count = slotsOf(groups[0] as Group);
     const cap = count <= 2 ? 136 : count <= 4 ? 120 : count <= 6 ? 100 : 84;
-    let best: Layout | null = null;
-    for (let rows = 1; rows <= count; rows++) {
+    /** The largest die that lets these rows fit, up to a size. */
+    const fitting = (rows: number, largest: number) => {
       const perRow = Math.ceil(count / rows);
-      let die = cap;
+      let die = largest;
       while (
         die > smallest &&
         (perRow * die + (perRow - 1) * gapFor(die) > width - 28 ||
@@ -102,11 +117,29 @@ export function layout(groups: readonly Group[], width: number, height: number):
       ) {
         die--;
       }
-      if (best === null || die > best.die * 1.12) {
-        best = { die, gap: gapFor(die), single: true, compact: false, perRow: [perRow] };
+      return die;
+    };
+    let rows = 1;
+    let die = fitting(1, cap);
+    for (let more = 2; more <= count; more++) {
+      const larger = fitting(more, cap);
+      if (larger > die * 1.12) {
+        rows = more;
+        die = larger;
       }
     }
-    return best as Layout;
+    // Laid out, the dice grow with a tall tray, up to a third larger, in the same rows, so a big
+    // phone's table is not left half empty.
+    const grow = Math.min(singleGrowth, Math.max(1, height / singleRoom));
+    die = Math.max(die, fitting(rows, Math.round(cap * grow)));
+    return {
+      die,
+      gap: gapFor(die),
+      single: true,
+      compact: false,
+      perRow: [Math.ceil(count / rows)],
+      scrolls: false,
+    };
   }
   const normal = lanes(groups, width, height, false);
   const compact = lanes(groups, width, height, true);
@@ -117,5 +150,6 @@ export function layout(groups: readonly Group[], width: number, height: number):
     single: false,
     compact: pick.compact,
     perRow: pick.perRow,
+    scrolls: pick.scrolls,
   };
 }

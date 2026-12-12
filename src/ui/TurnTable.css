@@ -86,7 +86,6 @@
   display: grid;
   grid-template-rows: auto 90px minmax(0, 1fr) 96px;
   gap: var(--space-3);
-  height: var(--play-height);
 }
 
 /* The header keeps its height whether or not "Skift" stands under the name. */
@@ -250,7 +249,7 @@
 
 /* ---------- A small phone ---------- */
 
-@media (max-height: 700px) {
+@container play (max-height: 664px) {
   .turn-play {
     grid-template-rows: auto 62px minmax(0, 1fr) 84px;
     gap: var(--space-2);

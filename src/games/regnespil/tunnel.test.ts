@@ -140,7 +140,9 @@ describe('the spark tunnel', () => {
     expect(flight.hero.acts).toEqual([{ kind: 'cheer', at: 10 + launch, repeat: 1.2 }]);
     const rocket = flight.effects.find((effect) => effect.sheet === 'rocket');
     expect(rocket).toMatchObject({ at: 10, lasts: launch });
-    expect(rocket?.arc?.dy).toBe(-50);
+    // Drawn twice its size, it rises to just under the tunnel's top.
+    expect(rocket).toMatchObject({ size: 2 });
+    expect(rocket?.arc?.dy).toBe(-30);
     expect(flight.effects.filter((effect) => effect.at >= 10 + launch).length).toBeGreaterThan(1);
   });
 });

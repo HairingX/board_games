@@ -71,6 +71,8 @@ export interface LandSpec {
   frame: string;
   /** Its music on the map, at its chests and crystal rocks, and in the shop on its road. */
   music: Mixed;
+  /** Its ground's colour, a token, which a chest or a crystal rock stands on. */
+  ground: string;
   camp: Camp;
   /** The monsters that live there, as the owner asked ("forskellige monstre lever i deres miljø"). */
   monsters: readonly Foe[];
@@ -87,6 +89,7 @@ export const lands = {
     map: forestMap,
     frame: woodFrame,
     music: music.road,
+    ground: 'var(--pixel-ground-forest)',
     camp: { place: 'clearing', sky: true },
     monsters: ['slime', 'snake', 'mushroom', 'frog', 'boar'],
   },
@@ -95,6 +98,7 @@ export const lands = {
     map: caveMap,
     frame: stoneFrame,
     music: music.cave,
+    ground: 'var(--pixel-ground-cave)',
     camp: { place: 'cave', sky: false },
     monsters: ['bat', 'mole', 'snail', 'troll', 'spider'],
   },
@@ -103,6 +107,7 @@ export const lands = {
     map: deepMap,
     frame: metalFrame,
     music: music.deep,
+    ground: 'var(--pixel-ground-deep)',
     camp: { place: 'embers', sky: false },
     monsters: ['mouse', 'woodlouse', 'salamander', 'miner', 'axolot', 'goldBat'],
   },

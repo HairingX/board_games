@@ -17,6 +17,7 @@ import { monsterName } from './names';
 import { text } from './text';
 import { aidsOf, slimePlan, startFight } from './battle';
 import type { Treasure } from './treasures';
+import type { Crystal } from './crystals';
 import type { SavedFight } from './fightSave';
 import type { PlayerSettings } from './players';
 import { hits, sounds, victoryLength } from './sounds';
@@ -679,6 +680,34 @@ describe('Fight', () => {
     await choose('1');
     expect(hearts('4')).toBeInTheDocument();
     expect(splashed.played()).toContainEqual([sounds.splash.url, sounds.splash.gain, reveal]);
+  });
+
+  it('shows the hearts a blow takes at the hero, and the hearts the red crystal gives back', async () => {
+    const task = { sum: [1, '+', 1], answer: 2, choices: [1, 2, 3], near: 2 } as const;
+    const saved = (belt: readonly Crystal[]): SavedFight => ({
+      fight: { ...startFight(3, undefined, { belt }), health: 4, round: 2, threat: true },
+      lives: 3,
+      activeId: 'mille',
+      task,
+      recent: [],
+      seed: 0,
+      foe: 'slime',
+    });
+    const hurt = open([{ level: 1, difficulty: 'mellem' }], [mille], saved([]));
+    await choose('1');
+    const lost = document.querySelector('.rs-smart');
+    expect(lost).toHaveAttribute('data-heal', 'false');
+    expect(lost?.textContent).toBe('−');
+    expect(lost?.querySelectorAll('.fight-heart')).toHaveLength(1);
+    expect(lost?.querySelector('.fight-heart')).toHaveAttribute('data-fill', '2');
+    hurt.unmount();
+    // Down to half a heart, the red crystal gives two back: more than the blow took.
+    open([{ level: 1, difficulty: 'mellem' }], [mille], saved(['rescue']));
+    await choose('1');
+    const healed = document.querySelector('.rs-smart');
+    expect(healed).toHaveAttribute('data-heal', 'true');
+    expect(healed?.textContent).toBe('+');
+    expect(healed?.querySelector('.fight-heart')).toHaveAttribute('data-fill', '2');
   });
 
   it('lets the slime get out of the way of a stroke that does not land, as the seed has it', async () => {

@@ -305,7 +305,7 @@ describe('App', () => {
     read.mockRestore();
   });
 
-  it('offers a waiting new version on every screen, games too, loads it, or puts it off', async () => {
+  it('offers a waiting new version on every screen, in a game in its header, loads it, or puts it off', async () => {
     const updateServiceWorker = vi.fn(() => Promise.resolve());
     const original = vi.mocked(useRegisterSW).getMockImplementation();
     vi.mocked(useRegisterSW).mockImplementation(() => ({
@@ -319,12 +319,19 @@ describe('App', () => {
     });
     await startAs('Far');
     expect(screen.getByText('Ny version klar.')).toBeInTheDocument();
-    goTo('#/spil/parkort');
-    expect(screen.getByText('Ny version klar.')).toBeInTheDocument();
     click('Opdatér');
     expect(updateServiceWorker).toHaveBeenCalledOnce();
+    // In a game the note never floats over the game's actions: the game's header offers it.
+    goTo('#/spil/parkort');
+    expect(screen.queryByText('Ny version klar.')).not.toBeInTheDocument();
+    fireEvent.click(await screen.findByRole('button', { name: 'Ny version klar. Opdatér' }));
+    expect(updateServiceWorker).toHaveBeenCalledTimes(2);
+    goTo('#/');
     click('Senere');
     expect(screen.queryByText('Ny version klar.')).not.toBeInTheDocument();
+    goTo('#/spil/parkort');
+    expect(await screen.findByRole('link', { name: 'Luk spillet' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Ny version/ })).not.toBeInTheDocument();
     goTo('#/');
     expect(screen.queryByText('Ny version klar.')).not.toBeInTheDocument();
     Reflect.deleteProperty(navigator, 'serviceWorker');

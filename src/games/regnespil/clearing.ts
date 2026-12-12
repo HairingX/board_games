@@ -34,7 +34,6 @@ import boar from '../../../assets/ninja-adventure/Actor/Animal/WildBoar/SpriteSh
 import troll from '../../../assets/ninja-adventure/Actor/Monster/Cyclope/SpriteSheet.png';
 import snail from '../../../assets/ninja-adventure/Actor/Monster/Mollusc/Mollusc.png';
 import spider from '../../../assets/ninja-adventure/Actor/Monster/SpiderRed/SpriteSheet.png';
-import spikes from '../../../assets/ninja-adventure/FX/Elemental/RockSpike/SpriteSheet.png';
 import pillar from '../../../assets/ninja-adventure/FX/Elemental/WaterPillar/SpriteSheet.png';
 import thorn from '../../../assets/ninja-adventure/FX/Projectile/PlantSpike.png';
 import bone from '../../../assets/ninja-adventure/Items/Weapons/Bone/Sprite.png';
@@ -62,6 +61,12 @@ import miner from '../../../assets/ninja-adventure/Actor/Monster/Mole2/Mole2.png
 import axolot from '../../../assets/ninja-adventure/Actor/Monster/Axolot/SpriteSheet.png';
 import goldBat from '../../../assets/ninja-adventure/Actor/Monster/YellowsBat/SpriteSheet.png';
 import goldDog from '../../../assets/ninja-adventure/Actor/Animal/DogYellow/SpriteSheet.png';
+import shadow from '../../../assets/ninja-adventure/Actor/Character/Shadow.png';
+import impact from './impact.png';
+import berries from './berries.png';
+import spikes from './spikes.png';
+import wardShield from './shield.png';
+import brightStick from './stick.png';
 import {
   tile,
   type Act,
@@ -70,15 +75,17 @@ import {
   type Facing,
   type Held,
   type Scene,
+  type View,
 } from '../../lib/scene/scene';
 import { motionTokens } from '../../ui/motion';
-import { millWheel, stickIn } from './cave';
-import { tinderAt } from './deep';
+import { shieldPieces } from './battle';
+import { millWheel } from './cave';
+import { litLamps, tinderAt } from './deep';
 import { forest } from './forest';
 import { placeSheets, sceneries, type Scenery } from './lands';
 import type { WardSpec, WardState } from './wards';
 import { heroSheets, type Hero } from './heroes';
-import { companionsAt, type Companion } from './companions';
+import { companionsAt, widestPet, type Companion } from './companions';
 import { petFigure, petSheets, type Pet } from './pets';
 import { gems, type Gem } from './crystals';
 import type { Shot, Weapon } from './weapons';
@@ -154,6 +161,11 @@ export const clearingSheets = {
   axolot,
   goldBat,
   goldDog,
+  shadow,
+  impact,
+  berries,
+  wardShield,
+  brightStick,
   ...petSheets,
   gemRed: gems.red.picture,
   gemYellow: gems.yellow.picture,
@@ -236,13 +248,24 @@ export const reach = {
   hero: slimeAt.x - heroAt.x - 16,
   /** How far the slime steps back from a stroke. */
   sidestep: 14,
+  /**
+   * How far the hero runs back out of the way of a blow that comes up out of the ground or
+   * down from the roof where they stood, clear of all of it.
+   */
+  clear: 16,
 };
 
 /** Where the berry bush stands, just behind the slime, so it can turn and eat. */
-export const bushAt = { x: 116, y: 62 };
+export const bushAt = { x: 124, y: 60 };
 
-/** The berry bush with two berries, one, and none, in the nature tiles. */
-const bushes = [96, 80, 64].map((x) => ({ x, y: 224, width: 16, height: 16 }));
+/**
+ * The berry bush with two berries, one, and none: our own, the pack's round bush with red
+ * berries on it, drawn twice its size, so it is plain what the monster eats.
+ */
+const bushes = [0, 16, 32].map((x) => ({ x, y: 0, width: 16, height: 16 }));
+
+/** How many times its size the berry bush is drawn. */
+export const bushSize = 2;
 
 /** Where a coin springs from: the middle of where the slime was. */
 const coinFrom = { x: slimeAt.x + 3, y: slimeAt.y + 6 };
@@ -281,6 +304,34 @@ export function spotsClearOf(
 
 /** How wide a coin, or a bag, lands on the stage, in pixels. */
 const coinWidth = 14;
+
+/**
+ * A stroke landing: a white star bursting where it hits, its middle at `x` and `y`, big and
+ * then smaller, so it is plain the stroke hit; our own, as the pack has none so plain.
+ */
+export const impactAt = (at: number, x: number, y: number): Effect => ({
+  sheet: 'impact',
+  width: 24,
+  height: 24,
+  frames: 6,
+  x: x - 12,
+  y: y - 12,
+  at,
+});
+
+/**
+ * What comes up out of the ground where the hero stands (`eruption`), seen first running along
+ * the ground to them from the monster's front (`from`) as its first frame, from `at`, so it is
+ * plain the monster sent it.
+ */
+export const groundWave = (eruption: Effect, at: number, from: number): Effect => ({
+  ...eruption,
+  frames: 1,
+  x: from - eruption.width / 2,
+  at,
+  lasts: eruption.at - at,
+  arc: { dx: eruption.x - (from - eruption.width / 2), height: 0, seconds: eruption.at - at },
+});
 
 /** A sword's sweep over the slime, and the puff it vanishes in; frames side by side. */
 export const sweep = (at: number): Effect => ({
@@ -324,6 +375,25 @@ export const pebbleThrow = (at: number): Effect => ({
   lasts: motionTokens.effect.flight,
   arc: { dx: shotReach + 10, height: 16 },
 });
+
+/**
+ * A pebble the monster flicks at the hero after it got out of the way of a stroke, landing on
+ * them as `at` passes: what costs the hero half a heart, seen to hit them.
+ */
+export const pebbleFlick = (at: number): Effect => {
+  const { flight } = motionTokens.effect;
+  return {
+    sheet: 'pebble',
+    width: 16,
+    height: 16,
+    frames: 4,
+    x: shotFrom,
+    y: slimeAt.y + 2,
+    at: at - flight,
+    lasts: flight,
+    arc: { dx: shotReach, height: 14 },
+  };
+};
 
 /**
  * A thorn a mushroom shoots at the hero, skimming the ground, its point first: `dx` sideways in
@@ -448,16 +518,23 @@ export const flareUp = (at: number): Effect => ({
  */
 export const rockLands = 8;
 
-/** A rock knocked loose from the roof, falling where the hero stands and breaking; frames side by side. */
-export const rockFall = (at: number): Effect => ({
+/**
+ * A rock knocked loose from the roof, falling and breaking; frames side by side. It lands on the
+ * hero, or, dodged (`short`), just in front of where they jumped back to, so it never comes down
+ * on them while they are away or as they walk home through its stones.
+ */
+export const rockFall = (at: number, short = false): Effect => ({
   sheet: 'rockfall',
   width: 30,
   height: 30,
   frames: 14,
-  x: heroAt.x - 7,
+  x: heroAt.x + (short ? rockShort : -7),
   y: heroAt.y - 14,
   at,
 });
+
+/** How far in front of the hero's place a dodged rock lands: clear of them as they come home. */
+export const rockShort = 5;
 
 /** A glint where the tinderbox's flame burns far off, as it sends a spark, from `at`. */
 export const tinderGlint = (at: number): Effect => ({
@@ -562,6 +639,7 @@ export const flagPlanted = (at: number, middle: number): Effect => ({
   width: 16,
   height: 16,
   frames: 4,
+  size: 2,
   x: middle - 8,
   y: slimeAt.y - flagFall.height,
   at,
@@ -660,6 +738,7 @@ export const treatThrown = (
     width: 7,
     height: 12,
     frames: 1,
+    size: 2,
     ...from,
     at,
     lasts: seconds * onward + (missed ? motionTokens.sign.seconds : 0),
@@ -712,10 +791,15 @@ export const shieldUp = (at: number): Effect => ({
   width: 24,
   height: 26,
   frames: 6,
+  size: 2,
   x: heroAt.x - 4,
   y: heroAt.y - 6,
   at,
+  lasts: glowing,
 });
+
+/** How long a shield or a charm glows about a figure, in seconds, so it is seen. */
+export const glowing = 0.8;
 
 /** A golden shield glowing around the hero as a charm turns a blow aside; frames side by side. */
 export const charmGlow = (at: number): Effect => ({
@@ -723,9 +807,11 @@ export const charmGlow = (at: number): Effect => ({
   width: 24,
   height: 26,
   frames: 6,
+  size: 2,
   x: heroAt.x - 4,
   y: heroAt.y - 6,
   at,
+  lasts: glowing,
 });
 
 /**
@@ -735,12 +821,13 @@ export const charmGlow = (at: number): Effect => ({
 export function gemBurst(gem: Gem, at: number, glow: number, x: number, y: number): Effect[] {
   const { size } = gems[gem];
   return [
-    { sheet: 'ring', width: 32, height: 32, frames: 6, x: x - 16, y: y - 16, at },
+    { sheet: 'ring', width: 32, height: 32, frames: 6, size: 2, x: x - 16, y: y - 16, at },
     {
       sheet: gemSheets[gem],
       width: size,
       height: size,
       frames: 1,
+      size: 2,
       x: x - Math.floor(size / 2),
       y: y - Math.floor(size / 2),
       at,
@@ -759,6 +846,8 @@ export const dogGuard = (at: number): Effect => ({
   width: 24,
   height: 26,
   frames: 6,
+  size: 2,
+  lasts: glowing,
   x: friendAt.x + 4,
   y: friendAt.y - 10,
   at,
@@ -875,23 +964,166 @@ export function foeMiddle(foe: Pick<Foe, 'big' | 'size'>): number {
   return foe.big ? foeAt(foe).x + foe.big.width / 2 : slimeAt.x + tile / 2;
 }
 
-/** A shield the monster holds up before it, glinting, while it has one. */
-export const shieldHeld: Effect = {
-  sheet: 'guard',
-  width: 24,
-  height: 26,
-  frames: 6,
-  x: slimeAt.x - 10,
-  y: slimeAt.y - 12,
-  at: 0,
-  lasts: Number.POSITIVE_INFINITY,
+/** A part of the stage, in its pixels: its top left corner and its size. */
+export interface Box {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
+/**
+ * How the fight's camera frames the duel, as the owner asked that one sees what goes on: at
+ * most `most` times enlarged, with room over every head for a sign (`overHead`), `margin`
+ * pixels to either side, and the plates at the stage's top (the hearts and the combo, as many
+ * of the stage's pixels as `plates` at its own size) left clear, as they stay where they are.
+ */
+export const framing = { most: 2, overHead: 16, margin: 2, plates: 18 } as const;
+
+/**
+ * Where the fight's camera looks while the sums come: close on the duel, so the heroes and the
+ * monster are drawn as large as the stage allows, with everyone in it: the hero whose turn it
+ * is, as far as they step back from a blow, those waiting behind, the friend dog and the pets'
+ * place at the heels if any player has a pet along, the monster however big it is drawn, a sign
+ * over each head, and what else the fight must keep in view (`keep`, as the mill wheel), all
+ * under the plates at the top. It is the same for the whole fight, so nothing moves while a sum
+ * waits.
+ */
+export function fightView(
+  foe: Pick<Foe, 'big' | 'size'>,
+  party: Pick<Party, 'bench' | 'pet' | 'friend'>,
+  keep: readonly Box[] = [],
+): View {
+  const { margin, most, plates } = framing;
+  const boxes = [...castBoxes(foe, party), ...keep];
+  const left = Math.min(...boxes.map((box) => box.x)) - margin;
+  const top = Math.min(...boxes.map((box) => box.y));
+  const right = Math.max(...boxes.map((box) => box.x + box.width)) + margin;
+  const bottom = Math.max(...boxes.map((box) => box.y + box.height));
+  const stage = { width: forest.columns * tile, height: forest.rows * tile };
+  const zoom = Math.max(
+    1,
+    Math.min(most, stage.width / (right - left), (stage.height - plates) / (bottom - top)),
+  );
+  return { x: (left + right) / 2, y: (top + bottom) / 2 - plates / 2 / zoom, zoom };
+}
+
+/**
+ * Where the fight's figures stand and act, in boxes: the hero whose turn it is, as far as they
+ * step back from a blow, with a sign over their head; the way between them and the monster,
+ * which it walks and runs; the monster however big it is drawn, a sign over it; those waiting
+ * behind; the friend dog; and the pets' place at the heels if any player has a pet along.
+ */
+export function castBoxes(
+  foe: Pick<Foe, 'big' | 'size'>,
+  party: Pick<Party, 'bench' | 'pet' | 'friend'>,
+): readonly Box[] {
+  const { friend, pets } = companionsAt(heroAt);
+  const size = foe.size ?? 1;
+  const width = (foe.big?.width ?? tile) * size;
+  const height = (foe.big?.height ?? tile) * size;
+  const feet = slimeAt.y + tile;
+  const { overHead } = framing;
+  const front = foeMiddle(foe) - width / 2;
+  const anyPet = party.pet !== undefined || party.bench.some((one) => one.pet !== undefined);
+  return [
+    {
+      x: heroAt.x - reach.clear,
+      y: heroAt.y - overHead,
+      width: tile + reach.clear,
+      height: tile + overHead,
+    },
+    { x: heroAt.x, y: heroAt.y, width: front - heroAt.x, height: tile },
+    { x: front, y: feet - height - overHead, width, height: height + overHead },
+    ...benchAt(party.bench.length)
+      .slice(0, party.bench.length)
+      .map((seat) => ({ ...seat, width: tile, height: tile })),
+    ...(anyPet ? [{ ...(pets[0] as Box), width: widestPet, height: tile }] : []),
+    ...(party.friend
+      ? [{ ...friend, width: party.friend.big.width, height: party.friend.big.height }]
+      : []),
+  ];
+}
+
+/** Whether two boxes overlap. */
+const overlap = (a: Box, b: Box) =>
+  a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
+
+/**
+ * How a fight's place stands behind its actors, so they stand out: what stands where they act
+ * is left out, and the rest drawn a little faded, `opacity` of itself.
+ */
+export const backdrop = { opacity: 0.6 } as const;
+
+/** A shadow on the ground under each figure in a fight: the pack's, faint. */
+export const shadowLook = { sheet: 'shadow', width: 12, height: 7, opacity: 0.3 } as const;
+
+/** The whole stage in the fight's camera, as at a victory, for the coins, flag and fireworks. */
+export const wholeClearing: View = {
+  x: (forest.columns * tile) / 2,
+  y: (forest.rows * tile) / 2,
+  zoom: 1,
 };
 
-/** How long the jammed mill wheel takes to turn a notch, in seconds. */
-export const notch = 0.4;
+/**
+ * The shield the monster holds up before it while it has one, with `left` of its pieces left:
+ * our own, a blue shield drawn twice its size, a crack in it for each piece broken off.
+ */
+export const shieldHeld = (left: number): Effect => ({
+  sheet: 'wardShield',
+  width: 20,
+  height: 24,
+  frames: 1,
+  size: 2,
+  from: { x: (shieldPieces - Math.max(1, left)) * 20, y: 0 },
+  x: slimeAt.x - 14,
+  y: slimeAt.y + tile - 24,
+  at: 0,
+  lasts: Number.POSITIVE_INFINITY,
+});
+
+/**
+ * Where the mill wheel stands in the silver dog's fight: beside the dog, in front of it, clear of
+ * the plates in the stage's top corners, so the dog, its stick and the wheel are seen together.
+ * The films keep it at the hall's back (`millAt` in `cave.ts`).
+ */
+export const wheelAt = { x: 118, y: 96 };
+
+/** The mill wheel in the fight, turning for good once it is free. */
+export const fightWheel: Effect = { ...millWheel, ...wheelAt };
+
+/** Where the stick is stuck in the wheel's spokes in the fight. */
+export const stuckAt = { x: wheelAt.x + 15, y: wheelAt.y + 8 };
+
+/**
+ * The wheel jammed by the stick in the fight: standing still on its first frame, the stick in
+ * its spokes, our own bright stick, so it is seen there.
+ */
+export const jammedWheel: readonly Effect[] = [
+  { ...fightWheel, frames: 1 },
+  {
+    sheet: 'brightStick',
+    width: 5,
+    height: 18,
+    frames: 1,
+    ...stuckAt,
+    at: 0,
+    lasts: Number.POSITIVE_INFINITY,
+  },
+];
+
+/** What of the stage the silver dog's fight keeps in view for the wheel. */
+export const wheelBox: Box = {
+  ...wheelAt,
+  width: millWheel.width,
+  height: millWheel.height,
+};
+
+/** How long the jammed mill wheel takes to turn a notch, in seconds: long enough to be seen. */
+export const notch = 0.7;
 
 /** The jammed mill wheel turning a notch as the heroes heave at it, from `at`. */
-export const wheelNotch = (at: number): Effect => ({ ...millWheel, at, lasts: notch });
+export const wheelNotch = (at: number): Effect => ({ ...fightWheel, at, lasts: notch });
 
 /** A glint on the stuck stick as the wheel jerks, from `at`; frames side by side. */
 export const stickGlint = (at: number): Effect => ({
@@ -899,20 +1131,21 @@ export const stickGlint = (at: number): Effect => ({
   width: 10,
   height: 8,
   frames: 7,
-  x: stickIn.x - 3,
-  y: stickIn.y + 4,
+  size: 2,
+  x: stuckAt.x - 3,
+  y: stuckAt.y + 4,
   at,
 });
 
 /** The stick flying out of the wheel as it comes free, landing before the silver dog. */
 export const stickFree = (at: number): Effect => ({
-  sheet: 'stick',
-  width: 3,
-  height: 16,
+  sheet: 'brightStick',
+  width: 5,
+  height: 18,
   frames: 1,
-  ...stickIn,
+  ...stuckAt,
   at,
-  arc: { dx: -6, dy: 52, height: 26, seconds: 0.8 },
+  arc: { dx: slimeAt.x - stuckAt.x - 4, dy: slimeAt.y - 2 - stuckAt.y, height: 30, seconds: 0.8 },
   lasts: 0.8,
 });
 
@@ -950,7 +1183,7 @@ export function clearing(
   const places = benchAt(party.bench.length);
   const { pets } = companionsAt(heroAt);
   // The bush holds from none to two berries, each with a cut.
-  const berryBush = { sheet: 'nature', cut: bushes[berries] as Cut, ...bushAt };
+  const berryBush = { sheet: 'berries', cut: bushes[berries] as Cut, ...bushAt, size: bushSize };
   const stand = {
     ...foeAt(foe),
     ...(foe.big ? { big: foe.big } : {}),
@@ -958,18 +1191,27 @@ export function clearing(
   };
   const place = sceneries[scenery];
   const setting = foe.ward ? foe.ward.stage(foe.ward.state, place) : place;
+  // The place's own things stand back from the actors; what the ward set there stays as it is.
+  const cast = castBoxes(foe, party);
+  const things = setting.things.flatMap((thing) => {
+    const kept = litLamps.things.includes(thing);
+    if (kept || !place.things.includes(thing)) return [thing];
+    const box = { x: thing.x, y: thing.y, width: thing.cut.width, height: thing.cut.height };
+    return cast.some((one) => overlap(one, box)) ? [] : [{ ...thing, ...backdrop }];
+  });
   return {
     ...forest,
     groundSheet: setting.groundSheet ?? forest.groundSheet,
     ground: setting.ground,
     ...(setting.light === undefined ? {} : { light: setting.light }),
-    things: [...setting.things, ...(foe.bush ? [berryBush] : [])],
+    things: [...things, ...(foe.bush ? [berryBush] : [])],
     figures: [
       ...party.bench.map((one, index) => ({
         sheet: one.hero,
         ...(places[index] as { x: number; y: number }),
         facing: 'right' as const,
         doing: 'standing' as const,
+        shadow: shadowLook,
         ...staging.bench?.[one.id],
       })),
       {
@@ -977,6 +1219,7 @@ export function clearing(
         ...heroAt,
         facing: 'right',
         doing: 'standing',
+        shadow: shadowLook,
         ...(party.held ? { held: party.held } : {}),
         ...staging.hero,
       },
@@ -985,6 +1228,7 @@ export function clearing(
         ...stand,
         facing: 'left',
         doing: foe.stands === true ? 'standing' : 'bouncing',
+        shadow: shadowLook,
         ...staging.monster,
       },
       ...(party.friend !== undefined
@@ -995,12 +1239,14 @@ export function clearing(
               big: party.friend.big,
               facing: 'right' as const,
               doing: 'standing' as const,
+              shadow: shadowLook,
               ...staging.companions?.friend,
             },
           ]
         : []),
       ...petsOut(staging, party).map(({ pet, doing }, index) => ({
         ...petFigure(pet, pets[index] as { x: number; y: number }, 'right'),
+        shadow: shadowLook,
         ...doing,
       })),
     ],

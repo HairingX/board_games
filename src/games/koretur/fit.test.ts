@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   answerFits,
-  card,
+  cards,
   exampleFits,
   isLong,
   linesOf,
@@ -9,11 +9,17 @@ import {
   openFits,
   questionHeight,
   questionLines,
+  sharedHeight,
   sizeOf,
   unknownIn,
   verdictHeight,
   widthOf,
+  type Card,
 } from './fit';
+
+/** A card of each size: the first measured. */
+const tall = cards.find((card) => card.size === 'tall') as Card;
+const low = cards.find((card) => card.size === 'low') as Card;
 
 const title = { before: 'Det rigtige svar er ', answer: 'hvalen', after: '.' };
 
@@ -38,23 +44,23 @@ describe('measuring the quiz card', () => {
     expect(sizeOf('Hvad siger en ko?')).toBe('l');
     expect(sizeOf('x'.repeat(60))).toBe('m');
     expect(sizeOf('x'.repeat(80))).toBe('s');
-    expect(questionLines('Hvad siger en ko?', 'tall')).toBe(1);
-    expect(questionHeight('Hvad siger en ko?', 'tall')).toBeCloseTo(16 + 6 + 28 * 1.2);
+    expect(questionLines('Hvad siger en ko?', tall)).toBe(1);
+    expect(questionHeight('Hvad siger en ko?', tall)).toBeCloseTo(16 + 6 + 28 * 1.2);
   });
 
   it('sets choices long when one does not fit a line on a narrow phone', () => {
     expect(isLong(['hvalen', 'hajen', 'laksen'])).toBe(false);
     const long = 'fordi Jorden er nærmere Solen om sommeren';
     expect(isLong(['hvalen', long, 'laksen'])).toBe(true);
-    expect(longLines(long, 'low')).toBe(2);
+    expect(longLines(long, low)).toBe(2);
   });
 
   it('fits an open question, its answer and the others counted right', () => {
-    expect(openFits('Hvad siger en ko?', 'low')).toBe(true);
-    expect(openFits('Hvad siger en ko? '.repeat(6), 'low')).toBe(false);
-    expect(answerFits('en hund', 'også: vovse', 'tall')).toBe(true);
-    expect(answerFits('en meget lang hund', '', 'tall')).toBe(false);
-    expect(answerFits('ko', 'også: '.repeat(20), 'tall')).toBe(false);
+    expect(openFits('Hvad siger en ko?', low)).toBe(true);
+    expect(openFits('Hvad siger en ko? '.repeat(20), low)).toBe(false);
+    expect(answerFits('en hund', 'også: vovse', tall)).toBe(true);
+    expect(answerFits('en meget lang hund', '', tall)).toBe(false);
+    expect(answerFits('ko', 'også: '.repeat(20), tall)).toBe(false);
   });
 
   it('fits a level’s example on its line', () => {
@@ -68,19 +74,58 @@ describe('measuring the quiz card', () => {
       title,
       undefined,
       'Vidste du?',
-      'tall',
+      tall,
     );
-    expect(plain).toBeGreaterThanOrEqual(card.tall.mark);
+    expect(plain).toBeGreaterThanOrEqual(tall.mark);
     const fact = 'Hvalen ånder med lunger og giver sine unger mælk.';
-    const withFact = verdictHeight(
-      'Hvilket dyr er et pattedyr?',
-      title,
-      fact,
-      'Vidste du?',
-      'tall',
-    );
+    const withFact = verdictHeight('Hvilket dyr er et pattedyr?', title, fact, 'Vidste du?', tall);
     expect(withFact).toBeGreaterThan(plain ?? Infinity);
     const long = 'Hvilket dyr er et pattedyr? '.repeat(4);
-    expect(verdictHeight(long, title, fact, 'Vidste du?', 'low')).toBeNull();
+    expect(verdictHeight(long, title, fact, 'Vidste du?', low)).toBeNull();
+  });
+
+  it('measures the whole car’s card shown: a number, its unit, the margin and the fact', () => {
+    const asked = 'Hvor mange ben har en edderkop?';
+    const year = sharedHeight(
+      asked,
+      { number: true, unit: false },
+      '',
+      undefined,
+      'Vidste du?',
+      low,
+    );
+    const unit = sharedHeight(
+      asked,
+      { number: true, unit: true },
+      '',
+      undefined,
+      'Vidste du?',
+      low,
+    );
+    expect(unit).toBeCloseTo((year ?? 0) + 2 + low.shared.unit);
+    const near = sharedHeight(
+      asked,
+      { number: true, unit: true },
+      'inden for 2 er rigtigt',
+      'Edderkopper er ikke insekter.',
+      'Vidste du?',
+      low,
+    );
+    expect(near).toBeGreaterThan(unit ?? Infinity);
+    const words = sharedHeight(asked, { number: false, title }, '', undefined, 'Vidste du?', tall);
+    expect(words).toBeGreaterThan(0);
+    expect(
+      sharedHeight(asked.repeat(5), { number: false, title }, '', undefined, 'Vidste du?', tall),
+    ).toBeNull();
+  });
+
+  it('measures every phone from 360 px wide, installed and in the browser, at both sizes', () => {
+    const widths = cards.map((card) => card.room.width);
+    expect(Math.min(...widths)).toBeLessThan(widths.find((width) => width > 300) ?? 0);
+    expect(cards.some((card) => card.phone.includes('360'))).toBe(true);
+    for (const card of cards) {
+      expect(card.room.height, card.phone).toBeGreaterThan(0);
+      expect(card.choice.width, card.phone).toBeLessThan(card.room.width);
+    }
   });
 });

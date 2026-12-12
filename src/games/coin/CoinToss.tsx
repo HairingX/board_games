@@ -89,7 +89,7 @@ export function CoinToss({ about, tosses, onChange, sound = defaultSound, random
   const air = { duration: seconds, times: [0, lands / 2, lands, (lands + 1) / 2, 1] };
 
   return (
-    <section className="coin-game play-screen">
+    <section className="coin-game play-screen play-fit">
       <GameHeader
         title={<GameName about={about} />}
         aside={levels && <SoundMenu settings={levels} onChange={setLevels} music={false} />}

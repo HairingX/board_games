@@ -1,21 +1,33 @@
 import { describe, expect, it } from 'vitest';
 import { stageSize } from '../../lib/scene/scene';
 import {
+  backdrop,
   benchAt,
+  castBoxes,
   clearing,
   coinSpots,
+  fightView,
   foeAt,
   foeMiddle,
   foeShift,
+  framing,
+  groundWave,
   heroAt,
+  impactAt,
+  pebbleFlick,
+  reach,
+  shadowLook,
   slimeAt,
   spotsClearOf,
+  wholeClearing,
+  type Box,
   type Staging,
 } from './clearing';
 import { games } from '../../lib/games';
 import { sceneries } from './lands';
 import { companionsAt, dogs } from './companions';
 import { petFigure } from './pets';
+import { giantSlime } from './monsters';
 
 describe('the clearing', () => {
   it('stands the heroes waiting behind the one whose turn it is, apart and on the stage', () => {
@@ -132,14 +144,30 @@ describe('the clearing', () => {
     // While the sums come, the horse alone, at its player's hero's heels, stepping with them.
     const step = { acts: [{ kind: 'step', at: 1, from: { x: -20, y: 0 } }] } as const;
     expect(petsIn({ companions: { pet: step } })).toEqual([
-      { ...petFigure('hest', pets[0] as { x: number; y: number }, 'right'), ...step },
+      {
+        ...petFigure('hest', pets[0] as { x: number; y: number }, 'right'),
+        shadow: shadowLook,
+        ...step,
+      },
     ]);
     // At a victory, every pet out, the waiting players' in their order, one with none left out.
     const cheer = { acts: [{ kind: 'cheer', at: 3 }] } as const;
     expect(petsIn({ companions: { pet: cheer, mille: cheer, far: cheer, mor: cheer } })).toEqual([
-      { ...petFigure('hest', pets[0] as { x: number; y: number }, 'right'), ...cheer },
-      { ...petFigure('hamster', pets[1] as { x: number; y: number }, 'right'), ...cheer },
-      { ...petFigure('dino', pets[2] as { x: number; y: number }, 'right'), ...cheer },
+      {
+        ...petFigure('hest', pets[0] as { x: number; y: number }, 'right'),
+        shadow: shadowLook,
+        ...cheer,
+      },
+      {
+        ...petFigure('hamster', pets[1] as { x: number; y: number }, 'right'),
+        shadow: shadowLook,
+        ...cheer,
+      },
+      {
+        ...petFigure('dino', pets[2] as { x: number; y: number }, 'right'),
+        shadow: shadowLook,
+        ...cheer,
+      },
     ]);
     // With no pet along, the one whose turn it is stands alone.
     expect(petsIn({}).map((one) => one.sheet)).toEqual(['pet-hest']);
@@ -148,5 +176,108 @@ describe('the clearing', () => {
         one.sheet.startsWith('pet-'),
       ),
     ).toBe(false);
+  });
+});
+
+describe('the fight’s camera', () => {
+  const alone = { bench: [] } as const;
+  const slime = { big: undefined, size: undefined };
+  /** What a view shows of the stage, under the plates at its top. */
+  const shown = (view: { x: number; y: number; zoom: number }) => ({
+    left: view.x - 80 / view.zoom,
+    right: view.x + 80 / view.zoom,
+    top: view.y - 72 / view.zoom + framing.plates / view.zoom,
+    bottom: view.y + 72 / view.zoom,
+  });
+  const inView = (view: ReturnType<typeof fightView>, boxes: readonly Box[]) => {
+    const area = shown(view);
+    for (const box of boxes) {
+      expect(box.x).toBeGreaterThanOrEqual(area.left - 1e-9);
+      expect(box.x + box.width).toBeLessThanOrEqual(area.right + 1e-9);
+      expect(box.y).toBeGreaterThanOrEqual(area.top - 1e-9);
+      expect(box.y + box.height).toBeLessThanOrEqual(area.bottom + 1e-9);
+    }
+  };
+
+  it('frames the duel close, everyone in it under the plates, wider for more', () => {
+    // A child alone against a slime: drawn half again as large, at least.
+    const close = fightView(slime, alone);
+    expect(close.zoom).toBeGreaterThanOrEqual(1.5);
+    expect(close.zoom).toBeLessThanOrEqual(framing.most);
+    inView(close, castBoxes(slime, alone));
+    // Alone, no one waits behind, so the camera keeps no room for them.
+    expect(castBoxes(slime, alone)).toHaveLength(3);
+    // Four players with pets and the friend dog, and a monster drawn big: wider, all in view.
+    const party = {
+      bench: [
+        { id: 'a', hero: 'Monkey', pet: 'hamster' },
+        { id: 'b', hero: 'Samurai' },
+        { id: 'c', hero: 'Eskimo' },
+      ],
+      pet: 'hest',
+      friend: dogs.copper,
+    } as const;
+    const giant = { big: giantSlime.big, size: undefined };
+    const wide = fightView(giant, party);
+    expect(wide.zoom).toBeLessThan(close.zoom);
+    expect(wide.zoom).toBeGreaterThanOrEqual(1);
+    inView(wide, castBoxes(giant, party));
+    // What a ward keeps in view, too.
+    const corner = { x: 130, y: 110, width: 28, height: 30 };
+    inView(fightView(slime, alone, [corner]), [corner]);
+    // The whole stage, as at a victory.
+    expect(wholeClearing).toEqual({ x: 80, y: 72, zoom: 1 });
+  });
+
+  it('keeps the hero in view as they step back from a blow out of the ground', () => {
+    const [hero] = castBoxes(slime, alone);
+    expect(hero?.x).toBe(heroAt.x - reach.clear);
+  });
+
+  it('leaves out what stands where the actors act, fades the rest, and shadows each figure', () => {
+    const scene = clearing(
+      {},
+      { front: 'Knight', bench: [] },
+      { look: 'slime', bush: false },
+      1,
+      'meadow',
+    );
+    const cast = castBoxes(slime, alone);
+    for (const thing of scene.things) {
+      expect(thing.opacity).toBe(backdrop.opacity);
+      const box = { x: thing.x, y: thing.y, width: thing.cut.width, height: thing.cut.height };
+      expect(
+        cast.some(
+          (one) =>
+            one.x < box.x + box.width &&
+            box.x < one.x + one.width &&
+            one.y < box.y + box.height &&
+            box.y < one.y + one.height,
+        ),
+      ).toBe(false);
+    }
+    expect(scene.figures.every((figure) => figure.shadow === shadowLook)).toBe(true);
+  });
+});
+
+describe('what lands where it happens', () => {
+  it('bursts a star where a stroke lands, its middle where it is told', () => {
+    expect(impactAt(2, 100, 80)).toMatchObject({ sheet: 'impact', x: 88, y: 68, at: 2 });
+  });
+
+  it('runs what comes up out of the ground along it from the monster to the hero first', () => {
+    const eruption = { sheet: 'spikes', width: 16, height: 16, frames: 4, x: 40, y: 80, at: 3 };
+    const wave = groundWave(eruption, 2, 100);
+    expect(wave).toMatchObject({ sheet: 'spikes', frames: 1, x: 92, at: 2, lasts: 1 });
+    // It ends where the eruption comes up, as it does.
+    expect(wave.x + (wave.arc?.dx ?? 0)).toBe(eruption.x);
+    expect(wave.arc?.seconds).toBe(1);
+  });
+
+  it('flicks a pebble that lands on the hero as the half heart is lost', () => {
+    const pebble = pebbleFlick(5);
+    expect(pebble.at + (pebble.lasts ?? 0)).toBeCloseTo(5);
+    expect(pebble.x + (pebble.arc?.dx ?? 0)).toBeLessThan(heroAt.x + 16);
+    expect(pebble.x + (pebble.arc?.dx ?? 0)).toBeGreaterThan(heroAt.x - 16);
   });
 });

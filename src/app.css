@@ -212,6 +212,8 @@
 
   /* Touch targets: the least a finger needs, and a main button. */
   --touch: 44px;
+  /* The players' pill under a game's name, and what stands beside it on that line. */
+  --header-pill: 34px;
   /* The icons' sizes (src/ui/Icon.tsx): small beside text, as usual, and large on their own. */
   --icon-sm: 20px;
   --icon: 24px;
@@ -230,7 +232,8 @@
   /* The tinderbox's flame flickering through its six frames, in a dialog box or a title card. */
   --duration-tinder: 430ms;
   /* How long the lives a stroke took float up over the monster. */
-  --duration-damage: 1000ms;
+  --duration-damage: 1400ms;
+  --duration-smart: 1400ms;
   /* How long a coin takes to turn once, lying to be picked up, and to fly up to the purse. */
   --duration-coin-spin: 600ms;
   --duration-coin-fly: 650ms;
@@ -307,6 +310,13 @@
   --pixel-spark-light: #a48ae8;
   --pixel-spark-dark: #43307e;
   --pixel-fuse: #d9a066;
+  /*
+   * The ground of each land, as its map's floor, under a chest or a crystal rock, so they stand
+   * on the land and never float in the dark.
+   */
+  --pixel-ground-forest: #74a334;
+  --pixel-ground-cave: #b3957f;
+  --pixel-ground-deep: #4e484a;
   /*
    * Gold, for coins, prices, seals and a chapter's number, in the light tone of the pack's
    * coin; never for an answer.
@@ -536,6 +546,25 @@ a {
   flex-direction: column;
   gap: var(--space-4);
   min-height: var(--play-height);
+}
+
+/*
+ * A game's own screen that fills the phone's height exactly, as the coin's, Meyer's and the
+ * quiz's tables. The game's frame around it is then a size container named `play`, as high as
+ * the screen: a screen's layout follows the room it has, the phone's height less its safe areas
+ * and the page's padding, never the phone's whole height, which counts the status bar, the home
+ * indicator and a browser's bars alike. A screen steps its sizes down with
+ * `@container play (max-height: 664px)` (a query cannot read a custom property, so the number
+ * is written where it is used): the room of a phone 700 px high with no safe areas, as the
+ * screens were drawn for, and the floor of the tall sizes on every phone.
+ */
+.play-fit {
+  height: var(--play-height);
+}
+
+.game:has(.play-fit) {
+  container: play / size;
+  height: var(--play-height);
 }
 
 .play-actions {
