@@ -10,6 +10,7 @@ import { placeSheets, sceneries } from './lands';
 import { heroSheets, type Hero } from './heroes';
 import type { Lighter } from './gnister';
 import rocket from './rocket.png';
+import tinderbox from './drawn/tinderbox-still.png';
 
 /*
  * Gnister's spark tunnel, under the hollow tree: drawn once from the cave land's places (its
@@ -41,8 +42,8 @@ export const tunnelSheets = {
 /** The jar the players fill with sparks together, drawn large at the end of a game. */
 export const jarPicture = jar;
 
-/** What lights the fuse, as drawn: flint, or until chapter 4 draws the tinderbox, its flame. */
-export const lighterPictures: Readonly<Record<Lighter, string>> = { flint, tinderbox: flame };
+/** What lights the fuse, as drawn: flint, or the tinderbox, the films' box with its flame. */
+export const lighterPictures: Readonly<Record<Lighter, string>> = { flint, tinderbox };
 
 /** Where the hero runs: the top of their frame, and where each stretch begins. */
 export const runY = 66;

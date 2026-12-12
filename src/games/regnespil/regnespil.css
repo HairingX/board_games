@@ -1205,7 +1205,8 @@
 
 /*
  * A picture in a dialog box, made of parts cut from their sheets and drawn larger, every pixel
- * sharp; dark, as a shape still to come; popping up in turn where the box shows them so.
+ * sharp; popping up in turn where the box shows them so; a picture of several frames, as the
+ * tinderbox's flame, flickering through them.
  */
 .rs-bubble-picture {
   position: relative;
@@ -1219,13 +1220,21 @@
   image-rendering: pixelated;
 }
 
-.rs-bubble-picture[data-dark='true'] {
-  filter: brightness(0);
-}
-
 .rs-bubble-picture[data-reveal='true'],
 .rs-bubble-arrow[data-reveal='true'] {
   animation: rs-pop var(--duration-reveal) var(--ease-spring) both;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .rs-bubble-picture:not([data-frames='1']) .rs-bubble-part {
+    animation: rs-dialog-flicker var(--duration-tinder) steps(6) infinite;
+  }
+}
+
+@keyframes rs-dialog-flicker {
+  to {
+    background-position-x: var(--flicker-to);
+  }
 }
 
 @keyframes rs-pop {
@@ -1243,8 +1252,6 @@
 /* An arrow between a bubble's pictures, drawn plainly, pointing down into something. */
 .rs-bubble-arrow {
   flex-shrink: 0;
-  width: calc(var(--px) * 9);
-  height: calc(var(--px) * 12);
   background: var(--pixel-ink);
   clip-path: polygon(30% 0, 70% 0, 70% 50%, 100% 50%, 50% 100%, 0 50%, 30% 50%);
 }
@@ -1255,40 +1262,69 @@
 }
 
 /*
- * A dialog box at the foot of the film's screen, as games tell what is said: the speaker's
- * portrait in a frame, and the pictures of what they mean, large.
+ * Under the stage, in the dark: the dialog box and the words, centred with the stage. The box's
+ * room is kept for the whole of a film that has one, so the stage never moves as it comes and
+ * goes.
+ */
+.rs-film-room {
+  display: grid;
+  flex-shrink: 0;
+  gap: var(--space-2);
+  width: 100%;
+  max-width: var(--content-width);
+  margin: var(--space-2) auto auto;
+  padding: 0 var(--space-4);
+}
+
+/*
+ * A dialog box, as games tell what is said: paper with an ink frame, the speaker's portrait,
+ * and the pictures of what they mean, as large as the box allows. Hidden while no one speaks.
  */
 .rs-dialog {
-  position: absolute;
-  right: calc(var(--px) * 4);
-  bottom: calc(var(--px) * 4);
-  left: calc(var(--px) * 4);
   display: flex;
-  gap: calc(var(--px) * 4);
+  gap: var(--space-3);
   align-items: center;
-  padding: calc(var(--px) * 3);
+  height: var(--pixel-dialog-height);
+  padding: var(--space-2);
   background: var(--pixel-page);
-  border: calc(var(--px) * 1) solid var(--pixel-ink);
-  border-radius: calc(var(--px) * 3);
-  box-shadow: 0 calc(var(--px) * 1) 0 var(--pixel-ink);
+  border: 3px solid var(--pixel-ink);
+  border-radius: var(--radius-sm);
+  box-shadow: 0 3px 0 var(--pixel-ink);
+}
+
+.rs-dialog[data-showing='false'] {
+  visibility: hidden;
 }
 
 .rs-dialog-face {
   flex-shrink: 0;
-  width: calc(var(--px) * 38);
-  height: calc(var(--px) * 38);
+  overflow: hidden;
+  border: 2px solid var(--pixel-ink);
+  border-radius: var(--radius-sm);
+  box-sizing: content-box;
+}
+
+.rs-dialog-face img {
+  display: block;
+  width: 100%;
+  height: 100%;
   image-rendering: pixelated;
-  border: calc(var(--px) * 1) solid var(--pixel-ink);
-  border-radius: calc(var(--px) * 2);
 }
 
 .rs-dialog-pictures {
   display: flex;
   flex: 1;
-  gap: calc(var(--px) * 4);
+  align-self: stretch;
   align-items: center;
   justify-content: center;
+  min-width: 0;
   margin: 0;
+}
+
+.rs-dialog-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 /*
@@ -1314,19 +1350,28 @@
   align-items: flex-end;
 }
 
-/* The boss still to meet: its sprite's first frame as a dark shape, nothing of it showing. */
+/*
+ * The boss still to meet: a story dog dimmed with its eyes lit, as the films show the dogs to
+ * come; any other boss its sprite's first frame as a dark shape, nothing of it showing.
+ */
 .rs-title-boss {
   background: var(--pixel-shape);
   mask-repeat: no-repeat;
   mask-position: 0 0;
 }
 
-.rs-title-flame {
-  width: calc(var(--px) * 24);
-  height: calc(var(--px) * 36);
+.rs-title-boss[data-dim='true'] {
+  background-color: transparent;
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+  image-rendering: pixelated;
+}
+
+/* The tinderbox, the one picture of it everywhere, its flame flickering. */
+.rs-title-tinderbox {
   image-rendering: pixelated;
   background-repeat: no-repeat;
-  background-size: calc(var(--px) * 288) 100%;
+  background-size: auto 100%;
 }
 
 .rs-title-pips {
@@ -1382,8 +1427,8 @@
     animation: rs-title-show var(--title-time) ease-in-out both;
   }
 
-  .rs-title-flame {
-    animation: rs-flicker var(--flame-time) steps(12) infinite;
+  .rs-title-tinderbox {
+    animation: rs-flicker var(--duration-tinder) steps(6) infinite;
   }
 
   .rs-title-pips [data-pip='now'] {
@@ -1405,7 +1450,7 @@
 
 @keyframes rs-flicker {
   to {
-    background-position-x: calc(var(--px) * -288);
+    background-position-x: var(--tinderbox-to);
   }
 }
 
@@ -1415,9 +1460,9 @@
   }
 }
 
-/* The film is shown as at the cinema: the stage in the middle of the dark. */
+/* The film is shown as at the cinema: the stage and what is under it in the middle of the dark. */
 .rs-film .rs-stage {
-  margin-block: auto;
+  margin-block: auto 0;
 }
 
 /* The way to skip the film: quiet, at the top, among the header's buttons. */
@@ -3495,21 +3540,10 @@ img.rs-art {
   transform: translateX(-50%);
 }
 
-/*
- * The films' words, under the stage in the dark, a line a shot, the stage and its words
- * centred together; two lines' room kept, so the stage stays put from shot to shot.
- */
-.rs-film .rs-stage:has(+ .rs-film-words) {
-  margin-bottom: 0;
-}
-
+/* The films' words, under the stage in the dark, a line a shot, two lines' room kept. */
 .rs-film-words {
-  flex-shrink: 0;
-  width: 100%;
-  max-width: var(--content-width);
-  min-height: calc(2lh + var(--space-3));
-  margin: 0 auto auto;
-  padding: 0 var(--space-4);
+  min-height: calc(2lh + var(--space-1));
+  margin: 0;
   font-size: var(--pixel-text-button);
   line-height: 1.35;
   text-align: center;

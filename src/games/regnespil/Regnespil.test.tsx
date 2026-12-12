@@ -402,9 +402,9 @@ describe('Regnespil', () => {
 
   it('goes on with a film at the shot it was left on, without its title card', async () => {
     await saves.write(journeyKey, startJourney(3));
-    await saves.write(filmKey, { film: '3/hund/film', shot: 2 });
+    await saves.write(filmKey, { film: '3/hund/film', shot: 3 });
     const { music } = open([adventurePlace]);
-    expect(await screen.findByText(/Men tre hunde vogter det/)).toBeInTheDocument();
+    expect(await screen.findByText(/Men tre hunde vogter fyrtøjet/)).toBeInTheDocument();
     expect(screen.queryByText('Kobberhunden')).not.toBeInTheDocument();
     expect(music.mock.calls).toEqual([[pieces.begins.url, pieces.begins.gain]]);
   });
@@ -432,7 +432,7 @@ describe('Regnespil', () => {
     await saves.write(journeyKey, startJourney(3));
     await saves.write(filmKey, { film: '3/hund/film', shot: prologue.length - 2 });
     const { music } = open([adventurePlace]);
-    expect(await screen.findByText(/Det bliver stille/)).toBeInTheDocument();
+    expect(await screen.findByText(/Det rasler i græsset/)).toBeInTheDocument();
     expect(
       await screen.findByText(/Kobberhunden med øjne/, {}, { timeout: 3000 }),
     ).toBeInTheDocument();

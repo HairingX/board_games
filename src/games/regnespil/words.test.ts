@@ -50,8 +50,11 @@ const stringsOf = (messages: object): string[] =>
 /** The pixel screens' sizes in px: `--pixel-text-label` and `--pixel-text-button`. */
 const label = 18;
 const button = 22;
-/** The film's words, under the stage on a 375 px phone, inside a gutter of `--space-4`. */
-const filmWidth = 375 - 2 * 16;
+/**
+ * The film's words, under the stage on the narrowest phone the films are judged on, an Android
+ * phone 360 px wide, inside a gutter of `--space-4`.
+ */
+const filmWidth = 360 - 2 * 16;
 /**
  * The fight's words, on one line at the stage's foot, inside its plate's padding of `--space-3`,
  * on the stage as small as a 375 px phone draws it, the low phone's or the installed app's.
