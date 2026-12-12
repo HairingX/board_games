@@ -1,6 +1,7 @@
 # Regnespil: the rules ("?") and the words ("Aa")
 
-**Approved (owner, December 2026: "Ja til alle"), every recommendation in section 12 accepted.**
+**Approved (owner, December 2026: "Ja til alle"), every recommendation in section 12 accepted.
+Built (December 2026), with the deviations in section 14.**
 A design for the owner to approve before anything is built. It works out the owner's old
 decision (`CLAUDE.md`, "Art, sound and music"): the adventure tells its story with pictures and
 sound, so it works for a child who cannot read; "text is an extra layer: an 'Aa' button in the
@@ -323,7 +324,7 @@ møder I i kapitel 2."
 
 1. **Lige nu** (at the rock).
 2. **Krystalstenen.** Picture: the rock. "Et monster med en blå krystal [the map's mark] på
-   kortet efterlader en sten. Det gør et monster bag en ?-vej også." "Tryk på stenen, og vælg én
+   kortet efterlader en sten. Et monster bag et ? gør det også." "Tryk på stenen, og vælg én
    krystal af tre."
 3. **Bæltet.** Picture: three gems on the team's plate. "I kan bære tre krystaller. Er bæltet
    fuldt, kan I bytte én ud." "En krystal virker én gang, helt af sig selv. I skal ikke trykke
@@ -405,35 +406,35 @@ little to a child, so this design proposes its `does` becomes the line above, in
   the screen readers' longer `film.shots` (`t.film.lines`, keyed by `Telling`). The title card
   already has its words. Drafts, Danish:
 
-| Shot        | Line                                                              |
-| ----------- | ----------------------------------------------------------------- |
-| `road`      | Heltene går gennem skoven. De møder en venlig gammel kone.        |
-| `quest`     | Konen peger på det hule træ. Nede i hullet ligger et fyrtøj.      |
-| `dogs`      | Men tre hunde vogter det. Den ene er større end den anden.        |
-| `treats`    | Giv en hund en godbid, så bliver den din ven.                     |
-| `leave`     | Konen humper hjem med sin stok. Vaskebjørnen piler efter.         |
-| `bark`      | Så bliver det stille … Vov!                                       |
-| `dog`       | Kobberhunden springer frem. Den er sur og knurrer.                |
-| `tree`      | Ved det hule træ gør hunden. Nede i mørket lyser to øjne.         |
-| `down`      | Heltene hopper ned i hullet, én efter én. Hunden med!             |
-| `land`      | Bum! Heltene lander i en mørk hule under træet.                   |
-| `wheel`     | Bag et møllehjul lyser to store øjne.                             |
-| `bat`       | En flagermus vågner. Den er sur.                                  |
-| `fetch`     | Sølvhunden har fået sin pind igen. Den er glad!                   |
-| `gold`      | Længere nede venter guldhunden, den største af dem alle.          |
-| `washed`    | Bækken stiger. Vandet skyller heltene af sted.                    |
-| `back`      | Plask! Heltene er tilbage ved vejkrydset. Skatten har de endnu.   |
-| `fall`      | Et gammelt træ vælter. Heltene triller ned ad bakken.             |
-| `tumbled`   | Bump! Tilbage ved vejkrydset. Træet ligger nu over vejen.         |
-| `rest`      | Heltene sover ved bålet.                                          |
-| `rested`    | Om morgenen har de alle deres hjerter igen.                       |
-| `stairs`    | Sølvhunden vinker farvel. Heltene går ned i store haller af sten. |
-| `glow`      | Langt inde lyser to øjne, store som Rundetårn.                    |
-| `squeak`    | En sur mus kommer pilende.                                        |
-| `calm`      | Alle lygter brænder. Guldhunden er ikke bange mere.               |
-| `tinderbox` | Langt fremme brænder fyrtøjets lille flamme.                      |
-| `lever`     | Hunden træder på et håndtag. Gulvet vipper, og wiii!              |
-| `slid`      | Bump! Tilbage ved vejkrydset. En sten lukker rutsjebanen.         |
+| Shot        | Line                                                         |
+| ----------- | ------------------------------------------------------------ |
+| `road`      | Heltene går gennem skoven. De møder en venlig gammel kone.   |
+| `quest`     | Konen peger på det hule træ. Nede i hullet ligger et fyrtøj. |
+| `dogs`      | Men tre hunde vogter det. Den ene er større end den anden.   |
+| `treats`    | Giv en hund en godbid, så bliver den din ven.                |
+| `leave`     | Konen humper hjem med sin stok. Vaskebjørnen piler efter.    |
+| `bark`      | Så bliver det stille … Vov!                                  |
+| `dog`       | Kobberhunden springer frem. Den er sur og knurrer.           |
+| `tree`      | Ved det hule træ gør hunden. Nede i mørket lyser to øjne.    |
+| `down`      | Heltene hopper ned i hullet, én efter én. Hunden med!        |
+| `land`      | Bum! Heltene lander i en mørk hule under træet.              |
+| `wheel`     | Bag et møllehjul lyser to store øjne.                        |
+| `bat`       | En flagermus vågner. Den er sur.                             |
+| `fetch`     | Sølvhunden har fået sin pind igen. Den er glad!              |
+| `gold`      | Længere nede venter guldhunden, den største af alle.         |
+| `washed`    | Bækken stiger. Vandet skyller heltene af sted.               |
+| `back`      | Plask! Tilbage ved vejkrydset. Skatten har de endnu.         |
+| `fall`      | Et gammelt træ vælter. Heltene triller ned ad bakken.        |
+| `tumbled`   | Bump! Tilbage ved vejkrydset. Træet ligger nu over vejen.    |
+| `rest`      | Heltene sover ved bålet.                                     |
+| `rested`    | Om morgenen har de alle deres hjerter igen.                  |
+| `stairs`    | Sølvhunden vinker farvel. Heltene går ned i haller af sten.  |
+| `glow`      | Langt inde lyser to øjne, store som Rundetårn.               |
+| `squeak`    | En sur mus kommer pilende.                                   |
+| `calm`      | Alle lygter brænder. Guldhunden er ikke bange mere.          |
+| `tinderbox` | Langt fremme brænder fyrtøjets lille flamme.                 |
+| `lever`     | Hunden træder på et håndtag. Gulvet vipper, og wiii!         |
+| `slid`      | Bump! Tilbage ved vejkrydset. En sten lukker rutsjebanen.    |
 
 - **Time to read:** with words on, a shot lasts at least as long as its line takes to read:
   1.5 s and 0.6 s a word (`motionTokens.film.read`, about what a reader of eight manages), so a
@@ -686,6 +687,44 @@ holding it to the pixel look and section F. Their findings, and what was done.
    "close".** Outside this design, and noted for the owner's next look at colours; _not taken
    here._
 
+## 14. As built
+
+Built in December 2026 as approved, with these deviations, each where the design did not foresee
+a detail of the code or where a measurement disagreed with a draft:
+
+1. **Lines measured, and shortened.** `words.test.ts` measures every film line in Andika at
+   22 px in 343 px, and every fight line at 18 px bold on the stage as the low phone draws it
+   (240 px less the plate's padding of `--space-3` each side: 216 px, not 224). Seven film lines
+   took three lines and were shortened (`gold`, `back` and `stairs` in Danish; `road`, `tree`,
+   `back` and `stairs` in English, as in the tables above), and the sniff's line is "Hunden
+   snusede ét væk!" ("The dog sniffed!"). The chapters' checklist asks every shot's line in
+   every language, at most twelve words, and every ward's picture and words.
+2. **No quiet ink.** `--pixel-page-quiet` was not added: the book hides what the party has not
+   reached rather than marking it "Fra kapitel 2", so no quiet line stands on its paper. The
+   pairs added to `contrast.test.ts` are ink on `--pixel-page`, and `--pixel-text` and
+   `--pixel-page` on `--pixel-ink` (the fight's words and "Lige nu"'s label).
+3. **The way back from the chapter's end and the setup** is a plain "Tilbage", as neither is a
+   screen with a picture of its own to name.
+4. **The pedlar's "?" opens at Kortet**, as he is met on the road; the shop's own opens at
+   Butikken.
+5. **"?" waits at a chest, the crystal rock and the chapter's end once a choice is taken**, as
+   the screen gives way a moment later, as it waits on the map while the heroes walk.
+6. **The fight's line** stays until the next answer is chosen (or "Prøv igen"), rather than for
+   a set time, so it is there for the whole of the sum it speaks of.
+7. **The pace** keeps the time thought before the book was opened and drops only the time read,
+   so a slow sum is still a slow sum.
+8. **The cards' numbers** (what close and far cost at each difficulty, the fuse's fizzle) are
+   written in the cards, with the difficulty's face beside them (`led` on a card), and
+   `rules.test.ts` checks them against `difficultyRules`, `fizzle` and `untimedSums`.
+9. **The crystal rock's card** says "Et monster bag et ? gør det også", as "?-vej" broke after
+   its hyphen on a phone; in English "? road" is held together by a no-break space.
+10. **The map's bag** stands `--space-2` in from the map's view, as the team's plate does. On a
+    phone whose pixels do not divide 375 px by 160 (a density of 2: the map is 320 px wide) both
+    plates stand partly over the dark beside the map; on an iPhone (density 3) the map is 373 px
+    and they sit on it.
+11. **The guard charm's picture** is `Counter.png` everywhere it is shown (the chooser, the
+    team's plate, the book).
+
 ## Appendix: the English words
 
 The same cards in English, for `t.rules` in the English messages. "Lige nu" is "Right now".
@@ -755,19 +794,19 @@ The same cards in English, for `t.rules` in the English messages. "Lige nu" is "
   adventure." "At level 1 there is no fuse: ten sums at your own pace." Best and jar: "Your best
   for each level is kept." "All your sparks go into your shared jar." "No coins here: it is for
   fun."
-- **The films' lines**, in the order of the Danish table: "The heroes walk through the forest.
+- **The films' lines**, in the order of the Danish table: "The heroes walk in the forest.
   They meet a kind old woman." "She points at the hollow tree. Down the hole lies a tinderbox."
   "But three dogs guard it, each bigger than the last." "Give a dog a treat, and it becomes your
   friend." "She hobbles home with her stick. The raccoon scurries after." "Then it goes quiet …
-  Woof!" "The copper dog leaps out. It is cross and growls." "By the hollow tree the dog barks.
-  Down in the dark, two eyes shine." "The heroes jump down the hole, one by one. The dog too!"
+  Woof!" "The copper dog leaps out. It is cross and growls." "At the hollow tree the dog barks.
+  Eyes shine in the dark." "The heroes jump down the hole, one by one. The dog too!"
   "Bump! The heroes land in a dark cave under the tree." "Behind a mill wheel shine two great
   eyes." "A bat wakes up. It is cross." "The silver dog has its stick back. It is happy!"
   "Further down waits the gold dog, the biggest of them all." "The stream rises. The water
-  sweeps the heroes away." "Splash! The heroes are back at the fork. They still have the
+  sweeps the heroes away." "Splash! Back at the fork. They still have the
   treasure." "An old tree falls. The heroes tumble down the hill." "Bump! Back at the fork. The
   tree now lies across the road." "The heroes sleep by the campfire." "In the morning they have
-  all their hearts again." "The silver dog waves goodbye. The heroes go down into halls of stone." "Far inside shine two eyes as big as a round tower." "A cross mouse comes scurrying."
+  all their hearts again." "The silver dog waves. The heroes go down into halls of stone." "Far inside shine two eyes as big as a round tower." "A cross mouse comes scurrying."
   "Every lantern burns. The gold dog is not afraid any more." "Far ahead burns the tinderbox's
   little flame." "The dog steps on a lever. The floor tips, and wheee!" "Bump! Back at the fork.
   A stone closes the slide."

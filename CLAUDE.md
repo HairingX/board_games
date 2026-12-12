@@ -639,7 +639,8 @@ game builds on them, and everything must stay smooth on a phone.
   The weapons owned are kept on the profile (`owned`) for good; on the setup the player
   chooses among them only, in a row to scroll as the heroes are, never a grid, and the row
   ends at the shop. The shop (`Shop.tsx`, rules in `shop.ts`) opens whenever the players like,
-  as the owner asked: from a bag of money on the map's top bar (place `eventyr/butik`, the
+  as the owner asked: from a bag of money in the map scene's top right corner, as the team's plate is in its left
+  (place `eventyr/butik`, the
   road's music, back to the map) and from the setup's row (place `butik/<player>`). Whoever
   shops is chosen by their hero with their purse; the weapons stand on the counter in two
   columns (F8), each its picture and price side by side and its name under them at the reading
@@ -925,7 +926,8 @@ game builds on them, and everything must stay smooth on a phone.
     the treasure taken home), so each choice is the next player's. The treasures
     (`treasures.ts`): the heart jar (a heart more), the power ring (a power stroke after two
     right in a row), the guard charm (the first blow in each fight that would cost hearts
-    glances off, in a golden glow, its icon by the hearts greying once used) and, from chapter
+    glances off, in a golden glow, its icon by the hearts greying once used; its picture the
+    pack's `Counter.png`, its own) and, from chapter
     3, the mending amulet (a heart back after each fight won); which chapter each joins the
     chests is data (`foundFrom`, `poolIn`). The gold pouch (each coin worth two) is out of the
     game for good, as coins come from fights only; a journey saved holding it, carrying it or
@@ -1086,6 +1088,44 @@ game builds on them, and everything must stay smooth on a phone.
     deep halls "30 - Ruins" for their films, map and chests, chosen by their titles, for the
     owner to hear. A journey's fight is saved with its journey (`fightPlaceOf`), so a journey begun
     again never goes on with the fight of the one before.
+- The rule book ("?") and the words ("Aa"), built as the owner approved them (December 2026,
+  "Ja til alle"; `docs/regnespil-help-design.md`, with the deviations in its last section):
+  - "?" is a pixel sign of its own (`ask` in `PixelIcon.tsx`, never the "?" road's balloon),
+    left of the sound in the top bar of every pixel screen (fight, map, chest and crystal rock,
+    shop and pedlar, the chapter's end, Gnister; the films have only "Aa"), its bar end the one
+    `BarEnd` (`RuleBook.tsx`). It opens the book, a `<dialog>` over the game in the land's frame:
+    picture tabs for its six sections (Kampen, Kortet, Skatte, Krystaller, Butikken, Gnister),
+    opened at the screen's own, a "Lige nu" card first that says in words what is on the screen
+    (each screen builds its own `Now`), then the cards, and the way back at the thumb with the
+    screen's picture ("Tilbage til kampen"). It shows only what the party has reached
+    (`reachOf` the journey: the chapter, and whether the copper dog is won), "Flere regler
+    kommer, når I når længere" where more waits. The back gesture and Escape close it (it puts
+    an entry in the history), a reload closes it, and focus goes back to "?".
+  - Everything waits while it is open: the monster's walk is called off and the time thought
+    kept, so Svær never strikes and the pace never counts reading; the teases and the next sum
+    wait; Gnister's fuse stops; on the map "?" waits while the heroes walk, and at a chest or the
+    chapter's end once a choice is taken.
+  - The book is data (`rules.ts`): the sections, each card a picture (an image, a cut of a
+    sheet, a pixel sign or one the game draws) and its words in `text.ts`, a card shown from a
+    chapter or once the dog is won; treasures, crystals and the wards come from their own
+    tables, so a new chapter, crystal or ward adds its card without touching the book's screen.
+    The numbers in the cards (what an answer costs at each difficulty, the fuse's fizzle) are
+    checked against the rules by `rules.test.ts`.
+  - "Aa" stands in the films' and the book's bars, kept on each player's profile (`text`, off
+    at first; `onRead` in `Regnespil.tsx`); the words show when anyone in the party has it on,
+    and a party gets a panel with a switch for each. With words, each film shot has its line
+    under the stage (`t.film.lines`, by the shot's `tells`, at most twelve words) and waits for
+    its reading time (`readSeconds`, `motionTokens.film.read`: 1.5 s and 0.6 s a word), a tap
+    on the stage going on at once; in a fight one line at the stage's foot (`fightWords`), only
+    when a rule changes (a blow coming, rage, a ward, the berry bush, a berry eaten, the sniff,
+    the charm, a crystal firing, a power stroke ready), gone at the next answer. The words are
+    `aria-hidden`, as screen readers already hear every moment.
+  - A grown-up is offered the book once on the setup ("Vis reglerne" or "OK", kept as the
+    lesson `rules` with `taught`); children are taught by the hand alone.
+  - The words are measured, as the quiz's card is (`words.test.ts` on Andika's advance widths,
+    `andika.json`): each film line on two lines of 343 px at 22 px, each fight line on one line
+    of the low phone's stage. The chapters' checklist asks every shot's line in every language
+    and every ward's picture and words. The paper is `--pixel-page`.
 - Gnister, the spark tunnel, the lightning mode on time, as the owner decided (December 2026;
   `docs/regnespil-whole.md`, `docs/regnespil-modes.md` part 2): always offered on the setup
   ("Gnister", with a bolt, never folded away and never suggested by the game), its own mode
@@ -1123,7 +1163,8 @@ game builds on them, and everything must stay smooth on a phone.
 - The fight looks like a game, as the owner chose from a mock-up (`Fight.tsx`): always dark,
   in the pack's colours (the `--pixel-*` tokens). A top bar outside the scene, framed in the
   look of where the fight is (wood in the forest, the land's `frame` in `lands.ts`), holds the way
-  back, the speaker, and, for interest only, what the heroes fight: its portrait and name. No
+  back, "?" for the rule book, the speaker, and, for interest only, what the heroes fight: its
+  portrait and name. No
   information needed while playing goes there, as the owner said, so a child never has to
   look up; no place's name either. The stage takes the whole width, smaller only on a low
   phone, so the answers never fall below the screen; the hearts, the monster's life under it
@@ -1310,13 +1351,14 @@ game builds on them, and everything must stay smooth on a phone.
   effects set the mood, and whatever can be tapped shows itself (it glows or bounces, and a hand
   points the first time). Text is an extra layer: an "Aa" button in the game, which the child
   taps, shows the bubbles' text and is remembered for that child; a "?" always opens the rules
-  in text and pictures. How, the owner approved (December 2026, "Ja til alle";
-  `docs/regnespil-help-design.md`, every recommendation of its section 12): "?" in every pixel
+  in text and pictures. Built (December 2026) as the owner approved it ("Ja til alle";
+  `docs/regnespil-help-design.md`, every recommendation of its section 12; see Regnespil's
+  "The rule book" for what was built): "?" in every pixel
   screen's top bar opens the rule book, at the screen's own section with a "Lige nu" card,
   only what the party has reached, everything waiting while it is open; "Aa" only in the films'
   and the book's bars, kept per player and off for everyone at first, words shown when anyone in
   the party has it on, films waiting for a line to be read, and in fights one line only when a
-  rule changes; the map's bag of money moves into the map scene's corner, so every bar holds
+  rule changes; the map's bag of money is in the map scene's corner, so every bar holds
   the same four; a grown-up is offered the book once on the setup; the guard charm gets a
   picture of its own (`Counter.png`), and the purple crystal's line is "Næste gang en boss får
   noget i vejen, er der ét stykke mindre". Text is otherwise kept to rules and short labels

@@ -268,16 +268,22 @@ in each fight costs half). The heart jar, power ring and guard charm stay from c
 | red    | rescue          | when a blow would leave the team at one heart or none: two hearts back                 |
 | yellow | power           | the first right answer in the next fight is a power stroke                             |
 | green  | the dog's guard | the next blow that would cost hearts: the copper dog leaps in front and it glances off |
-| purple | breaker         | the next shield or trouble rises with a piece less                                     |
+| purple | breaker         | "Næste gang en boss får noget i vejen, er der ét stykke mindre"                        |
 
-The `breaker` is offered only with a warded boss ahead. Treasures are objects with their own
-pictures; only gems carry the colour grammar.
+The `breaker` is offered only with a warded boss ahead; its line in the rock and the rule book
+is the owner's approved one above ("The next time a boss gets something in the way, it has one
+piece less"), as "plage" said little to a child. Treasures are objects with their own pictures;
+only gems carry the colour grammar. Each picture has one meaning: the guard charm is the pack's
+`Ui/Skill Icon/Spell/Counter.png`, the mirror a blow glances off, no longer the shield the
+"Forsvar" tab shows.
 
 ## F. Layout rules
 
 1. **Four bands on every pixel screen**: the top bar (the land's frame, also on the chest; the
-   way back; a picture of what the screen is; the sound), the stage, the panel, the safe area.
-   Fight, map, shop, chooser, film and Gnister all keep it.
+   way back; a picture of what the screen is; "?", which opens the rule book; the sound), the
+   stage, the panel, the safe area. Fight, map, shop, chooser, film and Gnister all keep it. The
+   films have "Aa" where the others have "?", and the book's own bar has both
+   (`docs/regnespil-help-design.md`, built December 2026).
 2. **The stage's HUD**: top left the team's plate, hearts on the first line and on a second line
    what the team carries (treasures, then crystals; no lights); top right the combo alone. Never
    more than two lines. The top 24 stage pixels hold nothing the story needs (chapter 3's
@@ -298,8 +304,9 @@ pictures; only gems carry the colour grammar.
 6. **Only what can be done now moves.** On the map only the open roads' ends hop; gems, locks and
    lamps are still pictures with a rare glint, still with reduced motion.
 7. **The map**: the party walks in single file, each pet right behind its hero, the copper dog at
-   the leader's side; the team plate in the map scene's corner, as in the fight; the top bar
-   keeps the way back, the pips, the boss's portrait, the bag and the sound.
+   the leader's side; the team plate in the map scene's top left corner, as in the fight, and
+   the bag of money in its top right (moved from the top bar, as the owner approved, December
+   2026); the top bar keeps the way back, the pips, the boss's portrait, "?" and the sound.
 8. **The shop**: three shelves, each a picture first (weapons, pets, gear), each tab at least
    `--touch`, three across 343 px; owned things first; the big button buys or uses. At the
    pedlar's, "Videre" stands beside the big button, narrow, its pixel arrow over its word, and
