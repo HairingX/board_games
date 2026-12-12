@@ -355,7 +355,7 @@ describe('the fight’s beats', () => {
     const dog = { ...startFight(4, copperDog.plan), threat: false };
     const ways = { strike: 'charge', evasion: 'leap' } as const;
     const caught = answerBeat({ ...dog, last: 'struck' }, dog, moment, ways, dropsOf(1, 3), true);
-    expect(caught.staging.effects?.map((effect) => effect.sheet)).toEqual(['bone']);
+    expect(caught.staging.effects?.map((effect) => effect.sheet)).toEqual(['treat']);
     expect(caught.cues).toContainEqual({ sound: 'treat', after: reveal });
     expect(caught.staging.monster?.sign?.sheet).toBe('heart');
     const two = answerBeat({ ...dog, last: 'smashed' }, dog, moment, ways, dropsOf(1, 3), true);
@@ -399,7 +399,7 @@ describe('the fight’s beats', () => {
       [],
       true,
     );
-    expect(strong.staging.effects?.filter((effect) => effect.sheet === 'bone')).toHaveLength(2);
+    expect(strong.staging.effects?.filter((effect) => effect.sheet === 'treat')).toHaveLength(2);
     // One the stage's edge pushed nearer runs only as far as the heroes, and stays there.
     const near = answerBeat(
       { ...dog, last: 'struck', lives: 0, outcome: 'won' },

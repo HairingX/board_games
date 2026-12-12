@@ -36,7 +36,6 @@ import snail from '../../../assets/ninja-adventure/Actor/Monster/Mollusc/Mollusc
 import spider from '../../../assets/ninja-adventure/Actor/Monster/SpiderRed/SpriteSheet.png';
 import pillar from '../../../assets/ninja-adventure/FX/Elemental/WaterPillar/SpriteSheet.png';
 import thorn from '../../../assets/ninja-adventure/FX/Projectile/PlantSpike.png';
-import bone from '../../../assets/ninja-adventure/Items/Weapons/Bone/Sprite.png';
 import stick from '../../../assets/ninja-adventure/Items/Weapons/Stick/Sprite.png';
 import question from '../../../assets/ninja-adventure/Ui/Emote/emote23.png';
 import worried from '../../../assets/ninja-adventure/Ui/Emote/emote17.png';
@@ -67,6 +66,7 @@ import berries from './berries.png';
 import spikes from './spikes.png';
 import wardShield from './shield.png';
 import brightStick from './stick.png';
+import treat from './drawn/treat.png';
 import {
   tile,
   type Act,
@@ -136,7 +136,7 @@ export const clearingSheets = {
   spikes,
   pillar,
   thorn,
-  bone,
+  treat,
   stick,
   question,
   worried,
@@ -723,7 +723,8 @@ export const fireworks = (at: number, lasts: number, every: number): readonly Ef
 
 /**
  * A treat thrown from the hero to the monster's `middle`, arriving as `seconds` pass, where it is
- * caught; or, `missed`, flying on past it to land in the grass behind.
+ * caught; or, `missed`, flying on past it to land in the grass behind. It is the films' treat, a
+ * bone lying on its side as a dog's biscuit, at its own size, so one picture means one thing.
  */
 export const treatThrown = (
   at: number,
@@ -734,16 +735,15 @@ export const treatThrown = (
   const from = { x: heroAt.x + 10, y: heroAt.y + 2 };
   const onward = missed ? treatPast : 1;
   return {
-    sheet: 'bone',
-    width: 7,
-    height: 12,
+    sheet: 'treat',
+    width: 14,
+    height: 8,
     frames: 1,
-    size: 2,
     ...from,
     at,
     lasts: seconds * onward + (missed ? motionTokens.sign.seconds : 0),
     arc: {
-      dx: (middle - 4 - from.x) * onward,
+      dx: (middle - 7 - from.x) * onward,
       dy: missed ? 10 : 0,
       height: 16,
       seconds: seconds * onward,

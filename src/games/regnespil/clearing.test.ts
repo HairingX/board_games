@@ -5,6 +5,7 @@ import {
   benchAt,
   castBoxes,
   clearing,
+  clearingSheets,
   coinSpots,
   fightView,
   foeAt,
@@ -28,8 +29,15 @@ import { sceneries } from './lands';
 import { companionsAt, dogs } from './companions';
 import { petFigure } from './pets';
 import { giantSlime } from './monsters';
+import { hud } from './art';
+import { filmSheets } from './film';
 
 describe('the clearing', () => {
+  it('throws the films’ treat, the one picture of a treat, as the battle panel shows it', () => {
+    expect(clearingSheets.treat).toBe(filmSheets.treat);
+    expect(hud.treat).toBe(filmSheets.treat);
+  });
+
   it('stands the heroes waiting behind the one whose turn it is, apart and on the stage', () => {
     const scene = clearing({}, { front: 'Knight', bench: [] }, { look: 'slime', bush: true });
     const { height } = stageSize(scene);

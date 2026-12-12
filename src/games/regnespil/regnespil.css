@@ -607,6 +607,7 @@
   width: calc(var(--px) * 13);
   height: calc(var(--px) * 13);
   padding: calc(var(--px) * 1);
+  object-fit: contain;
   image-rendering: pixelated;
   border-radius: var(--radius-sm);
 }
