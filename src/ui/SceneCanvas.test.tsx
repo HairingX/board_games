@@ -18,6 +18,7 @@ const scene: Scene = {
   figures: [{ sheet: 'hero', x: 0, y: 0, facing: 'down', doing: 'standing' }],
 };
 const sheets = { floor: '/floor.png', hero: '/hero.png' };
+const withEyes = { ...sheets, eyes: '/eyes.png' };
 
 /** A drawing context that remembers what it drew. */
 function fakeContext() {
@@ -138,6 +139,60 @@ describe('SceneCanvas', () => {
       />,
     );
     expect(container.querySelector('.scene-light')).toBeNull();
+  });
+
+  it('draws what shines through the light on a canvas of its own over it, and only that there', async () => {
+    const contexts = [fakeContext(), fakeContext()];
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockImplementation(function (
+      this: HTMLCanvasElement,
+    ) {
+      return contexts[
+        this.classList.contains('scene-glow') ? 1 : 0
+      ] as unknown as CanvasRenderingContext2D;
+    });
+    vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(64);
+    const night: Scene = {
+      ...scene,
+      light: 'night',
+      effects: [
+        {
+          sheet: 'eyes',
+          width: 10,
+          height: 3,
+          frames: 1,
+          x: 2,
+          y: 2,
+          at: 0,
+          lasts: Number.POSITIVE_INFINITY,
+          glow: true,
+        },
+      ],
+    };
+    // Effects play only with motion on.
+    const { container } = render(
+      <MotionConfig reducedMotion="never">
+        <SceneCanvas scene={night} sheets={withEyes} label="En hule" load={loadAll} />
+      </MotionConfig>,
+    );
+    const glow = container.querySelector('canvas.scene-glow');
+    expect(glow).toHaveAttribute('aria-hidden', 'true');
+    // Over the light, so the night does not dim it.
+    expect(container.querySelector('.scene-light')?.nextElementSibling).toBe(glow);
+    await waitFor(() => {
+      expect(contexts[1]?.drawImage).toHaveBeenCalled();
+    });
+    const urls = (context: ReturnType<typeof fakeContext> | undefined) =>
+      (context?.drawImage.mock.calls ?? []).map(([image]) => (image as { url: string }).url);
+    expect(urls(contexts[1])).toEqual(['/eyes.png']);
+    expect(urls(contexts[0])).not.toContain('/eyes.png');
+  });
+
+  it('keeps no glowing canvas for a scene with nothing shining', () => {
+    drawWith(null);
+    const { container } = render(
+      <SceneCanvas scene={scene} sheets={sheets} label="En skov" load={loadAll} />,
+    );
+    expect(container.querySelector('.scene-glow')).toBeNull();
   });
 
   it('fits inside a low box both ways when asked', () => {

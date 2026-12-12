@@ -47,7 +47,7 @@ export interface Act {
   lasts?: number;
   /** Where a figure stepping into place comes from, in pixels from its place. */
   from?: { x: number; y: number };
-  /** Where a figure diving into a hole lands, in pixels from its place. */
+  /** Where a figure diving into a hole lands, or one rolling away ends, in pixels from its place. */
   to?: { x: number; y: number };
   /** Done again every so many seconds, for good, as a hero cheering after a victory. */
   repeat?: number;
@@ -153,6 +153,13 @@ export interface Effect {
    * the nature tiles falling over.
    */
   from?: { x: number; y: number };
+  /** How many times its size it is drawn, a whole number, about its foot, as a big flame. */
+  size?: number;
+  /**
+   * Whether it shines through the stage's light, drawn over it in its own colours, as eyes
+   * glinting in the dark or a fire at night.
+   */
+  glow?: boolean;
 }
 
 /** What the camera shows: the stage's point at its middle, and how many times enlarged. */
@@ -204,6 +211,8 @@ export interface Draw {
   flip?: boolean;
   /** How much it shows, from 0 to 1, if not wholly. */
   opacity?: number;
+  /** Whether it shines through the stage's light, drawn over it. */
+  glow?: boolean;
 }
 
 /** The stage's size in pixels. */
@@ -297,6 +306,22 @@ function pose(figure: Figure, seconds: number, still: boolean): Draw | undefined
     x += Math.round((current?.from?.x ?? 0) * left);
     y += Math.round((current?.from?.y ?? 0) * left);
     walking(left > 0);
+  }
+  if (kind === 'roll') {
+    // Rolling over and over from where the act says to where it says, a quarter turn at a time,
+    // and upright again at the end.
+    const lasts = current?.lasts ?? act.roll.seconds;
+    const share = Math.min(1, into / lasts);
+    const turned = share < 1 ? Math.floor(into / act.roll.every) % 4 : 0;
+    const from = current?.from ?? { x: 0, y: 0 };
+    const to = current?.to ?? { x: 0, y: 0 };
+    return {
+      sheet: figure.sheet,
+      cut: cutOf(0),
+      x: x + Math.round(from.x + (to.x - from.x) * share),
+      y: y + Math.round(from.y + (to.y - from.y) * share),
+      ...(turned === 0 ? {} : { turn: turned }),
+    };
   }
   if (kind === 'approach') {
     const lasts = current?.lasts ?? act.approach.seconds;
@@ -409,8 +434,11 @@ function frame(column: number, row: number): Cut {
   return { x: column * tile, y: row * tile, width: tile, height: tile };
 }
 
-/** A sign over the figure's head while it shows: its own size, centred above the figure. */
-function drawSign(figure: Figure, seconds: number, size: Cut): Draw | undefined {
+/**
+ * A sign over the figure's head while it shows: its own size, centred above the figure, and
+ * going along with it as it moves across the stage (`along`, how far it has moved sideways).
+ */
+function drawSign(figure: Figure, seconds: number, size: Cut, along: number): Draw | undefined {
   if (!figure.sign) return undefined;
   const into = since(seconds, figure.sign.at);
   if (into < 0 || into >= motionTokens.sign.seconds) return undefined;
@@ -421,7 +449,7 @@ function drawSign(figure: Figure, seconds: number, size: Cut): Draw | undefined 
   return {
     sheet: figure.sign.sheet,
     cut: size,
-    x: figure.x + Math.round((width - size.width) / 2),
+    x: figure.x + along + Math.round((width - size.width) / 2),
     y: top - size.height - 1,
   };
 }
@@ -464,6 +492,8 @@ function drawEffect(effect: Effect, seconds: number): Draw | undefined {
     ...(effect.opacity === undefined ? {} : { opacity: effect.opacity }),
     ...(effect.turn === undefined ? {} : { turn: effect.turn }),
     ...(effect.flip === true ? { flip: true } : {}),
+    ...(effect.size === undefined || effect.size === 1 ? {} : { grow: effect.size }),
+    ...(effect.glow === true ? { glow: true } : {}),
   };
 }
 
@@ -572,10 +602,13 @@ export function drawScene(scene: Scene, seconds: number, still = false): Draw[] 
       y: y * tile,
     })),
   );
+  const figures = scene.figures.map((figure) => ({
+    figure,
+    draw: drawFigure(figure, seconds, still),
+  }));
   const standing = [
     ...scene.things.map((thing) => ({ draw: thing, foot: thing.y + thing.cut.height })),
-    ...scene.figures.flatMap((figure) => {
-      const draw = drawFigure(figure, seconds, still);
+    ...figures.flatMap(({ figure, draw }) => {
       const foot = figure.y + (figure.big?.height ?? tile);
       // What it holds or carries is drawn just after it, over it.
       return [
@@ -585,7 +618,9 @@ export function drawScene(scene: Scene, seconds: number, still = false): Draw[] 
       ];
     }),
   ].sort((a, b) => a.foot - b.foot);
-  const signs = scene.figures.map((figure) => drawSign(figure, seconds, signSize));
+  const signs = figures.map(({ figure, draw }) =>
+    drawSign(figure, seconds, signSize, draw ? draw.x - figure.x : 0),
+  );
   const effects = still ? [] : (scene.effects ?? []).map((effect) => drawEffect(effect, seconds));
   return [
     ...ground,
@@ -594,7 +629,7 @@ export function drawScene(scene: Scene, seconds: number, still = false): Draw[] 
     ),
   ].map((draw: Draw): Draw => {
     // Only what is drawn: a thing's other fields, as which sheet it is from, are left out.
-    const { sheet, cut, x, y, turn, grow, flip, opacity } = draw;
+    const { sheet, cut, x, y, turn, grow, flip, opacity, glow } = draw;
     return {
       sheet,
       cut,
@@ -604,6 +639,7 @@ export function drawScene(scene: Scene, seconds: number, still = false): Draw[] 
       ...(grow === undefined ? {} : { grow }),
       ...(flip === undefined ? {} : { flip }),
       ...(opacity === undefined ? {} : { opacity }),
+      ...(glow === undefined ? {} : { glow }),
     };
   });
 }

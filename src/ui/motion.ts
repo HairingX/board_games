@@ -123,6 +123,11 @@ export const motionTokens = {
      * good, as the heroes go down the hollow tree.
      */
     dive: { out: 0.45, height: 14, down: 0.2 },
+    /**
+     * Rolling over and over from where the act says to where it says, as heroes tumbling down a
+     * hill: a quarter turn every `every` seconds, over the act's own `lasts`, or this long.
+     */
+    roll: { seconds: 0.8, every: 0.1 },
   },
   /** How long a sign over a figure's head shows, in seconds. */
   sign: { seconds: 1.6 },
@@ -139,9 +144,10 @@ export const motionTokens = {
   sparks: { light: 1, dash: 0.25, right: 0.7, wrong: 1.8, launch: 0.8, fireworks: 3.6, result: 2 },
   /**
    * Regnespil's films with words on: a shot lasts at least as long as its line takes to read,
-   * `base` seconds and `word` seconds a word, about what a reader of eight manages.
+   * `base` seconds and `word` seconds a word, about what a reader of eight manages; and how tall
+   * the speaker's portrait is in a dialog box, at most, in CSS px.
    */
-  film: { read: { base: 1.5, word: 0.6 } },
+  film: { read: { base: 1.5, word: 0.6 }, face: 76 },
 } as const;
 
 /**
