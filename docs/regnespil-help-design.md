@@ -1,5 +1,6 @@
 # Regnespil: the rules ("?") and the words ("Aa")
 
+**Approved (owner, December 2026: "Ja til alle"), every recommendation in section 12 accepted.**
 A design for the owner to approve before anything is built. It works out the owner's old
 decision (`CLAUDE.md`, "Art, sound and music"): the adventure tells its story with pictures and
 sound, so it works for a child who cannot read; "text is an extra layer: an 'Aa' button in the
@@ -589,6 +590,8 @@ reads as about 20 px of the app's sans. All of it was set in the mock-ups at the
 7. The fight with "Aa" on, as the slime grows cross: its words at the stage's foot.
 
 ## 12. Open questions for the owner
+
+All ten were answered yes, as recommended (owner, December 2026: "Ja til alle").
 
 1. **The map's bag of money moves from the top bar to the map's top right corner**, so every
    bar is the same four (back, picture, "?", sound) and the pips keep their room?

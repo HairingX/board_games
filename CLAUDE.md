@@ -1299,7 +1299,17 @@ game builds on them, and everything must stay smooth on a phone.
   effects set the mood, and whatever can be tapped shows itself (it glows or bounces, and a hand
   points the first time). Text is an extra layer: an "Aa" button in the game, which the child
   taps, shows the bubbles' text and is remembered for that child; a "?" always opens the rules
-  in text and pictures. Text is otherwise kept to rules and short labels beside icons. Older
+  in text and pictures. How, the owner approved (December 2026, "Ja til alle";
+  `docs/regnespil-help-design.md`, every recommendation of its section 12): "?" in every pixel
+  screen's top bar opens the rule book, at the screen's own section with a "Lige nu" card,
+  only what the party has reached, everything waiting while it is open; "Aa" only in the films'
+  and the book's bars, kept per player and off for everyone at first, words shown when anyone in
+  the party has it on, films waiting for a line to be read, and in fights one line only when a
+  rule changes; the map's bag of money moves into the map scene's corner, so every bar holds
+  the same four; a grown-up is offered the book once on the setup; the guard charm gets a
+  picture of its own (`Counter.png`), and the purple crystal's line is "Næste gang en boss får
+  noget i vejen, er der ét stykke mindre". Text is otherwise kept to rules and short labels
+  beside icons. Older
   children get depth from the play (bosses, routes, upgrades, the lightning mode), not text.
 - The sound engine (`src/lib/sound/engine.ts`, one `sound` for the app) is Web Audio: music
   fades from one piece to the next, effects are fetched and decoded once, and babbling voices
