@@ -65,6 +65,16 @@ describe('every chapter', () => {
         expect(ends).toEqual([expect.objectContaining({ kind: 'boss' })]);
       });
 
+      it('lists the main road first at every fork, where the hand points, never a "?" road', () => {
+        for (const step of Object.values(steps)) {
+          if (step.next.length < 2) continue;
+          const main = steps[step.next[0] as string] as Step;
+          expect(main.kind).not.toBe('unknown');
+          // From the second chapter, the main road's monster at a fork leaves a crystal.
+          if (chapter.number > 1) expect(main).toMatchObject({ crystal: true });
+        }
+      });
+
       it('meets on the road only monsters that live in its land', () => {
         for (const step of Object.values(steps)) {
           const foes =

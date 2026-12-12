@@ -542,6 +542,30 @@ describe('Regnespil', () => {
     expect(screen.getByRole('button', { name: /^Snus/ })).toBeInTheDocument();
   });
 
+  it('points a hand along the main road the first time a child leads, kept once they set out', async () => {
+    await saves.write(journeyKey, {
+      ...startJourney(1),
+      at: 'bål',
+      done: ['hund', 'eng', 'blomster', 'dam', 'bål'],
+      scene: 'map',
+    });
+    const { container } = render(
+      <Regnespil
+        players={[mille, far]}
+        saveKey="regnespil"
+        place={[adventurePlace]}
+        go={vi.fn()}
+      />,
+    );
+    const step = await screen.findByRole('button', { name: 'Gå videre og kæmp mod slangen' });
+    expect(container.querySelector('.rs-road-hand')).not.toBeNull();
+    fireEvent.click(step);
+    await waitFor(async () => {
+      expect(await saves.read('regnespil/mille')).toMatchObject({ taught: ['road'] });
+    });
+    expect(await saves.read('regnespil/far')).not.toHaveProperty('taught');
+  });
+
   it('lets the next player choose at the next chest, with their own weapon', async () => {
     await saves.write('regnespil/mille', {
       level: 1,

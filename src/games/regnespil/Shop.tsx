@@ -8,9 +8,10 @@ import { pedlarFace, shopPicture, weaponPictures } from './art';
 import { petFaces } from './pets';
 import { lands, type Land } from './lands';
 import { clearingSheets } from './clearing';
+import { Hand } from './Hand';
 import { heroFaces } from './heroes';
 import { PixelIcon } from './PixelIcon';
-import type { PlayerSettings } from './players';
+import { needsHand, withTaught, type PlayerSettings } from './players';
 import {
   buy,
   catalogue,
@@ -103,7 +104,7 @@ function Coin() {
  * those owned marked. A ware is picked, and then the
  * big button buys it, or takes one owned into the hero's hands or along with them, so a stray
  * tap never spends a coin. What is bought is kept for good and used at once, as it was bought to
- * be tried.
+ * be tried. The first time a child picks a ware they can buy, a hand points at the big button.
  */
 export function Shop({
   players,
@@ -128,6 +129,8 @@ export function Shop({
   const [picked, setPicked] = useState<string>();
   /** What was just done, said to screen readers and shown by a hop of the ware. */
   const [done, setDone] = useState<{ ware: string; said: string }>();
+  /** The shoppers, by their place, whose hand pointing at the big button a tap has sent away. */
+  const [waved, setWaved] = useState<readonly number[]>([]);
 
   useEffect(() => {
     void sound.prepareEffects([sounds.coin.url, sounds.choose.url]);
@@ -136,6 +139,9 @@ export function Shop({
   const shopper = players[who] as Profile;
   const own = settings[who] as PlayerSettings;
   const ownOpened = opened[who] as PlayerSettings;
+  /** Whether a player is still to be shown how to buy, by their place. */
+  const learns = (index: number) =>
+    needsHand(players[index] as Profile, settings[index] as PlayerSettings, 'buy');
 
   const purse = (player: Profile, coins: number) => (
     <span className="rs-player-purse" role="img" aria-label={t.purse(player.name, coins)}>
@@ -162,6 +168,24 @@ export function Shop({
           using: t.pets.along(shopper.name, t.pets.the[pet]),
         }));
 
+  const chosen = wares.find((ware) => ware.key === picked);
+  /**
+   * Whether a hand points at the big button: the first time a child has picked a ware they can
+   * buy, after a few seconds without a tap, and gone at the first tap anywhere in the shop.
+   */
+  const pointing = chosen?.standing === 'affordable' && learns(who) && !waved.includes(who);
+  /**
+   * Leaves the shop: whoever was shown the hand and did not buy has seen the way, so it is not
+   * shown them again.
+   */
+  const leaving = (then: () => void) => () => {
+    const shown = pointing ? [...waved, who] : waved;
+    for (const index of shown.filter(learns)) {
+      onChange(index, withTaught(settings[index] as PlayerSettings, 'buy'));
+    }
+    then();
+  };
+
   /** The big button, for the ware picked: buy it, use it, or what is lacking. */
   const action = (ware: Ware) => {
     if (ware.standing === 'affordable') {
@@ -170,7 +194,9 @@ export function Shop({
           type="button"
           className="rs-button rs-shop-action"
           onClick={() => {
-            onChange(who, ware.buy());
+            // Buying is what the hand shows, so the lesson is learned, whether it came or not.
+            const bought = ware.buy();
+            onChange(who, learns(who) ? withTaught(bought, 'buy') : bought);
             setDone({ ware: ware.key, said: t.shop.bought(shopper.name, ware.name) });
             void sound.effect(sounds.coin.url, sounds.coin.gain);
           }}
@@ -211,19 +237,32 @@ export function Shop({
       </button>
     );
   };
-  const chosen = wares.find((ware) => ware.key === picked);
-
   return (
-    <section className="rs-fight rs-shop">
+    <section
+      className="rs-fight rs-shop"
+      onPointerDown={() => {
+        if (pointing) setWaved([...waved, who]);
+      }}
+    >
       <header
         className="rs-topbar"
         style={{ borderImageSource: `url("${lands[pedlar?.land ?? 'forest'].frame}")` }}
       >
-        <button type="button" className="game-header-button" aria-label={c.back} onClick={onBack}>
+        <button
+          type="button"
+          className="game-header-button"
+          aria-label={c.back}
+          onClick={leaving(onBack)}
+        >
           <span aria-hidden="true">‹</span>
         </button>
         <h1 className="rs-shop-title">
-          <img src={pedlar ? pedlarFace : shopPicture} alt="" />
+          {pedlar ? (
+            // His face at its own size, so the top bar is no taller than the shop's.
+            <img src={pedlarFace} alt="" className="rs-pedlar-face" />
+          ) : (
+            <img src={shopPicture} alt="" />
+          )}
           {pedlar ? t.shop.pedlar : t.shop.title}
         </h1>
         {aside}
@@ -335,11 +374,25 @@ export function Shop({
             })}
           </ul>
         </div>
-        {chosen && action(chosen)}
-        {pedlar && (
-          <button type="button" className="rs-button rs-shop-leave" onClick={pedlar.onLeave}>
-            {t.shop.leave} <span aria-hidden="true">›</span>
-          </button>
+        {/*
+         * The big button, and at the pedlar's "Videre" beside it in the same row, so all of the
+         * shop fits a phone of 375 by 667 with a ware picked.
+         */}
+        {(chosen ?? pedlar) && (
+          <div className="rs-shop-actions">
+            {chosen && action(chosen)}
+            {pointing && <Hand className="rs-buy-hand" />}
+            {pedlar && (
+              <button
+                type="button"
+                className="rs-button rs-shop-leave"
+                onClick={leaving(pedlar.onLeave)}
+              >
+                {t.shop.leave}
+                <PixelIcon icon="to" />
+              </button>
+            )}
+          </div>
         )}
         <p className="visually-hidden" role="status">
           {done?.said}

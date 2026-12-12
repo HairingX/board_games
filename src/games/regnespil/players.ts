@@ -8,9 +8,10 @@ import { economy, firstWeapon, weapons, type Weapon } from './weapons';
 /**
  * What a hand pointing shows a child the first time, once, as they play on (10a.7 of
  * `docs/regnespil-design.md`): to answer a sum by tapping one of the answers, to defend in the
- * same way when the panel turns blue, to tap a chest open, and to let the friend dog sniff.
+ * same way when the panel turns blue, to tap a chest open, to let the friend dog sniff, to take
+ * a road on the map, and to buy in the shop with the big button.
  */
-export const lessons = ['attack', 'defend', 'chest', 'sniff'] as const;
+export const lessons = ['attack', 'defend', 'chest', 'sniff', 'road', 'buy'] as const;
 export type Lesson = (typeof lessons)[number];
 
 /**

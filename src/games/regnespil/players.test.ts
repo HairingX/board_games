@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { far, mille } from '../../../tests/family';
 import { heroes, suggestHero } from './heroes';
-import { needsHand, reviveSettings, startAt, withTaught } from './players';
+import { needsHand, reviveSettings, startAt, withTaught, type PlayerSettings } from './players';
 import { economy } from './weapons';
 
 describe('startAt', () => {
@@ -161,8 +161,16 @@ describe('the hand that points the way', () => {
   });
 
   it('keeps the lessons shown, of those the game has, and nothing for settings saved before', () => {
-    const saved = { level: 1, difficulty: 'let', economy, taught: ['chest', 'dance', 'attack', 3] };
-    expect(reviveSettings(saved, mille)?.taught).toEqual(['attack', 'chest']);
+    const taught = ['buy', 'chest', 'dance', 'road', 'attack', 3];
+    const saved = { level: 1, difficulty: 'let', economy, taught };
+    expect(reviveSettings(saved, mille)?.taught).toEqual(['attack', 'chest', 'road', 'buy']);
     expect(reviveSettings({ ...saved, taught: 'attack' }, mille)).not.toHaveProperty('taught');
+    // Saved before the map and the shop had lessons: those are still to be shown.
+    const older = reviveSettings(
+      { ...saved, taught: ['attack', 'chest'] },
+      mille,
+    ) as PlayerSettings;
+    expect(needsHand(mille, older, 'road')).toBe(true);
+    expect(needsHand(mille, older, 'buy')).toBe(true);
   });
 });

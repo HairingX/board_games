@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { useState } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { far, mille } from '../../../tests/family';
@@ -231,5 +231,128 @@ describe('Shop', () => {
     expect(
       screen.getByRole('button', { name: `Mangler ${String(cost.hest)} mønter` }),
     ).toBeDisabled();
+  });
+});
+
+describe('the hand that shows a child how to buy', () => {
+  /** Mille, with coins for the spear but not the bow, shopping first, and Far. */
+  function teaching(onLeave?: () => void) {
+    const engine = new SoundEngine(fakeSoundBrowser().browser);
+    const onBack = vi.fn();
+    const changed = vi.fn();
+    function Shopping() {
+      const [settings, setSettings] = useState([{ ...milles, coins: 25 }, fars]);
+      return (
+        <Shop
+          players={[mille, far]}
+          settings={settings}
+          onChange={(index, one) => {
+            changed(index, one);
+            setSettings(settings.map((other, at) => (at === index ? one : other)));
+          }}
+          {...(onLeave ? { pedlar: { land: 'forest' as const, onLeave } } : {})}
+          onBack={onBack}
+          sound={engine}
+        />
+      );
+    }
+    const { container } = render(<Shopping />);
+    const hand = () => container.querySelector('.rs-shop-actions > .rs-buy-hand');
+    return { hand, onBack, changed };
+  }
+
+  it('points at the big button once a child picks a ware they can buy, gone at a tap', () => {
+    const { hand, changed } = teaching();
+    expect(hand()).toBeNull();
+    fireEvent.click(ware('Kølle'));
+    expect(hand()).toBeNull();
+    fireEvent.click(ware('Bue'));
+    expect(hand()).toBeNull();
+    fireEvent.click(ware('Spyd'));
+    expect(hand()).not.toBeNull();
+    fireEvent.pointerDown(ware('Bue'));
+    expect(hand()).toBeNull();
+    fireEvent.click(ware('Spyd'));
+    expect(hand()).toBeNull();
+    expect(changed).not.toHaveBeenCalled();
+  });
+
+  it('is learned by buying, and not shown again', () => {
+    const { hand, changed, onBack } = teaching();
+    fireEvent.click(ware('Spyd'));
+    fireEvent.pointerDown(screen.getByRole('button', { name: /^Køb spyd/ }));
+    fireEvent.click(screen.getByRole('button', { name: /^Køb spyd/ }));
+    expect(changed).toHaveBeenCalledExactlyOnceWith(
+      0,
+      expect.objectContaining({ owned: ['kølle', 'spyd'], taught: ['buy'] }),
+    );
+    // Leaving after buying keeps nothing more.
+    fireEvent.click(screen.getByRole('button', { name: 'Tilbage' }));
+    expect(changed).toHaveBeenCalledOnce();
+    expect(onBack).toHaveBeenCalled();
+    expect(hand()).toBeNull();
+  });
+
+  it('is learned by leaving once it was shown, and not by leaving before', () => {
+    const onLeave = vi.fn();
+    const first = teaching(onLeave);
+    fireEvent.pointerDown(screen.getByRole('button', { name: /^Videre/ }));
+    fireEvent.click(screen.getByRole('button', { name: /^Videre/ }));
+    expect(onLeave).toHaveBeenCalledOnce();
+    expect(first.changed).not.toHaveBeenCalled();
+    cleanup();
+    const second = teaching(onLeave);
+    fireEvent.click(ware('Spyd'));
+    fireEvent.click(screen.getByRole('button', { name: /^Videre/ }));
+    expect(second.changed).toHaveBeenCalledExactlyOnceWith(
+      0,
+      expect.objectContaining({ owned: ['kølle'], taught: ['buy'] }),
+    );
+    cleanup();
+    // Shown, then sent away by a tap, then the shop left by the way back.
+    const third = teaching();
+    fireEvent.click(ware('Spyd'));
+    fireEvent.pointerDown(ware('Kølle'));
+    fireEvent.click(screen.getByRole('button', { name: 'Tilbage' }));
+    expect(third.changed).toHaveBeenCalledExactlyOnceWith(
+      0,
+      expect.objectContaining({ taught: ['buy'] }),
+    );
+    expect(third.onBack).toHaveBeenCalled();
+  });
+
+  it('never points for a grown-up', () => {
+    const { hand, changed } = teaching();
+    fireEvent.click(screen.getByRole('radio', { name: 'Far' }));
+    fireEvent.click(ware('Bue'));
+    expect(hand()).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: /^Køb bue/ }));
+    expect(changed).toHaveBeenCalledOnce();
+    expect(changed.mock.calls[0]?.[1]).toMatchObject({ owned: ['kølle', 'spyd', 'bue'] });
+    expect(changed.mock.calls[0]?.[1]).not.toHaveProperty('taught');
+  });
+});
+
+describe('the pedlar’s shop on a phone of 375 by 667', () => {
+  it('sets the big button and "Videre" in one row, and his face at its own size', () => {
+    // Stacked, with his face twice its size in the top bar, the page scrolled to reach "Videre".
+    const { container } = render(
+      <Shop
+        players={[far, mille]}
+        settings={[fars, milles]}
+        onChange={vi.fn()}
+        pedlar={{ land: 'forest', onLeave: vi.fn() }}
+        onBack={vi.fn()}
+        sound={new SoundEngine(fakeSoundBrowser().browser)}
+      />,
+    );
+    expect(container.querySelector('.rs-shop-title img')).toHaveClass('rs-pedlar-face');
+    const row = container.querySelector('.rs-shop-actions') as HTMLElement;
+    expect([...row.children].map((one) => one.className)).toEqual(['rs-button rs-shop-leave']);
+    fireEvent.click(ware('Bue'));
+    expect([...row.children].map((one) => one.className)).toEqual([
+      'rs-button rs-shop-action',
+      'rs-button rs-shop-leave',
+    ]);
   });
 });

@@ -1949,6 +1949,11 @@
   image-rendering: pixelated;
 }
 
+/* The pedlar's face at its own size, so his top bar is as low as the shop's with its bag. */
+.rs-shop-title .rs-pedlar-face {
+  zoom: 1;
+}
+
 /* On the map, the bag of money stands beside the speaker. */
 .rs-map .rs-topbar {
   grid-template-columns: var(--touch) 1fr var(--touch) var(--touch);
@@ -2136,20 +2141,51 @@ button.rs-shopper[aria-checked='true'] {
   color: var(--pixel-bad);
 }
 
+/*
+ * The big button, and at the pedlar's "Videre" beside it, narrow, its pixel arrow over its word
+ * at the shelves' size as their pictures are over theirs, so the shop keeps to the phone's height with
+ * a ware picked, and the big button's longest words ("Køb flammesværd", "Take the little monkey
+ * along") have room on two balanced lines beside the price; alone, "Videre" takes the whole row,
+ * its arrow after its word.
+ */
+.rs-shop-actions {
+  position: relative;
+  display: flex;
+  gap: var(--space-2);
+}
+
 .rs-shop-action {
   display: inline-flex;
+  flex: 1 1 0;
   gap: var(--space-2);
   align-items: center;
   justify-content: center;
+  min-width: 0;
+  padding-inline: var(--space-2);
+  line-height: 1.1;
+  text-wrap: balance;
+}
+
+.rs-shop-leave {
+  flex: 0 0 auto;
+  flex-direction: column-reverse;
+  gap: 2px;
+  width: auto;
+  padding-inline: var(--space-3);
+  font-size: var(--pixel-text-label);
+  line-height: 1.1;
+}
+
+.rs-shop-leave:only-child {
+  flex-grow: 1;
+  flex-direction: row;
+  gap: var(--space-2);
+  font-size: var(--pixel-text-button);
 }
 
 .rs-shop-action:disabled {
   cursor: default;
   opacity: 0.6;
-}
-
-.rs-shop-action .rs-shop-price {
-  --px: 3px;
 }
 
 /*
@@ -2266,7 +2302,9 @@ button.rs-shopper[aria-checked='true'] {
   }
 
   .rs-chest-hand,
-  .rs-sniff-hand {
+  .rs-sniff-hand,
+  .rs-road-hand,
+  .rs-buy-hand {
     animation:
       rs-hand-in var(--duration-press) ease-out var(--duration-hand-wait) both,
       rs-hand-tap var(--duration-hand-tap) ease-in-out var(--duration-hand-wait) infinite alternate;
@@ -2282,6 +2320,27 @@ button.rs-shopper[aria-checked='true'] {
   50% {
     transform: translateX(33.3cqw);
   }
+}
+
+/*
+ * On the map, under what waits at the main road's end, pointing up at it, tapping; placed by the
+ * map at the step's feet.
+ */
+.rs-road-hand {
+  margin: calc(var(--hand-px) * -2) 0 0 calc(var(--hand-px) * -5);
+}
+
+/*
+ * Over the shop's big button, pointing down at it, tapping: the button is the last on the screen,
+ * so there is no room under it. Turned round, the hand taps downwards, its fingertip eight of its
+ * pixels from its left. In the middle of the row, between the counter's two columns, so it hides
+ * no ware's name, and over the big button whether "Videre" stands beside it or not.
+ */
+.rs-buy-hand {
+  bottom: calc(100% - var(--hand-px) * 2);
+  left: 50%;
+  margin-left: calc(var(--hand-px) * -8);
+  rotate: 180deg;
 }
 
 /* Under the chest, pointing up at it, tapping. */

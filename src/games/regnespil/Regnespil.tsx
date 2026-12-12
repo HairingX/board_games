@@ -271,6 +271,8 @@ export default function Regnespil({ players, saveKey, place, go }: GameProps) {
     players.flatMap((player, index) =>
       needsHand(player, settings[index] as PlayerSettings, lesson) ? [index] : [],
     );
+  /** Whether a hand should show the leader, the first player, the way along a road on the map. */
+  const leaderLearns = toTeach('road').includes(0);
 
   /**
    * The shop, with whose purse pays first, and the way back to where it was opened; or the
@@ -436,6 +438,10 @@ export default function Regnespil({ players, saveKey, place, go }: GameProps) {
             }}
             onShop={() => {
               go([adventurePlace, shopPlace]);
+            }}
+            hand={leaderLearns}
+            onSetOut={() => {
+              if (leaderLearns) onTaught(0, 'road');
             }}
             onBack={back}
             aside={aside}
