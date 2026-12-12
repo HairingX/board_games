@@ -3,8 +3,9 @@ import './regnespil.css';
 
 /*
  * The game's few signs drawn as pixel art in the Ninja Adventure pack's style, as the pack has
- * none of its own: a tick, a cross, an arrow and a bolt, each a flat colour outlined in the
- * pack's ink. Text glyphs such as ✓ and ⚡ are drawn by each phone's own fonts, ⚡ as a colour
+ * none of its own: a tick, a cross, an arrow, a bolt and the rule book's question mark, each a
+ * flat colour outlined in the pack's ink. The question mark is the help's alone, never the
+ * pack's "?" balloon, which is the unknown road's. Text glyphs such as ✓ and ⚡ are drawn by each phone's own fonts, ⚡ as a colour
  * emoji on an iPhone, so they never match the art.
  */
 
@@ -14,6 +15,7 @@ export const pixelIcons = {
   wrong: ['oo...oo', '.oo.oo.', '..ooo..', '.oo.oo.', 'oo...oo'],
   to: ['....o..', '....oo.', 'ooooooo', '....oo.', '....o..'],
   bolt: ['...ooo', '..ooo.', '.ooo..', 'oooooo', '...oo.', '..oo..', '.oo...', '.o....'],
+  ask: ['.oooo.', 'oo..oo', '....oo', '...oo.', '..oo..', '..oo..', '......', '..oo..'],
 } as const satisfies Record<string, readonly string[]>;
 
 export type PixelIconName = keyof typeof pixelIcons;
@@ -76,14 +78,24 @@ const drawn = Object.fromEntries(
 
 /**
  * A sign, each of its pixels `--pixel-icon-cell` across, in its own colour (`data-icon` in the
- * stylesheet) or the text's around it. Only a picture: what it means is said in words beside it.
+ * stylesheet) or the text's around it; on a lit button, in ink without its outline, so it keeps
+ * its shape on paper. Only a picture: what it means is said in words beside it.
  */
-export function PixelIcon({ icon, className }: { icon: PixelIconName; className?: string }) {
+export function PixelIcon({
+  icon,
+  className,
+  lit = false,
+}: {
+  icon: PixelIconName;
+  className?: string;
+  lit?: boolean;
+}) {
   const { width, height, colour, ink } = drawn[icon];
   return (
     <svg
       className={className ? `rs-icon ${className}` : 'rs-icon'}
       data-icon={icon}
+      data-lit={lit}
       viewBox={`0 0 ${String(width)} ${String(height)}`}
       style={{ '--cells-x': width, '--cells-y': height } as CSSProperties}
       shapeRendering="crispEdges"

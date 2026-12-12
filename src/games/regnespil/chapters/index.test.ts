@@ -5,6 +5,7 @@ import type { Step } from '../journey';
 import { lands, sceneries } from '../lands';
 import { monsters } from '../monsters';
 import { text } from '../text';
+import { wards } from '../wards';
 import { chapterIds, chapters } from '.';
 import { dogTeaser } from './chapter';
 
@@ -99,6 +100,29 @@ describe('every chapter', () => {
         for (const language of [text.da, text.en]) {
           for (const words of Object.values(language.chapters[chapter.id])) {
             expect(words).toBeTruthy();
+          }
+        }
+      });
+
+      it('gives "Aa" a line of words for every shot of its films, in every language', () => {
+        const { prologue, back, epilogue } = chapter.films;
+        for (const shot of [...prologue, ...back, ...epilogue]) {
+          for (const language of [text.da, text.en]) {
+            // At most twelve words; `words.test.ts` sets them on two lines on a phone.
+            const line = language.film.lines[shot.tells];
+            expect(line).toBeTruthy();
+            expect(line.split(' ').length).toBeLessThanOrEqual(12);
+          }
+        }
+      });
+
+      it('gives the rule book what guards its monsters’ lives: a picture and words', () => {
+        for (const step of Object.values(steps)) {
+          if (!('foe' in step)) continue;
+          const ward = monsters[step.foe].ward ?? 'shield';
+          expect(wards[ward].picture).toBeDefined();
+          for (const language of [text.da, text.en]) {
+            expect(language.fightWords.wards[ward]).toBeTruthy();
           }
         }
       });

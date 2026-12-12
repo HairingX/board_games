@@ -9,6 +9,9 @@ import { useLevelStep } from '../../ui/useLevelStep';
 import { weaponPictures } from './art';
 import { Chest } from './Chest';
 import { Fight, fightMusic } from './Fight';
+import type { Book } from './RuleBook';
+import { reachOf } from './rules';
+import { placesIn } from './treasures';
 import { Gnister } from './Gnister';
 import { dogAlong, lighterOf } from './gnister';
 import { restFilm, type Shot } from './film';
@@ -50,6 +53,7 @@ import { friendOf } from './companions';
 import type { Foe } from './monsters';
 import {
   needsHand,
+  needsRules,
   reviveSettings,
   startAt,
   withTaught,
@@ -271,6 +275,23 @@ export default function Regnespil({ players, saveKey, place, go }: GameProps) {
     players.flatMap((player, index) =>
       needsHand(player, settings[index] as PlayerSettings, lesson) ? [index] : [],
     );
+  /**
+   * How far the party has come, for the rule book on every pixel screen, and each player's
+   * "Aa", kept on their profile.
+   */
+  const book: Book = {
+    reach: reachOf(journey),
+    readers: {
+      players: players.map((player, index) => ({
+        name: player.name,
+        face: heroFaces[(settings[index] as PlayerSettings).hero],
+        on: (settings[index] as PlayerSettings).text === true,
+      })),
+      onRead: (index, on) => {
+        alter(index, (own) => ({ ...own, text: on }));
+      },
+    },
+  };
   /** Whether a hand should show the leader, the first player, the way along a road on the map. */
   const leaderLearns = toTeach('road').includes(0);
 
@@ -288,6 +309,7 @@ export default function Regnespil({ players, saveKey, place, go }: GameProps) {
       onBack={onBack}
       {...(onLeave ? { pedlar: { land, onLeave } } : {})}
       aside={aside}
+      book={book}
     />
   );
 
@@ -335,6 +357,7 @@ export default function Regnespil({ players, saveKey, place, go }: GameProps) {
             }}
             onBack={back}
             aside={aside}
+            book={book}
           />
         );
       case 'fight':
@@ -363,6 +386,7 @@ export default function Regnespil({ players, saveKey, place, go }: GameProps) {
             }}
             onBack={back}
             aside={aside}
+            book={book}
           />
         );
       case 'chest':
@@ -379,6 +403,7 @@ export default function Regnespil({ players, saveKey, place, go }: GameProps) {
               },
             }}
             rock={screen.kind === 'crystal'}
+            places={{ taken: current.treasures.length, of: placesIn(chapter.number) }}
             chooser={chooser}
             land={land}
             hand={toTeach('chest').length > 0}
@@ -392,6 +417,7 @@ export default function Regnespil({ players, saveKey, place, go }: GameProps) {
             }}
             onBack={back}
             aside={aside}
+            book={book}
           />
         );
       case 'rest':
@@ -407,6 +433,7 @@ export default function Regnespil({ players, saveKey, place, go }: GameProps) {
             }}
             onBack={back}
             aside={aside}
+            book={book}
           />
         );
       case 'pedlar':
@@ -425,6 +452,7 @@ export default function Regnespil({ players, saveKey, place, go }: GameProps) {
             }}
             onBack={back}
             aside={aside}
+            book={book}
           />
         );
       case 'map':
@@ -445,6 +473,7 @@ export default function Regnespil({ players, saveKey, place, go }: GameProps) {
             }}
             onBack={back}
             aside={aside}
+            book={book}
           />
         );
       case 'end':
@@ -471,6 +500,7 @@ export default function Regnespil({ players, saveKey, place, go }: GameProps) {
                 })}
             onBack={back}
             aside={aside}
+            book={book}
           />
         );
     }
@@ -507,6 +537,7 @@ export default function Regnespil({ players, saveKey, place, go }: GameProps) {
           onCoins={() => undefined}
           onBack={back}
           aside={aside}
+          book={book}
         />
       );
     }
@@ -522,6 +553,7 @@ export default function Regnespil({ players, saveKey, place, go }: GameProps) {
           dog={dogAlong(journey)}
           onBack={back}
           aside={aside}
+          book={book}
         />
       );
     default:
@@ -531,6 +563,12 @@ export default function Regnespil({ players, saveKey, place, go }: GameProps) {
           settings={settings}
           onChange={change}
           aside={aside}
+          book={book}
+          onRulesSeen={() => {
+            players.forEach((player, index) => {
+              if (needsRules(player, settings[index] as PlayerSettings)) onTaught(index, 'rules');
+            });
+          }}
           adventure={isUnderway(journey)}
           chapter={
             journey === null

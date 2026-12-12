@@ -55,7 +55,23 @@ export interface WardSpec {
   piece: string;
   /** What a right answer is shown hitting in the battle panel's stakes. */
   stake: Picture;
+  /** How it is shown in the rule book, still: what the heroes see in the scene. */
+  picture: Picture;
 }
+
+/** The mill wheel with the stick in its spokes, and a lantern burning, as the stakes show them. */
+const mill: Picture = {
+  sheet: clearingSheets.mill,
+  size: { width: 102, height: 36 },
+  cut: { x: 0, y: 0, width: 34, height: 36 },
+  scale: 1,
+};
+const lit: Picture = {
+  sheet: clearingSheets.dungeon,
+  size: { width: 192, height: 64 },
+  cut: lantern.lit,
+  scale: 2,
+};
 
 /** Each ward by its name. */
 export const wards: Readonly<Record<Ward, WardSpec>> = {
@@ -73,6 +89,13 @@ export const wards: Readonly<Record<Ward, WardSpec>> = {
       cut: { x: 0, y: 0, width: 24, height: 24 },
       scale: 2,
     },
+    // The blue shield as it stands before the monster, its first frame.
+    picture: {
+      sheet: clearingSheets.shield,
+      size: { width: 144, height: 26 },
+      cut: { x: 0, y: 0, width: 24, height: 26 },
+      scale: 2,
+    },
   },
   wheel: {
     answer: (moment, _, after) => attacks.wheel(moment, after === 0),
@@ -87,12 +110,8 @@ export const wards: Readonly<Record<Ward, WardSpec>> = {
             ),
           },
     piece: '--pixel-wood',
-    stake: {
-      sheet: clearingSheets.mill,
-      size: { width: 102, height: 36 },
-      cut: { x: 0, y: 0, width: 34, height: 36 },
-      scale: 1,
-    },
+    stake: mill,
+    picture: mill,
   },
   lights: {
     // The lanterns lit, by their places, as the pieces left go from `before` to `after`.
@@ -120,11 +139,7 @@ export const wards: Readonly<Record<Ward, WardSpec>> = {
       };
     },
     piece: '--pixel-gloom',
-    stake: {
-      sheet: clearingSheets.dungeon,
-      size: { width: 192, height: 64 },
-      cut: lantern.lit,
-      scale: 2,
-    },
+    stake: lit,
+    picture: lit,
   },
 };

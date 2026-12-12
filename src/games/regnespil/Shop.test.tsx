@@ -171,6 +171,24 @@ describe('Shop', () => {
     expect(onLeave).toHaveBeenCalled();
   });
 
+  it('opens the rule book at the shop, saying who shops and their purse; the pedlar’s at the map', () => {
+    vi.spyOn(window.history, 'back').mockImplementation(() => undefined);
+    open(undefined, true);
+    fireEvent.click(screen.getByRole('button', { name: 'Sådan spiller I' }));
+    expect(screen.getByRole('tab', { name: 'Butikken' })).toHaveAttribute('aria-selected', 'true');
+    expect(screen.getByRole('complementary', { name: 'Lige nu' })).toHaveTextContent(
+      'Far handler og har 30 mønter.',
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Tilbage til butikken' }));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    cleanup();
+    open(1, false, vi.fn());
+    fireEvent.click(screen.getByRole('button', { name: 'Sådan spiller I' }));
+    expect(screen.getByRole('tab', { name: 'Kortet' })).toHaveAttribute('aria-selected', 'true');
+    expect(screen.getByRole('complementary', { name: 'Lige nu' })).toHaveTextContent('Kræmmeren');
+    window.history.replaceState(null, '');
+  });
+
   /** What each pet costs: the shop's own table, as the prices are still to be decided. */
   const cost = prices.pets;
 

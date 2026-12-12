@@ -1,4 +1,11 @@
-import { useEffect, useEffectEvent, useState, type CSSProperties, type ReactNode } from 'react';
+import {
+  useEffect,
+  useEffectEvent,
+  useRef,
+  useState,
+  type CSSProperties,
+  type ReactNode,
+} from 'react';
 import type { Profile } from '../../family/family';
 import { formatNumber } from '../../i18n/format';
 import { useLocale, useMessages } from '../../i18n/I18n';
@@ -12,6 +19,7 @@ import { motionTokens } from '../../ui/motion';
 import { SceneCanvas, type LoadPicture } from '../../ui/SceneCanvas';
 import { useWakeLock } from '../../lib/wakeLock';
 import {
+  type Fight as Battle,
   answerFight,
   dropsOf,
   shieldPieces,
@@ -76,6 +84,8 @@ import { monsterName } from './names';
 import { approachSeconds, withTime } from './pace';
 import { difficultyRules, monsterLives } from './difficulty';
 import { hits, music, sounds, victoryLength, type Mixed } from './sounds';
+import { BarEnd, reading, type Book, type Now } from './RuleBook';
+import { image } from './rules';
 import { pick } from './sums';
 import { SniffButton } from './SniffButton';
 import { TaskAnswers } from './TaskAnswers';
@@ -244,6 +254,8 @@ interface Props {
   onCoins: (gains: readonly number[]) => void;
   /** Shown at the right of the header: the sound's levels. */
   aside?: ReactNode;
+  /** How far the party has come, for the rule book, and the players' words. */
+  book?: Book;
   random?: Random;
   sound?: SoundEngine;
   /** The page's clock in seconds; the tests give their own. */
@@ -295,6 +307,7 @@ export function Fight({
   friend,
   onTaught,
   aside,
+  book,
   random = Math.random,
   sound = defaultSound,
   now = pageClock,
@@ -447,6 +460,20 @@ export function Fight({
   }
   /** How many answers have been given, so what one answer starts plays out afresh. */
   const [answers, setAnswers] = useState(0);
+  /**
+   * Whether the rule book is open over the fight: then the fight waits, the monster at home
+   * and nothing new beginning until it is closed.
+   */
+  const [bookOpen, setBookOpen] = useState(false);
+  /** How long the sum had been thought over when the book was opened, in seconds. */
+  const thought = useRef(0);
+  /**
+   * The fight's one line at the stage's foot, with "Aa" on, at the moments its rules change,
+   * until the next answer is chosen; and the same moment told to screen readers, where nothing
+   * else tells it.
+   */
+  const [said, setSaid] = useState<string>();
+  const [told, setTold] = useState<string>();
 
   // The sounds are made ready when the fight opens, so the first one plays at once, and the
   // music fades out when it is left.
@@ -558,9 +585,11 @@ export function Fight({
     if (save.fight.threat) {
       setStaging({ ...places, monster: { sign: { sheet: 'alert', at } } });
       sound.babble(monster.voice, 2);
+      setSaid(t.fightWords.strike);
     } else if (save.fight.hungry) {
       setStaging({ ...places, monster: { facing: 'right', sign: { sheet: 'star', at } } });
       sound.babble(monster.voice, 3);
+      setSaid(t.fightWords.bush);
     } else {
       // The monster turns back to the heroes, if it had turned away.
       setStaging((before) => ({ ...before, ...places, monster: {} }));
@@ -573,6 +602,7 @@ export function Fight({
     if (phase) {
       const at = now();
       setTeaseEnds(at + phaseSeconds[phase]);
+      setSaid(phase === 'rage' ? t.fightWords.rage : t.fightWords.wards[phase]);
       const begins = phases[phase](at, middle);
       // The purple crystal knocks a piece off the ward as it forms.
       const broken = phase !== 'rage' && fight.fired.includes('breaker');
@@ -606,12 +636,15 @@ export function Fight({
         if (save.fight.fired.length > 0) {
           setBurst({ fired: save.fight.fired, key: `answer-${String(answers)}` });
         }
+        tell(save.fight);
       }, reveal * 1000);
       return () => {
         clearTimeout(timer);
       };
     }
     if (fight.outcome !== 'fighting') return;
+    // While the rule book is open, what comes next waits, and the pause begins once it closes.
+    if (bookOpen) return;
     if (teaseEnds !== undefined) {
       const timer = setTimeout(
         () => {
@@ -635,7 +668,7 @@ export function Fight({
     return () => {
       clearTimeout(timer);
     };
-  }, [chosen, revealed, fight, save, now, teaseEnds, answers]);
+  }, [chosen, revealed, fight, save, now, teaseEnds, answers, bookOpen]);
 
   // The slime walks up to the hero while the sum is thought over; once there, it roars and
   // steps back, or, at a difficulty whose monsters strike in time, strikes.
@@ -666,6 +699,7 @@ export function Fight({
       );
     }
     if (next.fired.length > 0) setBurst({ fired: next.fired, key: `walk-${String(walks)}` });
+    tell(next);
     const rested = pounced ? knocked.fall + knocked.down + knocked.rise : 0;
     setWalk(
       next.outcome === 'fighting'
@@ -717,6 +751,8 @@ export function Fight({
     setStaging({});
     setLoot(undefined);
     setBack(0);
+    setSaid(undefined);
+    setTold(undefined);
     setWalking(false);
     setWalk(walkFor(paces, next, now()));
   }
@@ -731,6 +767,8 @@ export function Fight({
     }
     const verdict = judge(choice, task.answer, task.near);
     const next = answerFight(fight, verdict, own(active).difficulty, random);
+    setSaid(undefined);
+    setTold(undefined);
     // Saved at once with the next turn and its sum, so a closed app goes on from there; the
     // answer sniffed away was this sum's.
     const following = nextTurn(active, players.length);
@@ -808,6 +846,42 @@ export function Fight({
     keep({ ...save, fight: next, gone });
     setView((before) => ({ ...before, fight: next, gone }));
     perform(sniffBeat(), true);
+    setSaid(t.fightWords.sniff);
+  }
+
+  /**
+   * What an answer or a blow just did, said in a line at the stage's foot where its rules
+   * changed: a crystal fired, the charm took the blow, the monster ate a berry, or a power
+   * stroke is ready; the charm and the berry told to screen readers too.
+   */
+  const tell = useEffectEvent((next: Battle) => {
+    const [crystal] = next.fired;
+    if (crystal !== undefined) setSaid(t.fightWords.crystals[crystal]);
+    else if (next.last === 'guarded') setSaid(t.fightWords.charm);
+    else if (next.last === 'fed') setSaid(t.fightWords.ate);
+    else if (next.outcome === 'fighting' && next.combo === next.powerAt - 1) {
+      setSaid(t.fightWords.ready);
+    }
+    if (next.last === 'guarded') setTold(t.charm(0));
+    else if (next.last === 'fed') setTold(t.stakeFed(called.the));
+  });
+
+  /**
+   * Opens or closes the rule book. While it is open, a sum's walk is called off, the monster
+   * standing at home; closed, the walk begins anew from home, as for a new sum, so the time
+   * spent reading never counts in the player's pace, only the time thought before it.
+   */
+  function onBook(open: boolean): void {
+    setBookOpen(open);
+    const at = now();
+    if (open) {
+      thought.current = walk ? at - walk.asked : 0;
+      setWalk(undefined);
+      setWalking(false);
+    } else if (chosen === undefined) {
+      const again = walkFor(paces, save, at);
+      setWalk(again && { ...again, asked: at - thought.current });
+    }
   }
 
   const player = players[active] as Profile;
@@ -820,6 +894,50 @@ export function Fight({
 
   /** The monster's name, made from the fight's seed. */
   const name = monsterName(t.names[monster.kind], save.seed);
+
+  /**
+   * The rule book's "Lige nu" in a fight: whose turn it is and to do what, then what each
+   * answer does at their difficulty, and what is different now (a blow coming, a monster
+   * hungry, enraged, warded, a power stroke ready, the dog's sniff, Svær's walk); resting, or
+   * the coins to pick up, once it is over.
+   */
+  const current = ((): Now => {
+    const r = t.rules;
+    const face = image(shown.enraged ? monster.face.enraged : monster.face.calm);
+    const rules = difficultyRules[own(active).difficulty];
+    if (shown.outcome === 'lost') {
+      return { picture: face, title: t.lost, lines: [r.resting(called.the)] };
+    }
+    if (shown.outcome === 'won') {
+      return {
+        picture: face,
+        title: befriends ? t.befriended(name) : t.won(name),
+        lines: loot && loot.taken.size < drops.length ? [r.pickUp] : [],
+      };
+    }
+    if (view.threat) {
+      return {
+        picture: face,
+        title: r.defending(player.name),
+        lines: [r.dodge(called.the), r.wrongCosts(rules.far)],
+      };
+    }
+    const lines = [
+      ...(view.hungry ? [r.hungry(called.the)] : []),
+      ...(befriends ? [r.befriend(called.the)] : []),
+      ...(view.hungry ? [] : [r.closeCosts(rules.close), r.farCosts(rules.far)]),
+      ...(shown.enraged ? [r.enraged(called.the)] : []),
+      ...(shown.shield > 0 ? [t.wards[ward].left(shown.shield)] : []),
+      ...(shown.combo === shown.powerAt - 1 ? [r.powerNext] : []),
+      ...(canSniff ? [r.sniffLeft] : []),
+      ...(rules.strikesInTime ? [r.hard(called.the)] : []),
+    ];
+    return {
+      picture: face,
+      title: befriends ? r.treating(player.name) : r.attacking(player.name),
+      lines,
+    };
+  })();
   const party: Party = {
     front: own(active).hero,
     // A monster won over is thrown treats, not struck.
@@ -1039,6 +1157,17 @@ export function Fight({
           <span className="visually-hidden">{c.turn(player.name)}</span>
         </p>
       )}
+      {said !== undefined && book && reading(book) && (
+        // Drawn anew for every line, so it rises in again.
+        <p key={said} className="rs-said" aria-hidden="true">
+          {said}
+        </p>
+      )}
+      {told !== undefined && (
+        <p className="visually-hidden" role="status">
+          {told}
+        </p>
+      )}
     </div>
   );
 
@@ -1059,7 +1188,17 @@ export function Fight({
           />
           <span className="rs-foe-name">{name}</span>
         </p>
-        {aside}
+        <BarEnd
+          book={book}
+          section="fight"
+          now={current}
+          back="fight"
+          backPicture={image(monster.face.calm)}
+          frame={lands[sceneries[scenery].land].frame}
+          aside={aside}
+          open={bookOpen}
+          onOpen={onBook}
+        />
       </header>
       <div
         className="rs-stage"
@@ -1087,7 +1226,9 @@ export function Fight({
       >
         {shown.outcome === 'fighting' ? (
           <>
-            {canSniff && <SniffButton face={friend.face} onSniff={sniff} hand={sniffLesson} />}
+            {canSniff && (
+              <SniffButton face={friend.face} onSniff={sniff} hand={sniffLesson && !bookOpen} />
+            )}
             {view.threat ? (
               <p className="rs-tab" data-defend="true">
                 <img src={hud.guard} alt="" className="rs-tab-guard" />
@@ -1151,7 +1292,7 @@ export function Fight({
               counted={countingAt(own(active).level)}
               gone={view.gone}
               goneBy={friend?.face}
-              hand={lesson !== undefined}
+              hand={lesson !== undefined && !bookOpen}
             />
           </>
         ) : (

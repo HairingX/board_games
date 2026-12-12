@@ -793,8 +793,10 @@
  */
 .rs-topbar {
   display: grid;
-  grid-template-columns: var(--touch) 1fr var(--touch);
-  gap: var(--space-3);
+  grid-template-columns: var(--touch) minmax(0, 1fr);
+  grid-auto-columns: var(--touch);
+  grid-auto-flow: column;
+  gap: var(--space-2);
   align-items: center;
   width: 100%;
   max-width: var(--content-width);
@@ -1265,7 +1267,7 @@
   gap: calc(var(--px) * 4);
   align-items: center;
   padding: calc(var(--px) * 3);
-  background: var(--pixel-text);
+  background: var(--pixel-page);
   border: calc(var(--px) * 1) solid var(--pixel-ink);
   border-radius: calc(var(--px) * 3);
   box-shadow: 0 calc(var(--px) * 1) 0 var(--pixel-ink);
@@ -1540,15 +1542,18 @@
 /* How far it is to the hollow tree: a pip for each step done, and each left, the last a tree. */
 .rs-progress {
   display: flex;
-  gap: var(--space-1);
+  gap: 3px;
+  min-width: 0;
   align-items: center;
   justify-content: center;
   margin: 0;
 }
 
+/* The pips share the bar's middle: 12 px across where there is room, never under 6. */
 .rs-progress-pip {
-  width: 12px;
-  height: 12px;
+  flex: 0 1 12px;
+  min-width: 6px;
+  aspect-ratio: 1;
   border: 2px solid var(--pixel-text);
   border-radius: 50%;
 }
@@ -1954,9 +1959,17 @@
   zoom: 1;
 }
 
-/* On the map, the bag of money stands beside the speaker. */
-.rs-map .rs-topbar {
-  grid-template-columns: var(--touch) 1fr var(--touch) var(--touch);
+/* On the map, the bag of money stands in the scene's top right corner, as the team's plate in its left. */
+.rs-map-bag {
+  position: absolute;
+  top: var(--space-2);
+  right: max(var(--space-2), calc((100% - var(--content-width)) / 2 + var(--space-2)));
+  width: var(--touch);
+  height: var(--touch);
+  padding: 0;
+  background: var(--pixel-plate);
+  border: 0;
+  border-radius: var(--radius-sm);
 }
 
 .rs-shop-button {
@@ -2974,4 +2987,571 @@ button.rs-shopper[aria-checked='true'] {
 .rs-sparks-open {
   gap: var(--space-2);
   margin-top: var(--space-3);
+}
+
+/*
+ * The rule book and its way in (RuleBook.tsx, docs/regnespil-help-design.md): "?" in every
+ * pixel screen's top bar, the pack's question mark drawn as a sign of its own; lit, as "Aa" on,
+ * it is the dialog box's paper with the sign in ink, pressed in by the paper's foot.
+ */
+.rs-ask,
+.rs-aa {
+  display: grid;
+  place-items: center;
+  padding: 0;
+}
+
+.rs-ask .rs-icon {
+  color: var(--pixel-text);
+}
+
+.rs-ask:disabled {
+  opacity: 0.5;
+}
+
+.rs-topbar :is(.rs-ask, .rs-aa)[data-lit='true'] {
+  color: var(--pixel-ink);
+  background: var(--pixel-page);
+  box-shadow: inset 0 -3px 0 var(--pixel-hand-shade);
+}
+
+.rs-icon[data-lit='true'] {
+  color: var(--pixel-ink);
+}
+
+.rs-icon[data-lit='true'] .rs-icon-ink {
+  fill: none;
+}
+
+.rs-topbar .rs-aa {
+  font-size: var(--pixel-text-label);
+  font-weight: 700;
+}
+
+/* In a party, "Aa" opens a small panel under it, a switch for each player. */
+.rs-aa-menu {
+  position: relative;
+}
+
+.rs-aa-panel {
+  position: absolute;
+  top: calc(100% + var(--space-2));
+  right: 0;
+  z-index: 2;
+  display: grid;
+  gap: var(--space-1);
+  min-width: 14rem;
+  padding: var(--space-2);
+  background: var(--pixel-panel);
+  border: 3px solid var(--pixel-ink);
+  border-radius: var(--radius-sm);
+}
+
+.rs-aa-title {
+  margin: 0;
+  padding: 0 var(--space-1);
+  font-size: var(--pixel-text-label);
+  font-weight: 700;
+}
+
+.rs-aa-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: var(--space-2);
+  align-items: center;
+  min-height: var(--touch);
+  padding: 0 var(--space-1);
+  font: inherit;
+  font-size: var(--pixel-text-label);
+  color: var(--pixel-text);
+  text-align: left;
+  cursor: pointer;
+  background: none;
+  border: 0;
+  border-radius: var(--radius-sm);
+}
+
+.rs-aa-face {
+  width: var(--icon-lg);
+  height: var(--icon-lg);
+  image-rendering: pixelated;
+}
+
+.rs-aa-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* A switch in the pack's look: off a dark track, on the paper with the knob right and a tick. */
+.rs-switch {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: var(--pixel-tile);
+  height: var(--pixel-switch);
+  padding: 0 var(--space-1);
+  background: var(--pixel-ink);
+  border: 2px solid var(--pixel-text);
+  border-radius: var(--radius-pill);
+}
+
+.rs-switch-knob {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: calc(var(--pixel-switch) - 8px);
+  height: calc(var(--pixel-switch) - 8px);
+  background: var(--pixel-text);
+  border-radius: 50%;
+}
+
+.rs-switch[data-on='true'] {
+  background: var(--pixel-page);
+  border-color: var(--pixel-ink);
+}
+
+.rs-switch[data-on='true'] .rs-switch-knob {
+  right: 2px;
+  left: auto;
+  background: var(--pixel-ink);
+}
+
+.rs-switch .rs-icon {
+  --pixel-icon-cell: 2px;
+}
+
+/* The book: a layer over the whole screen, in the game's dark, its own top bar, tabs and pages. */
+.rs-book {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  overflow: hidden;
+  border: 0;
+}
+
+.rs-book:not([open]) {
+  display: none;
+}
+
+.rs-book::backdrop {
+  background: var(--pixel-backdrop);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .rs-book[open] {
+    animation: rs-book-rise var(--duration-reveal) var(--ease-spring);
+  }
+}
+
+@keyframes rs-book-rise {
+  from {
+    opacity: 0;
+    transform: translateY(var(--space-8));
+  }
+}
+
+.rs-book-title {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  margin: 0;
+  font-size: var(--pixel-text-button);
+  font-weight: 800;
+}
+
+.rs-book-title img {
+  zoom: 2;
+  image-rendering: pixelated;
+}
+
+.rs-book-tabs {
+  display: flex;
+  gap: var(--space-1);
+  justify-content: space-between;
+  width: 100%;
+  max-width: var(--content-width);
+  margin: var(--space-2) auto 0;
+  padding: 0 var(--space-4);
+}
+
+.rs-book-tab {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: var(--pixel-tile);
+  height: var(--pixel-tile);
+  padding: 0;
+  cursor: pointer;
+  background: var(--pixel-panel);
+  border: 3px solid var(--pixel-ink);
+  border-radius: var(--radius-sm);
+  box-shadow: inset 0 -4px 0 var(--pixel-shade);
+}
+
+.rs-book-tab[aria-selected='true'] {
+  outline: 3px solid var(--pixel-pick);
+  outline-offset: 0;
+}
+
+.rs-book-tick {
+  position: absolute;
+  right: -6px;
+  bottom: -6px;
+  --pixel-icon-cell: 2px;
+}
+
+.rs-book-page {
+  flex: 1 1 auto;
+  width: 100%;
+  max-width: var(--content-width);
+  min-height: 0;
+  margin: 0 auto;
+  padding: var(--space-3) var(--space-4);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.rs-book-heading {
+  margin: 0 0 var(--space-3);
+  font-size: var(--pixel-text-button);
+  font-weight: 800;
+  outline: none;
+}
+
+.rs-cards {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* A card: the dialog box's paper, its picture in a column and a few short lines beside it. */
+.rs-card,
+.rs-now > aside {
+  display: grid;
+  grid-template-columns: var(--pixel-tile) minmax(0, 1fr);
+  gap: var(--space-3);
+  align-items: start;
+}
+
+.rs-card {
+  position: relative;
+  padding: var(--space-3);
+  color: var(--pixel-ink);
+  background: var(--pixel-page);
+  border: 3px solid var(--pixel-ink);
+  border-radius: var(--radius-sm);
+  box-shadow: inset 0 -4px 0 var(--pixel-hand-shade);
+}
+
+.rs-now {
+  display: block;
+  margin-top: var(--space-2);
+  padding-top: var(--space-6);
+}
+
+.rs-now-label {
+  position: absolute;
+  top: calc(-1 * var(--space-3));
+  left: var(--space-3);
+  padding: 0 var(--space-2);
+  font-size: var(--pixel-text-label);
+  font-weight: 700;
+  color: var(--pixel-page);
+  background: var(--pixel-ink);
+  border-radius: var(--radius-sm);
+}
+
+.rs-card-pictures {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  align-items: center;
+  justify-content: center;
+}
+
+.rs-art {
+  display: block;
+  image-rendering: pixelated;
+}
+
+img.rs-art {
+  max-width: var(--pixel-tile);
+}
+
+.rs-art[data-plate='paper'] {
+  background: var(--pixel-page);
+}
+
+.rs-art[data-plate='defend'] {
+  background: var(--pixel-defend);
+  border-radius: var(--radius-sm);
+}
+
+.rs-art-cut {
+  background-repeat: no-repeat;
+}
+
+.rs-card-words h3 {
+  margin: 0 0 var(--space-1);
+  font-size: var(--pixel-text-label);
+  font-weight: 700;
+}
+
+.rs-card-words p {
+  margin: 0;
+  font-size: var(--pixel-text-label);
+  line-height: 1.3;
+}
+
+.rs-card-words p + p {
+  margin-top: var(--space-1);
+}
+
+/* A line led by an answer's colour: the word on a chip in that colour, in ink. */
+.rs-chip {
+  padding: 0 var(--space-1);
+  font-weight: 700;
+  border: 2px solid var(--pixel-ink);
+  border-radius: var(--radius-sm);
+}
+
+.rs-chip[data-chip='right'] {
+  background: var(--pixel-good);
+}
+
+.rs-chip[data-chip='close'] {
+  background: var(--pixel-close);
+}
+
+.rs-chip[data-chip='far'] {
+  background: var(--pixel-bad);
+}
+
+.rs-line-led {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+}
+
+.rs-line-face {
+  width: var(--icon-lg);
+  height: var(--icon-lg);
+  image-rendering: pixelated;
+}
+
+.rs-book-more {
+  margin: var(--space-3) 0 0;
+  font-size: var(--pixel-text-label);
+  text-align: center;
+}
+
+.rs-book-back {
+  flex-shrink: 0;
+  width: calc(100% - 2 * var(--space-4));
+  max-width: calc(var(--content-width) - 2 * var(--space-4));
+  margin: var(--space-2) auto var(--space-3);
+}
+
+.rs-book-back .rs-art {
+  max-height: var(--icon-lg);
+}
+
+/* The pictures the game draws itself on the cards. */
+.rs-art-answer {
+  display: grid;
+  place-items: center;
+  min-width: var(--touch);
+  min-height: var(--icon-lg);
+  font-size: var(--pixel-text-button);
+  font-weight: 800;
+  color: var(--pixel-text);
+  background: var(--pixel-attack);
+  border: 2px solid var(--pixel-ink);
+  border-radius: var(--radius-sm);
+  box-shadow: inset 0 -3px 0 var(--pixel-attack-dark);
+}
+
+.rs-art-marker {
+  display: grid;
+  gap: var(--space-1);
+  justify-items: center;
+}
+
+.rs-art-arrow {
+  width: 0;
+  height: 0;
+  border-top: 12px solid var(--pixel-gold);
+  border-right: 9px solid transparent;
+  border-left: 9px solid transparent;
+}
+
+.rs-art-dots {
+  display: flex;
+  gap: 3px;
+}
+
+.rs-art-dots span {
+  width: 6px;
+  height: 6px;
+  background: var(--pixel-ink);
+  border-radius: 50%;
+}
+
+.rs-art-pips {
+  display: flex;
+  gap: 3px;
+  align-items: center;
+}
+
+.rs-art-pips .rs-progress-pip {
+  flex: 0 0 10px;
+  border-color: var(--pixel-ink);
+}
+
+.rs-art-pips .rs-progress-boss {
+  width: 20px;
+  height: 20px;
+  margin: 0;
+}
+
+.rs-art-combo {
+  display: flex;
+  gap: 2px;
+}
+
+.rs-art-purse,
+.rs-art-buy {
+  display: flex;
+  gap: var(--space-1);
+  align-items: center;
+  font-weight: 700;
+}
+
+.rs-art-fuse {
+  width: var(--pixel-tile);
+  height: 4px;
+  background: var(--pixel-fuse);
+  border: 1px solid var(--pixel-ink);
+}
+
+.rs-art-easier {
+  font-size: var(--pixel-text-button);
+  font-weight: 800;
+}
+
+.rs-art-belt {
+  display: flex;
+  gap: 3px;
+}
+
+.rs-art-belt span {
+  width: 12px;
+  height: 12px;
+  border: 2px dashed var(--pixel-ink);
+  border-radius: 50%;
+}
+
+/* What stands in a top bar's middle as a picture: the chest or the crystal rock. */
+.rs-bar-picture {
+  display: flex;
+  justify-content: center;
+  margin: 0;
+}
+
+/* The story's chapters in the chapter's end's top bar, as on its title card. */
+.rs-bar-pips {
+  --px: 2px;
+
+  justify-content: center;
+}
+
+/*
+ * The fight's one line at the stage's foot, with "Aa" on, at the moments its rules change:
+ * on the pack's ink, whole, never typed out, and gone at the next answer.
+ */
+.rs-said {
+  position: absolute;
+  bottom: var(--space-1);
+  left: 50%;
+  display: grid;
+  place-items: center;
+  height: var(--pixel-said);
+  margin: 0;
+  padding: 0 var(--space-3);
+  font-size: var(--pixel-text-label);
+  font-weight: 700;
+  white-space: nowrap;
+  background: var(--pixel-ink);
+  border-radius: var(--radius-sm);
+  transform: translateX(-50%);
+}
+
+/*
+ * The films' words, under the stage in the dark, a line a shot, the stage and its words
+ * centred together; two lines' room kept, so the stage stays put from shot to shot.
+ */
+.rs-film .rs-stage:has(+ .rs-film-words) {
+  margin-bottom: 0;
+}
+
+.rs-film-words {
+  flex-shrink: 0;
+  width: 100%;
+  max-width: var(--content-width);
+  min-height: calc(2lh + var(--space-3));
+  margin: 0 auto auto;
+  padding: 0 var(--space-4);
+  font-size: var(--pixel-text-button);
+  line-height: 1.35;
+  text-align: center;
+}
+
+/* The rule book offered once to the grown-ups on the setup: quiet, above the adventure's buttons. */
+.rs-rules-offer {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--space-3);
+  align-items: start;
+  margin-bottom: var(--space-5);
+  padding: var(--space-4);
+  background: var(--surface);
+  border: 1px solid var(--surface-border);
+  border-radius: var(--radius-md);
+}
+
+.rs-rules-offer p {
+  margin: 0;
+}
+
+.rs-rules-offer-sign {
+  display: grid;
+  place-items: center;
+  width: var(--touch);
+  height: var(--touch);
+  color: var(--pixel-ink);
+  background: var(--pixel-page);
+  border: 2px solid var(--pixel-ink);
+  border-radius: var(--radius-sm);
+}
+
+.rs-rules-offer-actions {
+  display: flex;
+  grid-column: 1 / -1;
+  gap: var(--space-2);
+  justify-content: flex-end;
+}
+
+/* The pale star on a card's paper stands on a tile of the tunnel's dark, so it can be seen. */
+.rs-card .rs-spark-star {
+  background-color: var(--pixel-backdrop);
+  border-radius: var(--radius-sm);
 }

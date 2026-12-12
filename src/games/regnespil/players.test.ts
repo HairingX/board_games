@@ -1,7 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { far, mille } from '../../../tests/family';
 import { heroes, suggestHero } from './heroes';
-import { needsHand, reviveSettings, startAt, withTaught, type PlayerSettings } from './players';
+import {
+  needsHand,
+  needsRules,
+  reviveSettings,
+  startAt,
+  withTaught,
+  type PlayerSettings,
+} from './players';
 import { economy } from './weapons';
 
 describe('startAt', () => {
@@ -172,5 +179,24 @@ describe('the hand that points the way', () => {
     ) as PlayerSettings;
     expect(needsHand(mille, older, 'road')).toBe(true);
     expect(needsHand(mille, older, 'buy')).toBe(true);
+  });
+});
+
+describe('the rule book and the words', () => {
+  it('offers a grown-up the rule book once, never a child, and keeps that it was', () => {
+    const own = startAt(far, 13, 'svær');
+    expect(needsRules(far, own)).toBe(true);
+    expect(needsRules(mille, startAt(mille, 1, 'let'))).toBe(false);
+    const seen = withTaught(own, 'rules');
+    expect(needsRules(far, seen)).toBe(false);
+    expect(reviveSettings(seen, far)?.taught).toEqual(['rules']);
+  });
+
+  it('keeps each player’s "Aa", off at first and for anything but on', () => {
+    const saved = { level: 1, difficulty: 'let', economy };
+    expect(reviveSettings(saved, mille)).not.toHaveProperty('text');
+    expect(reviveSettings({ ...saved, text: true }, mille)?.text).toBe(true);
+    expect(reviveSettings({ ...saved, text: 'yes' }, mille)).not.toHaveProperty('text');
+    expect(reviveSettings({ ...saved, text: false }, mille)).not.toHaveProperty('text');
   });
 });

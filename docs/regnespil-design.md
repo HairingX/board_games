@@ -494,6 +494,17 @@ objects, which the engine makes cheap to vary. More free art packs can be added 
   marker, a choice is ringed in white with a tick, and the answers' bevel has its own shade
   tokens.
 
+- **Decided (owner, December 2026: "Ja til alle", `docs/regnespil-help-design.md`), built.**
+  The rules in words and pictures, and words for those who read, kept apart so the game is still
+  told in pictures first. "?" in every pixel screen's top bar opens the rule book over the game,
+  at the screen's own section with a "Lige nu" card saying what is on the screen, showing only
+  what the party has reached, and everything waits while it is open. "Aa", in the films' and the
+  book's bars, is kept on each player's profile, off at first; with anyone in the party
+  reading, each film shot has a line under the stage and waits for it to be read, and the fight
+  says one short line at the stage's foot when a rule changes. A grown-up is offered the book
+  once on the setup. The guard charm has a picture of its own, and the purple crystal's line is
+  "Næste gang en boss får noget i vejen, er der ét stykke mindre".
+
 ## 10. Open decisions
 
 1. Built: attack and defence, two to attack and one to defend; to tune once played.

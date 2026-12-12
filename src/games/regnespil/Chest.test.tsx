@@ -273,4 +273,151 @@ describe('Chest', () => {
     expect(onOpen).toHaveBeenCalledOnce();
     expect(container.querySelector('.rs-chest-hand')).toBeNull();
   });
+
+  describe('with the rule book', () => {
+    beforeEach(() => {
+      vi.spyOn(window.history, 'back').mockImplementation(() => undefined);
+    });
+    afterEach(() => {
+      window.history.replaceState(null, '');
+    });
+
+    function now() {
+      return screen.getByRole('complementary', { name: 'Lige nu' });
+    }
+
+    it('opens at the treasures, saying to tap the chest, who chooses and how full the places are', async () => {
+      render(
+        <Chest
+          offers={['heartJar', 'powerRing']}
+          places={{ taken: 1, of: 3 }}
+          onChoose={vi.fn()}
+          onBack={vi.fn()}
+          chooser={ida}
+          land="forest"
+          sound={new SoundEngine(fakeSoundBrowser().browser)}
+        />,
+      );
+      const ask = screen.getByRole('button', { name: 'Sådan spiller I' });
+      fireEvent.click(ask);
+      expect(screen.getByRole('tab', { name: 'Skatte' })).toHaveAttribute('aria-selected', 'true');
+      expect(now()).toHaveTextContent('Tryk på kisten for at åbne den.');
+      fireEvent.click(screen.getByRole('button', { name: 'Tilbage til kisten' }));
+      fireEvent.click(screen.getByRole('button', { name: 'Åbn kisten' }));
+      fireEvent.click(ask);
+      expect(now()).toHaveTextContent('Ida vælger en skat.1 af 3 pladser er fyldt.');
+      fireEvent.click(screen.getByRole('button', { name: 'Tilbage til kisten' }));
+      // Once one is taken, the chest is left a moment later, so "?" waits.
+      fireEvent.click(screen.getByRole('button', { name: /^Hjertekrukken/ }));
+      fireEvent.click(screen.getByRole('button', { name: 'Tag Hjertekrukken' }));
+      expect(ask).toBeDisabled();
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(chosenFor * 1000);
+      });
+    });
+
+    it('says only who chooses where the places are not told, and nothing at an empty chest', () => {
+      render(
+        <Chest
+          offers={['heartJar']}
+          onChoose={vi.fn()}
+          onBack={vi.fn()}
+          chooser={ida}
+          land="forest"
+          sound={new SoundEngine(fakeSoundBrowser().browser)}
+        />,
+      );
+      fireEvent.click(screen.getByRole('button', { name: 'Åbn kisten' }));
+      fireEvent.click(screen.getByRole('button', { name: 'Sådan spiller I' }));
+      expect(now()).toHaveTextContent(/^Lige nu.*Ida vælger en skat\.$/);
+    });
+
+    it('has no lines to give at a chest with nothing new', () => {
+      render(
+        <Chest
+          offers={[]}
+          onChoose={vi.fn()}
+          onBack={vi.fn()}
+          chooser={ida}
+          land="forest"
+          sound={new SoundEngine(fakeSoundBrowser().browser)}
+        />,
+      );
+      fireEvent.click(screen.getByRole('button', { name: 'Åbn kisten' }));
+      fireEvent.click(screen.getByRole('button', { name: 'Sådan spiller I' }));
+      expect(screen.getByRole('tab', { name: 'Skatte' })).toHaveAttribute('aria-selected', 'true');
+      expect(now()).not.toHaveTextContent('vælger');
+    });
+
+    it('opens at the crystals at a chest that offers them, saying how full the belt is', () => {
+      render(
+        <Chest
+          offers={[]}
+          crystals={{ offers: ['rescue', 'power', 'guard'], belt: ['breaker'], onTake: vi.fn() }}
+          onChoose={vi.fn()}
+          onBack={vi.fn()}
+          chooser={ida}
+          land="cave"
+          sound={new SoundEngine(fakeSoundBrowser().browser)}
+        />,
+      );
+      fireEvent.click(screen.getByRole('button', { name: 'Åbn kisten' }));
+      fireEvent.click(screen.getByRole('button', { name: 'Sådan spiller I' }));
+      expect(screen.getByRole('tab', { name: 'Krystaller' })).toHaveAttribute(
+        'aria-selected',
+        'true',
+      );
+      expect(now()).toHaveTextContent('Ida vælger en krystal.Bæltet har 1 af 3.');
+    });
+
+    it('opens at the crystals at a rock, saying to tap it, and to swap once the belt is full', async () => {
+      render(
+        <Chest
+          offers={[]}
+          crystals={{
+            offers: ['rescue', 'power', 'guard'],
+            belt: ['rescue', 'breaker', 'guard'],
+            onTake: vi.fn(),
+          }}
+          rock
+          onChoose={vi.fn()}
+          onBack={vi.fn()}
+          chooser={ida}
+          land="cave"
+          sound={new SoundEngine(fakeSoundBrowser().browser)}
+        />,
+      );
+      const ask = screen.getByRole('button', { name: 'Sådan spiller I' });
+      fireEvent.click(ask);
+      expect(now()).toHaveTextContent('Tryk på stenen for at slå den op.');
+      fireEvent.click(screen.getByRole('button', { name: 'Tilbage til stenen' }));
+      fireEvent.click(screen.getByRole('button', { name: 'Slå stenen op' }));
+      fireEvent.click(screen.getByRole('button', { name: /^Kraftkrystallen/ }));
+      fireEvent.click(screen.getByRole('button', { name: 'Tag Kraftkrystallen' }));
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(chosenFor * 1000);
+      });
+      fireEvent.click(ask);
+      expect(now()).toHaveTextContent(
+        'Ida vælger en krystal.Vælg en, og byt den ud, eller behold bæltet.',
+      );
+    });
+
+    it('counts an empty belt at a rock given no crystals', () => {
+      render(
+        <Chest
+          offers={[]}
+          rock
+          onChoose={vi.fn()}
+          onBack={vi.fn()}
+          chooser={ida}
+          land="cave"
+          sound={new SoundEngine(fakeSoundBrowser().browser)}
+        />,
+      );
+      fireEvent.click(screen.getByRole('button', { name: 'Slå stenen op' }));
+      fireEvent.click(screen.getByRole('button', { name: 'Sådan spiller I' }));
+      expect(now()).toHaveTextContent('Bæltet har 0 af 3.');
+    });
+  });
 });

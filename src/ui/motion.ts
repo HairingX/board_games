@@ -137,6 +137,11 @@ export const motionTokens = {
    * long after the fuse is out the run's sparks are counted.
    */
   sparks: { light: 1, dash: 0.25, right: 0.7, wrong: 1.8, launch: 0.8, fireworks: 3.6, result: 2 },
+  /**
+   * Regnespil's films with words on: a shot lasts at least as long as its line takes to read,
+   * `base` seconds and `word` seconds a word, about what a reader of eight manages.
+   */
+  film: { read: { base: 1.5, word: 0.6 } },
 } as const;
 
 /**

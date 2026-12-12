@@ -4,7 +4,7 @@ import { fakeSoundBrowser } from '../../../tests/audio';
 import { SoundEngine } from '../../lib/sound/engine';
 import { voices } from '../../lib/sound/voices';
 import { epilogue, prologue } from './film';
-import { dialogZoom, Film, skipAfter } from './Film';
+import { dialogZoom, Film, readSeconds, skipAfter } from './Film';
 import { titleSeconds } from './TitleCard';
 import { copperChapter, silverChapter } from './chapters';
 import { sounds } from './sounds';
@@ -170,5 +170,77 @@ describe('Film', () => {
     expect(dialogZoom([picture(18), picture(18), picture(21)], 160)).toBe(1);
     // A picture drawn larger of its own takes the room it is drawn in.
     expect(dialogZoom([picture(16, 4)], 160)).toBe(1);
+  });
+
+  describe('with words', () => {
+    const book = (on: boolean, onRead = vi.fn()) => ({
+      reach: { chapter: 1, dog: false },
+      readers: { players: [{ name: 'Ida', face: 'ida.png', on }], onRead },
+    });
+    const words = () => document.querySelector('.rs-film-words')?.textContent;
+    const road = text.da.film.lines.road;
+
+    it('gives a line its reading time: a moment and a little more a word', () => {
+      expect(readSeconds(road)).toBeCloseTo(1.5 + 0.6 * 10);
+      // A pause or a dash is no word.
+      expect(readSeconds('Så bliver det stille … Vov!')).toBeCloseTo(1.5 + 0.6 * 5);
+    });
+
+    it('shows each shot’s line under the stage, holding the shot until it is read', async () => {
+      const onRead = vi.fn();
+      open(prologue, { book: book(true, onRead) });
+      expect(words()).toBe(road);
+      expect(document.querySelector('.rs-film-words')).toHaveAttribute('aria-hidden', 'true');
+      // "Aa" in the film's bar, lit.
+      const aa = screen.getByRole('switch', { name: 'Tekst i spillet' });
+      expect(aa).toHaveAttribute('data-lit', 'true');
+      fireEvent.click(aa);
+      expect(onRead).toHaveBeenCalledWith(0, false);
+      await pass(prologue[0]?.seconds ?? 0);
+      // Played, the shot holds its last moment for its words.
+      expect(told()).toBe(text.da.film.shots.road);
+      await pass(readSeconds(road) - (prologue[0]?.seconds ?? 0));
+      expect(told()).toBe(text.da.film.shots.quest);
+      expect(words()).toBe(text.da.film.lines.quest);
+    });
+
+    it('goes on at a tap on the stage while a shot only holds for its words', async () => {
+      open(prologue, { book: book(true) });
+      // A tap while the shot still plays does nothing.
+      fireEvent.click(stage());
+      expect(told()).toBe(text.da.film.shots.road);
+      await pass(prologue[0]?.seconds ?? 0);
+      fireEvent.click(stage());
+      expect(told()).toBe(text.da.film.shots.quest);
+    });
+
+    it('times a shot from its start when the words are turned on part-way, and as today without', async () => {
+      const { rerender, onDone, onBack } = open(prologue, { book: book(false) });
+      expect(words()).toBeUndefined();
+      await pass(5);
+      const engine = new SoundEngine(fakeSoundBrowser().browser);
+      rerender(
+        <Film
+          shots={prologue}
+          heroes={['Knight', 'Monkey']}
+          onDone={onDone}
+          onBack={onBack}
+          sound={engine}
+          now={() => Date.now() / 1000}
+          load={() => new Promise(() => undefined)}
+          book={book(true)}
+        />,
+      );
+      expect(words()).toBe(road);
+      await pass(readSeconds(road) - 5);
+      expect(told()).toBe(text.da.film.shots.quest);
+    });
+
+    it('leaves the title card its own words, the line coming with the first shot', async () => {
+      open(prologue, { book: book(true), chapter: copperChapter });
+      expect(words()).toBeUndefined();
+      await pass(titleSeconds);
+      expect(words()).toBe(road);
+    });
   });
 });

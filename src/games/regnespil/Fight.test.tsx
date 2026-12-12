@@ -46,7 +46,7 @@ function open(
   foe?: Foe,
   treasures?: readonly Treasure[],
   reward = 3,
-  more: Pick<ComponentProps<typeof Fight>, 'friend' | 'onTaught' | 'belt' | 'onDone'> = {},
+  more: Pick<ComponentProps<typeof Fight>, 'friend' | 'onTaught' | 'belt' | 'onDone' | 'book'> = {},
 ) {
   const settings = chosen.map((one): PlayerSettings => ({
     hero: 'Knight',
@@ -1090,5 +1090,303 @@ describe('Fight', () => {
     expect(screen.queryByRole('button', { name: /^Snus/ })).not.toBeInTheDocument();
     await choose('2');
     expect(onTaught).toHaveBeenLastCalledWith(0, 'defend');
+  });
+
+  describe('with the rule book', () => {
+    const task = { sum: [1, '+', 1], answer: 2, choices: [1, 2, 3], near: 2 } as const;
+    /** A saved fight against the slime with ten lives, as the test says. */
+    const standing = (fight: Partial<SavedFight['fight']>, foe: Foe = 'slime'): SavedFight => ({
+      fight: {
+        ...startFight(10, slimePlan, { aids: aidsOf({ friend: true, players: 1 }) }),
+        ...fight,
+      },
+      lives: 10,
+      activeId: 'mille',
+      task,
+      recent: [],
+      seed: 0,
+      foe,
+    });
+    /** The party's "Aa", on or off. */
+    const book = (on: boolean) => ({
+      reach: { chapter: 3, dog: true },
+      readers: { players: [{ name: 'Mille', face: 'mille.png', on }], onRead: vi.fn() },
+    });
+    const taught = { taught: ['attack', 'defend', 'sniff'] as const };
+    /** What "Lige nu" says, the book opened and closed again. */
+    const now = () => {
+      click('Sådan spiller I');
+      const said = screen.getByRole('complementary', { name: 'Lige nu' }).textContent;
+      click('Luk reglerne');
+      return said;
+    };
+    const said = () => document.querySelector('.rs-said')?.textContent;
+
+    beforeEach(() => {
+      // The book's step in the history is taken back by the back gesture; here nothing is.
+      vi.spyOn(window.history, 'back').mockImplementation(() => undefined);
+    });
+    afterEach(() => {
+      window.history.replaceState(null, '');
+    });
+
+    it('calls the monster’s walk off while it is open, so at Svær nothing strikes, and begins it anew', async () => {
+      const { container } = open(
+        [{ level: 1, difficulty: 'svær' }],
+        [mille],
+        null,
+        undefined,
+        undefined,
+        3,
+        {
+          book: book(false),
+        },
+      );
+      const bar = () => container.querySelector('.rs-life');
+      await pause(5);
+      expect(bar()).toHaveAttribute('data-walking', 'true');
+      click('Sådan spiller I');
+      expect(bar()).toHaveAttribute('data-walking', 'false');
+      expect(container.querySelector('.rs-hand')).toBeNull();
+      await pause(30);
+      expect(hearts('5')).toBeInTheDocument();
+      click('Luk reglerne');
+      expect(screen.getByRole('button', { name: 'Sådan spiller I' })).toHaveFocus();
+      await pause(1);
+      expect(bar()).toHaveAttribute('data-walking', 'true');
+      await pause(15);
+      expect(hearts('4')).toBeInTheDocument();
+    });
+
+    it('holds the next sum while it is open, and goes on once it is closed', async () => {
+      open(
+        [{ level: 1, difficulty: 'mellem', ...taught }],
+        [mille],
+        standing({}),
+        undefined,
+        undefined,
+        3,
+        {
+          book: book(false),
+        },
+      );
+      click('2');
+      click('Sådan spiller I');
+      await pause(reveal);
+      // The answer still shows how it went.
+      expect(screen.getByRole('button', { name: '2' })).toHaveAttribute('data-state', 'right');
+      await pause(10);
+      expect(screen.getByRole('button', { name: '2' })).toHaveAttribute('data-state', 'right');
+      click('Luk reglerne');
+      await next(right);
+      expect(screen.getByRole('button', { name: '2' })).not.toHaveAttribute('data-state');
+    });
+
+    it('says in "Lige nu" whose turn it is, what each answer costs, and what is different now', () => {
+      const first = open(
+        [{ level: 1, difficulty: 'mellem', ...taught }],
+        [mille],
+        standing({}),
+        undefined,
+        undefined,
+        3,
+        {
+          book: book(false),
+          friend: dogs.copper,
+        },
+      );
+      expect(now()).toBe(
+        'Lige nuMilles tur til at angribeTæt på: et halvt hjerte.Langt fra: et hjerte.Kobberhunden kan snuse et forkert svar væk.',
+      );
+      first.unmount();
+      const enraged = open(
+        [{ level: 1, difficulty: 'svær', ...taught }],
+        [mille],
+        standing({ enraged: true, combo: 2 }),
+      );
+      expect(now()).toContain('Pas på: nu slår slimet igen hver anden tur.');
+      expect(now()).toContain('Næste rigtige svar er et kraftslag.');
+      expect(now()).toContain('På Svær kan slimet nå dig');
+      enraged.unmount();
+      const defending = open(
+        [{ level: 1, difficulty: 'let', ...taught }],
+        [mille],
+        standing({ threat: true, round: 2 }),
+      );
+      expect(now()).toBe(
+        'Lige nuMilles tur til at forsvareSlimet slår igen. Svar rigtigt, så springer du til side.Forkert svar: et halvt hjerte.',
+      );
+      defending.unmount();
+      const hungry = open(
+        [{ level: 1, difficulty: 'let', ...taught }],
+        [mille],
+        standing({ hungry: true }),
+      );
+      expect(now()).toBe(
+        'Lige nuMilles tur til at angribeSlimet vil spise bær. Svar rigtigt, så rammer du først. Ellers får slimet et liv igen.',
+      );
+      hungry.unmount();
+      const shielded = open(
+        [{ level: 1, difficulty: 'let', ...taught }],
+        [mille],
+        standing({ shield: 3, shieldRaised: true }, 'giantSlime'),
+      );
+      expect(now()).toContain('Skjoldets stykker: 3');
+      shielded.unmount();
+      open([{ level: 1, difficulty: 'let', ...taught }], [mille], null, 'copperDog');
+      expect(now()).toContain('Milles tur til at give en godbid');
+      expect(now()).toContain('skal have godbidder, ikke slag');
+    });
+
+    it('says in "Lige nu" that the heroes rest, or that the coins are to be picked up', async () => {
+      const lost = open(
+        [{ level: 1, difficulty: 'let', ...taught }],
+        [mille],
+        standing({ health: 0, outcome: 'lost' }),
+      );
+      expect(now()).toContain('Tryk Prøv igen');
+      lost.unmount();
+      open([{ level: 1, difficulty: 'let', ...taught }], [mille], standing({ lives: 1 }));
+      await choose('2');
+      await pause(victoryLength);
+      expect(now()).toBe(`Lige nu${won}Tryk på mønterne for at samle dem op.`);
+      for (const coin of screen.getAllByRole('button', { name: 'Saml mønten op' })) {
+        fireEvent.click(coin);
+      }
+      expect(now()).toBe(`Lige nu${won}`);
+    });
+
+    it('says what changed in a line at the stage’s foot with "Aa" on, until the next answer', async () => {
+      open(
+        [{ level: 1, difficulty: 'mellem', ...taught }],
+        [mille],
+        standing({ combo: 1, round: 0 }),
+        undefined,
+        undefined,
+        3,
+        {
+          book: book(true),
+          friend: dogs.copper,
+        },
+      );
+      click(/^Snus/);
+      expect(said()).toBe('Hunden snusede ét væk!');
+      // The line is for those who read; screen readers hear the answer greyed.
+      expect(document.querySelector('.rs-said')).toHaveAttribute('aria-hidden', 'true');
+      click('2');
+      expect(said()).toBeUndefined();
+      await pause(reveal);
+      expect(said()).toBe('Klar til kraftslag!');
+      await next(right);
+      await choose('2');
+      await next(right);
+      // A power stroke, then the slime strikes back the turn after.
+      expect(said()).toBe('Pas på! Den slår!');
+    });
+
+    it('says nothing at the stage’s foot with "Aa" off, or with no say in it', async () => {
+      const off = open(
+        [{ level: 1, difficulty: 'mellem', ...taught }],
+        [mille],
+        standing({ combo: 1 }),
+        undefined,
+        undefined,
+        3,
+        {
+          book: book(false),
+        },
+      );
+      await choose('2');
+      expect(said()).toBeUndefined();
+      off.unmount();
+      open([{ level: 1, difficulty: 'mellem', ...taught }], [mille], standing({ combo: 1 }));
+      await choose('2');
+      expect(said()).toBeUndefined();
+    });
+
+    it('says when the monster goes to eat and eats, telling screen readers it ate', async () => {
+      open(
+        [{ level: 1, difficulty: 'mellem', ...taught }],
+        [mille],
+        standing({ lives: 6, hungry: true, berries: 2 }),
+        undefined,
+        undefined,
+        3,
+        {
+          book: book(true),
+        },
+      );
+      await choose('1');
+      expect(said()).toBe('Den spiste et bær!');
+      expect(screen.getByText('Forkert: slimet spiser bær og får et liv tilbage')).toHaveClass(
+        'visually-hidden',
+      );
+    });
+
+    it('says when a monster is enraged, a ward rises, a crystal fires and the charm takes a blow', async () => {
+      const raging = open(
+        [{ level: 1, difficulty: 'let', ...taught }],
+        [mille],
+        standing({ lives: 6 }),
+        undefined,
+        undefined,
+        3,
+        {
+          book: book(true),
+        },
+      );
+      await choose('2');
+      await pause(right);
+      expect(said()).toBe('Nu er den vred!');
+      raging.unmount();
+      const warding = open(
+        [{ level: 1, difficulty: 'let', ...taught }],
+        [mille],
+        {
+          ...standing({ ...startFight(6, giantSlime.plan), lives: 3, enraged: true, round: 3 }),
+          lives: 6,
+          foe: 'giantSlime',
+        },
+        undefined,
+        undefined,
+        3,
+        { book: book(true) },
+      );
+      await choose('2');
+      await pause(right);
+      expect(said()).toBe('Et skjold rejser sig!');
+      warding.unmount();
+      const firing = open(
+        [{ level: 7, difficulty: 'mellem', ...taught }],
+        [mille],
+        null,
+        'slime',
+        undefined,
+        3,
+        {
+          book: book(true),
+          belt: ['power'],
+        },
+      );
+      await choose('24');
+      expect(said()).toBe('Kraftslag!');
+      firing.unmount();
+      open(
+        [{ level: 7, difficulty: 'mellem', ...taught }],
+        [mille],
+        null,
+        'slime',
+        ['guardCharm'],
+        3,
+        {
+          book: book(true),
+        },
+      );
+      await choose('12');
+      expect(said()).toBe('Amuletten tog slaget!');
+      expect(screen.getAllByRole('status').map((status) => status.textContent)).toContain(
+        'Skjoldamuletten har taget et slag',
+      );
+    });
   });
 });

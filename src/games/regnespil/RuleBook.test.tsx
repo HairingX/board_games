@@ -1,0 +1,253 @@
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
+import { useState } from 'react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { BarEnd, noBook, reading, RuleBook, WordsSwitch, type Book, type Reader } from './RuleBook';
+import { chapters } from './chapters';
+import { image, sections, type Reach } from './rules';
+
+const everywhere: Reach = { chapter: chapters.length, dog: true };
+const ida: Reader = { name: 'Ida', face: 'ida.png', on: false };
+const bo: Reader = { name: 'Bo', face: 'bo.png', on: true };
+
+afterEach(() => {
+  // A book left open keeps its step in the history: each test begins from a clean one.
+  window.history.replaceState(null, '');
+});
+
+function Bar({ book = noBook, disabled }: { book?: Book; disabled?: boolean }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <header>
+      <BarEnd
+        book={book}
+        section="fight"
+        now={{ picture: image('slime.png'), title: 'Idas tur til at angribe', lines: ['Tæt på'] }}
+        back="fight"
+        backPicture={image('slime.png')}
+        frame="frame.png"
+        aside={<button type="button">Lyd</button>}
+        open={open}
+        onOpen={setOpen}
+        {...(disabled === undefined ? {} : { disabled })}
+      />
+    </header>
+  );
+}
+
+describe('the rule book', () => {
+  it('opens from "?" over the game at the screen’s section, its "Lige nu" card first', () => {
+    render(<Bar book={{ reach: everywhere }} />);
+    const ask = screen.getByRole('button', { name: 'Sådan spiller I' });
+    expect(ask).toHaveAttribute('aria-expanded', 'false');
+    fireEvent.click(ask);
+    const book = screen.getByRole('dialog', { name: 'Regler' });
+    expect(book).toHaveAttribute('open');
+    expect(ask).toHaveAttribute('aria-expanded', 'true');
+    expect(within(book).getByRole('tab', { name: 'Kampen' })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
+    expect(within(book).getByRole('heading', { level: 2, name: 'Kampen' })).toHaveFocus();
+    const now = within(book).getByRole('complementary', { name: 'Lige nu' });
+    expect(now).toHaveTextContent('Idas tur til at angribe');
+    // Everything reached, nothing more to come.
+    expect(within(book).queryByText('Flere regler kommer, når I når længere.')).toBeNull();
+    // Its own bar: the way back, "Regler", the "?" lit, and the sound.
+    expect(within(book).getByRole('button', { name: 'Luk reglerne' })).toHaveAttribute(
+      'data-lit',
+      'true',
+    );
+    expect(within(book).getByRole('button', { name: 'Lyd' })).toBeInTheDocument();
+    // No words to switch, as no one has a say in them here.
+    expect(within(book).queryByRole('button', { name: 'Tekst i spillet' })).toBeNull();
+  });
+
+  it('shows every section’s cards on its tab, "Lige nu" on the screen’s own alone', () => {
+    render(<Bar book={{ reach: everywhere }} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Sådan spiller I' }));
+    const book = screen.getByRole('dialog');
+    const names = {
+      map: 'Kortet',
+      treasures: 'Skatte',
+      crystals: 'Krystaller',
+      shop: 'Butikken',
+      sparks: 'Gnister',
+    };
+    for (const [section, name] of Object.entries(names)) {
+      fireEvent.click(within(book).getByRole('tab', { name }));
+      expect(within(book).getByRole('heading', { level: 2 })).toHaveTextContent(name);
+      expect(within(book).queryByRole('complementary'), section).toBeNull();
+    }
+    // A treasure's and a crystal's card say what they are and what they do.
+    fireEvent.click(within(book).getByRole('tab', { name: 'Skatte' }));
+    expect(within(book).getByRole('heading', { name: 'Hjertekrukken' })).toBeInTheDocument();
+    fireEvent.click(within(book).getByRole('tab', { name: 'Krystaller' }));
+    expect(
+      within(book).getByText('Næste gang en boss får noget i vejen, er der ét stykke mindre.'),
+    ).toBeInTheDocument();
+    // The costs are led by each difficulty's face.
+    fireEvent.click(within(book).getByRole('tab', { name: 'Gnister' }));
+    expect(book.querySelectorAll('.rs-line-face')).toHaveLength(3);
+  });
+
+  it('moves between its tabs with the arrow keys, round from the last to the first', () => {
+    render(<Bar book={{ reach: everywhere }} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Sådan spiller I' }));
+    const tabs = screen.getAllByRole('tab');
+    expect(tabs).toHaveLength(sections.length);
+    fireEvent.keyDown(tabs[0] as HTMLElement, { key: 'ArrowLeft' });
+    expect(screen.getByRole('tab', { name: 'Gnister' })).toHaveAttribute('aria-selected', 'true');
+    expect(screen.getByRole('tab', { name: 'Gnister' })).toHaveFocus();
+    fireEvent.keyDown(screen.getByRole('tab', { name: 'Gnister' }), { key: 'ArrowRight' });
+    expect(screen.getByRole('tab', { name: 'Kampen' })).toHaveAttribute('aria-selected', 'true');
+    // Any other key does nothing.
+    fireEvent.keyDown(screen.getByRole('tab', { name: 'Kampen' }), { key: 'Enter' });
+    expect(screen.getByRole('tab', { name: 'Kampen' })).toHaveAttribute('aria-selected', 'true');
+  });
+
+  it('shows only what the party has reached, and says more comes', () => {
+    render(<Bar />);
+    fireEvent.click(screen.getByRole('button', { name: 'Sådan spiller I' }));
+    expect(screen.getByText('Flere regler kommer, når I når længere.')).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Hunden snuser' })).toBeNull();
+  });
+
+  it('closes by its way back, its "?", Escape and the back gesture, "?" in focus again', () => {
+    const back = vi.spyOn(window.history, 'back');
+    render(<Bar />);
+    const ask = screen.getByRole('button', { name: 'Sådan spiller I' });
+    // Its way back at the foot: a step back in the history it noted.
+    fireEvent.click(ask);
+    expect(window.history.state).toEqual({ rulebook: true });
+    fireEvent.click(screen.getByRole('button', { name: 'Tilbage til kampen' }));
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(back).toHaveBeenCalledTimes(1);
+    expect(ask).toHaveFocus();
+    // Its "?", which stays where it was.
+    window.history.replaceState(null, '');
+    fireEvent.click(ask);
+    fireEvent.click(screen.getByRole('button', { name: 'Luk reglerne' }));
+    expect(screen.queryByRole('dialog')).toBeNull();
+    // Escape, which a modal dialog is cancelled by.
+    window.history.replaceState(null, '');
+    fireEvent.click(ask);
+    fireEvent(screen.getByRole('dialog'), new Event('cancel', { cancelable: true }));
+    expect(screen.queryByRole('dialog')).toBeNull();
+    // The back gesture: the history has already gone back, so it is not asked to again.
+    window.history.replaceState(null, '');
+    fireEvent.click(ask);
+    back.mockClear();
+    window.history.replaceState(null, '');
+    act(() => {
+      window.dispatchEvent(new PopStateEvent('popstate'));
+    });
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(back).not.toHaveBeenCalled();
+    // Its way back in its own bar.
+    fireEvent.click(ask);
+    fireEvent.click(screen.getByRole('button', { name: 'Tilbage' }));
+    expect(screen.queryByRole('dialog')).toBeNull();
+    back.mockRestore();
+  });
+
+  it('notes no second step when the book opens again on its own step', () => {
+    const push = vi.spyOn(window.history, 'pushState');
+    const back = vi.spyOn(window.history, 'back');
+    const onClose = vi.fn();
+    window.history.replaceState({ rulebook: true }, '');
+    render(
+      <RuleBook
+        book={noBook}
+        section="map"
+        back="setup"
+        backPicture={image('book.png')}
+        frame="frame.png"
+        onClose={onClose}
+      />,
+    );
+    expect(push).not.toHaveBeenCalled();
+    expect(screen.queryByRole('complementary')).toBeNull();
+    // Its step already gone, closing takes none back.
+    window.history.replaceState(null, '');
+    fireEvent.click(screen.getByRole('button', { name: 'Luk reglerne' }));
+    expect(onClose).toHaveBeenCalledTimes(1);
+    expect(back).not.toHaveBeenCalled();
+    push.mockRestore();
+    back.mockRestore();
+  });
+
+  it('waits, greyed, where the screen says', () => {
+    render(<Bar disabled />);
+    expect(screen.getByRole('button', { name: 'Sådan spiller I' })).toBeDisabled();
+  });
+
+  it('has "Aa" in its bar where the players have a say in their words', () => {
+    const onRead = vi.fn();
+    render(<Bar book={{ reach: everywhere, readers: { players: [ida], onRead } }} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Sådan spiller I' }));
+    fireEvent.click(screen.getByRole('switch', { name: 'Tekst i spillet' }));
+    expect(onRead).toHaveBeenCalledWith(0, true);
+  });
+});
+
+describe('"Aa"', () => {
+  it('is a switch of the player’s own when one plays, lit while on', () => {
+    const onRead = vi.fn();
+    const { rerender } = render(<WordsSwitch readers={{ players: [ida], onRead }} />);
+    const aa = screen.getByRole('switch', { name: 'Tekst i spillet' });
+    expect(aa).toHaveAttribute('aria-checked', 'false');
+    expect(aa).toHaveAttribute('data-lit', 'false');
+    fireEvent.click(aa);
+    expect(onRead).toHaveBeenCalledWith(0, true);
+    rerender(<WordsSwitch readers={{ players: [{ ...ida, on: true }], onRead }} />);
+    fireEvent.click(screen.getByRole('switch', { name: 'Tekst i spillet' }));
+    expect(onRead).toHaveBeenLastCalledWith(0, false);
+  });
+
+  it('opens a panel with each player’s own switch in a party, so none changes another’s', () => {
+    const onRead = vi.fn();
+    render(<WordsSwitch readers={{ players: [ida, bo], onRead }} />);
+    const aa = screen.getByRole('button', { name: 'Tekst i spillet' });
+    // Lit, as Bo has his words on.
+    expect(aa).toHaveAttribute('data-lit', 'true');
+    expect(aa).toHaveAttribute('aria-expanded', 'false');
+    fireEvent.click(aa);
+    const panel = screen.getByRole('group', { name: 'Tekst i spillet' });
+    expect(within(panel).getByRole('switch', { name: 'Tekst for Ida' })).toHaveAttribute(
+      'aria-checked',
+      'false',
+    );
+    fireEvent.click(within(panel).getByRole('switch', { name: 'Tekst for Bo' }));
+    expect(onRead).toHaveBeenCalledWith(1, false);
+    // A tap inside keeps it open; one outside closes it.
+    fireEvent.pointerDown(panel);
+    expect(screen.getByRole('group')).toBeInTheDocument();
+    fireEvent.pointerDown(document.body);
+    expect(screen.queryByRole('group')).toBeNull();
+    // Opened again, "Aa" closes it, and Escape does, going no further.
+    fireEvent.click(aa);
+    fireEvent.click(aa);
+    expect(screen.queryByRole('group')).toBeNull();
+    fireEvent.click(aa);
+    const outer = vi.fn();
+    document.addEventListener('keydown', outer);
+    fireEvent.keyDown(screen.getByRole('switch', { name: 'Tekst for Ida' }), { key: 'Escape' });
+    expect(screen.queryByRole('group')).toBeNull();
+    expect(outer).not.toHaveBeenCalled();
+    // Closed, Escape and other keys pass on.
+    fireEvent.keyDown(aa, { key: 'Escape' });
+    fireEvent.keyDown(aa, { key: 'a' });
+    expect(outer).toHaveBeenCalledTimes(2);
+    document.removeEventListener('keydown', outer);
+  });
+
+  it('shows the words when anyone has them on', () => {
+    expect(reading(noBook)).toBe(false);
+    expect(reading({ reach: everywhere, readers: { players: [ida], onRead: vi.fn() } })).toBe(
+      false,
+    );
+    expect(reading({ reach: everywhere, readers: { players: [ida, bo], onRead: vi.fn() } })).toBe(
+      true,
+    );
+  });
+});

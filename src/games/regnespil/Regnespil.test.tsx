@@ -771,4 +771,54 @@ describe('Regnespil', () => {
     expect(screen.getByRole('heading', { name: 'Kapitel 3 er klaret!' })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Videre til kapitel/ })).not.toBeInTheDocument();
   });
+
+  describe('the rule book and the words', () => {
+    beforeEach(() => {
+      vi.spyOn(window.history, 'back').mockImplementation(() => undefined);
+    });
+    afterEach(() => {
+      window.history.replaceState(null, '');
+    });
+
+    const offer = () => screen.queryByRole('complementary', { name: 'Regler' });
+
+    it('offers the grown-ups the rule book once on the setup, kept when answered with OK', async () => {
+      open();
+      expect(await screen.findByRole('complementary', { name: 'Regler' })).toHaveTextContent(
+        /Under \? øverst i spillet/,
+      );
+      fireEvent.click(screen.getByRole('button', { name: 'OK' }));
+      await waitFor(async () => {
+        expect(await saves.read('regnespil/far')).toMatchObject({ taught: ['rules'] });
+      });
+      expect(offer()).not.toBeInTheDocument();
+      // Mille, a child, is taught by the hand alone, never offered the book.
+      expect(await saves.read('regnespil/mille')).not.toHaveProperty('taught');
+    });
+
+    it('shows the rules over the setup when asked, at the fight, and closes them again', async () => {
+      open();
+      fireEvent.click(await screen.findByRole('button', { name: 'Vis reglerne' }));
+      expect(screen.getByRole('dialog', { name: 'Regler' })).toBeInTheDocument();
+      expect(screen.getByRole('tab', { name: 'Kampen' })).toHaveAttribute('aria-selected', 'true');
+      await waitFor(() => {
+        expect(offer()).not.toBeInTheDocument();
+      });
+      fireEvent.click(document.querySelector('.rs-book-back') as HTMLElement);
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    });
+
+    it('turns each player’s words on in the film, kept on their profile', async () => {
+      open([adventurePlace]);
+      fireEvent.click(await screen.findByRole('button', { name: 'Tekst i spillet' }));
+      fireEvent.click(screen.getByRole('switch', { name: 'Tekst for Far' }));
+      await waitFor(async () => {
+        expect(await saves.read('regnespil/far')).toMatchObject({ text: true });
+      });
+      expect(screen.getByRole('switch', { name: 'Tekst for Far' })).toHaveAttribute(
+        'aria-checked',
+        'true',
+      );
+    });
+  });
 });

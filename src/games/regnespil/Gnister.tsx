@@ -35,6 +35,8 @@ import {
 import { heroFaces } from './heroes';
 import { lands } from './lands';
 import type { PlayerSettings } from './players';
+import { BarEnd, type Book, type Now } from './RuleBook';
+import { image } from './rules';
 import { sounds, sparkMusic, sparkSounds, type Mixed } from './sounds';
 import { TaskAnswers } from './TaskAnswers';
 import { judge, type Task } from './tasks';
@@ -84,6 +86,8 @@ interface Props {
   onBack: () => void;
   /** Shown at the right of the top bar: the sound's levels. */
   aside?: ReactNode;
+  /** How far the party has come, for the rule book, and the players' words. */
+  book?: Book;
   random?: Random;
   sound?: SoundEngine;
   /** The page's clock in seconds; the tests give their own. */
@@ -124,6 +128,7 @@ export function Gnister({
   dog,
   onBack,
   aside,
+  book,
   random = Math.random,
   sound = defaultSound,
   now = pageClock,
@@ -158,6 +163,8 @@ export function Gnister({
   /** The sparks each player caught in this game, and whether it was a new best, in seat order. */
   const [caughtBy, setCaughtBy] = useState<readonly number[]>([]);
   const [bests, setBests] = useState<readonly boolean[]>([]);
+  /** Whether the rule book is open: then the fuse waits, as it does out of sight. */
+  const [bookOpen, setBookOpen] = useState(false);
 
   function effect({ url, gain }: Mixed, after = 0): void {
     void sound.effect(url, gain, after);
@@ -188,8 +195,21 @@ export function Gnister({
     };
   });
 
-  /** The run's next sum shows and burns the fuse, unless the app is out of sight. */
-  const burn = (from: Run, at: number) => (hidden() ? from : asked(from, at));
+  /** The run's next sum shows and burns the fuse, unless the app is out of sight or the book open. */
+  const burn = (from: Run, at: number) => (hidden() || bookOpen ? from : asked(from, at));
+
+  /**
+   * Opens or closes the rule book: the fuse stops while it is open, and burns on as it closes,
+   * while a sum waits, from where it stood.
+   */
+  function onBook(open: boolean): void {
+    setBookOpen(open);
+    const at = now();
+    if (open) setRun(paused(run, at));
+    else if (phase.kind === 'running' && answered === undefined && !hidden()) {
+      setRun(asked(run, at));
+    }
+  }
 
   /** The fuse burnt to the rocket, or the set sums answered: the rocket goes up. */
   function finish(): void {
@@ -298,7 +318,9 @@ export function Gnister({
   const onVisibility = useEffectEvent(() => {
     const at = now();
     if (hidden()) setRun(paused(run, at));
-    else if (phase.kind === 'running' && answered === undefined) setRun(asked(run, at));
+    else if (phase.kind === 'running' && answered === undefined && !bookOpen) {
+      setRun(asked(run, at));
+    }
   });
   useEffect(() => {
     const listener = () => {
@@ -553,6 +575,18 @@ export function Gnister({
     </div>
   );
 
+  /** The rule book's "Lige nu" in the tunnel: whose run it is, with a fuse or not, or the jar. */
+  const current: Now = {
+    picture: image(face(active)),
+    title: s.title,
+    lines: [
+      phase.kind === 'end'
+        ? t.rules.jarNow
+        : run.timed
+          ? t.rules.running(player.name)
+          : t.rules.untimed,
+    ],
+  };
   return (
     <section className="rs-fight rs-sparks">
       <header className="rs-topbar" style={{ borderImageSource: `url("${lands.cave.frame}")` }}>
@@ -563,7 +597,17 @@ export function Gnister({
           <Star />
           <span className="rs-foe-name">{s.title}</span>
         </h1>
-        {aside}
+        <BarEnd
+          book={book}
+          section="sparks"
+          now={current}
+          back="run"
+          backPicture={image(face(active))}
+          frame={lands.cave.frame}
+          aside={aside}
+          open={bookOpen}
+          onOpen={onBook}
+        />
       </header>
       <div
         className="rs-stage"

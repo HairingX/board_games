@@ -155,6 +155,11 @@ describe('the adventure’s colours', () => {
     ['--pixel-text', '--pixel-spark'],
     ['--pixel-gold', '--pixel-panel-spark'],
     ['--pixel-ink', '--pixel-gold'],
+    // The rule book's cards, a lit "Aa" and the setup's offer: ink on paper.
+    ['--pixel-ink', '--pixel-page'],
+    // The fight's words at the stage's foot, and "Lige nu" over its card.
+    ['--pixel-text', '--pixel-ink'],
+    ['--pixel-page', '--pixel-ink'],
   ])('keep %s on %s at 4.5 : 1', (text, ground) => {
     expect(contrast(pixel(text), pixel(ground))).toBeGreaterThanOrEqual(4.5);
   });

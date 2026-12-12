@@ -4,11 +4,13 @@ import { sound as defaultSound, type SoundEngine } from '../../lib/sound/engine'
 import { voices } from '../../lib/sound/voices';
 import { useWakeLock } from '../../lib/wakeLock';
 import { SceneCanvas, type LoadPicture } from '../../ui/SceneCanvas';
+import { motionTokens } from '../../ui/motion';
 import { common } from '../../ui/text';
 import { filmSheets, type Bubble, type Picture, type Shot } from './film';
 import type { Hero } from './heroes';
 import type { Chapter } from './chapters';
 import { lands, type Land } from './lands';
+import { reading, WordsSwitch, type Book } from './RuleBook';
 import { sounds } from './sounds';
 import { text } from './text';
 import { TitleCard, titleSeconds } from './TitleCard';
@@ -38,6 +40,8 @@ interface Props {
   from?: number;
   /** Told as each shot begins, so where the film is can be kept. */
   onShot?: (index: number) => void;
+  /** The players' "Aa": with anyone's on, each shot has its line of words under the stage. */
+  book?: Book;
   sound?: SoundEngine;
   /** The page's clock in seconds; the tests give their own. */
   now?: () => number;
@@ -66,6 +70,15 @@ export function dialogZoom(pictures: readonly Picture[], width: number): number 
     0,
   );
   return across * bubbleZoom <= room ? bubbleZoom : 1;
+}
+
+/**
+ * How long a line takes to read, in seconds: a moment, and a little more for each word, so a
+ * shot with words on lasts at least that long.
+ */
+export function readSeconds(line: string): number {
+  const { base, word } = motionTokens.film.read;
+  return base + word * line.split(/\s+/).filter((one) => /\p{L}/u.test(one)).length;
 }
 
 /** What a dialog box takes of the stage's width besides its pictures: the portrait, margins. */
@@ -101,6 +114,7 @@ export function Film({
   cleared = 0,
   from,
   onShot,
+  book,
   sound = defaultSound,
   now = pageClock,
   load,
@@ -126,6 +140,11 @@ export function Film({
     };
   }, []);
   const shot = shots[playing.index] as Shot;
+  /** Whether each shot has its line of words under the stage, and the shot's line. */
+  const words = book !== undefined && reading(book);
+  const line = t.film.lines[shot.tells];
+  /** Whether the shot has played and only holds for its words, so a tap on the stage goes on. */
+  const [holding, setHolding] = useState(false);
   useWakeLock(true);
 
   // The sounds are made ready as the film opens; its music is the game's to choose.
@@ -155,15 +174,17 @@ export function Film({
   });
 
   /** The next shot begins, or, after the last, the film ends. */
-  const advance = useEffectEvent((index: number) => {
+  function goOn(index: number): void {
     if (index + 1 < shots.length) {
       setPlaying({ index: index + 1, at: now() });
       setInto(0);
       setShaking(false);
+      setHolding(false);
     } else {
       onDone();
     }
-  });
+  }
+  const advance = useEffectEvent(goOn);
 
   /** Plays the shot's sounds and voices, each at its moment. */
   const cue = useEffectEvent((played: Shot) => {
@@ -195,15 +216,41 @@ export function Film({
         setShaking(true);
       }, mark * 1000),
     );
-    const next = setTimeout(() => {
-      advance(playing.index);
-    }, played.seconds * 1000);
     return () => {
       timers.forEach(clearTimeout);
       shakes.forEach(clearTimeout);
-      clearTimeout(next);
     };
   }, [playing, shots, titled]);
+
+  /** How long the shot lasts: as it is, or, with words on, at least as long as its line takes. */
+  const lasts = useEffectEvent((played: Shot) =>
+    words ? Math.max(played.seconds, readSeconds(t.film.lines[played.tells])) : played.seconds,
+  );
+
+  // The shot gives way to the next, or ends the film, when it has played, or with words on,
+  // once its line has been read too, holding its last moment meanwhile; turning the words on
+  // or off part-way counts from when the shot began.
+  useEffect(() => {
+    if (titled) return;
+    const played = shots[playing.index] as Shot;
+    const gone = now() - playing.at;
+    const hold = setTimeout(
+      () => {
+        setHolding(true);
+      },
+      Math.max(0, played.seconds - gone) * 1000,
+    );
+    const next = setTimeout(
+      () => {
+        advance(playing.index);
+      },
+      Math.max(0, lasts(played) - gone) * 1000,
+    );
+    return () => {
+      clearTimeout(hold);
+      clearTimeout(next);
+    };
+  }, [playing, shots, titled, words, now]);
 
   const scene = useMemo(() => shot.scene(playing.at, heroes), [shot, playing.at, heroes]);
   const px = (pixels: number) => `calc(var(--px) * ${String(pixels)})`;
@@ -284,12 +331,21 @@ export function Film({
         ) : (
           <span />
         )}
+        {book?.readers && <WordsSwitch readers={book.readers} />}
         {aside}
       </header>
       <div
         className="rs-stage"
         data-shake={shaking}
         style={{ aspectRatio: `${String(scene.columns)} / ${String(scene.rows)}` }}
+        // While a shot only holds for its words, a tap on the stage goes on at once.
+        onClick={
+          holding && words
+            ? () => {
+                goOn(playing.index);
+              }
+            : undefined
+        }
       >
         <SceneCanvas
           scene={scene}
@@ -300,6 +356,11 @@ export function Film({
           {...(load ? { load } : {})}
         />
       </div>
+      {words && !titled && (
+        <p className="rs-film-words" aria-hidden="true">
+          {line}
+        </p>
+      )}
       <p className="visually-hidden" aria-live="polite">
         {title ? t.film.titled(title.number, t.chapters[title.id].name) : t.film.shots[shot.tells]}
       </p>

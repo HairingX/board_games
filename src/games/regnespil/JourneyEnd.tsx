@@ -10,6 +10,9 @@ import type { Hero } from './heroes';
 import type { Chapter } from './chapters';
 import { lands } from './lands';
 import { monsters } from './monsters';
+import { BarEnd, type Book, type Now } from './RuleBook';
+import { image } from './rules';
+import { pipOf, storyChapters } from './TitleCard';
 import { text } from './text';
 import { treasurePictures, type Treasure } from './treasures';
 import './regnespil.css';
@@ -42,6 +45,8 @@ interface Props {
   /** Told as each shot of the film begins, and once it has been seen. */
   onShot?: (index: number) => void;
   aside?: ReactNode;
+  /** How far the party has come, for the rule book, and the players' words. */
+  book?: Book;
   sound?: SoundEngine;
   now?: () => number;
   load?: LoadPicture;
@@ -67,6 +72,7 @@ export function JourneyEnd({
   from,
   onShot,
   aside,
+  book,
   sound,
   now,
   load,
@@ -75,6 +81,9 @@ export function JourneyEnd({
   const c = useMessages(common);
   const shots = chapter.films.epilogue;
   const [filmed, setFilmed] = useState(from === shots.length);
+  /** Whether the rule book is open, and whether the treasure taken home has been taken. */
+  const [bookOpen, setBookOpen] = useState(false);
+  const [taken, setTaken] = useState(false);
   const { land } = chapter;
   // What waits in the next chapter: its dog, or after the gold dog the tinderbox's flame, open
   // to go on to, or still to come, a dark shape with a lock.
@@ -93,22 +102,52 @@ export function JourneyEnd({
         }}
         onBack={onBack}
         aside={aside}
+        {...(book ? { book } : {})}
         {...(sound ? { sound } : {})}
         {...(now ? { now } : {})}
         {...(load ? { load } : {})}
       />
     );
   }
+  /** Whether the treasure to take into the next chapter is still to be chosen, and by whom. */
+  const choosing = home === undefined && treasures.length > 0 && onHome ? chooser : undefined;
+  const boss = image(monsters[chapter.boss].face.calm);
+  /** The rule book's "Lige nu": the treasure to take home and who chooses, or what comes next. */
+  const current: Now = choosing
+    ? {
+        picture: image(choosing.face),
+        title: t.end.takeHome,
+        lines: [t.rules.takeHome, t.rules.choosesTreasure(choosing.name)],
+      }
+    : { picture: boss, title: t.end.title(chapter.number), lines: [t.rules.cleared] };
   const header = (
     <header className="rs-topbar" style={{ borderImageSource: `url("${lands[land].frame}")` }}>
       <button type="button" className="game-header-button" aria-label={c.back} onClick={onBack}>
         <span aria-hidden="true">‹</span>
       </button>
-      <span />
-      {aside}
+      {/* The story's chapters, those cleared lit, as on the title card. */}
+      <ol className="rs-title-pips rs-bar-pips" aria-hidden="true">
+        {Array.from({ length: storyChapters }, (_, index) => (
+          <li key={index} data-pip={pipOf(index, chapter.number, chapter.number)} />
+        ))}
+      </ol>
+      <BarEnd
+        book={book}
+        section="treasures"
+        now={current}
+        back="end"
+        backPicture={boss}
+        frame={lands[land].frame}
+        aside={aside}
+        open={bookOpen}
+        onOpen={setBookOpen}
+        // Once the treasure is taken, the chooser gives way a moment later.
+        disabled={taken}
+      />
     </header>
   );
-  if (home === undefined && treasures.length > 0 && onHome && chooser) {
+  if (choosing && onHome) {
+    const chooser = choosing;
     return (
       <section className="rs-fight rs-end">
         {header}
@@ -126,6 +165,9 @@ export function JourneyEnd({
             take={t.end.take}
             took={t.end.took}
             onChoose={onHome}
+            onTake={() => {
+              setTaken(true);
+            }}
             {...(sound ? { sound } : {})}
           />
         </div>

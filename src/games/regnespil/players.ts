@@ -9,9 +9,10 @@ import { economy, firstWeapon, weapons, type Weapon } from './weapons';
  * What a hand pointing shows a child the first time, once, as they play on (10a.7 of
  * `docs/regnespil-design.md`): to answer a sum by tapping one of the answers, to defend in the
  * same way when the panel turns blue, to tap a chest open, to let the friend dog sniff, to take
- * a road on the map, and to buy in the shop with the big button.
+ * a road on the map, and to buy in the shop with the big button; and the one lesson kept for
+ * grown-ups, told once in words on the setup: that the rules are under "?" in the game.
  */
-export const lessons = ['attack', 'defend', 'chest', 'sniff', 'road', 'buy'] as const;
+export const lessons = ['attack', 'defend', 'chest', 'sniff', 'road', 'buy', 'rules'] as const;
 export type Lesson = (typeof lessons)[number];
 
 /**
@@ -37,6 +38,11 @@ export interface PlayerSettings {
   pet: Pet | undefined;
   /** What a hand has shown the player, each once: none, until one has. */
   taught?: readonly Lesson[];
+  /**
+   * Whether the player has "Aa" on, words in the game beside its pictures: off at first, for
+   * children and grown-ups alike, as the game is told in pictures first.
+   */
+  text?: boolean;
 }
 
 /**
@@ -67,7 +73,7 @@ export function startAt(player: Profile, level: Level, difficulty: Difficulty): 
  * A purse filled and weapons and pets bought under older prices start afresh, with the club,
  * no pet and no coins, as the owner decided when the prices were raised: otherwise the children
  * were done after a few games. A pet with them that they do not own goes home. Settings
- * saved before a hand pointed the way have been shown nothing.
+ * saved before a hand pointed the way have been shown nothing, and before "Aa", have it off.
  */
 export function reviveSettings(saved: unknown, player: Profile): PlayerSettings | undefined {
   if (typeof saved !== 'object' || saved === null) return undefined;
@@ -83,6 +89,7 @@ export function reviveSettings(saved: unknown, player: Profile): PlayerSettings 
     pets,
     pet,
     taught,
+    text,
   } = saved as Record<string, unknown>;
   const hard = isDifficulty(difficulty) ? difficulty : swordDifficulty.get(sword);
   if (!levels.includes(level as Level) || hard === undefined) return undefined;
@@ -104,6 +111,7 @@ export function reviveSettings(saved: unknown, player: Profile): PlayerSettings 
     ...(Array.isArray(taught)
       ? { taught: lessons.filter((lesson) => (taught as unknown[]).includes(lesson)) }
       : {}),
+    ...(text === true ? { text } : {}),
   };
 }
 
@@ -117,6 +125,13 @@ const needsTeaching = (own: PlayerSettings, lesson: Lesson): boolean =>
  */
 export const needsHand = (player: Profile, own: PlayerSettings, lesson: Lesson): boolean =>
   player.role === 'barn' && needsTeaching(own, lesson);
+
+/**
+ * Whether a grown-up should be offered the rule book on the setup, once: never a child, as the
+ * hand alone teaches children, and never again once answered.
+ */
+export const needsRules = (player: Profile, own: PlayerSettings): boolean =>
+  player.role === 'voksen' && needsTeaching(own, 'rules');
 
 /** The player once a hand has shown them a lesson, kept so they are not shown it again. */
 export const withTaught = (own: PlayerSettings, lesson: Lesson): PlayerSettings =>

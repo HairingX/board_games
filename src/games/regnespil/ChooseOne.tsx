@@ -28,6 +28,8 @@ interface Props<Id extends string> {
   took: (name: string) => string;
   /** Keeps the one chosen, a moment after it is taken. */
   onChoose: (id: Id) => void;
+  /** Told the moment one is taken, before it is kept, so the screen can wait for it. */
+  onTake?: () => void;
   /**
    * Whether the rows leave out their line, each its picture, name and pictures alone: for the
    * crystals already in the belt, which the players know, so the swap fits a low phone with
@@ -55,6 +57,7 @@ export function ChooseOne<Id extends string>({
   take,
   took,
   onChoose,
+  onTake,
   compact = false,
   lead,
   sound = defaultSound,
@@ -119,6 +122,7 @@ export function ChooseOne<Id extends string>({
           disabled={chosen !== undefined}
           onClick={() => {
             setChosen(picked);
+            onTake?.();
             void sound.effect(sounds.coin.url, sounds.coin.gain);
           }}
         >
