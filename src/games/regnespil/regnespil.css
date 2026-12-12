@@ -2156,8 +2156,9 @@ button.rs-shopper[aria-checked='true'] {
  * The first two levels' numbers as plain dots to count too, under each number of the sum, in
  * the panel's text colour, in rows of five, room kept for as many rows as the level's numbers
  * need; a number taken away is hollow dots, and after a wrong answer the right one's dots count
- * up under the "?". The number stands on the sum's line, the dots hang under it; the sum is
- * set a little smaller and closer, so the dots take no room from the stage on a low phone.
+ * up under the "?", past ten in a second frame beside the first, as tall, so 17 is a full ten
+ * and 7, room kept for both and those needed in the middle of it. The number stands on the sum's line, the dots hang under it; the sum is set a little
+ * smaller and closer, so the dots take no room from the stage on a low phone.
  */
 .rs-panel .sum-dotted {
   font-size: 2.4rem;
@@ -2172,12 +2173,22 @@ button.rs-shopper[aria-checked='true'] {
 }
 
 .dots {
+  display: flex;
+  gap: var(--pixel-dot-frames);
+  justify-content: center;
+  min-width: calc(
+    var(--frames) * (5 * var(--pixel-dot) + 4 * var(--pixel-dot-gap)) + (var(--frames) - 1) *
+      var(--pixel-dot-frames)
+  );
+  min-height: calc(var(--rows) * (var(--pixel-dot) + var(--pixel-dot-gap)) - var(--pixel-dot-gap));
+}
+
+.dots-frame {
   display: grid;
   grid-template-columns: repeat(5, var(--pixel-dot));
   grid-auto-rows: var(--pixel-dot);
   gap: var(--pixel-dot-gap);
   align-content: start;
-  min-height: calc(var(--rows) * (var(--pixel-dot) + var(--pixel-dot-gap)) - var(--pixel-dot-gap));
 }
 
 .dot {
@@ -2188,15 +2199,33 @@ button.rs-shopper[aria-checked='true'] {
   border-radius: 50%;
 }
 
-.dots[data-kind='taken'] .dot {
+.dots[data-kind='taken'] .dot,
+.dots[data-kind='counted'] .dot[data-back] {
   background: none;
 }
 
-/* The right answer's dots, after a wrong one, counted up one after another, once. */
+/*
+ * The right answer's dots, after a wrong one, counted up one after another, once; counting on,
+ * those already counted come together first, and counting back, those taken away go hollow
+ * one after another after them.
+ */
 @media (prefers-reduced-motion: no-preference) {
   .dots[data-kind='counted'] .dot {
     animation: rs-count var(--duration-press) var(--ease-spring) both;
     animation-delay: calc(var(--duration-count) * var(--at) / var(--of));
+  }
+
+  .dots[data-kind='counted'] .dot[data-back] {
+    animation:
+      rs-count var(--duration-press) var(--ease-spring) both,
+      rs-take var(--duration-press) ease-out both;
+    animation-delay: 0s, calc(var(--duration-count) * var(--at) / var(--of));
+  }
+}
+
+@keyframes rs-take {
+  from {
+    background: var(--pixel-text);
   }
 }
 
@@ -2220,7 +2249,7 @@ button.rs-shopper[aria-checked='true'] {
   width: calc(var(--hand-px) * 13);
   height: calc(var(--hand-px) * 15);
   pointer-events: none;
-  filter: drop-shadow(0 2px 0 rgb(0 0 0 / 35%));
+  filter: drop-shadow(0 2px 0 var(--pixel-hand-drop));
   animation: rs-hand-in var(--duration-press) ease-out var(--duration-hand-wait) both;
 }
 
@@ -2504,8 +2533,8 @@ button.rs-shopper[aria-checked='true'] {
 .rs-panel[data-turn='spark'] .task-choice[data-state='far'] {
   text-shadow: none;
   box-shadow:
-    inset 0 -6px 0 rgb(0 0 0 / 25%),
-    inset 0 4px 0 rgb(255 255 255 / 25%);
+    inset 0 -6px 0 var(--pixel-shade),
+    inset 0 4px 0 var(--pixel-shine);
 }
 
 .rs-panel[data-turn='spark'] .task-choice[data-state='right'] {

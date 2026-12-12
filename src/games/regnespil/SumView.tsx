@@ -10,11 +10,32 @@ import { formatSigned, ValueView } from './ValueView';
 const operators: ReadonlySet<Token> = new Set(['+', '−', '×', '÷', 'of']);
 
 /**
+ * The right answer's dots under the "?", once a wrong answer shows, as the level counts them
+ * up: all of them one after another; or, counting on, from the sum's first number, its dots
+ * there at once. Adding, only the rest are counted after them, to the answer. Taking away, the
+ * first number's dots are there and the ones taken away go hollow one after another from the
+ * end, counting back, as a child does, so the dots left filled are the answer: clearer for a
+ * child than the answer's dots alone, as it shows why, and in the sum's own picture, where a
+ * number taken away is hollow dots too.
+ */
+function countedUp(
+  sum: readonly Token[],
+  { countUp, answer }: Pick<Counting, 'countUp'> & { answer?: number | undefined },
+): { count: number; there?: number; back?: number } {
+  if (answer === undefined) return { count: 0 };
+  const at = sum.findIndex((token) => typeof token === 'number');
+  const first = sum[at];
+  if (countUp === 'all' || typeof first !== 'number') return { count: answer };
+  if (sum[at + 1] === '−') return { count: first, there: first, back: first - answer };
+  return { count: answer, there: first };
+}
+
+/**
  * A sum as the language writes it, "= ?" after it: fractions stacked, powers raised, a negative
  * number after an operator in brackets, as in 3 − (−5); and read aloud in words to screen
  * readers. Counted, its numbers have dots to count under them, as the level says, a number
- * taken away hollow; and once a wrong answer shows, the right `answer`'s dots may count up
- * under the "?".
+ * taken away hollow; and once a wrong answer shows, the right `answer`'s dots count up under
+ * the "?", as `countedUp` says.
  */
 export function SumView({
   sum,
@@ -94,9 +115,17 @@ export function SumView({
         );
       })}{' '}
       ={' '}
-      {counted?.countUp === true
-        ? withDots('?', <Dots count={counted.answer ?? 0} rows={rows} kind="counted" />)
-        : '?'}
+      {counted === undefined
+        ? '?'
+        : withDots(
+            '?',
+            <Dots
+              rows={rows}
+              frames={Math.ceil(counted.answerUpTo / (rows * dotsInRow))}
+              kind="counted"
+              {...countedUp(sum, counted)}
+            />,
+          )}
     </Tag>
   );
 }

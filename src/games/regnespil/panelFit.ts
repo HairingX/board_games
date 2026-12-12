@@ -20,8 +20,11 @@ export const panel = {
   sum: { room: 71, width: 337, line: 38.4, gap: 4 },
   /** The widths of the dotted sum's figures (all as wide), operators, space and "?", in Andika. */
   glyph: { digit: 23.25, operator: 22.5, space: 10.31, ask: 20.44 },
-  /** A dot and the gap between two (`--pixel-dot`, `--pixel-dot-gap`). */
-  dot: { size: 7, gap: 2 },
+  /**
+   * A dot, the gap between two (`--pixel-dot`, `--pixel-dot-gap`), and between two frames of
+   * them side by side under the "?" (`--pixel-dot-frames`).
+   */
+  dot: { size: 7, gap: 2, frames: 8 },
   /** An answer's height, never less, for a child's thumb. */
   answer: 84,
 } as const;
@@ -55,10 +58,18 @@ export function dottedHeight(counting: Counting): number {
   return panel.sum.line + panel.sum.gap + rows * (panel.dot.size + panel.dot.gap) - panel.dot.gap;
 }
 
+/** How wide the right answer's dots are under the "?": as many frames side by side as it needs. */
+export function answerDotsWidth(counting: Counting): number {
+  const frames = Math.ceil(
+    counting.answerUpTo / (Math.ceil(counting.upTo / dotsInRow) * dotsInRow),
+  );
+  return frames * dotsWidth + (frames - 1) * panel.dot.frames;
+}
+
 /**
  * How wide a sum of whole numbers is set with its dots, as `SumView` sets it: a space before
  * every token, as wide as can be, a number as wide as its figures or its dots, whichever is
- * wider, and " = ?" after it all.
+ * wider, and " = ?" after it all, the "?" as wide as the answer's dots under it.
  */
 export function dottedWidth(sum: readonly (number | string)[], counting: Counting): number {
   const { digit, operator, space, ask } = panel.glyph;
@@ -73,5 +84,5 @@ export function dottedWidth(sum: readonly (number | string)[], counting: Countin
       width += space + (dotted ? Math.max(figures, dotsWidth) : figures);
     }
   }
-  return width + 2 * space + operator + (counting.countUp ? Math.max(ask, dotsWidth) : ask);
+  return width + 2 * space + operator + Math.max(ask, answerDotsWidth(counting));
 }

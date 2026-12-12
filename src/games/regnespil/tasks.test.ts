@@ -232,20 +232,27 @@ describe('wrong answers to bigger sums', () => {
 describe('counting in dots', () => {
   it('is for the first two levels, under every number at the first and the second at the next', () => {
     expect(levels.map(countingAt).slice(0, 4)).toEqual([
-      { under: 'every', upTo: 10, countUp: true },
-      { under: 'second', upTo: 10, countUp: false },
+      { under: 'every', upTo: 10, answerUpTo: 10, countUp: 'all' },
+      { under: 'second', upTo: 10, answerUpTo: 20, countUp: 'on' },
       undefined,
       undefined,
     ]);
     for (const level of [1, 2] as const) {
-      const { under, upTo } = countingAt(level) ?? { under: 'every', upTo: 0 };
+      const { under, upTo, answerUpTo } = countingAt(level) ?? {
+        under: 'every',
+        upTo: 0,
+        answerUpTo: 0,
+      };
       const random = seeded(level);
       for (let n = 0; n < 500; n += 1) {
         const made = makeTask(level, random);
         const numbers = made.sum.filter((token) => typeof token === 'number');
-        // Every number dotted has room under it, and at the first level the answer counted up too.
-        const dotted = under === 'every' ? [...numbers, made.answer] : numbers.slice(1, 2);
+        // Every number dotted has room under it.
+        const dotted = under === 'every' ? numbers : numbers.slice(1, 2);
         for (const number of dotted) expect(number).toBeLessThanOrEqual(upTo);
+        // And under the "?" the answer counted up, and the first number it is counted on from.
+        expect(made.answer).toBeLessThanOrEqual(answerUpTo);
+        expect(numbers[0]).toBeLessThanOrEqual(answerUpTo);
       }
     }
   });
