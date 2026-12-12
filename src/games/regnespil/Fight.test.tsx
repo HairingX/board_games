@@ -816,6 +816,13 @@ describe('Fight', () => {
     await choose('2');
     expect(screen.queryByRole('img', { name: /Hak/ })).toBeNull();
     expect(last.played()).toContainEqual([sounds.bark.url, sounds.bark.gain, reveal + 0.9]);
+    // How it went stands in the stakes' place until the next sum comes; then, enraged, it
+    // strikes back, and after that treats count again.
+    expect(screen.getByRole('status', { name: '' })).toHaveTextContent('Rigtigt!');
+    expect(document.querySelector('.rs-stakes')).toBeNull();
+    await next(right);
+    await choose('2');
+    await next(right);
     expect(screen.getByLabelText(/Rigtigt: sølvhunden får en godbid/)).toBeInTheDocument();
   });
 
@@ -864,6 +871,13 @@ describe('Fight', () => {
     await choose('2');
     expect(screen.queryByRole('img', { name: /Lygter/ })).toBeNull();
     expect(last.played()).toContainEqual([sounds.bark.url, sounds.bark.gain, reveal + 0.9]);
+    // How it went stands in the stakes' place until the next sum comes; then, enraged, it
+    // strikes back, and after that treats count again.
+    expect(screen.getByRole('status', { name: '' })).toHaveTextContent('Rigtigt!');
+    expect(document.querySelector('.rs-stakes')).toBeNull();
+    await next(right);
+    await choose('2');
+    await next(right);
     expect(screen.getByLabelText(/Rigtigt: guldhunden får en godbid/)).toBeInTheDocument();
   });
 
@@ -993,8 +1007,10 @@ describe('Fight', () => {
     });
     expect(sniff.querySelector('img')).toHaveAttribute('src', copper.face);
     expect(sniff).toHaveTextContent('');
-    // A grown-up is shown no hand.
+    // A grown-up is shown no hand; the panel keeps its room, as Mille is still to be shown how
+    // to defend.
     expect(container.querySelector('.rs-hand')).toBeNull();
+    expect(container.querySelector('.rs-panel')).toHaveAttribute('data-hand', 'true');
     fireEvent.click(sniff);
     const gone = screen.getByRole('button', { name: /snuset væk/ });
     expect(gone).toBeDisabled();
@@ -1050,6 +1066,10 @@ describe('Fight', () => {
       3,
       { friend: copper, onTaught },
     );
+    // The panel keeps the hand's room under the answers for the whole fight, so the stage
+    // never changes size in it, even once the lesson is learned.
+    const panel = container.querySelector('.rs-panel');
+    expect(panel).toHaveAttribute('data-hand', 'true');
     // The answers first; the dog's sniff waits until the child has attacked once.
     expect(container.querySelector('.task-choices > .rs-hand')).not.toBeNull();
     expect(screen.queryByRole('button', { name: /^Snus/ })).not.toBeInTheDocument();
@@ -1062,6 +1082,7 @@ describe('Fight', () => {
     click(/^Snus/);
     expect(onTaught).toHaveBeenLastCalledWith(0, 'sniff');
     expect(container.querySelector('.rs-hand')).toBeNull();
+    expect(panel).toHaveAttribute('data-hand', 'true');
     unmount();
     // Defending, the first time: a hand under the answers, and no sniff.
     const task = { sum: [1, '+', 1], answer: 2, choices: [1, 2, 3], near: 2 } as const;
@@ -1159,7 +1180,7 @@ describe('Fight', () => {
     });
 
     it('holds the next sum while it is open, and goes on once it is closed', async () => {
-      open(
+      const { container } = open(
         [{ level: 1, difficulty: 'mellem', ...taught }],
         [mille],
         standing({}),
@@ -1170,6 +1191,8 @@ describe('Fight', () => {
           book: book(false),
         },
       );
+      // A child already shown everything: no room kept under the answers for the hand.
+      expect(container.querySelector('.rs-panel')).toHaveAttribute('data-hand', 'false');
       click('2');
       click('Sådan spiller I');
       await pause(reveal);

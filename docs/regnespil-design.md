@@ -35,7 +35,9 @@ The owner's observation, and the rule that follows from it:
   whose tab says what the player is doing: "Angreb" (orange, the player's own weapon) when it
   is their turn to strike. **Decided and built:** "Forsvar" (blue, the pack's shield) when the
   monster has announced an attack, every third turn: a right answer dodges it. Under the tab, the stakes as pictures: ✓ the player's
-  own weapon hitting the monster, ✗ a heart with "−½" or "−1". A mock-up was shown to the owner;
+  own weapon hitting the monster, ✗ a heart with "−½" or "−1"; once answered, how it went (right,
+  close or far off, with the right answer) stands in the stakes' place until the next sum, so the
+  panel never changes height (December 2026, fitting the stage to phones). A mock-up was shown to the owner;
   the music steps back while a sum waits (decided, built).
 
 ## 2. Motivation, from research

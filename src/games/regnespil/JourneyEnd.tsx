@@ -178,49 +178,52 @@ export function JourneyEnd({
     <section className="rs-fight rs-end">
       {header}
       <div className="rs-panel rs-end-panel">
-        <img src={monsters[chapter.boss].face.calm} alt="" className="rs-end-friend" />
-        <h2 className="rs-end-title">{t.end.title(chapter.number)}</h2>
-        <p>{t.chapters[chapter.id].done}</p>
-        {home !== undefined ? (
-          <>
-            <h3 className="rs-end-found">{t.end.carried}</h3>
-            <ul className="rs-end-treasures">
-              <li>
-                <img src={treasurePictures[home]} alt="" />
-                {t.treasures[home].name}
-              </li>
-            </ul>
-          </>
-        ) : (
-          treasures.length > 0 && (
+        {/* What was done scrolls on a low phone; the way on stays at the foot, at the thumb. */}
+        <div className="rs-end-body">
+          <img src={monsters[chapter.boss].face.calm} alt="" className="rs-end-friend" />
+          <h2 className="rs-end-title">{t.end.title(chapter.number)}</h2>
+          <p>{t.chapters[chapter.id].done}</p>
+          {home !== undefined ? (
             <>
-              <h3 className="rs-end-found">{t.end.found}</h3>
+              <h3 className="rs-end-found">{t.end.carried}</h3>
               <ul className="rs-end-treasures">
-                {treasures.map((treasure) => (
-                  <li key={treasure}>
-                    <img src={treasurePictures[treasure]} alt="" />
-                    {t.treasures[treasure].name}
-                  </li>
-                ))}
+                <li>
+                  <img src={treasurePictures[home]} alt="" />
+                  {t.treasures[home].name}
+                </li>
               </ul>
             </>
-          )
-        )}
-        <figure className="rs-end-next" data-open={onOnward !== undefined}>
-          <span
-            className="rs-end-next-dog"
-            role="img"
-            aria-label={t.chapters[chapter.id].next}
-            style={{
-              backgroundImage: `url("${next.picture}")`,
-              width: `${String(next.width * nextZoom)}px`,
-              height: `${String(next.height * nextZoom)}px`,
-              backgroundSize: `${String(next.width * next.frames * nextZoom)}px 100%`,
-              backgroundPosition: `${String(-next.frame * next.width * nextZoom)}px 0`,
-            }}
-          />
-          {onOnward === undefined && <figcaption aria-hidden="true">🔒</figcaption>}
-        </figure>
+          ) : (
+            treasures.length > 0 && (
+              <>
+                <h3 className="rs-end-found">{t.end.found}</h3>
+                <ul className="rs-end-treasures">
+                  {treasures.map((treasure) => (
+                    <li key={treasure}>
+                      <img src={treasurePictures[treasure]} alt="" />
+                      {t.treasures[treasure].name}
+                    </li>
+                  ))}
+                </ul>
+              </>
+            )
+          )}
+          <figure className="rs-end-next" data-open={onOnward !== undefined}>
+            <span
+              className="rs-end-next-dog"
+              role="img"
+              aria-label={t.chapters[chapter.id].next}
+              style={{
+                backgroundImage: `url("${next.picture}")`,
+                width: `${String(next.width * nextZoom)}px`,
+                height: `${String(next.height * nextZoom)}px`,
+                backgroundSize: `${String(next.width * next.frames * nextZoom)}px 100%`,
+                backgroundPosition: `${String(-next.frame * next.width * nextZoom)}px 0`,
+              }}
+            />
+            {onOnward === undefined && <figcaption aria-hidden="true">🔒</figcaption>}
+          </figure>
+        </div>
         {onOnward === undefined ? (
           <button type="button" className="rs-button" onClick={onBack}>
             {t.end.home}

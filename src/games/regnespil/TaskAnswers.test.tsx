@@ -100,8 +100,11 @@ describe('the sum’s numbers as dots', () => {
     expect(screen.getByRole('img', { name: '12 plus 3 minus 4' })).toBeInTheDocument();
     rerender(<SumView sum={[12, '+', 3, '−', 4]} counted={{ ...every, answer: 11 }} />);
     expect(counts(container).at(-1)).toEqual(['?', 11, 'counted', '4']);
+    rerender(<SumView sum={[2, '+', 3]} counted={first} />);
+    expect(container.querySelector('.sum')).toHaveAttribute('data-frames', '1');
     rerender(<SumView sum={[12, '+', 3]} />);
     expect(container.querySelector('.sum-counted')).toBeNull();
+    expect(container.querySelector('.sum')).not.toHaveAttribute('data-frames');
   });
 
   it('hangs dots under the second number only, as a child counts on, and counts on to the answer', () => {
@@ -111,6 +114,9 @@ describe('the sum’s numbers as dots', () => {
       ['?', 0, 'counted', '2'],
     ]);
     expect(container.querySelector('.sum')).toHaveClass('sum-dotted');
+    // Two frames under the "?", so the dots are the smaller; one frame, as at the first level,
+    // the larger, and none without dots.
+    expect(container.querySelector('.sum')).toHaveAttribute('data-frames', '2');
     // Room for two frames of ten under the "?", kept before anything is counted.
     const ask = () => [...container.querySelectorAll<HTMLElement>('.dots')].at(-1);
     expect(ask()?.style.getPropertyValue('--frames')).toBe('2');
@@ -217,6 +223,42 @@ describe('TaskAnswers', () => {
     expect(hand).toHaveAttribute('aria-hidden', 'true');
     rerender(<TaskAnswers task={task} chosen={4} revealed={false} onChoose={vi.fn()} hand />);
     expect(container.querySelector('.task-hand')).toBeNull();
+  });
+});
+
+describe('how it went, in the place of what was at stake', () => {
+  it('shows the stakes over the sum while it waits, and how it went in their place once it shows', () => {
+    const head = <p className="rs-stakes">Det står på spil</p>;
+    const { container, rerender } = render(
+      <TaskAnswers
+        task={task}
+        chosen={undefined}
+        revealed={false}
+        onChoose={vi.fn()}
+        head={head}
+      />,
+    );
+    const top = container.querySelector('.task-head');
+    expect(container.querySelector('.task')).toHaveAttribute('data-head', 'true');
+    expect(top).toHaveTextContent('Det står på spil');
+    // Its words are there before anything is said, so screen readers hear them as they come.
+    expect(top?.querySelector('[role="status"]')).toHaveTextContent('');
+    // Chosen, the stakes still stand through the moment of hope.
+    rerender(
+      <TaskAnswers task={task} chosen={4} revealed={false} onChoose={vi.fn()} head={head} />,
+    );
+    expect(top).toHaveTextContent('Det står på spil');
+    rerender(<TaskAnswers task={task} chosen={4} revealed onChoose={vi.fn()} head={head} />);
+    expect(top).not.toHaveTextContent('Det står på spil');
+    expect(top).toHaveTextContent('Tæt på. Det rigtige svar er 5.');
+    // Nothing under the answers, where the hand's room is.
+    expect(container.querySelector('.task-choices + *')).toBeNull();
+    // Without stakes, how it went shows under the answers.
+    rerender(<TaskAnswers task={task} chosen={4} revealed onChoose={vi.fn()} />);
+    expect(container.querySelector('.task')).toHaveAttribute('data-head', 'false');
+    expect(container.querySelector('.task-choices + .task-verdict')).toHaveTextContent(
+      'Tæt på. Det rigtige svar er 5.',
+    );
   });
 });
 

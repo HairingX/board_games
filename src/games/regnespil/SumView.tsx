@@ -81,6 +81,8 @@ export function SumView({
   }
 
   const rows = counted === undefined ? 0 : Math.ceil(counted.upTo / dotsInRow);
+  /** How many frames of dots the answer may take under the "?": with one, the dots are larger. */
+  const frames = counted === undefined ? 0 : Math.ceil(counted.answerUpTo / (rows * dotsInRow));
   /** Where the sum's second number stands. */
   const second = sum.flatMap((token, index) => (typeof token === 'number' ? [index] : []))[1];
   /** A number, or the "?", with its dots under it. */
@@ -95,6 +97,7 @@ export function SumView({
   return (
     <Tag
       className={`${inline ? 'sum sum-inline' : 'sum'}${counted ? ' sum-dotted' : ''}`}
+      data-frames={counted && frames}
       role="img"
       aria-label={sum.map(spoken).join(' ')}
     >
@@ -119,12 +122,7 @@ export function SumView({
         ? '?'
         : withDots(
             '?',
-            <Dots
-              rows={rows}
-              frames={Math.ceil(counted.answerUpTo / (rows * dotsInRow))}
-              kind="counted"
-              {...countedUp(sum, counted)}
-            />,
+            <Dots rows={rows} frames={frames} kind="counted" {...countedUp(sum, counted)} />,
           )}
     </Tag>
   );

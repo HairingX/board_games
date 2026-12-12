@@ -133,6 +133,8 @@ export function JourneyMap({
   const pinned = useRef<HTMLSpanElement>(null);
   const scroller = useRef<HTMLDivElement>(null);
   const [stage, setStage] = useState<HTMLDivElement | null>(null);
+  /** The map as drawn on the page: its width and one of its pixels. */
+  const [frame, setFrame] = useState<{ width: number; pixel: number }>();
   const centre = useEffectEvent((behavior: ScrollBehavior) => {
     const map = scroller.current;
     const pin = pinned.current;
@@ -345,7 +347,18 @@ export function JourneyMap({
           disabled={walk !== undefined}
         />
       </header>
-      <div className="rs-map-view">
+      <div
+        className="rs-map-view"
+        // The plates line up with the map as it is drawn, in its own pixels.
+        style={
+          frame === undefined
+            ? undefined
+            : ({
+                '--px': `${String(frame.pixel)}px`,
+                '--scene-width': `${String(frame.width)}px`,
+              } as CSSProperties)
+        }
+      >
         <div ref={scroller} className="rs-map-scroll">
           <div ref={setStage} className="rs-stage rs-map-stage">
             <SceneCanvas
@@ -353,6 +366,7 @@ export function JourneyMap({
               sheets={mapSheets}
               label={t.chapters[chapter.id].map}
               overlay={overlay}
+              onFrame={setFrame}
               {...(load ? { load } : {})}
             />
           </div>

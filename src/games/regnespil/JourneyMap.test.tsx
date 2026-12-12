@@ -58,6 +58,11 @@ describe('JourneyMap', () => {
     // In the map, not its top bar, which holds the way back, the pips, "?" and the sound.
     expect(bag.closest('.rs-map-view')).not.toBeNull();
     expect(container.querySelector('.rs-topbar .rs-map-bag')).toBeNull();
+    // The plates line up with the map as it is drawn, in its own pixels and inside its width:
+    // here, never laid out, one of the page's pixels each, 160 wide.
+    const view = bag.closest<HTMLElement>('.rs-map-view');
+    expect(view?.style.getPropertyValue('--px')).toBe('1px');
+    expect(view?.style.getPropertyValue('--scene-width')).toBe('160px');
     fireEvent.click(bag);
     expect(onShop).toHaveBeenCalledTimes(1);
     fireEvent.click(screen.getByRole('button', { name: toMain }));

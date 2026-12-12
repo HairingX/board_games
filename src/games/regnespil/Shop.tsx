@@ -351,7 +351,7 @@ export function Shop({
             </button>
           ))}
         </div>
-        <div role="tabpanel" id={counter} aria-label={t.pets.shelves[shelf]}>
+        <div role="tabpanel" id={counter} className="rs-counter" aria-label={t.pets.shelves[shelf]}>
           <ul className="rs-wares">
             {wares.map((ware) => {
               const tag =
