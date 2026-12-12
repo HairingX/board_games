@@ -127,13 +127,20 @@
 }
 
 /* The room for the question, or, once shown, the verdict. */
+/*
+ * Centred, but never past its ends: what is too tall for the room starts at its top line, the
+ * question, and scrolls, a safety net only, as every text is measured to fit (`fit.ts`). Each
+ * part keeps its height, as a part that clips its lines would otherwise be squeezed unseen.
+ */
 .quiz-room {
   display: grid;
-  align-content: center;
+  grid-auto-rows: max-content;
+  align-content: safe center;
   justify-items: center;
   gap: 6px;
   min-height: 0;
-  overflow: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 .quiz-topic-line {
@@ -452,11 +459,11 @@
 }
 
 /* ---------- An open answer, or a number to guess: a line to write it on ---------- */
-.quiz-open {
+.quiz-face[data-open='true'] {
   grid-template-rows: 26px minmax(0, 1fr) 132px;
 }
 
-.quiz-open .quiz-q {
+.quiz-face[data-open='true'] .quiz-q {
   font-size: 34px;
 }
 
@@ -707,6 +714,7 @@
   font-family: var(--font-display);
   font-size: 17px;
   font-style: italic;
+  line-height: 1.2;
   text-align: center;
   color: var(--pad-label);
   font-variant-numeric: lining-nums;
@@ -722,17 +730,19 @@
   margin: 0;
   font-family: var(--font-small-caps);
   font-size: 16px;
+  line-height: 1.2;
   font-weight: 600;
   letter-spacing: 0.08em;
   text-align: center;
   color: var(--game-accent-ink);
 }
 
+/* Six faces keep 44 px each on a card 360 px wide. */
 .quiz-nearest-faces {
   display: grid;
   grid-auto-columns: minmax(0, 76px);
   grid-auto-flow: column;
-  gap: 6px;
+  gap: 4px;
   justify-content: center;
 }
 
@@ -774,8 +784,13 @@
   background: var(--on-game-fine);
 }
 
-/* ---------- A small phone ---------- */
-@media (max-height: 700px) {
+/* ---------- A lower room: the card's type a step smaller ---------- */
+/*
+ * The card steps down from a taller play area than the table's strip and actions do: under a
+ * play area of 776 px, the room the tall card's type is measured in (`card` in `fit.ts`) is not
+ * there. A query cannot read a custom property, so the number is written here and in `fit.ts`.
+ */
+@container play (max-height: 775px) {
   .quiz-face {
     grid-template-rows: 22px minmax(0, 1fr) auto;
     row-gap: 8px;
@@ -833,7 +848,7 @@
   }
 
   .quiz-asked {
-    font-size: 15px;
+    font-size: 14.5px;
   }
 
   .quiz-verdict {
@@ -853,22 +868,22 @@
 
   .quiz-verdict[data-right='false'] h3,
   .quiz-first-answer {
-    font-size: 19px;
+    font-size: 18px;
   }
 
   .quiz-fact {
-    font-size: 16px;
+    font-size: 15px;
   }
 
   .quiz-fact-label {
-    font-size: 14px;
+    font-size: 13.5px;
   }
 
-  .quiz-open {
+  .quiz-face[data-open='true'] {
     grid-template-rows: 22px minmax(0, 1fr) 108px;
   }
 
-  .quiz-open .quiz-q {
+  .quiz-face[data-open='true'] .quiz-q {
     font-size: 30px;
   }
 
@@ -876,12 +891,8 @@
     font-size: 38px;
   }
 
-  .quiz .turn-wide-words {
-    font-size: 21px;
-  }
-
-  .quiz .turn-wide-two small {
-    font-size: 13px;
+  .quiz-answer-also {
+    font-size: 16px;
   }
 
   .quiz-turn-note {
@@ -890,7 +901,7 @@
   }
 
   .quiz-guess-number {
-    font-size: 48px;
+    font-size: 46px;
   }
 
   .quiz-guess-number small {
@@ -904,5 +915,16 @@
   .quiz-nearest-face {
     min-height: 68px;
     padding-top: 6px;
+  }
+}
+
+/* ---------- A small phone: the actions' words a step smaller, as the table's ---------- */
+@container play (max-height: 664px) {
+  .quiz .turn-wide-words {
+    font-size: 21px;
+  }
+
+  .quiz .turn-wide-two small {
+    font-size: 13px;
   }
 }
