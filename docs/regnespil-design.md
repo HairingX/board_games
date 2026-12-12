@@ -459,6 +459,14 @@ objects, which the engine makes cheap to vary. More free art packs can be added 
   the difficulty, so four players fit the first screen.
 - **Decided and built.** A livelier fight: a "−1" over the monster, a slight shake when a hero
   is hit, a power stroke at three right in a row, which only an answer far off breaks.
+- **Accepted for the owner (December 2026), built.** The fight filmed close: the theatre's
+  camera frames the duel, still while the sums come (only the monster's walk moves, in view),
+  wider for a big foe or more players, and pulls back to the whole stage at a victory; each
+  outcome is seen where it happens and held a moment (a star where a stroke lands, the hearts
+  lost or won rising beside the hero, a pebble that lands for a close answer's half heart);
+  what stands where the actors act is left out and the rest faded; the small monsters drawn
+  twice their size. A play-stage review found the wide shot of tiny figures unreadable for a
+  child of five to seven.
 
 ## 8. Sound and music
 

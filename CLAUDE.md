@@ -212,7 +212,12 @@ game builds on them, and everything must stay smooth on a phone.
   chosen with one tap from the chips under the header and lies as it was left; at most four
   groups and twelve dice. One group lies large in the middle; several lie in lanes, each with
   its chip, name, notation ("1d20 + 5"), its own "Slå", and its total; crowded lanes go compact
-  (`layout.ts`: one die size per set and phone, worked out from the tray's room, never in play).
+  (`layout.ts`: one die size per set and phone, worked out from the tray's room, never in play;
+  one group grows with a tall tray, up to a third larger, so a big phone's table is not half
+  empty; lanes too many for a very low tray keep the rows the width holds and the tray scrolls,
+  a safety net only). Every die, lane head and "Slå" reaches `--touch` to the finger. A lane
+  under 320 px wide marks a natural in its head by the star alone, so the group's name stays
+  whole.
   Each die wears its group's icon on its shoulder. Under the tray, one group's sum or word, or
   the groups' sum written out with their chips ("I alt [Skade] + [Ild] = 18").
 - Rolling again, as the owner decided for every game: a tap marks a die (lifted, a dashed ring,
@@ -288,7 +293,8 @@ game builds on them, and everything must stay smooth on a phone.
   table, so the dice keep their size; "Fortryd" keeps it as it was). The line asks "Havde Patrick det?"; the two
   answers lead with who loses, as the owner asked that no one marks the winner by mistake: "✓
   Ja" / "✕ Nej" in ink, only the marks coloured, the loser's face with one or two broken hearts,
-  and "Bo mister et liv" (`judged`, `loserIf`, `costOf`). A heart cracks with a soft sound; the
+  and "Bo mister et liv" (`judged`, `loserIf`, `costOf`), on two balanced lines where a
+  narrow phone has not room for one, never cut. A heart cracks with a soft sound; the
   card goes to the loser, who begins ("Fortryd" · "Ny runde – Ida begynder"); out at none; the
   last one in wins, on a printed rosette with a crown ("Opsætning" · "Spil igen – … begynder").
 - The owner decided against shaking the phone itself (it would be shaken as it is handed on)
@@ -328,7 +334,9 @@ game builds on them, and everything must stay smooth on a phone.
   stretch of the rule, the count turned to the new sum ("66/63") in the game's colour and
   italic, never both sums, as the owner asked, and the +50 dashed where it would be won (struck
   through where it would be lost), so it is never taken for points written. The rule keeps its
-  full length. Up to six players sit in one row of the strip, never
+  full length. Every box keeps 44 px to the finger on each phone from 360 px wide: Yatzy steps
+  to its low layout at a play area under 701 px, a little sooner than the other games. Up to
+  six players sit in one row of the strip, never
   Meyer's two; with motion reduced the hand-over still waits, as the wait is for a second tap.
   The whole card is a sheet over the game
   (`CardSheet.tsx`). The winner stands on the shared rosette on an indigo disc
@@ -462,11 +470,16 @@ game builds on them, and everything must stay smooth on a phone.
   (`minimum`). The game's own tests play the research's samples (`tests/koretur.ts`), never
   the lists, so a corrected question breaks no test.
 - Lengths are measured, not counted, as the owner accepted: `questions.test.ts` sets every
-  question, choice, verdict, open answer and level example in the card of the narrowest phones,
-  375 × 812 and 375 × 667, with the bundled fonts' advance widths (`widths.json`, made once from
-  the font files; `fit.ts`, whose measures of the card are taken from the built app and must be
-  measured again when the card's layout changes), and fails anything that does not fit, so the
-  writer shortens it. A question with a choice too wide for one line has all three set smaller
+  question, choice, verdict, open answer, the whole car's card asked and shown (Gæt tallet,
+  Alle gætter, Hurtigst) and level example in the card of every phone the quiz is made for,
+  from 360 px wide, installed and in the browser (`cards` in `fit.ts`, the card's rooms as the
+  phones' safe areas and bars leave them), with the bundled fonts' advance widths
+  (`widths.json`, made once from the font files; `fit.ts`, whose measures of the card are taken
+  from the built app and must be measured again when the card's layout changes), and fails
+  anything that does not fit, so the writer shortens it. The card's type steps a little smaller
+  where its play area is under 776 px (`@container play`), as the larger type's room needs
+  that much. Should a text still not fit, the card scrolls rather than lose its question, a
+  safety net only. A question with a choice too wide for one line has all three set smaller
   on two lines (`isLong`). The test also holds the research's rules: the level's word limits,
   no "ikke" in a question with choices, no "alle" or "ingen" as a choice, the wrong choices
   different, a fact with a dash and never a colon, and the right answer not the longest choice
@@ -649,8 +662,8 @@ game builds on them, and everything must stay smooth on a phone.
   (place `eventyr/butik`, the
   road's music, back to the map) and from the setup's row (place `butik/<player>`). Whoever
   shops is chosen by their hero with their purse; the weapons stand on the counter in two
-  columns (F8), each its picture and price side by side and its name under them at the reading
-  size on one line, so "Flammesværd" never breaks, those owned when the shelf was opened first
+  columns (F8), each its picture three times its size, as tall as the ware, beside its price
+  over its name at the reading size on one line, so "Flammesværd" never breaks, those owned when the shelf was opened first
   (`ownedFirst`), then the rest from the cheapest, the order holding while they shop, those the
   purse cannot pay for greyed, those owned marked "Din" and the one used "Valgt", all with the
   big button on a 375 × 667 phone, and on a lower one the counter scrolls inside with the
@@ -834,6 +847,38 @@ game builds on them, and everything must stay smooth on a phone.
   third was a dodge, the next stroke is. A close answer keeps the combo; only one far off
   breaks it, as the research warns against streaks that are easily lost. With the next stroke
   a power stroke, the plate glows steadily, never pulsing, as nothing moves while a sum waits.
+  The plate's pips are the player's weapon on a tile of the attack's orange, lit, and dark
+  shapes unlit; ready, the whole plate turns orange, never gold or yellow, which mean coins
+  and close.
+- So a child sees what happens, the fight is filmed close, as a play-stage review found it a
+  wide shot of tiny figures, and accepted for the owner (December 2026): the theatre's camera
+  frames the duel (`fightView` in `clearing.ts`, `framing`): the hero whose turn it is, as far
+  as they step back, those waiting, the friend dog and the pets' place, the monster however big
+  it is drawn, a sign over each head, and what a ward keeps in view (its `keep`, as the mill
+  wheel or the gold hall's lanterns), under the plates at the top, at most twice enlarged and
+  wider for a big foe or more players, at whole pixels at rest (`drawnView` in `scene.ts`). It
+  stands still for the whole fight, so nothing moves while a sum waits but the monster walking
+  up, always in view; at a victory it pulls back to the whole stage for the coins, the flag and
+  the fireworks (`fightCamera` in `motion.ts`). What lies over the stage (the coins, the "−1",
+  the hearts, the life bar, the name) goes with the camera; the plates in the corners stay put.
+  What stands in the place where the actors act is left out and the rest faded (`backdrop`),
+  and every figure has a faint shadow under it. The small monsters (bat, frog, troll, snail,
+  spider, mouse, woodlouse) are drawn twice their size (`smallSize`).
+- Every outcome is seen where it happens: a stroke lands with a white star (our own
+  `impact.png`), the monster pushed back blinking (the `recoil` act), and the moment held a
+  little before the next sum (`fightPause`); the "−1" is large; a close answer swishes through
+  the air, and the monster flicks a pebble that lands on the hero, as what costs the half heart;
+  the hearts a hero loses or wins rise beside them ("−" and hearts, `.rs-smart`), and a hero out
+  of hearts after any answer lies down. What comes up out of the ground (the frog's pillar, the
+  troll's spikes, now grey stone, our own `spikes.png`) runs along the ground from the monster
+  to the hero first (`groundWave`), and the hero steps back clear of it (`reach.clear`); a
+  dodged rock lands just in front of them (`rockShort`), never on them as they walk home. The
+  berry bush is the pack's round bush with red berries (our own `berries.png`), drawn twice its
+  size; the giant slime's shield is our own blue shield with a crack for each piece broken off
+  (`shield.png`); in the silver dog's fight the mill wheel stands beside it, low, its stick our
+  own bright one (`stick.png`), each notch a visible turn; the gold hall's floor is dark cobbles
+  so the gold dog stands out on it. The meadow's poppies, heart-shaped where hearts mean lives,
+  are daisies.
 - While a sum to attack is thought over, the monster walks slowly up to the hero, its life
   bar going with it, at the player's own pace (`pace.ts`: three times their usual time over
   their last five sums, and at least 15 seconds), as agreed. At Let and Mellem it roars
@@ -933,7 +978,8 @@ game builds on them, and everything must stay smooth on a phone.
     with a bone; a right answer throws it one, which it catches with a heart; a close one flies
     past as it leaps aside; at the last it spins for joy, barks and runs to the heroes, and
     stays their friend. No flag falls.
-  - Its chest (`Chest.tsx`), its top bar in the land's frame as the map's and the shop's:
+  - Its chest (`Chest.tsx`), its top bar in the land's frame as the map's and the shop's,
+    standing on a patch of the land's ground (`ground` in `lands.ts`), as the crystal rock does:
     tapped, it springs open with a jingle and stands smaller, at the pack's own size, so the
     choice fits a low phone, and offers the treasures the heroes do not have, the same from the
     journey's seed, on the game's one chooser (`ChooseOne.tsx`, which the crystal rock and the
@@ -976,7 +1022,8 @@ game builds on them, and everything must stay smooth on a phone.
     the hearts on the first line and, on a second, every treasure carried, then the belt's
     gems, small, still and never tapped. They come from the crystal rock: the main road's monster at each fork from
     chapter 2 (`crystal` on its step, `bæk` and `rede`, `buen` and `skakt`, marked on the map
-    with a blue crystal and named so, "der har en krystal") and a monster found behind a "?"
+    with a blue crystal in a balloon beside it, so it is never taken for the crystals on the
+    floor, and named so, "der har en krystal") and a monster found behind a "?"
     leave one, cracked open with a clang (the journey's `crystal` scene, on `Chest.tsx`),
     offering three on the chooser; with the belt full, the one taken (its gem and name small
     over the belt's rows, "Ny: Kraftkrystallen") swaps with one in it, or the belt is kept
@@ -1019,9 +1066,12 @@ game builds on them, and everything must stay smooth on a phone.
     tougher monster (drawn twice its size) to a chest, seen on the map at its end, and
     loops back to the main road. No sign stands at the fork, the owner decided: the map shows
     the chest already, and a sign with a chest of its own read as a second chest.
-    Monsters further on have more lives (`toughness` per step).
-  - At the hollow tree the giant slime, fought by the tree (the `tree` scenery in
-    `forest.ts`); beaten, a film shows the heroes and the dog at the tree, the dog barking at
+    Monsters further on have more lives (`toughness` per step). A chest opened stands open and
+    faded (`emptied`); a campfire is our own logs with flames over them (`logs.png`), burnt
+    out once the heroes have rested; the pedlar has his crate of wares beside him; and the
+    heroes stand in a loose file beside the step, so none hides another.
+  - At the hollow tree the giant slime, fought in its clearing (the `tree` scenery in
+    `forest.ts`, the tree itself left out of the fight where it would stand over the slime); beaten, a film shows the heroes and the dog at the tree, the dog barking at
     the hole, the camera going close as eyes glint in the dark, the heroes starting, then
     diving down it one by one (the `dive` act) and the dog after them, the hole left
     glinting, and "Kapitel 1 er klaret!" shows the treasure taken home, the next chapter's silver
@@ -1157,8 +1207,9 @@ game builds on them, and everything must stay smooth on a phone.
   `tunnel.ts`). The tunnel is drawn from the cave land's places (the spark grotto's look),
   with the cave's stone frame and the pack's "35 - Adventure" (`sparkMusic`, chosen by its
   title, for the owner to hear). The players run in turn, in seat order: each lights a fuse
-  of 60 seconds (`fuseSeconds`) that burns along the floor to a rocket in sight at its end
-  from the start, only while a sum waits; with flint before chapter 4 and with the tinderbox
+  of 60 seconds (`fuseSeconds`), a thick cord outlined in ink with a flame twice its size at
+  its burning end, that burns along the floor to a rocket, drawn twice its size, in sight at
+  its end from the start, only while a sum waits; with flint before chapter 4 and with the tinderbox
   after it (`lighterOf`; until chapter 4 draws the tinderbox, its picture is a flame). Sums
   are one level below the player's own (`sparkLevel`), level 1 staying level 1, and a player
   at level 1 runs with no fuse at all, ten sums (`untimedSums`), so time is only ever here and
@@ -1333,7 +1384,9 @@ game builds on them, and everything must stay smooth on a phone.
   they left off. Once players are chosen, it says whether they have a game going, which goes on
   where it left off, or a new one begins, and the button says which ("Fortsæt spillet" or
   "Start et nyt spil"; `going` in `src/lib/games.tsx`), as the owner found it unclear whether
-  a new group went on with the game or began another.
+  a new group went on with the game or began another. That button, as every setup's start,
+  stays at the foot of the screen while the list above it scrolls (`play-start`), so a large
+  family never has to look for it.
 - Guests, as the owner asked, for friends who play now and then without a profile on the
   phone: where a game takes them (`guests` in `src/lib/games.tsx`, Meyer so far; never where
   progress belongs to a profile, as Regnespil's levels and coins), "Hvem er med?" has a folded
@@ -1505,14 +1558,24 @@ game builds on them, and everything must stay smooth on a phone.
 
 - A new version never reloads the app by itself: it waits, and the home screen offers
   "Opdatér" between games (`registerType: 'prompt'`), in a note that rises from the bottom
-  over the page (`src/routes/UpdateToast.tsx`), so nothing on the page jumps when it comes.
-  It is offered on every screen, games too, as the owner wants to update without leaving a
-  game, and "Senere" puts it off until the app is next opened; the app shell shows it, not
-  each screen. Browsers look for a new version only
+  over the page (`src/routes/UpdateToast.tsx`, above the home indicator), so nothing on the
+  page jumps when it comes. It is offered on every screen, games too, as the owner wants to
+  update without leaving a game, and "Senere" puts it off until the app is next opened; the
+  app shell shows it, not each screen. In a game it never floats over the game's actions:
+  there the game's header offers it, a quiet "Opdatér" at the end of the players' line under
+  the sound (a round button beside the title before anyone is chosen), taking room the header
+  always keeps, so nothing moves under a finger when it comes (`update` in
+  `src/ui/GameFrame.tsx`). Browsers look for a new version only
   when a page loads, and phones keep the app running, so the app asks itself each time it comes
   back on screen and every hour (`src/lib/updates.ts`); the owner never has to close it.
 - A game's own screen that must fit the phone fills `--play-height` (`src/app.css`), the
-  phone's height less its safe areas and the page's padding, defined once for every game.
+  phone's height less its safe areas and the page's padding, defined once for every game: it
+  is marked `play-fit`, and the game round it is then a size container named `play`, so a
+  screen steps to its low layout on its play area's height, under 665 px (`@container play`),
+  never the screen's, which an installed app's safe areas and a browser's bars make something
+  else. Only a sheet over the game still asks the screen. Every target phone, from
+  360 px wide, installed and in the browser, shows each screen whole with no page to scroll;
+  an SE's or an X's browser with its bars is too low for some, and only made no worse.
 - A game keeps the screen on while it is played with `useWakeLock` (`src/lib/wakeLock.ts`).
 - The browser's install dialog is offered where there is one (`src/lib/install.ts`); elsewhere
   the home screen explains how to add the app. Browsers are never told apart by their name.
@@ -1605,7 +1668,9 @@ gradients, glow or glass.
   and name, and under the name the players in a pill (with "Skift" where others could play),
   and the sound at the right. The way back, the emblem and name, and the sound stand on one
   line at the top, the pill under it, as the owner found the name pushed up when the buttons
-  were centred on the whole.
+  were centred on the whole. Every game's name fits whole beside the sound at 360 px, set a
+  little smaller there (measured in `GameHeader.test.tsx`), and the pill, though 34 px high,
+  reaches `--touch` to the finger.
 
 ## Conventions
 

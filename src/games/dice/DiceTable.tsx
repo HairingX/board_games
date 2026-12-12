@@ -250,7 +250,9 @@ export function DiceTable({
               {lay.compact && result.natural !== null && !rolling && (
                 <span className="dice-natural" data-kind={result.natural}>
                   <Icon name={result.natural === 'highest' ? 'star' : 'starFall'} />
-                  {result.natural === 'highest' ? t.highest : t.lowest}
+                  <span className="dice-natural-word">
+                    {result.natural === 'highest' ? t.highest : t.lowest}
+                  </span>
                 </span>
               )}
             </button>
@@ -503,7 +505,7 @@ export function DiceTable({
         : t.rollAll;
 
   return (
-    <section className="dice play-screen">
+    <section className="dice play-screen play-fit">
       {header}
       <nav className="dice-sets" aria-label={t.sets}>
         <ul ref={chips} className="dice-set-chips" role="radiogroup" aria-label={t.sets}>
@@ -552,6 +554,7 @@ export function DiceTable({
         className="dice-tray"
         data-single={single}
         data-compact={lay.compact}
+        data-scrolls={lay.scrolls}
         style={style}
       >
         <div className="dice-tray-in">{set.groups.map(lane)}</div>

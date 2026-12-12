@@ -43,8 +43,9 @@ export function GameHeader({ title, onBack, aside, ownPlayers = false }: Props) 
   );
   const pictures = players.map((player) => <Avatar key={player.id} profile={player} size="tiny" />);
   const change = onBack ? undefined : frame?.changePlayers;
+  const update = frame?.update;
   return (
-    <header className="game-header">
+    <header className="game-header" data-lines={players.length > 0 ? 2 : 1}>
       {onBack ? (
         <button type="button" className="game-header-back" onClick={onBack} aria-label={t.back}>
           <Icon name="back" />
@@ -91,6 +92,23 @@ export function GameHeader({ title, onBack, aside, ownPlayers = false }: Props) 
           ))}
       </div>
       <span className="game-header-aside">{aside}</span>
+      {/*
+       * A new version waiting, offered quietly where nothing else is: at the end of the players'
+       * line, under the sound, or, before anyone is chosen, at the end of the title's line. It
+       * covers none of the game's actions and moves nothing as it comes.
+       */}
+      {update && (
+        <button
+          type="button"
+          className="game-header-update"
+          data-at={players.length > 0 ? 'under' : 'beside'}
+          aria-label={`${t.newVersion} ${t.update}`}
+          onClick={update.load}
+        >
+          <Icon name="reroll" size="small" />
+          {players.length > 0 && <span aria-hidden="true">{t.update}</span>}
+        </button>
+      )}
     </header>
   );
 }

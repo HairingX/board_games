@@ -538,7 +538,7 @@ export function YatzyTable({
   );
 
   return (
-    <section className="yatzy yatzy-play play-screen" data-many={game.seats.length >= 5}>
+    <section className="yatzy yatzy-play play-screen play-fit" data-many={game.seats.length >= 5}>
       {header}
       <div className="yatzy-strip" data-over={over} data-alone={game.seats.length === 1}>
         <TurnStrip

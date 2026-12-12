@@ -3,7 +3,6 @@
   display: grid;
   grid-template-rows: auto minmax(0, 1fr) 96px;
   gap: var(--space-3);
-  height: var(--play-height);
 }
 
 .practice-end .game-header {
@@ -153,16 +152,23 @@
   font-size: 0.75rem;
 }
 
+/* The name, and its level on a line of its own under it, so a long name keeps the row's width. */
 .sheet-name {
-  overflow: hidden;
+  display: grid;
+  min-width: 0;
   font-size: 15px;
   font-weight: 700;
+  line-height: 1.2;
+}
+
+.sheet-name-who,
+.sheet-name small {
+  overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .sheet-name small {
-  margin-left: 6px;
   font-family: var(--font-display);
   font-size: 14px;
   font-style: italic;
@@ -276,7 +282,7 @@
   height: 18px;
 }
 
-@media (max-height: 700px) {
+@container play (max-height: 664px) {
   .practice-end {
     grid-template-rows: auto minmax(0, 1fr) 84px;
     gap: var(--space-2);

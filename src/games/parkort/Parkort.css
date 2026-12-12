@@ -106,10 +106,17 @@
   background: var(--game);
 }
 
+.pk-start {
+  margin-top: var(--space-4);
+}
+
 .pk-footer {
   display: grid;
   gap: var(--space-3);
-  margin-top: var(--space-7);
+}
+
+.pk-footer:empty {
+  display: none;
 }
 
 .pk-note {
@@ -140,7 +147,6 @@
 .pk-play {
   display: flex;
   flex-direction: column;
-  height: var(--play-height);
 }
 
 .pk-table {
@@ -203,8 +209,10 @@
 
 /* The end */
 
+/* In the middle of the screen under the header, on a tall phone as on a low one. */
 .pk-done {
-  margin-top: 12vh;
+  margin-block: auto;
+  padding-bottom: var(--space-6);
   text-align: center;
 }
 

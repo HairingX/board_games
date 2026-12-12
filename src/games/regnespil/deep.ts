@@ -253,7 +253,7 @@ export const lampsAt: readonly { x: number; y: number }[] = [
 export const tinderAt = { x: 140, y: 6 };
 
 /**
- * The gold hall, where the gold dog waits: gold cobbles, warm rock, sandstone pillars, a broken
+ * The gold hall, where the gold dog waits: dark cobbles, warm rock, sandstone pillars, a broken
  * one in a corner, and gold heaped in the corners. Its lanterns stand apart (`lamps`).
  */
 export const goldHallThings: readonly Thing[] = [
@@ -343,7 +343,8 @@ export const deepPlaces = {
   },
   goldHall: {
     groundSheet: 'interior',
-    ground: groundOf(floors.gold, 9, 10, 5),
+    // Dark cobbles, so the gold dog stands out on them; the gold lies heaped in the corners.
+    ground: groundOf(floors.cobbles, 9, 10, 5),
     things: [...goldHallThings, ...litLamps.things],
     effects: litLamps.effects,
   },

@@ -50,7 +50,6 @@ export const natureCuts = {
   stump: cut(0, 128, 32, 32),
   log: cut(80, 128, 16, 16),
   sunflower: cut(0, 176, 16, 16),
-  poppy: cut(48, 176, 16, 16),
   daisy: cut(96, 176, 16, 16),
   tall: cut(16, 176, 16, 16),
   reeds: cut(64, 160, 16, 16),

@@ -48,7 +48,7 @@ export function PracticeEnd({
   actions,
 }: EndProps) {
   return (
-    <section className={`${className} practice-end play-screen`}>
+    <section className={`${className} practice-end play-screen play-fit`}>
       {header}
       <div className="practice-over">
         <motion.div
@@ -151,7 +151,7 @@ export function SheetRow({
         {place !== null && <span className="sheet-place">{formatNumber(locale, place)}</span>}
         <Avatar profile={player} size="tiny" />
         <span className="sheet-name">
-          {player.name} <small>{level}</small>
+          <span className="sheet-name-who">{player.name}</span> <small>{level}</small>
         </span>
         <Marks marks={marks} of={of} />
       </div>

@@ -5,7 +5,7 @@
 .update-toast {
   position: fixed;
   right: var(--space-4);
-  bottom: calc(var(--space-4) + env(safe-area-inset-bottom));
+  bottom: calc(var(--space-4) + var(--safe-bottom));
   left: var(--space-4);
   z-index: 10;
   display: flex;

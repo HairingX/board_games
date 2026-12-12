@@ -54,7 +54,7 @@ export function Play({ deck, onChange, onBack }: Props) {
   const shown = lookingBack ? past[back - 1] : queue[0];
   if (!shown) {
     return (
-      <>
+      <div className="pk-play play-fit">
         <GameHeader title={<GameName about={about} />} onBack={onBack} />
         <section className="pk-done">
           <span className="pk-done-icon" aria-hidden="true">
@@ -83,7 +83,7 @@ export function Play({ deck, onChange, onBack }: Props) {
             </button>
           </div>
         </section>
-      </>
+      </div>
     );
   }
 
@@ -97,7 +97,7 @@ export function Play({ deck, onChange, onBack }: Props) {
   };
 
   return (
-    <div className="pk-play">
+    <div className="pk-play play-fit">
       <GameHeader
         title={<GameName about={about} />}
         onBack={onBack}

@@ -440,7 +440,7 @@ export const together: readonly Guess[] = [
     answer: 8,
     unit: 'måneder',
     near: 2,
-    fact: 'Man kan kun sende raketter af sted, når Jorden og Mars står rigtigt – cirka hvert andet år.',
+    fact: 'Man kan kun sende raketter, når Jorden og Mars står rigtigt – cirka hvert andet år.',
     source: 'nasa.gov, how long does it take to get to Mars',
   },
   {
@@ -876,7 +876,7 @@ export const together: readonly Guess[] = [
     answer: 200,
     unit: 'prikker',
     near: 60,
-    fact: 'Hver prik er en lille nød med et frø indeni, og selve jordbærret er blomstens opsvulmede bund.',
+    fact: 'Hver prik er en lille nød med et frø indeni – selve bærret er blomstens opsvulmede bund.',
     source: 'lex.dk/jordbær; news.ncsu.edu, strawberry seeds',
   },
   {

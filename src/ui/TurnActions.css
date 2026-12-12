@@ -236,7 +236,7 @@
   box-shadow: 0 0 0 1.5px var(--game-accent);
 }
 
-@media (max-height: 700px) {
+@container play (max-height: 664px) {
   .turn-answer-word {
     font-size: 25px;
   }

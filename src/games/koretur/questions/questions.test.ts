@@ -3,16 +3,16 @@ import { locales } from '../../../i18n/locales';
 import { common } from '../../../ui/text';
 import {
   answerFits,
-  card,
+  cards,
   exampleFits,
   isLong,
   longLines,
   openFits,
   questionHeight,
   questionLines,
+  sharedHeight,
   unknownIn,
   verdictHeight,
-  type Phone,
 } from '../fit';
 import { answerOf } from '../Card';
 import { levelInfo, levels } from '../levels';
@@ -54,8 +54,6 @@ const countedFrom = 20;
 /** The levels open answers are for (the youngest), and those numbers to guess are for. */
 const openUpTo = 4;
 const guessFrom = 5;
-
-const phones = Object.keys(card) as Phone[];
 
 /** A text's words, its punctuation left out; a dash between words is no word. */
 const wordsOf = (words: string) =>
@@ -227,22 +225,24 @@ describe('the questions', () => {
   });
 });
 
-describe('the questions on the narrowest card', () => {
+describe('the questions on the card of every phone the quiz is made for', () => {
   it('fit each question in three lines of its room', () => {
     for (const question of all) {
-      for (const phone of phones) {
+      for (const card of cards) {
         if (question.kind === 'aaben') {
-          expect(openFits(question.question, phone), `${question.question} (${phone})`).toBe(true);
+          expect(openFits(question.question, card), `${question.question} (${card.phone})`).toBe(
+            true,
+          );
           continue;
         }
         expect(
-          questionLines(question.question, phone),
-          `${question.question} (${phone})`,
+          questionLines(question.question, card),
+          `${question.question} (${card.phone})`,
         ).toBeLessThanOrEqual(3);
         expect(
-          questionHeight(question.question, phone),
-          `${question.question} (${phone})`,
-        ).toBeLessThanOrEqual(card[phone].room.height);
+          questionHeight(question.question, card),
+          `${question.question} (${card.phone})`,
+        ).toBeLessThanOrEqual(card.room.height);
       }
     }
   });
@@ -250,17 +250,26 @@ describe('the questions on the narrowest card', () => {
   it('fit each choice on one line, or, set long, all on two', () => {
     for (const question of all) {
       if (question.kind !== 'valg' || !isLong(choicesOf(question))) continue;
-      for (const phone of phones)
+      for (const card of cards)
         for (const choice of choicesOf(question))
-          expect(longLines(choice, phone), `${choice} (${phone})`).toBeLessThanOrEqual(2);
+          expect(longLines(choice, card), `${choice} (${card.phone})`).toBeLessThanOrEqual(2);
     }
   });
 
-  it('fit a question asked alone, as an open one is, in its room', () => {
+  it('fit a question asked alone on the whole car’s card, in three lines of its room', () => {
+    // "Hurtigst" asks it without its choices, at a question's size, in the card's whole room.
     for (const question of all) {
       if (question.kind !== 'valg' || question.alone !== true) continue;
-      for (const phone of phones)
-        expect(openFits(question.question, phone), `${question.question} (${phone})`).toBe(true);
+      for (const card of cards) {
+        expect(
+          questionLines(question.question, card),
+          `${question.question} (${card.phone})`,
+        ).toBeLessThanOrEqual(3);
+        expect(
+          questionHeight(question.question, card),
+          `${question.question} (${card.phone})`,
+        ).toBeLessThanOrEqual(card.shared.asked);
+      }
     }
   });
 
@@ -270,47 +279,66 @@ describe('the questions on the narrowest card', () => {
         continue;
       }
       const also = question.also === undefined ? '' : text.da.also(question.also);
-      for (const phone of phones)
-        expect(answerFits(question.answer, also, phone), `${question.answer} (${phone})`).toBe(
+      for (const card of cards)
+        expect(answerFits(question.answer, also, card), `${question.answer} (${card.phone})`).toBe(
           true,
         );
     }
   });
 
   it('fit the verdict, the question in two lines over the answer and the fact', () => {
-    const { rightAnswer, didYouKnow } = text.da;
-    for (const question of all) {
-      const title = { ...rightAnswer, answer: answerOf(question, text.da) };
-      for (const phone of phones) {
-        const room = question.kind === 'aaben' ? card[phone].open.height : card[phone].room.height;
-        const height = verdictHeight(question.question, title, question.fact, didYouKnow, phone);
-        expect(height, `${question.id} (${phone})`).not.toBeNull();
-        expect(height ?? Infinity, `${question.id} (${phone})`).toBeLessThanOrEqual(room);
+    for (const locale of locales) {
+      const { rightAnswer, didYouKnow } = text[locale];
+      for (const question of all) {
+        const title = { ...rightAnswer, answer: answerOf(question, text[locale]) };
+        for (const card of cards) {
+          const room = question.kind === 'aaben' ? card.open.height : card.room.height;
+          const height = verdictHeight(question.question, title, question.fact, didYouKnow, card);
+          expect(height, `${question.id} (${card.phone}, ${locale})`).not.toBeNull();
+          expect(
+            height ?? Infinity,
+            `${question.id} (${card.phone}, ${locale})`,
+          ).toBeLessThanOrEqual(room);
+        }
       }
     }
   });
 
-  it('fit a question asked alone, its answer shown with the others counted right and the fact', () => {
-    const { rightAnswer, didYouKnow } = text.da;
-    for (const question of all) {
-      if (question.kind !== 'valg' || question.alone !== true) continue;
-      // The others counted right lie on a line of their own; measured run on, a little larger.
-      const answer =
-        question.also === undefined
-          ? question.answer
-          : `${question.answer} ${text.da.also(question.also)}`;
-      for (const phone of phones) {
-        const height = verdictHeight(
-          question.question,
-          { ...rightAnswer, answer },
-          question.fact,
-          didYouKnow,
-          phone,
-        );
-        expect(height, `${question.id} (${phone})`).not.toBeNull();
-        expect(height ?? Infinity, `${question.id} (${phone})`).toBeLessThanOrEqual(
-          card[phone].room.height,
-        );
+  it('fit the whole car’s card once its answer shows, over the faces to mark', () => {
+    // "Alle gætter" and "Gæt tallet" deal the whole car's numbers; "Hurtigst" a question with one
+    // answer at any level, shown with the others counted right.
+    const shared = [...together, ...written.map(({ question }) => question).filter(asksAlone)];
+    for (const locale of locales) {
+      const words = text[locale];
+      for (const question of shared) {
+        const shown =
+          question.kind === 'gaet'
+            ? { number: true as const, unit: !question.year }
+            : {
+                number: false as const,
+                title: { ...words.rightAnswer, answer: answerOf(question, words) },
+              };
+        const under =
+          question.kind === 'gaet'
+            ? words.near(question.near)
+            : question.also === undefined
+              ? ''
+              : words.also(question.also);
+        for (const card of cards) {
+          const height = sharedHeight(
+            question.question,
+            shown,
+            under,
+            question.fact,
+            words.didYouKnow,
+            card,
+          );
+          expect(height, `${question.id} (${card.phone}, ${locale})`).not.toBeNull();
+          expect(
+            height ?? Infinity,
+            `${question.id} (${card.phone}, ${locale})`,
+          ).toBeLessThanOrEqual(card.shared.height);
+        }
       }
     }
   });

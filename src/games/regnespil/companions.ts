@@ -89,7 +89,7 @@ export const widestPet = 23;
  * the others, of every hero, of where a victory's coins land and of the flag.
  */
 export const companionsAt = (at: Place): { friend: Place; pets: readonly Place[] } => {
-  const heels = { x: at.x - 19, y: at.y + 34 };
+  const heels = { x: at.x - 12, y: at.y + 34 };
   const nearer = { x: heels.x, y: heels.y + 16 };
   return {
     friend: { x: at.x - 4, y: at.y + 18 },

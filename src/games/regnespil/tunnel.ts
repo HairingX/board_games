@@ -68,14 +68,14 @@ const sparkAt = (index: number) => ({
   y: runY - 8,
 });
 
-/** The rocket at the tunnel's end, on its stick, where the fuse leads. */
-export const rocketAt = { x: 134, y: 68, width: 9, height: 22 };
+/** The rocket at the tunnel's end, on its stick, where the fuse leads, drawn twice its size. */
+export const rocketAt = { x: 134, y: 68, width: 9, height: 22, size: 2 };
 
 /** The fuse along the floor: from where it is lit to the rocket's stick, at this height. */
 export const fuse = { from: 12, to: rocketAt.x + 4, y: 88 };
 
 /** How far the rocket flies up, in pixels, before it bursts: to just under the tunnel's top. */
-const rocketRise = 50;
+const rocketRise = 30;
 
 /** Whether a thing leaves the run clear: wholly behind it, or wholly before it, under the fuse. */
 const clear = (thing: Thing) => thing.y + thing.cut.height <= runY - 8 || thing.y >= fuse.y + 8;
@@ -149,7 +149,15 @@ export function tunnel(view: TunnelView): Scene {
     things: [
       ...(stretches[view.stretch % stretches.length] as readonly Thing[]),
       ...(view.rocket
-        ? [{ sheet: 'rocket', cut: { ...rocketAt, x: 0, y: 0 }, x: rocketAt.x, y: rocketAt.y }]
+        ? [
+            {
+              sheet: 'rocket',
+              cut: { x: 0, y: 0, width: rocketAt.width, height: rocketAt.height },
+              x: rocketAt.x,
+              y: rocketAt.y,
+              size: rocketAt.size,
+            },
+          ]
         : []),
       ...(view.still === true
         ? hanging.map((index): Thing => ({
@@ -300,6 +308,7 @@ export function launched(at: number): { hero: Doing; effects: readonly Effect[] 
         width: rocketAt.width,
         height: rocketAt.height,
         frames: 1,
+        size: rocketAt.size,
         x: rocketAt.x,
         y: rocketAt.y,
         at,
@@ -313,7 +322,7 @@ export function launched(at: number): { hero: Doing; effects: readonly Effect[] 
         height: 35,
         frames: 9,
         x: rocketAt.x + 4 - 15,
-        y: rocketAt.y - rocketRise - 10,
+        y: rocketAt.y + rocketAt.height * (1 - rocketAt.size) - rocketRise - 6,
         at: at + launch,
       },
       ...fireworks(at + launch, lasts, 1.2),
