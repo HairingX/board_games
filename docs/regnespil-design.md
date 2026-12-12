@@ -564,7 +564,11 @@ refined how the four are built, and the owner accepted every recommendation (mar
    after three seconds without a tap, so a child who knows what to do is never interrupted; on
    a sum it sweeps slowly to and fro across all three answers, never resting on one, and stands
    still in the middle with motion reduced; it goes at the first tap. In the chest it is a
-   prop the chest keeps. It also shows the dog's sniff the first time one waits.
+   prop the chest keeps. It also shows the dog's sniff the first time one waits, the main
+   road's end on the map the first time a child leads (`road`), and the shop's big button the
+   first time a child picks a ware they can buy (`buy`, pointing down at it from above, as the
+   button is the last thing on the screen); on the map and in the shop it goes at a tap
+   anywhere. **Built**: `road` and `buy`.
 8. **More to see**: other monster families than slimes, a stage of its own for each step (a
    thicket, a meadow), the friend dog in the fights (sniffing away one wrong answer once a
    fight, an early form of the owner's "only two answers" upgrade), treasures shown in the

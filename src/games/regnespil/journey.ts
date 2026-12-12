@@ -31,9 +31,10 @@ import {
  */
 
 /**
- * One step on a chapter's map: where it is, in the map stage's pixels, and where roads lead on;
- * the unknown road it is `behind`, if it is on a stretch there, not seen until it is found; and,
- * at the end of such a stretch, where the heroes are sent `back` to.
+ * One step on a chapter's map: where it is, in the map stage's pixels, and where roads lead on,
+ * the main road first (where the hand points the first time a child leads); the unknown road it
+ * is `behind`, if it is on a stretch there, not seen until it is found; and, at the end of such a
+ * stretch, where the heroes are sent `back` to.
  */
 export type Step = {
   x: number;

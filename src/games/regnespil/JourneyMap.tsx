@@ -31,6 +31,7 @@ import {
   type Step,
 } from './journey';
 import { gearOf } from './treasures';
+import { Hand } from './Hand';
 import {
   crystalCuts,
   heroesAt,
@@ -55,6 +56,13 @@ interface Props {
   onGo: (step: string) => void;
   /** Opens the shop, whenever the players like. */
   onShop: () => void;
+  /**
+   * Whether a hand points the way along the main road, the first time a child leads: after a
+   * few seconds without a tap, and gone at the first tap anywhere on the map.
+   */
+  hand?: boolean;
+  /** Told as the heroes set out along a road, as the hand has then been followed. */
+  onSetOut?: () => void;
   onBack: () => void;
   aside?: ReactNode;
   sound?: SoundEngine;
@@ -78,7 +86,8 @@ const none: readonly (Pet | undefined)[] = [];
  * their ends hops under a marker pointing down at it, as the owner asked; tapped, the heroes
  * walk there, and its fight or chest begins. Over the map, a pip for each step done and each
  * left, the last the boss's portrait; beside them a bag of money opens the shop, whenever the
- * players like, as the owner asked.
+ * players like, as the owner asked. The first time a child leads, a hand points at the main
+ * road's end.
  */
 export function JourneyMap({
   journey,
@@ -86,6 +95,8 @@ export function JourneyMap({
   pets = none,
   onGo,
   onShop,
+  hand = false,
+  onSetOut,
   onBack,
   aside,
   sound = defaultSound,
@@ -95,6 +106,10 @@ export function JourneyMap({
   const t = useMessages(text);
   const c = useMessages(common);
   const [walk, setWalk] = useState<Walk>();
+  /** Whether the map has been tapped, which sends the hand away. */
+  const [tapped, setTapped] = useState(false);
+  /** Whether the hand points the way now: until the map is tapped or the heroes set out. */
+  const pointing = hand && !tapped && walk === undefined;
   const chapter = chapterOf(journey);
   const goal = t.chapters[chapter.id].goal;
   const scene = useMemo(
@@ -169,6 +184,7 @@ export function JourneyMap({
     void sound.effect(sounds.choose.url, sounds.choose.gain);
     const step = stepAt(journey, id);
     setWalk({ to: id, at: now(), lasts: walkSeconds(heroesAt(here), heroesAt(step)) });
+    onSetOut?.();
   };
 
   /**
@@ -231,7 +247,7 @@ export function JourneyMap({
       >
         <img src={heroFaces[heroes[0] as Hero]} alt="" />
       </span>
-      {ahead(journey, chapter).map((id) => {
+      {ahead(journey, chapter).map((id, index) => {
         const step = stepAt(journey, id);
         const mark = markOver(step);
         // The button covers what stands at the step, from the marker's tip to its feet.
@@ -261,6 +277,13 @@ export function JourneyMap({
                 go(id);
               }}
             />
+            {/*
+             * The first time a child leads, a hand under what waits at the main road's end (the
+             * first of the roads), pointing up at it, never sweeping from road to road.
+             */}
+            {index === 0 && pointing && (
+              <Hand className="rs-road-hand" style={{ left: px(mark.x), top: px(step.y + 16) }} />
+            )}
           </Fragment>
         );
       })}
@@ -268,7 +291,12 @@ export function JourneyMap({
   );
 
   return (
-    <section className="rs-fight rs-map">
+    <section
+      className="rs-fight rs-map"
+      onPointerDown={() => {
+        setTapped(true);
+      }}
+    >
       <header
         className="rs-topbar"
         style={{ borderImageSource: `url("${lands[chapter.land].frame}")` }}

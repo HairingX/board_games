@@ -1,3 +1,5 @@
+import type { CSSProperties } from 'react';
+
 /*
  * A hand pointing the way, in the pack's pixel look: the Ninja Adventure pack has no hand of its
  * own, so it is drawn here, pixel by pixel, in the pack's ink and the paper of its interface,
@@ -50,13 +52,15 @@ export const handTip = { x: 5, y: 0 } as const;
 export const handSize = { width: handPixels[0].length, height: handPixels.length } as const;
 
 /**
- * A hand pointing up, its fingertip at `handTip`, for the screen to place and move; only seen,
- * as what it points at says itself what it is.
+ * A hand pointing up, its fingertip at `handTip`, for the screen to place and move (by its class,
+ * or by `style` where it points at a place worked out as it is drawn, as a road's end on the
+ * map); only seen, as what it points at says itself what it is.
  */
-export function Hand({ className }: { className: string }) {
+export function Hand({ className, style }: { className: string; style?: CSSProperties }) {
   return (
     <svg
       className={`rs-hand ${className}`}
+      style={style}
       viewBox={`0 0 ${String(handSize.width)} ${String(handSize.height)}`}
       shapeRendering="crispEdges"
       aria-hidden="true"

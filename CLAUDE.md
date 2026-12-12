@@ -754,12 +754,19 @@ game builds on them, and everything must stay smooth on a phone.
   children's-learning review and the cross-review, both accepted by the owner, refined it:
   - A hand points the way the first time (`Hand.tsx`, our own pixel hand, as the pack has
     none): at the answers on the first sum and the first defence, at the first chest (a prop
-    on `Chest.tsx`), and at the dog's face the first time it may sniff; only for children,
-    each lesson once, kept on their profile (`taught` in `players.ts`, read as none from older
-    saves). It comes only after three seconds without a tap (`--duration-hand-wait`), so a
-    child who knows what to do is never interrupted; under the answers it sweeps slowly to
-    and fro across them all, never resting on one, and stands still in the middle with motion
-    reduced; it goes at the first tap. A fight tried keeps nothing, so shows it each time.
+    on `Chest.tsx`), at the dog's face the first time it may sniff, on the map at the main
+    road's end, under what hops there (`road`: the first of a step's roads, never sweeping
+    from road to road, only while a child leads, the first player, and kept as the heroes set
+    out), and in the shop over the big button, pointing down at it, as nothing is under it
+    (`buy`: once a child has picked a ware they can buy, kept when they buy, or when they leave
+    the shop once it was put up for them); only for children, each lesson once, kept on their
+    profile (`taught` in `players.ts`, read as none from older saves, and an older save's
+    lessons without the map's and the shop's still to show them). It comes only after three
+    seconds without a tap (`--duration-hand-wait`), so a child who knows what to do is never
+    interrupted; under the answers it sweeps slowly to and fro across them all, never resting
+    on one, and stands still in the middle with motion reduced; it goes at the first tap, on
+    the map and in the shop a tap anywhere. A fight tried keeps nothing, so shows it each
+    time; the map and the shop belong to the adventure and keep their lessons.
   - At levels 1–2 the sum's numbers have plain dots to count (`Dots.tsx`, `countingAt` in
     `levels.ts`), drawn in CSS in rows of five, so 7 is 5 and 2, in the panel under the
     numbers and never in the scene, as pictures far from the numerals split attention; a
@@ -967,7 +974,11 @@ game builds on them, and everything must stay smooth on a phone.
     `wounds`, shown on the map), so a campfire on the main road (`rest` steps, `restFilm`:
     the heroes and their dog sleep by it at night, and wake with every heart, hearts rising
     over them) matters, and a pedlar further on (`pedlar` steps) opens the shop on the road,
-    with his face and the land's frame, and "Videre" goes on.
+    with his face at its own size, so his top bar is as low as the shop's, and the land's
+    frame, and "Videre" goes on: beside the big button once a ware is picked, narrow, its
+    pixel arrow over its word as the shelves' pictures are over theirs, the big button's
+    longest words on two balanced lines, so the whole shop fits a 375 × 667 phone with four
+    players (it scrolled about 55 px with the two stacked).
   - Then the map (`map.ts`, `JourneyMap.tsx`), as the owner asked, so it is plain the
     adventure is under way, where it goes and how far it is: the forest from the road up to
     the hollow tree, taller than the screen, scrolling and kept centred on the heroes as they

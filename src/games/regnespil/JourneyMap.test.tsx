@@ -2,7 +2,8 @@ import { act, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fakeSoundBrowser } from '../../../tests/audio';
 import { SoundEngine } from '../../lib/sound/engine';
-import { startJourney, type Journey } from './journey';
+import { startJourney, stepAt, type Journey } from './journey';
+import { markOver } from './map';
 import { heroFaces } from './heroes';
 import { sounds } from './sounds';
 import { JourneyMap } from './JourneyMap';
@@ -17,10 +18,11 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-function open(journey: Journey) {
+function open(journey: Journey, hand = false) {
   const onGo = vi.fn();
   const onBack = vi.fn();
   const onShop = vi.fn();
+  const onSetOut = vi.fn();
   const engine = new SoundEngine(fakeSoundBrowser().browser);
   const effect = vi.spyOn(engine, 'effect');
   const view = render(
@@ -29,13 +31,15 @@ function open(journey: Journey) {
       heroes={['Knight', 'Monkey']}
       onGo={onGo}
       onShop={onShop}
+      hand={hand}
+      onSetOut={onSetOut}
       onBack={onBack}
       sound={engine}
       now={() => Date.now() / 1000}
       load={() => new Promise(() => undefined)}
     />,
   );
-  return { ...view, onGo, onBack, onShop, effect };
+  return { ...view, onGo, onBack, onShop, onSetOut, effect };
 }
 
 const atFork: Journey = {
@@ -88,6 +92,32 @@ describe('JourneyMap', () => {
       await vi.advanceTimersByTimeAsync(2000);
     });
     expect(onGo).toHaveBeenCalledWith('siv');
+  });
+
+  it('points a hand at the main road’s end only, the first time a child leads', () => {
+    const { container, onSetOut } = open(atFork, true);
+    const hands = container.querySelectorAll('.rs-hud > .rs-road-hand');
+    expect(hands).toHaveLength(1);
+    // Under the snake at the main road's end, its feet, not the wild boar on the detour.
+    const snake = stepAt(atFork, 'siv');
+    expect((hands[0] as HTMLElement).style.left).toBe(
+      `calc(var(--px) * ${String(markOver(snake).x)})`,
+    );
+    expect((hands[0] as HTMLElement).style.top).toBe(`calc(var(--px) * ${String(snake.y + 16)})`);
+    fireEvent.click(screen.getByRole('button', { name: toDetour }));
+    expect(onSetOut).toHaveBeenCalledOnce();
+    expect(container.querySelector('.rs-road-hand')).toBeNull();
+  });
+
+  it('takes the hand away at the first tap anywhere on the map', () => {
+    const { container } = open(atFork, true);
+    fireEvent.pointerDown(container.querySelector('.rs-map-scroll') as HTMLElement);
+    expect(container.querySelector('.rs-road-hand')).toBeNull();
+  });
+
+  it('points no hand once the way is known', () => {
+    const { container } = open(atFork);
+    expect(container.querySelector('.rs-road-hand')).toBeNull();
   });
 
   it('names the way to a chest, a campfire, the pedlar, and the boss at the hollow tree', () => {
