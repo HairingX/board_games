@@ -17,7 +17,6 @@
   display: grid;
   grid-template-rows: auto 44px minmax(0, 1fr) 44px 72px;
   gap: var(--space-3);
-  height: var(--play-height);
 }
 
 /* A group's chip: its colour, its picture, never the colour alone. */
@@ -139,6 +138,12 @@
   flex-direction: column;
 }
 
+/* Lanes that do not fit even with the smallest dice scroll, from their top: a safety net only. */
+.dice-tray[data-scrolls='true'] .dice-tray-in {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
 /* One group: the dice large in the middle, as the table has always been. */
 .dice-tray[data-single='true'] .dice-tray-in {
   align-items: center;
@@ -183,11 +188,11 @@
   cursor: pointer;
 }
 
-/* 44 px to the finger, beyond the head's 32. */
+/* 44 px to the finger, beyond the head's 32, or a compact head's 20. */
 .dice-lane-head::after {
   content: '';
   position: absolute;
-  inset: -6px 0;
+  inset: calc(50% - var(--touch) / 2) 0;
 }
 
 /* A long name gives way; the notation never does. */
@@ -299,6 +304,24 @@
 .dice-tray[data-compact='true'] .dice-row {
   row-gap: 10px;
   padding-bottom: 6px;
+}
+
+/*
+ * A narrow lane's head keeps the group's name whole: a natural's mark there is its star alone,
+ * its word said on the die itself to screen readers.
+ */
+.dice-lane {
+  container: dice-lane / inline-size;
+}
+
+@container dice-lane (max-width: 319px) {
+  .dice-natural {
+    padding: 0 5px;
+  }
+
+  .dice-natural-word {
+    display: none;
+  }
 }
 
 /* Compact lanes: a shorter head, no words under the dice. */
@@ -425,6 +448,13 @@
 
 .dice-die:disabled {
   cursor: default;
+}
+
+/* A die smaller than a finger still takes 44 px to it, into the gap round it. */
+.dice-die::after {
+  content: '';
+  position: absolute;
+  inset: min(0px, (var(--d) - var(--touch)) / 2);
 }
 
 .dice-die .die-face {
@@ -1140,7 +1170,7 @@
   outline-offset: 3px;
 }
 
-@media (max-height: 700px) {
+@container play (max-height: 664px) {
   .dice.play-screen:not(.dice-setup) {
     gap: var(--space-2);
   }

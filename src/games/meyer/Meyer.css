@@ -12,7 +12,6 @@
   display: grid;
   grid-template-rows: auto var(--strip-h) minmax(0, 1fr) 32px 108px;
   gap: var(--space-3);
-  height: var(--play-height);
 }
 
 .meyer-play[data-strip='compact'] {
@@ -594,13 +593,17 @@
   white-space: nowrap;
 }
 
+/* Who begins, or to whom: a long name breaks to a second line, balanced, never cut short. */
 .meyer-wide-sub {
+  display: -webkit-box;
   overflow: hidden;
   font-size: 13px;
   font-weight: 600;
+  line-height: 1.15;
   color: var(--game-accent);
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  text-wrap: balance;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
 }
 
 .meyer-wide-who {
@@ -635,7 +638,7 @@
 /* Whether the one who passed it had it: each answer led by who loses. */
 .meyer-answer {
   display: grid;
-  gap: 6px;
+  gap: 4px;
   justify-items: center;
   align-content: center;
   padding: var(--space-2);
@@ -676,13 +679,21 @@
   color: var(--far);
 }
 
+/*
+ * Who loses: the line that keeps anyone from marking the winner by mistake, so it is never cut.
+ * A long name breaks it into two balanced lines, which the answer's 108 px hold.
+ */
 .meyer-answer-foot {
+  display: -webkit-box;
   max-width: 100%;
   overflow: hidden;
   font-size: 14px;
   font-weight: 600;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  line-height: 1.15;
+  text-align: center;
+  text-wrap: balance;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
 }
 
 /* ---------- Before the game ---------- */

@@ -35,13 +35,15 @@
   font-weight: 600;
 }
 
+/*
+ * What is set, whole: on a narrow phone, with several house rules on, it takes a second line
+ * rather than losing the rule at its end.
+ */
 .fold-text small {
-  overflow: hidden;
   font-size: 0.8rem;
   font-weight: 500;
   color: var(--text-muted);
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  text-wrap: balance;
 }
 
 .fold-chevron {

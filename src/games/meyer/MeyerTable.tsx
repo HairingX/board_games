@@ -379,7 +379,7 @@ export function MeyerTable({
 
   return (
     <section
-      className="meyer meyer-play play-screen"
+      className="meyer meyer-play play-screen play-fit"
       data-strip={counts ? stripMode(game) : 'plain'}
     >
       {header}
