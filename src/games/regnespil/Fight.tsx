@@ -1241,9 +1241,10 @@ export function Fight({
    */
   const party: Party = {
     ...gathered,
-    // Only while the name shows, over the one whose turn it is.
+    // Only while the name shows, over the one whose turn it is: while their sum waits, never
+    // as the answer plays, so a balloon then stands just over their head, never in the air.
     named:
-      players.length > 1 && pixel > 0 && shown.outcome === 'fighting'
+      players.length > 1 && pixel > 0 && shown.outcome === 'fighting' && chosen === undefined
         ? Math.ceil(nameHeight / (pixel * duel.zoom))
         : undefined,
   };

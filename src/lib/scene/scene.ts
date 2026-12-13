@@ -781,6 +781,19 @@ function drawSign(
   };
 }
 
+/**
+ * Whether a figure is drawn lower than it stands for the moment, lying on its side or sitting,
+ * so a sign over it goes down with its head.
+ */
+function lowered(figure: Figure, draw: Draw): boolean {
+  const tall = figure.big?.height ?? tile;
+  const { tuck } = motionTokens.act.sit;
+  return (
+    Math.abs(draw.turn ?? 0) === 1 ||
+    (draw.cut.height === tall - tuck && draw.y === figure.y + tuck)
+  );
+}
+
 /** Whether a figure's latest act by the moment is a roll, so it lies where it rolled to. */
 function rolling(figure: Figure, seconds: number): boolean {
   const begun = (figure.acts ?? []).filter((one) => one.at <= seconds);
@@ -1103,7 +1116,8 @@ export function drawScene(scene: Scene, seconds: number, still = false): Draw[] 
     }),
   ].sort((a, b) => a.foot - b.foot);
   // A sign goes with its figure: none over where one has dived or vanished, gone for good; up
-  // or down the stage only where it rolled to, never bobbing with a hop.
+  // or down the stage only where it rolled to, or down with it where it lies on its side, so
+  // it stays by the head of one lying, never bobbing with a hop.
   const signs = figures.map(({ figure, draw }) =>
     gone(figure, seconds)
       ? undefined
@@ -1112,7 +1126,7 @@ export function drawScene(scene: Scene, seconds: number, still = false): Draw[] 
           seconds,
           signSize,
           draw ? draw.x - figure.x : 0,
-          draw && rolling(figure, seconds) ? draw.y - figure.y : 0,
+          draw && (rolling(figure, seconds) || lowered(figure, draw)) ? draw.y - figure.y : 0,
         ),
   );
   const shown =

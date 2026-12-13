@@ -80,21 +80,22 @@ interface Place {
 export const widestPet = 23;
 
 /**
- * Where the friend dog stands from the hero whose turn it is, in pixels: beside them, a step in
- * front, its back just clear of their feet, never under them, so it is never seen as standing on
- * them or carrying them.
+ * Where the friend dog stands from the hero whose turn it is, in pixels: behind them, over their
+ * shoulder a step further back, clear of their head and of the signs over it, of where they are
+ * knocked back to and of the way to the monster, so it is never seen standing on them, nor in
+ * front of what the hero strikes or what flies from them.
  */
-export const friendBeside = { x: 12, y: 16 } as const;
+export const friendBehind = { x: -20, y: -10 } as const;
 
 /**
  * Where the companions stand in a fight, by the hero whose turn it is (`at`, the hero's top left
- * corner): their friend the dog at the hero's feet, facing the monster; and the pet of the player
- * whose turn it is at their heels, behind and below them, the only pet out while the sums come.
- * Both are clear of every hero and their signs, of where a victory's coins land and of the flag.
- * The other players' pets come out for the victory dance at their own heroes' feet in the row at
- * the back (`petBefore` in `clearing.ts`).
+ * corner): their friend the dog behind them, over their shoulder, facing the monster; and the pet
+ * of the player whose turn it is at their heels, behind them and a little below, the only pet out
+ * while the sums come. Both are clear of every hero and their signs, of where a victory's coins
+ * land and of the flag. The other players' pets come out for the victory dance at their own
+ * heroes' feet in the row in front (`petBefore` in `clearing.ts`).
  */
 export const companionsAt = (at: Place): { friend: Place; heels: Place } => ({
-  friend: { x: at.x + friendBeside.x, y: at.y + friendBeside.y },
-  heels: { x: at.x - widestPet + 1, y: at.y + 24 },
+  friend: { x: at.x + friendBehind.x, y: at.y + friendBehind.y },
+  heels: { x: at.x - widestPet + 1, y: at.y + 2 },
 });

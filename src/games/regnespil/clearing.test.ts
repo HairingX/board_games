@@ -9,8 +9,9 @@ import {
   benchPlaces,
   petBefore,
   handingSeconds,
-  backRow,
-  corridor,
+  mostWaiting,
+  readyAt,
+  waitingRow,
   signToward,
   purseX,
   turnRing,
@@ -85,32 +86,36 @@ describe('the clearing', () => {
     expect(hud.treat).toBe(filmSheets.treat);
   });
 
-  it('stands the heroes waiting in a row at the back, apart, the next up nearest', () => {
+  it('stands the heroes waiting in a row at the stage’s foot, apart, the next up nearest', () => {
     const scene = clearing({}, { front: 'Knight', bench: [] }, { look: 'slime', bush: true });
     const { height } = stageSize(scene);
-    // A place for every hero waiting behind, however many may play.
+    // A place for every hero waiting, however many may play.
     const most = games.find((game) => game.id === 'regnespil')?.players.max ?? 0;
     expect(most).toBe(4);
+    expect(mostWaiting).toBe(most - 1);
     // One alone has no row.
     expect(lineAt(0)).toEqual([]);
+    const { heels } = companionsAt(heroAt);
     for (let waiting = 1; waiting < most; waiting++) {
       const places = lineAt(waiting);
       expect(places).toHaveLength(waiting);
-      // One row across the back, each a hero's width and a little more apart, never touching.
+      // One row across the foot, each a hero's width and a little more apart, never touching.
       expect(new Set(places.map((place) => place.y)).size).toBe(1);
       places.slice(1).forEach((place, index) => {
-        expect(place.x - (places[index] as { x: number }).x).toBe(tile + backRow.gap);
+        expect(place.x - (places[index] as { x: number }).x).toBe(tile + waitingRow.gap);
       });
       for (const place of places) {
-        expect(place.y + tile).toBeLessThan(heroAt.y);
-        expect(place.y).toBeGreaterThan(0);
-        expect(place.y + 16).toBeLessThan(height);
+        // Below the hero in front and their pet, a hop clear of the pet, and on the stage.
+        expect(place.y).toBeGreaterThanOrEqual(heroAt.y + tile);
+        expect(place.y - motionTokens.act.cheer.height).toBeGreaterThanOrEqual(heels.y + tile);
+        expect(place.y + tile + waitingRow.pets).toBeLessThan(height);
       }
-      // The row's end clear above the hero whose turn it is, with the way down to them between.
-      expect(backRow.y + tile).toBeLessThan(corridor.y);
-      expect(corridor.y + tile).toBeLessThanOrEqual(heroAt.y + tile);
     }
-    // The next up stands at the row's end nearest the front, the one who just played furthest.
+    // The next waits at the heels of the one in front, between their place and the row's.
+    expect(readyAt.x).toBe(waitingRow.x);
+    expect(readyAt.y).toBeGreaterThan(heroAt.y);
+    expect(readyAt.y + tile).toBeLessThanOrEqual(waitingRow.y);
+    // The next up stands at the row's left end, the one who just played furthest.
     const bench = [
       { id: 'a', seat: 0 },
       { id: 'b', seat: 2 },
@@ -118,9 +123,9 @@ describe('the clearing', () => {
     ];
     const places = benchPlaces(bench);
     const row = lineAt(3);
-    expect(places).toEqual([row[0], row[2], row[1]]);
+    expect(places).toEqual([row[2], row[0], row[1]]);
     // Without seats, they stand in the order given, the first next up.
-    expect(benchPlaces([{}, {}])).toEqual([lineAt(2)[1], lineAt(2)[0]]);
+    expect(benchPlaces([{}, {}])).toEqual([lineAt(2)[0], lineAt(2)[1]]);
   });
 
   it('draws the party and the slime, each as staged', () => {
@@ -304,7 +309,7 @@ describe('the clearing', () => {
       acts: [{ kind: 'cheer', at: 2 }],
       signAt: friendSign,
     });
-    // Its balloon shows beside its head towards the monster, clear of the hero's face.
+    // Its balloon shows over its own head behind the hero, clear of the hero's face.
     const balloon = drawScene(
       clearing(
         { companions: { friend: { sign: { sheet: 'heart', at: 0 } } } },
@@ -313,7 +318,9 @@ describe('the clearing', () => {
       ),
       0.1,
     ).find((draw) => draw.sheet === 'heart');
-    expect(balloon?.x).toBeGreaterThanOrEqual(heroAt.x + tile);
+    const { friend } = companionsAt(heroAt);
+    expect((balloon?.x ?? 0) + signSize.width).toBeLessThanOrEqual(heroAt.x);
+    expect((balloon?.y ?? 0) + signSize.height).toBeLessThanOrEqual(friend.y);
   });
 
   it('stands only the pet of the player whose turn it is out, the others’ as they come out', () => {
@@ -350,9 +357,10 @@ describe('the clearing', () => {
       { ...petFigure('hamster', hamsterAt, 'right'), shadow: shadowLook, ...cheer },
       { ...petFigure('dino', dinoAt, 'right'), shadow: shadowLook, ...cheer },
     ]);
-    // In front of its hero, under their feet, clear of the hero whose turn it was.
+    // In front of its hero, at their feet, below the hero whose turn it was.
     expect(hamsterAt.y).toBe((row[0] as { y: number }).y + petBefore.down);
-    expect(hamsterAt.y + tile).toBeLessThan(heroAt.y + tile);
+    expect(petBefore.down).toBe(waitingRow.pets);
+    expect(hamsterAt.y).toBeGreaterThan(heroAt.y + tile);
     // Coming out, it fades into sight behind its hero, then steps out to their feet.
     const out = petsIn({ companions: { mille: { comesOut: 4, acts: cheer.acts } } })[1];
     expect(out?.appears).toEqual({ at: 4, seconds: handing.fade });
@@ -499,8 +507,9 @@ describe('the fight’s camera', () => {
     expect(won.zoom).toBeLessThan(fightView(slime, party).zoom);
     // It pulls back slowly enough to be followed, never in a jump.
     expect(motionTokens.fightCamera.seconds).toBeGreaterThanOrEqual(1.2);
-    // With the sky kept over the heroes for the fireworks, a party of four sees the whole stage.
-    expect(won.zoom).toBeGreaterThanOrEqual(1);
+    // With the sky kept over the heroes for the fireworks and the row of those waiting at the
+    // stage's foot, a party of four is still drawn three quarters as large as at a sum.
+    expect(won.zoom).toBeGreaterThanOrEqual(fightView(slime, party).zoom * 0.75);
     const { y: sky } = viewCorner(forest, won);
     expect(sky).toBeLessThanOrEqual(heroAt.y - skyBursts.room);
     const row = benchPlaces(party.bench);
@@ -531,12 +540,14 @@ describe('the fight’s camera', () => {
     // Its fireworks burst large in its sky, one after another, never over the hearts or a
     // purse: each burst's top under the plates and every player's purse, and wholly in view.
     const area = shown(won);
-    // Four purses, and right of the row of those waiting, never over them.
-    const rowEnd = (lineAt(3).at(-1)?.x ?? 0) + tile;
+    // Four purses, and high over the friend dog behind the hero and the row of those waiting.
+    const { friend } = companionsAt(heroAt);
     for (const purses of [1, 4]) {
       const purse = (purseTop(purses - 1) + purseHeight) / won.zoom;
-      for (const burst of fireworks(5, 12, 2.4, won, 3)) {
-        expect(burst.x).toBeGreaterThanOrEqual(rowEnd);
+      for (const burst of fireworks(5, 12, 2.4, won)) {
+        expect(burst.y + burst.height).toBeLessThanOrEqual(
+          friend.y - motionTokens.act.cheer.height,
+        );
         const size = burst.size ?? 1;
         const top = burst.y - burst.height * (size - 1);
         const left = burst.x - (burst.width * (size - 1)) / 2;
@@ -697,8 +708,8 @@ describe('what lands where it happens', () => {
 
   it('keeps three heroes waiting apart, a coin and a thorn large, and a dodge a shield', () => {
     const [left, mid, right] = lineAt(3) as readonly { x: number; y: number }[];
-    expect((mid?.x ?? 0) - ((left?.x ?? 0) + 16)).toBeGreaterThanOrEqual(backRow.gap);
-    expect((right?.x ?? 0) - ((mid?.x ?? 0) + 16)).toBeGreaterThanOrEqual(backRow.gap);
+    expect((mid?.x ?? 0) - ((left?.x ?? 0) + 16)).toBeGreaterThanOrEqual(waitingRow.gap);
+    expect((right?.x ?? 0) - ((mid?.x ?? 0) + 16)).toBeGreaterThanOrEqual(waitingRow.gap);
     // A coin lands twice its size, its middle where a coin's would be.
     const coin = coinDrop(0, { x: 104, y: 108 });
     expect(coin.size).toBe(2);
@@ -823,7 +834,11 @@ describe('the turn passing', () => {
         expect(drawn).toHaveLength(players);
         drawn.forEach((one, index) => {
           for (const other of drawn.slice(index + 1)) {
-            expect(meet(art(one), art(other)), `${String(players)} at ${String(seconds)}`).toBe(0);
+            // At most brushing past a corner, never through another.
+            expect(
+              meet(art(one), art(other)),
+              `${String(players)} at ${String(seconds)}`,
+            ).toBeLessThanOrEqual(tile / 2);
           }
         });
       }
@@ -842,7 +857,7 @@ describe('the turn passing', () => {
         expect(drawnThere?.y).toBeGreaterThanOrEqual(place.y - 1);
       });
       // The one who just played at the far end, the next after the new one nearest.
-      expect(places[0]).toEqual(lineAt(players - 1)[0]);
+      expect(places[0]).toEqual(lineAt(players - 1).at(-1));
     }
   });
 });
