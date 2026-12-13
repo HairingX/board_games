@@ -420,6 +420,7 @@ const keyObjects: Readonly<
 > = {
   prologue: [
     ['the hollow tree', (draw) => draw.sheet === 'nature' && draw.x === 96 && draw.y === 16],
+    ['the hole at its roots', (draw) => draw.sheet === 'treePit'],
   ],
   epilogue: [['the hole under the tree', (draw) => draw.sheet === 'treePit']],
   tumbledBack: [

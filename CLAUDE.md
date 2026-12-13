@@ -1173,7 +1173,11 @@ game builds on them, and everything must stay smooth on a phone.
     `drawn/crone-face.png`, give her open eyes, as the pack's read as closed) waits by the real hollow tree, her
     raccoon (the pack's `Racoon`, her animal) hidden behind her, peeking out with a giggle (a
     grin in a balloon, its own high babble) and hiding again; she smiles and nods, never
-    standing still for long; she points her stick at the hole, the camera pushes in on it, a
+    standing still for long; the hole is at the tree's roots in every shot at the tree, the one
+    hole the heroes drop into at the chapter's end (`drawn/tree-pit.png`), as the pack's hole in
+    the trunk beside her head was left out there as a hat; she points her stick at the hole,
+    sloping down to its rim (our own `drawn/cane-point.png`), never held level like a weapon,
+    the camera pushes in on it, a
     warm glow rises in it (`glow`, our own, `holeLight`) with a sparkle, only as she points,
     so the hole stays a dark hole in every other shot, and nothing more on the stage, as a
     box drawn in the hole read as a fireball; she turns her face to
@@ -1487,14 +1491,18 @@ game builds on them, and everything must stay smooth on a phone.
     dog drop one after another through the hole in the cave's roof, the hole and where they land
     in sight together, and land with a bump in a beam of warm light falling from it onto them
     (ours, `drawn/beam.png`, glowing through the dark), lit by it; the hole is ours
-    (`drawn/roof-hole.png`), the sky in it pale, nearly white, with a little cloud, earth all
-    round it with roots hanging, never a ring of grass, so it reads as a hole to the sky and
-    never a lamp or a pond, drawn over the rocks along the wall so its sky is seen; they see, framed with them, the mill wheel turning (the fight's own wheel, side on
+    (`drawn/roof-hole.png`), a ragged opening cut by the stage's top, never a whole ring, which
+    read as a pond, a mirror or a portal, the sky in it bright, nearly white, shining through
+    the dark untinted (`glow`), with a little cloud, earth round it with a few tufts of grass at
+    its rim and roots hanging, so it reads as a hole to the sky, drawn over the rocks along the
+    wall so its sky is seen; every hero drops out of it, never beside it, and lands in its
+    beam; they see, framed with them, the mill wheel turning (the fight's own wheel, side on
     with its spokes, as the pack's read as a barrel, water pouring onto it from its own chute, never the pack's
     waterfall, which read as a barrel too, so it reads as a mill and never a ship's wheel),
-    filling the frame first and then seen with them, and beside it the silver dog dimmed in the
-    dark, coming into sight with its eyes blinking, and two small eyes open in the dark under
-    the roof over the heroes, and a bat (our own, `drawn/bat.png` and its face, as the pack's
+    filling the frame first and then seen with them, and beside it, on its left facing it, the
+    silver dog dimmed in the dark, kept whole in the frame, coming into sight with its eyes
+    blinking, and still there as two small eyes open in the dark under the roof, right of it
+    and well away from it, so the dog is never seen turning into the bat, and a bat (our own, `drawn/bat.png` and its face, as the pack's
     `BlueBat` read as a crab, the same bat in the fights; twice its size, facing us with its
     wings beating), woken, flies down from there and starts the first fight; a map past bats
     (a fairy's voice) and moles
@@ -1514,11 +1522,13 @@ game builds on them, and everything must stay smooth on a phone.
     pencil, the dog turns and dashes a short way after it, where it lands in sight, and trots back with it in its mouth (`return`
     over its own `lasts`), seen close, a heart over its head; then it barks at the
     stairs down, in the hall's back wall left of the wheel (`stairsDown`), kept clear of rocks
-    (`clear`) and framed with the wheel, their steps going away from us into the dark between stone walls (ours,
-    `drawn/stairs-down.png`, each step further down darker, between straight sides, the floor's
-    near rim lying over the top step, so it reads as a stairwell sunk in the floor, as steps
+    (`clear`, the floor before them and the wall over them too) and framed with the wheel, their steps going away from us into the dark (ours,
+    `drawn/stairs-down.png`, wider than it is deep, each step further down darker, to the foot of a far wall of
+    bricks, between straight sides, the floor's rim all round and lying over the top step, so it
+    reads as a stairwell sunk in the floor, the heroes walking up to it and down it into the
+    dark at the far wall's foot, as steps
     narrowing away read as stairs going up, and the pack's stairs seen from above as a statue, and a flat dark opening as a door or a box), where a faint golden glow and two small eyes
-    blink deep below, never a glow over the steps, and, in sight with the heroes, shows the gold dog
+    blink deep in the dark at the far wall's foot, never a glow over the steps, and, in sight with the heroes, shows the gold dog
     further down, dimmed with its eyes lit, and only that, so each chapter shows the next step; "Kapitel 2 er klaret!" with the gold dog locked.
   - Chapter 3, "Guldhunden", as the owner asked ("Vi skal have flere kapitler. Bare gå i gang
     med at lave det hele."), as rich as the others: the deep halls below the silver hall
