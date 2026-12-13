@@ -111,6 +111,11 @@ export interface Figure {
   };
   /** How many times its size it is drawn, a whole number, so every pixel stays sharp. */
   size?: number;
+  /**
+   * How many times its size it is drawn from a moment on, about its feet, as a monster met on the
+   * map puffing up to the size its fight draws it.
+   */
+  grows?: { at: number; size: number };
   /** How much it shows, from 0 to 1, if toned down, as the monsters further off on the map. */
   opacity?: number;
   /** When it fades away, gone for good, as the monsters in sight of a meeting on the map. */
@@ -332,6 +337,12 @@ export function facedAt(figure: Figure, seconds: number): Figure {
   const facing = turned?.facing ?? figure.facing;
   return facing === figure.facing ? figure : { ...figure, facing };
 }
+
+/** A figure as large as it has grown by the moment (`grows`). */
+const grownAt = (figure: Figure, seconds: number): Figure =>
+  figure.grows !== undefined && seconds >= figure.grows.at
+    ? { ...figure, size: figure.grows.size }
+    : figure;
 
 /** How far into an act or a sign the moment is, in seconds; below zero before it began. */
 const since = (seconds: number, at: number) => seconds - at;
@@ -978,7 +989,7 @@ export function drawScene(scene: Scene, seconds: number, still = false): Draw[] 
     })),
   );
   const figures = scene.figures.map((set) => {
-    const figure = facedAt(set, seconds);
+    const figure = grownAt(facedAt(set, seconds), seconds);
     return { figure, draw: drawFigure(figure, seconds, still) };
   });
   const effects = (scene.effects ?? []).filter((effect) => !still || effect.steady === true);

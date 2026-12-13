@@ -1967,7 +1967,12 @@
   }
 }
 
-/* Meeting a monster, the pin fades as the camera closes in, so the heroes are seen. */
+/*
+ * Meeting a monster, the pin fades as the camera closes in, so the heroes are seen; and the
+ * plates in the corners with it, so they never lie over the heroes or the monster close up.
+ */
+.rs-map-view[data-meeting='true'] .rs-team,
+.rs-map-view[data-meeting='true'] .rs-map-bag,
 .rs-party[data-meeting='true'] {
   opacity: 0;
   transition: opacity var(--duration-press) ease;

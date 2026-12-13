@@ -274,7 +274,12 @@ export function JourneyMap({
       step.crystal === true &&
       !journey.done.includes(id) &&
       isSeen(journey, id)
-      ? [{ ...crystalMarkAt(step), away: meets && walk.to !== id }]
+      ? [
+          {
+            ...crystalMarkAt(step, meeting !== undefined && walk?.to === id),
+            away: meets && walk.to !== id,
+          },
+        ]
       : [];
   });
   /** The rule book's "Lige nu" on the map: how far it is, how to go on, and the hearts left. */
@@ -410,6 +415,7 @@ export function JourneyMap({
       </header>
       <div
         className="rs-map-view"
+        data-meeting={meeting !== undefined}
         // The plates line up with the map as it is drawn, in its own pixels.
         style={
           frame === undefined

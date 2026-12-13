@@ -1,32 +1,25 @@
 import { useReducedMotionConfig } from 'motion/react';
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import bigChest from '../../../assets/ninja-adventure/Items/Treasure/BigTreasureChest.png';
-import { formatNumber } from '../../i18n/format';
-import bubble from './drawn/bubble.png';
-import { useLocale, useMessages } from '../../i18n/I18n';
+import { useMessages } from '../../i18n/I18n';
 import { sound as defaultSound, type SoundEngine } from '../../lib/sound/engine';
 import { motionTokens } from '../../ui/motion';
 import { common } from '../../ui/text';
-import { hud } from './art';
 import { ChooseOne, wholeSide, type Place, type PictureSize, type Risen } from './ChooseOne';
-import { dogs } from './companions';
 import { beltHolds, crystalPicture, gemOf, type Crystal } from './crystals';
 import { lands, type Land } from './lands';
 import { Hand } from './Hand';
 import { crystalArt } from './map';
-import { PixelIcon } from './PixelIcon';
-import { BarEnd, ArtView, type Book, type Now } from './RuleBook';
-import { chestArt, rockArt, type Art } from './rules';
-import { clearingSheets } from './clearing';
+import { ArtView } from './ArtView';
+import { BarEnd, type Book, type Now } from './RuleBook';
+import { CrystalShows, TreasureShows } from './Shows';
+import { chestArt, rockArt } from './rules';
 import { sounds } from './sounds';
 import { text } from './text';
 import { treasurePictures, type Treasure } from './treasures';
-import { monsters, type Foe } from './monsters';
-import { wards } from './wards';
-import { counterArt } from './shop';
+import type { Foe } from './monsters';
 import type { Weapon } from './weapons';
-import { heroSheets, type Hero } from './heroes';
-import { tile } from '../../lib/scene/scene';
+import type { Hero } from './heroes';
 import './regnespil.css';
 
 /**
@@ -39,172 +32,6 @@ export const pictureSizes = {
   crystal: { art: 15, room: 60 },
   belt: { art: 15, room: 45 },
 } as const satisfies Record<string, PictureSize>;
-
-/** The room a monster's ward has in the purple crystal's pictures, its height, in CSS px. */
-const wardRoom = 40;
-
-/** The room a weapon has in the pictures of what a choice does, in CSS px. */
-const weaponRoom = 40;
-
-/**
- * The chooser's weapon as it lies on the shop's counter, on the diagonal, as large as a whole
- * number of times its size fits the room it has in what a choice does.
- */
-export function WeaponShown({ weapon }: { weapon: Weapon }) {
-  const art = counterArt[weapon];
-  const scale = Math.max(1, Math.floor(weaponRoom / Math.max(art.width, art.height)));
-  return (
-    <img
-      src={art.picture}
-      alt=""
-      className="rs-shows-weapon"
-      style={{ width: art.width * scale, height: art.height * scale }}
-    />
-  );
-}
-
-/** The white star a stroke or a blow lands with in a fight (`impactAt`), still, at its fullest. */
-const landing: Art = {
-  sheet: clearingSheets.impact,
-  size: { width: 24 * 6, height: 24 },
-  cut: { x: 0, y: 0, width: 24, height: 24 },
-};
-
-/** How many times its size a hero is drawn standing in the charm's bubble. */
-const inBubble = 2;
-
-/** A hero standing, facing us, as the pack draws them, `inBubble` times their size. */
-function HeroStanding({ hero }: { hero: Hero }) {
-  return (
-    <span
-      className="rs-shows-hero"
-      style={{
-        width: tile * inBubble,
-        height: tile * inBubble,
-        backgroundImage: `url("${heroSheets[hero]}")`,
-        backgroundSize: `${String(tile * 4 * inBubble)}px auto`,
-      }}
-    />
-  );
-}
-
-/** What a treasure does, as pictures, with the weapon and the hero of whoever chooses. */
-export function TreasureShows({
-  treasure,
-  weapon,
-  hero,
-}: {
-  treasure: Treasure;
-  weapon: Weapon;
-  hero: Hero;
-}) {
-  const locale = useLocale();
-  switch (treasure) {
-    case 'heartJar':
-      return (
-        <>
-          <img src={hud.heartIcon} alt="" />+{formatNumber(locale, 1)}
-        </>
-      );
-    case 'powerRing':
-      // Two right in a row, and the next stroke is a power stroke with their weapon.
-      return (
-        <>
-          <PixelIcon icon="right" />
-          <PixelIcon icon="right" />
-          <PixelIcon icon="to" />
-          <WeaponShown weapon={weapon} />
-          <PixelIcon icon="bolt" />
-        </>
-      );
-    case 'guardCharm':
-      // A monster's blow bouncing off the pale bubble round the chooser's own hero, standing
-      // whole in it, with the white star where they meet, as the fight shows it: the hero
-      // unhurt, the heart kept. Never a face in a ring, which read as a coin.
-      return (
-        <>
-          <img src={monsters.slime.face.enraged} alt="" />
-          <PixelIcon icon="to" />
-          <span className="rs-shows-guarded">
-            <ArtView art={landing} />
-            <HeroStanding hero={hero} />
-            <img src={bubble} alt="" />
-          </span>
-          <img src={hud.heartIcon} alt="" />
-          <PixelIcon icon="right" />
-        </>
-      );
-    case 'mendingAmulet':
-      return (
-        <>
-          <PixelIcon icon="right" />
-          <img src={hud.heartIcon} alt="" />+{formatNumber(locale, 1)}
-        </>
-      );
-  }
-}
-
-/**
- * What a crystal does, as pictures, with the weapon of whoever chooses: two hearts back; the
- * first right answer a power stroke; the friend dog before a shield; and the warded monster
- * ahead (`boss`), its face and its ward, the ward a piece less.
- */
-export function CrystalShows({
-  crystal,
-  weapon,
-  boss,
-}: {
-  crystal: Crystal;
-  weapon: Weapon;
-  boss?: Foe | undefined;
-}) {
-  const locale = useLocale();
-  switch (crystal) {
-    case 'rescue':
-      // Down to one heart, then two more.
-      return (
-        <>
-          <img src={hud.heartIcon} alt="" />
-          <PixelIcon icon="to" />
-          <img src={hud.heartIcon} alt="" />+{formatNumber(locale, 2)}
-        </>
-      );
-    case 'power':
-      return (
-        <>
-          <PixelIcon icon="right" />
-          <PixelIcon icon="to" />
-          <WeaponShown weapon={weapon} />
-          <PixelIcon icon="bolt" />
-        </>
-      );
-    case 'guard':
-      return (
-        <>
-          <img src={dogs.copper.face} alt="" />
-          <img src={hud.guard} alt="" />
-        </>
-      );
-    case 'breaker': {
-      // The monster's ward, not the heroes': its face first, so the ward weakened is the
-      // monster's; then the ward as the fight draws it, large, and a piece fewer as the fight
-      // counts a monster's lives (the dome or the wheel −1, a lantern more burning +1).
-      const { picture, by } =
-        wards[(boss !== undefined && monsters[boss].ward) || 'shield'].lessened;
-      const scale = wholeSide({ art: picture.cut.height, room: wardRoom }) / picture.cut.height;
-      return (
-        <span className="rs-shows-ward">
-          {boss !== undefined && <img src={monsters[boss].face.calm} alt="" />}
-          <ArtView art={{ ...picture, scale }} />
-          <span className="rs-shows-change">
-            {by < 0 ? '\u2212' : '+'}
-            {formatNumber(locale, Math.abs(by))}
-          </span>
-        </span>
-      );
-    }
-  }
-}
 
 /**
  * The crystal rock, shut, with the very gems it holds as its three crystals, left to right in
@@ -343,7 +170,14 @@ export function Chest({
   const crystalChoice = (crystal: Crystal, size: PictureSize = pictureSizes.crystal) => ({
     picture: crystalPicture(crystal),
     size,
-    shows: <CrystalShows crystal={crystal} weapon={chooser.weapon} boss={crystals?.boss} />,
+    shows: (
+      <CrystalShows
+        crystal={crystal}
+        weapon={chooser.weapon}
+        hero={chooser.hero}
+        boss={crystals?.boss}
+      />
+    ),
     name: t.crystals[crystal].name,
     line: t.crystals[crystal].does,
   });
