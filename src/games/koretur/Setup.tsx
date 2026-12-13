@@ -88,8 +88,8 @@ interface Props {
 }
 
 /**
- * Before the quiz: the mode, where more than one fits the players, side by side with a line
- * saying what it is; who answers, in turn order, one compact row each that opens to change their
+ * Before the quiz: the mode, where more than one fits the players, side by side in one card with
+ * a line saying what it is; who answers, in turn order, one compact row each that opens to change their
  * level, move them or count their level afresh; for "Hurtigst", the level for the whole car; how
  * many questions, each in turn or in all for the whole car; whether they compete, for more than
  * one, off unless turned on, and "Hurtigst" always a race; in turn, where every player is at
@@ -124,11 +124,18 @@ export function Setup({
     <section className="quiz quiz-setup play-screen">
       {header}
       {offered.length > 1 && (
-        <>
-          <h2 className="setup-section" id="quiz-mode-title">
+        // One card at the top: the modes side by side, each its picture beside its name, and
+        // under them the line saying what the chosen one is; its heading for screen readers.
+        <div className="quiz-modes-box">
+          <h2 className="visually-hidden" id="quiz-mode-title">
             {t.modeTitle}
           </h2>
-          <div className="segmented quiz-modes" role="radiogroup" aria-labelledby="quiz-mode-title">
+          <div
+            className="segmented quiz-modes"
+            role="radiogroup"
+            aria-labelledby="quiz-mode-title"
+            aria-describedby="quiz-mode-note"
+          >
             {offered.map((option) => (
               <button
                 key={option}
@@ -144,8 +151,10 @@ export function Setup({
               </button>
             ))}
           </div>
-          <p className="quiz-mode-note">{t.modeNotes[mode]}</p>
-        </>
+          <p className="quiz-mode-note" id="quiz-mode-note">
+            {t.modeNotes[mode]}
+          </p>
+        </div>
       )}
       <h2 className="setup-section">
         {t.playersTitle}

@@ -539,8 +539,10 @@ game builds on them, and everything must stay smooth on a phone.
   each a right answer and everyone else a missed one, counted once the table moves on.
   "Fortryd" hides the number again and clears the marks. Nothing of it is ticked on a profile.
 - Game modes, as the owner asked and chose (December 2026; `docs/quiz-design.md`): chosen side
-  by side at the top of the setup, each with its picture and a line saying what it is, where
-  more than one fits the players (`modesFor`); a mode that no longer fits is played in turn
+  by side at the top of the setup, each with its picture beside its name, in one card with a
+  line under them saying what the chosen one is, its heading said to screen readers only, so
+  six players' rows fit the first screen of an S24, where more than one fits the players
+  (`modesFor`); a mode that no longer fits is played in turn
   (`modeOf`). "På skift" is the game above. "Hurtigst", for two or more: one question for the
   whole car, from one level chosen for everyone on the setup ("Niveau for alle", the lowest
   played until chosen, `sharedLevelOf`), as the owner chose over taking turns between levels;

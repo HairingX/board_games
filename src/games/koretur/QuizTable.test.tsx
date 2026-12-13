@@ -734,6 +734,10 @@ describe('the modes', () => {
     ).toEqual(['På skift', 'Hurtigst', 'Gæt tallet']);
     expect(screen.getByRole('radio', { name: 'På skift' })).toHaveAttribute('aria-checked', 'true');
     expect(screen.getByText('Hver sit spørgsmål på sit eget niveau')).toBeInTheDocument();
+    // In one card with its line, its heading only said, so six players' rows fit the S24's first
+    // screen; the heading and the line on their own pushed the sixth under the start.
+    expect(modes).toHaveAccessibleDescription('Hver sit spørgsmål på sit eget niveau');
+    expect(screen.getByRole('heading', { name: 'Spiltilstand' })).toHaveClass('visually-hidden');
     expect(screen.getByText('i denne rækkefølge')).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('radio', { name: 'Hurtigst' }));
