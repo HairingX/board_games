@@ -448,10 +448,26 @@ describe('the pedlar’s shop on a phone of 375 by 667', () => {
       'rs-button rs-shop-action',
       'rs-button rs-shop-leave',
     ]);
-    // Narrow, its word kept clear over the button's dark lower bevel, never on its edge.
+    // Quiet beside the big button that buys: the plate's dark, no orange and no bevel, so a
+    // child takes the big button for the one to tap and never leaves the shop by mistake.
     const css = readFileSync('src/games/regnespil/regnespil.css', 'utf8');
-    expect(/\.rs-shop-leave \{[^}]*\}/.exec(css)?.[0]).toContain(
-      'padding: var(--space-1) var(--space-3) var(--space-3);',
-    );
+    const leave = /\.rs-shop-leave \{[^}]*\}/.exec(css)?.[0];
+    expect(leave).toContain('background: var(--pixel-plate);');
+    expect(leave).toContain('box-shadow: none;');
+    expect(leave).toContain('font-size: var(--pixel-text-label);');
+    expect(/\.rs-shop-leave:only-child \{[^}]*\}/.exec(css)?.[0]).toContain('margin-left: auto;');
+  });
+
+  it('closes up over the counter where the shop is low, so four shoppers see the swords whole', () => {
+    // A Galaxy S24's browser (676 px) with four shoppers hid the sword row under the fade.
+    const css = readFileSync('src/games/regnespil/regnespil.css', 'utf8');
+    expect(/\.rs-shop \{[^}]*\}/.exec(css)?.[0]).toContain('container: shop / size;');
+    const low = /@container shop \(height < (\d+)px\) \{([\s\S]*?)\n\}/.exec(css);
+    // Higher than the Galaxy S24's browser and a 375 by 667 phone installed, lower than an
+    // iPhone 15 installed (759 px), which has the room as drawn.
+    expect(Number(low?.[1])).toBeGreaterThan(676);
+    expect(Number(low?.[1])).toBeLessThanOrEqual(759);
+    expect(low?.[2]).toContain('grid-template-columns: auto auto;');
+    expect(low?.[2]).toContain('button.rs-shopper {');
   });
 });

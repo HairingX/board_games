@@ -1,8 +1,9 @@
-import { Fragment, type ReactNode } from 'react';
+import { Fragment } from 'react';
 import { formatNumber } from '../../i18n/format';
 import { useLocale } from '../../i18n/I18n';
 import { faces, weaponPictures } from './art';
-import { heroFaces } from './heroes';
+import { rewards } from './battle';
+import { heroFaces, heroSheets } from './heroes';
 import { clearingSheets } from './clearing';
 import { PixelIcon } from './PixelIcon';
 import type { Art, Drawn } from './rules';
@@ -35,19 +36,28 @@ function DrawnArt({ drawn }: { drawn: Drawn }) {
       ))}
     </span>
   );
-  /** A road's white dots on the map's grass, to the gold marker over what waits at its end. */
-  const road = (end?: ReactNode) => (
-    <>
-      <span className="rs-art-dots">
-        <span />
-        <span />
-        <span />
+  /** A figure standing, as the stage draws it: the first frame of its sheet, facing us. */
+  const figure = (sheet: string, size: number) => (
+    <span
+      className="rs-art-figure"
+      style={{ backgroundImage: `url("${sheet}")`, backgroundSize: `${String(size)}px auto` }}
+    />
+  );
+  /** The gold marker over the monster waiting at a road's end, as the map points at it. */
+  const waiting = (
+    <span className="rs-art-end">
+      <span className="rs-art-arrow" />
+      {figure(clearingSheets.slime, 64)}
+    </span>
+  );
+  /** The heroes' leader standing under the pin with their face, as the map shows where they are. */
+  const leader = (
+    <span className="rs-art-leader">
+      <span className="rs-art-pin">
+        <img src={heroFaces.Knight} alt="" />
       </span>
-      <span className="rs-art-end">
-        <span className="rs-art-arrow" />
-        {end}
-      </span>
-    </>
+      {figure(heroSheets.Knight, 64)}
+    </span>
   );
   switch (drawn) {
     case 'solve':
@@ -63,42 +73,35 @@ function DrawnArt({ drawn }: { drawn: Drawn }) {
     case 'verdicts':
       return answers(['right', 'close', 'far']);
     case 'road':
-      // A piece of the map: the leader's pin, the road the heroes can take, the marker over the
+      // A piece of the map as the map draws it: the heroes' leader standing under the pin with
+      // their face, the road the heroes can take in white dots, and the gold marker over the
       // monster waiting at its end.
       return (
         <span className="rs-art-map">
-          <span className="rs-art-pin">
-            <img src={heroFaces.Knight} alt="" />
-          </span>
-          {road(<img src={faces.slime} alt="" className="rs-art-face" />)}
-        </span>
-      );
-    case 'marker':
-      // The map's tab: the leader's pin, as on the map, over a dotted road on a square of grass,
-      // never a long bar with a tip, which a child takes for a battery.
-      return (
-        <span className="rs-art-map rs-art-map-tab">
-          <span className="rs-art-pin">
-            <img src={heroFaces.Knight} alt="" />
-          </span>
-          <span className="rs-art-pin-tail" />
+          {leader}
           <span className="rs-art-dots">
             <span />
             <span />
             <span />
           </span>
+          {waiting}
         </span>
       );
+    case 'marker':
+      // The map's tab: the leader under their pin, as the map shows where the heroes are.
+      return <span className="rs-art-mark">{leader}</span>;
     case 'coins':
       // What a monster beaten leaves, as a little table, large: a monster one coin, and a
       // chapter's last boss, the giant slime whole as the fight draws it (its face alone is one
-      // great eye), a bag of them, never more coins than the words say.
+      // great eye), a bag of them, never more coins than the words say, each with its count,
+      // as the shop writes a price beside its coin.
       return (
         <span className="rs-art-table">
           <span className="rs-art-row">
             <img src={faces.slime} alt="" className="rs-art-face" />
             <PixelIcon icon="to" />
             <span className="rs-art-coins">{coin}</span>
+            <span className="rs-art-count">{formatNumber(locale, rewards.monster)}</span>
           </span>
           <span className="rs-art-row">
             <span
@@ -107,6 +110,7 @@ function DrawnArt({ drawn }: { drawn: Drawn }) {
             />
             <PixelIcon icon="to" />
             <img src={clearingSheets.bag} alt="" className="rs-art-bag" />
+            <span className="rs-art-count">{formatNumber(locale, rewards.last)}</span>
           </span>
         </span>
       );

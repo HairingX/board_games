@@ -19,7 +19,7 @@ import { SoundMenu } from '../../ui/SoundMenu';
 import { useBoxSize } from '../../ui/useBoxSize';
 import { useFitLine } from '../../ui/useFitLine';
 import { useLater } from '../../ui/useLater';
-import { labelRow, labelSize, layout } from './layout';
+import { chipsFade, chipsFrom, labelRow, labelSize, layout } from './layout';
 import {
   addSet,
   anyMarked,
@@ -114,13 +114,30 @@ export function DiceTable({
   const marked = markedCount(set);
   const lay = layout(set.groups, room.width - 24, room.height - 24);
 
-  // The chosen set's chip is brought into view, wherever the row of chips was scrolled.
+  // The chosen set's chip is brought into view, wherever the row of chips was scrolled, the row
+  // beginning with a whole chip.
   const chosenId = set.id;
   useEffect(() => {
     // The chosen set always has its chip.
     const row = chips.current as HTMLUListElement;
     const chip = row.querySelector('[aria-checked="true"]') as HTMLElement;
-    row.scrollLeft = chip.offsetLeft - (row.clientWidth - chip.offsetWidth) / 2;
+    const place = () => {
+      const items = [...row.children];
+      const left = row.getBoundingClientRect().left - row.scrollLeft;
+      const spans = items.map((item) => {
+        const box = item.getBoundingClientRect();
+        return { start: box.left - left, end: box.right - left };
+      });
+      const chosen = items.indexOf(chip.closest('li') as HTMLLIElement);
+      row.scrollLeft = chipsFrom(spans, chosen, row.clientWidth - chipsFade);
+    };
+    place();
+    // The chips take their widths as the fonts come in: placed again as the chosen one does.
+    const observer = new ResizeObserver(place);
+    observer.observe(chip);
+    return () => {
+      observer.disconnect();
+    };
   }, [chosenId]);
   const closeSheet = useCallback(() => {
     setSheet(null);
@@ -509,7 +526,13 @@ export function DiceTable({
     <section className="dice play-screen play-fit">
       {header}
       <nav className="dice-sets" aria-label={t.sets}>
-        <ul ref={chips} className="dice-set-chips" role="radiogroup" aria-label={t.sets}>
+        <ul
+          ref={chips}
+          className="dice-set-chips"
+          role="radiogroup"
+          aria-label={t.sets}
+          style={{ '--chips-fade': `${String(chipsFade)}px` } as CSSProperties}
+        >
           {player.sets.map((one) => (
             <li key={one.id}>
               <button

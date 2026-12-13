@@ -16,7 +16,7 @@ import { fizzle, fuseSeconds, untimedSums } from './gnister';
 import { Gnister } from './Gnister';
 import type { PlayerSettings } from './players';
 import { sounds, sparkMusic, sparkSounds } from './sounds';
-import { lighterPictures, tunnelSheets } from './tunnel';
+import { jarArt, lighterPictures, shelfArt, tunnelSheets } from './tunnel';
 import { economy } from './weapons';
 
 const recordOf = (player: Profile) => `regnespil/${player.id}/gnister`;
@@ -318,7 +318,11 @@ describe('Gnister', () => {
     expect(sparks.map((spark) => spark.getAttribute('data-fresh'))).toEqual(['true', 'true']);
     expect(document.querySelectorAll('.rs-jar-shelf')).toHaveLength(2);
     expect(document.querySelector('.rs-jar-more')).not.toBeInTheDocument();
-    expect(screen.getByText('Sammen: 2')).toBeInTheDocument();
+    // Over the party, right of the jar, never over its lip.
+    expect(screen.getByText('Sammen: 2').closest('p')?.getAttribute('style')).toContain(
+      `left: calc(var(--px) * ${String(shelfArt.x)})`,
+    );
+    expect(shelfArt.x).toBeGreaterThanOrEqual(jarArt.x + jarArt.width * jarArt.size);
     expect(await saved(recordOf(mille))).toEqual({ best: { 1: 1 }, total: 1 });
     click('Løb igen');
     expect(screen.getByText('Nu er det Fars tur')).toBeInTheDocument();

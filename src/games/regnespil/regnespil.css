@@ -2276,13 +2276,33 @@
  * taken, so it is told in pictures that it goes along.
  */
 .rs-choose-into {
-  --into-side: 48px;
+  --into-side: 40px;
   --pixel-icon-cell: 3px;
 
   display: flex;
   gap: var(--space-3);
   align-items: center;
   justify-content: center;
+}
+
+/* The dog won, as the end shows it, smaller, its heart at its corner. */
+.rs-choose-into .rs-end-friend {
+  width: var(--into-side);
+  height: var(--into-side);
+}
+
+.rs-choose-into .rs-end-heart {
+  top: -6px;
+  right: -8px;
+  width: 14px;
+  height: 12px;
+}
+
+/* The one picked rides the arrow, in a dashed place over it until one is. */
+.rs-choose-carrier {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
 }
 
 .rs-choose-slot {
@@ -2306,10 +2326,11 @@
   }
 }
 
+/* Along the arrow and into what waits next, smaller, as it goes in. */
 @keyframes rs-carry {
   to {
     scale: 0.6;
-    translate: calc(var(--into-side) + var(--space-3) * 2 + var(--pixel-icon-cell) * 7) 0;
+    translate: calc(var(--into-side) + var(--space-3)) calc(var(--into-side) * 0.6);
   }
 }
 
@@ -2441,16 +2462,14 @@
   position: relative;
   display: grid;
   grid-template-areas:
-    'picture name'
-    'picture line'
-    'picture shows';
-  grid-template-rows: auto auto 1fr;
+    'picture shows'
+    'words words';
   grid-template-columns: auto minmax(0, 1fr);
-  gap: 0 var(--space-3);
-  align-items: start;
+  gap: var(--space-1) var(--space-3);
+  align-items: center;
   width: 100%;
   min-height: var(--touch-lg);
-  /* Close above and below, so three rows, one with three lines, fit a Galaxy S24's browser. */
+  /* Close above and below, so three rows fit a Galaxy S24's browser. */
   padding: var(--space-1) var(--space-3);
   font-size: var(--pixel-text-label);
   line-height: 1.25;
@@ -2512,8 +2531,9 @@
 }
 
 /*
- * The picture, large, at the row's side, and what it does as pictures under its words, so a
- * long row of pictures, as the ring's, never squeezes the words into a narrow column.
+ * The picture, large, at the row's side, and beside it what it does as a tiny story as tall as
+ * the picture, so a child reads it first; under both, its name and what it does in words, one
+ * run of text across the whole row for a grown-up.
  */
 .rs-choice-look {
   display: contents;
@@ -2521,13 +2541,16 @@
 
 .rs-choice-picture {
   grid-area: picture;
-  align-self: center;
   object-fit: contain;
   image-rendering: pixelated;
 }
 
+.rs-choice-words {
+  grid-area: words;
+}
+
 .rs-choice-name {
-  grid-area: name;
+  margin-right: var(--space-2);
   font-weight: 700;
   white-space: nowrap;
 }
@@ -2535,36 +2558,63 @@
 .rs-choice-shows {
   display: flex;
   grid-area: shows;
-  gap: 2px;
   align-items: center;
-  min-height: 28px;
+  min-width: 0;
+  height: var(--pixel-story);
+}
+
+/*
+ * A story: its pictures in a row standing on one line, the figures three times their size and
+ * a heart twice (`storyScale` in `Shows.tsx`), the signs drawn in larger cells, the numbers at
+ * the buttons' size. Never under the size a child reads at a glance.
+ */
+.rs-story {
+  display: flex;
+  gap: var(--space-1);
+  align-items: center;
   font-size: var(--pixel-text-button);
   font-weight: 800;
   white-space: nowrap;
 }
 
-/*
- * What it does, large enough to read: the heart three times its size, the pack's 24-pixel icons
- * and the dog's face at about their own, a weapon as large as fits (`WeaponShown`), the signs
- * drawn in larger cells.
- */
-.rs-choice-shows img {
-  width: auto;
-  height: 36px;
+.rs-story img,
+.rs-story [class^='rs-shows-'] {
+  flex: none;
   image-rendering: pixelated;
 }
 
-.rs-choice-shows .rs-shows-weapon {
-  height: auto;
-}
-
-.rs-choice-shows .rs-icon {
+.rs-story .rs-icon {
   --pixel-icon-cell: 4px;
 }
 
-/* A monster's ward, as the fight draws it, before and with a piece fewer. */
+/* The monster that strikes: the cross slime's portrait at its own size. */
+.rs-shows-foe {
+  width: 38px;
+  height: 38px;
+}
+
+/* A power stroke: the weapon laid over the slime's face as it strikes, and the lives it takes. */
+.rs-shows-struck {
+  display: grid;
+  place-items: center;
+}
+
+.rs-shows-struck > * {
+  grid-area: 1 / 1;
+}
+
+.rs-shows-struck .rs-shows-weapon {
+  translate: -30% -20%;
+}
+
+.rs-shows-lost {
+  color: var(--pixel-attack-light);
+}
+
+/* A ward as the fight draws it, over its pieces as the fight counts them. */
 .rs-shows-ward {
   display: flex;
+  flex-direction: column;
   gap: 2px;
   align-items: center;
 }
@@ -2576,12 +2626,11 @@
 .rs-shows-stopped {
   display: flex;
   align-items: center;
-  margin-left: var(--space-1);
 }
 
 .rs-shows-stopped > .rs-art {
   z-index: 1;
-  margin-right: calc(-1 * var(--space-3));
+  margin-right: -10px;
 }
 
 .rs-shows-guarded {
@@ -2591,11 +2640,6 @@
 
 .rs-shows-guarded > * {
   grid-area: 1 / 1;
-}
-
-.rs-choice-shows .rs-shows-guarded > img,
-.rs-card .rs-shows-guarded > img {
-  height: 44px;
 }
 
 /* The hero standing, the first frame of their sheet; the friend dog facing left, mirrored. */
@@ -2609,40 +2653,54 @@
   transform: scaleX(-1);
 }
 
-/* The heroes' hearts as the plate shows them, almost empty or full again. */
+/* A fight won: the victory's red flag, three times its size, on its first frame. */
+.rs-shows-flag {
+  width: 48px;
+  height: 48px;
+  background-repeat: no-repeat;
+  background-size: 192px 48px;
+  image-rendering: pixelated;
+}
+
+/* The heroes' hearts as the plate shows them, twice their size, one left or full again. */
 .rs-shows-hearts {
   display: flex;
 }
 
 .rs-shows-hearts .fight-heart {
-  --heart: 24px;
+  --heart: 32px;
 
   width: var(--heart);
   height: var(--heart);
   background-size: calc(var(--heart) * 5) var(--heart);
 }
 
+.rs-shows-hearts .fight-heart[data-fill='1'] {
+  background-position: calc(var(--heart) * -2) 0;
+}
+
+.rs-shows-hearts .fight-heart[data-fill='2'] {
+  background-position: calc(var(--heart) * -4) 0;
+}
+
+.rs-shows-more {
+  display: flex;
+  gap: 2px;
+  align-items: center;
+}
+
 /* A ward's pieces as the fight counts them over a monster's life. */
 .rs-shows-pieces {
   width: 42px;
-  height: 14px;
-}
-
-.rs-choice-shows .rs-purse-coin {
-  --px: 2px;
+  height: 10px;
 }
 
 .rs-choice-line {
-  grid-area: line;
+  display: inline;
 }
 
-/* Rows of crystals already in the belt: the picture, the name and the pictures under it alone. */
+/* Rows of crystals already in the belt: the picture and its story, the name under them alone. */
 .rs-choose[data-compact='true'] .rs-choice {
-  grid-template-areas:
-    'picture name'
-    'picture shows';
-  grid-template-rows: auto auto;
-  align-items: center;
   padding-block: var(--space-1);
 }
 
@@ -2790,30 +2848,21 @@
   translate: 50% 50%;
 }
 
-/* Whom it is wanted by, at its top corner, as the films' dialog box shows her. */
-.rs-end-wanted {
-  grid-area: 1 / 1;
-  align-self: start;
-  justify-self: start;
-  width: 40%;
-  image-rendering: pixelated;
-  border: 2px solid var(--pixel-ink);
-  border-radius: var(--radius-sm);
-  translate: -50% -40%;
+/*
+ * The treasure taken home riding the arrow from the dog won to what waits next, in a place of its
+ * own over it, never on either picture, flying in from the dog won as the screen opens, so it is
+ * plain it goes along into the next chapter.
+ */
+.rs-end-carrier {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
 }
 
-/*
- * The treasure taken home, at its lower corner, flying in from the dog won as the screen opens,
- * so it is plain it goes along into the next chapter.
- */
 .rs-end-carried {
-  grid-area: 1 / 1;
-  align-self: end;
-  justify-self: start;
   width: 48px;
   height: 48px;
   image-rendering: pixelated;
-  translate: -40% 30%;
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -2825,7 +2874,7 @@
 @keyframes rs-carried {
   from {
     opacity: 0;
-    translate: -250% 30%;
+    translate: -150% 0;
   }
 }
 
@@ -3048,6 +3097,20 @@ button.rs-shopper[aria-checked='true'] {
   );
 }
 
+/*
+ * The rule book's page fades at its foot through a picture as any list does, so the next card
+ * shows as coming; where a line of words would be cut or faded, it is cut under the last whole
+ * part above it instead (`--cut`, `useWholeCut`), and what lies under it comes into sight whole
+ * as the page scrolls.
+ */
+.rs-book-page[data-more='true'] {
+  mask-image: linear-gradient(
+    to bottom,
+    var(--pixel-ink) var(--cut, calc(100% - var(--pixel-more-fade))),
+    transparent calc(var(--cut, 100%) + var(--pixel-cut-fade))
+  );
+}
+
 .rs-scroll:has(> [data-more='true']) {
   padding-bottom: var(--pixel-more-room);
 }
@@ -3259,21 +3322,30 @@ button.rs-shopper[aria-checked='true'] {
   text-wrap: balance;
 }
 
+/*
+ * The pedlar's "Videre": quiet beside the big button, on the plate's dark with no bevel, as the
+ * film's way to skip is, so the big button that buys is plainly the one to tap and a child never
+ * leaves the shop by taking it for one; alone, before a ware is picked, at the panel's right.
+ */
 .rs-shop-leave {
   flex: 0 0 auto;
   flex-direction: column-reverse;
   gap: 2px;
   width: auto;
-  padding: var(--space-1) var(--space-3) var(--space-3);
+  padding: var(--space-2) var(--space-3);
   font-size: var(--pixel-text-label);
+  font-weight: 700;
   line-height: 1.1;
+  text-shadow: none;
+  background: var(--pixel-plate);
+  box-shadow: none;
 }
 
 .rs-shop-leave:only-child {
-  flex-grow: 1;
   flex-direction: row;
   gap: var(--space-2);
-  font-size: var(--pixel-text-button);
+  margin-left: auto;
+  padding: 0 var(--space-4);
 }
 
 .rs-shop-action:disabled {
@@ -3484,48 +3556,103 @@ button.rs-shopper[aria-checked='true'] {
 }
 
 /*
- * The first time a child chooses, a hand on each row's picture in turn, its fingertip a little
- * over the picture's middle, tapping as the picture hops, until one is picked, so it shows where
- * to tap, not what, and never covers a word; still on the first row, with motion reduced. It
- * waits, as every hand does, before it comes.
+ * The first time a child chooses, a hand on each row's picture in turn, its fingertip at the
+ * picture's middle, a while on each (`--duration-hand-row`), until one is picked, so it shows
+ * where to tap, not what, never between two rows and never on a word; still on the first row,
+ * with motion reduced. It waits, as every hand does, before it comes, and comes after the
+ * pictures have flown into their rows.
  */
 .rs-choices li {
   position: relative;
 }
 
-.rs-choose-hand-wait {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  animation: rs-hand-in var(--duration-press) ease-out var(--duration-hand-wait) both;
+.rs-choose-hand {
+  --hand-wait: var(--duration-hand-wait);
+  /* A little smaller than elsewhere, so it stays on the picture and off the words under it. */
+  --hand-px: 2px;
+
+  /* The row's border and padding, then half its picture, less the fingertip's place. */
+  top: calc(3px + var(--space-1) + var(--pixel-story) / 2 - var(--hand-px) * 2);
+  left: calc(3px + var(--space-3) + var(--picture-side) / 2 - var(--hand-px) * 5);
 }
 
-/*
- * Over the rows' pictures, its fingertip at the first row's middle: there, still, with motion
- * reduced; else sweeping slowly down to the last row and back, never resting on one row.
- */
-.rs-choose-hand {
-  --hand-top: calc(3px + var(--space-3) + var(--picture-side) / 2 - var(--hand-px) * 2);
+.rs-choose[data-rising='true'] .rs-choose-hand {
+  --hand-wait: calc(var(--duration-hand-wait) + var(--chest-fly));
 
-  top: var(--hand-top);
-  /* The row's border and padding, then half its picture, less the fingertip's place. */
-  left: calc(3px + var(--space-3) + var(--picture-side) / 2 - var(--hand-px) * 5);
-  animation: none;
+  animation-delay: var(--hand-wait);
+}
+
+.rs-choices li + li .rs-choose-hand {
+  display: none;
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .rs-choose-hand {
-    animation: rs-hand-rows var(--duration-hand-sweep) ease-in-out infinite alternate;
+  .rs-choices[data-rows] li + li .rs-choose-hand {
+    display: block;
   }
 
-  .rs-choose[data-rising='true'] .rs-choose-hand {
-    animation-delay: var(--chest-fly);
+  /*
+   * Each row's hand there for its share of the round of all the rows, the next row's coming as
+   * it goes, the first after the wait.
+   */
+  .rs-choices[data-rows] .rs-choose-hand {
+    opacity: 0;
+    animation: rs-hand-turn-1 calc(var(--duration-hand-row) * 1) step-end
+      calc(var(--hand-wait) + var(--index) * var(--duration-hand-row)) infinite;
+  }
+
+  .rs-choices[data-rows='2'] .rs-choose-hand {
+    animation-name: rs-hand-turn-2;
+    animation-duration: calc(var(--duration-hand-row) * 2);
+  }
+
+  .rs-choices[data-rows='3'] .rs-choose-hand {
+    animation-name: rs-hand-turn-3;
+    animation-duration: calc(var(--duration-hand-row) * 3);
+  }
+
+  .rs-choices[data-rows='4'] .rs-choose-hand {
+    animation-name: rs-hand-turn-4;
+    animation-duration: calc(var(--duration-hand-row) * 4);
   }
 }
 
-@keyframes rs-hand-rows {
-  to {
-    top: calc(100% - var(--hand-top) - var(--hand-px) * 11);
+@keyframes rs-hand-turn-1 {
+  from {
+    opacity: 1;
+  }
+}
+
+@keyframes rs-hand-turn-2 {
+  0% {
+    opacity: 1;
+  }
+
+  50%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes rs-hand-turn-3 {
+  0% {
+    opacity: 1;
+  }
+
+  33.333%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes rs-hand-turn-4 {
+  0% {
+    opacity: 1;
+  }
+
+  25%,
+  100% {
+    opacity: 0;
   }
 }
 
@@ -3707,6 +3834,37 @@ button.rs-shopper[aria-checked='true'] {
 
 .rs-shelf[data-shelf='pets'] img {
   border-radius: var(--radius-sm);
+}
+
+/*
+ * A low shop, as a Galaxy S24's browser (676 px) or a 375 by 667 phone installed, closes up over
+ * the counter, so with four shoppers the counter's third row, the sword and the flame sword, is
+ * seen whole rather than under the fade: the shelves lay their picture beside their word, and
+ * each shopper's name and purse sit closer under the face. The shop is the size container, as
+ * it fills the screen (a query cannot read a custom property, so the height is written here:
+ * where the counter's three rows and four shoppers no longer fit as drawn).
+ */
+.rs-shop {
+  container: shop / size;
+}
+
+@container shop (height < 728px) {
+  .rs-shop-panel {
+    padding-top: var(--space-2);
+  }
+
+  .rs-shelf {
+    grid-template-rows: none;
+    grid-template-columns: auto auto;
+    gap: var(--space-2);
+    justify-content: center;
+  }
+
+  button.rs-shopper {
+    gap: 0;
+    padding-block: 2px;
+    line-height: 1.1;
+  }
 }
 
 /* A pet's portrait, twice its size, where a weapon's picture would stand. */
@@ -4214,15 +4372,23 @@ button.rs-shopper[aria-checked='true'] {
   font-weight: 800;
 }
 
+/*
+ * Over the party, in the room right of the jar (its left edge where the jars filled before
+ * stand), never over the jar's lip; its words on two lines where a small stage leaves no room.
+ */
 .rs-jar-together {
   display: flex;
-  gap: var(--space-2);
+  flex-wrap: wrap;
+  gap: 0 var(--space-2);
   align-items: center;
-  margin: 0;
-  padding: var(--space-1) var(--space-3);
-  font-size: var(--pixel-text-button);
+  justify-content: center;
+  width: fit-content;
+  margin: 0 auto;
+  padding: var(--space-1) var(--space-2);
+  font-size: var(--pixel-text-label);
   font-weight: 800;
-  white-space: nowrap;
+  text-align: center;
+  text-wrap: balance;
   background: var(--pixel-plate);
   border-radius: var(--radius-sm);
 }
@@ -4715,31 +4881,31 @@ img.rs-art {
  * A piece of the map on its grass: the leader's face in its pin, a road of white dots, and the
  * gold marker pointing down at what waits at the road's end.
  */
+/*
+ * A piece of the map as the map draws it, on its grass: the leader standing under the pin with
+ * their face, the road in white dots, and the gold marker over the monster at its end.
+ */
 .rs-art-map {
   display: flex;
   gap: 3px;
   align-items: end;
-  padding: 3px 5px;
+  padding: 2px 6px 4px;
   background: var(--pixel-ground-forest);
-  border: 1px solid var(--pixel-ink);
-  border-radius: 3px;
 }
 
-/* On the tab, the leader's pin over the road, upright, at the tab's own size. */
-.rs-art-map-tab {
-  flex-direction: column;
-  gap: 0;
-  align-items: center;
-  padding: 3px 6px 0;
+.rs-art-leader,
+.rs-art-end {
+  display: grid;
+  gap: 1px;
+  justify-items: center;
 }
 
-.rs-art-pin-tail {
-  width: 0;
-  height: 0;
-  margin-bottom: 2px;
-  border-top: 5px solid var(--pixel-text);
-  border-right: 4px solid transparent;
-  border-left: 4px solid transparent;
+/* A figure standing, the first frame of its sheet, as the stage draws it. */
+.rs-art-figure {
+  width: 16px;
+  height: 16px;
+  background-repeat: no-repeat;
+  image-rendering: pixelated;
 }
 
 .rs-art-pin {
@@ -4751,8 +4917,8 @@ img.rs-art {
 
 .rs-art-pin img {
   display: block;
-  width: 13px;
-  height: 13px;
+  width: 9px;
+  height: 9px;
   border-radius: 50%;
   image-rendering: pixelated;
 }
@@ -4760,28 +4926,41 @@ img.rs-art {
 .rs-art-dots {
   display: flex;
   gap: 2px;
-  margin-bottom: 4px;
+  margin-bottom: 6px;
 }
 
 .rs-art-dots span {
-  width: 4px;
-  height: 4px;
+  width: 3px;
+  height: 3px;
   background: var(--pixel-text);
   border-radius: 50%;
 }
 
-.rs-art-end {
-  display: grid;
-  gap: 1px;
-  justify-items: center;
+.rs-art-arrow {
+  width: 10px;
+  height: 8px;
+  background: var(--pixel-gold);
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  filter: drop-shadow(0 1px 0 var(--pixel-ink));
 }
 
-.rs-art-arrow {
-  width: 0;
-  height: 0;
-  border-top: 5px solid var(--pixel-gold);
-  border-right: 4px solid transparent;
-  border-left: 4px solid transparent;
+/* On the tab, the marker over the monster waiting, at the tab's own size. */
+.rs-art-mark {
+  zoom: 2;
+}
+
+/* A lock on a card, on its plate as at the chapter's end, so it reads as a lock, never a blot. */
+.rs-card-art .rs-icon[data-icon='lock'] {
+  padding: 1px;
+  color: var(--pixel-text);
+  background: var(--pixel-ink);
+  border-radius: 2px;
+}
+
+/* How many coins, beside them, as the shop writes a price. */
+.rs-art-count {
+  font-size: 0.6rem;
+  font-weight: 800;
 }
 
 /* A monster's coins, large, side by side. */

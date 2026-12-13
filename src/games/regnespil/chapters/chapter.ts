@@ -46,11 +46,6 @@ export interface Teaser {
   height: number;
   lit: readonly Spot[];
   zoom: number;
-  /**
-   * The face of whom it is wanted by, at its top corner, as the films show it in their dialog
-   * box (the old woman's, for the tinderbox), so it reads as what she asked for.
-   */
-  wantedBy?: string;
 }
 
 /**

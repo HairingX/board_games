@@ -214,6 +214,11 @@
  * smaller, so "Næste ord" keeps one line over "Idas tur".
  */
 @container turn-wide (max-width: 230px) {
+  /* The arrow, the words and the face a little closer, so the line under has its room. */
+  .turn-wide-inner:has(.turn-wide-who) {
+    gap: 6px;
+  }
+
   .turn-wide-inner:has(.turn-wide-who) .turn-wide-words {
     font-size: 20px;
   }

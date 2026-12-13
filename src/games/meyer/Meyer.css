@@ -303,14 +303,16 @@
 
   /*
    * "Skjul" keeps its corner, and the dice lie centred across the table in the room under it,
-   * their name under them, at their size where the table allows (a 264 px table on a 360 × 780
-   * phone installed), and a little smaller on a lower one (83 px on a 393 × 852 phone's browser).
+   * their name under them (its line, the gap over it and the table's edge under it: 46 px), at
+   * their size where the table allows (a 264 px table on a 360 × 780 phone installed, and 92 px
+   * on the 199 px table of a 393 × 852 phone's browser with ten players), a little smaller only
+   * on a lower one.
    */
   .meyer-stage[data-mode='looking'] .meyer-roll {
     --die-size: min(
       96px,
       calc((100cqw - 64px) / 2),
-      calc(100cqh - var(--space-4) - var(--touch) - 56px)
+      calc(100cqh - var(--space-4) - var(--touch) - 46px)
     );
 
     margin-top: calc(var(--space-4) + var(--touch));
@@ -319,8 +321,8 @@
 }
 
 /*
- * Only a table too low for that, where they would be under 72 px (a browser's bars on a 375 px
- * phone), has them beside "Skjul".
+ * Only a table too low for that, where they would be under about 80 px (375 × 667 installed, or
+ * a browser's bars on a 375 px phone), has them beside "Skjul", at 92 px there.
  */
 @container (max-height: 187px) {
   .meyer-stage[data-mode='looking'] .meyer-roll {
@@ -420,8 +422,11 @@
   color: var(--game-accent);
 }
 
+/* Looking, the name is a step smaller, and its line no taller than it needs. */
 .meyer-stage[data-mode='looking'] .meyer-called {
+  height: 34px;
   font-size: 30px;
+  line-height: 34px;
 }
 
 .meyer-shaker {
