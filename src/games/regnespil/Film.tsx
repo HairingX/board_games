@@ -428,7 +428,6 @@ export function Film({
       <div
         className="rs-stage"
         data-shake={shaking}
-        style={{ aspectRatio: `${String(scene.columns)} / ${String(scene.rows)}` }}
         // While a shot only holds for its words, a tap on the stage goes on at once.
         onClick={
           holding && words
@@ -443,7 +442,7 @@ export function Film({
           sheets={filmSheets}
           label={t.film.label}
           front={front}
-          fit="box"
+          fit="fill"
           {...(load ? { load } : {})}
         />
       </div>

@@ -526,6 +526,19 @@ function drawSign(figure: Figure, seconds: number, size: Cut, along: number): Dr
   };
 }
 
+/**
+ * Whether a figure has dived into a hole or vanished by the moment, so it is gone for good, not
+ * only blinking.
+ */
+function gone(figure: Figure, seconds: number): boolean {
+  const { dive, vanish } = motionTokens.act;
+  return (figure.acts ?? []).some(
+    (one) =>
+      (one.kind === 'dive' && seconds >= one.at + dive.out + dive.down) ||
+      (one.kind === 'vanish' && seconds >= one.at + vanish.seconds),
+  );
+}
+
 /** An effect's frame at the moment, while it plays. */
 function drawEffect(effect: Effect, seconds: number): Draw | undefined {
   const { framesPerSecond, flight } = motionTokens.effect;
@@ -665,14 +678,21 @@ export function viewAt(scene: Scene, seconds: number, still = false): View {
 
 /**
  * The stage's top left corner in view, in its pixels, so the view's middle is where the camera
- * looks, kept inside the stage.
+ * looks, kept inside the stage; on a frame of `frame` of the stage's pixels at no enlargement,
+ * the stage's own size unless a canvas shows less of it.
  */
-export function viewCorner(scene: Scene, view: View): { x: number; y: number } {
+export function viewCorner(
+  scene: Scene,
+  view: View,
+  frame: { width: number; height: number } = stageSize(scene),
+): { x: number; y: number } {
   const { width, height } = stageSize(scene);
+  const across = frame.width / view.zoom;
+  const down = frame.height / view.zoom;
   const clamp = (value: number, most: number) => Math.min(Math.max(value, 0), most);
   return {
-    x: clamp(view.x - width / (2 * view.zoom), width - width / view.zoom),
-    y: clamp(view.y - height / (2 * view.zoom), height - height / view.zoom),
+    x: clamp(view.x - across / 2, width - across),
+    y: clamp(view.y - down / 2, height - down),
   };
 }
 
@@ -688,28 +708,64 @@ export function cameraMoving(scene: Scene, seconds: number, still = false): bool
 }
 
 /**
- * The view as it is drawn with each of the stage's pixels `scale` of the phone's own: at rest,
- * enlarged to a whole number of the phone's pixels, never more than asked, so all it frames
- * stays in view, and its corner on a whole one of them, so every pixel is sharp; on its way
- * between two views, as it is, for a smooth move.
+ * How many times a frame of `frame` of the stage's pixels is enlarged to show all a view frames
+ * (the stage's size over the view's enlargement), whole in both ways, and never less than once:
+ * the view's own enlargement where the frame is the stage's size.
+ */
+function enlargedFor(scene: Scene, view: View, frame: { width: number; height: number }): number {
+  const { width, height } = stageSize(scene);
+  return Math.max(
+    1,
+    Math.min((view.zoom * frame.width) / width, (view.zoom * frame.height) / height),
+  );
+}
+
+/**
+ * How a canvas of `across` by `down` of the phone's pixels is filled by a stage of `size`: each
+ * of the stage's pixels the fewest whole phone pixels that still cover the canvas both ways, and
+ * how much of the stage that shows at no enlargement (`shown`), the rest cut at the sides or the
+ * top and bottom.
+ */
+export function filling(
+  size: { width: number; height: number },
+  across: number,
+  down: number,
+): { scale: number; shown: { width: number; height: number } } {
+  const scale = Math.max(1, Math.ceil(Math.max(across / size.width, down / size.height) - 1e-9));
+  return { scale, shown: { width: across / scale, height: down / scale } };
+}
+
+/**
+ * The view as it is drawn with each of the stage's pixels `scale` of the phone's own, on a frame
+ * of `frame` of the stage's pixels (the stage's own size unless a canvas shows less of it, as a
+ * film's fills its box): at rest, enlarged to a whole number of the phone's pixels, never more
+ * than asked, so all it frames stays in view, and its corner on a whole one of them, so every
+ * pixel is sharp; on its way between two views, as it is, for a smooth move.
  */
 export function drawnView(
   scene: Scene,
   seconds: number,
   scale: number,
   still = false,
+  frame: { width: number; height: number } = stageSize(scene),
 ): { zoom: number; corner: { x: number; y: number } } {
   const view = viewAt(scene, seconds, still);
-  if (cameraMoving(scene, seconds, still))
-    return { zoom: view.zoom, corner: viewCorner(scene, view) };
-  const pixels = Math.max(scale, Math.floor(scale * view.zoom + 1e-9));
+  const enlarged = enlargedFor(scene, view, frame);
+  if (cameraMoving(scene, seconds, still)) {
+    return { zoom: enlarged, corner: viewCorner(scene, { ...view, zoom: enlarged }, frame) };
+  }
+  const pixels = Math.max(scale, Math.floor(scale * enlarged + 1e-9));
   const zoom = pixels / scale;
-  const corner = viewCorner(scene, { ...view, zoom });
+  const corner = viewCorner(scene, { ...view, zoom }, frame);
   const { width, height } = stageSize(scene);
   // On a whole one of the phone's pixels, never past the stage's far edge.
-  const snap = (value: number, size: number) =>
-    Math.min(Math.round(value * pixels), Math.floor((size - size / zoom) * pixels + 1e-9)) / pixels;
-  return { zoom, corner: { x: snap(corner.x, width), y: snap(corner.y, height) } };
+  const snap = (value: number, size: number, shown: number) =>
+    Math.min(Math.round(value * pixels), Math.floor((size - shown / zoom) * pixels + 1e-9)) /
+    pixels;
+  return {
+    zoom,
+    corner: { x: snap(corner.x, width, frame.width), y: snap(corner.y, height, frame.height) },
+  };
 }
 
 /** The size of the pack's signs over heads, its emotes. */
@@ -750,8 +806,11 @@ export function drawScene(scene: Scene, seconds: number, still = false): Draw[] 
       ];
     }),
   ].sort((a, b) => a.foot - b.foot);
+  // A sign goes with its figure: none over where one has dived or vanished, gone for good.
   const signs = figures.map(({ figure, draw }) =>
-    drawSign(figure, seconds, signSize, draw ? draw.x - figure.x : 0),
+    gone(figure, seconds)
+      ? undefined
+      : drawSign(figure, seconds, signSize, draw ? draw.x - figure.x : 0),
   );
   const effects = (scene.effects ?? [])
     .filter((effect) => !still || effect.steady === true)
