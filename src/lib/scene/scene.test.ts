@@ -409,6 +409,21 @@ describe('figures acting', () => {
     expect(one(dancing, at + 20 + act.cheer.seconds / 2)?.y).toBe(high);
   });
 
+  it('cheers where it went to, as a dance a step aside', () => {
+    const aside = {
+      acts: [
+        { kind: 'go', at, from: { x: 0, y: 0 }, to: { x: 8, y: 0 }, lasts: 0.3 },
+        { kind: 'cheer', at: at + 0.3, repeat: 2, to: { x: 8, y: 0 } },
+      ],
+    } as const;
+    const x = (one({ acts: [] }, at)?.x ?? 0) + 8;
+    expect(one(aside, at + 0.3 + act.cheer.seconds / 2)).toMatchObject({
+      x,
+      y: 20 - act.cheer.height,
+    });
+    expect(one(aside, at + 1.5)).toMatchObject({ x, y: 20 });
+  });
+
   it('leaps high, and burrows into the ground and up again', () => {
     const leaping = { acts: [{ kind: 'leap', at }] } as const;
     expect(one(leaping, at + act.leap.seconds / 2)?.y).toBe(20 - act.leap.height);
@@ -719,10 +734,12 @@ describe('figures acting', () => {
     expect(sat).toMatchObject({ x: 20 - push, y: 20 + act.sit.tuck });
     expect(sat?.cut.height).toBe(16 - act.sit.tuck);
     expect(sat?.turn).toBeUndefined();
-    const rising = one(knocked, at + fall + down + act.sit.seconds + (rise - act.sit.seconds) / 2);
+    // Home over what is left of `rise`, or longer at its walking pace.
+    const home = Math.max(rise - act.sit.seconds, push / act.knocked.walk);
+    const rising = one(knocked, at + fall + down + act.sit.seconds + home / 2);
     expect(rising?.x).toBe(20 - push / 2);
     expect(rising?.turn).toBeUndefined();
-    expect(one(knocked, at + fall + down + rise + eps)?.x).toBe(20);
+    expect(one(knocked, at + fall + down + act.sit.seconds + home + eps)?.x).toBe(20);
   });
 
   it('sits down, and gets up after a rest: lying, sitting up, then standing', () => {
@@ -771,10 +788,12 @@ describe('figures acting', () => {
     const { push, fall, down, rise } = act.knocked;
     expect(one(tripped, at)?.x).toBe(50);
     expect(one(tripped, at + fall + eps)?.x).toBe(50 - push);
-    expect(one(tripped, at + fall + down + act.sit.seconds + (rise - act.sit.seconds) / 2)?.x).toBe(
-      20 + (30 - push) / 2,
-    );
-    expect(one(tripped, at + fall + down + rise + eps)?.x).toBe(20);
+    // From far out it walks home at its walking pace, never hurrying over the ground.
+    const home = Math.max(rise - act.sit.seconds, (30 - push) / act.knocked.walk);
+    expect(home).toBeGreaterThan(rise - act.sit.seconds);
+    const sat = fall + down + act.sit.seconds;
+    expect(one(tripped, at + sat + home / 2)?.x).toBe(20 + (30 - push) / 2);
+    expect(one(tripped, at + sat + home + eps)?.x).toBe(20);
   });
 
   it('does the latest act begun, and none not yet begun', () => {
@@ -1226,6 +1245,33 @@ describe('what stands back and what stands out', () => {
     expect(pushed?.x).toBeLessThanOrEqual(50 + recoil.push);
     expect(hit(recoil.blinks + hurt.blink * 2 + 0.001)?.x).toBeLessThan(pushed?.x ?? 0);
     expect(hit(recoil.seconds + 0.01)?.x).toBe(50);
+  });
+
+  it('pushes a big one back less, so the camera need not leave room behind it', () => {
+    const { recoil, hurt } = motionTokens.act;
+    const big = { width: 32, height: 32, frames: 1 };
+    const pushed = drawScene(
+      {
+        ...scene,
+        ground: [],
+        things: [],
+        figures: [
+          {
+            sheet: 'foe',
+            x: 50,
+            y: 20,
+            facing: 'left',
+            doing: 'standing',
+            big,
+            acts: [{ kind: 'recoil', at: 0 }],
+          },
+        ],
+      },
+      hurt.blink / 2,
+    ).find((draw) => draw.sheet === 'foe');
+    expect(recoil.big).toBeLessThan(recoil.push);
+    expect(pushed?.x).toBeGreaterThan(50);
+    expect(pushed?.x).toBeLessThanOrEqual(50 + recoil.big);
   });
 
   it('shivers where it stands, a pixel to and fro, and is still again', () => {

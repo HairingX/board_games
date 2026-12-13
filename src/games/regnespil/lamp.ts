@@ -81,7 +81,7 @@ const flame = (lamp: Place, start: number, look: LampLook): Effect =>
 
 /** An ember glinting in a lamp gone out, now and then, from `start`. */
 const ember = (lamp: Place, start: number, look: LampLook): Effect => ({
-  sheet: 'spark',
+  sheet: 'twinkle',
   width: 10,
   height: 8,
   frames: 7,
@@ -173,7 +173,8 @@ export const sparkRise = 4;
 
 /**
  * A warm spark of fire flying from a flame (`from`, its middle) into a lamp's wick, the middle
- * of its flame, over `seconds`, to light it: our own ember, twice its size, glowing through the dark, slow
+ * of its flame, over `seconds`, to light it: our own ember, a small white-hot speck with points
+ * flickering about it, at its own size, never a ball of fire, glowing through the dark, slow
  * enough to follow all the way, and low, so it never crosses what stands over the lamps.
  */
 export const lampSpark = (
@@ -187,10 +188,9 @@ export const lampSpark = (
   width: 8,
   height: 8,
   frames: 4,
-  // Twice its size about its foot, so a child follows it all the way; its middle at `from`.
-  size: 2,
+  // Its middle at `from`.
   x: from.x - 4,
-  y: from.y,
+  y: from.y - 4,
   at,
   lasts: seconds,
   arc: {
@@ -207,7 +207,7 @@ export const lampSpark = (
  * catching in it is what is seen, never a flash over the lamp.
  */
 export const lampLit = (at: number, lamp: Place): Effect => ({
-  sheet: 'spark',
+  sheet: 'twinkle',
   width: 10,
   height: 8,
   frames: 7,

@@ -790,10 +790,21 @@
 }
 
 /* Each player's purse at the right of the stage: their hero, a coin and how many they have. */
+/*
+ * The players' purses at a victory come as the camera has pulled back for it (`--purses-in`),
+ * so nothing still standing where the monster fought lies under them.
+ */
 .rs-purses {
   margin: 0;
   padding: 0;
   list-style: none;
+  animation: rs-purses-in var(--duration-press) ease var(--purses-in, 0s) both;
+}
+
+@keyframes rs-purses-in {
+  from {
+    opacity: 0;
+  }
 }
 
 .rs-purse {
@@ -1080,27 +1091,29 @@
   animation: rs-away var(--away) linear;
 }
 
-/* Walking up to the hero, the monster takes its life bar along; standing still with reduced motion. */
+/*
+ * Walking up to the hero, the monster takes its life bar along, and home again when it turns
+ * back, after any wait there (`--back-wait`), so the bar never vanishes or pops up; standing
+ * still with reduced motion.
+ */
 @media (prefers-reduced-motion: no-preference) {
   .rs-life[data-walking='true'] {
     translate: var(--walk) 0;
     transition: translate var(--walk-time) linear;
   }
-}
 
-/* When the monster turns back, the bar waits at home, unseen until the monster is there again. */
-.rs-life[data-back='true'] {
-  animation: rs-back var(--back) linear;
+  .rs-life[data-back='true'] {
+    animation: rs-back var(--back) ease-in-out var(--back-wait) backwards;
+  }
 }
 
 @keyframes rs-back {
-  0%,
-  60% {
-    opacity: 0;
+  from {
+    translate: var(--back-from) 0;
   }
 
-  100% {
-    opacity: 1;
+  to {
+    translate: 0 0;
   }
 }
 
