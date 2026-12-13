@@ -12,6 +12,7 @@ import { useWakeLock } from '../../lib/wakeLock';
 import { motionTokens } from '../../ui/motion';
 import { SceneCanvas, type LoadPicture } from '../../ui/SceneCanvas';
 import { common } from '../../ui/text';
+import { wholeSide } from './ChooseOne';
 import {
   answerRun,
   asked,
@@ -58,6 +59,7 @@ import {
   lighterPictures,
   lit,
   partyAt,
+  rocketAt,
   shelfArt,
   shelfAt,
   sparksAlong,
@@ -113,6 +115,42 @@ interface Props {
 }
 
 const pageClock = () => performance.now() / 1000;
+
+/**
+ * The time out, where the sum was: the rocket lit, its flame at its foot, lifting off as the one
+ * on the stage does, drawn at a whole number of the phone's pixels to each of its own; after the
+ * flame has raced along what was left of the fuse, if any was.
+ */
+function TimeUp({ from }: { from: number }) {
+  const s = useMessages(text).sparks;
+  const side = wholeSide({ art: rocketAt.height, room: timeUpRoom });
+  const { race, wait } = motionTokens.sparks;
+  return (
+    <p
+      className="rs-spark-off"
+      role="status"
+      style={
+        {
+          '--rocket-scale': side / rocketAt.height,
+          '--lift-after': `${String(from > 0 ? race : 0)}s`,
+          '--lift': `${String(wait)}s`,
+        } as CSSProperties
+      }
+    >
+      <span className="rs-spark-rocket" aria-hidden="true">
+        <span
+          className="rs-spark-rocket-flame"
+          style={{ backgroundImage: `url("${tunnelSheets.flame}")` }}
+        />
+        <img src={tunnelSheets.rocket} alt="" />
+      </span>
+      <span className="visually-hidden">{s.timeUp}</span>
+    </p>
+  );
+}
+
+/** How tall the rocket stands in the panel as the time is out, at most, in CSS px. */
+const timeUpRoom = 88;
 
 /** Whether the app is out of sight, when the fuse must not burn. */
 const hidden = () => document.visibilityState === 'hidden';
@@ -472,7 +510,10 @@ export function Gnister({
    * while it shows, so the rocket never goes as an answer is coloured; and, the run out, racing
    * from where it was last seen to the rocket.
    */
-  const left = fuseLeft(run, at) / fuseSeconds;
+  // Burning, from what was left as the sum began to burn it, so the cord is the same however
+  // often the screen is drawn again while it burns: its length and its time to burn never change
+  // under the running animation, which would leap ahead. With motion reduced, as it is now.
+  const left = fuseLeft(run, still ? at : (run.askedAt ?? at)) / fuseSeconds;
   const cord =
     phase.kind === 'out'
       ? { left: 0, from: phase.from }
@@ -526,7 +567,7 @@ export function Gnister({
               {
                 '--left': String(cord.left),
                 '--from': String(cord.from),
-                '--burn': `${String(fuseLeft(run, at))}s`,
+                '--burn': `${String(left * fuseSeconds)}s`,
                 '--race': `${String(motionTokens.sparks.race)}s`,
               } as CSSProperties
             }
@@ -586,7 +627,7 @@ export function Gnister({
             <img src={jarPicture} alt="" className="rs-jar-glass" />
             {Array.from({ length: jars.inJar }, (_, index) => {
               // Where it lies in the jar as drawn, twice the art's size.
-              const art = jarSparkAt(index);
+              const art = jarSparkAt(index, jars.inJar);
               const spot = { x: art.x * jarArt.size, y: art.y * jarArt.size };
               // This game's sparks fly from the hero in at the jar's mouth, one after another.
               const fresh = index - (jars.inJar - flying);
@@ -613,8 +654,8 @@ export function Gnister({
             })}
           </span>
           {players.length > 1 && (
-            // Over the jar, at the top of the tunnel, where the run's plate was.
-            <p className="rs-jar-together" style={{ top: px(4) }}>
+            // At the top of the tunnel, over the party, clear of the jar's mouth.
+            <p className="rs-jar-together" style={{ top: px(4), right: px(2) }}>
               <Star />
               {s.together(sum)}
             </p>
@@ -660,20 +701,27 @@ export function Gnister({
 
   /**
    * The run counted, the moment its fuse is out: the sum and its answers gone at once, so nothing
-   * waits dimmed to be tapped while the rocket goes up; the best, and the way on, once it has
-   * burst, the button's room kept until then, so nothing moves.
+   * waits dimmed to be tapped while the rocket goes up. In their place the rocket, lit, lifts off,
+   * so it is plain the time is out, until it flies on the stage; then the sparks caught, and the
+   * best, and the way on, once it has burst, the button's room kept until then, so nothing moves.
    */
   const counted =
     phase.kind === 'out' ? (
       <div className="rs-spark-result">
         <div className="rs-spark-room">
-          <p className="rs-spark-done" role="status">
-            {s.done}
-          </p>
-          <p className="rs-spark-count rs-spark-big">
-            <Star />
-            {s.count(run.sparks)}
-          </p>
+          {!phase.flown ? (
+            <TimeUp from={phase.from} />
+          ) : (
+            <>
+              <p className="rs-spark-done" role="status">
+                {s.done}
+              </p>
+              <p className="rs-spark-count rs-spark-big">
+                <Star />
+                {s.count(run.sparks)}
+              </p>
+            </>
+          )}
           {phase.shown &&
             (phase.newBest ? (
               <p className="rs-spark-stamp">{s.newBest}</p>

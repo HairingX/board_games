@@ -3,7 +3,7 @@ import { useMessages } from '../../i18n/I18n';
 import type { SoundEngine } from '../../lib/sound/engine';
 import type { LoadPicture } from '../../ui/SceneCanvas';
 import { common } from '../../ui/text';
-import { pictureSizes, TreasureShows } from './Chest';
+import { pictureSizes, TreasureShows, type Chooser } from './Chest';
 import { ChooseOne } from './ChooseOne';
 import { Film } from './Film';
 import type { Hero } from './heroes';
@@ -18,7 +18,6 @@ import { text } from './text';
 import { treasurePictures, type Treasure } from './treasures';
 import { hud } from './art';
 import { PixelIcon } from './PixelIcon';
-import type { Weapon } from './weapons';
 import './regnespil.css';
 
 /**
@@ -45,7 +44,7 @@ interface Props {
   /** Keeps the treasure taken home; while none is, and some were found, it is asked first. */
   onHome?: (treasure: Treasure) => void;
   /** Whose turn it is to choose: their name, their hero's face and their weapon. */
-  chooser?: { name: string; face: string; weapon: Weapon };
+  chooser?: Chooser;
   /** Begins the chapter again, from its film. */
   onAgain: () => void;
   /** Goes on to the next chapter, when there is one to go on to. */
@@ -174,7 +173,7 @@ export function JourneyEnd({
               picture: treasurePictures[treasure],
               size: pictureSizes.treasure,
               shows: (
-                <TreasureShows treasure={treasure} weapon={chooser.weapon} face={chooser.face} />
+                <TreasureShows treasure={treasure} weapon={chooser.weapon} hero={chooser.hero} />
               ),
               name: t.treasures[treasure].name,
               line: t.treasures[treasure].does,

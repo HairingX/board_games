@@ -5,6 +5,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { BarEnd, noBook, reading, RuleBook, WordsSwitch, type Book, type Reader } from './RuleBook';
 import { chapters } from './chapters';
 import { image, sections, type Reach } from './rules';
+import { clearingSheets } from './clearing';
+import { monsters } from './monsters';
 
 const everywhere: Reach = { chapter: chapters.length, dog: true };
 const ida: Reader = { name: 'Ida', face: 'ida.png', on: false };
@@ -108,6 +110,15 @@ describe('the rule book', () => {
     expect(book.querySelectorAll('.rs-line-face')).toHaveLength(3);
   });
 
+  it('sets the spark on a card in a square of night, never a black pill round it', () => {
+    const css = readFileSync('src/games/regnespil/regnespil.css', 'utf8');
+    const tile = /\.rs-card \.rs-spark-star \{[^}]*\}/.exec(css)?.[0] ?? '';
+    // The star's own box was a narrow dark pill: a square round it now, the star in its middle.
+    expect(tile).toContain('padding: calc(var(--unit) * 4) calc(var(--unit) * 6.5);');
+    expect(tile).toContain('background-origin: content-box;');
+    expect(15 + 2 * 6.5).toBe(20 + 2 * 4);
+  });
+
   it('leads each card with its pictures, saving up shown as coins piling, never a number', () => {
     render(<Bar book={{ reach: everywhere }} />);
     fireEvent.click(screen.getByRole('button', { name: 'Sådan spiller I' }));
@@ -147,8 +158,15 @@ describe('the rule book', () => {
         answer.getAttribute('data-verdict'),
       ),
     ).toEqual(['right', 'close', 'far']);
-    // A monster's coins, large, never a lone dot.
-    expect(card('Mønter').querySelectorAll('.rs-art-coins .rs-purse-coin')).toHaveLength(3);
+    // What a monster leaves, as the words say: one coin for a monster, a bag for the boss,
+    // never three coins for one monster.
+    const coins = card('Mønter');
+    expect(coins.querySelectorAll('.rs-art-coins .rs-purse-coin')).toHaveLength(1);
+    expect(coins.querySelector('.rs-art-boss')).toHaveAttribute(
+      'src',
+      monsters.giantSlime.face.calm,
+    );
+    expect(coins.querySelector('.rs-art-bag')).toHaveAttribute('src', clearingSheets.bag);
     fireEvent.click(within(book).getByRole('tab', { name: 'Kortet' }));
     // A piece of the map: the pin, the white dots, and the gold marker over the monster.
     const road = card('Vælg en vej');
