@@ -54,7 +54,7 @@ import { dogs, type Companion } from './companions';
 import type { Hero } from './heroes';
 import type { Scenery } from './lands';
 import { monsters, sizeOf, type Foe } from './monsters';
-import type { Pet } from './pets';
+import { petFigure, type Pet } from './pets';
 import type { Verdict } from './tasks';
 import { wards } from './wards';
 import type { Crystal } from './crystals';
@@ -106,7 +106,7 @@ function prepare({ foe, players, friend, reward }: Setup) {
   const middle = foeFocus(figure);
   const befriends = monster.befriends ?? false;
   const toHeroes = toHeroesOf(figure, inward);
-  const spots = spotsClearOf(figure, befriends ? toHeroes : 0, [
+  const spots = spotsClearOf(befriends ? figure : {}, befriends ? toHeroes : 0, [
     ...(befriends ? [] : [flagBox(middle)]),
     ...(guarding.keep ?? []),
   ]);
@@ -752,6 +752,16 @@ function turnProblems(stretches: readonly Stretch[], found: Found): void {
         continue;
       }
       const ring = edgesOf(rings[0] as Draw);
+      // Nothing else stands on the ring of the hero whose turn it is.
+      for (const one of figuresAt(stretch.scene, at)) {
+        if (one.figure.sheet === stretch.party.front || one.opacity < 0.6) continue;
+        if (one.lying) continue;
+        const across = Math.min(ring.right, one.body.right) - Math.max(ring.left, one.body.left);
+        const feet = one.body.bottom;
+        if (across > (ring.right - ring.left) / 2 && feet > ring.top && feet < ring.bottom + 2) {
+          found.add(`${stretch.name}: ${one.who} stands on the turn ring`, at);
+        }
+      }
       if (front && !front.lying) {
         const middle = middleOf(ring).x;
         if (middle < front.body.left || middle > front.body.right) {
@@ -806,6 +816,10 @@ function handOverProblems(
               figuresAt(stretch.scene, then, foeSheets).some((one) => one.who === was.who),
             );
             if (!puffed && !blinks) found.add(`${was.who} vanishes`, beforeAt);
+            // A pet goes with its hero, walking behind them and fading, never in a puff.
+            else if (petSheets.has(was.who) && !blinks) {
+              found.add(`${was.who} vanishes in a puff`, beforeAt);
+            }
           } else if (
             Math.abs(middleOf(still.body).x - middleOf(was.body).x) > leap ||
             Math.abs(still.body.bottom - was.body.bottom) > leap
@@ -829,6 +843,75 @@ function handOverProblems(
 }
 
 const heroSheets = Object.fromEntries(table.map((one) => [one.hero, true]));
+
+/** The players' pets by their sheets, each with its own hero's. */
+const petsOf = new Map(
+  table.flatMap((one) =>
+    one.pet ? [[petFigure(one.pet, { x: 0, y: 0 }, 'right').sheet, one.hero] as const] : [],
+  ),
+);
+const petSheets: ReadonlySet<string> = new Set(petsOf.keys());
+
+/** How much of the smaller of two figures may lie over the other: a little, as feet before a face. */
+const smallShare = 0.25;
+
+/**
+ * Four players read as four people: no hero or pet over another player's hero or pet by more than
+ * a small share of the smaller (`smallShare`), a pet with its own hero aside, as it comes out from
+ * behind them; and a hero knocked over or lying never touching one waiting.
+ */
+function crowdProblems(stretches: readonly Stretch[], found: Found, foeSheets: Set<string>): void {
+  for (const stretch of stretches) {
+    for (const at of moments(stretch)) {
+      const now = figuresAt(stretch.scene, at, foeSheets).filter((one) => one.opacity >= 0.6);
+      const people = now.filter((one) => one.who in heroSheets || petSheets.has(one.who));
+      for (const [index, one] of people.entries()) {
+        for (const other of people.slice(index + 1)) {
+          if (petsOf.get(one.who) === other.who || petsOf.get(other.who) === one.who) continue;
+          const area = (box: Edges) => (box.right - box.left) * (box.bottom - box.top);
+          const share =
+            overlapOf(one.body, other.body) / Math.min(area(one.body), area(other.body));
+          if (share > smallShare) found.add(`${one.who} over ${other.who}`, at);
+        }
+      }
+      const front = now.find((one) => one.figure.sheet === stretch.party.front);
+      if (front?.lying) {
+        for (const one of now) {
+          if (one !== front && one.who in heroSheets && overlaps(front.body, one.body)) {
+            found.add(`${front.who} lying on ${one.who}`, at);
+          }
+        }
+      }
+    }
+  }
+}
+
+/** What stands by the figures and is to be seen standing on the ground of its own. */
+const props = new Set(['tinderbox', 'bag']);
+
+/**
+ * A thing never sits on a figure's head like a hat: its foot never lies just over a figure's top
+ * or in the top third of it, over it.
+ */
+function hatProblems(stretches: readonly Stretch[], found: Found, foeSheets: Set<string>): void {
+  for (const stretch of stretches) {
+    for (const at of moments(stretch)) {
+      const figures = figuresAt(stretch.scene, at, foeSheets).filter((one) => one.opacity >= 0.6);
+      for (const draw of drawScene(stretch.scene, at)) {
+        if (!props.has(draw.sheet) || (draw.opacity ?? 1) < 0.6) continue;
+        const box = edgesOf(draw);
+        for (const one of figures) {
+          const third = (one.body.bottom - one.body.top) / 3;
+          const across =
+            Math.min(box.right, one.body.right) - Math.max(box.left, one.body.left) > 3;
+          if (across && box.bottom > one.body.top - 4 && box.bottom < one.body.top + third) {
+            found.add(`${draw.sheet} like a hat on ${one.who}`, at);
+          }
+        }
+      }
+    }
+  }
+}
 
 /** Every monster's looks. */
 const allFoes: ReadonlySet<string> = new Set(
@@ -1047,6 +1130,8 @@ describe('the fight, beat by beat', () => {
         signProblems(stretches, found, foeSheets);
         stillProblems(stretches, found);
         strayProblems(stretches, found, foeSheets);
+        crowdProblems(stretches, found, foeSheets);
+        hatProblems(stretches, found, foeSheets);
         for (const scale of scales) plateProblems(stretches, found, scale, players);
         return found.list(`${String(players)}p`);
       });

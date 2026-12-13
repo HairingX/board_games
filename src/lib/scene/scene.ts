@@ -410,6 +410,53 @@ function drawFigure(figure: Figure, seconds: number, still: boolean): Draw | und
 /** The acts that bring a figure in from elsewhere: it waits where it comes from until they begin. */
 const arrivals: ReadonlySet<Act['kind']> = new Set(['step', 'roll', 'emerge']);
 
+/**
+ * The act a figure is at at the moment (`acting`), the latest begun (`current`), and how long it
+ * has been at it, within its round if it repeats (`into`).
+ */
+function actingAt(
+  figure: Figure,
+  seconds: number,
+): { acting: Act | undefined; current: Act | undefined; into: number } {
+  const begun = (figure.acts ?? []).filter((one) => one.at <= seconds);
+  const current = begun.reduce<Act | undefined>(
+    (latest, one) => (latest && latest.at > one.at ? latest : one),
+    undefined,
+  );
+  // One that comes in from elsewhere is there, where it comes from, before it sets out, so a
+  // frame drawn a moment early never shows it where it will stand.
+  const first = (figure.acts ?? []).reduce<Act | undefined>(
+    (earliest, one) => (earliest && earliest.at <= one.at ? earliest : one),
+    undefined,
+  );
+  const comingIn = current === undefined && first !== undefined && arrivals.has(first.kind);
+  const acting = comingIn ? first : current;
+  const sinceBegun = acting ? Math.max(0, since(seconds, acting.at)) : Infinity;
+  const into = acting?.repeat === undefined ? sinceBegun : sinceBegun % acting.repeat;
+  return { acting, current, into };
+}
+
+/**
+ * How far down, or up, the ground under a figure has gone at the moment, in pixels: as it walks
+ * somewhere (`go`, `step`), or goes somewhere to strike or cheer (an `attack` or a `cheer` with
+ * `to`), so its shadow goes along the ground with it, never left behind on the ground it stood
+ * on, while a hop or a leap leaves it on the ground under it.
+ */
+function groundOf(figure: Figure, seconds: number): number {
+  const { acting, into } = actingAt(figure, seconds);
+  if (acting?.kind === 'go') {
+    const share = Math.min(1, into / (acting.lasts ?? motionTokens.act.go.seconds));
+    const from = acting.from?.y ?? 0;
+    return Math.round(from + ((acting.to?.y ?? 0) - from) * share);
+  }
+  if (acting?.kind === 'step') {
+    const left = Math.max(0, 1 - into / (acting.lasts ?? motionTokens.act.step.seconds));
+    return Math.round((acting.from?.y ?? 0) * left);
+  }
+  if (acting?.kind === 'attack' || acting?.kind === 'cheer') return acting.to?.y ?? 0;
+  return 0;
+}
+
 /** A figure as it is drawn at the moment, before its size and the way its sheet faces. */
 function pose(figure: Figure, seconds: number, still: boolean): Draw | undefined {
   const { act } = motionTokens;
@@ -428,21 +475,7 @@ function pose(figure: Figure, seconds: number, still: boolean): Draw | undefined
     x,
     y: figure.y + act.sit.tuck,
   });
-  const begun = (figure.acts ?? []).filter((one) => one.at <= seconds);
-  const current = begun.reduce<Act | undefined>(
-    (latest, one) => (latest && latest.at > one.at ? latest : one),
-    undefined,
-  );
-  // One that comes in from elsewhere is there, where it comes from, before it sets out, so a
-  // frame drawn a moment early never shows it where it will stand.
-  const first = (figure.acts ?? []).reduce<Act | undefined>(
-    (earliest, one) => (earliest && earliest.at <= one.at ? earliest : one),
-    undefined,
-  );
-  const comingIn = current === undefined && first !== undefined && arrivals.has(first.kind);
-  const acting = comingIn ? first : current;
-  const sinceBegun = acting ? Math.max(0, since(seconds, acting.at)) : Infinity;
-  const into = acting?.repeat === undefined ? sinceBegun : sinceBegun % acting.repeat;
+  const { acting, current, into } = actingAt(figure, seconds);
   const kind = acting?.kind;
   const vanished = (figure.acts ?? []).some(
     (one) => one.kind === 'vanish' || one.kind === 'dive' || one.kind === 'descend',
@@ -853,9 +886,10 @@ function drawHeld(figure: Figure, drawn: Draw | undefined): Draw | undefined {
 
 /**
  * A figure's shadow on the ground under where it is drawn (`drawn`), as wide as it is drawn,
- * at its feet: on the ground however high it jumps, and gone while it is.
+ * at its feet: on the ground however high it jumps, the ground as far down as it went
+ * (`ground`, `groundOf`), and gone while it is.
  */
-function drawShadow(figure: Figure, drawn: Draw | undefined): Draw | undefined {
+function drawShadow(figure: Figure, drawn: Draw | undefined, ground = 0): Draw | undefined {
   const { shadow } = figure;
   if (!shadow || !drawn || drawn.turn !== undefined) return undefined;
   const width = figure.big?.width ?? tile;
@@ -865,7 +899,7 @@ function drawShadow(figure: Figure, drawn: Draw | undefined): Draw | undefined {
     sheet: shadow.sheet,
     cut: { x: 0, y: 0, width: shadow.width, height: shadow.height },
     x: drawn.x + Math.round((width - shadow.width) / 2),
-    y: figure.y + height - Math.ceil(shadow.height / 2),
+    y: figure.y + ground + height - Math.ceil(shadow.height / 2),
     ...(size === 1 ? {} : { grow: size }),
     ...(shadow.opacity === undefined ? {} : { opacity: shadow.opacity }),
   };
@@ -1061,7 +1095,7 @@ export function drawScene(scene: Scene, seconds: number, still = false): Draw[] 
       const foot = figure.y + (figure.big?.height ?? tile);
       // Its shadow just before it, under it; what it holds or carries just after it, over it.
       return [
-        { draw: drawShadow(figure, draw), foot: foot - 0.5 },
+        { draw: drawShadow(figure, draw, still ? 0 : groundOf(figure, seconds)), foot: foot - 0.5 },
         { draw, foot },
         { draw: drawHeld(figure, draw), foot },
         { draw: drawCarried(figure, draw, seconds), foot },

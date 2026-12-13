@@ -161,6 +161,10 @@ describe('the adventure’s colours', () => {
     // The fight's words at the stage's foot, and "Lige nu" over its card.
     ['--pixel-text', '--pixel-ink'],
     ['--pixel-page', '--pixel-ink'],
+    // The lives and hearts rising over the stage, each on its plate of ink.
+    ['--pixel-good', '--pixel-ink'],
+    ['--pixel-bad', '--pixel-ink'],
+    ['--pixel-attack-light', '--pixel-ink'],
   ])('keep %s on %s at 4.5 : 1', (text, ground) => {
     expect(contrast(pixel(text), pixel(ground))).toBeGreaterThanOrEqual(4.5);
   });

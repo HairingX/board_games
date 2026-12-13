@@ -88,24 +88,13 @@ export const friendBeside = { x: 12, y: 16 } as const;
 
 /**
  * Where the companions stand in a fight, by the hero whose turn it is (`at`, the hero's top left
- * corner): their friend the dog at the hero's feet, facing the monster; and the pets, one place
- * for each player there can be. The first is at the heels of the hero whose turn it is, behind
- * and below them, for their pet, the only one out while the sums come; the others are where the
- * other players' pets come out to for the victory dance: beside the hero towards where the
- * monster stood, under the hero beside the first, and under the first, all on the heroes' own
- * ground, so the camera need pull back little
- * for them and the heroes are still drawn large. Each is clear of the others, of every hero and
- * their signs, of where a victory's coins land and of the flag.
+ * corner): their friend the dog at the hero's feet, facing the monster; and the pet of the player
+ * whose turn it is at their heels, behind and below them, the only pet out while the sums come.
+ * Both are clear of every hero and their signs, of where a victory's coins land and of the flag.
+ * The other players' pets come out for the victory dance at their own heroes' feet in the row at
+ * the back (`petBefore` in `clearing.ts`).
  */
-export const companionsAt = (at: Place): { friend: Place; pets: readonly Place[] } => {
-  const heels = { x: at.x - widestPet + 1, y: at.y + 24 };
-  return {
-    friend: { x: at.x + friendBeside.x, y: at.y + friendBeside.y },
-    pets: [
-      heels,
-      { x: at.x + 24, y: at.y },
-      { x: at.x + 2, y: at.y + 34 },
-      { ...heels, y: heels.y + 18 },
-    ],
-  };
-};
+export const companionsAt = (at: Place): { friend: Place; heels: Place } => ({
+  friend: { x: at.x + friendBeside.x, y: at.y + friendBeside.y },
+  heels: { x: at.x - widestPet + 1, y: at.y + 24 },
+});

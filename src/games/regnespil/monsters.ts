@@ -137,7 +137,8 @@ export const giantSlime: Monster = {
   look: { calm: 'giantSlime', enraged: 'giantSlime' },
   face: { calm: giantFace, enraged: giantFace },
   // Its back as far as its dome of goo reaches once it has one, so the camera keeps all of it.
-  big: { width: 62, height: 52, frames: 5, front: 11, back: 59 },
+  // Its signs over the top of its dome, where its body begins under its frame's empty top.
+  big: { width: 62, height: 52, frames: 5, front: 11, back: 59, sign: { x: 31, y: 23 } },
   voice: voices.giant,
   toughness: 2.5,
   least: 6,
@@ -155,7 +156,15 @@ export const giantSlime: Monster = {
  * chases its own tail, grows grumpier halfway, and becomes the heroes' friend.
  */
 /** The pack's running dog: two frames side by side, facing right, its nose at the front. */
-export const dogFrames: Big = { width: 18, height: 16, frames: 2, faces: 'right', front: 1 };
+export const dogFrames: Big = {
+  width: 18,
+  height: 16,
+  frames: 2,
+  faces: 'right',
+  front: 1,
+  // Its signs over its back, behind its head, where both frames are empty.
+  sign: { x: 15, y: 5 },
+};
 
 /** How many times its size the copper dog is drawn: as big as eyes like teacups need. */
 export const copperDogSize = 2;

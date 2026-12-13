@@ -260,6 +260,12 @@
   --duration-hand-row: 1400ms;
   --duration-hand-tap: 900ms;
   --duration-puff: 430ms;
+
+  /* How long a purse a coin flew into glows, so it is plain whose it is. */
+  --duration-purse-glow: 900ms;
+
+  /* How long the dog's face stays on an answer it sniffed away before it trots off it. */
+  --duration-gone-by: 1400ms;
   /* How long the dots of the right answer take to count up, after a wrong one. */
   --duration-count: 1000ms;
   /* How long a helper crystal's gem glows and breaks in the belt as it fires. */

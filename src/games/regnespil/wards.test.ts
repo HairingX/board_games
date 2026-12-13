@@ -202,6 +202,8 @@ describe('the wards', () => {
       after: kindling.strike + kindling.seconds,
     });
     expect(two.staging.monster).toMatchObject({ sign: { sheet: 'scared' } });
+    // The last lantern lit, the dog is glad and shows it: leaps, and a heart over it.
+    expect(wards.lights.answer(moment, 1, 0).staging.monster?.sign?.sheet).toBe('heart');
     // On the stage, the lantern a spark is on its way to stands out until it lands, then
     // catches, and every flame and glow is held steady, so it is seen with motion reduced too.
     const shown = moment.at + reveal;
