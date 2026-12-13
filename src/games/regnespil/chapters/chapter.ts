@@ -4,6 +4,7 @@ import { dimDogs, type Fork, type Shot } from '../film';
 import type { Step } from '../journey';
 import type { Land, Scenery } from '../lands';
 import type { Foe } from '../monsters';
+import type { Art } from '../rules';
 import type { Mixed } from '../sounds';
 
 /*
@@ -101,4 +102,9 @@ export interface Chapter {
   closing: Closing;
   /** What waits in the chapter after it, shown at its end. */
   teaser: Teaser;
+  /**
+   * What the heroes did at its end, as one picture of the thing it turned on, beside its words
+   * there (`done` in `text.ts`): the hole at the hollow tree's roots, the stick, a lantern lit.
+   */
+  deed: Art;
 }

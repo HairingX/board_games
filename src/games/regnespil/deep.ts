@@ -380,7 +380,7 @@ export const deepMap: LandMap = {
     at('house', statues.frog, 112, -6),
     ...mapLamps.map((lamp) => lamp.thing),
     ...heap(16, 78),
-    bar(100, 90),
+    ...heap(98, 88),
     ...heap(142, 54),
     at('house', statues.stump, 0, 64),
     // The old mine and the river.

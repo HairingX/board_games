@@ -49,7 +49,7 @@ import fireball from '../../../assets/ninja-adventure/FX/Projectile/Fireball.png
 import thrust from '../../../assets/ninja-adventure/FX/Attack/Cut/SpriteSheet.png';
 import burst from '../../../assets/ninja-adventure/FX/Elemental/Flam/SpriteSheet.png';
 import rockfall from '../../../assets/ninja-adventure/FX/Elemental/Rock/SpriteSheet.png';
-import mouse from '../../../assets/ninja-adventure/Actor/Monster/Mouse/SpriteSheet.png';
+import mouse from './drawn/mouse.png';
 import woodlouse from '../../../assets/ninja-adventure/Actor/Monster/Larva2/Larva2.png';
 import salamander from '../../../assets/ninja-adventure/Actor/Monster/Lizard2/Lizard2.png';
 import miner from '../../../assets/ninja-adventure/Actor/Monster/Mole2/Mole2.png';

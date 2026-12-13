@@ -6,7 +6,7 @@ import bow from '../../../assets/ninja-adventure/Items/Weapons/Bow/Sprite.png';
 import wand from '../../../assets/ninja-adventure/Items/Weapons/MagicWand/Sprite.png';
 import mediumFace from '../../../assets/ninja-adventure/Actor/Monster/Bear/Faceset.png';
 import hardFace from '../../../assets/ninja-adventure/Actor/Monster/Flam/Faceset.png';
-import moneyBag from '../../../assets/ninja-adventure/Items/Object/MoneyBag.png';
+import coinBag from './drawn/coin-bag.png';
 import oldMan from './drawn/pedlar-face.png';
 import heart from '../../../assets/ninja-adventure/Ui/Receptacle/Heart.png';
 import heartIcon from '../../../assets/ninja-adventure/Ui/Receptacle/IconHeart.png';
@@ -29,8 +29,11 @@ export const weaponPictures: Readonly<Record<Weapon, string>> = {
   tryllestav: wand,
 };
 
-/** The shop's sign: a bag of money, on the map's top bar and at the end of the weapons. */
-export const shopPicture = moneyBag;
+/**
+ * The shop's sign: a bag of money, on the map's corner and at the end of the weapons, our own tied
+ * sack with a coin on it (`drawn/coin-bag.png`), as the pack's round bag read as a pot.
+ */
+export const shopPicture = coinBag;
 
 /**
  * The pedlar's face, over his shop on the road: the pack's old man (`OldMan2`), made kind by us

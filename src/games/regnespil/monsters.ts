@@ -8,9 +8,9 @@ import mushroomFace from '../../../assets/ninja-adventure/Actor/Monster/Mushroom
 import frogFace from '../../../assets/ninja-adventure/Actor/Animal/Frog/Faceset.png';
 import boarFace from '../../../assets/ninja-adventure/Actor/Animal/WildBoar/FacesetGray.png';
 import trollFace from '../../../assets/ninja-adventure/Actor/Monster/Cyclope/Faceset.png';
-import snailFace from '../../../assets/ninja-adventure/Actor/Monster/Mollusc/Faceset.png';
+import snailFace from './drawn/snail-face.png';
 import spiderFace from '../../../assets/ninja-adventure/Actor/Monster/SpiderRed/Faceset.png';
-import mouseFace from '../../../assets/ninja-adventure/Actor/Monster/Mouse/Faceset.png';
+import mouseFace from './drawn/mouse-face.png';
 import woodlouseFace from '../../../assets/ninja-adventure/Actor/Monster/Larva2/Faceset.png';
 import salamanderFace from '../../../assets/ninja-adventure/Actor/Monster/Lizard2/Faceset.png';
 import minerFace from '../../../assets/ninja-adventure/Actor/Monster/Mole2/Faceset.png';

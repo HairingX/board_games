@@ -246,6 +246,9 @@
   /* Gnister: the fuse's flame flickering, and each of the game's sparks flying into the jar. */
   --duration-flicker: 300ms;
   --duration-spark-fly: 700ms;
+  /* After a run, each spark caught popping into the row of them, one after another. */
+  --duration-spark-pop: 300ms;
+  --duration-spark-apart: 180ms;
   /*
    * The hand pointing the way the first time: how long it waits for a tap before it comes,
    * going to and fro under the three answers, and tapping at a chest or the dog; and the puff

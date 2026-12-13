@@ -661,6 +661,8 @@ const da = {
     took: (name: string) => `I tager ${name} med`,
     carried: 'Med i næste kapitel',
     onward: (chapter: number) => `Videre til kapitel ${formatNumber('da', chapter)}`,
+    /** Under the lock, while the next chapter is still to be made: the end, for now. */
+    later: (chapter: number) => `Kapitel ${formatNumber('da', chapter)} kommer senere`,
     home: 'Til start',
     again: 'Spil kapitlet igen',
   },
@@ -696,6 +698,8 @@ const da = {
     timeUp: 'Tiden er gået. Raketten letter!',
     newBest: 'Ny rekord!',
     yourBest: (count: number) => `Din bedste: ${formatNumber('da', count)}`,
+    caught: (name: string, count: number) =>
+      `${name} fangede ${formatNumber('da', count)} ${plural('da', count, { one: 'gnist', other: 'gnister' })}`,
     together: (count: number) => `Sammen: ${formatNumber('da', count)}`,
     jar: (count: number) =>
       `${formatNumber('da', count)} ${plural('da', count, { one: 'gnist', other: 'gnister' })} i krukken`,
@@ -1652,6 +1656,7 @@ export const text: Translations<typeof da> = {
       took: (name) => `You take the ${name.toLowerCase()} along`,
       carried: 'Along into the next chapter',
       onward: (chapter) => `On to chapter ${formatNumber('en', chapter)}`,
+      later: (chapter) => `Chapter ${formatNumber('en', chapter)} comes later`,
       home: 'Back to the start',
       again: 'Play the chapter again',
     },
@@ -1685,6 +1690,8 @@ export const text: Translations<typeof da> = {
       timeUp: 'Time is up. The rocket takes off!',
       newBest: 'New best!',
       yourBest: (count) => `Your best: ${formatNumber('en', count)}`,
+      caught: (name, count) =>
+        `${name} caught ${formatNumber('en', count)} ${plural('en', count, { one: 'spark', other: 'sparks' })}`,
       together: (count) => `Together: ${formatNumber('en', count)}`,
       jar: (count) =>
         `${formatNumber('en', count)} ${plural('en', count, { one: 'spark', other: 'sparks' })} in the jar`,

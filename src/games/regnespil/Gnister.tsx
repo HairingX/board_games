@@ -50,6 +50,7 @@ import {
   enter,
   fizzled,
   fuse,
+  fusePicture,
   jarArt,
   jarSpark,
   jarFullPicture,
@@ -146,16 +147,22 @@ const timeUpRoom = 88;
 /** Whether the app is out of sight, when the fuse must not burn. */
 const hidden = () => document.visibilityState === 'hidden';
 
-/** The big pale star the heroes catch, as a picture beside a count. */
-function Star() {
+/** The big pale star the heroes catch, as a picture beside a count; `index` in a row of them. */
+function Star({ index }: { index?: number }) {
   return (
     <span
       className="rs-spark-star"
       aria-hidden="true"
-      style={{ backgroundImage: `url("${tunnelSheets.sparkle}")` }}
+      style={{
+        backgroundImage: `url("${tunnelSheets.star}")`,
+        ...(index === undefined ? {} : { '--i': String(index) }),
+      }}
     />
   );
 }
+
+/** How many of a run's sparks are drawn after it, each a star; more are counted by the number. */
+export const caughtShown = 8;
 
 /**
  * Gnister, the spark tunnel, Regnespil's run on time: each player in turn lights a fuse that
@@ -565,6 +572,7 @@ export function Gnister({
                 '--from': String(cord.from),
                 '--burn': `${String(left * fuseSeconds)}s`,
                 '--race': `${String(motionTokens.sparks.race)}s`,
+                backgroundImage: `url("${fusePicture}")`,
               } as CSSProperties
             }
           >
@@ -715,9 +723,19 @@ export function Gnister({
               <p className="rs-spark-done" role="status">
                 {s.done}
               </p>
+              {/*
+               * Who ran, and the sparks they caught, a star for each popping into the row one
+               * after another, and their number: what the run won, seen without words.
+               */}
               <p className="rs-spark-count rs-spark-big">
-                <Star />
-                {s.count(run.sparks)}
+                <img src={face(active)} alt="" className="rs-spark-face" />
+                <span className="rs-spark-caught" aria-hidden="true">
+                  {Array.from({ length: Math.min(run.sparks, caughtShown) }, (_, index) => (
+                    <Star key={index} index={index} />
+                  ))}
+                </span>
+                <span aria-hidden="true">{formatNumber(locale, run.sparks)}</span>
+                <span className="visually-hidden">{s.caught(player.name, run.sparks)}</span>
               </p>
             </>
           )}
@@ -738,6 +756,12 @@ export function Gnister({
             else setPhase({ kind: 'end' });
           }}
         >
+          {/* On to the next runner, by their face, or, the last, to the jar. */}
+          <img
+            src={active + 1 < players.length ? face(active + 1) : jarFullPicture}
+            alt=""
+            className="rs-spark-onward"
+          />
           {s.onward}
         </button>
       </div>
@@ -771,6 +795,7 @@ export function Gnister({
           begin(0);
         }}
       >
+        <Star />
         {s.again}
       </button>
     </div>

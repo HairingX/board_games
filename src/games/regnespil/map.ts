@@ -68,8 +68,7 @@ const at = (sheet: string, part: Cut, x: number, y: number): Thing => ({ sheet, 
 /**
  * The crystal rock a monster leaves, our own, as the pack's read as a heap of earth or a biscuit:
  * three crystals, each a pillar with a pointed tip, growing out of a grey stone, in the gems'
- * own colours, as a rock full of gems is; large where it is cracked open, and small in the
- * balloon marking the monster on the map, so it reads as what the monster has. Where it is
+ * own colours, as a rock full of gems is, large where it is cracked open. Where it is
  * cracked open, its three crystals are the very gems that rise out of it (`stone` and `gems`),
  * so none vanishes; elsewhere red, purple and green, as no one knows yet which it holds.
  */
@@ -91,7 +90,11 @@ export const crystalArt = {
     places: 3,
     rows: { red: 0, yellow: 1, green: 2, purple: 3 } satisfies Record<Gem, number>,
   },
-  /** Small, twelve pixels, so its balloon is smaller than the monster it stands by. */
+  /**
+   * In the balloon marking the monster on the map: one cut gem in red, purple and green, as no
+   * one knows yet which it holds, as small pillars on a stone read as crayons in a pot; twelve
+   * pixels, so its balloon is smaller than the monster it stands by.
+   */
   mark: { picture: crystalMark, size: 12 },
 } as const;
 

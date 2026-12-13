@@ -16,7 +16,15 @@ import { fizzle, fuseSeconds, untimedSums } from './gnister';
 import { Gnister } from './Gnister';
 import type { PlayerSettings } from './players';
 import { sounds, sparkMusic, sparkSounds } from './sounds';
-import { jarArt, lighterPictures, shelfArt, tunnelSheets } from './tunnel';
+import {
+  fusePicture,
+  jarArt,
+  jarFullPicture,
+  lighterPictures,
+  shelfArt,
+  tunnelSheets,
+} from './tunnel';
+import { heroFaces } from './heroes';
 import { economy } from './weapons';
 
 const recordOf = (player: Profile) => `regnespil/${player.id}/gnister`;
@@ -170,8 +178,11 @@ describe('Gnister', () => {
       new RegExp(`\\n${selector.replace('.', '\\.')} \\{([^}]*)\\}`).exec(css)?.[1] ?? '';
     // Five of the stage's pixels thick, as the flame at its end is to scale, never a thin line.
     expect(rule('.rs-fuse')).toContain('height: calc(var(--px) * 5)');
-    // Its strands tiled from the rocket's end, the end that does not burn away.
-    expect(rule('.rs-fuse-cord')).toMatch(/var\(--pixel-fuse-twist\)[^;]*right/s);
+    // Our own rope's strands tiled from the rocket's end, the end that does not burn away.
+    expect(rule('.rs-fuse-cord')).toContain('background-position: right;');
+    expect(rule('.rs-fuse-cord')).toContain('background-repeat: repeat-x;');
+    // The ash a whole line, never dashed, which read as a dotted path along the floor.
+    expect(css).toMatch(/\.rs-fuse::before \{[^}]*background: var\(--pixel-fuse-ash\);/);
   });
 
   it('strikes the flint, and the first sum burns the fuse only once it catches', async () => {
@@ -189,6 +200,7 @@ describe('Gnister', () => {
     await pass(motionTokens.sparks.light);
     expect(screen.getByRole('button', { name: '24' })).toBeInTheDocument();
     expect(document.querySelector('.rs-fuse-cord')).toHaveAttribute('data-burning', 'true');
+    expect(document.querySelector('.rs-fuse-cord')?.getAttribute('style')).toContain(fusePicture);
   });
 
   it('lights it with the tinderbox once it is found', async () => {
@@ -288,7 +300,16 @@ describe('Gnister', () => {
     effect.mockClear();
     await pass(result);
     expect(screen.getByText('Sikke et løb!')).toBeInTheDocument();
-    expect(screen.getByText('1 gnist')).toBeInTheDocument();
+    expect(screen.getByText(/fangede 1 gnist$/)).toBeInTheDocument();
+    // Who ran, by their face, and what the run won as pictures, a star for each spark caught;
+    // the way on shows the next runner's face, so it is plain whose turn comes.
+    const count = document.querySelector('.rs-spark-count');
+    expect(count?.querySelectorAll('.rs-spark-caught .rs-spark-star')).toHaveLength(1);
+    expect(count?.querySelector('img')).toHaveAttribute('src', heroFaces.Knight);
+    expect(screen.getByRole('button', { name: 'Videre' }).querySelector('img')).toHaveAttribute(
+      'src',
+      heroFaces.Knight,
+    );
     expect(screen.getByText('Ny rekord!')).toBeInTheDocument();
     expect(played()).toEqual([[sounds.victory.url, 0]]);
     // Mille's turn: her own run, with the sums one level below hers.
@@ -304,6 +325,11 @@ describe('Gnister', () => {
     await pass(fuseSeconds);
     await counted();
     expect(screen.getByText('Ny rekord!')).toBeInTheDocument();
+    // After the last runner, the way on leads to the jar, and shows it.
+    expect(screen.getByRole('button', { name: 'Videre' }).querySelector('img')).toHaveAttribute(
+      'src',
+      jarFullPicture,
+    );
     click('Videre');
     // The end: everyone in seat order, and the jar the players fill together.
     // One line each: the sparks as a star and a number, said in words.
@@ -363,7 +389,7 @@ describe('Gnister', () => {
     await light();
     await pass(fuseSeconds);
     await counted();
-    expect(screen.getByText('0 gnister')).toBeInTheDocument();
+    expect(screen.getByText(/fangede 0 gnister$/)).toBeInTheDocument();
     expect(screen.queryByText(/Din bedste|Ny rekord/)).not.toBeInTheDocument();
   });
 
@@ -476,7 +502,7 @@ describe('Gnister', () => {
     click('24');
     expect(played()[1]).toEqual([sparkSounds.launch.url, wait]);
     await counted();
-    expect(screen.getByText('0 gnister')).toBeInTheDocument();
+    expect(screen.getByText(/fangede 0 gnister$/)).toBeInTheDocument();
   });
 
   it('stops the fuse while the app is out of sight, and burns on when it is back', async () => {
@@ -497,7 +523,7 @@ describe('Gnister', () => {
     expect(document.querySelector('.rs-fuse-cord')).toHaveAttribute('data-burning', 'true');
     await pass(fuseSeconds);
     await counted();
-    expect(screen.getByText('1 gnist')).toBeInTheDocument();
+    expect(screen.getByText(/fangede 1 gnist$/)).toBeInTheDocument();
   });
 
   it('comes back into sight before the fuse is lit without lighting it', async () => {
@@ -520,7 +546,9 @@ describe('Gnister', () => {
     }
     expect(played()).toContainEqual([sparkSounds.launch.url, wait]);
     await counted();
-    expect(screen.getByText(`${String(untimedSums / 2)} gnister`)).toBeInTheDocument();
+    expect(
+      screen.getByText(`Mille fangede ${String(untimedSums / 2)} gnister`),
+    ).toBeInTheDocument();
   });
 
   it('colours how an answer went the moment its words show, and lays the ash where the fuse burnt', () => {

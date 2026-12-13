@@ -482,6 +482,43 @@ describe('Chest', () => {
     ).not.toBeNull();
   });
 
+  it('shows the purple crystal as the warded monster ahead, its ward large, and "−1"', () => {
+    const { container } = render(
+      <>
+        <span data-testid="wheel">
+          <CrystalShows crystal="breaker" weapon="kølle" hero="Knight" boss="silverDog" />
+        </span>
+        <span data-testid="lights">
+          <CrystalShows crystal="breaker" weapon="kølle" hero="Knight" boss="goldDog" />
+        </span>
+        <span data-testid="none">
+          <CrystalShows crystal="breaker" weapon="kølle" hero="Knight" />
+        </span>
+      </>,
+    );
+    // The silver dog standing, three times its size, as a hooded face read; then its mill wheel
+    // as the fight draws it, and the piece it loses: never a small wheel over bars, twice.
+    const wheel = screen.getByTestId('wheel');
+    expect(wheel.querySelector('img')).toBeNull();
+    expect(wheel.querySelector('.rs-shows-figure')?.getAttribute('style')).toContain(
+      clearingSheets.silverDog,
+    );
+    expect(wheel.querySelector('.rs-shows-figure')).toHaveStyle({ width: '54px', height: '48px' });
+    const cuts = Array.from(wheel.querySelectorAll('.rs-art'), (art) => art.getAttribute('style'));
+    expect(cuts).toHaveLength(1);
+    expect(cuts[0]).toContain(clearingSheets.wheel);
+    expect(wheel).toHaveTextContent('−1');
+    // The gold dog's lanterns: one already lit.
+    expect(screen.getByTestId('lights')).toHaveTextContent('+1');
+    // With no monster known, the giant slime's face and its dome of goo, never the heroes' shield.
+    const none = screen.getByTestId('none');
+    expect(none.querySelector('img')).toHaveAttribute('src', monsters.giantSlime.face.calm);
+    const dome = none.querySelector('.rs-art')?.getAttribute('style');
+    expect(dome).toContain(clearingSheets.gooDome);
+    expect(dome).not.toContain(hud.guard);
+    expect(container.querySelector('.rs-life-piece')).toBeNull();
+  });
+
   it('shows the green crystal as the friend dog in front of the hero, taking the blow', () => {
     const { container } = render(<CrystalShows crystal="guard" weapon="kølle" hero="Knight" />);
     const stopped = container.querySelector('.rs-shows-stopped');
@@ -497,6 +534,7 @@ describe('Chest', () => {
       backgroundPosition: `${String(-2 * 16 * storyScale.figure)}px 0`,
     });
     expect(container.querySelector('img')).toHaveAttribute('src', monsters.slime.face.enraged);
+    expect(container.querySelector('.rs-shows-blow + .rs-shows-stopped')).not.toBeNull();
   });
 
   it('shows the ring and the power crystal by the right answers that bring the power stroke', () => {
@@ -539,7 +577,13 @@ describe('Chest', () => {
     expect(standing).toHaveStyle({ width: '32px', height: '32px' });
     expect(standing?.getAttribute('style')).toContain(heroSheets.Knight);
     expect(stopped?.querySelector('.rs-shows-guarded > img')).toHaveAttribute('src', bubble);
-    expect(screen.getByTestId('charm').querySelector('[data-icon="to"]')).not.toBeNull();
+    // A blob of the slime's goo flies at them, never an arrow, which read as the slime turning
+    // into the hero.
+    const charmStory = screen.getByTestId('charm');
+    expect(charmStory.querySelector('[data-icon="to"]')).toBeNull();
+    expect(charmStory.querySelector('.rs-shows-blow .rs-art')?.getAttribute('style')).toContain(
+      clearingSheets.goo,
+    );
     expect(container.querySelector(`img[src="${treasurePictures.guardCharm}"]`)).toBeNull();
   });
 
@@ -557,50 +601,6 @@ describe('Chest', () => {
     expect(/@keyframes rs-glide \{[\s\S]*?\n\}/.exec(css)?.[0]).toContain(
       'translate: var(--glide-x) var(--glide-y);',
     );
-  });
-
-  it('shows the purple crystal on the warded monster ahead: its ward, a piece fewer', () => {
-    render(
-      <>
-        <span data-testid="wheel">
-          <CrystalShows crystal="breaker" weapon="kølle" hero="Knight" boss="silverDog" />
-        </span>
-        <span data-testid="none">
-          <CrystalShows crystal="breaker" weapon="kølle" hero="Knight" />
-        </span>
-        <span data-testid="lights">
-          <CrystalShows crystal="breaker" weapon="kølle" hero="Knight" boss="goldDog" />
-        </span>
-      </>,
-    );
-    // The silver dog's mill wheel, large, and its pieces as the fight counts them over the
-    // monster's life, three and then two, in the wheel's wood: never a face that reads as a
-    // hooded figure, nor two wheels alike side by side.
-    const wheel = screen.getByTestId('wheel');
-    expect(wheel.querySelector('img')).toBeNull();
-    const cuts = Array.from(wheel.querySelectorAll('.rs-art'), (art) => art.getAttribute('style'));
-    // The wheel as it rises with the stick, and as it rises a notch turned: two pictures, never
-    // one wheel twice alike.
-    expect(cuts).toHaveLength(2);
-    for (const cut of cuts) expect(cut).toContain(clearingSheets.wheel);
-    expect(cuts[0]).not.toEqual(cuts[1]);
-    const left = (scope: HTMLElement) =>
-      Array.from(scope.querySelectorAll('.rs-shows-pieces'), (bar) => [
-        bar.querySelectorAll('[data-left="true"]').length,
-        (bar as HTMLElement).style.getPropertyValue('--piece'),
-      ]);
-    expect(left(wheel)).toEqual([
-      [3, 'var(--pixel-wood)'],
-      [2, 'var(--pixel-wood)'],
-    ]);
-    // With no monster known, a monster's ward alone: the dome of goo, never the heroes' shield.
-    const none = screen.getByTestId('none');
-    const dome = none.querySelector('.rs-art')?.getAttribute('style');
-    expect(dome).toContain(clearingSheets.gooDome);
-    expect(dome).not.toContain(hud.guard);
-    expect(left(none)[1]).toEqual([2, 'var(--pixel-goo)']);
-    // The gold dog's lanterns: one fewer still dark.
-    expect(left(screen.getByTestId('lights'))[1]).toEqual([2, 'var(--pixel-gloom)']);
   });
 
   it('points a hand at the chest the first time, then over its rows until one is picked', async () => {

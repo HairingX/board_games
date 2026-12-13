@@ -59,7 +59,7 @@ describe('the spark tunnel', () => {
     expect(scene.figures).toEqual([
       { sheet: 'Knight', x: startX, y: runY, facing: 'right', doing: 'standing' },
     ]);
-    expect(scene.effects?.filter((effect) => effect.sheet === 'sparkle')).toHaveLength(sparksAlong);
+    expect(scene.effects?.filter((effect) => effect.sheet === 'star')).toHaveLength(sparksAlong);
     expect(scene.things).toContainEqual(
       expect.objectContaining({ sheet: 'rocket', x: rocketAt.x }),
     );
@@ -82,15 +82,15 @@ describe('the spark tunnel', () => {
   it('stands the hero under the sparks caught, and hides the one ahead while it fizzles', () => {
     const along = tunnel({ ...view, along: 2 });
     expect(along.figures[0]).toMatchObject({ x: heroAtSpark(1) });
-    expect(along.effects?.filter((effect) => effect.sheet === 'sparkle')).toHaveLength(2);
+    expect(along.effects?.filter((effect) => effect.sheet === 'star')).toHaveLength(2);
     const fizzling = tunnel({ ...view, along: 2, ahead: false });
-    expect(fizzling.effects?.filter((effect) => effect.sheet === 'sparkle')).toHaveLength(1);
+    expect(fizzling.effects?.filter((effect) => effect.sheet === 'star')).toHaveLength(1);
   });
 
   it('hangs the sparks still, as things, when motion is reduced', () => {
     const scene = tunnel({ ...view, along: 1, still: true });
-    expect(scene.effects?.some((effect) => effect.sheet === 'sparkle')).toBe(false);
-    expect(scene.things.filter((thing) => thing.sheet === 'sparkle')).toHaveLength(3);
+    expect(scene.effects?.some((effect) => effect.sheet === 'star')).toBe(false);
+    expect(scene.things.filter((thing) => thing.sheet === 'star')).toHaveLength(3);
   });
 
   it('shows a spark caught, or one fizzled, still, when motion is reduced', () => {
@@ -98,16 +98,14 @@ describe('the spark tunnel', () => {
     const sheets = (scene: ReturnType<typeof tunnel>) => scene.things.map((thing) => thing.sheet);
     const caught = tunnel({ ...still, moment: 'caught' });
     // The spark held up over the hero, who stands where it hung.
-    expect(caught.things).toContainEqual(
-      expect.objectContaining({ sheet: 'sparkle', y: runY - 20 }),
-    );
-    expect(sheets(caught).filter((sheet) => sheet === 'sparkle')).toHaveLength(4);
+    expect(caught.things).toContainEqual(expect.objectContaining({ sheet: 'star', y: runY - 20 }));
+    expect(sheets(caught).filter((sheet) => sheet === 'star')).toHaveLength(4);
     const fizzled = tunnel({ ...still, ahead: false, moment: 'fizzled' });
     expect(fizzled.things).toContainEqual(
       expect.objectContaining({ sheet: 'smoke', x: heroAtSpark(1) - 8 }),
     );
     // With motion, the effects show it instead.
-    expect(sheets(tunnel({ ...view, moment: 'caught' }))).not.toContain('sparkle');
+    expect(sheets(tunnel({ ...view, moment: 'caught' }))).not.toContain('star');
     expect(sheets(tunnel({ ...view, moment: 'fizzled' }))).not.toContain('smoke');
   });
 
@@ -376,13 +374,13 @@ describe('the spark tunnel', () => {
   it('leaves no spark hanging once the run is out', () => {
     const hanging = (spent: boolean, still = false) =>
       tunnel({ ...view, along: 3, spent, still }).effects?.filter(
-        (effect) => effect.sheet === 'sparkle',
+        (effect) => effect.sheet === 'star',
       ).length ?? 0;
     expect(hanging(false)).toBe(1);
     expect(hanging(true)).toBe(0);
     expect(
       tunnel({ ...view, along: 3, spent: true, still: true }).things.filter(
-        (thing) => thing.sheet === 'sparkle',
+        (thing) => thing.sheet === 'star',
       ),
     ).toEqual([]);
   });

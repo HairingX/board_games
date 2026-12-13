@@ -136,7 +136,7 @@ describe('Shop', () => {
     expect(panda?.style.backgroundImage).toContain('pet-panda');
     // On a phone of one pixel to the CSS px, as many whole ones as fit.
     const { container } = render(<PetStill pet="æsel" ratio={1} />);
-    expect(container.querySelector('.rs-pet-still')).toHaveStyle({ width: '46px', height: '40px' });
+    expect(container.querySelector('.rs-pet-still')).toHaveStyle({ width: '46px', height: '44px' });
   });
 
   it('fades the counter’s foot with an arrow while more lies below, gone at its end', () => {

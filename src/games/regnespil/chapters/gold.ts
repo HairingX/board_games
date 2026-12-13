@@ -1,6 +1,8 @@
 import { chute } from '../deep';
 import { goldEpilogue, goldPrologue, slidBack } from '../film';
+import lanternSheet from '../drawn/lantern.png';
 import tinderbox from '../drawn/tinderbox-dim.png';
+import { lantern } from '../lamp';
 import { music } from '../sounds';
 import type { Chapter } from './chapter';
 
@@ -31,6 +33,13 @@ export const goldChapter: Chapter = {
   // The tinderbox, the films' box, dimmed with its flame lit, as it waits in the chapter after:
   // as large as the dogs are drawn, so the lock at its corner leaves it whole; the old woman's
   // face at its top corner, as her dialog box in the films shows it, so it reads as hers.
+  // A lantern lit again, so the gold dog is no longer afraid of the dark.
+  deed: {
+    sheet: lanternSheet,
+    size: { width: lantern.lit.width * 2, height: lantern.lit.height },
+    cut: lantern.lit,
+    scale: 2,
+  },
   teaser: {
     picture: tinderbox,
     width: 16,

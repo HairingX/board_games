@@ -14,8 +14,7 @@ import { PixelIcon } from './PixelIcon';
 import type { Art } from './rules';
 import { counterArt } from './shop';
 import type { Treasure } from './treasures';
-import { wards, type Picture } from './wards';
-import { shieldPieces } from './battle';
+import { wards, type WardSpec } from './wards';
 import type { Weapon } from './weapons';
 import './regnespil.css';
 
@@ -145,15 +144,29 @@ function HeartMore() {
 }
 
 /**
- * A monster's blow stopped before the hero (`guard`): the cross slime, an arrow, and the white
- * star where the blow meets what stands before the hero, the hero standing whole behind it,
- * facing the blow: in the pale bubble round them, or behind the friend dog, which takes it.
+ * The blow flying at the hero: a blob of the slime's own goo, as the fight spits it, in place of
+ * an arrow, which read as the slime turning into the hero.
+ */
+const blow: Art = {
+  sheet: clearingSheets.goo,
+  size: { width: 40, height: 10 },
+  cut: { x: 0, y: 0, width: 10, height: 10 },
+  scale: 2,
+};
+
+/**
+ * A monster's blow stopped before the hero (`guard`): the cross slime, a blob of its goo flying,
+ * and the white star where the blow meets what stands before the hero, the hero standing whole
+ * behind it, facing the blow: in the pale bubble round them, or behind the friend dog, which
+ * takes it.
  */
 function Stopped({ hero, by }: { hero: Hero; by: 'bubble' | 'dog' }) {
   return (
     <>
       <Foe />
-      <PixelIcon icon="to" />
+      <span className="rs-shows-blow">
+        <ArtView art={blow} />
+      </span>
       <span className="rs-shows-stopped" data-by={by}>
         <ArtView art={landing} />
         {by === 'dog' ? (
@@ -189,37 +202,51 @@ function PowerStroke({ weapon }: { weapon: Weapon }) {
   );
 }
 
+/** The room a story's pictures have, their height, in CSS px (`--pixel-story`). */
+const storyRoom = 48;
+
 /**
- * A ward's pieces as the fight counts them over a monster's life, in its colour: all three, or
- * a piece fewer.
+ * A monster ahead as the fight draws it, standing on its first frame facing right, at least twice
+ * its size and as large as a whole number of times its size fits a story (the story's dogs); or,
+ * where that would not fit, as a giant slime, its portrait.
  */
-function PiecesShown({ piece, left }: { piece: string; left: number }) {
+function FoeShown({ foe }: { foe: Foe }) {
+  const { big, look, face } = monsters[foe];
+  const scale = big === undefined ? 0 : Math.floor(storyRoom / big.height);
+  if (big === undefined || scale < 2)
+    return <img src={face.calm} alt="" className="rs-shows-foe" />;
   return (
     <span
-      className="rs-life-pieces rs-shield-pieces rs-shows-pieces"
-      style={{ '--piece': `var(${piece})` } as CSSProperties}
-    >
-      {Array.from({ length: shieldPieces }, (_, index) => (
-        <span key={index} className="rs-life-piece" data-left={index < left} />
-      ))}
-    </span>
+      className="rs-shows-figure"
+      style={{
+        width: big.width * scale,
+        height: big.height * scale,
+        backgroundImage: `url("${clearingSheets[look.calm as keyof typeof clearingSheets]}")`,
+        backgroundSize: `${String(big.width * big.frames * scale)}px auto`,
+      }}
+    />
   );
 }
 
-/** The room a ward's picture has over its pieces in a story, its height, in CSS px. */
-const wardRoom = 36;
-
 /**
- * A ward as the fight draws it, as large as a whole number of times its size fits its room, over
- * its pieces as the fight counts them.
+ * A ward as the fight draws it, as large as a whole number of times its size fits its room, and
+ * beside it the piece it rises without (or, a lantern lit, with).
  */
-function WardShown({ picture, piece, left }: { picture: Picture; piece: string; left: number }) {
-  const scale = Math.max(1, Math.floor(wardRoom / picture.cut.height));
+function WardLessened({ ward }: { ward: WardSpec }) {
+  const locale = useLocale();
+  const { before, after, by } = ward.lessened;
+  const picture = by < 0 ? before : after;
+  const scale = Math.max(1, Math.floor(storyRoom / picture.cut.height));
   return (
-    <span className="rs-shows-ward">
-      <ArtView art={{ ...picture, scale }} />
-      <PiecesShown piece={piece} left={left} />
-    </span>
+    <>
+      <span className="rs-shows-ward">
+        <ArtView art={{ ...picture, scale }} />
+      </span>
+      <span className="rs-shows-count">
+        {by < 0 ? '−' : '+'}
+        {formatNumber(locale, 1)}
+      </span>
+    </>
   );
 }
 
@@ -282,8 +309,8 @@ export function TreasureShows({
 /**
  * What a crystal does, as a story, with the weapon and the hero of whoever chooses: one heart
  * left and then three; the first right answer a power stroke; the friend dog in front of the
- * hero, taking the blow; and the warded monster's ward ahead (`boss`) as it rises, and as it
- * rises with a piece fewer.
+ * hero, taking the blow; and the warded monster ahead (`boss`), its ward and the piece it
+ * rises without.
  */
 export function CrystalShows({
   crystal,
@@ -322,15 +349,14 @@ export function CrystalShows({
         </Story>
       );
     case 'breaker': {
-      // The monster's ward as it rises, and as it rises with a piece fewer, each over its pieces
-      // as the fight counts them.
-      const ward = wards[(boss !== undefined && monsters[boss].ward) || 'shield'];
-      const { before, after } = ward.lessened;
+      // The warded monster ahead, its face, then its ward large as the fight draws it, and the
+      // piece it rises without: "−1" (a lantern already lit, "+1"). Never pieces as bars.
+      const foe = boss ?? 'giantSlime';
+      const ward = wards[monsters[foe].ward ?? 'shield'];
       return (
         <Story>
-          <WardShown picture={before} piece={ward.piece} left={shieldPieces} />
-          <PixelIcon icon="to" />
-          <WardShown picture={after} piece={ward.piece} left={shieldPieces - 1} />
+          <FoeShown foe={foe} />
+          <WardLessened ward={ward} />
         </Story>
       );
     }
