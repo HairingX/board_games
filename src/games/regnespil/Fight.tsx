@@ -162,14 +162,15 @@ const halfOf = (drop: Drop) => (drop.bag ? bagSize.width / 2 : 5);
 
 /**
  * How far in front of the hero the middle of the hearts they lose or win rises, in the stage's
- * pixels: between them and the monster, in rows of two, clear of both and of those waiting.
+ * pixels: between them and the monster, in rows of three, clear of both, of the balloon over
+ * the hero's head and of those waiting.
  */
-const smartBeside = 18;
+const smartBeside = 24;
 
 /**
  * How far left of the monster's life bar the middle of the treats a monster won over ate rise,
- * in the stage's pixels: on the side of the heroes, so they are never cut at the stage's right
- * edge nor over its face.
+ * and a life it ate back, in the stage's pixels: on the side of the heroes, so they are never
+ * cut at the stage's right edge nor over its face or the bar filling.
  */
 const healBeside = 12;
 
@@ -1241,9 +1242,10 @@ export function Fight({
    */
   const party: Party = {
     ...gathered,
-    // Only while the name shows, over the one whose turn it is.
+    // Only while the name shows, over the one whose turn it is: while their sum waits, never
+    // as the answer plays, so a balloon then stands just over their head, never in the air.
     named:
-      players.length > 1 && pixel > 0 && shown.outcome === 'fighting'
+      players.length > 1 && pixel > 0 && shown.outcome === 'fighting' && chosen === undefined
         ? Math.ceil(nameHeight / (pixel * duel.zoom))
         : undefined,
   };
@@ -1488,10 +1490,11 @@ export function Fight({
           aria-hidden="true"
           style={
             damage < 0
-              ? // A life eaten back rises from the monster's own life bar once it is home
-                // again, never over the bush it ate from, nor by the hero.
+              ? // A life eaten back rises beside the monster's own life bar, on the heroes'
+                // side, once it is home again, never over the bar filling, the bush it ate
+                // from, nor by the hero.
                 ({
-                  left: px(middle),
+                  left: px(middle - lifeBar.width / 2 - healBeside),
                   top: px(slimeAt.y + tile - lifeBar.height),
                   '--after': `${String(eating.down + eating.up)}s`,
                 } as CSSProperties)
@@ -1684,6 +1687,12 @@ export function Fight({
     </p>
   );
 
+  // Whose turn it is, with more than one player, as their hero's face at the tab's start, so a
+  // child who cannot read the name over the hero's head still sees it is theirs.
+  const whose = players.length > 1 && (
+    <img src={heroFaces[own(active).hero]} alt="" className="rs-tab-face" />
+  );
+
   return (
     <section className="rs-fight">
       <header
@@ -1750,11 +1759,13 @@ export function Fight({
             )}
             {view.threat ? (
               <p className="rs-tab" data-defend="true">
+                {whose}
                 <img src={hud.guard} alt="" className="rs-tab-guard" />
                 {t.defend}
               </p>
             ) : (
               <p className="rs-tab">
+                {whose}
                 <img src={weapon} alt="" className="rs-tab-weapon" />
                 {befriends ? t.treat : t.attack}
               </p>

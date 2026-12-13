@@ -62,14 +62,18 @@ describe('the companions', () => {
     const dog = box(friend, 18, 16);
     // The pet of the player whose turn it is has a place as wide as the widest pet.
     expect(Math.max(...pets.map(petWidth))).toBeLessThanOrEqual(widestPet);
-    const all = [dog, box(heels, widestPet, 16)];
+    const pet = box(heels, widestPet, 16);
+    const all = [dog, pet];
     const scene = clearing({}, { front: 'Knight', bench: [] }, { look: 'slime', bush: true });
     const { height } = stageSize(scene);
-    all.forEach((one, index) => {
-      for (const other of all.slice(index + 1)) expect(apart(one, other)).toBe(true);
+    // The dog behind the hero, over their shoulder, clear of them; the pet at their heels, in
+    // front of the dog, which stands further back, its feet a few pixels behind the pet's head.
+    expect(apart(dog, box(heroAt, 16))).toBe(true);
+    expect(dog.bottom).toBeLessThan(pet.bottom);
+    expect(dog.bottom - pet.y).toBeLessThanOrEqual(4);
+    all.forEach((one) => {
       expect(one.x).toBeGreaterThanOrEqual(0);
       expect(one.bottom).toBeLessThanOrEqual(height);
-      expect(apart(one, box(heroAt, 16))).toBe(true);
       // A coin is drawn twice its size, 20 pixels round the middle of where it lands.
       for (const spot of coinSpots) {
         expect(apart(one, box({ x: spot.x - 5, y: spot.y - 5 }, 20))).toBe(true);

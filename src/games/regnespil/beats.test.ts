@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { drawScene, tile } from '../../lib/scene/scene';
+import { drawScene, signSize, tile } from '../../lib/scene/scene';
 import {
   aftermath,
   carryingCrystal,
@@ -60,8 +60,10 @@ import {
   bubbleSize,
   flicking,
   atWheel,
+  toWheel,
   wheelAt,
   comingOut,
+  lineAt,
 } from './clearing';
 import { sceneries } from './lands';
 import { copperDog, giantSlime, slime } from './monsters';
@@ -155,7 +157,7 @@ describe('the fight’s beats', () => {
     expect(atParty).not.toContain('smoke');
     // Two cheers, then the dance, again and again.
     expect(won.staging.bench?.far?.acts?.at(-1)).toMatchObject({ kind: 'cheer', repeat: 2.4 });
-    // Those waiting in the row at the back dance where they stand, each a little after the one
+    // Those waiting in the row in front dance where they stand, each a little after the one
     // before, so their hops never run into each other; their pets come out once the heart over
     // the hero who struck is gone.
     const four = attacks.victory({ ...moment, others: ['a', 'b', 'c'] }, false, dropsOf(4, 1));
@@ -463,16 +465,31 @@ describe('the fight’s beats', () => {
     // So they fall once: nothing stands them up between the tumble and the rest.
     expect(bumped.staging.hero?.acts?.some((act) => act.kind === 'knocked')).toBe(false);
     const there = lost.at + reveal + restsAfter(reach.hero) + down;
-    expect(bumped.staging.companions?.friend).toEqual({
-      moved: nuzzleAt,
-      acts: [
-        { kind: 'step', at: there, from: { x: -nuzzleAt.x, y: -nuzzleAt.y }, lasts: nuzzling.walk },
-        // It turns to the hero lying behind it, never to the monster.
-        { kind: 'turn', at: there + nuzzling.walk, facing: 'left' },
-        { kind: 'cheer', at: there + nuzzling.walk, repeat: nuzzling.every },
-      ],
-      sign: { sheet: 'worried', at: there },
-    });
+    const nuzzled = bumped.staging.companions?.friend;
+    const by = there + nuzzling.walk;
+    expect(nuzzled?.moved).toEqual(nuzzleAt);
+    // It waits behind the hero until it sets out, then goes up over their head and the balloon
+    // over it, across, and down to their side, at one pace, there as the walk ends.
+    const home = { x: -nuzzleAt.x, y: -nuzzleAt.y };
+    expect(nuzzled?.acts?.[0]).toEqual({ kind: 'step', at: there, from: home });
+    const legs = (nuzzled?.acts ?? []).filter((act) => act.kind === 'go');
+    expect(legs.map((leg) => leg.to)).toEqual([
+      { x: home.x, y: expect.any(Number) as number },
+      { x: 0, y: expect.any(Number) as number },
+      { x: 0, y: 0 },
+    ]);
+    const over = legs[0]?.to?.y ?? 0;
+    expect(friendAt.y + nuzzleAt.y + over + 16).toBeLessThan(heroAt.y - signSize.height);
+    expect((legs.at(-1)?.at ?? 0) + (legs.at(-1)?.lasts ?? 0)).toBeCloseTo(by);
+    // By them, towards the monster, at their height as they lie, clear of them.
+    expect(friendAt.x + nuzzleAt.x).toBeGreaterThanOrEqual(heroAt.x + tile);
+    expect(friendAt.y + nuzzleAt.y).toBeGreaterThan(heroAt.y);
+    // It turns to the hero lying behind it, never to the monster, worried once it is there.
+    expect(nuzzled?.acts?.slice(-2)).toEqual([
+      { kind: 'turn', at: by, facing: 'left' },
+      { kind: 'cheer', at: by, repeat: nuzzling.every },
+    ]);
+    expect(nuzzled?.sign).toEqual({ sheet: 'worried', at: by });
     const standing = answerBeat(
       { ...startFight(3), health: 4, last: 'bumped' },
       startFight(3),
@@ -483,7 +500,7 @@ describe('the fight’s beats', () => {
     expect(standing.staging.companions).toBeUndefined();
     const walking = { kind: 'approach', at: 0, reach: 40, lasts: 15 } as const;
     expect(reached.pounce(lost, walking).staging.companions?.friend?.sign?.at).toBe(
-      lost.at + fall + down,
+      lost.at + fall + down + nuzzling.walk,
     );
     expect(reached.pounce(moment, walking).staging.companions).toBeUndefined();
   });
@@ -777,10 +794,14 @@ describe('the fight’s beats', () => {
     // as the blow comes, and back to its place a moment after.
     expect(firings.rescue(plain, 10, reveal, 108).staging.hero?.sign?.sheet).toBe('heart');
     const guarded = firings.guard(plain, 10, reveal, 108);
-    const [runs, back] = guarded.staging.companions?.friend?.acts ?? [];
-    expect(runs).toMatchObject({ kind: 'go', at: 10 + reveal - firing.run, lasts: firing.run });
-    expect(back).toMatchObject({ kind: 'go', to: { x: 0, y: 0 } });
-    expect(back?.at).toBeCloseTo(10 + reveal + firing.stays);
+    const legs = guarded.staging.companions?.friend?.acts ?? [];
+    // Out over the hero's head in three legs, there as the blow comes, and back the same way.
+    expect(legs).toHaveLength(6);
+    expect(legs[0]).toMatchObject({ kind: 'go', at: 10 + reveal - firing.run });
+    expect((legs[2]?.at ?? 0) + (legs[2]?.lasts ?? 0)).toBeCloseTo(10 + reveal);
+    expect(legs[0]?.to?.y).toBeLessThan(0);
+    expect(legs.at(-1)).toMatchObject({ kind: 'go', to: { x: 0, y: 0 } });
+    expect(legs[3]?.at).toBeCloseTo(10 + reveal + firing.stays);
     expect(guarded.cues).toContainEqual(expect.objectContaining({ sound: 'bark' }));
     // Struck at once, the help never comes before the beat begins.
     expect(firings.power(plain, 10, 0, 108).cues).toContainEqual({ sound: 'powerUp', after: 0 });
@@ -829,7 +850,10 @@ describe('the fight’s beats', () => {
     const gem = beat.staging.effects?.find((effect) => effect.sheet === 'gemGreen');
     expect(gem?.size).toBeUndefined();
     expect(gem?.x).toBeGreaterThanOrEqual(heroAt.x + 16);
-    expect((gem?.y ?? 0) + (gem?.height ?? 0)).toBeLessThanOrEqual(friendAt.y);
+    expect((gem?.y ?? 0) + (gem?.height ?? 0)).toBeLessThanOrEqual(heroAt.y + tile / 2);
+    // Gone before the dog sets out, so it never hides it on its way.
+    const setsOut = beat.staging.companions?.friend?.acts?.[0]?.at ?? 0;
+    expect((gem?.at ?? 0) + (gem?.lasts ?? 0)).toBeLessThanOrEqual(setsOut + 1e-9);
     expect(beat.cues).toContainEqual(expect.objectContaining({ sound: 'bark' }));
   });
 
@@ -841,7 +865,14 @@ describe('the fight’s beats', () => {
     expect(attacks.bumped(moment).staging.hero?.acts?.at(-1)?.kind).toBe('knocked');
     const resting = aftermath({ ...startFight(2), health: 0, outcome: 'lost' }, 5, [], 108);
     expect(resting.hero).toMatchObject({ acts: [{ kind: 'lie' }], sign: { sheet: 'sleepy' } });
-    expect(resting.companions?.friend).toMatchObject({ sign: { sheet: 'worried', at: 5 } });
+    expect(resting.companions?.friend).toMatchObject({
+      moved: nuzzleAt,
+      acts: [
+        { kind: 'turn', at: 5 },
+        { kind: 'cheer', at: 5 },
+      ],
+      sign: { sheet: 'worried', at: 5 },
+    });
     // Those waiting sit down to rest too, and get up again with the hero.
     const together = aftermath({ ...startFight(2), health: 0, outcome: 'lost' }, 5, ['bo'], 108);
     expect(together.bench?.bo?.acts).toEqual([{ kind: 'sit', at: Number.NEGATIVE_INFINITY }]);
@@ -991,7 +1022,7 @@ describe('the fight’s beats', () => {
     // At home: the dog stands on the hero's own ground between them and the monster, clear of
     // the hero, never over them as on their back.
     const home = firings.guard({ staging: {}, cues: [] }, 10, reveal, 108);
-    const spot = (home.staging.companions?.friend?.acts?.[0] as { to: { x: number; y: number } })
+    const spot = (home.staging.companions?.friend?.acts?.[2] as { to: { x: number; y: number } })
       .to;
     expect(friendAt.x + spot.x).toBeGreaterThan(heroAt.x + tile);
     expect(friendAt.y + spot.y).toBe(heroAt.y);
@@ -1014,7 +1045,7 @@ describe('the fight’s beats', () => {
     // Where the hero ran out, the dog runs there.
     const out = 30;
     const guarded = firings.guard({ staging: {}, cues: [] }, 10, reveal, 108, out);
-    expect(guarded.staging.companions?.friend?.acts?.[0]).toMatchObject({
+    expect(guarded.staging.companions?.friend?.acts?.[2]).toMatchObject({
       kind: 'go',
       to: { x: spot.x + out, y: spot.y },
     });
@@ -1027,9 +1058,9 @@ describe('the fight’s beats', () => {
   it('has the hero heave at the mill wheel with their weapon as the answer turns it', () => {
     const turned = attacks.wheel(moment, 2);
     const there = { x: atWheel.x - heroAt.x, y: atWheel.y - heroAt.y };
-    // Runs to the wheel as the answer is thought on, down past the friend dog and across,
-    // strikes it as it shows, and goes back the way they came.
-    const below = { x: 0, y: there.y };
+    // Runs to the wheel as the answer is thought on, down to the right between the dog's paws
+    // and the row of those waiting, strikes it as it shows, and goes back the way they came.
+    const below = { x: toWheel.x - heroAt.x, y: toWheel.y - heroAt.y };
     const back = moment.at + reveal + motionTokens.act.attack.seconds + moments.glint;
     const step = motionTokens.act.go.seconds / 2;
     expect(turned.staging.hero?.acts).toEqual([
@@ -1039,8 +1070,10 @@ describe('the fight’s beats', () => {
       { kind: 'go', at: back, from: there, to: below, lasts: step },
       { kind: 'go', at: back + step, from: below, to: { x: 0, y: 0 }, lasts: step },
     ]);
-    // Below the friend dog's feet, never on it.
+    // Below the friend dog's feet, never on it, and right of the row of those waiting.
     expect(atWheel.y).toBeGreaterThanOrEqual(friendAt.y + tile);
+    expect(toWheel.x).toBeGreaterThanOrEqual(heroAt.x + tile - 1);
+    expect(atWheel.x).toBeGreaterThanOrEqual((lineAt(3).at(-1)?.x ?? 0) + tile);
     // At the wheel's left, so the stroke meets its spokes.
     expect(atWheel.x + tile + motionTokens.act.attack.lunge).toBeGreaterThan(wheelAt.x);
     expect(turned.cues).toContainEqual({ sound: 'clang', after: reveal });
