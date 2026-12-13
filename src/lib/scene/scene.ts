@@ -37,9 +37,12 @@ export interface Thing {
   opacity?: number;
 }
 
-/** What a figure does once, from the moment `at`. */
+/**
+ * What a figure does once, from the moment `at`; or, as a `turn`, which way it faces from then
+ * on (`facing`), as an old woman turning from the tree to the heroes.
+ */
 export interface Act {
-  kind: keyof typeof motionTokens.act;
+  kind: keyof typeof motionTokens.act | 'turn';
   at: number;
   /**
    * How far a charge runs, in pixels, toward where the figure faces; for any other act, how
@@ -55,6 +58,8 @@ export interface Act {
   to?: { x: number; y: number };
   /** Done again every so many seconds, for good, as a hero cheering after a victory. */
   repeat?: number;
+  /** Which way a figure turning faces from then on. */
+  facing?: Facing;
 }
 
 /** A figure, drawn from a sprite sheet of 16-pixel frames, a column for each way it faces. */
@@ -81,7 +86,12 @@ export interface Figure {
   /** How many times its size it is drawn, a whole number, so every pixel stays sharp. */
   size?: number;
   /** A sign over its head, from a sheet of its own, shown for a while from `at`. */
-  sign?: { sheet: string; at: number };
+  sign?: Shown;
+  /**
+   * More signs, one after another, as a hero wondering and then glad: the latest begun shows,
+   * for its while, in place of any before it.
+   */
+  signs?: readonly Shown[];
   /** How many rows its walk has, if fewer than the pack's four, as the old woman's two. */
   walkRows?: number;
   /** What it holds out in its hand as it strikes, as a hero's weapon; only a 16-pixel figure. */
@@ -96,6 +106,12 @@ export interface Figure {
    * with its top left corner at `x`, `y` from the figure's own.
    */
   carried?: { sheet: string; width: number; height: number; x: number; y: number };
+}
+
+/** A sign shown over a figure's head: from which sheet, and from when. */
+export interface Shown {
+  sheet: string;
+  at: number;
 }
 
 /**
@@ -233,6 +249,22 @@ export function stageSize(scene: Scene): { width: number; height: number } {
 export function breathLift(seconds: number): number {
   const { every, lifted } = motionTokens.breath;
   return seconds % every < lifted ? 1 : 0;
+}
+
+/**
+ * A figure as it faces at a moment: the way it is set to face, or the way it last turned to,
+ * so what it holds, carries and shows over its head turn with it.
+ */
+export function facedAt(figure: Figure, seconds: number): Figure {
+  const turned = (figure.acts ?? []).reduce<Act | undefined>(
+    (latest, one) =>
+      one.kind === 'turn' && one.at <= seconds && (latest === undefined || one.at >= latest.at)
+        ? one
+        : latest,
+    undefined,
+  );
+  const facing = turned?.facing ?? figure.facing;
+  return facing === figure.facing ? figure : { ...figure, facing };
 }
 
 /** How far into an act or a sign the moment is, in seconds; below zero before it began. */
@@ -454,15 +486,22 @@ function frame(column: number, row: number): Cut {
  * going along with it as it moves across the stage (`along`, how far it has moved sideways).
  */
 function drawSign(figure: Figure, seconds: number, size: Cut, along: number): Draw | undefined {
-  if (!figure.sign) return undefined;
-  const into = since(seconds, figure.sign.at);
-  if (into < 0 || into >= motionTokens.sign.seconds) return undefined;
+  const shown = [...(figure.sign ? [figure.sign] : []), ...(figure.signs ?? [])].reduce<
+    Shown | undefined
+  >(
+    (latest, one) =>
+      one.at <= seconds && (latest === undefined || one.at >= latest.at) ? one : latest,
+    undefined,
+  );
+  if (!shown) return undefined;
+  const into = since(seconds, shown.at);
+  if (into >= motionTokens.sign.seconds) return undefined;
   const width = figure.big?.width ?? tile;
   const height = figure.big?.height ?? tile;
   // Over the head of a figure drawn larger, which grows up from its feet.
   const top = figure.y + height - height * (figure.size ?? 1);
   return {
-    sheet: figure.sign.sheet,
+    sheet: shown.sheet,
     cut: size,
     x: figure.x + along + Math.round((width - size.width) / 2),
     y: top - size.height - 1,
@@ -673,10 +712,10 @@ export function drawScene(scene: Scene, seconds: number, still = false): Draw[] 
       y: y * tile,
     })),
   );
-  const figures = scene.figures.map((figure) => ({
-    figure,
-    draw: drawFigure(figure, seconds, still),
-  }));
+  const figures = scene.figures.map((set) => {
+    const figure = facedAt(set, seconds);
+    return { figure, draw: drawFigure(figure, seconds, still) };
+  });
   const standing = [
     ...scene.things.map((thing) => ({
       draw: thing.size === undefined ? thing : { ...thing, grow: thing.size },

@@ -407,7 +407,7 @@ describe('Regnespil', () => {
     await saves.write(journeyKey, startJourney(3));
     await saves.write(filmKey, { film: '3/hund/film', shot: 3 });
     const { music } = open([adventurePlace]);
-    expect(await screen.findByText(/Men tre hunde vogter fyrtøjet/)).toBeInTheDocument();
+    expect(await screen.findByText(/Men tre hunde vogter det/)).toBeInTheDocument();
     expect(screen.queryByText('Kobberhunden')).not.toBeInTheDocument();
     expect(music.mock.calls).toEqual([[pieces.begins.url, pieces.begins.gain]]);
   });
