@@ -86,6 +86,11 @@ export interface Act {
   repeat?: number;
   /** Which way a figure turning faces from then on. */
   facing?: Facing;
+  /**
+   * How high a dive leaps, in pixels, if lower than its usual leap, as into a hole at a tree's
+   * foot, where a high leap would be seen against the trunk as climbing it.
+   */
+  height?: number;
 }
 
 /** A figure, drawn from a sprite sheet of 16-pixel frames, a column for each way it faces. */
@@ -111,6 +116,11 @@ export interface Figure {
   };
   /** How many times its size it is drawn, a whole number, so every pixel stays sharp. */
   size?: number;
+  /**
+   * How many times its size it is drawn from a moment on, about its feet, as a monster met on the
+   * map puffing up to the size its fight draws it.
+   */
+  grows?: { at: number; size: number };
   /** How much it shows, from 0 to 1, if toned down, as the monsters further off on the map. */
   opacity?: number;
   /** When it fades away, gone for good, as the monsters in sight of a meeting on the map. */
@@ -286,6 +296,11 @@ export interface Scene {
   /** Where the camera looks; the whole stage if not said. */
   camera?: Camera;
   light?: Light;
+  /**
+   * Whether the signs over heads shine through the light in their own colours, as a sleepy
+   * balloon by a campfire at night, which would sink grey into the dark.
+   */
+  signsShine?: boolean;
 }
 
 /** One image to draw: a cut of a sheet, at a place on the stage. */
@@ -332,6 +347,12 @@ export function facedAt(figure: Figure, seconds: number): Figure {
   const facing = turned?.facing ?? figure.facing;
   return facing === figure.facing ? figure : { ...figure, facing };
 }
+
+/** A figure as large as it has grown by the moment (`grows`). */
+const grownAt = (figure: Figure, seconds: number): Figure =>
+  figure.grows !== undefined && seconds >= figure.grows.at
+    ? { ...figure, size: figure.grows.size }
+    : figure;
 
 /** How far into an act or a sign the moment is, in seconds; below zero before it began. */
 const since = (seconds: number, at: number) => seconds - at;
@@ -581,7 +602,7 @@ function pose(figure: Figure, seconds: number, still: boolean): Draw | undefined
     const to = acting?.to ?? { x: 0, y: 0 };
     const flown = Math.min(1, into / out);
     x += Math.round(to.x * flown);
-    y += Math.round(to.y * flown - height * Math.sin(Math.PI * flown));
+    y += Math.round(to.y * flown - (acting?.height ?? height) * Math.sin(Math.PI * flown));
     // Landed, it drops into the hole from its feet up, and is gone.
     const left = into < out ? 1 : 1 - (into - out) / down;
     const shown = Math.round(tall * left);
@@ -978,7 +999,7 @@ export function drawScene(scene: Scene, seconds: number, still = false): Draw[] 
     })),
   );
   const figures = scene.figures.map((set) => {
-    const figure = facedAt(set, seconds);
+    const figure = grownAt(facedAt(set, seconds), seconds);
     return { figure, draw: drawFigure(figure, seconds, still) };
   });
   const effects = (scene.effects ?? []).filter((effect) => !still || effect.steady === true);
@@ -1023,12 +1044,14 @@ export function drawScene(scene: Scene, seconds: number, still = false): Draw[] 
           draw && rolling(figure, seconds) ? draw.y - figure.y : 0,
         ),
   );
+  const shown =
+    scene.signsShine === true ? signs.map((sign) => sign && { ...sign, glow: true }) : signs;
   const over = effects
     .filter((effect) => effect.foot === undefined)
     .map((effect) => drawEffect(effect, seconds, still));
   return [
     ...ground,
-    ...[...standing.map(({ draw }) => draw), ...signs, ...over].filter(
+    ...[...standing.map(({ draw }) => draw), ...shown, ...over].filter(
       (draw): draw is Draw => draw !== undefined,
     ),
   ].map((draw: Draw): Draw => {

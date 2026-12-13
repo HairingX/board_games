@@ -302,7 +302,8 @@ export const cards: Readonly<Record<Section, readonly Card[]>> = {
     },
   ],
   crystals: [
-    { rule: 'crystalsLater', until: crystalsFrom - 1, pictures: allGems },
+    // Before they come, the rock alone, locked, never gems the party has not met.
+    { rule: 'crystalsLater', until: crystalsFrom - 1, pictures: [rockArt, { sign: 'lock' }] },
     { rule: 'rock', from: crystalsFrom, pictures: [rockArt] },
     { rule: 'belt', from: crystalsFrom, pictures: allGems.slice(0, 3) },
     ...crystals.map((crystal): Card => ({

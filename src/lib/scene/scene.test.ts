@@ -365,6 +365,12 @@ describe('figures acting', () => {
     expect(drawn(dog)[1]).toMatchObject({ sheet: 'heart', y: 40 - 16 - signSize.height - 1 });
     expect(drawn({ ...dog, facing: 'right' })[0]?.flip).toBeUndefined();
     expect(drawn({ ...dog, facing: 'down' })[0]?.flip).toBeUndefined();
+    // Grown from a moment on, as a monster met on the map puffing up to its fight's size, its
+    // sign over its grown head.
+    const growing: Figure = { ...dog, size: 1, grows: { at: at + 1, size: 3 } };
+    expect(drawn(growing)[0]?.grow).toBeUndefined();
+    expect(drawn(growing, at + 1)[0]?.grow).toBe(3);
+    expect(drawn(growing, at + 1)[1]).toMatchObject({ y: 40 - 32 - signSize.height - 1 });
     // Spinning, it shows its other side: the sheet's own.
     const spinning = { ...dog, acts: [{ kind: 'spin', at }] } as const;
     const sides = Array.from(
@@ -418,6 +424,9 @@ describe('figures acting', () => {
     const diving = { acts: [{ kind: 'dive', at, to: { x: 18, y: -6 } }] } as const;
     const { out, height, down } = act.dive;
     expect(one(diving, at + out / 2)).toMatchObject({ x: 29, y: 17 - height });
+    // A lower leap where it is told.
+    const hop = { acts: [{ kind: 'dive', at, to: { x: 18, y: -6 }, height: 6 }] } as const;
+    expect(one(hop, at + out / 2)).toMatchObject({ x: 29, y: 11 });
     expect(one(diving, at + out + down / 2)).toMatchObject({ x: 38, y: 21, cut: { height: 8 } });
     expect(one(diving, at + out + down + eps)).toBeUndefined();
     expect(one(diving, at + 10)).toBeUndefined();
@@ -518,6 +527,33 @@ describe('figures acting', () => {
     expect(half?.y).toBe(20 - act.rebound.height);
     expect(one(bounced, at + act.rebound.seconds + eps)).toMatchObject({ x: 20, y: 20 });
     expect(one({ acts: [{ kind: 'rebound', at }] }, at + eps)?.x).toBe(20);
+  });
+
+  it('shows its sign shining through the light only where the scene says signs shine', () => {
+    const sleepy = {
+      sheet: 'hero',
+      x: 20,
+      y: 40,
+      facing: 'down',
+      doing: 'standing',
+      sign: { sheet: 'sleepy', at },
+    } as const;
+    const signOf = (signsShine?: boolean) =>
+      drawScene(
+        { ...scene, ground: [], things: [], figures: [sleepy], ...(signsShine && { signsShine }) },
+        at + eps,
+        true,
+      ).find((draw) => draw.sheet === 'sleepy');
+    expect(signOf(true)).toMatchObject({ glow: true });
+    expect(signOf()).not.toHaveProperty('glow');
+    // Its figure stays in the stage's light.
+    expect(
+      drawScene(
+        { ...scene, ground: [], things: [], figures: [sleepy], signsShine: true },
+        at,
+        true,
+      )[0],
+    ).not.toHaveProperty('glow');
   });
 
   it('shines through the stage’s light in its own colours when lit', () => {

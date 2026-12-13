@@ -448,5 +448,10 @@ describe('the pedlar’s shop on a phone of 375 by 667', () => {
       'rs-button rs-shop-action',
       'rs-button rs-shop-leave',
     ]);
+    // Narrow, its word kept clear over the button's dark lower bevel, never on its edge.
+    const css = readFileSync('src/games/regnespil/regnespil.css', 'utf8');
+    expect(/\.rs-shop-leave \{[^}]*\}/.exec(css)?.[0]).toContain(
+      'padding: var(--space-1) var(--space-3) var(--space-3);',
+    );
   });
 });

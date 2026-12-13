@@ -6,7 +6,7 @@ import { BarEnd, noBook, reading, RuleBook, WordsSwitch, type Book, type Reader 
 import { chapters } from './chapters';
 import { image, sections, type Reach } from './rules';
 import { clearingSheets } from './clearing';
-import { monsters } from './monsters';
+import { weaponPictures } from './art';
 
 const everywhere: Reach = { chapter: chapters.length, dog: true };
 const ida: Reader = { name: 'Ida', face: 'ida.png', on: false };
@@ -124,6 +124,11 @@ describe('the rule book', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Sådan spiller I' }));
     const book = screen.getByRole('dialog');
     fireEvent.click(within(book).getByRole('tab', { name: 'Butikken' }));
+    // Buying: coins for a ware, the price and the spear it buys.
+    expect(book.querySelector('.rs-art-buy > [data-icon="to"] + .rs-art-ware')).toHaveAttribute(
+      'src',
+      weaponPictures.spyd,
+    );
     const piles = book.querySelectorAll('.rs-art-savings .rs-art-pile');
     expect(Array.from(piles, (pile) => pile.children.length)).toEqual([1, 2, 3]);
     expect(book.querySelector('.rs-art-savings')?.textContent).not.toMatch(/\d/);
@@ -162,12 +167,18 @@ describe('the rule book', () => {
     // never three coins for one monster.
     const coins = card('Mønter');
     expect(coins.querySelectorAll('.rs-art-coins .rs-purse-coin')).toHaveLength(1);
-    expect(coins.querySelector('.rs-art-boss')).toHaveAttribute(
-      'src',
-      monsters.giantSlime.face.calm,
+    // The boss drawn whole from its sheet, never its face alone, which is one great eye.
+    expect(coins.querySelector<HTMLElement>('.rs-art-boss')?.style.backgroundImage).toContain(
+      clearingSheets.giantSlime,
     );
     expect(coins.querySelector('.rs-art-bag')).toHaveAttribute('src', clearingSheets.bag);
     fireEvent.click(within(book).getByRole('tab', { name: 'Kortet' }));
+    // The map's tab: the leader's pin on the road, upright, never a bar with a tip (a battery).
+    const tab = within(book).getByRole('tab', { name: 'Kortet' });
+    expect(
+      tab.querySelector('.rs-art-map-tab > .rs-art-pin + .rs-art-pin-tail + .rs-art-dots'),
+    ).not.toBeNull();
+    expect(tab.querySelector('.rs-art-arrow')).toBeNull();
     // A piece of the map: the pin, the white dots, and the gold marker over the monster.
     const road = card('Vælg en vej');
     expect(
@@ -210,6 +221,30 @@ describe('the rule book', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Sådan spiller I' }));
     expect(screen.getByText('Flere regler kommer, når I når længere.')).toBeInTheDocument();
     expect(screen.queryByRole('heading', { name: 'Hunden snuser' })).toBeNull();
+  });
+
+  it('shows a crystal or a treasure by what it does, and no gem before the party meets them', () => {
+    const { unmount } = render(<Bar />);
+    fireEvent.click(screen.getByRole('button', { name: 'Sådan spiller I' }));
+    fireEvent.click(screen.getByRole('tab', { name: 'Krystaller' }));
+    // In the first chapter, the rock alone, locked: never the four gems, one of them yellow.
+    const later = screen.getByRole('heading', { name: 'Krystaller', level: 3 }).closest('li');
+    expect(later?.querySelector('[data-icon="lock"]')).not.toBeNull();
+    expect(later?.querySelectorAll('img')).toHaveLength(1);
+    unmount();
+    // Met, each crystal's card shows what it does as its row at the rock does: the dog in front
+    // of the hero, the hearts filled, and the ward of the chapter's boss a piece fewer.
+    render(<Bar book={{ reach: { chapter: 2, dog: true } }} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Sådan spiller I' }));
+    fireEvent.click(screen.getByRole('tab', { name: 'Krystaller' }));
+    const card = (name: string) => screen.getByRole('heading', { name }).closest('li');
+    expect(card('Hundekrystallen')?.querySelector('[data-by="dog"]')).not.toBeNull();
+    expect(card('Redningskrystallen')?.querySelectorAll('.rs-shows-hearts')).toHaveLength(2);
+    expect(
+      card('Knusekrystallen')?.querySelector('.rs-card-shows .rs-art')?.getAttribute('style'),
+    ).toContain(clearingSheets.wheel);
+    fireEvent.click(screen.getByRole('tab', { name: 'Skatte' }));
+    expect(card('Skjoldamuletten')?.querySelector('[data-by="bubble"]')).not.toBeNull();
   });
 
   it('closes by its way back, its "?", Escape and the back gesture, "?" in focus again', () => {

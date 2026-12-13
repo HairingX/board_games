@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fakeSoundBrowser } from '../../../tests/audio';
 import { SoundEngine } from '../../lib/sound/engine';
 import { startJourney, stepAt, type Journey } from './journey';
-import { bracing, heroesAt, mapScene, markOver, walkSeconds } from './map';
+import { bracing, crystalMarkAt, heroesAt, mapScene, markOver, walkSeconds } from './map';
 import { monsters } from './monsters';
 import { voices } from '../../lib/sound/voices';
 import { motionTokens } from '../../ui/motion';
@@ -325,5 +325,31 @@ describe('JourneyMap', () => {
     );
     expect(container.querySelectorAll('.rs-map-crystal[data-away="true"]')).toHaveLength(1);
     expect(container.querySelectorAll('.rs-map-crystal[data-away="false"]')).toHaveLength(1);
+  });
+
+  it('keeps the crystal beside the monster met as it grows to its fight size', async () => {
+    const journey = {
+      ...startJourney(2, 2, 1),
+      at: 'rødder',
+      done: ['gang', 'rødder'],
+      scene: 'map' as const,
+    };
+    const { container } = open(journey);
+    const step = stepAt(journey, 'bæk');
+    const mark = () => container.querySelector<HTMLElement>('.rs-map-crystal[data-away="false"]');
+    const top = (met: boolean) =>
+      `calc(var(--px) * ${String(crystalMarkAt(step as Parameters<typeof crystalMarkAt>[0], met).y)})`;
+    // The snail is drawn at its own size on the map, and twice it in its fight.
+    expect(top(true)).not.toBe(top(false));
+    expect(mark()?.style.top).toBe(top(false));
+    fireEvent.click(
+      screen.getByRole('button', { name: /^Gå videre og kæmp mod .+, der har en krystal$/ }),
+    );
+    const walk = walkSeconds(heroesAt(stepAt(journey, 'rødder')), heroesAt(step));
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(walk * 1000 + 100);
+    });
+    expect(document.querySelector('.rs-map-view')).toHaveAttribute('data-meeting', 'true');
+    expect(mark()?.style.top).toBe(top(true));
   });
 });
