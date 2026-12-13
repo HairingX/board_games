@@ -99,8 +99,8 @@ const flowers = {
 
 /**
  * The meadow at the forest's edge, where the snake lives: light trees at the back, and
- * flowers all about, sunflowers, poppies and daisies, clear of the fight's places; no pale
- * daisy at the back, where the place is faded behind the actors and a pale one reads as a ghost.
+ * flowers all about, clear of the fight's places; no pale daisy, as the place is faded behind
+ * the actors and a pale one reads as a ghost (the map has its daisies).
  */
 const meadowThings: readonly Thing[] = [
   at('nature', lightTrees, -30, -24),
@@ -113,12 +113,12 @@ const meadowThings: readonly Thing[] = [
   at('nature', flowers.leaves, 104, 40),
   at('nature', flowers.fern, 128, 44),
   at('nature', flowers.sunflower, 140, 60),
-  at('nature', flowers.daisy, 4, 104),
-  at('nature', flowers.daisy, 30, 120),
+  at('nature', flowers.sunflower, 4, 104),
+  at('nature', flowers.sprig, 30, 120),
   at('nature', flowers.tuft, 52, 128),
   at('nature', flowers.tall, 72, 118),
   at('nature', flowers.sprig, 94, 128),
-  at('nature', flowers.daisy, 116, 126),
+  at('nature', flowers.tuft, 116, 126),
   at('nature', flowers.sunflower, 146, 108),
 ];
 
@@ -151,9 +151,9 @@ const pondThings: readonly Thing[] = [
   at('nature', roundTrees, 40, -34),
   at('nature', flowers.reeds, 92, 40),
   at('nature', flowers.sedge, 150, 46),
-  at('nature', flowers.daisy, 128, 118),
+  at('nature', flowers.sedge, 128, 118),
   at('nature', flowers.reeds, 30, 40),
-  at('nature', flowers.daisy, 6, 98),
+  at('nature', flowers.sprig, 6, 98),
   at('nature', flowers.sedge, 70, 124),
 ];
 

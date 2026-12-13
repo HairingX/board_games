@@ -1115,8 +1115,8 @@ game builds on them, and everything must stay smooth on a phone.
   stick flies free, high over the dog, landing on the ground past the wheel by its hind paws,
   clear of every head, never on the dog's head like a hat (`stickLands`); the gold hall's floor is dark cobbles
   so the gold dog stands out on it. The meadow's poppies, heart-shaped where hearts mean lives,
-  are daisies, none at the back of the stage, where the place is faded and a pale one read as a
-  ghost.
+  are daisies on the map, and none in a fight, where the place is faded behind the actors and a
+  pale one read as a ghost.
 - While a sum to attack is thought over, the monster walks slowly up to the hero, its life
   bar going with it, at the player's own pace (`pace.ts`: three times their usual time over
   their last five sums, and at least 15 seconds), as agreed. At Let and Mellem it roars

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { drawScene, signSize, stageSize, tile, viewCorner } from '../../lib/scene/scene';
-import { forest } from './forest';
+import { forest, forestPlaces } from './forest';
+import { natureCuts } from './tiles';
 import { motionTokens } from '../../ui/motion';
 import {
   backdrop,
@@ -89,6 +90,12 @@ import { dropsOf, rewards } from './battle';
 import { toHeroesOf } from './beats';
 
 describe('the clearing', () => {
+  it('stands no pale daisy in a forest fight, where the place is faded and one reads as a ghost', () => {
+    for (const place of Object.values(forestPlaces)) {
+      expect(place.things.filter((thing) => thing.cut === natureCuts.daisy)).toEqual([]);
+    }
+  });
+
   it('throws the films’ treat, the one picture of a treat, as the battle panel shows it', () => {
     expect(clearingSheets.treat).toBe(filmSheets.treat);
     expect(hud.treat).toBe(filmSheets.treat);
