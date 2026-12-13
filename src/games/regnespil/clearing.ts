@@ -58,7 +58,7 @@ import salamander from '../../../assets/ninja-adventure/Actor/Monster/Lizard2/Li
 import miner from '../../../assets/ninja-adventure/Actor/Monster/Mole2/Mole2.png';
 import axolot from '../../../assets/ninja-adventure/Actor/Monster/Axolot/SpriteSheet.png';
 import goldBat from '../../../assets/ninja-adventure/Actor/Monster/YellowsBat/SpriteSheet.png';
-import goldDog from '../../../assets/ninja-adventure/Actor/Animal/DogYellow/SpriteSheet.png';
+import goldDog from './drawn/dog-gold.png';
 import shadow from '../../../assets/ninja-adventure/Actor/Character/Shadow.png';
 import impact from './impact.png';
 import berries from './berries.png';

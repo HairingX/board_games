@@ -1453,11 +1453,12 @@
   animation: rs-pop var(--duration-reveal) var(--ease-spring) both;
 }
 
-/* The first hero's own face, whoever plays, as a picture in a box. */
-.rs-bubble-face {
+/* The first hero, whoever plays, as a picture in a box: the figure the stage shows, facing us. */
+.rs-bubble-hero {
   display: block;
   width: 100%;
   height: 100%;
+  background-repeat: no-repeat;
   image-rendering: pixelated;
 }
 
