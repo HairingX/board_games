@@ -196,3 +196,88 @@ describe('every film shot', () => {
     },
   );
 });
+
+/**
+ * Effects drawn over everyone that rightly pass over a face: a puff, splash, sparkle, glow, light
+ * or heart, gone in a moment; a prop flying past, as a treat tossed or a stick thrown; a sleeping
+ * shape's own glinting eyes;, the hole in the cave's roof the
+ * heroes fall from, and the stairs they come out of into the halls below.
+ */
+const passing = new Set([
+  'smoke',
+  'sparkle',
+  'splash',
+  'rays',
+  'glow',
+  'heart',
+  'fire',
+  'treat',
+  'stick',
+  'eyes',
+  'roofHole',
+  'stairsDown',
+]);
+
+/**
+ * Whose face in a shot lies under what stands in front of it, a tenth of a second apart: a thing
+ * or an effect standing nearer the front, or anything else solid drawn over the stage, as a bush;
+ * only faces on the stage, as one walking in from behind a tree at its edge is not hidden.
+ */
+/** Whether a figure has begun to dive into a hole, whose edge it goes under. */
+const diving = (figure: Figure, at: number) =>
+  (figure.acts ?? []).some((act) => act.kind === 'dive' && act.at <= at);
+
+function facesCovered(shot: Shot, party: readonly Hero[]): string[] {
+  const scene = shot.scene(100, party);
+  const stage = stageSize(scene);
+  const found = new Map<string, [number, number]>();
+  for (let step = 0; step <= Math.round(shot.seconds * 10); step += 1) {
+    const at = 100 + step / 10;
+    for (const figure of scene.figures) {
+      const body = drawScene(alone(scene, figure), at).find((draw) => draw.sheet === figure.sheet);
+      if (!body || diving(figure, at)) continue;
+      const whole = edgesOf(body);
+      const face = { ...whole, bottom: (whole.top + whole.bottom) / 2 };
+      if (face.left < 0 || face.right > stage.width) continue;
+      const foot = figure.y + (figure.big?.height ?? 16);
+      const drawn = drawScene(
+        {
+          ...scene,
+          ground: [],
+          figures: [],
+          things: scene.things.filter((thing) => (thing.foot ?? thing.y + thing.cut.height) > foot),
+          effects: (scene.effects ?? []).filter((effect) =>
+            effect.foot === undefined ? !passing.has(effect.sheet) : effect.foot > foot,
+          ),
+        },
+        at,
+      );
+      for (const over of drawn) {
+        if ((over.opacity ?? 1) > 0.5 && overlaps(edgesOf(over), face, 2)) {
+          const problem = `${figure.sheet}'s face under ${over.sheet}`;
+          const seen = found.get(problem);
+          found.set(problem, [seen?.[0] ?? at, at]);
+        }
+      }
+    }
+  }
+  return [...found].map(
+    ([problem, [from, to]]) => `${problem} ${(from - 100).toFixed(1)}–${(to - 100).toFixed(1)} s`,
+  );
+}
+
+describe('every film shot', () => {
+  it.each(Object.keys(films))(
+    'never hides a face in %s behind what stands in front of it',
+    (name) => {
+      const found = (films[name] ?? []).flatMap((shot, index) =>
+        parties.flatMap((party) =>
+          facesCovered(shot, party).map(
+            (problem) => `${name}[${String(index)}] ${String(party.length)}p ${problem}`,
+          ),
+        ),
+      );
+      expect(found).toEqual([]);
+    },
+  );
+});

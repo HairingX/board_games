@@ -3,6 +3,7 @@ import croneFace from '../../../assets/ninja-adventure/Actor/Character/OldWoman/
 import {
   drawScene,
   facedAt,
+  tile,
   stageSize,
   viewAt,
   viewCorner,
@@ -13,6 +14,7 @@ import {
 import {
   caveEpilogue,
   cavePrologue,
+  chestBeside,
   epilogue,
   falling,
   filmLength,
@@ -24,6 +26,7 @@ import {
   slidBack,
   restFilm,
   shownAfter,
+  sweep,
   takeIn,
   tumbledBack,
   washedAway,
@@ -99,8 +102,11 @@ describe('the films', () => {
       expect(filmLength(before)).toBeLessThan(55);
       expect(filmLength(after)).toBeLessThan(20);
     }
-    // A little longer than the others, as the heroes hold up the treasure they kept.
-    expect(filmLength(washedAway)).toBeLessThan(9);
+    // A little longer than the others: the mishap slow enough to see, and the heroes glad by the
+    // treasure they kept.
+    for (const back of [tumbledBack, washedAway, slidBack]) {
+      expect(filmLength(back)).toBeLessThan(12);
+    }
     // No shot is long enough to tire of.
     for (const shot of every) expect(shot.seconds).toBeLessThanOrEqual(10);
   });
@@ -354,8 +360,23 @@ describe('the films', () => {
   });
 
   it('film the second chapter in the cave at night, the silver dog playing with its stick and the gold dog', () => {
-    const cave = [...cavePrologue, ...caveEpilogue, ...washedAway];
+    const cave = [...cavePrologue, ...washedAway];
     expect(cave.map((shot) => shot.scene(100, ['Knight']).light)).toEqual(cave.map(() => 'night'));
+    // Once the silver dog is won, its hall is in the day's light, as its fight, so the dog is
+    // white as its portrait and never lavender.
+    for (const shot of [...caveEpilogue, goldPrologue[0] as Shot]) {
+      expect(shot.scene(100, ['Knight']).light).toBeUndefined();
+    }
+    // They fell through a hole in the roof: its daylight over where they land.
+    const landing = (cavePrologue[0] as Shot).scene(100, ['Knight']);
+    expect(landing.effects?.some((effect) => effect.sheet === 'roofHole')).toBe(true);
+    // The bat faces us, its wings flapping, never seen from the side, which read as a seal.
+    expect(
+      (cavePrologue[2] as Shot)
+        .scene(100, ['Knight'])
+        .figures.filter((figure) => figure.sheet === 'bat')
+        .map((figure) => figure.facing),
+    ).toEqual(['down', 'down']);
     // The bat hangs asleep under the roof until the bump wakes it.
     const bat = (cavePrologue[2] as Shot).scene(100, ['Knight']);
     expect(bat.figures.find((figure) => figure.sheet === 'bat')?.sign?.sheet).toBe('sleepy');
@@ -368,6 +389,13 @@ describe('the films', () => {
     expect(turning?.frames).toBe(wheelLook.spin);
     expect(turning?.lasts).toBe(Number.POSITIVE_INFINITY);
     expect(wheel.effects?.some((effect) => effect.sheet === 'ripples')).toBe(false);
+    // Water pours onto it from above, so it reads as a mill wheel and not a ship's wheel.
+    const pouring = wheel.effects?.filter((effect) => effect.sheet.startsWith('fall')) ?? [];
+    expect(pouring.length).toBeGreaterThan(0);
+    for (const water of pouring) {
+      expect(water.x).toBeGreaterThanOrEqual(turning?.x ?? 0);
+      expect(water.x + water.width).toBeLessThanOrEqual((turning?.x ?? 0) + (turning?.width ?? 0));
+    }
     const shape = wheel.figures.find((figure) => figure.sheet === 'silverDim');
     expect(shape).toBeTruthy();
     expect(wheel.effects?.some((effect) => effect.sheet === 'eyes' && effect.glow)).toBe(true);
@@ -380,6 +408,15 @@ describe('the films', () => {
     // The hero throws the stick, freed from the wheel in the fight, for the silver dog to fetch.
     const fetch = (caveEpilogue[0] as Shot).scene(100, ['Knight']);
     expect(fetch.effects?.some((effect) => effect.sheet === 'stick' && effect.arc)).toBe(true);
+    // It tumbles end over end as it flies, so it reads as a stick tossed and not a spear thrown.
+    const turns = new Set(
+      through(caveEpilogue[0] as Shot).flatMap((at) =>
+        drawScene(fetch, at)
+          .filter((draw) => draw.sheet === 'stick')
+          .map((draw) => draw.turn ?? 0),
+      ),
+    );
+    expect(turns.size).toBe(4);
   });
 
   it('film the third chapter in the deep halls, the silver dog staying home and the gold dog calm', () => {
@@ -442,20 +479,27 @@ describe('the films', () => {
     const party = ['Knight', 'Samurai', 'Monkey'] as const;
     const shot = washedAway[0] as Shot;
     const swept = shot.scene(100, party);
-    // A wall of falling water sweeps in, foaming, and leaves the floor flooded where they stood.
-    const wave = swept.effects?.filter((effect) => effect.sheet === 'fallMiddle' && effect.arc);
-    expect(wave).toHaveLength(12);
-    // A band at the heroes' height, about two fifths of the stage wide, never filling the stage.
-    const tops = (wave ?? []).map((effect) => effect.y);
-    expect(Math.min(...tops)).toBeGreaterThanOrEqual(48);
-    const lefts = (wave ?? []).map((effect) => effect.x);
-    expect(Math.max(...lefts) - Math.min(...lefts) + 16).toBe(64);
-    expect(wave?.every((effect) => effect.size === undefined)).toBe(true);
-    // The way flooded in rounded puddles of the waterfalls' blue, never the ripples' squares.
-    expect(swept.effects?.some((effect) => effect.sheet === 'flood')).toBe(true);
-    expect(swept.effects?.some((effect) => effect.sheet === 'ripples')).toBe(false);
-    const gone = drawScene(swept, 100 + shot.seconds);
-    for (const draw of gone.filter((one) => [...party, 'dog'].includes(one.sheet))) {
+    // Our own wave, curling over in foam, rolls in from the right slowly enough to be seen, and
+    // leaves the floor flooded in one wide pool where they stood, never long puddles like bones.
+    const wave = swept.effects?.filter((effect) => effect.sheet === 'wave') ?? [];
+    expect(wave).toHaveLength(1);
+    expect(sweep.seconds).toBeGreaterThanOrEqual(2);
+    expect(swept.effects?.filter((effect) => effect.sheet === 'flood')).toHaveLength(1);
+    expect(swept.effects?.some((effect) => effect.sheet === 'fallMiddle' && effect.arc)).toBe(
+      false,
+    );
+    // Each of them tumbles away just ahead of the wave's front, in sight, never under it.
+    const bodies = (at: number) =>
+      drawScene(swept, at).filter((one) => [...party, 'dog'].includes(one.sheet));
+    for (let at = 100; at <= 100 + shot.seconds; at += 0.1) {
+      const front = drawScene(swept, at).find((one) => one.sheet === 'wave');
+      if (!front) continue;
+      for (const body of bodies(at)) expect(body.x + body.cut.width).toBeLessThanOrEqual(front.x + 4);
+    }
+    // Rolling, they are seen to roll: turned while the wave carries them.
+    const rolled = through(shot).some((at) => bodies(at).some((one) => one.turn !== undefined));
+    expect(rolled).toBe(true);
+    for (const draw of bodies(100 + shot.seconds)) {
       expect(draw.x + draw.cut.width).toBeLessThanOrEqual(0);
     }
   });
@@ -465,29 +509,47 @@ describe('the films', () => {
     const shot = tumbledBack[0] as Shot;
     const scene = shot.scene(100, party);
     expect(scene.light).toBe('evening');
-    // The tree stands until it falls, then lies across the road for good.
-    const trees = (at: number) => drawScene(scene, at).filter((draw) => draw.sheet === 'nature');
-    const standing = trees(100.1).filter((draw) => draw.cut.x === 96 && draw.cut.y === 128);
-    expect(standing).toEqual([expect.not.objectContaining({ turn: -1 })]);
-    // It falls in a great cloud of dust, never drawn halfway over, which read as a green blob.
-    const toppling = trees(100 + falling.falls + 0.1).filter((draw) => draw.cut.x === 96);
-    expect(toppling).toEqual([]);
-    const dust = drawScene(scene, 100 + falling.falls + 0.1).filter((d) => d.sheet === 'smoke');
-    expect(dust.length).toBeGreaterThan(0);
-    // Fallen, it lies as logs across the road, as the map shows the road closed.
-    const logs = trees(100 + shot.seconds).filter(
-      (draw) => draw.cut.x === natureCuts.log.x && draw.cut.y === natureCuts.log.y,
+    // The old tree, as against the forest's own big trees standing still about the stage.
+    const standing = new Set(scene.things.map((thing) => `${String(thing.x)},${String(thing.y)}`));
+    const trees = (at: number) =>
+      drawScene(scene, at).filter(
+        (draw) =>
+          draw.sheet === 'nature' &&
+          draw.cut.x === natureCuts.bigTree.x &&
+          draw.cut.y === natureCuts.bigTree.y &&
+          !standing.has(`${String(draw.x)},${String(draw.y)}`),
+      );
+    // A big tree of the forest stands, shakes, tips over and falls, slowly enough to be seen,
+    // and lies across the way on its side for good, a tree and never blocks.
+    expect(trees(100.1)).toEqual([expect.not.objectContaining({ turn: -1 })]);
+    expect(falling.falls - falling.tips).toBeGreaterThanOrEqual(0.8);
+    const midway = trees(100 + (falling.tips + falling.falls) / 2);
+    expect(midway).toEqual([expect.objectContaining({ turn: -1 })]);
+    expect(trees(100 + shot.seconds)).toEqual([expect.objectContaining({ turn: -1 })]);
+    expect(
+      drawScene(scene, 100 + shot.seconds).filter((draw) => draw.cut === natureCuts.log),
+    ).toEqual([]);
+    // The heroes are seen rolling away down the hill for more than a moment, then are gone.
+    const rolling = through(shot).filter((at) =>
+      drawScene(scene, at).some(
+        (one) => [...party, 'dog'].includes(one.sheet) && one.turn !== undefined && one.x > -8,
+      ),
     );
-    expect(logs).toHaveLength(2);
-    // Rolled away down the hill, off the stage to the left.
+    expect(rolling.length).toBeGreaterThanOrEqual(10);
     for (const draw of drawScene(scene, 100 + shot.seconds).filter((one) =>
       [...party, 'dog'].includes(one.sheet),
     )) {
       expect(draw.x + draw.cut.width).toBeLessThanOrEqual(0);
     }
     const landed = tumbledBack[1] as Shot;
-    const back = drawScene(landed.scene(100, party), 100 + landed.seconds);
-    expect(back.filter((draw) => [...party, 'dog'].includes(draw.sheet))).toHaveLength(4);
+    const back = landed.scene(100, party);
+    expect(
+      drawScene(back, 100 + landed.seconds).filter((draw) =>
+        [...party, 'dog'].includes(draw.sheet),
+      ),
+    ).toHaveLength(4);
+    // Back at the fork, the same fallen tree lies across the way they went.
+    expect(back.effects?.filter((effect) => effect.turn === -1)).toHaveLength(1);
     expect(copperChapter.films.back).toBe(tumbledBack);
     expect(silverChapter.films.back).toBe(washedAway);
   });
@@ -518,7 +580,8 @@ describe('the films', () => {
       expect(100 + (wake as Shot).seconds - Math.max(...fills)).toBeGreaterThanOrEqual(takeIn);
       expect(new Set(row.map((effect) => effect.y)).size).toBe(1);
     }
-    expect(restFilm(lands.forest.camp)[0]?.scene(100, ['Knight']).light).toBe('night');
+    // In the dead of night, darker than any other film's night.
+    expect(restFilm(lands.forest.camp)[0]?.scene(100, ['Knight']).light).toBe('midnight');
     // The heroes wake in the morning: in the land's own light, the moon gone, the fire low.
     const [night, morning] = restFilm(lands.forest.camp).map((shot) => shot.scene(100, ['Knight']));
     expect(night?.effects?.some((effect) => effect.sheet === 'moon')).toBe(true);
@@ -531,14 +594,20 @@ describe('the films', () => {
     expect((dog?.x ?? 0) + (dog?.big?.width ?? 0)).toBeLessThan(fire?.x ?? 0);
   });
 
-  it('end every road sent back at the fork, the first hero holding the treasure kept up', () => {
+  it('end every road sent back at the fork, the treasure kept standing open by the first hero', () => {
     for (const film of [tumbledBack, washedAway, slidBack]) {
       const last = film.at(-1) as Shot;
       const scene = last.scene(100, ['Knight', 'Samurai']);
       const chest = scene.effects?.find((effect) => effect.sheet === 'bigChest');
       const first = scene.figures[0] as Figure;
-      expect(chest?.x).toBe(first.x);
-      expect((chest?.y ?? 0) + (chest?.height ?? 0)).toBeLessThan(first.y);
+      // On the ground at the first hero's side, never over a head, where it read as a hat.
+      expect(chest).toMatchObject(chestBeside(first));
+      expect((chest?.y ?? 0) + (chest?.height ?? 0)).toBeGreaterThan(first.y + tile / 2);
+      expect(chest?.float).toBeUndefined();
+      // No dust or splash hides them as they come back.
+      expect(scene.effects?.some((effect) => ['smoke', 'splash'].includes(effect.sheet))).toBe(
+        false,
+      );
       // Long enough to take in, with its jingle.
       const shows = (chest?.at ?? 100) - 100;
       expect(last.seconds - shows).toBeGreaterThanOrEqual(takeIn);
