@@ -7,7 +7,7 @@ import { SoundEngine } from '../../lib/sound/engine';
 import { lands } from './lands';
 import { motionTokens } from '../../ui/motion';
 import { Chest, pictureSizes, risingSeconds } from './Chest';
-import { CrystalShows, storyScale, TreasureShows } from './Shows';
+import { CrystalShows, storyLength, TreasureShows } from './Shows';
 import { dogs } from './companions';
 import { ChooseOne, chosenFor, wholeSide } from './ChooseOne';
 import { sounds } from './sounds';
@@ -41,6 +41,19 @@ async function tapOpen(name: string) {
   await act(async () => {
     await vi.advanceTimersByTimeAsync(risingSeconds(3) * 1000);
   });
+}
+
+/**
+ * A story's length at its least scale, three: a length in pixels, or one the story's scale
+ * multiplies (`storyLength`, the weapon's whole times more).
+ */
+function atLeast(length: string): number {
+  const at = length.replaceAll('var(--story-scale, 3)', '3');
+  const scaled = /^calc\(\(?(\d+)(?: ([+-]) (-?\d+))?\)? \* (-?\d+)px\)$/.exec(at);
+  if (scaled === null) return parseFloat(at);
+  const [, base, sign, more, pixels] = scaled;
+  const times = Number(base) + (sign === '-' ? -1 : 1) * Number(more ?? 0);
+  return times * Number(pixels);
 }
 
 describe('Chest', () => {
@@ -133,19 +146,26 @@ describe('Chest', () => {
       treasurePictures.powerRing,
       treasurePictures.guardCharm,
     ]);
-    // As large as a story's figures beside it.
+    // As large as a story's figures beside it, at each scale the chooser's room allows: the
+    // least on a low phone, a whole time larger with each step (`--story-scale`).
     const side = wholeSide(pictureSizes.treasure);
     expect(side).toBe(48);
+    expect(container.querySelector('.rs-choices li')).toHaveStyle({
+      '--picture-side-3': '48px',
+      '--picture-side-4': '64px',
+      '--picture-side-5': '80px',
+    });
+    // Each flies at the very size its row draws it, as measured there (64 px here).
     expect(flights[1]).toHaveStyle({
-      width: `${String(side)}px`,
-      height: `${String(side)}px`,
+      width: '64px',
+      height: '64px',
       '--from-x': '86px',
       '--from-y': '-70px',
-      '--from-scale': String(64 / side),
+      '--from-scale': '1',
     });
-    expect(container.querySelector('.rs-choice-picture')).toHaveStyle({
-      width: `${String(side)}px`,
-    });
+    expect(container.querySelector('.rs-choice-picture')?.getAttribute('style')).toContain(
+      'width: var(--picture-side);',
+    );
     expect(screen.getByRole('heading', { name: 'Vælg én skat' })).toBeInTheDocument();
     // Whose turn it is to choose, by their hero's face.
     expect(screen.getByRole('img', { name: 'Ida vælger' })).toHaveAttribute('src', 'ida.png');
@@ -408,12 +428,21 @@ describe('Chest', () => {
     // heart back at their head; no arrow between.
     const amulet = container.querySelector('.rs-story') as HTMLElement;
     expect(amulet.querySelector('[data-icon="to"]')).toBeNull();
-    expect(amulet.querySelector('.rs-shows-flag + .rs-shows-mended .rs-shows-hero')).toHaveStyle({
-      backgroundPosition: `${String(-3 * 16 * storyScale.figure)}px 0`,
-    });
+    expect(
+      amulet
+        .querySelector('.rs-shows-flag + .rs-shows-mended .rs-shows-hero')
+        ?.getAttribute('style'),
+    ).toContain(`background-position: ${storyLength(-3 * 16)} 0;`);
   });
 
   it('flies a picture with no place seen over the chest from the chest itself', () => {
+    vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (
+      this: Element,
+    ) {
+      return this.matches('.rs-choice-picture')
+        ? new DOMRect(0, 0, 64, 64)
+        : new DOMRect(0, 0, 0, 0);
+    });
     const { container } = render(
       <ChooseOne
         title="Vælg én skat"
@@ -436,9 +465,7 @@ describe('Chest', () => {
       />,
     );
     const flight = container.querySelector<HTMLElement>('.rs-flight');
-    expect(flight?.style.getPropertyValue('--from-scale')).toBe(
-      String(128 / wholeSide({ art: 16, room: 64 })),
-    );
+    expect(flight?.style.getPropertyValue('--from-scale')).toBe('2');
   });
 
   it('draws every figure of a story large, never a small sign beside the words', () => {
@@ -463,14 +490,39 @@ describe('Chest', () => {
       expect(drawn.length).toBeGreaterThan(5);
       for (const one of drawn) {
         expect(
-          Math.max(parseFloat(one.style.width), parseFloat(one.style.height)),
+          Math.max(atLeast(one.style.width), atLeast(one.style.height)),
         ).toBeGreaterThanOrEqual(least);
       }
       container.remove();
     }
     const css = readFileSync('src/games/regnespil/regnespil.css', 'utf8');
-    expect(/\.rs-shows-hearts \.fight-heart \{[^}]*\}/.exec(css)?.[0]).toContain('--heart: 32px;');
+    expect(/\.rs-shows-hearts \.fight-heart \{[^}]*\}/.exec(css)?.[0]).toContain(
+      '--heart: calc((var(--story-scale, 3) - 1) * 16px);',
+    );
     expect(/\.rs-shows-foe \{[^}]*\}/.exec(css)?.[0]).toMatch(/width: (3[2-9]|[4-9]\d)px;/);
+  });
+
+  it('draws a story a whole time larger where the chooser has the room', () => {
+    // The chooser is a container (`choose`), and its height sets the story's scale: three on a
+    // low phone, four and five on taller ones, never on a compact chooser.
+    const css = readFileSync('src/games/regnespil/regnespil.css', 'utf8');
+    expect(/\.rs-choose \{[^}]*\}/.exec(css)?.[0]).toContain('container: choose / size;');
+    for (const [height, scale] of [
+      [600, 4],
+      [720, 5],
+    ] as const) {
+      const rule = new RegExp(
+        `@container choose \\(min-height: ${String(height)}px\\) \\{[^@]*--story-scale: ${String(scale)};[^@]*--picture-side: var\\(--picture-side-${String(scale)}\\);`,
+      );
+      expect(css).toMatch(rule);
+    }
+    const { container } = render(<CrystalShows crystal="guard" weapon="kølle" hero="Knight" />);
+    // Every figure follows the scale: a hero three times its 16 pixels at the least, its frame
+    // a whole number of figures along its sheet.
+    expect(container.querySelector('.rs-shows-hero')?.getAttribute('style')).toContain(
+      'width: calc(var(--story-scale, 3) * 16px);',
+    );
+    expect(storyLength(24, true)).toBe('calc((var(--story-scale, 3) - 1) * 24px)');
   });
 
   it('shows the red crystal as the chooser’s hero given two hearts back, in one picture', () => {
@@ -492,7 +544,7 @@ describe('Chest', () => {
     );
   });
 
-  it('shows the purple crystal as the warded monster ahead, its ward breaking, in one picture', () => {
+  it('shows the purple crystal as the ward of the monster ahead breaking, alone and large', () => {
     const { container } = render(
       <>
         <span data-testid="wheel">
@@ -506,20 +558,18 @@ describe('Chest', () => {
         </span>
       </>,
     );
-    // The silver dog standing, three times its size, as a hooded face read; then its mill wheel,
-    // large, a notch on, its stick flying free of it with the white star where it broke out:
-    // never the wheel before and after side by side, which looked the same, nor a count.
+    // One moment, the whole story: the silver dog's mill wheel, large, a notch on, its stick
+    // flying free of it with the white star where it broke out; never the monster beside it,
+    // which a child could not tie to the ward, the wheel before and after, nor a count.
     const wheel = screen.getByTestId('wheel');
-    expect(wheel.querySelector('.rs-shows-figure')?.getAttribute('style')).toContain(
-      clearingSheets.silverDog,
-    );
-    expect(wheel.querySelector('.rs-shows-figure')).toHaveStyle({ width: '54px', height: '48px' });
+    expect(wheel.querySelector('.rs-shows-figure, .rs-shows-foe')).toBeNull();
     expect(wheel.querySelectorAll('.rs-shows-ward')).toHaveLength(1);
     expect(wheel.querySelector('[data-icon="to"]')).toBeNull();
     expect(wheel.querySelector('.rs-shows-ward > .rs-art')?.getAttribute('style')).toContain(
       clearingSheets.wheel,
     );
-    // At one and a half times its size on a phone of two pixels to the CSS px: three of them.
+    // At one and a half times its size on a phone of two pixels to the CSS px: three of them,
+    // the story's whole height.
     expect(wheel.querySelector('.rs-shows-ward > .rs-art')).toHaveStyle({
       width: '60px',
       height: '45px',
@@ -530,28 +580,23 @@ describe('Chest', () => {
     // Twice the wheel's own stick, wholly past the wheel's rim.
     expect(stick).toHaveStyle({ width: '48px', height: '36px' });
     expect(parseFloat(stick?.style.left ?? '0')).toBeGreaterThanOrEqual(60 - 9);
-    expect(wheel.querySelector('.rs-shows-burst .rs-art')?.getAttribute('style')).toContain(
-      clearingSheets.impact,
-    );
+    // The star where it broke out.
+    const star = wheel.querySelector<HTMLElement>('.rs-shows-burst .rs-art');
+    expect(star?.getAttribute('style')).toContain(clearingSheets.impact);
+    expect(star).toHaveStyle({ width: '24px', height: '24px' });
     expect(wheel).not.toHaveTextContent('−1');
     // The gold dog's lanterns: one burning, twice its size, filling the story.
     const lanterns = screen.getByTestId('lights').querySelectorAll('.rs-art');
     expect(lanterns).toHaveLength(1);
     expect(lanterns[0]).toHaveStyle({ width: '32px', height: '48px' });
     expect(screen.getByTestId('lights').querySelector('.rs-shows-burst')).toBeNull();
-    // With no monster known, the giant slime's face and its dome of goo, never the heroes' shield.
+    // With no monster known, the giant slime's dome of goo, never the heroes' shield.
     const none = screen.getByTestId('none');
-    expect(none.querySelector('img')).toHaveAttribute('src', monsters.giantSlime.face.calm);
+    expect(none.querySelector('img')).toBeNull();
     const dome = none.querySelector('.rs-art')?.getAttribute('style');
     expect(dome).toContain(clearingSheets.gooDome);
     expect(dome).not.toContain(hud.guard);
     expect(container.querySelector('.rs-life-piece')).toBeNull();
-    // A monster drawn at a tile's size, as the slime, is shown by its face.
-    const { container: small } = render(
-      <CrystalShows crystal="breaker" weapon="kølle" hero="Knight" boss="slime" />,
-    );
-    expect(small.querySelector('img')).toHaveAttribute('src', monsters.slime.face.calm);
-    expect(small.querySelector('.rs-shows-figure')).toBeNull();
   });
 
   it('shows the green crystal as the friend dog in front of the hero, taking the blow', () => {
@@ -565,9 +610,9 @@ describe('Chest', () => {
     expect(stopped?.querySelector('.rs-shows-dog')?.getAttribute('style')).toContain(
       clearingSheets[dogs.copper.sheet as keyof typeof clearingSheets],
     );
-    expect(stopped?.querySelector('.rs-shows-hero')).toHaveStyle({
-      backgroundPosition: `${String(-2 * 16 * storyScale.figure)}px 0`,
-    });
+    expect(stopped?.querySelector('.rs-shows-hero')?.getAttribute('style')).toContain(
+      `background-position: ${storyLength(-2 * 16)} 0;`,
+    );
     // The cross slime whose blow it is, in one picture with them, never a blob of goo flying,
     // which read as the slime throwing a jewel at the dog, nor speed lines to read.
     expect(container.querySelector('.rs-shows-foe + .rs-shows-stopped')).toHaveAttribute(

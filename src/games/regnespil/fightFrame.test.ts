@@ -35,13 +35,14 @@ import {
   framing,
   handOver,
   afterHanding,
+  handingStands,
   heldWeapons,
+  heroAt,
   inwardFor,
   purseHeight,
   purseReach,
   purseTop,
-  spotsClearOf,
-  flagBox,
+  victorySpots,
   swellShift,
   swellSize,
   underPlates,
@@ -106,10 +107,14 @@ function prepare({ foe, players, friend, reward }: Setup) {
   const middle = foeFocus(figure);
   const befriends = monster.befriends ?? false;
   const toHeroes = toHeroesOf(figure, inward);
-  const spots = spotsClearOf(befriends ? figure : {}, befriends ? toHeroes : 0, [
-    ...(befriends ? [] : [flagBox(middle)]),
-    ...(guarding.keep ?? []),
-  ]);
+  const spots = victorySpots(
+    figure,
+    befriends,
+    toHeroes,
+    middle,
+    guarding.keep ?? [],
+    seated.map((one) => one.pet),
+  );
   const drops = dropsOf(players, reward);
   const won = victoryView(
     { ...figure, bush: monster.plan.bush },
@@ -170,6 +175,8 @@ interface Stretch {
   purses?: number;
   /** Whether the victory is over a monster won over, which stays by the heroes. */
   won?: boolean;
+  /** When the turn passes in it, if it does, as the heroes change places. */
+  handed?: number;
 }
 
 /** The scene the fight's screen draws, for a staging, a party and the fight as shown. */
@@ -570,6 +577,7 @@ function timeline(scenario: Scenario, players: number): Stretch[] {
     from: at,
     to: at + 3,
     playing: true,
+    ...(players === 1 ? {} : { handed: at }),
   });
   return stretches;
 }
@@ -735,16 +743,50 @@ const moments = (stretch: Stretch) =>
     (_, step) => stretch.from + step / 10,
   );
 
-/** Whose turn it is: shown by a ring under the feet of the hero in front, and by no other. */
+/** The place in front, where the hero whose turn it is stands to face the monster. */
+const frontPlace: Edges = {
+  left: heroAt.x,
+  top: heroAt.y,
+  right: heroAt.x + tile,
+  bottom: heroAt.y + tile,
+};
+
+/** Whether a figure stands in the place in front: over half of it. */
+const inFront = (one: Seen) => overlapOf(one.body, frontPlace) > (tile * tile) / 2;
+
+/**
+ * Whose turn it is: shown by a ring under the feet of the hero in front, and by no other; as the
+ * turn passes, under no one until the next stands in the place in front, and the name over
+ * their head only then (`handingStands`); and never two heroes in the place in front at once.
+ */
 function turnProblems(stretches: readonly Stretch[], found: Found): void {
   for (const stretch of stretches) {
     if (!stretch.playing) continue;
     for (const at of moments(stretch)) {
       const draws = drawScene(stretch.scene, at);
       const rings = draws.filter((draw) => draw.sheet.startsWith('turnRing'));
-      const front = figuresAt(stretch.scene, at).find(
-        (one) => one.figure.sheet === stretch.party.front,
-      );
+      const seen = figuresAt(stretch.scene, at);
+      const front = seen.find((one) => one.figure.sheet === stretch.party.front);
+      const there = seen.filter((one) => one.figure.sheet in heroSheets && inFront(one));
+      if (there.length > 1) {
+        found.add(`${stretch.name}: ${String(there.length)} heroes in the place in front`, at);
+      }
+      // At the very moment the next arrives, either is right.
+      const arrives = stretch.handed === undefined ? undefined : stretch.handed + handingStands;
+      if (arrives !== undefined && Math.abs(at - arrives) < 0.05) continue;
+      if (arrives !== undefined && at < arrives + 0.5) {
+        // The name comes over the head of the next as they stand in front, never before; and
+        // until then the ring is under no one.
+        const stands = front !== undefined && Math.abs(front.body.left - heroAt.x) < 1;
+        if (stands !== at > arrives) {
+          found.add(`${stretch.name}: the name over one not in the place in front`, at);
+        }
+        if (!stands) {
+          if (rings.length > 0)
+            found.add(`${stretch.name}: the ring before the next is in front`, at);
+          continue;
+        }
+      }
       // Knocked over, lying or flying, the hero's ring waits on the ground till they stand.
       if (rings.length === 0 && (front === undefined || front.lying)) continue;
       if (rings.length !== 1) {
@@ -923,9 +965,11 @@ function headProblems(stretches: readonly Stretch[], found: Found, foeSheets: Se
       );
       for (const one of now) {
         for (const other of now) {
-          // A pet comes out from behind its own hero, as it is theirs.
-          if (one === other || petsOf.get(one.who) === other.who) continue;
-          if (petsOf.get(other.who) === one.who) continue;
+          // A pet comes out from behind its own hero as the turn passes, as it is theirs; at a
+          // victory every pet comes out beside its hero, on no one's head, not even theirs.
+          if (one === other) continue;
+          const own = petsOf.get(one.who) === other.who || petsOf.get(other.who) === one.who;
+          if (own && stretch.victory !== true) continue;
           const hops = other.body.top < (standing.get(other.who) ?? other.body).top;
           const below = hops ? (standing.get(other.who) ?? other.body) : other.body;
           const third = (below.bottom - below.top) / 3;
@@ -1080,17 +1124,7 @@ function plateProblems(
   players: number,
 ): void {
   const duelZoom = frameAt((stretches[0] as Stretch).scene, start, scale).zoom;
-  const kept = new Set([
-    'flag',
-    'coin',
-    'coinBag',
-    'gooDome',
-    'heart',
-    'bag',
-    'bubble',
-    'counter',
-    'cross',
-  ]);
+  const kept = new Set(['flag', 'coin', 'coinBag', 'gooDome', 'heart', 'bag', 'bubble', 'cross']);
   for (const stretch of stretches) {
     for (const at of moments(stretch)) {
       const purses = at >= (stretch.purses ?? Number.POSITIVE_INFINITY);

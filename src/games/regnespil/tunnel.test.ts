@@ -401,7 +401,9 @@ describe('the spark tunnel', () => {
         });
       }
       const ys = [...rows.keys()].sort((a, b) => a - b);
-      if (ys.length > 1) expect((ys[1] as number) - (ys[0] as number)).toBeGreaterThanOrEqual(20);
+      // The row behind a whole head higher, so every hero is seen whole, never a heap.
+      if (ys.length > 1)
+        expect((ys[1] as number) - (ys[0] as number)).toBeGreaterThanOrEqual(16 * partySize);
       // The front row the first two, in seat order.
       expect(party.heroes[0]?.y).toBe(Math.max(...ys));
       // The dog in front of them, its feet before theirs and before the near wall's rocks.
@@ -409,6 +411,13 @@ describe('the spark tunnel', () => {
       expect(party.dog.y + dogs.copper.big.height).toBeGreaterThan(feet);
       expect(party.dog.y + dogs.copper.big.height).toBeLessThanOrEqual(112);
       expect(party.dog.x).toBeGreaterThanOrEqual(right);
+      // Never over anyone's legs: at most the empty edge of its frame by a body's side.
+      for (const hero of party.heroes.filter((one) => one.y === Math.max(...ys))) {
+        const over =
+          Math.min(body(hero).right, party.dog.x + dogs.copper.big.width) -
+          Math.max(body(hero).left, party.dog.x);
+        expect(over).toBeLessThanOrEqual(2);
+      }
       // The sparks set out over their heads: drawn 28 across there, their foot over them.
       const top = Math.min(...party.heroes.map((hero) => drawn(hero).top));
       expect(party.over.y).toBe(top - overHeads);

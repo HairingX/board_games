@@ -135,21 +135,25 @@ export const shelfAt = (index: number): { x: number; y: number } => ({
 /**
  * Where the party stands at the end, beside the jar, in the stage's pixels: every player's hero
  * drawn twice their size (`partySize`), as the jar is, so they are never small beside it; the
- * first two side by side in front, the others a step behind, a little over, so each face is seen
- * over the heads in front, all between the jar and the jars filled before; the copper dog in front
- * of them, at their feet; and where this game's sparks fly into the jar from: over the heroes'
- * heads, so a spark drawn large as it sets out never covers a hero. Each place is a hero's frame
- * as the stage draws it before it is enlarged about its feet.
+ * first two side by side in front, their feet on the jar's floor, and the others a whole head
+ * higher behind them, between them, so every hero is seen whole and four read as four, never a
+ * heap; all between the jar and the jars filled before; the copper dog in front of them, at their
+ * feet, between the two in front or, with one, beside them, never over anyone's legs; and where
+ * this game's sparks fly into the jar from: over the heroes' heads, so a spark drawn large as it
+ * sets out never covers a hero. Each place is a hero's frame as the stage draws it before it is
+ * enlarged about its feet.
  */
 export const partySize = 2;
 const partyRows = {
-  front: { y: 86, xs: [92, 122] },
-  back: { y: 64, xs: [98, 126] },
-  one: 108,
-  middle: 108,
+  front: { y: 92, xs: [88, 126] },
+  back: { y: 58, xs: [96, 124] },
+  one: 118,
+  middle: 106,
 } as const;
 /** How far in front of the front row's feet the dog's feet are, before the near wall's rocks. */
-const dogBefore = 8;
+const dogBefore = 4;
+/** Where the dog stands beside one hero alone: between them and the jar. */
+const dogBeside = 92;
 /**
  * How far over the heroes' heads the sparks set out, in pixels: a spark in the jar, seven
  * pixels drawn twice the jar's size as it sets out, is 28 across, so its foot is still over them.
@@ -176,7 +180,7 @@ export function partyAt(count: number): {
   return {
     heroes,
     dog: {
-      x: middle - Math.floor(dogs.copper.big.width / 2),
+      x: count === 1 ? dogBeside : middle - Math.floor(dogs.copper.big.width / 2),
       y: front.y + tile - dogs.copper.big.height + dogBefore,
     },
     over: { x: middle - 4, y: top - overHeads },

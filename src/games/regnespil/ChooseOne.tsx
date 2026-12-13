@@ -12,6 +12,7 @@ import { sound as defaultSound, type SoundEngine } from '../../lib/sound/engine'
 import { useMoreBelow } from '../../ui/useMoreBelow';
 import { Hand } from './Hand';
 import { PixelIcon } from './PixelIcon';
+import { storyScale } from './Shows';
 import { sounds } from './sounds';
 import { text } from './text';
 import './regnespil.css';
@@ -106,6 +107,9 @@ export function wholeSide(
   return (Math.max(pixels, Math.floor((room * pixels) / art)) * art) / pixels;
 }
 
+/** The scales a story is drawn at, as the chooser's room allows (`--story-scale`). */
+export const storyScales = [3, 4, 5] as const;
+
 /** How long the one chosen is shown, before the game goes on, in seconds. */
 export const chosenFor = 1.4;
 
@@ -184,7 +188,7 @@ export function ChooseOne<Id extends string>({
       pictures.current.slice(0, choices.length).map((picture, index) => {
         const box = (picture as HTMLImageElement).getBoundingClientRect();
         const end = middleOf(box);
-        const side = wholeSide((choices[index] as Choice<Id>).size);
+        const side = box.width;
         const hovered = risen.pictures[index] ?? risen.source;
         const start = middleOf(hovered);
         return {
@@ -272,7 +276,13 @@ export function ChooseOne<Id extends string>({
               style={
                 {
                   '--index': String(index),
-                  '--picture-side': `${String(wholeSide(choice.size))}px`,
+                  // The picture's side at each of the story's scales, the chooser's room choosing.
+                  ...Object.fromEntries(
+                    storyScales.map((scale) => [
+                      `--picture-side-${String(scale)}`,
+                      `${String(wholeSide({ ...choice.size, room: (choice.size.room * scale) / storyScale.figure }))}px`,
+                    ]),
+                  ),
                 } as CSSProperties
               }
             >
@@ -296,7 +306,7 @@ export function ChooseOne<Id extends string>({
                     src={choice.picture}
                     alt=""
                     className="rs-choice-picture"
-                    style={{ width: wholeSide(choice.size), height: wholeSide(choice.size) }}
+                    style={{ width: 'var(--picture-side)', height: 'var(--picture-side)' }}
                   />
                   <span className="rs-choice-shows" aria-hidden="true">
                     {choice.shows}

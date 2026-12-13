@@ -36,7 +36,6 @@ import { image } from './rules';
 import {
   bracing,
   crystalArt,
-  crystalLyingAt,
   crystalMarkAt,
   hasFoe,
   heroesAt,
@@ -280,10 +279,9 @@ export function JourneyMap({
           {
             ...crystalMarkAt(step, met),
             away: meets && walk.to !== id,
-            // Met, its cross sign shows over its head in its place, one sign at a time, and the
-            // crystal lies at its feet, so it stays in sight with the monster.
+            // Met, it stays beside its head as it grows, its cross sign over it, so the crystal
+            // is the one picture of what it will leave, on the map and in its fight.
             met,
-            lying: crystalLyingAt(step),
           },
         ]
       : [];
@@ -318,23 +316,6 @@ export function JourneyMap({
           />
         </span>
       ))}
-      {carriers
-        .filter((mark) => mark.met)
-        .map((mark) => (
-          <img
-            key="lying"
-            src={crystalArt.mark.picture}
-            alt=""
-            aria-hidden="true"
-            className="rs-map-crystal-lying"
-            style={{
-              left: px(mark.lying.x),
-              top: px(mark.lying.y),
-              width: px(crystalArt.mark.size),
-              height: px(crystalArt.mark.size),
-            }}
-          />
-        ))}
       <span
         // Placed anew as the heroes set out, so it goes with them.
         key={walk?.to ?? journey.at}
