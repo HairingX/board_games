@@ -723,6 +723,26 @@ describe('the fight’s beats', () => {
     );
   });
 
+  it('fires the red and the yellow crystal over the hero they help, never over the monster', () => {
+    const fight = startFight(4);
+    const ways = { strike: 'charge', evasion: 'leap' } as const;
+    const struck = { ...fight, last: 'struck', fired: ['power'] } as const;
+    const gemOver = (beat: Beat, sheet: string) =>
+      beat.staging.effects?.find((effect) => effect.sheet === sheet);
+    // Run out to the monster, the gem is over the back of the hero's head, clear of the monster.
+    const ran = heroAt.x + duel(moment.inward).hero;
+    const power = gemOver(answerBeat(struck, fight, moment, ways, []), 'gemYellow');
+    expect((power?.x ?? 0) + (power?.width ?? 0)).toBeLessThanOrEqual(ran + 16);
+    expect(power?.x).toBeLessThan(ran + 8);
+    // One who shoots from home has it over their head there.
+    const shooting = { ...moment, weapon: 'bue' } as const;
+    const shot = gemOver(answerBeat(struck, fight, shooting, ways, []), 'gemYellow');
+    expect(shot?.x).toBeLessThan(heroAt.x + 16);
+    const bumped = { ...fight, health: 2, last: 'bumped', fired: ['rescue'] } as const;
+    const rescue = gemOver(answerBeat(bumped, fight, { ...moment, far: true }, ways, []), 'gemRed');
+    expect(rescue?.x).toBeLessThan(ran + 8);
+  });
+
   it('lets the friend dog take a blow with the green crystal, with no charm’s glow', () => {
     const fight = { ...startFight(4), threat: true };
     const ways = { strike: 'spit', evasion: 'sink' } as const;

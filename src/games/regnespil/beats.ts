@@ -1360,6 +1360,9 @@ export function answerBeat(
   warded: Warded = (at, _, left) => attacks.shielded(at, left === 0),
 ): Beat {
   const lands = blowLands(next, before, moment);
+  // A stroke helped by a crystal is struck where the hero ran to, unless they shoot from home.
+  const striking = next.last === 'struck' || next.last === 'smashed';
+  const out = striking && !shotOf(moment) ? lengths(moment).hero : lands.out;
   return fired(
     comforted(
       playedBeat(next, before, moment, ways, drops, befriends, warded),
@@ -1371,7 +1374,7 @@ export function answerBeat(
     moment.at,
     lands.after,
     moment.middle,
-    lands.out,
+    out,
   );
 }
 
@@ -1477,6 +1480,12 @@ export const firing = { glow: 0.5, run: 0.35, stays: 0.6 } as const;
 const over = (place: { x: number; y: number }) => ({ x: place.x + 8, y: place.y - 12 });
 
 /**
+ * Where a crystal fires for a hero who ran out to the monster: over the back of their head,
+ * away from the monster beside them, so it is never taken for the monster's.
+ */
+const behind = (place: { x: number; y: number }) => ({ x: place.x - 2, y: place.y - 12 });
+
+/**
  * Where the green crystal fires: beside the hero's head, on the side the friend dog leaps to,
  * clear of the hero, the dog and the red crystal over the hero, should both fire at once.
  */
@@ -1494,7 +1503,8 @@ export const firings: Readonly<
   /** Red: the gem bursts over the hero as the blow lands, and hearts rise as two come back. */
   rescue: (beat, at, after, _, out = 0) => {
     const helped = at + after;
-    const gem = over({ x: heroAt.x + out, y: heroAt.y });
+    const hero = { x: heroAt.x + out, y: heroAt.y };
+    const gem = out === 0 ? over(hero) : behind(hero);
     return {
       staging: {
         ...beat.staging,
@@ -1507,15 +1517,20 @@ export const firings: Readonly<
       cues: [...beat.cues, sound('powerUp', after + firing.glow)],
     };
   },
-  /** Yellow: the gem glows over the monster as the hero runs at it, breaking as the stroke lands. */
-  power: (beat, at, after, middle) => {
+  /**
+   * Yellow: the gem glows over the hero as the stroke lands, where they ran to (`out`), over the
+   * back of their head, and breaks; never over the monster, whose prize it would seem.
+   */
+  power: (beat, at, after, _, out = 0) => {
     const lit = Math.max(0, after - firing.glow);
+    const hero = { x: heroAt.x + out, y: heroAt.y };
+    const gem = out === 0 ? over(hero) : behind(hero);
     return {
       staging: {
         ...beat.staging,
         effects: [
           ...(beat.staging.effects ?? []),
-          ...gemBurst(gemOf.power, at + lit, firing.glow, middle, slimeAt.y - 8),
+          ...gemBurst(gemOf.power, at + lit, firing.glow, gem.x, gem.y),
         ],
       },
       cues: [...beat.cues, sound('powerUp', lit)],
