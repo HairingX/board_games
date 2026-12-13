@@ -159,8 +159,9 @@ game builds on them, and everything must stay smooth on a phone.
   unused number. A card whose question changes is taken out and added as a new card; the
   numbers taken out are listed in `retired` and never used again. Only a correction of wording
   keeps the number.
-- When every chosen card has been talked about, the end screen suggests a new round some time
-  later, as answers change over time, and "Bland og start en ny runde" reshuffles.
+- When every chosen card has been talked about, the end screen, under the game's own rings,
+  suggests a new round some time later, as answers change over time, and "Bland og start en ny
+  runde" reshuffles.
 - Progress is saved the moment a card is turned: the card face up, the cards talked about, the
   cards put off, the shuffled order, the chosen categories and the order mode (Blandet, or Let
   til dyb). Reopened, the game offers "Fortsæt hvor I slap" or "Start forfra", which asks first.
@@ -223,7 +224,12 @@ game builds on them, and everything must stay smooth on a phone.
   itself, where a finger lands (`laneHeight`; the roll steps down to 64 px on a low play area
   to make room for it). A lane
   under 320 px wide marks a natural in its head by the star alone, so the group's name stays
-  whole.
+  whole. Advantage's two pills lie side by side beside a lane's dice, each a tile a finger's
+  room high with its arrow over its word (`pillWide`), the dice giving way to them, never the
+  pills to the dice (one above the other, they had shrunk to 22 px in a low tray); on the
+  lowest play area, under 620 px (375 × 667 installed), the roll steps down to 56 px and the
+  line of the total to 40 px, so four lanes lie whole. Its smallest words, a natural's and a group's
+  die's number on the setup, keep `--text-least`.
   Each die wears its group's icon on its shoulder. Under the tray, one group's sum or word, or
   the groups' sum written out with their chips ("I alt [Skade] + [Ild] = 18").
 - Rolling again, as the owner decided for every game: a tap marks a die (lifted, a dashed ring,
@@ -268,9 +274,12 @@ game builds on them, and everything must stay smooth on a phone.
   over a sliding window of three: with five or six players, or more than six lives, the lives
   are "♥ 5" under each name, as Yatzy shows points, the faces smaller; only seven or more,
   whose names one line cannot hold, go compact: two rows of faces, lives a number in a heart
-  at the face's top corner (a "–" for those out) (`stripMode`), each name at the least size
-  (`--text-least`, 12 px) and one too long for its seat on two balanced lines, never cut
-  ("Sofie / Marie"). The winner's face wears a crown in place of the cup.
+  at the face's top corner (a "–" for those out) (`stripMode`), whether the app counts lives
+  or not, each name at the least size (`--text-least`, 12 px). The winner's face wears a crown
+  in place of the cup. In every game's strip (`src/ui/TurnStrip.css`) a name keeps two
+  balanced lines, broken where the language allows and else anywhere, so a long one
+  ("Sofie-Marie", "Alexander") is never cut; both lines are kept for every seat, a short name
+  centred in them, so the strip never grows or jumps when a long name sits down.
 - Before the game (`MeyerSetup.tsx`): the seats moved with arrows, the first marked
   "Begynder" with the cup; "Appen tæller liv" and how many each (six, as a die has, one to
   nine); and the house rules, folded to one line naming those on, as switches with icons, defaulting as the owner chose and Danish
@@ -295,7 +304,8 @@ game builds on them, and everything must stay smooth on a phone.
   looked and got less than was said, and will not lie, shakes again unseen and passes it on
   (the tile beside the hand-over); a round's first cup has nothing to beat, so it is only handed over. Shaking unseen at
   once, without looking first, stays on the cup passed on, as the owner chose to keep it. While looking, the holder can cover the dice again ("Skjul") before laying
-  the phone down; opened again, a shaken cup stands closed with "Kig" on the table.
+  the phone down; opened again, a shaken cup stands closed with "Kig" on the table. On a low
+  table the dice keep room under them for their name, and lie beside "Skjul", never under it.
 - Lifted: the dice large on the baize, named, "Rystet af …", and, where a Meyer costs two, a
   quiet "Der blev sagt Meyer" check on the table (folded into a square in its corner only on a
   table under 270 px high, too low for the dice beside it, so the dice keep their size, the
@@ -345,7 +355,9 @@ game builds on them, and everything must stay smooth on a phone.
   through where it would be lost), so it is never taken for points written. The rule keeps its
   full length. Every box keeps 44 px to the finger on each phone from 360 px wide: Yatzy steps
   to its low layout at a play area under 701 px, a little sooner than the other games, and
-  with five or six under 620 px (375 × 667 installed) the strip closes up to 66 px. Up to
+  with five or six under 665 px the strip and the dice's felt close up together to the 160 px
+  they had while a name kept one line. On the whole card, each name keeps two lines, three
+  where six share a narrow card. Up to
   six players sit in one row of the strip, never
   Meyer's two; with motion reduced the hand-over still waits, as the wait is for a second tap.
   The whole card is a sheet over the game
@@ -483,7 +495,10 @@ game builds on them, and everything must stay smooth on a phone.
   question, choice, verdict, open answer, the whole car's card asked and shown (Gæt tallet,
   Alle gætter, Hurtigst) and level example in the card of every phone the quiz is made for,
   from 360 px wide, installed and in the browser (`cards` in `fit.ts`, the card's rooms as the
-  phones' safe areas and bars leave them), with the bundled fonts' advance widths
+  phones' safe areas and bars leave them), and the whole car's card on 375 × 667 and 375 × 812
+  installed too (`kept`), where it once scrolled under its faces to mark, which close up on a
+  play area under 665 px, still 44 px to the finger, each name on two lines as in the strip,
+  with the bundled fonts' advance widths
   (`widths.json`, made once from the font files; `fit.ts`, whose measures of the card are taken
   from the built app and must be measured again when the card's layout changes), and fails
   anything that does not fit, so the writer shortens it. The card's type steps a little smaller
@@ -1668,7 +1683,8 @@ game builds on them, and everything must stay smooth on a phone.
   the art and sound), and beta. Children never see the settings.
 - A family of more than four (`crowded` in `src/family/family.ts`) is shown three to a row of
   smaller tiles on "Hvem spiller?" and "Hvem er med?", so all nine of a large family fit the
-  first screen of "Hvem er med?" on a 393 px phone, a long name on two lines rather than cut.
+  first screen of "Hvem er med?" on a 393 px phone, a long name on two lines rather than cut;
+  ten or more four to a row, so a family of ten fits under the start screen's hand of cards.
 - Before a game, "Hvem er med?" (`src/family/ChoosePlayers.tsx`) chooses its players from the
   family, without codes, within the game's `players.min` and `players.max`; someone new can be
   added there, but a child can add only children, so no one gets a grown-up's profile that way.

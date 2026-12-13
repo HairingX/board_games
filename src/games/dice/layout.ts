@@ -24,11 +24,6 @@ export interface Layout {
    * rows the width holds, and the tray scrolls, a safety net only.
    */
   scrolls: boolean;
-  /**
-   * The room each advantage pill has to the finger, one above the other beside a lane's dice:
-   * `touch` where the tray lets the lane grow for them, else half the dice's room.
-   */
-  pill: number;
 }
 
 /** The smallest a die is drawn, and the largest in lanes. */
@@ -38,14 +33,17 @@ const largest = 104;
 export const touch = 44;
 /**
  * The lane's head (shorter when compact), the rule above a lane, the advantage pills beside the
- * dice, and the total after them. A compact head keeps half a finger's room above and below it,
- * free of the dice, as its words and its "Slå" reach `touch`.
+ * dice, side by side, each a finger's room high and as wide as its arrow's word, with the space
+ * between and before them (Dice.css, `.dice-edges`), and the total after them. A compact head
+ * keeps half a finger's room above and below it, free of the dice, as its words and its "Slå"
+ * reach `touch`.
  */
 const head = 32;
 const compactHead = 20;
 const headRoom = (touch - compactHead) / 2;
 const laneRule = 5;
-const pillsWide = 98;
+export const pillWide = 54;
+const pillsWide = 2 * pillWide + 4 + 8;
 const totalWide = 72;
 /** The two pills in a row under one group's dice, and the space above them. */
 const pillsRow = touch + 12;
@@ -67,12 +65,12 @@ export function slotsOf(group: Group): number {
 /** How far a die smaller than a finger reaches below itself to it (Dice.css, `.dice-die`). */
 export const reachBelow = (die: number) => Math.max(0, touch - die);
 
-/** Where a lane lies among the lanes, and the advantage pills beside its dice, if any. */
+/** Where a lane lies among the lanes, and whether the advantage pills lie beside its dice. */
 export interface Place {
   first: boolean;
   last: boolean;
-  /** Each pill's room to the finger, one above the other; none without advantage. */
-  pill: number | null;
+  /** Advantage's two pills, side by side, each a finger's room high. */
+  pills: boolean;
 }
 
 /**
@@ -84,7 +82,7 @@ export interface Place {
  */
 export function laneHeight(rows: number, die: number, compact: boolean, place: Place): number {
   const above = place.first ? 0 : laneRule;
-  const pills = place.pill === null ? 0 : place.pill * 2;
+  const pills = place.pills ? touch : 0;
   if (compact) {
     const reach = reachBelow(die);
     const dice = rows * die + (rows - 1) * Math.max(10, reach) + (place.last ? 0 : reach);
@@ -95,16 +93,12 @@ export function laneHeight(rows: number, die: number, compact: boolean, place: P
   return above + head + 6 + Math.max(dice, pills) + 6;
 }
 
-/**
- * The largest dice that let these lanes fit, normal or compact, the advantage pills each with a
- * finger's room, or sharing the dice's.
- */
+/** The largest dice that let these lanes fit, normal or compact. */
 function lanes(
   groups: readonly Group[],
   width: number,
   height: number,
   compact: boolean,
-  roomyPills: boolean,
 ): Layout & { fits: boolean } {
   const available = width - 8 - (compact ? 76 : totalWide);
   /** How many dice each lane's row holds at a size, by the width. */
@@ -116,19 +110,18 @@ function lanes(
     const gap = gapFor(die);
     const perRow = rowsAt(die, gap);
     const rows = groups.map((g, at) => Math.ceil(slotsOf(g) / (perRow[at] as number)));
-    const pill = pillRoom(die, roomyPills);
     const tall = rows.reduce(
       (sum, count, at) =>
         sum +
         laneHeight(count, die, compact, {
           first: at === 0,
           last: at === groups.length - 1,
-          pill: (groups[at] as Group).advantage ? pill : null,
+          pills: (groups[at] as Group).advantage,
         }),
       0,
     );
     if (tall <= height) {
-      return { die, gap, single: false, compact, perRow, scrolls: false, pill, fits: true };
+      return { die, gap, single: false, compact, perRow, scrolls: false, fits: true };
     }
   }
   const gap = gapFor(smallest);
@@ -139,14 +132,8 @@ function lanes(
     compact,
     perRow: rowsAt(smallest, gap),
     scrolls: true,
-    pill: pillRoom(smallest, roomyPills),
     fits: false,
   };
-}
-
-/** Each advantage pill's room beside a lane's dice: a finger's, or half what the dice reach. */
-function pillRoom(die: number, roomy: boolean): number {
-  return roomy ? touch : Math.floor(Math.max(die, touch) / 2);
 }
 
 /** How a set's dice lie in a tray of this size. */
@@ -191,17 +178,11 @@ export function layout(groups: readonly Group[], width: number, height: number):
       compact: false,
       perRow: [Math.ceil(count / rows)],
       scrolls: false,
-      pill: touch,
     };
   }
-  // The pills keep a finger's room each wherever the tray lets their lane grow for them.
-  const choose = (roomy: boolean) => {
-    const normal = lanes(groups, width, height, false, roomy);
-    const compact = lanes(groups, width, height, true, roomy);
-    return normal.fits && (normal.die >= 56 || compact.die <= normal.die) ? normal : compact;
-  };
-  const roomy = choose(true);
-  const pick = roomy.fits ? roomy : choose(false);
+  const normal = lanes(groups, width, height, false);
+  const compact = lanes(groups, width, height, true);
+  const pick = normal.fits && (normal.die >= 56 || compact.die <= normal.die) ? normal : compact;
   return {
     die: pick.die,
     gap: pick.gap,
@@ -209,6 +190,5 @@ export function layout(groups: readonly Group[], width: number, height: number):
     compact: pick.compact,
     perRow: pick.perRow,
     scrolls: pick.scrolls,
-    pill: pick.pill,
   };
 }

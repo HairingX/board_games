@@ -93,36 +93,38 @@
   min-height: 82px;
 }
 
-/* The players round the table, with their marks for this game; only the turn is marked. */
+/*
+ * The players round the table, with their marks for this game; only the turn is marked. A seat
+ * stacks its face, two lines for the name and the marks: 3 + 28 + 2 × 14 + 19 + 2 in the strip's
+ * 90 px, less its frame of 4 and its border.
+ */
 .turn-play-strip .turn-strip {
   height: 100%;
-}
-
-.turn-play-strip .turn-seat {
-  gap: 1px;
-  padding: var(--space-1) 2px 5px;
-}
-
-/* Many players: the strip's own frame and gaps narrower, so each seat has room for its marks. */
-.turn-play[data-many='true'] .turn-play-strip .turn-strip {
-  gap: var(--space-1);
   padding: var(--space-1);
 }
 
+.turn-play-strip .turn-seat {
+  gap: 0;
+  padding: 3px 2px 2px;
+}
+
+/* Many players: the strip's gaps narrower, so each seat has room for its marks. */
+.turn-play[data-many='true'] .turn-play-strip .turn-strip {
+  gap: var(--space-1);
+}
+
 .turn-play-strip .avatar {
-  width: 30px;
-  height: 30px;
-  font-size: 0.95rem;
+  width: 28px;
+  height: 28px;
+  font-size: 0.85rem;
+}
+
+.turn-play-strip .turn-seat-name {
+  line-height: 14px;
 }
 
 .turn-play-strip .turn-seat[data-active='true'] .avatar {
   box-shadow: 0 0 0 1.5px var(--game-accent);
-}
-
-.turn-play[data-many='true'] .turn-play-strip .avatar {
-  width: 28px;
-  height: 28px;
-  font-size: 0.85rem;
 }
 
 .turn-play[data-many='true'] .turn-play-strip .turn-seat-name {
@@ -255,20 +257,36 @@
     gap: var(--space-2);
   }
 
-  /* Five or six: a little more room for the strip, as each seat stacks face, name and marks. */
+  /*
+   * Five or six: a little more room for the strip, as each seat stacks face, name and marks:
+   * 2 + 22 + 2 × 13 + 17 + 1 in its 76 px, less its frame of 3 and its border.
+   */
   .turn-play[data-many='true'] {
     grid-template-rows: auto 76px minmax(0, 1fr) 84px;
+  }
+
+  .turn-play[data-many='true'] .turn-play-strip .turn-strip {
+    padding: 3px;
+  }
+
+  .turn-play[data-many='true'] .turn-play-strip .turn-seat {
+    padding: 2px 2px 1px;
+  }
+
+  .turn-play[data-many='true'] .turn-play-strip .turn-seat-name,
+  .turn-play[data-many='true'] .turn-play-strip .turn-seat[data-active='true'] .turn-seat-name {
+    line-height: 13px;
   }
 
   /* Up to four: the face beside the name, and the marks under both. */
   .turn-play:not([data-many='true']) .turn-play-strip .turn-strip {
     gap: var(--space-1);
-    padding: var(--space-1);
   }
 
+  /* The name's two lines beside the face, its words from the face's side. */
   .turn-play:not([data-many='true']) .turn-play-strip .turn-seat {
     grid-template-columns: auto minmax(0, 1fr);
-    grid-template-rows: 24px 17px;
+    grid-template-rows: 28px 17px;
     column-gap: 6px;
     row-gap: 1px;
     align-content: center;
@@ -282,16 +300,23 @@
     justify-content: start;
   }
 
-  .turn-play-strip .avatar,
-  .turn-play[data-many='true'] .turn-play-strip .avatar {
+  .turn-play:not([data-many='true']) .turn-play-strip .turn-seat-name {
+    text-align: start;
+  }
+
+  .turn-play-strip .avatar {
     width: 24px;
     height: 24px;
     font-size: 0.75rem;
   }
 
+  .turn-play[data-many='true'] .turn-play-strip .avatar {
+    width: 22px;
+    height: 22px;
+  }
+
   .turn-play-strip .turn-seat-name,
   .turn-play-strip .turn-seat[data-active='true'] .turn-seat-name {
-    min-height: 0;
     font-size: 12px;
     line-height: 14px;
   }

@@ -145,6 +145,7 @@
 
 /* The wide button: the one thing to do, in the game's colour. */
 .turn-wide {
+  container: turn-wide / inline-size;
   gap: 10px;
   color: var(--on-game);
   background: var(--game);
@@ -201,6 +202,21 @@
   justify-items: start;
   min-width: 0;
   max-width: 100%;
+}
+
+/* The words start where the line under them does, whether on one line or two. */
+.turn-wide-two .turn-wide-words {
+  text-align: start;
+}
+
+/*
+ * Beside the next player's face, on a narrow phone (the 360 px Galaxy S24), the words a step
+ * smaller, so "Næste ord" keeps one line over "Idas tur".
+ */
+@container turn-wide (max-width: 230px) {
+  .turn-wide-inner:has(.turn-wide-who) .turn-wide-words {
+    font-size: 20px;
+  }
 }
 
 /* The line under: one line, or two for a long answer, never cut mid-line. */

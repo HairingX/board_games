@@ -396,6 +396,23 @@ describe('MeyerTable', () => {
     expect(within(strip()).getByLabelText('Mor, ude')).toBeInTheDocument();
   });
 
+  it('keeps two rows of faces for seven players or more when the app counts no lives', () => {
+    // Without lives the strip was one row's height, its two rows of seven running out of it.
+    const many = [
+      ...family,
+      { ...far, id: 'a', name: 'Anna' },
+      { ...far, id: 'b', name: 'Bjørn' },
+      { ...far, id: 'c', name: 'Carl' },
+      { ...far, id: 'd', name: 'Dorte' },
+    ];
+    const { container } = open(begin(newGame(seatsOf(many), null)), false, many);
+    expect(container.querySelector('.meyer-play')).toHaveAttribute('data-strip', 'compact');
+    expect(container.querySelector('.turn-strip')).toHaveAttribute('data-compact', 'true');
+    expect(container.querySelector('.meyer-count')).toBeNull();
+    const few = open(begin(newGame(seats, null)), false);
+    expect(few.container.querySelector('.meyer-play')).toHaveAttribute('data-strip', 'plain');
+  });
+
   it('shows the dice at once with reduced motion, and lets a shake end in peace if left', async () => {
     const { unmount } = open(begin(newGame(seats)), true);
     click('Ryst bægeret');

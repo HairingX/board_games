@@ -216,8 +216,11 @@
   text-align: center;
 }
 
+/* The game's own rings, drawn in its accent, as every emblem is, never an emoji. */
 .pk-done-icon {
-  font-size: 4rem;
+  display: grid;
+  place-items: center;
+  color: var(--game-accent);
 }
 
 .pk-done h2 {

@@ -10,6 +10,7 @@ import {
   openFits,
   questionHeight,
   questionLines,
+  sharedCards,
   sharedHeight,
   unknownIn,
   verdictHeight,
@@ -260,7 +261,7 @@ describe('the questions on the card of every phone the quiz is made for', () => 
     // "Hurtigst" asks it without its choices, at a question's size, in the card's whole room.
     for (const question of all) {
       if (question.kind !== 'valg' || question.alone !== true) continue;
-      for (const card of cards) {
+      for (const card of sharedCards) {
         expect(
           questionLines(question.question, card),
           `${question.question} (${card.phone})`,
@@ -279,7 +280,7 @@ describe('the questions on the card of every phone the quiz is made for', () => 
         continue;
       }
       const also = question.also === undefined ? '' : text.da.also(question.also);
-      for (const card of cards)
+      for (const card of sharedCards)
         expect(answerFits(question.answer, also, card), `${question.answer} (${card.phone})`).toBe(
           true,
         );
@@ -324,7 +325,7 @@ describe('the questions on the card of every phone the quiz is made for', () => 
             : question.also === undefined
               ? ''
               : words.also(question.also);
-        for (const card of cards) {
+        for (const card of sharedCards) {
           const height = sharedHeight(
             question.question,
             shown,
