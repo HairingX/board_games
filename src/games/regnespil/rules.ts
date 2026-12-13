@@ -18,7 +18,7 @@ import { petFaces } from './pets';
 import type { PixelIconName } from './PixelIcon';
 import { foundFrom, treasurePictures, treasures, type Treasure } from './treasures';
 import type { Verdict } from './tasks';
-import { jarPicture, lighterPictures } from './tunnel';
+import { jarPicture } from './tunnel';
 import { wards, type Ward } from './wards';
 import { weapons } from './weapons';
 import rocket from './rocket.png';
@@ -63,14 +63,21 @@ export interface Cutting {
 }
 
 /**
- * A picture the game itself draws, not one of the pack's: an answer button as it waits, the
- * map's gold marker over a road's white dots, the pips over the map, the combo's weapons,
- * coins piling up, the big button with a coin, the fuse's cord, a level one easier, an empty belt,
- * and the spark the heroes catch.
+ * A picture the game itself draws, not one of the pack's, each saying its rule on its own: the
+ * right one of three answers picked and the monster losing a life; the three answers in their
+ * colours; a piece of the map, the leader's pin on a road of white dots to the gold marker over
+ * a monster, and the same small for the tab; a monster beaten and its coins, large; the players
+ * numbered in turn; the pips over the map, the combo's weapons, coins piling up, the big button
+ * with a coin; the fuse's cord with its flame burning towards the rocket; a level one easier,
+ * an empty belt, and the spark the heroes catch.
  */
 export type Drawn =
-  | 'answer'
+  | 'solve'
+  | 'verdicts'
+  | 'road'
   | 'marker'
+  | 'coins'
+  | 'turns'
   | 'pips'
   | 'combo'
   | 'savings'
@@ -159,13 +166,7 @@ export type Card = ({ rule: RuleId } | { treasure: Treasure } | { crystal: Cryst
 
 export const image = (src: string, scale = 1): Art => ({ image: src, scale });
 
-/** The pack's coin, its first frame, and the chest, closed. */
-const coin: Art = {
-  sheet: clearingSheets.coin,
-  size: { width: 40, height: 10 },
-  cut: { x: 0, y: 0, width: 10, height: 10 },
-  scale: 2,
-};
+/** The chest, closed. */
 export const chestArt: Art = {
   sheet: bigChest,
   size: { width: 32, height: 14 },
@@ -179,11 +180,16 @@ const nature = { width: 384, height: 336 };
 /** The crystal rock, our own. */
 export const rockArt: Art = image(crystalArt.rock.picture);
 
-/** Two of the heroes, as faces taking turns. */
+/** Two of the heroes, as faces of those who play. */
 const twoHeroes = [image(heroFaces.Knight), image(heroFaces.NinjaBlue2)];
 
-/** The four gems, side by side. */
-const allGems = crystals.map((crystal) => image(crystalPicture(crystal), 2));
+/**
+ * The four gems, side by side, the yellow one last, so a card showing three never leads with
+ * the colour that means "close".
+ */
+export const allGems = [...crystals]
+  .sort((one, other) => Number(one === 'power') - Number(other === 'power'))
+  .map((crystal) => image(crystalPicture(crystal), 2));
 
 /**
  * The wards a party meets, each from the first chapter whose monsters raise one: the shield, the
@@ -207,8 +213,8 @@ export function wardsMet(
 /** The sections' cards, in order, after the "Lige nu" card the screen gives. */
 export const cards: Readonly<Record<Section, readonly Card[]>> = {
   fight: [
-    { rule: 'solve', pictures: [{ drawn: 'answer' }] },
-    { rule: 'answers', pictures: [{ drawn: 'answer' }] },
+    { rule: 'solve', pictures: [{ drawn: 'solve' }] },
+    { rule: 'answers', pictures: [{ drawn: 'verdicts' }] },
     { rule: 'costs', pictures: [image(hud.heartIcon, 2), { sign: 'wrong' }], led: difficulties },
     {
       rule: 'hearts',
@@ -244,11 +250,11 @@ export const cards: Readonly<Record<Section, readonly Card[]>> = {
       pictures: [image(hud.treat, 2), { sign: 'to' }, image(clearingSheets.heart, 2)],
     },
     { rule: 'sniff', dog: true, pictures: [{ image: dogs.copper.face, plate: 'paper' }] },
-    { rule: 'coins', pictures: [coin] },
+    { rule: 'coins', pictures: [{ drawn: 'coins' }] },
     { rule: 'hard', pictures: [image(hourglass, 2)] },
   ],
   map: [
-    { rule: 'road', pictures: [{ drawn: 'marker' }] },
+    { rule: 'road', pictures: [{ drawn: 'road' }] },
     { rule: 'pips', pictures: [{ drawn: 'pips' }] },
     {
       rule: 'plate',
@@ -274,7 +280,7 @@ export const cards: Readonly<Record<Section, readonly Card[]>> = {
   ],
   treasures: [
     { rule: 'chest', pictures: [chestArt] },
-    { rule: 'turns', pictures: [twoHeroes[0] as Art, { sign: 'to' }, twoHeroes[1] as Art] },
+    { rule: 'turns', pictures: [{ drawn: 'turns' }] },
     {
       rule: 'places',
       until: crystalsFrom - 1,
@@ -307,7 +313,7 @@ export const cards: Readonly<Record<Section, readonly Card[]>> = {
     { rule: 'oneChapter', from: crystalsFrom, pictures: [{ drawn: 'emptyBelt' }] },
   ],
   shop: [
-    { rule: 'earn', pictures: [coin] },
+    { rule: 'earn', pictures: [{ drawn: 'coins' }] },
     { rule: 'save', pictures: [{ drawn: 'savings' }] },
     { rule: 'weapons', pictures: weapons.map((weapon) => image(weaponPictures[weapon])) },
     { rule: 'pets', pictures: [image(petFaces.hamster), image(petFaces.panda)] },
@@ -316,7 +322,7 @@ export const cards: Readonly<Record<Section, readonly Card[]>> = {
   ],
   sparks: [
     { rule: 'race', pictures: [{ drawn: 'spark' }, image(rocket, 2)] },
-    { rule: 'fuse', pictures: [{ drawn: 'fuse' }, image(lighterPictures.flint)] },
+    { rule: 'fuse', pictures: [{ drawn: 'fuse' }] },
     { rule: 'sparks', pictures: [image(heroFaces.Knight), { sign: 'right' }] },
     {
       rule: 'fizzle',

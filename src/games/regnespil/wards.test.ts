@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { drawScene, tile } from '../../lib/scene/scene';
 import { motionTokens } from '../../ui/motion';
+import { shieldPieces } from './battle';
 import { kindling, reveal } from './beats';
 import { lantern } from './lamp';
 import {
@@ -246,6 +247,26 @@ describe('the wards', () => {
     for (const { stake } of Object.values(wards)) {
       expect(stake.cut.x + stake.cut.width).toBeLessThanOrEqual(stake.size.width);
       expect(stake.cut.y + stake.cut.height).toBeLessThanOrEqual(stake.size.height);
+    }
+  });
+
+  it('show the purple crystal weakening each as the fight draws it, a piece fewer', () => {
+    // The dome whole and then cracked, as the fight's frame for a piece broken off.
+    expect(wards.shield.lessened.map((picture) => picture.cut.x)).toEqual([
+      0,
+      domeWorn(shieldPieces - 1, { width: 16, height: 16 }).from.x,
+    ]);
+    // The wheel with the stick wedged in, then turned the notch a right answer turns it.
+    expect(wards.wheel.lessened.map((picture) => picture.cut.x)).toEqual([
+      0,
+      wheelLook.notch * wheelLook.width,
+    ]);
+    // A lantern gone out, then burning.
+    expect(wards.lights.lessened.map((picture) => picture.cut)).toEqual([lantern.out, lantern.lit]);
+    for (const { lessened } of Object.values(wards)) {
+      for (const picture of lessened) {
+        expect(picture.cut.x + picture.cut.width).toBeLessThanOrEqual(picture.size.width);
+      }
     }
   });
 });

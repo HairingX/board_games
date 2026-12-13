@@ -173,7 +173,9 @@ export function JourneyEnd({
               id: treasure,
               picture: treasurePictures[treasure],
               size: pictureSizes.treasure,
-              shows: <TreasureShows treasure={treasure} weapon={chooser.weapon} />,
+              shows: (
+                <TreasureShows treasure={treasure} weapon={chooser.weapon} face={chooser.face} />
+              ),
               name: t.treasures[treasure].name,
               line: t.treasures[treasure].does,
             }))}

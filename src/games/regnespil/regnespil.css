@@ -2373,7 +2373,8 @@
   align-items: start;
   width: 100%;
   min-height: var(--touch-lg);
-  padding: var(--space-2) var(--space-3);
+  /* Close above and below, so three rows, one with three lines, fit a Galaxy S24's browser. */
+  padding: var(--space-1) var(--space-3);
   font-size: var(--pixel-text-label);
   line-height: 1.25;
   color: var(--pixel-text);
@@ -2382,9 +2383,42 @@
   background: var(--pixel-plate);
   border: 3px solid var(--pixel-ink);
   border-radius: var(--radius-sm);
+  /* Plainly there to be tapped, with the bevel of the pack's chunky buttons. */
+  box-shadow:
+    inset 0 -4px 0 var(--pixel-shade),
+    inset 0 3px 0 var(--pixel-shine);
   transition:
     opacity var(--duration-press) ease,
     transform var(--duration-press) var(--ease-spring);
+}
+
+/*
+ * Until one is picked, each row's picture hops in turn, as whatever can be tapped shows itself.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  .rs-choices[data-picked='false'] .rs-choice-picture {
+    animation: rs-invite var(--duration-invite) ease-in-out
+      calc(var(--index) * var(--duration-invite) / 3) infinite;
+  }
+
+  .rs-choose[data-rising='true'] .rs-choices[data-picked='false'] .rs-choice-picture {
+    animation:
+      rs-landed 1ms var(--chest-fly) backwards,
+      rs-invite var(--duration-invite) ease-in-out
+        calc(var(--chest-fly) + var(--index) * var(--duration-invite) / 3) infinite;
+  }
+}
+
+@keyframes rs-invite {
+  0%,
+  16%,
+  100% {
+    translate: 0 0;
+  }
+
+  8% {
+    translate: 0 -6px;
+  }
 }
 
 .rs-choice:active:not(:disabled) {
@@ -2451,32 +2485,40 @@
   --pixel-icon-cell: 4px;
 }
 
-/* A ward's pieces, as the fight shows them over a monster's life, in the ward's colour. */
+/* A monster's ward, as the fight draws it, before and with a piece fewer. */
 .rs-shows-ward {
   display: flex;
   gap: 2px;
   align-items: center;
 }
 
-.rs-shows-pieces {
-  display: flex;
-  gap: 2px;
-  padding: 2px;
-  background: var(--pixel-ink);
-  border-radius: 2px;
+/*
+ * The chooser's own hero inside the golden bubble, and the white star at its side where the
+ * monster's blow meets it and bounces off, as the fight shows the charm.
+ */
+.rs-shows-guarded {
+  display: grid;
+  place-items: center;
+  margin-left: var(--space-2);
 }
 
-.rs-shows-pieces > span {
-  width: 8px;
-  height: 16px;
-  background: var(--piece);
-  border-radius: 1px;
-  box-shadow: inset 0 -2px 0 var(--pixel-shade);
+.rs-shows-guarded > * {
+  grid-area: 1 / 1;
 }
 
-.rs-shows-pieces > span[data-left='false'] {
-  background: transparent;
-  box-shadow: none;
+.rs-choice-shows .rs-shows-guarded > img {
+  height: 44px;
+}
+
+.rs-choice-shows .rs-shows-guarded > img:first-of-type {
+  width: 28px;
+  height: 28px;
+}
+
+.rs-shows-guarded > .rs-art {
+  z-index: 1;
+  justify-self: start;
+  translate: calc(-1 * var(--space-3)) 0;
 }
 
 .rs-choice-shows .rs-purse-coin {
@@ -2608,9 +2650,10 @@
 }
 
 /*
- * What waits in the next chapter, dimmed in the dark in its own colours (never a blot), and over
- * it the same picture cut to its eyes or flame, undimmed, so they shine; while there is no
- * chapter for it yet, a lock on a plate at its lower corner.
+ * What waits in the next chapter, as the films draw it, its picture already dimmed in its own
+ * colours and never darkened again to a blot, and over it the same picture cut to its eyes or
+ * flame, so they shine; while there is no chapter for it yet, a lock on a plate at its lower
+ * corner, large enough to be seen.
  */
 .rs-end-next {
   position: relative;
@@ -2625,12 +2668,8 @@
   image-rendering: pixelated;
 }
 
-.rs-end-next-dog {
-  filter: brightness(var(--pixel-teaser-dim)) saturate(var(--pixel-teaser-dim));
-}
-
 .rs-end-lock {
-  --pixel-icon-cell: 4px;
+  --pixel-icon-cell: 6px;
 
   grid-area: 1 / 1;
   align-self: end;
@@ -3020,6 +3059,17 @@ button.rs-shopper[aria-checked='true'] {
   font-weight: 800;
 }
 
+/*
+ * On the big button, the price on a dark plate, as every price stands on the counter, so the
+ * orange coin is seen whole and filled, never a hollow ring on the button's own orange.
+ */
+.rs-shop-action .rs-shop-price {
+  padding: 2px var(--space-2) 2px var(--space-1);
+  text-shadow: none;
+  background: var(--pixel-ink);
+  border-radius: var(--radius-sm);
+}
+
 .rs-ware-tag {
   grid-area: tag;
   justify-self: end;
@@ -3286,6 +3336,35 @@ button.rs-shopper[aria-checked='true'] {
   scale: calc(1 / var(--zoom, 1));
 }
 
+/*
+ * The first time a child chooses, at the rows' right, its fingertip going slowly up and down
+ * over them all until one is picked, so it shows where to tap, not what; still by the middle
+ * row, with motion reduced.
+ */
+.rs-choose-hand {
+  top: 40%;
+  right: var(--space-2);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .rs-choose-hand {
+    animation:
+      rs-hand-in var(--duration-press) ease-out var(--duration-hand-wait) both,
+      rs-hand-rows var(--duration-hand-sweep) ease-in-out var(--duration-hand-wait) infinite;
+  }
+}
+
+@keyframes rs-hand-rows {
+  0%,
+  100% {
+    top: 8%;
+  }
+
+  50% {
+    top: calc(92% - var(--hand-px) * 15);
+  }
+}
+
 /* Under the chest, pointing up at it, tapping. */
 .rs-chest-hand {
   top: calc(50% + 40px);
@@ -3547,16 +3626,16 @@ button.rs-shopper[aria-checked='true'] {
   background: var(--pixel-bad);
 }
 
-/* The sum and its answers, fading away if the fuse reaches the rocket while it waits. */
+/* The sum and its answers, while a run goes on. */
 .rs-spark-sum {
   display: flex;
   flex: 1;
   flex-direction: column;
-  transition: opacity var(--duration-rise) ease;
 }
 
-.rs-spark-sum[data-faded='true'] {
-  opacity: 0.3;
+/* The way on, its room kept and nothing of it shown, while the rocket goes up. */
+.rs-spark-result .rs-button[data-waiting='true'] {
+  visibility: hidden;
 }
 
 /* The big pale star the heroes catch, cut from the pack's sparkle; in the scene, at its scale. */
@@ -3657,8 +3736,9 @@ button.rs-shopper[aria-checked='true'] {
 }
 
 /*
- * The flame at the fuse's burning end, twice its size; with reduced motion the fuse is a plain
- * cord.
+ * The flame at the fuse's burning end, twice its size, standing on what has burnt, just touching
+ * the cord, so all of the cord still to burn is seen to the rocket's stick, however little is
+ * left; with reduced motion the fuse is a plain cord.
  */
 .rs-fuse-flame {
   position: absolute;
@@ -3668,7 +3748,7 @@ button.rs-shopper[aria-checked='true'] {
   width: calc(var(--px) * 16);
   height: calc(var(--px) * 24);
   background-size: calc(var(--px) * 192) 100%;
-  transform: translateX(-50%);
+  transform: translateX(calc(var(--px) * -13));
   image-rendering: pixelated;
 }
 
@@ -4375,45 +4455,170 @@ img.rs-art {
   max-height: var(--icon-lg);
 }
 
-/* The pictures the game draws itself on the cards. */
+/*
+ * The pictures the game draws itself on the cards, each saying its rule on its own, drawn at
+ * half their size, as the card's wrapper doubles them (`--pixel-card-zoom`).
+ */
+.rs-art-row {
+  display: flex;
+  gap: 2px;
+  align-items: center;
+}
+
+.rs-art-face {
+  display: block;
+  width: 19px;
+  height: 19px;
+  image-rendering: pixelated;
+}
+
+/* Three answers as the panel shows them, small, so they read as a picture, never a button. */
+.rs-art-answers {
+  display: flex;
+  gap: 2px;
+}
+
 .rs-art-answer {
   display: grid;
   place-items: center;
-  min-width: var(--touch);
-  min-height: var(--icon-lg);
-  font-size: var(--pixel-text-button);
+  min-width: 18px;
+  padding: 1px 2px;
+  font-size: var(--text-least);
   font-weight: 800;
+  line-height: 1;
   color: var(--pixel-text);
   background: var(--pixel-attack);
-  border: 2px solid var(--pixel-ink);
-  border-radius: var(--radius-sm);
-  box-shadow: inset 0 -3px 0 var(--pixel-attack-dark);
+  border: 1px solid var(--pixel-ink);
+  border-radius: 2px;
 }
 
-.rs-art-marker {
+.rs-art-answer[data-verdict] {
+  color: var(--pixel-ink);
+}
+
+.rs-art-answer[data-verdict='right'] {
+  background: var(--pixel-good);
+}
+
+.rs-art-answer[data-verdict='close'] {
+  background: var(--pixel-close);
+}
+
+.rs-art-answer[data-verdict='far'] {
+  background: var(--pixel-bad);
+}
+
+/* The one picked a little larger than the others. */
+.rs-art-answer[data-picked='true'] {
+  scale: 1.25;
+}
+
+/* A life lost, as the fight shows it over the monster. */
+.rs-art-lost {
+  font-size: var(--text-least);
+  font-weight: 800;
+  color: var(--pixel-ink);
+}
+
+/*
+ * A piece of the map on its grass: the leader's face in its pin, a road of white dots, and the
+ * gold marker pointing down at what waits at the road's end.
+ */
+.rs-art-map {
+  display: flex;
+  gap: 3px;
+  align-items: end;
+  padding: 3px 5px;
+  background: var(--pixel-ground-forest);
+  border: 1px solid var(--pixel-ink);
+  border-radius: 3px;
+}
+
+/* On the tab, the road and the marker alone, at the tab's own size. */
+.rs-art-map-tab {
+  gap: 4px;
+  padding: 5px 4px;
+}
+
+.rs-art-map-tab .rs-art-dots span {
+  width: 4px;
+  height: 4px;
+}
+
+.rs-art-map-tab .rs-art-arrow {
+  border-top-width: 9px;
+  border-right-width: 6px;
+  border-left-width: 6px;
+}
+
+.rs-art-pin {
+  padding: 1px;
+  background: var(--pixel-text);
+  border: 1px solid var(--pixel-ink);
+  border-radius: 50%;
+}
+
+.rs-art-pin img {
+  display: block;
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  image-rendering: pixelated;
+}
+
+.rs-art-dots {
+  display: flex;
+  gap: 2px;
+  margin-bottom: 4px;
+}
+
+.rs-art-dots span {
+  width: 4px;
+  height: 4px;
+  background: var(--pixel-text);
+  border-radius: 50%;
+}
+
+.rs-art-end {
   display: grid;
-  gap: var(--space-1);
+  gap: 1px;
   justify-items: center;
 }
 
 .rs-art-arrow {
   width: 0;
   height: 0;
-  border-top: 12px solid var(--pixel-gold);
-  border-right: 9px solid transparent;
-  border-left: 9px solid transparent;
+  border-top: 5px solid var(--pixel-gold);
+  border-right: 4px solid transparent;
+  border-left: 4px solid transparent;
 }
 
-.rs-art-dots {
+/* A monster's coins, large, side by side. */
+.rs-art-coins {
   display: flex;
-  gap: 3px;
+  gap: 1px;
+  --px: 2px;
 }
 
-.rs-art-dots span {
-  width: 6px;
-  height: 6px;
-  background: var(--pixel-ink);
-  border-radius: 50%;
+/* The players numbered in turn, the one whose turn it is now ringed, the next quieter. */
+.rs-art-turn {
+  display: grid;
+  justify-items: center;
+}
+
+.rs-art-turn[data-now='false'] {
+  opacity: 0.6;
+}
+
+.rs-art-turn[data-now='true'] .rs-art-face {
+  outline: 1px solid var(--pixel-ink);
+}
+
+.rs-art-tag {
+  font-size: var(--text-least);
+  font-weight: 800;
+  line-height: 1;
+  color: var(--pixel-ink);
 }
 
 .rs-art-pips {
@@ -4446,11 +4651,36 @@ img.rs-art {
   font-weight: 700;
 }
 
+/* The fuse: its flame at its burning end, the twisted cord, and the rocket at the far end. */
 .rs-art-fuse {
-  width: var(--pixel-tile);
-  height: 4px;
-  background: var(--pixel-fuse);
-  border: 1px solid var(--pixel-ink);
+  gap: 0;
+  align-items: end;
+}
+
+/* Each half again its own size, so three of the card's pixels to each of the pack's. */
+.rs-art-flame {
+  width: 12px;
+  height: 18px;
+  margin-right: -5px;
+  background-size: 144px 18px;
+  image-rendering: pixelated;
+}
+
+.rs-art-cord {
+  width: 45px;
+  height: 3px;
+  margin-bottom: 1.5px;
+  background: linear-gradient(to right, var(--pixel-fuse) 2px, var(--pixel-fuse-twist) 0) left / 3px
+    100%;
+  box-shadow: 0 0 0 1px var(--pixel-ink);
+}
+
+.rs-art-rocket {
+  display: block;
+  width: 13.5px;
+  height: 33px;
+  margin-left: 1px;
+  image-rendering: pixelated;
 }
 
 .rs-art-easier {

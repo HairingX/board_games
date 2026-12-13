@@ -23,6 +23,22 @@ export interface Cut {
 export const facings = ['down', 'up', 'left', 'right'] as const;
 export type Facing = (typeof facings)[number];
 
+/**
+ * Fading away from `at`, over `seconds`, and gone for good after; with motion reduced, gone from
+ * the start, as what vanished stays gone.
+ */
+export interface Fading {
+  at: number;
+  seconds: number;
+}
+
+/** How much of something fading shows at a moment, from 1 to 0, and 0 once it is gone. */
+export function fadedBy(fades: Fading | undefined, seconds: number, still = false): number {
+  if (fades === undefined) return 1;
+  if (still) return 0;
+  return Math.min(1, Math.max(0, 1 - (seconds - fades.at) / fades.seconds));
+}
+
 /** Something standing on the ground, such as a tree or a bush. */
 export interface Thing {
   /** The image it is cut from, by the name the scene gives it. */
@@ -35,6 +51,8 @@ export interface Thing {
   size?: number;
   /** How much it shows, from 0 to 1, if toned down, as a fight's backdrop behind the actors. */
   opacity?: number;
+  /** When it fades away, gone for good, as what stands where the map's heroes meet a monster. */
+  fades?: Fading;
   /**
    * The line its feet stand on, if not its cut's bottom, as a doorway in the back wall: whoever
    * stands in front of the wall stands in front of it, though its picture reaches down past them.
@@ -95,6 +113,8 @@ export interface Figure {
   size?: number;
   /** How much it shows, from 0 to 1, if toned down, as the monsters further off on the map. */
   opacity?: number;
+  /** When it fades away, gone for good, as the monsters in sight of a meeting on the map. */
+  fades?: Fading;
   /** A sign over its head, from a sheet of its own, shown for a while from `at`. */
   sign?: Shown;
   /**
@@ -318,7 +338,8 @@ const since = (seconds: number, at: number) => seconds - at;
  */
 function drawFigure(figure: Figure, seconds: number, still: boolean): Draw | undefined {
   const draw = pose(figure, seconds, still);
-  if (!draw) return undefined;
+  const shows = fadedBy(figure.fades, seconds, still);
+  if (!draw || shows === 0) return undefined;
   // A sheet facing one way, drawn facing the other, is mirrored, and a spin mirrors it again.
   const sideways = figure.facing === 'left' || figure.facing === 'right';
   const mirrored =
@@ -334,10 +355,10 @@ function drawFigure(figure: Figure, seconds: number, still: boolean): Draw | und
     ...(turn === undefined ? {} : { turn }),
     ...(grow === 1 ? {} : { grow }),
     ...(flip ? { flip } : {}),
-    // A blink as it is hurt, on a figure toned down, shows fainter still.
-    ...(opacity === undefined && figure.opacity === undefined
+    // A blink as it is hurt, on a figure toned down or fading away, shows fainter still.
+    ...(opacity === undefined && figure.opacity === undefined && shows === 1
       ? {}
-      : { opacity: (opacity ?? 1) * (figure.opacity ?? 1) }),
+      : { opacity: (opacity ?? 1) * (figure.opacity ?? 1) * shows }),
     ...(figure.lit === true ? { glow: true } : {}),
   };
 }
@@ -956,10 +977,19 @@ export function drawScene(scene: Scene, seconds: number, still = false): Draw[] 
     ...effects
       .filter((effect): effect is Effect & { foot: number } => effect.foot !== undefined)
       .map((effect) => ({ draw: drawEffect(effect, seconds), foot: effect.foot })),
-    ...scene.things.map((thing) => ({
-      draw: thing.size === undefined ? thing : { ...thing, grow: thing.size },
-      foot: thing.foot ?? thing.y + thing.cut.height,
-    })),
+    ...scene.things.map((thing) => {
+      const shows = fadedBy(thing.fades, seconds, still);
+      const drawn = thing.size === undefined ? thing : { ...thing, grow: thing.size };
+      return {
+        draw:
+          shows === 1
+            ? drawn
+            : shows === 0
+              ? undefined
+              : { ...drawn, opacity: (thing.opacity ?? 1) * shows },
+        foot: thing.foot ?? thing.y + thing.cut.height,
+      };
+    }),
     ...figures.flatMap(({ figure, draw }) => {
       const foot = figure.y + (figure.big?.height ?? tile);
       // Its shadow just before it, under it; what it holds or carries just after it, over it.
