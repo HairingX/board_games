@@ -213,7 +213,9 @@ game builds on them, and everything must stay smooth on a phone.
   die, a natural lowest only on a d20, with a star and a word, never colour alone. A
   two-sided die is the app's brass coin (Krone/Plat), or a disc with Ja/Nej, 0/1 or 1/2.
 - A set (Meyer, Yatzy with three rolls a round, Ludo, a D&D attack, and the player's own) is
-  chosen with one tap from the chips under the header and lies as it was left; at most four
+  chosen with one tap from the chips under the header (a row that scrolls, the chosen chip
+  brought into view with the row beginning at a whole chip, `chipsFrom`), and lies as it was
+  left; at most four
   groups and twelve dice. One group lies large in the middle; several lie in lanes, each with
   its chip, name, notation ("1d20 + 5"), its own "Slå", and its total; crowded lanes go compact
   (`layout.ts`: one die size per set and phone, worked out from the tray's room, never in play;
