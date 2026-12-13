@@ -144,7 +144,8 @@ export interface Figure {
   /**
    * What it carries wherever it goes, as the old woman's stick: drawn just after it, over it,
    * with its top left corner at `x`, `y` from the figure's own; cut from `from` in its sheet, if
-   * not its top left corner, as one of a picture's states side by side.
+   * not its top left corner, as one of a picture's states side by side; until `until`, if it
+   * is set down then, as a treasure put on the ground.
    */
   carried?: {
     sheet: string;
@@ -153,6 +154,7 @@ export interface Figure {
     x: number;
     y: number;
     from?: { x: number; y: number };
+    until?: number;
   };
 }
 
@@ -379,6 +381,13 @@ function pose(figure: Figure, seconds: number, still: boolean): Draw | undefined
     big
       ? { x: (row % big.frames) * big.width, y: 0, width: big.width, height: big.height }
       : frame(column, row);
+  /** Sitting at `x`: upright, its feet tucked under it, as low as it can be seen. */
+  const sitting = (x: number): Draw => ({
+    sheet: figure.sheet,
+    cut: { ...cutOf(0), height: tall - act.sit.tuck },
+    x,
+    y: figure.y + act.sit.tuck,
+  });
   const begun = (figure.acts ?? []).filter((one) => one.at <= seconds);
   const current = begun.reduce<Act | undefined>(
     (latest, one) => (latest && latest.at > one.at ? latest : one),
@@ -441,7 +450,8 @@ function pose(figure: Figure, seconds: number, still: boolean): Draw | undefined
     const to = acting?.to ?? { x: 0, y: 0 };
     x += Math.round(from.x + (to.x - from.x) * share);
     y += Math.round(from.y + (to.y - from.y) * share);
-    walking(share < 1);
+    // Going nowhere, it waits where it is, standing.
+    walking(share < 1 && (from.x !== to.x || from.y !== to.y));
   }
   if (kind === 'rebound') {
     // Bounced back off something it ran into, the act's `reach` out, home in a little hop.
@@ -491,12 +501,14 @@ function pose(figure: Figure, seconds: number, still: boolean): Draw | undefined
     const reach = acting?.reach ?? 0;
     const lying = into >= fall && into < fall + down;
     const lowest = reach - push;
+    // Up, it sits a moment where it fell, then walks home over what is left of `rise`.
+    const sat = fall + down + act.sit.seconds;
     const offset =
       into < fall
         ? reach - push * (into / fall)
-        : lying
+        : into < sat
           ? lowest
-          : lowest * Math.max(0, 1 - (into - fall - down) / rise);
+          : lowest * Math.max(0, 1 - (into - sat) / (rise - act.sit.seconds));
     x += toward * Math.round(offset);
     if (lying) {
       return {
@@ -507,6 +519,24 @@ function pose(figure: Figure, seconds: number, still: boolean): Draw | undefined
         turn: toward < 0 ? 1 : -1,
       };
     }
+    // Sitting up a moment before standing, so it is seen getting up.
+    if (into >= fall + down && into < fall + down + act.sit.seconds) return sitting(x);
+  }
+  if (kind === 'sit') return sitting(x + toward * (current?.reach ?? 0));
+  if (kind === 'getUp') {
+    // Lying, then sitting up, then standing, where the act's `reach` has it.
+    const at = x + toward * (current?.reach ?? 0);
+    if (into < act.getUp.lie) {
+      return {
+        sheet: figure.sheet,
+        cut: cutOf(0),
+        x: at,
+        y: figure.y + act.lie.drop,
+        turn: toward < 0 ? 1 : -1,
+      };
+    }
+    if (into < act.getUp.lie + act.sit.seconds) return sitting(at);
+    x = at;
   }
   if (kind === 'lie') {
     return {
@@ -527,7 +557,8 @@ function pose(figure: Figure, seconds: number, still: boolean): Draw | undefined
     }
   }
   if (kind === 'hurt' && into < act.hurt.seconds && Math.floor(into / act.hurt.blink) % 2 === 0) {
-    return undefined;
+    // Blinking faint, never gone, so it is always seen who was hurt.
+    return { sheet: figure.sheet, cut: cutOf(row), x, y, opacity: act.recoil.faint };
   }
   if (kind === 'leap' && into < act.leap.seconds) {
     y -= Math.round(Math.sin((into / act.leap.seconds) * Math.PI) * act.leap.height);
@@ -794,9 +825,10 @@ function drawShadow(figure: Figure, drawn: Draw | undefined): Draw | undefined {
 }
 
 /** What a figure carries, where the figure is drawn (`drawn`), so it goes and hides with it. */
-function drawCarried(figure: Figure, drawn: Draw | undefined): Draw | undefined {
+function drawCarried(figure: Figure, drawn: Draw | undefined, seconds: number): Draw | undefined {
   const { carried } = figure;
-  if (!carried || !drawn) return undefined;
+  if (!carried || !drawn || seconds >= (carried.until ?? Number.POSITIVE_INFINITY))
+    return undefined;
   const { sheet, width, height, from = { x: 0, y: 0 } } = carried;
   return {
     sheet,
@@ -974,7 +1006,7 @@ export function drawScene(scene: Scene, seconds: number, still = false): Draw[] 
         { draw: drawShadow(figure, draw), foot: foot - 0.5 },
         { draw, foot },
         { draw: drawHeld(figure, draw), foot },
-        { draw: drawCarried(figure, draw), foot },
+        { draw: drawCarried(figure, draw, seconds), foot },
       ];
     }),
   ].sort((a, b) => a.foot - b.foot);

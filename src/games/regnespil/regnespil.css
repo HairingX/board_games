@@ -729,7 +729,10 @@
   image-rendering: pixelated;
 }
 
-/* A coin to pick up, twice its size, as it landed, so a child sees it. */
+/*
+ * A coin to pick up, twice its size, as it landed, so a child sees it: lying face up, its
+ * sheet's first frame, never turning to its edge, which reads as a bar.
+ */
 .rs-coin-face {
   display: block;
   width: calc(var(--px) * 20);
@@ -739,26 +742,16 @@
 }
 
 .rs-bag-face {
-  width: calc(var(--px) * 14);
-  height: calc(var(--px) * 15);
+  width: calc(var(--px) * 16);
+  height: calc(var(--px) * 18);
   image-rendering: pixelated;
-}
-
-.rs-coin-face {
-  animation: rs-coin-spin var(--duration-coin-spin) steps(4) infinite;
-}
-
-@keyframes rs-coin-spin {
-  to {
-    background-position: calc(var(--px) * -80) 0;
-  }
 }
 
 /* Taken, it lets taps through to a coin its hit area overlaps. */
 .rs-coin[data-taken='true'] {
   pointer-events: none;
   cursor: default;
-  animation: rs-coin-take var(--duration-coin-fly) ease-in forwards;
+  animation: rs-coin-take var(--fly) ease-in forwards;
 }
 
 @keyframes rs-coin-take {
@@ -770,6 +763,11 @@
   25% {
     transform: translate(-50%, -50%) scale(1.8);
     filter: brightness(2.2);
+  }
+
+  /* Seen all the way to the purse, and only gone into it there. */
+  90% {
+    opacity: 1;
   }
 
   100% {
@@ -895,8 +893,14 @@
 .rs-smart {
   position: absolute;
   display: flex;
+  flex-wrap: wrap;
   gap: calc(var(--px) * 1);
   align-items: center;
+  justify-content: center;
+
+  /* The sign and two hearts a row, so many hearts rise in a small heap, never a long row over
+     those beside the hero. */
+  width: calc(var(--px) * 36);
   font-size: calc(var(--px) * 12);
   font-weight: 800;
   line-height: 1;
@@ -1091,7 +1095,7 @@
 
 @keyframes rs-back {
   0%,
-  90% {
+  60% {
     opacity: 0;
   }
 
@@ -1131,6 +1135,21 @@
 .rs-life-piece[data-left='false'] {
   background: transparent;
   box-shadow: none;
+}
+
+/* A life eaten back fills its piece only as its "+1" rises (`--after`), never before. */
+.rs-life-piece[data-regained='true'] {
+  animation: rs-regain var(--duration-reveal) ease-out var(--after) both;
+}
+
+@keyframes rs-regain {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
 }
 
 /* A boss's shield, in pieces of blue over its life, breaking off as the heroes strike it. */
@@ -1448,6 +1467,32 @@
 }
 
 .rs-panel .task-verdict,
+/* The heroes resting, told in pictures: the hero asleep, an arrow, the hero up with a heart. */
+.rs-rest {
+  display: flex;
+  gap: var(--space-3);
+  align-items: end;
+  justify-content: center;
+  color: var(--pixel-text);
+}
+
+.rs-rest-hero {
+  display: grid;
+  justify-items: center;
+}
+
+.rs-rest-face {
+  width: 38px;
+  height: 38px;
+  image-rendering: pixelated;
+  border-radius: var(--radius-sm);
+}
+
+.rs-rest-sign {
+  zoom: 2;
+  image-rendering: pixelated;
+}
+
 .rs-panel .fight-over p {
   color: var(--pixel-text);
 }
@@ -1717,7 +1762,7 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .rs-title > * {
+  .rs-title > p {
     animation: rs-title-show var(--title-time) ease-in-out both;
   }
 
@@ -1734,8 +1779,9 @@
   }
 }
 
-/* Its pictures and words come up out of the dark, and the whole card, dark and all, fades away
-   over the film's first shot at its end, so no dark moment lies between them. */
+/* Its pictures are there from its first moment, so it never opens on a black frame, and its
+   words come up out of the dark; the whole card, dark and all, fades away over the film's first
+   shot at its end, so no dark moment lies between them. */
 @keyframes rs-title-show {
   0% {
     opacity: 0;

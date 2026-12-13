@@ -157,13 +157,14 @@ describe('Film', () => {
       'rs-bubble-picture',
     ]);
     expect(shown.map((one) => one.style.animationDelay)).toEqual(['0s', '0.9s', '1.8s']);
-    // The first hero, whoever plays, as the stage shows them, to the tinderbox: you are to fetch
-    // it; never the pack's portrait, which for the knight is a helmet no one sees on the stage.
+    // The first hero, whoever plays, as the stage shows them, facing right, to the tinderbox: you
+    // are to fetch it; never the pack's portrait, which for the knight is a helmet no one sees on
+    // the stage.
     await at(3, 0.4);
     expect(told()).toBe(text.da.film.shots.dogs);
     const hero = pictures()[0]?.querySelector<HTMLElement>('.rs-bubble-hero');
     expect(hero?.style.backgroundImage).toContain(heroSheets.Knight);
-    expect(hero?.style.backgroundPosition).toBe('');
+    expect(hero?.style.backgroundPosition).toMatch(/^-[1-9][\d.]*px 0(px)?$/);
     // Then the three dogs coming one after another to the box they keep, in one picture, each
     // scowling; those left of the box mirrored to face out.
     await at(3, 4.8);
@@ -178,13 +179,14 @@ describe('Film', () => {
       'true',
       'true',
     ]);
+    // The first close after the box, so the box is never seen alone long enough to look lost.
     expect(parts.map((part) => part.style.animationDelay).filter(Boolean)).toEqual([
-      '0.9s',
-      '0.9s',
-      '1.7s',
-      '1.7s',
-      '2.5s',
-      '2.5s',
+      '0.3s',
+      '0.3s',
+      '1.1s',
+      '1.1s',
+      '1.9s',
+      '1.9s',
     ]);
     expect(parts.map((part) => part.dataset.flip)).toEqual([
       'false',
@@ -315,7 +317,11 @@ describe('Film', () => {
     expect(pictureScale({ pictures: [picture(80, 80)] }, room, 2)).toBe(0.5);
     // The first hero is drawn twice its size, as it says.
     expect(
-      pictureScale({ pictures: [{ hero: 'figure', width: 10, height: 10, zoom: 2 }] }, room, 1),
+      pictureScale(
+        { pictures: [{ hero: 'figure', width: 10, height: 10, zoom: 2, column: 3 }] },
+        room,
+        1,
+      ),
     ).toBe(2);
   });
 

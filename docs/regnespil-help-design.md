@@ -725,6 +725,11 @@ a detail of the code or where a measurement disagreed with a draft:
     and they sit on it.
 11. **The guard charm's picture** is `Counter.png` everywhere it is shown (the chooser, the
     team's plate, the book).
+12. **Mønter's picture** in the fight's section is two rows, a monster's face and one coin,
+    the giant slime's face and a bag of coins, so it agrees with its words (one for a common
+    monster, a bag from a chapter's last boss); one coin alone read as a monster giving three.
+13. **Et løb på tid's picture** is the spark, the hourglass the setup shows at Svær and the
+    rocket, the spark on a square night tile, as the spark on a long black tile read as a pill.
 
 ## Appendix: the English words
 

@@ -714,8 +714,10 @@ game builds on them, and everything must stay smooth on a phone.
   back at the hero, who is knocked over.
 - Pets are sold too, as the owner decided ("Kæledyr i butikken", December 2026; `pets.ts`):
   only looks, never a help in a fight, kept for good on the profile (`pets`, and the one along,
-  `pet`, or none): Hamster, Abekat (the pack's monkey, named so as a hero is "Abe", as the owner chose), Æsel,
-  Panda, Hest and Dino (its T. rex), priced in four steps as the owner chose: hamster and
+  `pet`, or none): Hamster, Abekat (a monkey, named so as a hero is "Abe", as the owner chose), Æsel,
+  Panda, Hest and Dino (a T. rex), the monkey, the horse and the dinosaur our own in the pack's
+  style (`drawn/pet-abekat.png`, `pet-hest.png`, `pet-dino.png`), as the pack's read as a cat, a
+  bull and a bear, one picture in the shop, on the map and in a fight, priced in four steps as the owner chose: hamster and
   abekat 20, donkey and panda 25, horse 30, dino 35. Every price, the weapons' too, is in one table,
   `prices` in `shop.ts`, and the tests read them from there. A creature is either friend or foe,
   so no pet is one the game fights or the story plans as a foe (no cat, hen, parrot, owl, fox,
@@ -754,7 +756,7 @@ game builds on them, and everything must stay smooth on a phone.
   flash of our blue shield (`shield.png`, the hero's own, as "Forsvar" shows it) held up before them, or knocked over, or spits a blob of its own goo (our own
   `drawn/goo.png`, in the slime's blue, so it never reads as a gem; "Bubble2"), skimming the
   ground for the hero to leap over just before it reaches them, or lobbed to splash over them
-  ("Water2"). The slime takes the strokes of every player's difficulty
+  ("Water2"), see-through, so the hero is seen inside it. The slime takes the strokes of every player's difficulty
   added together (2, 3 or 4 each), over the square root of how many play. Halfway, down to half its lives (`rageAt`), the
   monster grows enraged, as the owner asked for a change midway: a cross face (the pack's
   `Slime3`, in the scene and the portrait), an angry sign and a roar, and it strikes back at
@@ -767,19 +769,25 @@ game builds on them, and everything must stay smooth on a phone.
   glinting (`heraldOf`, also when the fight is opened again); a right
   answer strikes it first, any other lets it eat a life back, seen at the bush: turned to it,
   it reaches up into it as the stroke swishes past, eats there as the bush glints, and comes
-  home again, glad, the "+1" rising beside its life bar once it is home, never over the bush
-  and never a heart (`eating`), but costs no hearts, and
+  home again, glad, the "+1" rising beside its life bar on the heroes' side once it is home,
+  never over the bush, never cut at the stage's edge and never a heart (`eating`), the piece
+  it ate back filling only then, but costs no hearts, and
   the stakes show it. No death: out of hearts, the hero rests, and "Prøv igen" goes on with
   every heart, as the owner decided (December 2026): the monster keeps the lives it lost, its
   rage and its shield (`tryAgain`), the dog's sniff comes back and a charm's blow stays used;
   grown-ups and children still share the hearts, as the owner kept it. The panel says the
   heroes rest only once the hero is seen knocked over and lying down (`fightRests` in
-  `motion.ts`), "Prøv igen" with a heart; tried again, the hero gets up with a heart over them,
-  every heart rising over them as by the campfire, and cheers (`rested` in `beats.ts`). Every
+  `motion.ts`), told in pictures too, the hero's face asleep, an arrow, and up with a heart, and
+  "Prøv igen" with a heart; those waiting sit down to rest, the friend dog turned to the hero
+  lying; tried again, the hero gets up where they lay, sitting up first (the `getUp` and `sit`
+  acts), with a heart over them, every heart rising over them as by the campfire, those waiting
+  getting up too, and all cheer (`rested` in `beats.ts`); only then does the turn pass. A hero
+  knocked over sits up a moment before walking home, so getting up is seen. Every
   outcome's button has its pixel sign, the arrow to go on. The players take turns (`src/lib/turns.ts`); whose turn it is shows as their
   name, small, right on their hero's head, coming once they have stepped forward, and their
   balloons rise over it (`named` on the party, the name's height as the camera draws it), never
-  in the air beside those waiting, said in full to screen readers ("Nu er det Idas tur"). The next sum comes by itself after a short pause (`fightPause`). The fight
+  in the air beside those waiting, and only while their sum waits, as the hero leaves their
+  place while an answer plays, said in full to screen readers ("Nu er det Idas tur"). The next sum comes by itself after a short pause (`fightPause`). The fight
   has its music (the pack's "17 - Fight"); victory is a fanfare, a puff of smoke, coins
   springing out in arcs, and the heroes cheering, a heart over the head of the one who struck,
   and then happy music. So it is plain the fight was won, the heroes then do a victory dance,
@@ -796,12 +804,14 @@ game builds on them, and everything must stay smooth on a phone.
   the youngest. The coins are picked up, as the owner asked, since children love
   taking money: each lands twice the pack's size, so a child sees it, hopping and glinting
   again and again until it is picked up, so it is plainly to be tapped, a hand pointing at the
-  first the first time (the lesson `coins`), as a button
+  first the first time (the lesson `coins`), lying face up, never turned to its edge, which
+  read as a bar, as a button
   (`coinSpots`, gathered under the flag, clear of it, of the hero, the friend dog and every
   pet's place), its hit area at least `--touch` and
   allowed to overlap its neighbours', as each coin is shared out whoever taps it, and,
-  tapped, flashes and flies up into its player's purse with the pack's "Coin2", the purse's
-  count bouncing as it grows. Each player has a purse of their own, kept for good on their
+  tapped, flashes and flies up into its player's purse with the pack's "Coin2", seen all the
+  way there, the purse's count growing with a bounce only as it arrives (`pickUp` in
+  `motion.ts`), never as it is tapped. Each player has a purse of their own, kept for good on their
   profile (`coins` in `players.ts`), shown on the setup too. Coins are few, as the owner
   decided, so they are saved up for (`rewards` in `battle.ts`, `rewardOf` in `journey.ts`),
   the same for each player whatever the party's size or difficulty, by the table the owner
@@ -809,7 +819,8 @@ game builds on them, and everything must stay smooth on a phone.
   of a stretch behind a "?" one; a tougher monster, a detour's or one found alone behind a "?",
   two; a mega monster three, and a boss met on the way, as the copper dog, three; a chapter's
   last boss five, which springs out as a bag of coins for each player (`dropsOf`, from
-  `bagFrom`), so it stands out and the stage never fills. Nothing else pays: no treasure,
+  `bagFrom`; our own tied sack with a coin on it, `drawn/coin-bag.png`, as the pack's round bag
+  read as a pot), so it stands out and the stage never fills. Nothing else pays: no treasure,
   crystal or Gnister. What a chapter pays is said once, in `shop.ts`; each is shared out equally whoever taps them, and put in the
   purses at once, so none is lost if the app closes. A fight is saved after every answer
   (`fightSave.ts`, one save per group of players, whatever order they were chosen in): the
@@ -824,8 +835,11 @@ game builds on them, and everything must stay smooth on a phone.
   `Master`, `OldMan3`, `OldWoman` or `NinjaMageBlack`, all named in
   `docs/regnespil-story.md`; `NinjaMageOrange` left the list once the old woman was `OldWoman`
   everywhere). The heroes stand together in the scene: whose turn it is in
-  front, facing the monster, the others waiting behind (`benchAt`), and as the turn passes they
-  change places, stepping. At most four play (`players.max` 4 in `src/lib/games.tsx`), as
+  front, facing the monster, the others waiting behind in a line in turn order, the next up
+  lowest and nearest, the one who just played at the top (`benchAt`); as the turn passes, the
+  next steps forward first, the one who played walks up and round to the top of the line, and
+  those waiting move down a place, so no hero ever walks over another (`handOver` in
+  `clearing.ts`, checked frame by frame for two to four players). At most four play (`players.max` 4 in `src/lib/games.tsx`), as
   the owner decided ("four players, four heroes"), as the stage has room for three waiting
   behind; an address naming more leads back to "Hvem er med?". The team shares its hearts,
   each player's difficulty still deciding what their own mistakes cost, and a monster has the
@@ -900,7 +914,8 @@ game builds on them, and everything must stay smooth on a phone.
     `Party.friend` and `Staging.companions`). The copper dog, once won over, is the one that
     travels: it stands by the hero in every journey fight but its own, cheers and dances at a
     victory, and comes to a hero who rests, a little apart at their side towards the monster
-    (`nuzzleAt`), never touching them, nuzzling them with a gentle hop, worried. Its balloons
+    (`nuzzleAt`), never touching them, turned to face them, nuzzling them with a gentle hop,
+    worried. Its balloons
     show beside its head towards the monster (`friendSign`), never over the face of the hero it
     stands in front of. Each player may let it sniff
     once a fight, before answering a sum to attack, by its face at the right of the panel's
@@ -924,8 +939,9 @@ game builds on them, and everything must stay smooth on a phone.
   as the hero runs for it, the plate's lit weapons fly to them and sparks fly from their weapon,
   and two cuts cross over the monster twice their size, held a moment, the "−2" in the plate's
   orange, so the stroke is plainly the plate's.
-  The plate's pips are the player's weapon on a tile of the attack's orange, lit, and dark
-  shapes unlit; ready, the whole plate turns orange, never gold or yellow, which mean coins
+  The plate's pips are the player's weapon as it lies on the shop's counter, on the diagonal
+  (`counterArt` in `shop.ts`), so a bow reads as a bow at that size, on a tile of the attack's
+  orange, lit, and dark shapes unlit; ready, the whole plate turns orange, never gold or yellow, which mean coins
   and close.
 - So a child sees what happens, the fight is filmed close, as a play-stage review found it a
   wide shot of tiny figures, and accepted for the owner (December 2026): the theatre's camera
@@ -933,7 +949,8 @@ game builds on them, and everything must stay smooth on a phone.
   as they step back, those waiting, the friend dog and the pets' place, the monster however big
   it is drawn, a sign over each head, and what a ward keeps in view (its `keep`, as the mill
   wheel or the gold hall's lanterns), its life bar, its rage's swell and its berry bush, under
-  the plates at the top, at most twice enlarged and at least one and a half times
+  the plates at the top (lower, `framing.carrying`, where the team's plate has a second line of
+  treasures or crystals, so it never covers a hero's head), at most twice enlarged and at least one and a half times
   (`framing.least`), at whole pixels at rest (`drawnView` in `scene.ts`), as the play review
   found the heroes too small with a boss or four players. A child must see the whole boss, so
   a monster is always kept whole: in a fight a big one stands up to `framing.inward` pixels
@@ -957,7 +974,8 @@ game builds on them, and everything must stay smooth on a phone.
   it is still seen behind the star (the `recoil` act), and the moment held a
   little before the next sum (`fightPause`); the "−1" is large; a close answer swishes through
   the air before the monster, out of the way already as the stroke comes (`missedBy`,
-  `moments.duck`), and the monster flicks a small grey pebble (our own `drawn/pebble.png`) that
+  `moments.duck`), and the monster flicks a small grey pebble (our own `drawn/pebble.png`, drawn
+  twice its size) that
   hits the hero's head and bounces off behind them, gone as it lands (`pebbleFlick`,
   `flicking`), as what costs the half heart;
   the hearts a hero loses or wins rise beside them ("−" and hearts, `.rs-smart`), and the plate's
@@ -973,13 +991,16 @@ game builds on them, and everything must stay smooth on a phone.
   (`goo-dome.png`), never the hero's shield; in the silver dog's fight our own mill wheel (`drawn/wheel.png`, from the
   pack's mill) stands in its pool before the dog, clear of the hero and the friend dog
   (`wheelAt`), seen from the side so it reads as a wheel, water pouring onto it, the stick
-  wedged in its spokes, bright pale wood outlined in ink, so it stands out against the wheel's
-  dark wood, with a fleck of shine and glinting where it
-  sits as it turns (`stickGlint`), the dog showing what it wants in a balloon with the stick
-  (our own `drawn/want-stick.png`, as the berry's is `drawn/want-berry.png`); each right answer
+  wedged in its spokes. The stick is one picture wherever it is seen, our own knobbly forked twig
+  (`drawn/twig.png`, `twigLook`), as a pale stick read as a pencil or a candle: in the dog's
+  balloon (`drawn/want-stick.png`, as the berry's is `drawn/want-berry.png`), flying free, and
+  stuck in the wheel ringed in pale light (`drawn/twig-lit.png`), so it stands out against the
+  wheel's dark wood, turned a quarter with each notch and glinting where it sits
+  (`stickGlint`), and carried round with the wheel as it turns, the wheel's frames having no
+  stick of their own, so only one is ever seen; each right answer
   has the hero run to the wheel's side and heave at it with their weapon (`atWheel`), and it
   turns a quarter round as the stroke meets it, the stick working out, until it is out and the wheel turns freely; the
-  stick that flies free is our own bright one (`stick.png`); the gold hall's floor is dark cobbles
+  stick flies free; the gold hall's floor is dark cobbles
   so the gold dog stands out on it. The meadow's poppies, heart-shaped where hearts mean lives,
   are daisies.
 - While a sum to attack is thought over, the monster walks slowly up to the hero, its life
@@ -1049,7 +1070,15 @@ game builds on them, and everything must stay smooth on a phone.
     sign, so no hero, dog or old woman is cut at the frame's edge with one player or four
     (`filmFrame.test.ts` checks every shot), whoever speaks in sight while their box shows, the
     old woman at least one and a half times the stage; a party reacts by its first hero's sign
-    and the others' hops, so no sign covers a face. What a character means is shown in a dialog
+    and the others' hops, so no sign covers a face, and only one figure shows a sign at a time,
+    the one the moment is about, the others reacting by moving. As a blind review of every film
+    found (December 2026), no shot is a wide one of tiny figures: a tile is drawn at least 48 CSS
+    px (`filmFraming.least`), and where all cannot be seen at that the frame keeps the figures
+    whole; nothing comes into sight from nowhere, but is seen coming in; and each thing a story
+    turns on that a child once took for another (the hollow tree, the roof hole, the mill wheel,
+    the bat, the stick, the stairs, the wave, the fallen tree, the slab, the dogs, the
+    tinderbox) is seen close once, filling a quarter of the frame (`keyObjects` in
+    `filmFrame.test.ts`). What a character means is shown in a dialog
     box in the dark under the stage, never over it, one height for the whole film so nothing
     moves as it comes and goes (`--pixel-dialog-height`), with the speaker's portrait and one
     picture, or two with an arrow, the box whole on the screen at least two and a half seconds
@@ -1073,7 +1102,7 @@ game builds on them, and everything must stay smooth on a phone.
     gold dog's end, as the lighter Gnister shows from chapter 4, and as the next chapter's
     teaser; she is sad, and shows why: a house of the town dark and cold, then the tinderbox
     and the house lit and warm (`house-dark.png`, `house-lit.png`, ours from the pack's house);
-    (a "?" from the hero, a hop for joy); who is to fetch it: the first hero as the stage draws them, whoever
+    (a "?" from the hero, a hop for joy); who is to fetch it: the first hero as the stage draws them, facing right, whoever
     plays, and the tinderbox (the hero nods, brave); then the three dogs keeping it in one
     picture (`guarded`): the tinderbox first, in the middle, then the dogs coming round it one
     after another, facing out, each bigger, each with a cross scowl over its head as they guard
@@ -1110,7 +1139,7 @@ game builds on them, and everything must stay smooth on a phone.
     chapter's number in gold and its name in Andika, the pixel screens' typeface, never EB
     Garamond on the dark screens ("Kapitel 1", "Kobberhunden";
     its `name` under `chapters` in `text.ts`, by the chapter's id, its number from `chapters`), fading in and
-    out, with the pack's "Secret4" jingle rising to a
+    out, the pictures and pips there from the first moment so it never opens black, with the pack's "Secret4" jingle rising to a
     sparkle (`sting`), told to screen readers as "Kapitel 1: Kobberhunden". A film the app
     closed on or reloaded in opens again at the start of the shot it was on, without the title
     card (`filmSave.ts`: the film, by the journey's seed, step and scene, and its shot, kept
@@ -1132,31 +1161,35 @@ game builds on them, and everything must stay smooth on a phone.
   - Its chest (`Chest.tsx`), its top bar in the land's frame as the map's and the shop's,
     standing on a patch of the land's ground (`ground` in `lands.ts`), as the crystal rock does:
     until it is tapped it has the whole screen, large and bouncing, never over an empty panel;
-    tapped, it springs open with a jingle where it stands, large, and its treasures rise out of
-    it one after another and hover over it only a moment (`motionTokens.chest`, `risingSeconds` in
-    `Chest.tsx`); only then does the chest glide, shrinking, to its place beside the chooser's
+    tapped, it springs open with a jingle where it stands, large, on the panel's own ground, and
+    its treasures rise out of it one after another, slowly enough to follow, and hover over it
+    only a moment (`motionTokens.chest`, `risingSeconds` in `Chest.tsx`); only then does the
+    chest, still standing over its patch of ground, glide, shrinking, to its place beside the chooser's
     heading while the treasures fly down into their rows (`risen` on `ChooseOne`, measured from
     where each was seen), each row coming as its picture lands, so a child sees what came out of
     it, never a jump to a corner, and nothing flies over the heading or a row's words; with
-    reduced motion it opens straight to the choice; the crystal rock alike, cracked open for
-    good once it is struck (our own `drawn/crystal-rock-cracked.png`: the grey stone split in two halves leaning apart, its crystals gone, so it reads as a rock broken open, never ice or water); it offers the treasures the heroes do not have, the same from the
+    reduced motion it opens straight to the choice; the crystal rock alike, its crystals in the
+    colours of the gems it holds (`rockLook` in `Chest.tsx`, the stone and a gem's crystals from
+    `drawn/crystal-stone.png` and `drawn/crystal-gems.png`), cracked open for
+    good once it is struck (our own `drawn/crystal-rock-cracked.png`: the grey stone split in two halves leaning apart, its crystals gone, so it reads as a rock broken open, never ice or water), and that cracked rock the heading's picture; it offers the treasures the heroes do not have, the same from the
     journey's seed, on the game's one chooser (`ChooseOne.tsx`, which the crystal rock and the
     chapter's take-home are to use too, `docs/regnespil-whole.md` F9): the chooser's hero's face
     over a column of full-width rows, each told first in pictures for a child who cannot read:
     the pack's icon large (about 60 px, at a whole number of the phone's pixels to each of
     its own, `wholeSide`), at the row's side, what it does as pictures (with the chooser's own
     weapon as it lies on the counter: the power ring two ticks, an arrow and the weapon with a
-    bolt; the guard charm a cross monster, an arrow, and the chooser's own hero's face in the
-    golden bubble the fight shows, the white star at its side where the blow bounces off, then
+    bolt; the guard charm a cross monster, an arrow, and the chooser's own hero standing in the
+    pale bubble the fight shows, the white star at its side where the blow bounces off, then
     a heart and a tick; the red crystal one heart, an arrow and a heart +2; the purple crystal
-    the warded monster ahead, its face, then its ward as the fight draws it, an arrow, and the
-    ward with a piece fewer (`lessened` in `wards.ts`: the dome cracked, the wheel turned a
-    notch, a lantern lit), never a number nor bars, `wardedAhead` in `journey.ts`) under its name
+    the warded monster ahead, its face, then its ward large as the fight draws it, and the
+    piece it rises without, "−1" (a lantern already lit "+1"; `lessened` in `wards.ts`), never
+    bars, `wardedAhead` in `journey.ts`) under its name
     and what it does in words for the grown-ups, so a long row of pictures never squeezes
     them; each row with the bevel of the pack's chunky buttons, and until one is picked their
     pictures hop in turn (`--duration-invite`), as whatever can be tapped shows itself; the
-    first time a child meets a chest or a rock, the hand that pointed at it then goes slowly up
-    and down over the rows until one is picked (`hand` on `ChooseOne`); the rows not picked a
+    first time a child meets a chest or a rock, the hand that pointed at it then points at
+    each row's picture in turn, at its middle, never between two rows or over words, until one
+    is picked (`hand` on `ChooseOne`); the rows not picked a
     little quieter, still plainly there (three rows fit a 360 × 668 phone in the browser, the
     purple crystal's three lines too, and a 375 × 667 installed; on a lower phone the rows scroll inside the
     panel, their foot fading with an arrowhead pointing down while more lies below, the arrow in
@@ -1170,7 +1203,7 @@ game builds on them, and everything must stay smooth on a phone.
     (`treasures.ts`): the heart jar (a heart more), the power ring (a power stroke after two
     right in a row; its picture our own gold ring with a red gem, `drawn/ring-power.png`, as the
     pack's read as a padlock), the guard charm (the first blow in each fight that would cost hearts
-    glances off a golden shield bubble round the hero where the blow meets them, the hero
+    glances off a pale blue shield bubble of glass round the hero, never gold, which means coins, where the blow meets them, the hero
     never knocked over by a blow it takes (`blowLands`, `attacks.glanced` in `beats.ts`), our
     own `drawn/bubble.png`, as a block, never a burst, up only a moment as the blow meets it
     (`shielding`); for an answer far off the hero swings where they stand and the monster
@@ -1206,7 +1239,8 @@ game builds on them, and everything must stay smooth on a phone.
     the hearts on the first line and, on a second, every treasure carried, then the belt's
     gems, small, still and never tapped. They come from the crystal rock: the main road's monster at each fork from
     chapter 2 (`crystal` on its step, `bæk` and `rede`, `buen` and `skakt`, marked on the map
-    with the small rock of blue crystals it leaves (our own, `crystalArt` in `map.ts`, pointed
+    with the small rock of crystals it leaves, in the gems' red, purple and green, smaller than
+    the monster (our own, `crystalArt` in `map.ts`, pointed
     pillars of crystal on a grey stone, as the pack's read as a heap of earth; the same rock as
     the one cracked open) in a balloon beside it, so it is never taken for a flower or for the crystals
     on the floor, and named so, "der har en krystal") and a monster found behind a "?"
@@ -1214,9 +1248,11 @@ game builds on them, and everything must stay smooth on a phone.
     offering three on the chooser; with the belt full, the one taken (its gem and name small
     over the belt's rows, "Ny: Kraftkrystallen") swaps with one in it, or the belt is kept
     ("Behold bæltet"). Each firing is seen and heard (`firings` in
-    `beats.ts`): the gem glows small just over where it helps and breaks in a sparkle, never
+    `beats.ts`): the gem glows small just over where it helps and breaks in a sparkle, the
+    red and the yellow over the hero they help, over the back of their head where they ran out
+    to the monster, never over the monster, whose prize it would seem; never
     hiding the moment it explains, which is the main act (hearts rising, the power stroke, the
-    dog running out in front of the hero with a bark, the blow bouncing off the golden bubble
+    dog running out in front of the hero with a bark, the blow bouncing off the pale bubble
     round it with a clang, with no heart, as a heart there had no owner, a piece
     of the ward knocked off as it forms), and the gem glows and fades in the HUD. The gems
     are our own cut gems (`drawn/gem-*.png`: a table, a crown and a pointed pavilion with a
@@ -1234,12 +1270,13 @@ game builds on them, and everything must stay smooth on a phone.
     on the hero. The hearts are carried from fight to fight through a chapter (the journey's
     `wounds`, shown on the map), so a campfire on the main road (`rest` steps, `restFilm`:
     the heroes and their dog lie down by it at night, deep night's light (`--scene-midnight`),
-    a sleepy sign over each but where it would cover a face, its flames twice their size and shining
+    a sleepy sign over the first, as a film shows one sign at a time, its flames twice their size and shining
     through the dark, the moon over them where the land has sky (`sky` on the land's camp),
     the dog clear of the fire, and wake in the morning in the land's own light, the fire burnt
     low, with every heart, a row of the team's hearts over them filling one by one, as a heart
     over each read as love) matters, and a pedlar further on (`pedlar` steps) opens the shop on the road,
-    with his face at its own size, so his top bar is as low as the shop's, and the land's
+    with his face at its own size, smiling (our own `drawn/pedlar-face.png` from the pack's old
+    man, as his scowl read as cross), so his top bar is as low as the shop's, and the land's
     frame, and "Videre" goes on: beside the big button once a ware is picked, narrow, its
     pixel arrow over its word as the shelves' pictures are over theirs, the big button's
     longest words on two balanced lines, so the whole shop fits a 375 × 667 phone with four
@@ -1266,8 +1303,10 @@ game builds on them, and everything must stay smooth on a phone.
     widest band of four has room for (`bandMost`, `meetingSide`); the camera closes in, at most
     twice enlarged and at whole pixels of the phone, on the box round them and the monster with
     the signs over their heads (`meetingBox`), in the middle of the part of the map in sight as
-    it is scrolled (`Sight`), so all four players are seen whole, every other monster fading
-    away at once as it sets out (`away`) and what stands where a figure or sign is fading too (`fades` on a
+    it is scrolled (`Sight`), so all four players are seen whole, all that stands at every
+    other step (its monster and the crystal in its balloon, a chest, a fire, the pedlar, a flag,
+    a "?") fading away at once as the heroes set out to meet it (`away`, `fadingAway`; `fades` on
+    an effect too), so none stands by them or half cut at the camera's edge, and what stands where a figure or sign is fading too (`fades` on a
     figure or thing in the scene, `meetingSpots`), never left see-through over the heroes, the
     pin fading;
     it hops up cross with an angry sign and its voice, and the heroes turn to it and brace with
@@ -1296,8 +1335,9 @@ game builds on them, and everything must stay smooth on a phone.
     what shines, undimmed, so a dog's eyes and the tinderbox's flame are lit (the chapter's
     `teaser`: its picture, size, `lit` parts and `zoom`; a dog's eyes in `dogEyes`, checked
     against its picture by `drawn.test.ts`; after the gold dog, the films' tinderbox, smaller
-    than a dog, so it reads as a small box with a flame, never a chest), a pixel lock at its
-    corner (never the emoji, six pixels a cell so it is seen) while no chapter for it is built; then the treasure taken home, "Videre til kapitel 2"
+    as large as the dogs are drawn, so it reads as a small box with a flame, never a chest or a
+    bomb), a small pixel lock half off its corner (never the emoji, three pixels a cell, so
+    what waits is seen whole) while no chapter for it is built; then the treasure taken home, "Videre til kapitel 2"
     with the arrow, and, quieter, side by side, "Til start" and the chapter again with a
     turning arrow.
   - Chapters, as the owner asked ("Lav kapitel 2 med
@@ -1314,8 +1354,9 @@ game builds on them, and everything must stay smooth on a phone.
     sky and never a lamp, drawn over the rocks along the wall so its sky is seen; they see the mill wheel turning (the fight's own wheel, side on
     with its spokes, as the pack's read as a barrel, a waterfall pouring onto it, so it reads
     as a mill and never a ship's wheel), and beside it the silver dog dimmed in the dark, its
-    eyes blinking, and a bat (twice its size, facing us with its wings beating), woken,
-    starts the first fight; a map past bats (`BlueBat`, a fairy's voice) and moles
+    eyes blinking, and two small eyes open in the dark under the roof, and a bat (twice its
+    size, facing us with its wings beating), woken, swoops down from there and starts the first
+    fight; a map past bats (`BlueBat`, a fairy's voice) and moles
     (`Mole`), a fork with a detour past a tougher mole to a chest and the "?" road (below), up
     to the silver hall, where the silver dog (the pack's running dog, `DogOrange`, recoloured
     by us to silver, `drawn/dog-silver.png` and its face, floppy-eared so it is never taken for
@@ -1327,11 +1368,11 @@ game builds on them, and everything must stay smooth on a phone.
     wheel a notch with a clang, the stick glinting (three notches, counted where a shield's
     pieces are, in wood), until the stick flies free and the dog cheers. Its end's film
     (`caveEpilogue`), in the won hall's own light: the hero throws the stick, our own short
-    forked twig with a leaf (`drawn/twig.png`, the fight's picture of it too), which tumbles end
-    over end through the air, so it is never taken for a spear or a pencil, the dog is seen
-    running out for it and trotting back with it in its mouth (`return` over its own `lasts`),
-    a heart over its head; then it barks at the
-    stairs down, their steps going away from us into the dark between stone walls (ours,
+    forked twig (`drawn/twig.png`, the fight's picture of it too), which tumbles end over end
+    through the air high over the dog and off the stage, so it is never taken for a spear or a
+    pencil, the dog turns and dashes off after it and trots back with it in its mouth (`return`
+    over its own `lasts`), seen close, a heart over its head; then it barks at the
+    stairs down, at the hall's left, kept clear of rocks (`clear`), their steps going away from us into the dark between stone walls (ours,
     `drawn/stairs-down.png`, each step narrower and darker, as the pack's stairs seen from
     above read as a statue, and a flat dark opening as a door or a box), where a faint golden glow and two small eyes
     blink deep below, never a glow over the steps, and, in sight with the heroes, shows the gold dog
@@ -1346,7 +1387,7 @@ game builds on them, and everything must stay smooth on a phone.
     stays wagging; at the stairs' foot in the old halls they come out of the dark one after
     another, the head first (the `emerge` act), the hall's wall and pillars in sight with them,
     and the camera closes in as they wonder at it; in great halls of stone a golden glow in an empty dark doorway (the pack's arch over its
-    dark pit, in the back wall, so the gold dog's dimmed shape stands before its dark, never
+    dark pit, in the back wall, so the gold dog's dimmed shape, twice its size, fills it, standing before its dark, never
     behind it), two great eyes blinking in it; a mouse squeaks, seen close first, at its own
     size, so it reads as a mouse, and the first fight begins. The
     lands and who lives there: the old halls (mice, woodlice), the ember cavern (a salamander
@@ -1364,12 +1405,13 @@ game builds on them, and everything must stay smooth on a phone.
     balloon (our own `drawn/scared.png`, wide eyes and a tear) beside its head for every sum
     until the last lantern burns (`waits` on the ward, `heraldOf`); each right answer has the
     hero strike the tinderbox standing in front of them with a clang, so the answer is plainly
-    what lights it, and a warm ember (our own `drawn/ember.png`) leaves its little flame, which
+    what lights it, and a warm ember (our own `drawn/ember.png`, twice its size) leaves its little flame, which
     glints, and floats slowly and low along the ground into one lantern's flame (`kindling`,
     1.3 seconds, `sparkRise` in `lamp.ts`), never across the dog over them, which catches with
     a glint as it lands, the hall growing lighter from the next sum (counted where a shield's
     pieces are, in gloom); no light comes from the hero's hand; with the last the dog barks for
-    joy. While the hall is dark the hero whose turn it is keeps their own colours (`lit` on a
+    joy, and the fight waits a moment more before the next sum (`fightPause.freed`), as after
+    any ward's last piece, so no blow is warned of in the middle of the joy. While the hall is dark the hero whose turn it is keeps their own colours (`lit` on a
     figure), so they are never lost in it. Its end's film
     (`goldEpilogue`): every lantern burns, the dog hops with hearts just over its own head,
     never beside it over a lantern, and barks at a dark doorway
@@ -1393,9 +1435,11 @@ game builds on them, and everything must stay smooth on a phone.
     the chapter's `films.back`, `sentBack`, to the step's `back`), the treasure safe, and closes
     the road behind them. The first hero holds the treasure found, a small open chest heaped
     with gold (ours, `drawn/held-chest.png`), under their arm from the film's first moment,
-    through the mishap and back, so it is plainly found and kept. Each mishap is seen as it
+    through the mishap and back, and set down there, twice its size on the ground at the
+    party's left (`chestSetDown`, `carried`'s `until`), glinting as they go on, so it is plainly
+    found and kept. Each mishap is seen as it
     happens: in the forest an old tree on the hill (ours, `drawn/old-tree.png`, the pack's
-    round tree on a long trunk) creaks and shakes, the heroes look up, and as it tips over onto
+    round tree on a long trunk), seen close alone (`onOldTree`), creaks and shakes, the heroes look up, and as it tips over onto
     its side they roll clear down the slope with their dog, over the hill's grassy edge (ours,
     `drawn/bank.png`) (the scene's `roll` act, a sign
     going with whoever rolls), slowly enough to be seen, and lie dizzy in a row below it, in
@@ -1415,7 +1459,7 @@ game builds on them, and everything must stay smooth on a phone.
     slab, one picture on both, `mapSheets`), and what stands at the fork on the map, the flag
     where they beat its monster or the pedlar by his crate; the camera holds it all at once
     (`backAgainAt`): they roll back in from the right, or come up out of the slide's mouth one
-    after another, the head first (`emerge`), the slab sliding across it behind them; dizzy,
+    after another, the head first (`emerge`), the slab sliding across it behind them, seen close (the land's `close`); dizzy,
     they turn and look back at the way shut and shake their heads (`headShake`), never a sign a
     child must read; then they turn to the road on, glad, the others hopping, the treasure
     glinting, and the map follows; no smoke or splash hides them coming back. Nothing bought or earned is lost. A journey saved on
@@ -1518,11 +1562,14 @@ game builds on them, and everything must stay smooth on a phone.
   the right answer, kindly, the spark ahead fizzling, and burns a little of the fuse at once by
   difficulty (`fizzle`: Let 0 and 3 seconds, Mellem 2 and 4, Svær 3 and 6, close and far).
   Out of sight, the fuse stops. Time running out is seen, never taken for a wrong answer: an
-  answer that burns the last of the fuse, or leaves less than `leastToAnswer` (two seconds),
-  ends the run (`endsAfter`), so no new sum comes that the fuse would not let be answered; it
-  shows as any answer does, the sparks still hanging fizzle out, so none is left to catch, then
-  the sum and its answers go at once and the panel says the run is over ("Sikke et løb!" and
-  the sparks), its button kept hidden and untouchable until the rocket has burst, so nothing
+  answer that burns the last of the fuse, or leaves less than `leastToAnswer` (four seconds,
+  so the flame never stands at the rocket's foot as a new sum comes), ends the run
+  (`endsAfter`), so no new sum comes that the fuse would not let be answered; it shows as any
+  answer does, its colours with its words, the sparks still hanging fizzle out, so none is left
+  to catch, then the sum and its answers go at once and in their place the rocket stands lit,
+  the flame at its foot, and lifts off as the one on the stage goes ("Tiden er gået" to screen
+  readers), then the panel says the run is over ("Sikke et løb!" and the sparks), its button
+  kept hidden and untouchable until the rocket has burst, so nothing
   dimmed waits to be tapped, while
   the flame races along what is left of the cord to the rocket (`race`, as along the stretch a
   wrong answer burns), and the rocket stands fizzing a moment (`wait`, sparks every `fizz` in
@@ -1531,17 +1578,21 @@ game builds on them, and everything must stay smooth on a phone.
   sums and their sparks in all are kept on their profile (`<player>/gnister`, `recordAfter`),
   "Ny rekord!" with the victory's jingle when beaten, else "Din bedste: 12" quietly; and the
   sparks go in a jar kept with the group (`gnister/krukke/<players>`, so the attic to come can
-  show it), drawn at the end twice its size in front of the tunnel, on its floor left of the
-  heroes, its lid well under "Sammen" (our own glass jar, `drawn/jar.png`: rounded, a wooden
-  lid on a neck over shoulders, its glass deep blue and opaque with a shine down its side, so
-  no rock shows through and it never reads as a box or a screen) with every spark in it seen,
-  each our own five-pointed star, pale with yellow tips and a shade (`drawn/jar-spark.png`,
-  `jarSpark`), in rows from its floor each centred in the glass (`jarSparkAt`), this game's
-  flying in one after another from over the heroes' heads (`overHeads`) through its mouth; at the end
+  show it), drawn at the end twice its size in front of the tunnel, its foot on clear floor
+  before the near wall's rocks, left of the heroes, nothing of the stretch behind its glass
+  (`behindJar`) (our own glass jar, `drawn/jar.png`: rounded, open, a thick pale lip round its
+  mouth on a neck over shoulders, its glass pale blue and see-through, lighter at its edges,
+  with shines down both sides, so it reads as glass, never a pot or a bin; the jars filled
+  before the same glass, corked) with every spark in it seen, each our own five-pointed star,
+  pale with yellow tips and a shade (`drawn/jar-spark.png`, `jarSpark`), four to a row from its
+  floor, a pixel apart, every other row half a place over, the rows a star's height apart, so
+  each is seen and a few counted, heaping closer only once the jar fills (`jarSparkAt`), this
+  game's flying in one after another from over the heroes' heads (`overHeads`) through its
+  open mouth; at the end
   every player's hero stands in the tunnel beside the jar, facing us, the dog in front
   (`partyAt`); it holds fifty (`jarHolds`,
   `jarsOf`), and the jars filled before stand small, stacked beside the hero, three drawn and
-  the rest counted ("+2"); "Sammen" over it, at the top of the tunnel, for more than one, everyone in seat order on one line
+  the rest counted ("+2"); "Sammen" at the top of the tunnel over the heroes, clear of the jar, for more than one, everyone in seat order on one line
   each, a new best stamped beside the name and the sparks as a star and a number, never
   ranked, and "Løb igen". The rocket leaves its stick in a puff and rises nearly straight up to
   the top of the tunnel, sparks twice their size behind it (`motionTokens.sparks.launch`), and
@@ -1864,8 +1915,8 @@ game builds on them, and everything must stay smooth on a phone.
   or `emerge` as its first act) waits where it comes from until it sets out (`arrivals`), so a
   shot's first frame never shows it where it will stand. A sheet with
   fewer walking rows than the pack's four walks through those it has (`walkRows`, as the old
-  woman's two), and what a figure carries wherever it goes (`carried`, as her stick) is drawn
-  just after it, so it hides with it behind what stands in front. One paint
+  woman's two), and what a figure carries wherever it goes (`carried`, as her stick), until it
+  sets it down (`until`), is drawn just after it, so it hides with it behind what stands in front. One paint
   transform grows, mirrors and turns a draw (`paint` in `SceneCanvas.tsx`).
 - A scene may have a camera (`camera`: a first view and moves, a view being the point in the
   middle and how many times enlarged, eased in and out, or a cut), so a film shows close-ups;

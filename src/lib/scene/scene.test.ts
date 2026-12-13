@@ -245,11 +245,30 @@ describe('figures acting', () => {
     ).toEqual(['tree']);
   });
 
+  it('carries a thing until it is set down, and no longer', () => {
+    const chest = { sheet: 'chest', width: 12, height: 8, x: 9, y: 7, until: at + 1 };
+    const carrying = (seconds: number) =>
+      drawScene(
+        {
+          ...scene,
+          ground: [],
+          things: [],
+          figures: [
+            { sheet: 'hero', x: 20, y: 20, facing: 'right', doing: 'standing', carried: chest },
+          ],
+        },
+        seconds,
+      ).map((draw) => draw.sheet);
+    expect(carrying(at + 0.9)).toEqual(['hero', 'chest']);
+    expect(carrying(at + 1)).toEqual(['hero']);
+  });
+
   it('blinks while hurt, and jumps while cheering', () => {
+    // Faint in a blink, never gone, so it is always seen who was hurt.
     const hurt = { acts: [{ kind: 'hurt', at }] } as const;
-    expect(one(hurt, at)).toBeUndefined();
-    expect(one(hurt, at + act.hurt.blink + eps)).toBeDefined();
-    expect(one(hurt, at + act.hurt.seconds + eps)).toBeDefined();
+    expect(one(hurt, at)?.opacity).toBe(act.recoil.faint);
+    expect(one(hurt, at + act.hurt.blink + eps)?.opacity).toBeUndefined();
+    expect(one(hurt, at + act.hurt.seconds + eps)?.opacity).toBeUndefined();
     const cheer = { acts: [{ kind: 'cheer', at }] } as const;
     const middle = at + act.cheer.seconds / 2;
     expect(one(cheer, middle)?.y).toBe(20 - act.cheer.height - breathLift(middle));
@@ -659,10 +678,33 @@ describe('figures acting', () => {
       x: 20 + push,
       turn: 1,
     });
-    const rising = one(knocked, at + fall + down + rise / 2);
+    // Up, it sits a moment where it fell, its feet tucked under it, then walks home.
+    const sat = one(knocked, at + fall + down + eps);
+    expect(sat).toMatchObject({ x: 20 - push, y: 20 + act.sit.tuck });
+    expect(sat?.cut.height).toBe(16 - act.sit.tuck);
+    expect(sat?.turn).toBeUndefined();
+    const rising = one(knocked, at + fall + down + act.sit.seconds + (rise - act.sit.seconds) / 2);
     expect(rising?.x).toBe(20 - push / 2);
     expect(rising?.turn).toBeUndefined();
     expect(one(knocked, at + fall + down + rise + eps)?.x).toBe(20);
+  });
+
+  it('sits down, and gets up after a rest: lying, sitting up, then standing', () => {
+    const sits = one({ acts: [{ kind: 'sit', at, reach: 2 }] }, at + 5);
+    expect(sits).toMatchObject({ x: 22, y: 20 + act.sit.tuck });
+    expect(one({ acts: [{ kind: 'sit', at }] }, at + 5)).toMatchObject({ x: 20 });
+    const up = { acts: [{ kind: 'getUp', at }] } as const;
+    expect(one(up, at + eps)).toMatchObject({ y: 20 + act.lie.drop, turn: -1 });
+    expect(one({ ...up, facing: 'left' }, at + eps)).toMatchObject({ turn: 1 });
+    expect(one(up, at + act.getUp.lie + eps)).toMatchObject({ y: 20 + act.sit.tuck });
+    const stood = one(up, at + act.getUp.lie + act.sit.seconds + eps);
+    expect(stood?.turn).toBeUndefined();
+    expect(stood?.cut.height).toBe(16);
+  });
+
+  it('waits where it is, standing, on a way that goes nowhere', () => {
+    const waits = { acts: [{ kind: 'go', at, from: { x: 3, y: 0 }, to: { x: 3, y: 0 } }] } as const;
+    expect(one(waits, at + act.go.seconds / 2)).toMatchObject({ x: 23, cut: { y: 0 } });
   });
 
   it('lies down to rest where it is, for good', () => {
@@ -693,7 +735,9 @@ describe('figures acting', () => {
     const { push, fall, down, rise } = act.knocked;
     expect(one(tripped, at)?.x).toBe(50);
     expect(one(tripped, at + fall + eps)?.x).toBe(50 - push);
-    expect(one(tripped, at + fall + down + rise / 2)?.x).toBe(20 + (30 - push) / 2);
+    expect(one(tripped, at + fall + down + act.sit.seconds + (rise - act.sit.seconds) / 2)?.x).toBe(
+      20 + (30 - push) / 2,
+    );
     expect(one(tripped, at + fall + down + rise + eps)?.x).toBe(20);
   });
 

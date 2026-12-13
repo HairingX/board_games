@@ -236,9 +236,7 @@
   /* How long the lives a stroke took float up over the monster. */
   --duration-damage: 1400ms;
   --duration-smart: 1400ms;
-  /* How long a coin takes to turn once, lying to be picked up, and to fly up to the purse. */
-  --duration-coin-spin: 600ms;
-  --duration-coin-fly: 650ms;
+  /* How long a coin lying to be picked up takes to hop once (its flight is `pickUp` in motion.ts). */
   --duration-coin-bob: 1100ms;
   /* A step on the map bouncing under its arrow, and treasures rising from a chest. */
   --duration-beckon: 900ms;
