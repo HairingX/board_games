@@ -80,6 +80,7 @@ import counter from '../../../assets/ninja-adventure/Ui/Skill Icon/Spell/Counter
 import turnRingDefend from './drawn/turn-ring-defend.png';
 import dustRing from '../../../assets/ninja-adventure/FX/Smoke/SmokeCircular/SpriteSheet.png';
 import wantStick from './drawn/want-stick.png';
+import wantCrystal from './drawn/want-crystal.png';
 import gooDome from './drawn/goo-dome.png';
 import goo from './drawn/goo.png';
 import ember from './drawn/ember.png';
@@ -90,6 +91,7 @@ import silverDog from './drawn/dog-silver.png';
 import goldDog from './drawn/dog-gold.png';
 import {
   signSize,
+  stageSize,
   tile,
   viewCorner,
   type Act,
@@ -203,6 +205,7 @@ export const clearingSheets = {
   glow,
   wantBerry,
   wantStick,
+  wantCrystal,
   gooDome,
   goo,
   ember,
@@ -257,6 +260,8 @@ export type Sign =
   /** Our own: a berry, as the monster wants the bush's; and a stick, as the silver dog wants its. */
   | 'wantBerry'
   | 'wantStick'
+  /** Our own: the crystal rock a monster leaves, as the map shows it in a balloon beside it. */
+  | 'wantCrystal'
   /** Our own: a scared face with wide eyes and a tear, as the gold dog afraid of the dark. */
   | 'scared';
 
@@ -1675,6 +1680,33 @@ export const lifeBar = { width: 24, height: 4, below: 1 } as const;
 const stage = { width: forest.columns * tile, height: forest.rows * tile };
 
 /**
+ * The band of the stage under the plates at the top of a view (`room` of the screen's pixels
+ * at the stage's own size, as `framing.plates`), across all the view shows from `from` of them
+ * in: what of the place stands there is left out of the fight (`clearing`'s `clear`), so
+ * nothing is half hidden under the hearts, the combo or a purse.
+ */
+export function underPlates(view: View, room: number = framing.plates, from = 0): Box {
+  const corner = viewCorner(forest, view);
+  return {
+    x: corner.x + from / view.zoom,
+    y: corner.y,
+    width: (stageSize(forest).width - from) / view.zoom,
+    height: room / view.zoom,
+  };
+}
+
+/**
+ * What of a victory's view lies under the plates and the purses (one a player, `players`), as
+ * `underPlates` says, for `clearing`'s `clear`.
+ */
+export function underVictoryPlates(view: View, players: number): readonly Box[] {
+  return [
+    underPlates(view),
+    underPlates(view, purseTop(players - 1) + purseHeight, stageSize(forest).width - purseReach),
+  ];
+}
+
+/**
  * Where the camera looks to frame `boxes` as close as it can, under the plates; boxes it may
  * leave out (`spare`) are left out where they would keep it under `framing.least`, those it
  * must keep then framed from the heroes' side.
@@ -1894,6 +1926,13 @@ export const purseHeight = 12;
 
 /** Where the purses begin at the right of the stage, in its pixels at its own size. */
 export const purseX = 128;
+
+/**
+ * How far in from the stage's right edge the purses reach, in its pixels at its own size, as
+ * the built app draws them (`.rs-purse`): their margin, padding, face, coin and a count of up to
+ * three digits at the label's size on the smallest target's stage.
+ */
+export const purseReach = 46;
 
 /**
  * Where the fight's camera looks at a victory: pulled back no further than everyone who dances
@@ -2264,7 +2303,8 @@ function friendFigure(friend: Companion, { moved, ...doing }: Doing = {}) {
  * it is in front with their pet at their heels, the others behind, and their friend the dog by
  * them if one is with them; the other players' pets as they come out for a victory; the
  * monster as it looks now (a sheet's name); the berry bush with the berries it has; in the
- * clearing, or another place, as the monster's ward has it now (`wards.ts`).
+ * clearing, or another place, as the monster's ward has it now (`wards.ts`); the place's own
+ * things left out where the actors act and under the plates (`clear`, `underPlates`).
  */
 export function clearing(
   staging: Staging,
@@ -2272,6 +2312,7 @@ export function clearing(
   foe: Foe,
   berries = 2,
   scenery: Scenery = 'clearing',
+  clear: readonly Box[] = [],
 ): Scene {
   const places = seatsAt(party.bench.length + 1);
   const { pets } = companionsAt(heroAt);
@@ -2294,8 +2335,9 @@ export function clearing(
   });
   const place = sceneries[scenery];
   const setting = foe.ward ? foe.ward.stage(foe.ward.state, place, foeFront(foe)) : place;
-  // The place's own things stand back from the actors; what the ward set there stays as it is.
-  const cast = castBoxes(foe, party);
+  // The place's own things stand back from the actors and are left out under the plates
+  // (`clear`); what the ward set there stays as it is.
+  const cast = [...castBoxes(foe, party), ...clear];
   // In a place gone dark, those in the duel shine through it in their own colours.
   const lit = setting.light === undefined ? {} : { lit: true };
   const things = setting.things.flatMap((thing) => {

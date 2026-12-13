@@ -57,7 +57,10 @@ function open(
   foe?: Foe,
   treasures?: readonly Treasure[],
   reward = 3,
-  more: Pick<ComponentProps<typeof Fight>, 'friend' | 'onTaught' | 'belt' | 'onDone' | 'book'> = {},
+  more: Pick<
+    ComponentProps<typeof Fight>,
+    'friend' | 'onTaught' | 'belt' | 'onDone' | 'book' | 'crystal'
+  > = {},
 ) {
   const settings = chosen.map((one): PlayerSettings => ({
     hero: 'Knight',
@@ -133,6 +136,36 @@ async function choose(name: string): Promise<void> {
 }
 
 describe('Fight', () => {
+  it('shows the crystal rock a monster leaves, as the map did, as its fight begins', () => {
+    const fresh = open(undefined, undefined, null, undefined, undefined, 3, { crystal: true });
+    expect(
+      screen.getByRole('img', {
+        name: 'Helten står over for et blåt slim i skovens lysning. Den har en krystal.',
+      }),
+    ).toBeInTheDocument();
+    fresh.unmount();
+    // Opened again later in the fight, it is still said, its balloon long gone.
+    const task = { sum: [1, '+', 1], answer: 2, choices: [1, 2, 3], near: 2 } as const;
+    open(
+      undefined,
+      undefined,
+      {
+        fight: { ...startFight(6), round: 2 },
+        lives: 6,
+        activeId: 'mille',
+        task,
+        recent: [],
+        seed: 0,
+        foe: 'slime',
+      },
+      undefined,
+      undefined,
+      3,
+      { crystal: true },
+    );
+    expect(screen.getByRole('img', { name: /Den har en krystal\.$/ })).toBeInTheDocument();
+  });
+
   it('makes its sounds and music ready when it opens, and fades the music when left', () => {
     const { fetch, unmount, audios, runLater } = open();
     expect(fetch).toHaveBeenCalledTimes(Object.keys(sounds).length + hits.length + 2);
@@ -379,13 +412,11 @@ describe('Fight', () => {
     expect(lives(4)).toBeInTheDocument();
     expect(screen.getByText('Nu er det Fars tur')).toBeInTheDocument();
     // The name stands right on the head of the hero whose turn it is, not in the air beside
-    // those waiting, and comes once they have stepped forward.
+    // those waiting, there from the fight's first frame, as they stand in front already.
     const name = screen.getByText('Nu er det Fars tur').closest('p');
     expect(name?.style.top).toBe(`calc(var(--px) * ${String(heroAt.y + 1)})`);
     expect(name?.style.left).toBe(`calc(var(--px) * ${String(heroAt.x + tile / 2)})`);
-    expect(name?.style.getPropertyValue('--after')).toBe(
-      `${String(handing.back + handing.forth)}s`,
-    );
+    expect(name?.style.getPropertyValue('--after')).toBe('0s');
     expect(screen.getByRole('img', { name: '12 gange 2' })).toBeInTheDocument();
     await choose('12');
     expect(hearts('4')).toBeInTheDocument();
@@ -393,6 +424,10 @@ describe('Fight', () => {
     expect(screen.queryByText('Nu er det Fars tur')).not.toBeInTheDocument();
     await pause(wrong);
     expect(screen.getByText('Nu er det Milles tur')).toBeInTheDocument();
+    // As the turn passes, it comes once the next hero has stepped forward.
+    expect(
+      screen.getByText('Nu er det Milles tur').closest('p')?.style.getPropertyValue('--after'),
+    ).toBe(`${String(handing.back + handing.forth)}s`);
     expect(screen.getByRole('img', { name: '1 plus 1' })).toBeInTheDocument();
     await choose('3');
     expect(hearts('4')).toBeInTheDocument();

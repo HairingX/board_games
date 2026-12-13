@@ -57,6 +57,7 @@ describe('the journey through the first chapter', () => {
       scenery: 'meadow',
       reward: rewards.boss,
       mega: false,
+      crystal: false,
     });
     const friends = fightWon(road, 0);
     expect(friends.done).toEqual(['hund']);
@@ -123,6 +124,7 @@ describe('the journey through the first chapter', () => {
       scenery: 'thicket',
       reward: rewards.tough,
       mega: false,
+      crystal: false,
     });
     const toChest = walkTo(fightWon(thicket, 0), 'kiste');
     expect(toChest.scene).toBe('chest');
@@ -157,6 +159,7 @@ describe('the journey through the first chapter', () => {
       scenery: 'tree',
       reward: rewards.last,
       mega: false,
+      crystal: false,
     });
     expect(fightWon(tree, 0)).toMatchObject({ scene: 'end' });
     expect(screenOf(fightWon(tree, 0))).toEqual({ kind: 'end' });

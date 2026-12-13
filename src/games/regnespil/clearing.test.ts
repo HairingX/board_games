@@ -17,6 +17,8 @@ import {
   foeMiddle,
   foeShift,
   framing,
+  underPlates,
+  underVictoryPlates,
   groundWave,
   heroAt,
   friendSign,
@@ -30,6 +32,7 @@ import {
   slimeAt,
   spotsClearOf,
   victoryView,
+  purseReach,
   purseTop,
   purseHeight,
   flagBox,
@@ -522,6 +525,32 @@ describe('the fight’s camera', () => {
     ]);
     // Without a view, over the trees at their own size, as Gnister's rocket bursts.
     expect(fireworks(5, 12, 2.4).every((burst) => burst.size === undefined)).toBe(true);
+  });
+
+  it('leaves out what of the place stands under the plates and the purses', () => {
+    const view = { x: 80, y: 72, zoom: 2 };
+    const band = underPlates(view);
+    expect(band).toEqual({ x: 40, y: 36, width: 80, height: framing.plates / 2 });
+    const [plates, purses] = underVictoryPlates(view, 2);
+    expect(plates).toEqual(band);
+    expect(purses).toEqual({
+      x: 120 - purseReach / 2,
+      y: 36,
+      width: purseReach / 2,
+      height: (purseTop(1) + purseHeight) / 2,
+    });
+    const everything = { x: 0, y: 0, width: 160, height: 144 };
+    const kept = (clear: readonly { x: number; y: number; width: number; height: number }[]) =>
+      clearing(
+        {},
+        { front: 'Knight', bench: [] },
+        { look: 'slime', bush: false },
+        2,
+        'clearing',
+        clear,
+      ).things.filter((one) => one.opacity === backdrop.opacity);
+    expect(kept([]).length).toBeGreaterThan(0);
+    expect(kept([everything])).toHaveLength(0);
   });
 
   it('brings a pet out from behind its hero, whatever else it is told', () => {

@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { drawScene, tile } from '../../lib/scene/scene';
 import {
   aftermath,
+  carryingCrystal,
+  crystalCarried,
   answerBeat,
   phaseEntered,
   phases,
@@ -86,6 +88,20 @@ function heard(beat: Beat): boolean {
     (cue) => cue.after >= 0 && ('voice' in cue || cue.sound === 'hit' || cue.sound in sounds),
   );
 }
+
+describe('a monster that leaves a crystal rock', () => {
+  it('shows it in a balloon beside its head as its fight opens, as the map did', () => {
+    const shown = carryingCrystal(3);
+    expect(shown.signs).toEqual(
+      Array.from({ length: crystalCarried.times }, (_, index) => ({
+        sheet: 'wantCrystal',
+        at: 3 + index * motionTokens.sign.seconds,
+      })),
+    );
+    // Long enough to be seen, never a flash.
+    expect(crystalCarried.times * motionTokens.sign.seconds).toBeGreaterThanOrEqual(3);
+  });
+});
 
 describe('the fight’s beats', () => {
   it('has every tease a monster may use draw something and play its sounds', () => {

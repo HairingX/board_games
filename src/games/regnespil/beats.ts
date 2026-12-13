@@ -1851,6 +1851,23 @@ export function heraldOf(fight: Fight, at: number, foe: Herald): Staging {
 const shiver = (at: number): Act => ({ kind: 'shiver', at, repeat: shivering });
 
 /**
+ * How a monster that leaves a crystal rock shows it as its fight opens, as the map showed it
+ * beside it, so the promise is kept in sight: the rock in a balloon beside its head, for `times`
+ * of a sign's whiles, one after another.
+ */
+export const crystalCarried = { times: 2 } as const;
+
+/** The crystal rock in a balloon by the monster from `at`, as `crystalCarried` says. */
+export function carryingCrystal(at: number): Doing {
+  return {
+    signs: Array.from({ length: crystalCarried.times }, (_, index) => ({
+      sheet: 'wantCrystal',
+      at: at + index * motionTokens.sign.seconds,
+    })),
+  };
+}
+
+/**
  * How the stage stands when a fight is opened again at `at`, rather than played to where it
  * is: a hero out of hearts lies resting, nuzzled by the friend dog; a monster won over
  * (`befriends`) stays by the heroes, as far as it ran there (`toHeroes`); a beaten monster is

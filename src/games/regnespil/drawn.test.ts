@@ -446,6 +446,27 @@ describe('what the fight shows of our own', () => {
     }
   });
 
+  it('shows the crystal a monster leaves in a balloon, in the map’s crystal rock’s colours', () => {
+    const colours = (path: string) => {
+      const { data } = pixelsOf(path);
+      const seen = new Set<string>();
+      for (let at = 0; at < data.length; at += 4) {
+        if ((data[at + 3] ?? 0) > 0) seen.add(Array.from(data.subarray(at, at + 3)).join());
+      }
+      return seen;
+    };
+    const balloon = colours('src/games/regnespil/drawn/want-crystal.png');
+    // Its red, purple and green crystals and grey stone are the map's own, on the berry's paper.
+    for (const colour of ['240,96,80', '184,120,240', '104,214,84', '170,168,160']) {
+      expect(colours('src/games/regnespil/drawn/crystal-mark.png')).toContain(colour);
+      expect(balloon).toContain(colour);
+    }
+    expect(balloon).toContain('252,226,202');
+    const shape = pixelsOf('src/games/regnespil/drawn/want-crystal.png');
+    const berry = pixelsOf('src/games/regnespil/drawn/want-berry.png');
+    expect([shape.width, shape.height]).toEqual([berry.width, berry.height]);
+  });
+
   it('shows the stick wanted as a long thin stick, never a short thick carrot', () => {
     const { width, height, data } = pixelsOf('src/games/regnespil/drawn/want-stick.png');
     const paper = '252,226,202';

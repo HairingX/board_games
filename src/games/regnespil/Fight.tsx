@@ -39,6 +39,7 @@ import { heroFaces } from './heroes';
 import { PixelIcon } from './PixelIcon';
 import {
   aftermath,
+  carryingCrystal,
   heraldOf,
   answerBeat,
   toHeroesOf,
@@ -73,6 +74,8 @@ import {
   handing,
   clearingSheets,
   fightView,
+  underPlates,
+  underVictoryPlates,
   victoryView,
   coinHand,
   purseTop,
@@ -242,6 +245,11 @@ interface Props {
   toughness?: number;
   /** Whether it is a mega monster, found behind an unknown road: drawn twice its size. */
   mega?: boolean;
+  /**
+   * Whether the monster leaves a crystal rock once beaten, as the map showed it in a balloon
+   * beside it, so it shows it again as the fight opens.
+   */
+  crystal?: boolean;
   /** Where the fight takes place: the clearing, or by the hollow tree. */
   scenery?: Scenery;
   /** The step of the journey a fight is at, saved with it. */
@@ -319,6 +327,7 @@ export function Fight({
   belt = noCrystals,
   toughness = 1,
   mega = false,
+  crystal = false,
   scenery = 'clearing',
   step,
   wounds = 0,
@@ -461,6 +470,11 @@ export function Fight({
     players.findIndex((one) => one.id === view.activeId),
   );
   const [chosen, setChosen] = useState<Value>();
+  /**
+   * Whether the turn has passed since the fight opened: until then the hero whose turn it is
+   * already stands in front, so their name is there from the first frame.
+   */
+  const [handed, setHanded] = useState(false);
   /** Whether how the answer chosen went shows yet. */
   const [revealed, setRevealed] = useState(false);
   /**
@@ -490,10 +504,11 @@ export function Fight({
   const [smart, setSmart] = useState<{ change: number; from: number; at: number; key: string }>();
   /** The last of those that has been seen to go, so the plate's hearts change only then. */
   const [landed, setLanded] = useState<string>();
-  const [staging, setStaging] = useState<Staging>(() =>
-    aftermath(
+  const [staging, setStaging] = useState<Staging>(() => {
+    const opened = now();
+    const stands = aftermath(
       save.fight,
-      now(),
+      opened,
       waitingAfter(
         players.map((one) => one.id),
         Math.max(
@@ -506,8 +521,13 @@ export function Fight({
       toHeroes,
       won,
       herald,
-    ),
-  );
+    );
+    // A monster that leaves a crystal rock shows it beside its head as its fight begins, as
+    // the map showed it.
+    return crystal && save.fight.round === 0
+      ? { ...stands, monster: { ...stands.monster, ...carryingCrystal(opened) } }
+      : stands;
+  });
   /** The phase the monster entered at the last answer, until its beginning has been played. */
   const [phase, setPhase] = useState<Phase>();
   /**
@@ -736,6 +756,7 @@ export function Fight({
     // The heroes change places, and the monster announces its blow, a sign over its head
     // and a growl, or that it goes to eat, turning to the bush with a hum.
     const comes = players.findIndex((one) => one.id === save.activeId);
+    if (save.activeId !== view.activeId) setHanded(true);
     const places =
       save.activeId === view.activeId
         ? {}
@@ -1262,6 +1283,11 @@ export function Fight({
     },
     shown.berries,
     scenery,
+    // Nothing of the place half hidden under the plates, nor the purses at a victory.
+    [
+      underPlates(duel, carrying ? framing.carrying : framing.plates),
+      ...underVictoryPlates(won, players.length),
+    ],
   );
   const { fightCamera } = motionTokens;
   /**
@@ -1579,7 +1605,8 @@ export function Fight({
       {/* Only while the sum waits: as the answer plays the hero leaves their place. */}
       {players.length > 1 && shown.outcome === 'fighting' && chosen === undefined && (
         <p
-          // Drawn anew as the turn passes, so it comes once the hero has stepped forward.
+          // Drawn anew as the turn passes, so it comes once the hero has stepped forward; as
+          // the fight opens, at once, as they stand there already.
           key={view.activeId}
           ref={(name) => {
             if (name) setNameHeight(name.offsetHeight);
@@ -1590,7 +1617,7 @@ export function Fight({
             {
               left: px(heroAt.x + tile / 2),
               top: px(heroAt.y + 1),
-              '--after': `${String(handing.back + handing.forth)}s`,
+              '--after': `${String(handed ? handing.back + handing.forth : 0)}s`,
             } as CSSProperties
           }
         >
@@ -1693,7 +1720,7 @@ export function Fight({
           onFrame={(frame) => {
             setPixel(frame.pixel);
           }}
-          label={t.fightLabel(called.facing, t.where[scenery])}
+          label={`${t.fightLabel(called.facing, t.where[scenery])}${crystal ? ` ${t.fightCrystal}` : ''}`}
           overlay={overlay}
           front={plates}
           fit="box"

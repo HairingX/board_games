@@ -12,6 +12,8 @@ import {
 import { motionTokens } from '../../ui/motion';
 import {
   answerBeat,
+  carryingCrystal,
+  crystalCarried,
   heraldOf,
   phaseEntered,
   phases,
@@ -26,6 +28,7 @@ import {
 } from './beats';
 import { answerFight, dropsOf, startFight, tryAgain, type Fight } from './battle';
 import {
+  backdrop,
   clearing,
   fightView,
   foeFocus,
@@ -34,11 +37,14 @@ import {
   heldWeapons,
   inwardFor,
   purseHeight,
+  purseReach,
   purseTop,
   spotsClearOf,
   flagBox,
   swellShift,
   swellSize,
+  underPlates,
+  underVictoryPlates,
   victoryView,
   type Party,
   type Staging,
@@ -185,6 +191,13 @@ function sceneOf(
     changed: broke?.left === shown.shield ? broke.at : undefined,
     before: broke?.left === shown.shield ? broke.before : undefined,
   };
+  const room = shown.belt.length > 0 ? framing.carrying : framing.plates;
+  const duel = fightView(
+    { ...ready.figure, bush: monster.plan.bush },
+    party,
+    guarding.keep ?? [],
+    room,
+  );
   const setting = clearing(
     staging,
     party,
@@ -199,12 +212,7 @@ function sceneOf(
     },
     shown.berries,
     setup.scenery,
-  );
-  const duel = fightView(
-    { ...ready.figure, bush: monster.plan.bush },
-    party,
-    guarding.keep ?? [],
-    shown.belt.length > 0 ? framing.carrying : framing.plates,
+    [underPlates(duel, room), ...underVictoryPlates(ready.won, setup.players)],
   );
   const { fightCamera } = motionTokens;
   return {
@@ -234,6 +242,8 @@ interface Scenario {
   /** How the monster gets out of the way, if not its first way; and the hero's weapon. */
   evasion?: Evasion;
   weapon?: Weapon;
+  /** Whether the monster leaves a crystal rock, shown in a balloon as the fight opens. */
+  crystal?: boolean;
 }
 
 const forest = { foe: 'slime', scenery: 'clearing', friend: dogs.copper, reward: 1 } as const;
@@ -243,6 +253,7 @@ const six = (fight: Fight): Fight => ({ ...fight, lives: 6, full: 6, rageAt: 3 }
 
 const scenarios: readonly Scenario[] = [
   { name: 'right', setup: forest, before: six, verdict: 'right' },
+  { name: 'opens with a crystal', setup: forest, before: six, verdict: 'right', crystal: true },
   { name: 'close', setup: forest, before: six, verdict: 'close' },
   ...(['sink', 'sidestep'] as const).map((evasion): Scenario => ({
     name: `close, ${evasion}`,
@@ -437,6 +448,27 @@ function timeline(scenario: Scenario, players: number): Stretch[] {
       : undefined;
   const phase = phaseEntered(next, before, ready.ward);
   const stretches: Stretch[] = [];
+  // As it opens, a monster that leaves a crystal rock shows it in a balloon beside its head.
+  if (scenario.crystal === true) {
+    const opened = start - crystalCarried.times * motionTokens.sign.seconds;
+    stretches.push({
+      name: 'opens',
+      scene: sceneOf(
+        setup,
+        ready,
+        { monster: carryingCrystal(opened) },
+        party,
+        before,
+        undefined,
+        undefined,
+        undefined,
+      ),
+      party,
+      from: opened,
+      to: start,
+      playing: true,
+    });
+  }
   // Until the answer shows, the fight shows as it was; then as it is.
   stretches.push({
     name: 'answer',
@@ -842,13 +874,6 @@ function signProblems(stretches: readonly Stretch[], found: Found, foeSheets: Se
 }
 
 /**
- * How far in from the stage's right edge the purses reach, in its pixels at its own size, as
- * the built app draws them (`.rs-purse`): their margin, padding, face, coin and a count of up to
- * three digits at the label's size on the smallest target's stage.
- */
-const purseReach = 46;
-
-/**
  * How much of the duel's enlargement a victory keeps at the least, at whole pixels of the phone:
  * the camera pulls back only for the sky the fireworks burst in over the heroes and the row of
  * coins at their feet, so the heroes are drawn nearly as large as at a sum, never as the whole
@@ -858,8 +883,8 @@ const victoryKeeps = { beaten: 0.75, won: 2 / 3 - 0.01 };
 
 /**
  * What lies under the plates at the top of the view, or past its edge: nothing the story turns
- * on, as a figure, a balloon, the flag, a coin, a bag or the dome; and at a victory, the heroes
- * as large as at a sum.
+ * on, as a figure, a balloon, the flag, a coin, a bag or the dome, nor anything of the place; and
+ * at a victory, the heroes as large as at a sum.
  */
 function plateProblems(
   stretches: readonly Stretch[],
@@ -914,6 +939,10 @@ function plateProblems(
         if (one.sign && cut(one.sign)) found.add(`${name}'s balloon cut`, at);
       }
       for (const draw of drawScene(stretch.scene, at)) {
+        // The place's own things, standing back faded, are never half hidden under a plate.
+        if (draw.opacity === backdrop.opacity && under(edgesOf(draw))) {
+          found.add(`${draw.sheet} of the place under the plates`, at);
+        }
         if (!kept.has(draw.sheet) || (draw.opacity ?? 1) < 0.6) continue;
         const box = edgesOf(draw);
         if (under(box)) found.add(`${draw.sheet} under the plates`, at);
