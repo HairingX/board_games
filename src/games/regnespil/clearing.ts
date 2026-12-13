@@ -78,7 +78,7 @@ import wisp from './drawn/wisp.png';
 import scared from './drawn/scared.png';
 import stone from './drawn/pebble.png';
 import silverDog from './drawn/dog-silver.png';
-import goldDog from '../../../assets/ninja-adventure/Actor/Animal/DogYellow/SpriteSheet.png';
+import goldDog from './drawn/dog-gold.png';
 import {
   signSize,
   tile,

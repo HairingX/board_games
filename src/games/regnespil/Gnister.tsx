@@ -443,7 +443,7 @@ export function Gnister({
           </span>
         </span>
       )}
-      {run.timed && phase.kind !== 'end' && (
+      {run.timed && phase.kind !== 'out' && phase.kind !== 'end' && (
         <span
           className="rs-fuse"
           role="img"
@@ -492,8 +492,8 @@ export function Gnister({
               className="rs-jar-more"
               aria-hidden="true"
               style={{
-                left: px(shelfAt(shelfArt.shows - 1).x),
-                top: px(shelfAt(0).y - shelfArt.height),
+                left: px(shelfAt(shelfArt.shows).x),
+                top: px(shelfAt(shelfArt.shows).y),
               }}
             >
               +{formatNumber(locale, jars.shelf - shelfArt.shows)}
@@ -503,16 +503,21 @@ export function Gnister({
             className="rs-jar"
             role="img"
             aria-label={s.jar(jar)}
-            style={{
-              left: px(jarArt.x),
-              top: px(jarArt.y),
-              width: px(jarArt.width),
-              height: px(jarArt.height),
-            }}
+            style={
+              {
+                left: px(jarArt.x),
+                top: px(jarArt.y),
+                width: px(jarArt.width * jarArt.size),
+                height: px(jarArt.height * jarArt.size),
+                '--jar-size': jarArt.size,
+              } as CSSProperties
+            }
           >
             <img src={jarPicture} alt="" className="rs-jar-glass" />
             {Array.from({ length: jars.inJar }, (_, index) => {
-              const spot = jarSparkAt(index);
+              // Where it lies in the jar as drawn, twice the art's size.
+              const art = jarSparkAt(index);
+              const spot = { x: art.x * jarArt.size, y: art.y * jarArt.size };
               // This game's sparks fly from the hero in at the jar's mouth, one after another.
               const fresh = index - (jars.inJar - flying);
               return (
@@ -528,8 +533,8 @@ export function Gnister({
                       top: px(spot.y),
                       '--from-x': px(fromHero.x - jarArt.x - spot.x),
                       '--from-y': px(fromHero.y - jarArt.y - spot.y),
-                      '--mouth-x': px(jarArt.width / 2 - 2 - spot.x),
-                      '--mouth-y': px(-spot.y - 6),
+                      '--mouth-x': px((jarArt.width / 2 - 2) * jarArt.size - spot.x),
+                      '--mouth-y': px(-spot.y - 6 * jarArt.size),
                       '--delay': `${String(Math.max(0, fresh) * flyApart)}s`,
                     } as CSSProperties
                   }
@@ -538,7 +543,8 @@ export function Gnister({
             })}
           </span>
           {players.length > 1 && (
-            <p className="rs-jar-together" style={{ top: px(jarArt.y + jarArt.height + 4) }}>
+            // Over the jar, at the top of the tunnel, where the run's plate was.
+            <p className="rs-jar-together" style={{ top: px(4) }}>
               <Star />
               {s.together(sum)}
             </p>

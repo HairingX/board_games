@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { MotionConfig } from 'motion/react';
 import type { ComponentProps } from 'react';
@@ -151,6 +152,16 @@ describe('Gnister', () => {
     expect(onBack).toHaveBeenCalledOnce();
   });
 
+  it('lays the fuse as a thick twisted cord, its strands still as it burns', () => {
+    const css = readFileSync('src/games/regnespil/regnespil.css', 'utf8');
+    const rule = (selector: string) =>
+      new RegExp(`\\n${selector.replace('.', '\\.')} \\{([^}]*)\\}`).exec(css)?.[1] ?? '';
+    // Five of the stage's pixels thick, as the flame at its end is to scale, never a thin line.
+    expect(rule('.rs-fuse')).toContain('height: calc(var(--px) * 5)');
+    // Its strands tiled from the rocket's end, the end that does not burn away.
+    expect(rule('.rs-fuse-cord')).toMatch(/var\(--pixel-fuse-twist\)[^;]*right/s);
+  });
+
   it('strikes the flint, and the first sum burns the fuse only once it catches', async () => {
     const { played, music } = await open();
     expect(screen.getByText('Ingen løb endnu')).toBeInTheDocument();
@@ -226,7 +237,8 @@ describe('Gnister', () => {
     expect(await saved(jarOf)).toBe(101);
     // The sum fades and can no longer be answered.
     expect(document.querySelector('.rs-spark-sum')).toHaveAttribute('data-faded', 'true');
-    expect(document.querySelector('.rs-fuse-cord')).toHaveAttribute('data-burning', 'false');
+    // Burnt to the rocket, nothing of the fuse is left on the floor, not even its outline.
+    expect(document.querySelector('.rs-fuse')).not.toBeInTheDocument();
     effect.mockClear();
     await pass(result);
     expect(screen.getByText('Sikke et løb!')).toBeInTheDocument();

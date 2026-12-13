@@ -92,6 +92,30 @@ describe('Shop', () => {
     expect(screen.queryByRole('button', { name: /^Køb/ })).not.toBeInTheDocument();
   });
 
+  it('lays each weapon on the diagonal on the counter, as large as fits its square', () => {
+    open();
+    const club = ware('Kølle').querySelector('img');
+    expect(club?.getAttribute('src')).toContain('counter-club');
+    expect(club).toHaveStyle({ width: '55px', height: '55px' });
+    const spear = ware('Spyd').querySelector('img');
+    expect(spear).toHaveStyle({ width: '54px', height: '57px' });
+  });
+
+  it('fades the counter’s foot with an arrow while more lies below, gone at its end', () => {
+    let top = 0;
+    vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockImplementation(() => 176);
+    vi.spyOn(HTMLElement.prototype, 'scrollHeight', 'get').mockImplementation(() => 265);
+    vi.spyOn(HTMLElement.prototype, 'scrollTop', 'get').mockImplementation(() => top);
+    open();
+    const counter = screen.getByRole('tabpanel');
+    expect(counter).toHaveAttribute('data-more', 'true');
+    expect(document.querySelector('.rs-more')).toBeInTheDocument();
+    top = 89;
+    fireEvent.scroll(counter);
+    expect(counter).toHaveAttribute('data-more', 'false');
+    expect(document.querySelector('.rs-more')).not.toBeInTheDocument();
+  });
+
   it('buys a weapon picked with the big button, with a coin’s sound, and uses it', () => {
     const { effect, changed } = open();
     fireEvent.click(ware('Bue'));
@@ -171,7 +195,7 @@ describe('Shop', () => {
     expect(onLeave).toHaveBeenCalled();
   });
 
-  it('opens the rule book at the shop, saying who shops and their purse; the pedlar’s at the map', () => {
+  it('opens the rule book at the shop, saying who shops and their purse; the pedlar’s at the shop too', () => {
     vi.spyOn(window.history, 'back').mockImplementation(() => undefined);
     open(undefined, true);
     fireEvent.click(screen.getByRole('button', { name: 'Sådan spiller I' }));
@@ -184,7 +208,8 @@ describe('Shop', () => {
     cleanup();
     open(1, false, vi.fn());
     fireEvent.click(screen.getByRole('button', { name: 'Sådan spiller I' }));
-    expect(screen.getByRole('tab', { name: 'Kortet' })).toHaveAttribute('aria-selected', 'true');
+    // His back button says "Tilbage til butikken", so the book opens where that leads.
+    expect(screen.getByRole('tab', { name: 'Butikken' })).toHaveAttribute('aria-selected', 'true');
     expect(screen.getByRole('complementary', { name: 'Lige nu' })).toHaveTextContent('Kræmmeren');
     window.history.replaceState(null, '');
   });

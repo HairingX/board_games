@@ -15,7 +15,7 @@ import { motionTokens } from '../../ui/motion';
 import { useBoxSize } from '../../ui/useBoxSize';
 import { common } from '../../ui/text';
 import { filmSheets, type Bubble, type Picture, type Shot } from './film';
-import { heroFaces, type Hero } from './heroes';
+import { heroSheets, type Hero } from './heroes';
 import type { Chapter } from './chapters';
 import { lands, type Land } from './lands';
 import { reading, WordsSwitch, type Book } from './RuleBook';
@@ -68,13 +68,16 @@ export const skipAfter = 3;
 const arrowSize = { width: 10, height: 12 };
 const pictureGap = 4;
 
+/** The size of a hero's sprite sheet, whose first frame faces the camera, in its pixels. */
+const heroSheet = { width: 64, height: 112 };
+
 /** How many of the portrait's pixels it has: the pack's facesets are 38 square. */
 const faceSize = 38;
 
 /** A picture drawn in a dialog box, as against an arrow. */
 type Drawn = Exclude<Picture, { arrow: unknown }>;
 
-/** How many times larger a picture is drawn: as it says, or its own size, as a hero's face. */
+/** How many times larger a picture is drawn: as it says, or its own size. */
 const zoomOf = (picture: Drawn) => ('zoom' in picture ? picture.zoom : undefined) ?? 1;
 
 /**
@@ -329,12 +332,18 @@ export function Film({
             data-frames={1}
             style={{
               ...delay,
-              width: at(picture.width),
-              height: at(picture.height),
+              width: at(picture.width * picture.zoom),
+              height: at(picture.height * picture.zoom),
               marginInline: at(pictureGap / 2),
             }}
           >
-            <img className="rs-bubble-face" src={heroFaces[heroes[0] as Hero]} alt="" />
+            <span
+              className="rs-bubble-hero"
+              style={{
+                backgroundImage: `url("${heroSheets[heroes[0] as Hero]}")`,
+                backgroundSize: `${at(heroSheet.width * picture.zoom)} ${at(heroSheet.height * picture.zoom)}`,
+              }}
+            />
           </span>
         );
       }

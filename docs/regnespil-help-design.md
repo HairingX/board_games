@@ -167,8 +167,8 @@ as the book is only paper laid over the game.
 ### 5.1 Context first
 
 The book opens at the section of the screen it was opened from: the fight at **Kampen**, the
-map, a campfire's film and the pedlar at **Kortet**, a chest and the chapter's end at
-**Skatte**, the crystal rock at **Krystaller**, the shop at **Butikken**, the spark tunnel at
+map and a campfire's film at **Kortet**, a chest and the chapter's end at **Skatte**, the
+crystal rock at **Krystaller**, the shop and the pedlar at **Butikken**, the spark tunnel at
 **Gnister**. Every other section is one tap away on the tabs.
 
 Its first card, **"Lige nu"**, is made from the screen's state, most of it from messages that
@@ -705,8 +705,9 @@ a detail of the code or where a measurement disagreed with a draft:
    `--pixel-page` on `--pixel-ink` (the fight's words and "Lige nu"'s label).
 3. **The way back from the chapter's end and the setup** is a plain "Tilbage", as neither is a
    screen with a picture of its own to name.
-4. **The pedlar's "?" opens at Kortet**, as he is met on the road; the shop's own opens at
-   Butikken.
+4. **The pedlar's "?" opens at Butikken**, as the shop's own does: his screen is the shop, and
+   a play review found a child who asked there landed on the map's rules. It first opened at
+   Kortet, as he is met on the road.
 5. **"?" waits at a chest, the crystal rock and the chapter's end once a choice is taken**, as
    the screen gives way a moment later, as it waits on the map while the heroes walk.
 6. **The fight's line** stays until the next answer is chosen (or "Prøv igen"), rather than for

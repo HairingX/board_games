@@ -1453,11 +1453,12 @@
   animation: rs-pop var(--duration-reveal) var(--ease-spring) both;
 }
 
-/* The first hero's own face, whoever plays, as a picture in a box. */
-.rs-bubble-face {
+/* The first hero, whoever plays, as a picture in a box: the figure the stage shows, facing us. */
+.rs-bubble-hero {
   display: block;
   width: 100%;
   height: 100%;
+  background-repeat: no-repeat;
   image-rendering: pixelated;
 }
 
@@ -1846,6 +1847,12 @@
   }
 }
 
+/* Meeting a monster, the pin fades as the camera closes in, so the heroes are seen. */
+.rs-party[data-meeting='true'] {
+  opacity: 0;
+  transition: opacity var(--duration-press) ease;
+}
+
 /* A marker pointing down at where the heroes can go, bobbing so it is seen. */
 .rs-step-mark {
   position: absolute;
@@ -1900,8 +1907,9 @@
 
 /*
  * The chest: big, in the middle of the whole screen, bouncing until it is tapped open; open, it
- * stands small, at twice the pack's size, so the choices and the button that takes one fit a
- * low phone.
+ * stands beside the chooser's heading at four times the pack's size (the rock at twice), with a
+ * pop, and what is in it rises out of it onto the chooser; only a chest with nothing new stands
+ * open here.
  */
 .rs-chest-stage {
   position: relative;
@@ -1925,13 +1933,22 @@
   --chest-h: 125px;
 }
 
-.rs-chest-stage:has([data-open='true']) {
-  --chest-w: 32px;
-  --chest-h: 28px;
+.rs-chest-stage:has([data-open='true']),
+.rs-chest-source {
+  --chest-w: 64px;
+  --chest-h: 56px;
 }
 
-.rs-chest-stage:has(.rs-rock-box[data-open='true']) {
-  --chest-h: 25px;
+.rs-chest-stage:has(.rs-rock-box[data-open='true']),
+.rs-chest-source:has(.rs-rock-box) {
+  --chest-h: 50px;
+}
+
+/* The chest open, or the rock cracked, beside the chooser's heading, on its patch of ground. */
+.rs-chest-source {
+  display: grid;
+  flex: none;
+  place-items: center;
 }
 
 .rs-chest-ground {
@@ -1969,11 +1986,11 @@
 }
 
 .rs-chest-box[data-open='true'] {
-  width: 32px;
-  height: 28px;
+  width: 64px;
+  height: 56px;
   cursor: default;
-  background-position: -32px 0;
-  background-size: 64px 28px;
+  background-position: -64px 0;
+  background-size: 128px 56px;
   animation: none;
 }
 
@@ -1992,7 +2009,7 @@
 }
 
 .rs-rock-box[data-open='true'] {
-  --rock-scale: 1;
+  --rock-scale: 2;
 
   width: calc(32px * var(--rock-scale));
   height: calc(32px * var(--rock-scale));
@@ -2001,11 +2018,16 @@
   background-size: calc(384px * var(--rock-scale)) calc(336px * var(--rock-scale));
 }
 
+/* Opened, it pops, springing up from the size it stood at. */
 @media (prefers-reduced-motion: no-preference) {
   .rs-chest-box[data-open='true'] {
-    transition-duration: var(--duration-rise);
-    transition-property: width, height, background-position, background-size;
-    transition-timing-function: ease-out;
+    animation: rs-chest-pop var(--duration-rise) var(--ease-spring);
+  }
+}
+
+@keyframes rs-chest-pop {
+  from {
+    scale: 1.8;
   }
 }
 
@@ -2042,6 +2064,7 @@
  * it comes.
  */
 .rs-choose {
+  position: relative;
   display: flex;
   flex: 1 1 auto;
   flex-direction: column;
@@ -2082,6 +2105,90 @@
   font-size: var(--pixel-text-button);
 }
 
+/*
+ * What the choices come out of rising out of it: each picture, large, one after another, up out
+ * of the chest over the heading, then flying down into its row, where the row's own picture
+ * shows as it lands; the rows meanwhile only fade in, so where they lie is where they land.
+ * With reduced motion, the rows' pictures are simply there.
+ */
+.rs-flights {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: none;
+  pointer-events: none;
+}
+
+.rs-flight {
+  position: absolute;
+  image-rendering: pixelated;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .rs-flights {
+    display: block;
+  }
+
+  .rs-flight {
+    animation: rs-flight var(--duration-treasure-flight) ease-in-out
+      calc(var(--index) * var(--duration-treasure-apart)) both;
+  }
+
+  .rs-choose[data-rising='true'] .rs-choices li {
+    animation-name: rs-fade;
+  }
+
+  .rs-choose[data-rising='true'] .rs-choice-picture {
+    animation: rs-landed 1ms
+      calc(var(--index) * var(--duration-treasure-apart) + var(--duration-treasure-flight) * 0.9)
+      backwards;
+  }
+}
+
+@keyframes rs-flight {
+  from {
+    opacity: 0;
+    translate: var(--from-x) var(--from-y);
+    scale: 0.3;
+  }
+
+  12% {
+    opacity: 1;
+  }
+
+  /* Up out of it, side by side over the heading, half again as large. */
+  40%,
+  62% {
+    opacity: 1;
+    translate: calc(var(--from-x) + (var(--index) - 2) * 84px) calc(var(--from-y) - 24px);
+    scale: 1.5;
+  }
+
+  90% {
+    opacity: 1;
+    translate: 0 0;
+    scale: 1;
+  }
+
+  to {
+    opacity: 0;
+    translate: 0 0;
+    scale: 1;
+  }
+}
+
+@keyframes rs-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes rs-landed {
+  from {
+    opacity: 0;
+  }
+}
+
 /* The crystal coming into a full belt, small, over the belt's rows: its gem, twice its size. */
 .rs-coming {
   display: flex;
@@ -2111,7 +2218,7 @@
 }
 
 .rs-choices li {
-  animation: rs-rise var(--duration-rise) var(--ease-spring) backwards;
+  animation: rs-rise var(--duration-rise) var(--ease-spring) calc(var(--index) * 0.15s) backwards;
 }
 
 @keyframes rs-rise {
@@ -2164,15 +2271,12 @@
   display: flex;
   flex-direction: column;
   grid-area: look;
-  gap: var(--space-1);
   align-items: center;
   align-self: center;
 }
 
 .rs-choice-picture {
   grid-area: picture;
-  width: 48px;
-  height: 48px;
   object-fit: contain;
   image-rendering: pixelated;
 }
@@ -2194,11 +2298,23 @@
   white-space: nowrap;
 }
 
+/*
+ * What it does, large enough to read: the heart three times its size, the pack's 24-pixel icons
+ * and the dog's face at about their own, a weapon as large as fits (`WeaponShown`), the signs
+ * drawn in larger cells.
+ */
 .rs-choice-shows img {
-  width: 28px;
-  height: 28px;
-  object-fit: contain;
+  width: auto;
+  height: 36px;
   image-rendering: pixelated;
+}
+
+.rs-choice-shows .rs-shows-weapon {
+  height: auto;
+}
+
+.rs-choice-shows .rs-icon {
+  --pixel-icon-cell: 4px;
 }
 
 .rs-choice-shows .rs-purse-coin {
@@ -2221,11 +2337,6 @@
 
 .rs-choose[data-compact='true'] .rs-choice-look {
   display: contents;
-}
-
-.rs-choose[data-compact='true'] .rs-choice-picture {
-  width: 40px;
-  height: 40px;
 }
 
 .rs-choose[data-compact='true'] .rs-choice-line {
@@ -2339,8 +2450,8 @@
 }
 
 /*
- * What waits in the next chapter, large, dimmed with its eyes lit; while there is no chapter for
- * it yet, a dark shape with a lock on it.
+ * What waits in the next chapter, large, dimmed with its eyes or flame lit; while there is no
+ * chapter for it yet, a small lock on a plate at its lower corner, the picture still plain.
  */
 .rs-end-next {
   position: relative;
@@ -2354,17 +2465,18 @@
   image-rendering: pixelated;
 }
 
-.rs-end-next[data-open='false'] .rs-end-next-dog {
-  filter: brightness(0.15);
-}
-
-/* Positioned, so it lies over the darkened picture, which its filter paints later. */
 .rs-end-lock {
-  --pixel-icon-cell: 4px;
+  --pixel-icon-cell: 3px;
 
-  position: relative;
   grid-area: 1 / 1;
+  align-self: end;
+  justify-self: end;
+  padding: var(--space-1);
   color: var(--pixel-text);
+  background: var(--pixel-plate);
+  border: 2px solid var(--pixel-ink);
+  border-radius: var(--radius-sm);
+  translate: 25% 25%;
 }
 
 /* Home and the chapter again, side by side under the way on. */
@@ -2545,6 +2657,39 @@ button.rs-shopper[aria-checked='true'] {
   overflow-y: auto;
 }
 
+/*
+ * Where the counter or a chooser's rows scroll, their foot fades while more lies below
+ * (`useMoreBelow`), so the row cut there peeks out faded and never looks like the last, and
+ * an arrowhead points down over the fade, also where the foot falls between two rows.
+ */
+.rs-scroll {
+  position: relative;
+  display: flex;
+  flex: 0 1 auto;
+  flex-direction: column;
+  min-height: 0;
+}
+
+:is(.rs-counter, .rs-choices)[data-more='true'] {
+  /* A mask reads only how opaque its colour is: the ink, opaque, keeps what lies under it. */
+  mask-image: linear-gradient(
+    to bottom,
+    var(--pixel-ink) calc(100% - var(--pixel-more-fade)),
+    transparent
+  );
+}
+
+.rs-more {
+  --pixel-icon-cell: 4px;
+
+  position: absolute;
+  bottom: var(--space-1);
+  left: 50%;
+  color: var(--pixel-text);
+  pointer-events: none;
+  translate: -50% 0;
+}
+
 .rs-shop-actions,
 .rs-shop-panel::after {
   flex: none;
@@ -2599,8 +2744,19 @@ button.rs-shopper[aria-checked='true'] {
   height: calc(23px * 3);
 }
 
+/*
+ * A weapon on the counter lies on the diagonal in a square of its own, a little lighter than
+ * the counter, so a dark blade stands out; drawn as large as fits it (`counterArt` in shop.ts).
+ */
+.rs-ware .weapon-picture {
+  width: var(--pixel-counter);
+  height: var(--pixel-counter);
+  background: var(--pixel-counter-back);
+  border-radius: var(--radius-sm);
+}
+
 .rs-ware .weapon-picture img {
-  zoom: 3;
+  zoom: 1;
 }
 
 .rs-ware .pet-picture img {
@@ -2615,9 +2771,9 @@ button.rs-shopper[aria-checked='true'] {
   border-color: var(--pixel-pick);
 }
 
-/* Too dear yet: the weapon greyed, its price still to be read. */
-.rs-ware[data-standing='dear'] .weapon-picture {
-  opacity: 0.45;
+/* Too dear yet: the weapon greyed on its square, plain to see, its price still to be read. */
+.rs-ware[data-standing='dear'] .weapon-picture img {
+  opacity: 0.6;
   filter: grayscale(1);
 }
 
@@ -3072,13 +3228,16 @@ button.rs-shopper[aria-checked='true'] {
   opacity: 1;
 }
 
-/* Its picture at a whole scale: a weapon of the pack's twice its size, a pet's portrait its own. */
+/*
+ * Its picture at a whole scale: the sword as it lies on the counter three times its size, a
+ * pet's portrait its own.
+ */
 .rs-shelf img {
   image-rendering: pixelated;
 }
 
 .rs-shelf[data-shelf='weapons'] img {
-  zoom: 2;
+  zoom: 3;
 }
 
 .rs-shelf[data-shelf='pets'] img {
@@ -3234,14 +3393,23 @@ button.rs-shopper[aria-checked='true'] {
  */
 .rs-fuse {
   position: absolute;
-  height: calc(var(--px) * 3);
+  height: calc(var(--px) * 5);
 }
 
+/*
+ * A thick cord, twisted as a rope, a darker strand every third pixel, outlined in ink; the
+ * strands lie from the rocket's end, so they stay put as it burns.
+ */
 .rs-fuse-cord {
   position: absolute;
   inset: 0 0 0 auto;
   width: calc(var(--left) * 100%);
-  background: var(--pixel-fuse);
+  background: linear-gradient(
+      to right,
+      var(--pixel-fuse) calc(var(--px) * 2),
+      var(--pixel-fuse-twist) 0
+    )
+    right / calc(var(--px) * 3) 100%;
   box-shadow: 0 0 0 var(--px) var(--pixel-ink);
 }
 
@@ -3513,9 +3681,10 @@ button.rs-shopper[aria-checked='true'] {
   height: 100%;
 }
 
+/* A spark in the jar, its five pixels drawn as many times larger as the jar is (`jarArt.size`). */
 .rs-jar-spark {
-  width: calc(var(--px) * 5);
-  height: calc(var(--px) * 5);
+  width: calc(var(--px) * 5 * var(--jar-size));
+  height: calc(var(--px) * 5 * var(--jar-size));
 }
 
 @media (prefers-reduced-motion: no-preference) {

@@ -5,8 +5,9 @@ import { SoundEngine } from '../../lib/sound/engine';
 import { lands } from './lands';
 import { Chest, CrystalShows, TreasureShows } from './Chest';
 import { dogs } from './companions';
-import { chosenFor } from './ChooseOne';
+import { chosenFor, wholeSide } from './ChooseOne';
 import { sounds } from './sounds';
+import { treasurePictures } from './treasures';
 
 beforeEach(() => {
   vi.useFakeTimers();
@@ -15,12 +16,15 @@ beforeEach(() => {
 afterEach(() => {
   vi.useRealTimers();
   vi.restoreAllMocks();
+  vi.unstubAllGlobals();
 });
 
-const ida = { name: 'Ida', face: 'ida.png', weapon: 'club.png' };
+const ida = { name: 'Ida', face: 'ida.png', weapon: 'kølle' as const };
 
 describe('Chest', () => {
   it('springs open when tapped, offers its treasures, and keeps the one chosen', async () => {
+    // A phone of three pixels to the CSS px, as an iPhone 15's.
+    vi.stubGlobal('devicePixelRatio', 3);
     const engine = new SoundEngine(fakeSoundBrowser().browser);
     const effect = vi.spyOn(engine, 'effect');
     const onChoose = vi.fn();
@@ -41,14 +45,31 @@ describe('Chest', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Åbn kisten' }));
     expect(container.querySelector('.rs-panel')).toBeInTheDocument();
     expect(effect).toHaveBeenCalledWith(sounds.chest.url, sounds.chest.gain);
-    expect(screen.getByRole('button', { name: 'Åbn kisten' })).toBeDisabled();
+    // Opened, the chest stands beside the heading, and its treasures rise out of it, each
+    // flying down into its row, the row's own picture large: three times the icon's size.
+    expect(screen.queryByRole('button', { name: 'Åbn kisten' })).not.toBeInTheDocument();
+    expect(container.querySelector('.rs-choose-head .rs-chest-box')).toHaveAttribute(
+      'data-open',
+      'true',
+    );
+    const flights = container.querySelectorAll('.rs-flight');
+    expect([...flights].map((flight) => flight.getAttribute('src'))).toEqual([
+      treasurePictures.heartJar,
+      treasurePictures.powerRing,
+      treasurePictures.guardCharm,
+    ]);
+    expect(flights[1]).toHaveStyle({ width: '64px', height: '64px' });
+    expect(container.querySelector('.rs-choice-picture')).toHaveStyle({ width: '64px' });
     expect(screen.getByRole('heading', { name: 'Vælg én skat' })).toBeInTheDocument();
     // Whose turn it is to choose, by their hero's face.
     expect(screen.getByRole('img', { name: 'Ida vælger' })).toHaveAttribute('src', 'ida.png');
     const ring = screen.getByRole('button', { name: /Kraftringen/ });
     expect(ring).toHaveTextContent('Kraftslag allerede efter to rigtige i træk');
     // What the ring does, with the weapon of the one choosing.
-    expect(ring.querySelector('.rs-choice-shows img')).toHaveAttribute('src', 'club.png');
+    expect(ring.querySelector('.rs-choice-shows img')).toHaveAttribute(
+      'src',
+      expect.stringContaining('counter-club'),
+    );
     // The power stroke's bolt is the game's own pixel sign, never an emoji.
     expect(ring.querySelector('[data-icon="bolt"]')).toBeInTheDocument();
     expect(ring).not.toHaveTextContent('⚡');
@@ -241,15 +262,15 @@ describe('Chest', () => {
   it('shows what every treasure and crystal does as pictures', () => {
     const { container } = render(
       <>
-        <TreasureShows treasure="mendingAmulet" weapon="club.png" />
-        <CrystalShows crystal="rescue" weapon="club.png" />
-        <CrystalShows crystal="power" weapon="club.png" />
-        <CrystalShows crystal="breaker" weapon="club.png" />
+        <TreasureShows treasure="mendingAmulet" weapon="kølle" />
+        <CrystalShows crystal="rescue" weapon="kølle" />
+        <CrystalShows crystal="power" weapon="kølle" />
+        <CrystalShows crystal="breaker" weapon="kølle" />
       </>,
     );
     expect(container).toHaveTextContent('+1+2');
     expect(container).toHaveTextContent('−1');
-    expect(container.querySelector('img[src="club.png"]')).not.toBeNull();
+    expect(container.querySelector('img[src*="counter-club"]')).not.toBeNull();
   });
 
   it('points a hand at the chest the first time, gone once it is tapped open', () => {
@@ -422,5 +443,39 @@ describe('Chest', () => {
       fireEvent.click(screen.getByRole('button', { name: 'Sådan spiller I' }));
       expect(now()).toHaveTextContent('Bæltet har 0 af 3.');
     });
+  });
+});
+
+describe('wholeSide', () => {
+  it("draws a picture at a whole number of the phone's pixels to each of its own, in its room", () => {
+    const treasure = { art: 24, room: 64 };
+    expect(wholeSide(treasure, 3)).toBe(64);
+    expect(wholeSide(treasure, 2)).toBe(60);
+    expect(wholeSide(treasure, 1)).toBe(48);
+    // Ten of the phone's pixels to each of the gem's, on a phone of 2.625 to the CSS px.
+    expect(wholeSide({ art: 15, room: 60 }, 2.625)).toBeCloseTo((10 * 15) / 2.625);
+    // Never under the art's own size, nor at less than one of the phone's pixels to each.
+    expect(wholeSide({ art: 24, room: 10 }, 2)).toBe(24);
+    expect(wholeSide(treasure, 0.5)).toBe(48);
+  });
+});
+
+describe('the chooser’s rows', () => {
+  it('fade at their foot with an arrow while more lies below, as on a low phone', () => {
+    vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockImplementation(() => 296);
+    vi.spyOn(HTMLElement.prototype, 'scrollHeight', 'get').mockImplementation(() => 386);
+    const { container } = render(
+      <Chest
+        offers={['heartJar', 'powerRing', 'guardCharm']}
+        onChoose={vi.fn()}
+        onBack={vi.fn()}
+        chooser={ida}
+        land="forest"
+        sound={new SoundEngine(fakeSoundBrowser().browser)}
+      />,
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Åbn kisten' }));
+    expect(container.querySelector('.rs-choices')).toHaveAttribute('data-more', 'true');
+    expect(container.querySelector('.rs-scroll .rs-more')).toBeInTheDocument();
   });
 });

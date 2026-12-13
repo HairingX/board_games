@@ -4,7 +4,7 @@ import { fakeSoundBrowser } from '../../../tests/audio';
 import { SoundEngine } from '../../lib/sound/engine';
 import { voices } from '../../lib/sound/voices';
 import { filmSheets, prologue, tumbledBack } from './film';
-import { heroFaces } from './heroes';
+import { heroSheets } from './heroes';
 import { faceScale, Film, pictureScale, readSeconds, skipAfter } from './Film';
 import { titleSeconds } from './TitleCard';
 import { copperChapter, silverChapter } from './chapters';
@@ -115,13 +115,13 @@ describe('Film', () => {
       'rs-bubble-picture',
     ]);
     expect(shown.map((one) => one.style.animationDelay)).toEqual(['0s', '0.9s', '1.8s']);
-    // The first hero's own face, whoever plays, to the tinderbox: you are to fetch it.
+    // The first hero, whoever plays, as the stage shows them, to the tinderbox: you are to fetch
+    // it; never the pack's portrait, which for the knight is a helmet no one sees on the stage.
     await at(3, 0.4);
     expect(told()).toBe(text.da.film.shots.dogs);
-    expect(pictures()[0]?.querySelector('.rs-bubble-face')).toHaveAttribute(
-      'src',
-      heroFaces.Knight,
-    );
+    const hero = pictures()[0]?.querySelector<HTMLElement>('.rs-bubble-hero');
+    expect(hero?.style.backgroundImage).toContain(heroSheets.Knight);
+    expect(hero?.style.backgroundPosition).toBe('');
     // Then the three dogs and the box they keep, in one picture: the copper dog first, each
     // dog popping up behind the last, each bigger, the two still to come dimmed, the box last.
     await at(3, 4.8);
@@ -237,8 +237,10 @@ describe('Film', () => {
     expect(pictureScale({ pictures: [picture(8, 8)], span: 20 }, room, 1)).toBe(2);
     // Never smaller than one of the phone's pixels.
     expect(pictureScale({ pictures: [picture(80, 80)] }, room, 2)).toBe(0.5);
-    // The first hero's face is drawn its own size, as the pack's portraits are.
-    expect(pictureScale({ pictures: [{ hero: 'face', width: 20, height: 20 }] }, room, 1)).toBe(2);
+    // The first hero is drawn twice its size, as it says.
+    expect(
+      pictureScale({ pictures: [{ hero: 'figure', width: 10, height: 10, zoom: 2 }] }, room, 1),
+    ).toBe(2);
   });
 
   it('draws the speaker’s portrait as near its size as whole pixels allow, never taller than the room', () => {

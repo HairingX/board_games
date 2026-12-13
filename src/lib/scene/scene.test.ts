@@ -78,6 +78,34 @@ describe('drawScene', () => {
     expect(standing[0]?.cut).toEqual({ x: 32, y: 0, width: 16, height: 16 });
   });
 
+  it('draws a thing or an effect standing on the stage where its feet are said to be', () => {
+    const pool: Effect = {
+      sheet: 'pool',
+      width: 16,
+      height: 16,
+      frames: 1,
+      x: 0,
+      y: 0,
+      at: 0,
+      lasts: Number.POSITIVE_INFINITY,
+      foot: 2,
+    };
+    const flash: Effect = { ...pool, sheet: 'flash' };
+    delete flash.foot;
+    const order = drawScene(
+      {
+        ...scene,
+        things: [{ sheet: 'door', cut, x: 0, y: 0, foot: 1 }, ...scene.things],
+        effects: [flash, pool],
+      },
+      motionTokens.breath.lifted,
+    )
+      .slice(2)
+      .map((draw) => draw.sheet);
+    // The door in the back wall and the pool on the floor behind the hero; the flash over all.
+    expect(order).toEqual(['door', 'pool', 'hero', 'nature', 'nature', 'flash']);
+  });
+
   it('lifts a standing figure as it breathes in', () => {
     expect(drawScene(scene, 0).find((draw) => draw.sheet === 'hero')?.y).toBe(3);
   });

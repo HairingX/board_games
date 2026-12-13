@@ -242,6 +242,12 @@
   /* A step on the map bouncing under its arrow, and treasures rising from a chest. */
   --duration-beckon: 900ms;
   --duration-rise: 500ms;
+  /*
+   * Treasures and crystals rising out of a chest or a rock, each up over the heading and down
+   * into its row, and how long after one the next sets out.
+   */
+  --duration-treasure-flight: 1700ms;
+  --duration-treasure-apart: 280ms;
   /* Gnister: the fuse's flame flickering, and each of the game's sparks flying into the jar. */
   --duration-flicker: 300ms;
   --duration-spark-fly: 700ms;
@@ -290,6 +296,14 @@
    * cards and a lit bar button; its ink is --pixel-ink.
    */
   --pixel-page: #f4efe6;
+  /*
+   * The square a weapon lies in on the shop's counter, the paper faintly over the counter, so a
+   * dark blade stands out; and its side, room for the weapon at its scale (`counterRoom`).
+   */
+  --pixel-counter-back: rgb(244 239 230 / 14%);
+  --pixel-counter: 64px;
+  /* How far the foot of a list that scrolls fades while more lies below it. */
+  --pixel-more-fade: 56px;
   --pixel-attack: #ef6b33;
   --pixel-attack-light: #ffa54f;
   --pixel-attack-dark: #9c4a2e;
@@ -317,6 +331,7 @@
   --pixel-spark-light: #a48ae8;
   --pixel-spark-dark: #43307e;
   --pixel-fuse: #d9a066;
+  --pixel-fuse-twist: #a0663a;
   /*
    * The ground of each land, as its map's floor, under a chest or a crystal rock, so they stand
    * on the land and never float in the dark.
@@ -394,9 +409,13 @@
   --pixel-strike: 5px;
   --pixel-panel-least: 246px;
   --pixel-hand-room: 40px;
-  /* The light laid over a scene: warm at evening, blue at night, multiplied over it. */
+  /*
+   * The light laid over a scene: warm at evening, blue at night, deeper blue in the dead of night
+   * (as the heroes sleep by their fire), multiplied over it.
+   */
   --scene-evening: #fbe0c4;
   --scene-night: #a7abc6;
+  --scene-midnight: #6f7598;
 
   font-family: var(--font-body);
   font-optical-sizing: auto;

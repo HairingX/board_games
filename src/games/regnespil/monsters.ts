@@ -16,7 +16,7 @@ import salamanderFace from '../../../assets/ninja-adventure/Actor/Monster/Lizard
 import minerFace from '../../../assets/ninja-adventure/Actor/Monster/Mole2/Faceset.png';
 import axolotFace from '../../../assets/ninja-adventure/Actor/Monster/Axolot/Faceset.png';
 import goldBatFace from '../../../assets/ninja-adventure/Actor/Monster/YellowsBat/Faceset.png';
-import goldFace from '../../../assets/ninja-adventure/Actor/Animal/DogYellow/Faceset.png';
+import goldFace from './drawn/dog-gold-face.png';
 import type { Voice } from '../../lib/sound/babble';
 import { voices } from '../../lib/sound/voices';
 import { faces } from './art';

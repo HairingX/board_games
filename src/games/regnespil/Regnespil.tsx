@@ -6,7 +6,6 @@ import { useSoundLevels } from '../../lib/sound/settings';
 import { useSaved, useSavedEach } from '../../lib/useSaved';
 import { SoundMenu } from '../../ui/SoundMenu';
 import { useLevelStep } from '../../ui/useLevelStep';
-import { weaponPictures } from './art';
 import { Chest } from './Chest';
 import { Fight, fightMusic } from './Fight';
 import type { Book } from './RuleBook';
@@ -337,7 +336,7 @@ export default function Regnespil({ players, saveKey, place, go }: GameProps) {
   const chooser = {
     name: (players[choosing] as Profile).name,
     face: heroFaces[theirs.hero],
-    weapon: weaponPictures[theirs.weapon],
+    weapon: theirs.weapon,
   };
 
   /** The adventure's screen, as the journey stands. */
