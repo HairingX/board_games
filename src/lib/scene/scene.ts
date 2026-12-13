@@ -102,6 +102,11 @@ export interface Act {
    * foot, where a high leap would be seen against the trunk as climbing it.
    */
   height?: number;
+  /**
+   * How a figure going down stairs goes down them from their top step, where `to` takes it, in
+   * pixels, as along the steps to the left.
+   */
+  down?: { x: number; y: number };
 }
 
 /** A figure, drawn from a sprite sheet of 16-pixel frames, a column for each way it faces. */
@@ -702,20 +707,24 @@ function pose(figure: Figure, seconds: number, still: boolean): Draw | undefined
     walking(left > 0);
   }
   if (kind === 'descend') {
-    // Walking to the steps and on down them, into the dark, a pixel at a time from the feet up
-    // over the last of the way, fading as it goes, and gone.
-    const { seconds: whole, down, faded } = act.descend;
+    // Walking to the top step and on down the stairs, into the dark, a step at a time from the
+    // feet up over the last of the way, fading as it goes, and gone.
+    const { seconds: whole, down, steps, stride, faded } = act.descend;
     const share = Math.min(1, into / (acting?.lasts ?? whole));
-    const sunk = Math.max(0, (share - (1 - down)) / down);
+    const going = Math.max(0, (share - (1 - down)) / down) * steps;
+    const step = Math.floor(going);
+    const sunk = Math.min(1, (step + Math.min(1, (going - step) / stride)) / steps);
     const to = acting?.to ?? { x: 0, y: 0 };
+    const along = acting?.down ?? { x: 0, y: 0 };
+    const there = Math.min(1, share / (1 - down));
     const shown = Math.round(tall * (1 - sunk));
     if (shown <= 0) return undefined;
     walking(true);
     return {
       sheet: figure.sheet,
       cut: { ...cutOf(row), height: shown },
-      x: x + Math.round(to.x * share),
-      y: y + Math.round(to.y * share) + tall - shown,
+      x: x + Math.round(to.x * there + along.x * sunk),
+      y: y + Math.round(to.y * there + along.y * sunk) + tall - shown,
       opacity: 1 - (1 - faded) * sunk,
     };
   }
