@@ -927,9 +927,11 @@
   align-items: center;
   justify-content: center;
 
-  /* The sign and two hearts a row, so many hearts rise in a small heap, never a long row over
-     those beside the hero. */
-  width: calc(var(--px) * 36);
+  /* As wide as what it holds, the sign and up to three hearts a row, so half a heart is a small
+     plate and five hearts given back rise in two short rows, never a tall heap cut at the stage's
+     top, nor a long row over the monster. */
+  width: fit-content;
+  max-width: calc(var(--px) * 48);
   padding: calc(var(--px) * 1);
   font-size: calc(var(--px) * 12);
   font-weight: 800;
@@ -978,12 +980,12 @@
 
   75% {
     opacity: 1;
-    transform: translate(-50%, -150%) scale(1);
+    transform: translate(-50%, -130%) scale(1);
   }
 
   100% {
     opacity: 0;
-    transform: translate(-50%, -190%) scale(1);
+    transform: translate(-50%, -150%) scale(1);
   }
 }
 
@@ -1300,6 +1302,16 @@
 }
 
 /* The pack's shield, 24 pixels, at a whole-number scale. */
+/* Whose turn it is, with more than one player: their hero's face, at its own size, taking no
+   more of the line's height than the other pictures do. */
+.rs-tab-face {
+  width: 38px;
+  height: 38px;
+  margin: -8px 0;
+  image-rendering: pixelated;
+  border-radius: var(--radius-sm);
+}
+
 .rs-tab-guard,
 .rs-stake-guard {
   width: 48px;
@@ -3829,14 +3841,15 @@ button.rs-shopper[aria-checked='true'] {
 }
 
 /*
- * The dog's face on the answer's top corner, twice its size and half off it, never over a digit,
- * a moment as it sniffs, then trotting off it and gone, so it plainly took the answer away and
- * never reads as the one it chose; with motion reduced, the stroke through it alone says so.
+ * The dog's face on the answer's top corner, twice its size, half over its top and inside its
+ * side, so never cut at the panel's edge, nor over a digit, a moment as it sniffs, then going
+ * up off it and gone, so it plainly took the answer away and never reads as the one it chose;
+ * with motion reduced, the stroke through it alone says so.
  */
 .task-gone-by {
   position: absolute;
   top: calc(-1 * var(--space-3));
-  right: calc(-1 * var(--space-3));
+  right: 0;
   width: 32px;
   height: 32px;
   image-rendering: pixelated;
@@ -3858,7 +3871,7 @@ button.rs-shopper[aria-checked='true'] {
 
   100% {
     opacity: 0;
-    transform: translate(var(--space-6), calc(-1 * var(--space-4)));
+    transform: translate(0, calc(-1 * var(--space-6)));
   }
 }
 
