@@ -147,6 +147,14 @@ body:has(.update-toast-room) .start[data-going='true'] {
   max-height: var(--start-fan-room);
 }
 
+/*
+ * Over the welcome form the hand may close up further, to three tenths, so on 375 × 667 and in
+ * a browser's bars the colours still stand whole over the fade.
+ */
+.profile-fold .start-fan {
+  min-height: calc(var(--start-fan-room) * 0.3);
+}
+
 .start-card {
   position: absolute;
   top: var(--space-3);

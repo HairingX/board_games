@@ -645,6 +645,10 @@ describe('the first form on the start screen', () => {
     expect(declared(rule('src/app.css', '.play-start'), 'padding')).toBe(
       'var(--space-3) 0 calc(var(--safe-bottom) + var(--space-3))',
     );
+    // On 375 × 667 installed the hand kept half its room and the colours lay 21 px in the fade.
+    expect(declared(rule('src/routes/Start.css', '.profile-fold .start-fan'), 'min-height')).toBe(
+      'calc(var(--start-fan-room) * 0.3)',
+    );
     // "Billede" a fade and a step under the colours, so on the first screen it lies wholly
     // behind "Gem", never in the fade.
     expect(
