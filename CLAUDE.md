@@ -813,9 +813,9 @@ game builds on them, and everything must stay smooth on a phone.
   answer strikes it first, any other lets it eat a life back, seen at the bush: turned to it,
   it reaches up into it as the stroke swishes past, a berry of the bush's own red (our own
   `drawn/berry.png`) dropping into its mouth (`berryFall`), chews it with a bob as the bush
-  glints, and comes home again, glad, the "+1" rising hard by its own life bar's end, level
-  with it, once it is home, never drifting out towards the hero,
-  never over the bush, never cut at the stage's edge and never a heart (`eating`), the piece
+  glints, and comes home again, glad, the "+1" rising over its own head once it is home,
+  as its "−1" does (`overFoe`), so it is plainly the monster's and never taken for the hero's
+  reward, never over the bush, never cut at the stage's edge and never a heart (`eating`), the piece
   it ate back filling only then, but costs no hearts, and
   the stakes show it. No death: out of hearts, the hero rests, and "Prøv igen" goes on with
   every heart, as the owner decided (December 2026): the monster keeps the lives it lost, its
@@ -1073,7 +1073,8 @@ game builds on them, and everything must stay smooth on a phone.
   (`smartAt`), over every head, the monster's charging at them too, never over a face,
   so five given back rise in two short rows, never out of the stage's top), and the plate's
   hearts change only then, never before the blow lands; a monster won over is given treats,
-  not wounds, so the treats it ate rise over it, never a "−1"; and a hero out
+  not wounds, so the treats it ate rise over its head, each at its own size, never a "−1" and
+  never a plate large enough to cover a hero; and a hero out
   of hearts after any answer lies down. What comes up out of the ground (the frog's pillar, the
   troll's spikes, now grey stone, our own `spikes.png`) runs along the ground from the monster
   to the hero first (`groundWave`), and the hero steps back clear of it (`reach.clear`); a

@@ -882,17 +882,20 @@
   color: var(--pixel-attack-light);
 }
 
-/* The treats a monster won over ate, each twice its size, never a wound's number. */
+/*
+ * The treats a monster won over ate, each at its own size, over its head, never a wound's number
+ * nor a plate large enough to cover a hero.
+ */
 .rs-damage-treat {
   display: inline-block;
-  width: calc(var(--px) * 28);
-  height: calc(var(--px) * 16);
+  width: calc(var(--px) * 14);
+  height: calc(var(--px) * 8);
   image-rendering: pixelated;
 }
 
 /*
- * A life the monster got back, eating, in the colour of what is good for it, beside its life
- * bar once it is home from the bush (`--after`).
+ * A life the monster got back, eating, in the colour of what is good for it, over its head once
+ * it is home from the bush (`--after`).
  */
 .rs-damage[data-heal='true'] {
   color: var(--pixel-good);

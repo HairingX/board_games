@@ -13,7 +13,14 @@ import { motionTokens } from '../../ui/motion';
 import { faces, weaponPictures } from './art';
 import { heroFaces } from './heroes';
 import { eating, kindling, moments, phaseSeconds, restedAgain, shooting } from './beats';
-import { clearingSheets, handingStands, heroAt, lifeBar, slimeAt, smartAt } from './clearing';
+import {
+  clearingSheets,
+  handingStands,
+  heroAt,
+  overFoe,
+  slimeAt,
+  smartAt,
+} from './clearing';
 import { dogs } from './companions';
 import { giantSlime, goldDog, silverDog, type Foe } from './monsters';
 import { Fight } from './Fight';
@@ -823,15 +830,15 @@ describe('Fight', () => {
     expect(hearts('5')).toBeInTheDocument();
     expect(container.querySelector('.rs-damage')).toHaveTextContent('+1');
     expect(container.querySelector('.rs-damage')).toHaveAttribute('data-heal', 'true');
-    // The life it ate back rises hard by its own life bar's end, level with it, on the heroes'
-    // side, once it is home from the bush, never over the bar filling, the bush it ate from, nor
-    // drifting out towards the hero.
+    // The life it ate back rises over its own head, once it is home from the bush, plainly its
+    // own, never beside a hero.
     const healed = container.querySelector<HTMLElement>('.rs-damage');
     const bar = container.querySelector<HTMLElement>('.rs-life');
-    expect(healed?.style.top).toBe(`calc(var(--px) * ${String(slimeAt.y + tile + 1)})`);
+    expect(healed?.style.top).toBe(`calc(var(--px) * ${String(overFoe({}).y)})`);
     const across = (style?: CSSStyleDeclaration) =>
       Number(/\* (-?[\d.]+)/.exec(style?.left ?? '')?.[1]);
-    expect(across(healed?.style)).toBe(across(bar?.style) - lifeBar.width / 2 - 6);
+    expect(across(healed?.style)).toBe(across(bar?.style));
+    expect(overFoe({}).y).toBeLessThan(slimeAt.y);
     // The piece it ate back fills only as the "+1" rises.
     const regained = container.querySelector<HTMLElement>('.rs-life-piece[data-regained="true"]');
     expect(regained?.style.getPropertyValue('--after')).toBe(`${String(eating.down + eating.up)}s`);
@@ -955,13 +962,12 @@ describe('Fight', () => {
     const float = container.querySelector<HTMLElement>('.rs-damage');
     expect(float).not.toHaveTextContent('−');
     expect(float?.querySelectorAll('.rs-damage-treat')).toHaveLength(1);
-    // Beside its life bar on the heroes' side, never over its face, nor where a treat thrown
-    // still flies.
+    // Over its head, over the middle of its body, plainly its own, never over a hero.
     const bar = container.querySelector<HTMLElement>('.rs-life');
-    const across = (style?: CSSStyleDeclaration) =>
-      Number(/\* (-?[\d.]+)/.exec(style?.left ?? '')?.[1]);
-    expect(across(float?.style)).toBe(across(bar?.style) - 12 - 12);
-    expect(float?.style.top).toBe(`calc(var(--px) * ${String(slimeAt.y)})`);
+    const at = (style: CSSStyleDeclaration | undefined, side: 'left' | 'top') =>
+      Number(/\* (-?[\d.]+)/.exec(style?.[side] ?? '')?.[1]);
+    expect(at(float?.style, 'left')).toBe(at(bar?.style, 'left'));
+    expect(at(float?.style, 'top')).toBe(slimeAt.y + 16 - 16 * 2 - 6);
     for (let turn = 0; turn < 6 && !screen.queryByText(/jeres ven/); turn++) {
       await next(right);
       await choose('2');

@@ -1789,6 +1789,18 @@ export function foeFocus(foe: Pick<Foe, 'big' | 'size' | 'inward'>): number {
 }
 
 /**
+ * Where what the monster loses or gets rises from, in the stage's pixels: over the middle of its
+ * body, just over its head, so a "−1", a "+1" it ate back or the treats it ate are plainly its
+ * own, never beside a hero, however big it is drawn.
+ */
+export function overFoe(foe: Pick<Foe, 'big' | 'size' | 'inward'>): { x: number; y: number } {
+  return { x: foeFocus(foe), y: slimeAt.y + tile - foeHeight(foe) - overHeadOf.foe };
+}
+
+/** How far over a monster's head what it loses or gets rises from, in pixels. */
+const overHeadOf = { foe: 6 } as const;
+
+/**
  * How far a big monster moves towards the heroes as it swells up (`swell` in `motion.ts`), so it
  * grows away from the stage's edge it may stand by, its back staying where it was and nothing
  * of it cut off; none for a small one, which swells about its feet.
