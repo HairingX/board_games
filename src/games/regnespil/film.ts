@@ -420,6 +420,22 @@ const guarded = (): Picture => {
   };
 };
 
+/** A story dog won over, in its own colours, with a heart over its head. */
+const lovedDog = (dog: Companion): Picture => ({
+  parts: [
+    {
+      url: sheetOf(dog.sheet),
+      cut: cut(0, 0, dog.big.width, dog.big.height),
+      image: size(dog.big.width * dog.big.frames, dog.big.height),
+      x: 0,
+      y: 12,
+    },
+    { url: clearingSheets.heart, cut: cut(0, 0, 14, 13), image: size(14, 13), x: 2, y: 0 },
+  ],
+  width: dog.big.width,
+  height: dog.big.height + 12,
+});
+
 /**
  * The pictures in the dialog boxes: the tinderbox; a house in the town, dark and cold, and lit
  * and warm; the first hero, whoever plays; the three dogs round the tinderbox they keep, the
@@ -473,20 +489,9 @@ const pictures = {
   silverDim: dimPicture(dogs.silver),
   goldDim: dimPicture(dogs.gold),
   treat: single(treat, treatCut, size(14, 8), { zoom: 2 }),
-  loved: {
-    parts: [
-      {
-        url: sheetOf(dogs.copper.sheet),
-        cut: cut(0, 0, 18, 16),
-        image: size(36, 16),
-        x: 0,
-        y: 12,
-      },
-      { url: clearingSheets.heart, cut: cut(0, 0, 14, 13), image: size(14, 13), x: 2, y: 0 },
-    ],
-    width: 18,
-    height: 28,
-  },
+  loved: lovedDog(dogs.copper),
+  silverLoved: lovedDog(dogs.silver),
+  goldLoved: lovedDog(dogs.gold),
 } satisfies Record<string, Picture>;
 
 /** A figure of the film standing at its place, facing `facing`, doing what it is given. */
@@ -2565,7 +2570,22 @@ const millBox: Box = { ...filmWheelAt, width: wheelLook.width, height: wheelLook
  * heroes, and before them the wheel and, beside it in the dark, the dimmed dog (`seen`), which
  * growls low (`growls`), and the heroes worried (`worried`).
  */
-const wheelShot = { seen: 2, growls: 2.4, worried: 4.4 } as const;
+const wheelShot = { seen: 2, growls: 2.4, worried: 4.4, box: 4.7 } as const;
+
+/**
+ * What the copper dog shows as the heroes see the next story dog still in the dark: a treat, and
+ * that dog won over with a heart, as the old woman showed of the copper dog, so a child knows
+ * this is the dog to win and how, as a judge saw nothing set the silver dog's or the gold dog's
+ * goal.
+ */
+const wonOverBox = { reveal: 0.9, lasts: 4.4 } as const;
+const wonOver = (at: number, dog: Picture): Bubble => ({
+  at,
+  lasts: wonOverBox.lasts,
+  speaks: dogs.copper.face,
+  reveal: wonOverBox.reveal,
+  pictures: [pictures.treat, pictures.on, dog],
+});
 /** Close on the wheel: it whole, filling the frame's height, the heroes below out of it. */
 const onTheWheel: View = closeOn(
   { x: millBox.x + millBox.width / 2, y: stagePixels.height / filmFraming.most / 2 },
@@ -2661,7 +2681,7 @@ export const cavePrologue: readonly Shot[] = [
     shake: landsAfter(0),
   },
   {
-    seconds: 6.2,
+    seconds: wheelShot.box + wonOverBox.lasts + 0.1,
     tells: 'wheel',
     scene: (at, party) => {
       const { seen, worried } = wheelShot;
@@ -2681,7 +2701,7 @@ export const cavePrologue: readonly Shot[] = [
         { clear: silverShapeBox },
       );
     },
-    bubbles: [],
+    bubbles: [wonOver(wheelShot.box, pictures.silverLoved)],
     cues: [
       { sound: 'splash', after: 0.2 },
       { sound: 'splash', after: 1.5 },
@@ -2689,6 +2709,7 @@ export const cavePrologue: readonly Shot[] = [
       { sound: 'splash', after: 2.8 },
       { voice: 'hero', syllables: 2, after: wheelShot.worried },
       { sound: 'bark', after: wheelShot.worried + 0.3 },
+      ...pops(wonOver(wheelShot.box, pictures.silverLoved)),
     ],
   },
   {
@@ -3380,6 +3401,9 @@ const goldGlow = (at: number): Effect => ({
  * it a big dog's dimmed shape, its eyes blinking: the gold dog. The hero is worried, the copper
  * dog alert. Then a mouse scurries out, squeaking crossly, and the first fight begins.
  */
+/** When the copper dog's box shows, in seconds into the gold doorway's shot. */
+const glowBox = 4.5;
+
 export const goldPrologue: readonly Shot[] = [
   {
     // Ending as the dog, last, takes its last steps down, its head still seen, never on the
@@ -3484,7 +3508,7 @@ export const goldPrologue: readonly Shot[] = [
     ],
   },
   {
-    seconds: 5.8,
+    seconds: glowBox + wonOverBox.lasts + 0.1,
     tells: 'glow',
     scene: (at, party) => {
       const cast = [
@@ -3505,12 +3529,13 @@ export const goldPrologue: readonly Shot[] = [
         { light: hallLight, things: belowStairs },
       );
     },
-    bubbles: [],
+    bubbles: [wonOver(glowBox, pictures.goldLoved)],
     cues: [
       { sound: 'powerUp', after: 0.3 },
       { voice: 'goldDog', syllables: 3, after: 1.6 },
       { voice: 'hero', syllables: 2, after: 4.1 },
       { sound: 'bark', after: 4.3 },
+      ...pops(wonOver(glowBox, pictures.goldLoved)),
     ],
   },
   {

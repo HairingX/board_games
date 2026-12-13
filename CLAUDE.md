@@ -1607,7 +1607,9 @@ game builds on them, and everything must stay smooth on a phone.
     filling the frame first and then seen with them, and beside it, on its left facing it, the
     silver dog dimmed in the dark, kept whole in the frame, coming into sight with its one
     eye lit, never a pair of eyes over it, which made a face looking out, and still there as two small eyes open in the dark under the roof, right of it
-    and well away from it, so the dog is never seen turning into the bat, and a bat (our own, `drawn/bat.png` and its face, as the pack's
+    and well away from it, so the dog is never seen turning into the bat, the copper dog showing in its box a treat and the
+    silver dog won over with a heart, so it is plainly the dog to win and how (`wonOver`), as
+    a judge saw nothing set its goal; and a bat (our own, `drawn/bat.png` and its face, as the pack's
     `BlueBat` read as a crab, the same bat in the fights; twice its size, facing us with its
     wings beating), woken, flies down from there and starts the first fight; a map past bats
     (a fairy's voice) and moles
@@ -1658,7 +1660,8 @@ game builds on them, and everything must stay smooth on a phone.
     and the camera closes in as they wonder at it; in great halls of stone a golden glow in an empty dark doorway (the pack's arch over its
     dark pit, in the back wall, so the gold dog's dimmed shape, twice its size, fills it, standing before its dark, never
     behind it), its glow twice its size so it is seen,
-    two great eyes blinking in it; a mouse squeaks, seen close first, at its own
+    two great eyes blinking in it; the copper dog's box showing a treat and the gold dog won
+    over (`wonOver`); a mouse squeaks, seen close first, at its own
     size, so it reads as a mouse, and the first fight begins. The
     lands and who lives there: the old halls (mice, grey with pink ears and tail, `drawn/mouse.png`, as the pack's brown one with its curled tail read as a squirrel; woodlice), the ember cavern (a salamander
     and a gold bat), a campfire and a pedlar, the underground river (an axolotl), the old mine

@@ -455,6 +455,28 @@ describe('the films', () => {
     ).toBe(true);
   });
 
+  it('set each next dog’s goal: the copper dog shows a treat, and that dog won over', () => {
+    // A judge saw nothing say the silver dog or the gold dog was the dog to win, nor how.
+    const urlsOf = (bubble?: Bubble) =>
+      (bubble?.pictures ?? []).flatMap((picture) =>
+        'parts' in picture ? picture.parts.map((part) => part.url) : ['→'],
+      );
+    for (const [shots, tells, dog] of [
+      [cavePrologue, 'wheel', dogs.silver],
+      [goldPrologue, 'glow', dogs.gold],
+    ] as const) {
+      const shot = shots.find((one) => one.tells === tells);
+      const bubble = shot?.bubbles[0];
+      expect(bubble?.speaks).toBe(dogs.copper.face);
+      expect(urlsOf(bubble)).toEqual([
+        filmSheets.treat,
+        '→',
+        sheetOf(dog.sheet),
+        clearingSheets.heart,
+      ]);
+    }
+  });
+
   it('let the copper dog burst out of the bush it peeked over, and lunge plainly', () => {
     // A judge saw the dog out on the road already as the shot began, and no lunge at all.
     const shot = prologue[7] as Shot;
