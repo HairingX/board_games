@@ -743,7 +743,13 @@ describe('Fight', () => {
     const healed = container.querySelector<HTMLElement>('.rs-damage');
     const bar = container.querySelector<HTMLElement>('.rs-life');
     expect(healed?.style.top).toBe(`calc(var(--px) * ${String(slimeAt.y + tile - 4)})`);
-    expect(healed?.style.left).not.toBe(bar?.style.left);
+    // On the heroes' side of the bar, so it is never cut at the stage's right edge.
+    const across = (style?: CSSStyleDeclaration) =>
+      Number(/\* (-?[\d.]+)/.exec(style?.left ?? '')?.[1]);
+    expect(across(healed?.style)).toBe(across(bar?.style) - 12 - 12);
+    // The piece it ate back fills only as the "+1" rises.
+    const regained = container.querySelector<HTMLElement>('.rs-life-piece[data-regained="true"]');
+    expect(regained?.style.getPropertyValue('--after')).toBe(`${String(eating.down + eating.up)}s`);
     expect(healed?.style.getPropertyValue('--after')).toBe(`${String(eating.down + eating.up)}s`);
     await pause(wrong);
     expect(screen.getByText('Forsvar')).toBeInTheDocument();

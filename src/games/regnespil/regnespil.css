@@ -1091,7 +1091,7 @@
 
 @keyframes rs-back {
   0%,
-  90% {
+  60% {
     opacity: 0;
   }
 
@@ -1131,6 +1131,21 @@
 .rs-life-piece[data-left='false'] {
   background: transparent;
   box-shadow: none;
+}
+
+/* A life eaten back fills its piece only as its "+1" rises (`--after`), never before. */
+.rs-life-piece[data-regained='true'] {
+  animation: rs-regain var(--duration-reveal) ease-out var(--after) both;
+}
+
+@keyframes rs-regain {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
 }
 
 /* A boss's shield, in pieces of blue over its life, breaking off as the heroes strike it. */

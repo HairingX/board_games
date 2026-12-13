@@ -152,8 +152,11 @@ const settle = 1;
 /** How far a coin's middle is from where it landed: a coin is ten pixels across, a bag fourteen. */
 const halfOf = (drop: Drop) => (drop.bag ? 7 : 5);
 
-/** How far beside the monster's life bar a life it ate back rises, in the stage's pixels. */
-const healBeside = 4;
+/**
+ * How far left of the monster's life bar the middle of a life it ate back rises, in the stage's
+ * pixels: on the side of the heroes, so it is never cut at the stage's right edge.
+ */
+const healBeside = 12;
 
 /**
  * The slime walking up to the hero while a sum is thought over: when the sum was asked, when
@@ -1406,8 +1409,8 @@ export function Fight({
               ? // A life eaten back rises by the monster's life bar once it is home again,
                 // never over the bush it ate from.
                 ({
-                  left: px(middle + lifeBar.width / 2 + healBeside),
-                  top: px(slimeAt.y + tile - healBeside),
+                  left: px(middle - lifeBar.width / 2 - healBeside),
+                  top: px(slimeAt.y + tile - lifeBar.height),
                   '--after': `${String(eating.down + eating.up)}s`,
                 } as CSSProperties)
               : { left: px(middle), top: px(slimeAt.y - 6) }
@@ -1490,7 +1493,14 @@ export function Fight({
           {/* Drawn anew at every stroke, so it shakes and a piece breaks off. */}
           <span key={shown.lives} className="rs-life-pieces" data-hit={isStroke(shown.last)}>
             {Array.from({ length: lives }, (_, index) => (
-              <span key={index} className="rs-life-piece" data-left={index < shown.lives} />
+              <span
+                key={index}
+                className="rs-life-piece"
+                data-left={index < shown.lives}
+                // A life eaten back fills its piece as its "+1" rises, never before.
+                data-regained={shown.last === 'fed' && index === shown.lives - 1}
+                style={{ '--after': `${String(eating.down + eating.up)}s` } as CSSProperties}
+              />
             ))}
           </span>
           {warded && (
