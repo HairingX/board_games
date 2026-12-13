@@ -13,7 +13,7 @@ import { SoundEngine } from '../../lib/sound/engine';
 import { motionTokens } from '../../ui/motion';
 import { wholeSide } from './ChooseOne';
 import { fizzle, fuseSeconds, untimedSums } from './gnister';
-import { Gnister } from './Gnister';
+import { Gnister, onwardRoom } from './Gnister';
 import type { PlayerSettings } from './players';
 import { sounds, sparkMusic, sparkSounds } from './sounds';
 import {
@@ -310,6 +310,11 @@ describe('Gnister', () => {
       'src',
       heroFaces.Knight,
     );
+    // Large enough to tell whose turn comes, at whole pixels: the face's 38 drawn about 58 px.
+    expect(screen.getByRole('button', { name: 'Videre' }).querySelector('img')?.style.width).toBe(
+      `${String(wholeSide({ art: 38, room: onwardRoom }))}px`,
+    );
+    expect(wholeSide({ art: 38, room: onwardRoom }, 2)).toBe(57);
     expect(screen.getByText('Ny rekord!')).toBeInTheDocument();
     expect(played()).toEqual([[sounds.victory.url, 0]]);
     // Mille's turn: her own run, with the sums one level below hers.
@@ -329,6 +334,9 @@ describe('Gnister', () => {
     expect(screen.getByRole('button', { name: 'Videre' }).querySelector('img')).toHaveAttribute(
       'src',
       jarFullPicture,
+    );
+    expect(screen.getByRole('button', { name: 'Videre' }).querySelector('img')?.style.height).toBe(
+      `${String(wholeSide({ art: 16, room: onwardRoom }))}px`,
     );
     click('Videre');
     // The end: everyone in seat order, and the jar the players fill together.

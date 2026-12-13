@@ -38,7 +38,7 @@ export const goldChapter: Chapter = {
     sheet: lanternSheet,
     size: { width: lantern.lit.width * 2, height: lantern.lit.height },
     cut: lantern.lit,
-    scale: 2,
+    scale: 3,
   },
   teaser: {
     picture: tinderbox,

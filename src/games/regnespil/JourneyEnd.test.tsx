@@ -151,19 +151,21 @@ describe('JourneyEnd', () => {
     expect(onHome).toHaveBeenCalledWith('guardCharm');
     rerender(<JourneyEnd {...props} home="guardCharm" />);
     expect(screen.getByRole('heading', { name: 'Med i næste kapitel' })).toBeInTheDocument();
-    // On the end, it rides the arrow from the dog won to what waits next, never drawn on the
+    // On the end, it has a plate of its own, large, under its heading, never on the arrow from
+    // the dog won to what waits next, where it read as part of the dogs' story, nor on the
     // next dog, where it read as the dog holding it.
     const next = screen.getByRole('img', { name: /sølvhunden/ }).closest('figure');
     expect(next?.querySelector('.rs-end-carried')).toBeNull();
-    const carrier = document.querySelector('.rs-end-scene .rs-end-carrier');
-    expect(carrier?.querySelector('.rs-end-carried')).toHaveAttribute(
+    expect(document.querySelector('.rs-end-scene .rs-end-carried')).toBeNull();
+    expect(document.querySelector('.rs-end-scene .rs-end-to + figure')).toBe(next);
+    const carry = document.querySelector('.rs-end-carry');
+    expect(carry?.querySelector('h3')).toHaveTextContent('Med i næste kapitel');
+    expect(carry?.querySelector('.rs-end-carried')).toHaveAttribute(
       'src',
       treasurePictures.guardCharm,
     );
-    expect(carrier?.querySelector('[data-icon="to"]')).toBeInTheDocument();
-    // In the chooser's head too, the dog won, the treasure picked, the arrow and the next dog,
-    // never a dashed box beside a locked picture.
-    expect(document.querySelector('.rs-end-carrier + figure')).toBe(next);
+    const css = readFileSync('src/games/regnespil/regnespil.css', 'utf8');
+    expect(/\.rs-end-carried \{[^}]*\}/.exec(css)?.[0]).toContain('width: 64px;');
     // On the end, the rule book opens again, never left greyed.
     expect(screen.getByRole('button', { name: 'Sådan spiller I' })).toBeEnabled();
     expect(screen.getByText('Skjoldamuletten')).toBeInTheDocument();

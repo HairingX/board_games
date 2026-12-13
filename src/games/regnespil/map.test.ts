@@ -1,14 +1,16 @@
 import { describe, expect, it } from 'vitest';
-import { drawScene, viewAt, wholeStage, type Draw } from '../../lib/scene/scene';
+import { drawScene, viewAt, wholeStage, type Draw, type Thing } from '../../lib/scene/scene';
 import type { Hero } from './heroes';
 import { motionTokens } from '../../ui/motion';
 import { petWidth, type Pet } from './pets';
 import { isPeaceful, isTough, startJourney, walkTo, type Journey, type Step } from './journey';
 import { chapters, copperChapter } from './chapters';
-import { mapRows } from './tiles';
+import { mapRows, natureCuts } from './tiles';
+import { forestMap } from './forest';
 import { monsters } from './monsters';
 import { dogs } from './companions';
 import { filmSheets } from './film';
+import { turnRing } from './clearing';
 import { games } from '../../lib/games';
 import {
   emptied,
@@ -156,6 +158,10 @@ describe('the map', () => {
     // One "!" for the party, over the leader; the one behind only hops with them.
     const monkey = scene.figures.find((figure) => figure.sheet === 'Monkey');
     expect(monkey?.signs).toBeUndefined();
+    // The leader, who fights first, stands on the fight's ring of whose turn it is, so they
+    // stand out from the band; the others on their shadows.
+    expect(scene.figures.find((figure) => figure.sheet === 'Knight')?.shadow).toBe(turnRing.attack);
+    expect(monkey?.shadow).toBe(mapShadow);
     expect(
       monkey?.acts?.filter((act) => act.kind === 'cheer').map((act) => tenths(act.at)),
     ).toEqual([7.4, 8.6]);
@@ -248,6 +254,16 @@ describe('the map', () => {
       at: 1,
     }).figures.find((figure) => figure.sheet === 'slime' && figure.signs !== undefined);
     expect(slime?.grows).toBeUndefined();
+    // Its cross sign as high over it as it hops, and a pixel more, centred over it, so the sign
+    // never sits on its head as it hops.
+    expect(slime?.signAt).toEqual({ x: 0, y: -17 - (motionTokens.act.cheer.height + 1) });
+    const hopped = drawScene(
+      mapScene(atFork, ['Knight'], { to: 'blomster', at: 0, lasts: 1 }, undefined, [], { at: 1 }),
+      1 + motionTokens.act.cheer.seconds / 2,
+    );
+    const body = hopped.find((draw) => draw.sheet === 'slime');
+    const sign = hopped.find((draw) => draw.sheet === 'angry');
+    expect((sign?.y ?? 0) + 16).toBeLessThan(body?.y ?? 0);
   });
 
   it('gives the monster met clear room, the heroes in a band behind, none cut off and no sign on another', () => {
@@ -528,6 +544,37 @@ describe('the map', () => {
     expect(to?.zoom).toBe(motionTokens.meet.zoom);
     expect(to?.x).toBe(160 / 4);
     expect(to?.y).toBeCloseTo((mapRows * 16) / 2 / 2);
+  });
+
+  it('draws whoever stands on a daisy over it, never half hidden behind it', () => {
+    const daisies = forestMap.things.filter((thing) => thing.cut === natureCuts.daisy);
+    expect(daisies).toHaveLength(4);
+    for (const daisy of daisies) expect(daisy.foot).toBe(daisy.y);
+    const [daisy] = daisies as [Thing];
+    // The dog standing with its feet in the daisy's top half, drawn after it, over it.
+    const draws = drawScene(
+      {
+        columns: 10,
+        rows: mapRows,
+        groundSheet: 'floor',
+        ground: [],
+        things: [daisy],
+        figures: [
+          {
+            sheet: dogs.copper.sheet,
+            x: daisy.x,
+            y: daisy.y + 6 - dogs.copper.big.height,
+            facing: 'right',
+            doing: 'standing',
+            big: dogs.copper.big,
+          },
+        ],
+      },
+      0,
+    );
+    expect(draws.findIndex((draw) => draw.sheet === dogs.copper.sheet)).toBeGreaterThan(
+      draws.findIndex((draw) => draw.sheet === 'nature'),
+    );
   });
 
   it('puts a shadow under every one on the map, darker than in a fight', () => {

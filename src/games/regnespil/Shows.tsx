@@ -5,6 +5,7 @@ import { tile } from '../../lib/scene/scene';
 import { hud } from './art';
 import { ArtView } from './ArtView';
 import bubble from './drawn/bubble-small.png';
+import rush from './drawn/rush.png';
 import { clearingSheets } from './clearing';
 import { dogs } from './companions';
 import type { Crystal } from './crystals';
@@ -14,7 +15,7 @@ import { PixelIcon } from './PixelIcon';
 import type { Art } from './rules';
 import { counterArt } from './shop';
 import type { Treasure } from './treasures';
-import { wards, type WardSpec } from './wards';
+import { wards, type Lessened, type WardSpec } from './wards';
 import type { Weapon } from './weapons';
 import './regnespil.css';
 
@@ -144,28 +145,31 @@ function HeartMore() {
 }
 
 /**
- * The blow flying at the hero: a blob of the slime's own goo, as the fight spits it, in place of
- * an arrow, which read as the slime turning into the hero.
+ * The speed lines trailing behind a monster charging, as a comic draws a rush: our own, pale
+ * streaks three times their size, so the blow is the monster itself lunging, as the fight shows
+ * it, never a thing flying, which read as a jewel thrown.
  */
-const blow: Art = {
-  sheet: clearingSheets.goo,
-  size: { width: 40, height: 10 },
-  cut: { x: 0, y: 0, width: 10, height: 10 },
-  scale: 3,
-};
+const rushSize = { width: 10, height: 9, scale: 3 } as const;
 
 /**
- * A monster's blow stopped before the hero (`guard`): the cross slime, a blob of its goo flying,
- * and the white star where the blow meets what stands before the hero, the hero standing whole
- * behind it, facing the blow: in the pale bubble round them, or behind the friend dog, which
- * takes it.
+ * A monster's blow stopped before the hero (`guard`): the cross slime lunging, speed lines
+ * behind it, and the white star where it meets what stands before the hero, the hero standing
+ * whole behind it, facing the blow: in the pale bubble round them, or behind the friend dog,
+ * which takes it.
  */
 function Stopped({ hero, by }: { hero: Hero; by: 'bubble' | 'dog' }) {
   return (
     <>
-      <Foe />
-      <span className="rs-shows-blow">
-        <ArtView art={blow} />
+      <span className="rs-shows-rush">
+        <img
+          src={rush}
+          alt=""
+          style={{
+            width: rushSize.width * rushSize.scale,
+            height: rushSize.height * rushSize.scale,
+          }}
+        />
+        <Foe />
       </span>
       <span className="rs-shows-stopped" data-by={by}>
         <ArtView art={landing} />
@@ -229,23 +233,51 @@ function FoeShown({ foe }: { foe: Foe }) {
 }
 
 /**
- * A ward as the fight draws it, as large as a whole number of times its size fits its room, and
- * beside it the piece it rises without (or, a lantern lit, with).
+ * A ward as the fight draws it, as large as fits a story at whole pixels of the phone, with what
+ * is stuck in it, as the stick in the mill wheel's spokes, turned with it.
  */
-function WardLessened({ ward }: { ward: WardSpec }) {
-  const locale = useLocale();
-  const { before, after, by } = ward.lessened;
-  const picture = by < 0 ? before : after;
-  const scale = Math.max(1, Math.floor(storyRoom / picture.cut.height));
+function WardShown({ picture, ratio }: { picture: Lessened; ratio: number }) {
+  const pixels = Math.max(1, ratio);
+  const scale = Math.max(pixels, Math.floor((storyRoom * pixels) / picture.cut.height)) / pixels;
+  const { stuck } = picture;
+  return (
+    <span className="rs-shows-ward">
+      <ArtView art={{ ...picture, scale }} />
+      {stuck && (
+        <img
+          src={stuck.sheet}
+          alt=""
+          className="rs-shows-stuck"
+          style={{
+            left: (stuck.x - stuck.width / 2) * scale,
+            top: (stuck.y - stuck.height / 2) * scale,
+            width: stuck.width * scale,
+            height: stuck.height * scale,
+            rotate: `${String(stuck.turn * 90)}deg`,
+          }}
+        />
+      )}
+    </span>
+  );
+}
+
+/**
+ * A ward weakened by the purple crystal: as it rises, and, after an arrow, as it rises with a
+ * piece fewer: the dome cracked, the wheel a notch on, a lantern burning.
+ */
+function WardLessened({
+  ward,
+  ratio = window.devicePixelRatio,
+}: {
+  ward: WardSpec;
+  ratio?: number | undefined;
+}) {
+  const { before, after } = ward.lessened;
   return (
     <>
-      <span className="rs-shows-ward">
-        <ArtView art={{ ...picture, scale }} />
-      </span>
-      <span className="rs-shows-count">
-        {by < 0 ? '−' : '+'}
-        {formatNumber(locale, 1)}
-      </span>
+      <WardShown picture={before} ratio={ratio} />
+      <PixelIcon icon="to" />
+      <WardShown picture={after} ratio={ratio} />
     </>
   );
 }
@@ -317,11 +349,14 @@ export function CrystalShows({
   weapon,
   hero,
   boss,
+  ratio,
 }: {
   crystal: Crystal;
   weapon: Weapon;
   hero: Hero;
   boss?: Foe | undefined;
+  /** The phone's pixels to the CSS px, for a ward drawn at whole ones of them. */
+  ratio?: number;
 }) {
   switch (crystal) {
     case 'rescue':
@@ -349,14 +384,14 @@ export function CrystalShows({
         </Story>
       );
     case 'breaker': {
-      // The warded monster ahead, its face, then its ward large as the fight draws it, and the
-      // piece it rises without: "−1" (a lantern already lit, "+1"). Never pieces as bars.
+      // The warded monster ahead, then its ward large as the fight draws it, and, after an
+      // arrow, as it rises with a piece fewer. Never pieces as bars, nor a count.
       const foe = boss ?? 'giantSlime';
       const ward = wards[monsters[foe].ward ?? 'shield'];
       return (
         <Story>
           <FoeShown foe={foe} />
-          <WardLessened ward={ward} />
+          <WardLessened ward={ward} ratio={ratio} />
         </Story>
       );
     }
