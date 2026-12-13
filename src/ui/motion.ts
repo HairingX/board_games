@@ -181,7 +181,8 @@ export const motionTokens = {
    * burn, long enough to read the right answer; how long the flame races along the stretch of
    * fuse a wrong answer burns, and at the end along what is left of it to the rocket, once the
    * last answer is no longer shown; how long the rocket then stands fizzing before it goes up,
-   * and how often sparks fly from its foot meanwhile; the rocket's rise, quick, and its
+   * lifting off its flame in the panel where the sum was, long enough to be seen, and how often
+   * sparks fly from its foot meanwhile; the rocket's rise, quick, and its
    * fireworks; how long after it goes up the run's sparks are counted, as it bursts; and, at the
    * end, how far apart the game's sparks fly into the jar, one after another, all of them
    * `within` seconds.
@@ -192,7 +193,7 @@ export const motionTokens = {
     right: 0.7,
     wrong: 1.8,
     race: 0.6,
-    wait: 0.4,
+    wait: 0.8,
     fizz: 0.3,
     launch: 1,
     fireworks: 3.6,
@@ -212,9 +213,10 @@ export const motionTokens = {
    * Regnespil's chest and crystal rock, opened where they stand, in seconds: each choice rising
    * out of it to hover over it, and how long after one the next sets out; how long they hover,
    * all out, before the chooser comes; and how long the chest or rock then glides to its place
-   * by the heading while every choice flies down into its row.
+   * by the heading while every choice flies down into its row; slowly enough that a child
+   * sees each come out and follows it down.
    */
-  chest: { rise: 0.5, apart: 0.35, hover: 0.35, fly: 0.7 },
+  chest: { rise: 0.6, apart: 0.6, hover: 0.5, fly: 1 },
   /**
    * Regnespil's films with words on: a shot lasts at least as long as its line takes to read,
    * `base` seconds and `word` seconds a word, about what a reader of eight manages; and how tall

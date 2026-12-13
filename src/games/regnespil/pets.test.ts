@@ -44,15 +44,22 @@ describe('pets', () => {
     expect(petFigure('hest', { x: 10, y: 20 }, 'right').y).toBe(18);
     expect(petFigure('æsel', { x: 10, y: 20 }, 'right').y).toBe(16);
     expect([petHeight('æsel'), petHeight('hest'), petHeight('panda')]).toEqual([20, 18, 16]);
-    // The dinosaur is one of the pack's 16-pixel figures, a column for each way it faces.
-    const dino = petFigure('dino', { x: 10, y: 20 }, 'up', [{ kind: 'cheer', at: 2 }]);
-    expect(dino).toEqual({
-      sheet: 'pet-dino',
+    // The panda is one of the pack's 16-pixel figures, a column for each way it faces.
+    const panda = petFigure('panda', { x: 10, y: 20 }, 'up', [{ kind: 'cheer', at: 2 }]);
+    expect(panda).toEqual({
+      sheet: 'pet-panda',
       x: 10,
       y: 20,
       facing: 'up',
       doing: 'standing',
       acts: [{ kind: 'cheer', at: 2 }],
+    });
+    // The monkey, the horse and the dinosaur are our own, two frames from the side.
+    expect(petFigure('dino', { x: 10, y: 20 }, 'right').big).toEqual({
+      width: 22,
+      height: 18,
+      frames: 2,
+      faces: 'right',
     });
   });
 });

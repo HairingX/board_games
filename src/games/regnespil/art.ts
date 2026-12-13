@@ -7,7 +7,7 @@ import wand from '../../../assets/ninja-adventure/Items/Weapons/MagicWand/Sprite
 import mediumFace from '../../../assets/ninja-adventure/Actor/Monster/Bear/Faceset.png';
 import hardFace from '../../../assets/ninja-adventure/Actor/Monster/Flam/Faceset.png';
 import moneyBag from '../../../assets/ninja-adventure/Items/Object/MoneyBag.png';
-import oldMan from '../../../assets/ninja-adventure/Actor/Character/OldMan2/Faceset.png';
+import oldMan from './drawn/pedlar-face.png';
 import heart from '../../../assets/ninja-adventure/Ui/Receptacle/Heart.png';
 import heartIcon from '../../../assets/ninja-adventure/Ui/Receptacle/IconHeart.png';
 import guard from '../../../assets/ninja-adventure/Ui/Skill Icon/Spell/DefenseUpgrade.png';
@@ -32,7 +32,10 @@ export const weaponPictures: Readonly<Record<Weapon, string>> = {
 /** The shop's sign: a bag of money, on the map's top bar and at the end of the weapons. */
 export const shopPicture = moneyBag;
 
-/** The pedlar's face, over his shop on the road. */
+/**
+ * The pedlar's face, over his shop on the road: the pack's old man (`OldMan2`), made kind by us
+ * (`drawn/pedlar-face.png`): round eyes and an open smile, as his own scowl read as a robber's.
+ */
 export const pedlarFace = oldMan;
 
 /**

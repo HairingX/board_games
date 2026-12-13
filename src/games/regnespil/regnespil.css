@@ -1835,29 +1835,29 @@
   left: calc((100% - var(--scene-width)) / 2 + var(--space-2));
 }
 
-/* A monster on the map that leaves a crystal, a little blue crystal by it, from the nature tiles. */
 /*
- * The crystal a monster on the map will leave, in a balloon of paper with a tail down to it, as
- * the signs over heads are, so it never reads as the crystals on the floor.
+ * The crystal rock a monster on the map will leave, in a balloon of paper with a tail down to it,
+ * as the signs over heads are, so it never reads as the crystals on the floor; smaller than the
+ * monster, so the monster is what is met.
  */
 .rs-map-crystal {
   position: absolute;
   display: grid;
   place-items: center;
-  width: calc(var(--px) * 20);
-  height: calc(var(--px) * 20);
+  width: calc(var(--px) * 14);
+  height: calc(var(--px) * 14);
   pointer-events: none;
   background: var(--pixel-page);
   border: var(--px) solid var(--pixel-ink);
-  border-radius: 50%;
+  border-radius: calc(var(--px) * 4);
 }
 
 .rs-map-crystal::after {
   position: absolute;
-  bottom: calc(var(--px) * -4);
-  left: calc(var(--px) * 3);
-  width: calc(var(--px) * 4);
-  height: calc(var(--px) * 4);
+  bottom: calc(var(--px) * -3);
+  left: calc(var(--px) * 2);
+  width: calc(var(--px) * 3);
+  height: calc(var(--px) * 3);
   content: '';
   background: var(--pixel-page);
   border-bottom: var(--px) solid var(--pixel-ink);
@@ -1867,6 +1867,12 @@
 
 .rs-map-crystal > img {
   image-rendering: pixelated;
+}
+
+/* Gone with its monster as the heroes set out to meet another. */
+.rs-map-crystal[data-away='true'] {
+  opacity: 0;
+  transition: opacity var(--duration-press) ease;
 }
 
 /* A step the heroes can go to: what stands there can be tapped, a marker over it. */
@@ -1985,7 +1991,15 @@
   display: grid;
   flex: 1 0 auto;
   place-items: center;
+  width: 100%;
+  max-width: var(--content-width);
   min-height: 160px;
+  margin: var(--space-5) auto 0;
+  /* On the chooser's own panel, so nothing but the chest changes as the chooser comes. */
+  background: var(--pixel-panel);
+  border: 3px solid var(--pixel-ink);
+  border-bottom: 0;
+  border-radius: var(--radius-md) var(--radius-md) 0 0;
 }
 
 /*
@@ -2015,7 +2029,8 @@
 
 /*
  * The chest open, or the rock cracked, beside the chooser's heading, on its patch of ground,
- * narrower than under the chest alone, so the heading keeps to one line on a phone 360 px wide.
+ * the same shape as where it stood, so it glides there whole; narrow enough that the heading
+ * keeps to one line on a phone 360 px wide.
  */
 .rs-chest-source {
   display: grid;
@@ -2023,13 +2038,9 @@
   place-items: center;
 }
 
-.rs-chest-source .rs-chest-ground {
-  width: calc(var(--chest-w) * 1.3);
-}
-
 .rs-chest-ground {
   grid-area: 1 / 1;
-  width: calc(var(--chest-w) * 1.8);
+  width: calc(var(--chest-w) * 1.3);
   height: calc(var(--chest-h) * 0.45);
   background: var(--ground);
   border: 3px solid var(--pixel-ink);
@@ -2042,6 +2053,8 @@
 }
 
 .rs-chest-box {
+  /* Over the ground it stands on, opened as shut. */
+  position: relative;
   grid-area: 1 / 1;
   width: calc(16px * var(--chest-scale));
   height: calc(14px * var(--chest-scale));
@@ -2448,8 +2461,8 @@
 }
 
 /*
- * The chooser's own hero inside the golden bubble, and the white star at its side where the
- * monster's blow meets it and bounces off, as the fight shows the charm.
+ * The chooser's own hero standing inside the pale shield bubble, and the white star at its side
+ * where the monster's blow meets it and bounces off, as the fight shows the charm.
  */
 .rs-shows-guarded {
   display: grid;
@@ -2465,9 +2478,10 @@
   height: 44px;
 }
 
-.rs-choice-shows .rs-shows-guarded > img:first-of-type {
-  width: 28px;
-  height: 28px;
+/* The hero standing in the bubble, facing us, the first frame of their sheet. */
+.rs-shows-hero {
+  background-repeat: no-repeat;
+  image-rendering: pixelated;
 }
 
 .rs-shows-guarded > .rs-art {
@@ -2623,18 +2637,19 @@
   image-rendering: pixelated;
 }
 
+/* Small, at the corner of what waits, half off it, so what waits is seen whole. */
 .rs-end-lock {
-  --pixel-icon-cell: 6px;
+  --pixel-icon-cell: 3px;
 
   grid-area: 1 / 1;
   align-self: end;
   justify-self: end;
-  padding: var(--space-1);
+  padding: 2px;
   color: var(--pixel-text);
   background: var(--pixel-plate);
   border: 2px solid var(--pixel-ink);
   border-radius: var(--radius-sm);
-  translate: 25% 25%;
+  translate: 50% 50%;
 }
 
 /* Home and the chapter again, side by side under the way on. */
@@ -3292,31 +3307,66 @@ button.rs-shopper[aria-checked='true'] {
 }
 
 /*
- * The first time a child chooses, at the rows' right, its fingertip going slowly up and down
- * over them all until one is picked, so it shows where to tap, not what; still by the middle
- * row, with motion reduced.
+ * The first time a child chooses, a hand on each row's picture in turn, its fingertip a little
+ * over the picture's middle, tapping as the picture hops, until one is picked, so it shows where
+ * to tap, not what, and never covers a word; still on the first row, with motion reduced. It
+ * waits, as every hand does, before it comes.
  */
+.rs-choices li {
+  position: relative;
+}
+
+.rs-choose-hand-wait {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  animation: rs-hand-in var(--duration-press) ease-out var(--duration-hand-wait) both;
+}
+
 .rs-choose-hand {
-  top: 40%;
-  right: var(--space-2);
+  top: calc(50% - var(--hand-px) * 4);
+  /* The row's border and padding, then half its picture, less the fingertip's place. */
+  left: calc(3px + var(--space-3) + var(--picture-side) / 2 - var(--hand-px) * 5);
+  animation: none;
+}
+
+.rs-choices li:not(:first-child) .rs-choose-hand {
+  visibility: hidden;
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .rs-choose-hand {
-    animation:
-      rs-hand-in var(--duration-press) ease-out var(--duration-hand-wait) both,
-      rs-hand-rows var(--duration-hand-sweep) ease-in-out var(--duration-hand-wait) infinite;
+  .rs-choices li:not(:first-child) .rs-choose-hand {
+    visibility: visible;
+  }
+
+  .rs-choices li .rs-choose-hand {
+    animation: rs-hand-turn var(--duration-invite) linear
+      calc(var(--index) * var(--duration-invite) / 3) infinite backwards;
+  }
+
+  .rs-choose[data-rising='true'] .rs-choices li .rs-choose-hand {
+    animation-delay: calc(var(--chest-fly) + var(--index) * var(--duration-invite) / 3);
   }
 }
 
-@keyframes rs-hand-rows {
+/* With its row's picture (`rs-invite`): there, tapping as it hops, and gone for the next row. */
+@keyframes rs-hand-turn {
   0%,
+  33%,
   100% {
-    top: 8%;
+    opacity: 0;
+    translate: 0 0;
   }
 
-  50% {
-    top: calc(92% - var(--hand-px) * 15);
+  2%,
+  16%,
+  30% {
+    opacity: 1;
+    translate: 0 0;
+  }
+
+  8% {
+    translate: 0 -6px;
   }
 }
 
@@ -3560,10 +3610,12 @@ button.rs-shopper[aria-checked='true'] {
     inset 0 4px 0 var(--pixel-spark-light);
 }
 
+/* How it went shows in colour the moment its words do, never fading in after them. */
 .rs-panel[data-turn='spark'] .task-choice[data-state='right'],
 .rs-panel[data-turn='spark'] .task-choice[data-state='close'],
 .rs-panel[data-turn='spark'] .task-choice[data-state='far'] {
   text-shadow: none;
+  transition: none;
   box-shadow:
     inset 0 -6px 0 var(--pixel-shade),
     inset 0 4px 0 var(--pixel-shine);
@@ -3827,6 +3879,79 @@ button.rs-shopper[aria-checked='true'] {
   image-rendering: pixelated;
 }
 
+/*
+ * The time out, where the sum was: the rocket lit, the fuse's flame at its stick's foot, then
+ * trembling and lifting off it, as the one on the stage goes; at the stage's scale of pixels
+ * (`--px`, two of them to each of the art's, as the fuse's flame is drawn).
+ */
+.rs-spark-off {
+  display: flex;
+  justify-content: center;
+  margin: 0;
+}
+
+.rs-spark-rocket {
+  --px: calc(var(--rocket-scale) * 0.5px);
+
+  position: relative;
+  width: calc(var(--px) * 18);
+  height: calc(var(--px) * 44);
+}
+
+.rs-spark-rocket img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+}
+
+.rs-spark-rocket-flame {
+  position: absolute;
+  bottom: 0;
+  left: calc(var(--px) * 2);
+  width: calc(var(--px) * 16);
+  height: calc(var(--px) * 24);
+  background-size: calc(var(--px) * 192) 100%;
+  image-rendering: pixelated;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .rs-spark-rocket-flame {
+    animation:
+      rs-spark-flame-in var(--lift-after) step-end both,
+      rs-fuse-flicker var(--duration-flicker) steps(4) infinite;
+  }
+
+  .rs-spark-rocket img {
+    animation: rs-spark-lift var(--lift) ease-in var(--lift-after) both;
+  }
+}
+
+/* The flame comes to the rocket's foot as it reaches it on the stage, having raced there. */
+@keyframes rs-spark-flame-in {
+  from {
+    visibility: hidden;
+  }
+}
+
+@keyframes rs-spark-lift {
+  20% {
+    translate: calc(var(--px) * -1) 0;
+  }
+
+  40% {
+    translate: calc(var(--px) * 1) 0;
+  }
+
+  60% {
+    translate: 0 calc(var(--px) * -2);
+  }
+
+  to {
+    translate: 0 calc(var(--px) * -10);
+  }
+}
+
 /* After a run: the sparks caught, large; a new best stamped, or the best quietly. */
 .rs-spark-done {
   margin: 0;
@@ -3977,9 +4102,7 @@ button.rs-shopper[aria-checked='true'] {
 }
 
 .rs-jar-together {
-  left: 50%;
   display: flex;
-  translate: -50% 0;
   gap: var(--space-2);
   align-items: center;
   margin: 0;
@@ -4555,6 +4678,23 @@ img.rs-art {
   --px: 2px;
 }
 
+/* What a monster and a boss leave, a row each, the boss larger, its bag twice its size. */
+.rs-art-table {
+  display: grid;
+  gap: var(--space-1);
+  justify-items: start;
+}
+
+.rs-art-boss {
+  width: 28px;
+  height: 28px;
+}
+
+.rs-art-bag {
+  zoom: 2;
+  image-rendering: pixelated;
+}
+
 /* The players numbered in turn, the one whose turn it is now ringed, the next quieter. */
 .rs-art-turn {
   display: grid;
@@ -4741,8 +4881,14 @@ img.rs-art {
   justify-content: flex-end;
 }
 
-/* The pale star on a card's paper stands on a tile of the tunnel's dark, so it can be seen. */
+/*
+ * The pale star on a card's paper stands in a square of the tunnel's dark, a little night of its
+ * own round it, so it reads as a star shining, never a black pill.
+ */
 .rs-card .rs-spark-star {
+  box-sizing: content-box;
+  padding: calc(var(--unit) * 4) calc(var(--unit) * 6.5);
   background-color: var(--pixel-backdrop);
+  background-origin: content-box;
   border-radius: var(--radius-sm);
 }

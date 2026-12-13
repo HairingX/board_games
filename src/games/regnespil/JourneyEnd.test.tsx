@@ -103,7 +103,7 @@ describe('JourneyEnd', () => {
       chapter: copperChapter,
       heroes: ['Knight'],
       treasures: ['heartJar', 'guardCharm'],
-      chooser: { name: 'Ida', face: 'ida.png', weapon: 'kølle' },
+      chooser: { name: 'Ida', hero: 'Knight', face: 'ida.png', weapon: 'kølle' },
       onHome,
       onAgain: vi.fn(),
       onBack: vi.fn(),
@@ -184,7 +184,7 @@ describe('JourneyEnd', () => {
     // drawn again over it undimmed, cut to the flame.
     const [box, ...flame] = Array.from(next?.querySelectorAll('img') ?? []);
     expect(box).toHaveClass('rs-end-next-dog');
-    expect(box?.style.zoom).toBe('3');
+    expect(box?.style.zoom).toBe('5');
     expect(flame).toHaveLength(3);
     expect(flame[0]).toHaveClass('rs-end-next-lit');
     expect(flame[0]).toHaveAttribute('alt', '');
@@ -194,7 +194,9 @@ describe('JourneyEnd', () => {
     // Its picture is drawn dimmed already, as the films show it, so it is never darkened again
     // to a blot (a black cat, where the silver dog waits).
     expect(css).not.toMatch(/\.rs-end-next-dog \{[^}]*filter/);
-    expect(/\.rs-end-lock \{[^}]*\}/.exec(css)?.[0]).toContain('--pixel-icon-cell: 6px');
+    // The lock small and half off its corner, so the tinderbox is never hidden under it.
+    expect(/\.rs-end-lock \{[^}]*\}/.exec(css)?.[0]).toContain('--pixel-icon-cell: 3px');
+    expect(/\.rs-end-lock \{[^}]*\}/.exec(css)?.[0]).toContain('translate: 50% 50%;');
     expect(css).not.toMatch(/\.rs-end-next-lit \{[^}]*filter/);
     expect(screen.queryByRole('button', { name: /Videre til kapitel/ })).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Til start' })).toHaveClass('rs-button');
@@ -271,7 +273,7 @@ describe('JourneyEnd', () => {
           chapter={copperChapter}
           heroes={['Knight']}
           treasures={['heartJar', 'guardCharm']}
-          chooser={{ name: 'Ida', face: 'ida.png', weapon: 'kølle' }}
+          chooser={{ name: 'Ida', hero: 'Knight', face: 'ida.png', weapon: 'kølle' }}
           onHome={vi.fn()}
           onAgain={vi.fn()}
           onBack={vi.fn()}

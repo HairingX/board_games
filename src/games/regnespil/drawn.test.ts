@@ -1,9 +1,11 @@
 import { readFileSync } from 'node:fs';
 import { inflateSync } from 'node:zlib';
 import { describe, expect, it } from 'vitest';
-import { crystalPicture, crystals, type Crystal } from './crystals';
+import { crystalPicture, crystals, gems, type Crystal } from './crystals';
+import { clearingSheets } from './clearing';
 import { crystalArt } from './map';
 import { counterArt, counterRoom } from './shop';
+import { pedlarFace } from './art';
 import { jarArt } from './tunnel';
 import { treasurePictures } from './treasures';
 import { weapons } from './weapons';
@@ -161,13 +163,104 @@ describe('the crystals and the crystal rock', () => {
     }
   });
 
-  it('is a rock of blue crystals, on the map’s balloon too', () => {
+  it('is a rock of crystals in the gems’ own colours, never blue ones that no gem has', () => {
+    const colours = (file: string) => {
+      const { width, height, data } = pixelsOf(file);
+      return new Set(
+        Array.from({ length: width * height }, (_, at) => data.subarray(at * 4, at * 4 + 4))
+          .filter((pixel) => (pixel[3] ?? 0) > 0)
+          .map((pixel) => [...pixel].join()),
+      );
+    };
+    const gemColours = (gem: 'red' | 'purple' | 'green' | 'yellow') =>
+      colours(gems[gem].picture.slice(1));
     for (const { picture, size } of [crystalArt.rock, crystalArt.mark]) {
       expect(picture).toMatch(/^\/src\/games\/regnespil\/drawn\/crystal-/);
       expect(pixelsOf(picture.slice(1)).width).toBe(size);
-      const [red = 0, , blue = 0] = bodyOf(picture.slice(1));
-      expect(blue).toBeGreaterThan(red);
+      const has = colours(picture.slice(1));
+      // Red, purple and green crystals, as no one knows yet which it holds; no blue.
+      for (const gem of ['red', 'purple', 'green'] as const) {
+        const own = [...gemColours(gem)].filter((colour) => colour !== '20,16,28,255');
+        expect(own.some((colour) => has.has(colour))).toBe(true);
+      }
+      expect([...has].some((colour) => colour === '56,150,230,255')).toBe(false);
     }
+    // Opened, its crystals are the gems that come out: a column for each place, a row a gem,
+    // each row in that gem's colours alone; its stone apart, with none.
+    const sheet = pixelsOf(crystalArt.gems.picture.slice(1));
+    expect([sheet.width, sheet.height]).toEqual([32 * crystalArt.gems.places, 32 * 4]);
+    for (const [gem, row] of Object.entries(crystalArt.gems.rows)) {
+      const own = gemColours(gem as 'red');
+      for (let y = row * 32; y < row * 32 + 32; y += 1) {
+        for (let x = 0; x < sheet.width; x += 1) {
+          const pixel = sheet.data.subarray(
+            (y * sheet.width + x) * 4,
+            (y * sheet.width + x) * 4 + 4,
+          );
+          if ((pixel[3] ?? 0) > 0 && pixel.join() !== '20,16,28,255') {
+            expect(own.has([...pixel].join())).toBe(true);
+          }
+        }
+      }
+    }
+    const stone = colours(crystalArt.stone.picture.slice(1));
+    for (const gem of ['red', 'purple', 'green', 'yellow'] as const) {
+      const own = [...gemColours(gem)].filter((colour) => colour !== '20,16,28,255');
+      expect(own.some((colour) => stone.has(colour))).toBe(false);
+    }
+  });
+});
+
+describe('the pedlar', () => {
+  it('smiles, our own portrait from the pack’s old man, never his scowl', () => {
+    expect(pedlarFace).toBe('/src/games/regnespil/drawn/pedlar-face.png');
+    const { width, height, data } = pixelsOf(pedlarFace.slice(1));
+    expect([width, height]).toEqual([38, 38]);
+    // The mouth open in a smile: teeth over a red tongue, where his moustache hid it.
+    const at = (x: number, y: number) => [
+      ...data.subarray((y * width + x) * 4, (y * width + x) * 4 + 3),
+    ];
+    expect(at(17, 27)).toEqual([242, 234, 241]);
+    expect(at(17, 28)).toEqual([196, 40, 48]);
+  });
+});
+
+describe('the snail', () => {
+  it('looks out of its shell with eyes, facing us and to either side, never from behind', () => {
+    expect(clearingSheets.snail).toBe('/src/games/regnespil/drawn/snail.png');
+    const { width, data } = pixelsOf(clearingSheets.snail.slice(1));
+    // A white eye's pixels in each 16-pixel frame's column: down, up, left and right.
+    const whites = (column: number) => {
+      let count = 0;
+      for (let y = 0; y < 16; y += 1) {
+        for (let x = column * 16; x < column * 16 + 16; x += 1) {
+          const at = (y * width + x) * 4;
+          if (data[at] === 255 && data[at + 1] === 255 && data[at + 2] === 255) count += 1;
+        }
+      }
+      return count;
+    };
+    expect(whites(0)).toBeGreaterThanOrEqual(6);
+    expect(whites(1)).toBe(0);
+    expect(whites(2)).toBeGreaterThanOrEqual(3);
+    expect(whites(3)).toBeGreaterThanOrEqual(3);
+  });
+});
+
+describe('the shield bubble', () => {
+  it('is pale blue and see-through, never gold, which is coins', () => {
+    const { width, height, data } = pixelsOf('src/games/regnespil/drawn/bubble.png');
+    let gold = 0;
+    let blue = 0;
+    for (let at = 0; at < width * height * 4; at += 4) {
+      const [red = 0, green = 0, bluish = 0, alpha = 0] = data.subarray(at, at + 4);
+      if (alpha > 0 && red > 180 && green > 120 && bluish < 90) gold += 1;
+      if (alpha === 255 && bluish > red + 60) blue += 1;
+    }
+    expect(gold).toBe(0);
+    expect(blue).toBeGreaterThan(100);
+    // Its middle see-through, so the hero in it is seen.
+    expect(data[(18 * width + 18) * 4 + 3]).toBeLessThan(80);
   });
 });
 
@@ -186,7 +279,7 @@ describe('the power ring', () => {
 });
 
 describe('the spark jar', () => {
-  it('is a rounded jar, a lid on a neck over shoulders, its glass deep blue that no rock shows through', () => {
+  it('is a rounded glass jar, open at its mouth, its glass pale and see-through with shines', () => {
     const { width, height, data } = pixelsOf('src/games/regnespil/drawn/jar.png');
     expect([width, height]).toEqual([jarArt.width, jarArt.height]);
     const at = (x: number, y: number) => [
@@ -194,25 +287,29 @@ describe('the spark jar', () => {
     ];
     const across = (y: number) =>
       Array.from({ length: width }, (_, x) => at(x, y)[3] ?? 0).filter((alpha) => alpha > 0).length;
-    // Its glass opaque and deep blue, so the tunnel never shows through it and pale sparks
-    // stand out in it.
+    // Its glass pale blue and see-through, so it reads as glass, never a navy pot.
     const [red = 0, green = 0, blue = 0, alpha = 0] = at(width / 2, 30);
-    expect(alpha).toBe(255);
-    expect(blue).toBeGreaterThan(red + 30);
-    expect(red + green + blue).toBeLessThan(300);
-    // A wooden lid on top, brown, never glass.
-    const [lidRed = 0, , lidBlue = 0] = at(width / 2, 2);
-    expect(lidRed).toBeGreaterThan(lidBlue + 50);
+    expect(alpha).toBeGreaterThan(60);
+    expect(alpha).toBeLessThan(180);
+    expect(blue).toBeGreaterThan(red + 80);
+    expect(red + green + blue).toBeGreaterThan(400);
+    // No lid: its lip pale glass, the opening seen along its top, so the sparks fly in there.
+    const [lipRed = 0, , lipBlue = 0] = at(8, 2);
+    expect(lipBlue).toBeGreaterThan(lipRed);
+    expect(lipBlue).toBeGreaterThan(200);
+    const [openRed = 0, openGreen = 0, openBlue = 0] = at(width / 2, 1);
+    expect(openRed + openGreen + openBlue).toBeLessThan(300);
     // A neck narrower than its body, and its foot rounded, never a box's square corners.
-    expect(across(8)).toBeLessThan(across(30) * 0.7);
+    expect(across(6)).toBeLessThan(across(30) * 0.7);
     expect(at(0, height - 1)[3]).toBe(0);
     expect(at(width - 1, height - 1)[3]).toBe(0);
-    // A shine down its side, so it reads as glass.
-    expect(
-      Array.from({ length: width }, (_, x) => at(x, 24)).some(
-        ([r = 0, g = 0, b = 0]) => r + g + b > 650,
-      ),
-    ).toBe(true);
+    // Shines down both its sides.
+    const shines = (from: number, to: number) =>
+      Array.from({ length: to - from }, (_, x) => at(from + x, 24)).some(
+        ([r = 0, g = 0, b = 0]) => r + g + b > 700,
+      );
+    expect(shines(0, 10)).toBe(true);
+    expect(shines(30, width)).toBe(true);
   });
 });
 

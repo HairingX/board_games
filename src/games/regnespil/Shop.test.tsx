@@ -259,7 +259,9 @@ describe('Shop', () => {
     const now = screen.getByRole('complementary', { name: 'Lige nu' });
     expect(now).toHaveTextContent('Kræmmeren');
     // His "Lige nu" card shows him, never the shopper.
-    expect(now.querySelector('.rs-card-pictures img')?.getAttribute('src')).toContain('OldMan2');
+    expect(now.querySelector('.rs-card-pictures img')?.getAttribute('src')).toContain(
+      'pedlar-face',
+    );
     window.history.replaceState(null, '');
   });
 
