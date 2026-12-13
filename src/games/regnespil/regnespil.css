@@ -729,7 +729,10 @@
   image-rendering: pixelated;
 }
 
-/* A coin to pick up, twice its size, as it landed, so a child sees it. */
+/*
+ * A coin to pick up, twice its size, as it landed, so a child sees it: lying face up, its
+ * sheet's first frame, never turning to its edge, which reads as a bar.
+ */
 .rs-coin-face {
   display: block;
   width: calc(var(--px) * 20);
@@ -744,21 +747,11 @@
   image-rendering: pixelated;
 }
 
-.rs-coin-face {
-  animation: rs-coin-spin var(--duration-coin-spin) steps(4) infinite;
-}
-
-@keyframes rs-coin-spin {
-  to {
-    background-position: calc(var(--px) * -80) 0;
-  }
-}
-
 /* Taken, it lets taps through to a coin its hit area overlaps. */
 .rs-coin[data-taken='true'] {
   pointer-events: none;
   cursor: default;
-  animation: rs-coin-take var(--duration-coin-fly) ease-in forwards;
+  animation: rs-coin-take var(--fly) ease-in forwards;
 }
 
 @keyframes rs-coin-take {
@@ -770,6 +763,11 @@
   25% {
     transform: translate(-50%, -50%) scale(1.8);
     filter: brightness(2.2);
+  }
+
+  /* Seen all the way to the purse, and only gone into it there. */
+  90% {
+    opacity: 1;
   }
 
   100% {

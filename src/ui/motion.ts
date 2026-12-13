@@ -166,6 +166,11 @@ export const motionTokens = {
    * fireworks.
    */
   fightCamera: { after: 0.3, seconds: 0.8 },
+  /**
+   * How long a coin picked up after a victory flies up into its purse, in seconds: the purse
+   * counts it as it arrives, never as it is tapped.
+   */
+  pickUp: { fly: 0.65 },
   /** How long a fight waits after an answer before the next sum: shorter when it was right. */
   fightPause: { right: 1.3, wrong: 2 },
   /**

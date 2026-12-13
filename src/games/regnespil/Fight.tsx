@@ -16,6 +16,7 @@ import { sound as defaultSound, type SoundEngine } from '../../lib/sound/engine'
 import { voices } from '../../lib/sound/voices';
 import { nextTurn } from '../../lib/turns';
 import { motionTokens } from '../../ui/motion';
+import { useLater } from '../../ui/useLater';
 import { tile, viewCorner, type Scene } from '../../lib/scene/scene';
 import { SceneCanvas, type LoadPicture } from '../../ui/SceneCanvas';
 import { useWakeLock } from '../../lib/wakeLock';
@@ -200,13 +201,15 @@ const walkedAt = (walk: Walk | undefined, seconds: number, inward: number) =>
 /**
  * A victory's coins, to pick up: when the last stroke showed, on the page's clock; how many
  * have landed, to be picked up; how many each player had before, so the purses count up as
- * the coins are taken; and which have been taken. Coin `i` is for player `i` round the table.
+ * the coins reach them; which have been taken, and which have flown into their purse (`home`).
+ * Coin `i` is for player `i` round the table.
  */
 interface Loot {
   at: number;
   landed: number;
   before: readonly number[];
   taken: ReadonlySet<number>;
+  home: ReadonlySet<number>;
 }
 
 interface Props {
@@ -600,6 +603,7 @@ export function Fight({
   // The screen stays on while the fight goes on, as a child thinks over a sum; once it is won
   // or the hero rests, it may go dark, as the owner chose.
   useWakeLock(shown.outcome === 'fighting');
+  const later = useLater();
 
   // A fight begun, or opened again while it goes on, plays its music; it goes on if it already
   // plays, as when a tap began it.
@@ -1047,6 +1051,7 @@ export function Fight({
         landed: 0,
         before: settings.map((one) => one.coins),
         taken: new Set(),
+        home: new Set(),
       });
     }
   }
@@ -1308,7 +1313,8 @@ export function Fight({
           {players.map((player, index) => {
             const count =
               (loot.before[index] as number) +
-              [...loot.taken]
+              // A coin counts once it has flown into the purse, never as it is tapped.
+              [...loot.home]
                 .filter((coin) => coin % players.length === index)
                 .reduce((sum, coin) => sum + (drops[coin] as Drop).worth, 0);
             return (
@@ -1366,11 +1372,15 @@ export function Fight({
                   top: px(spot.y + half),
                   '--to-x': px(wonCorner.x + purseX / won.zoom - spot.x),
                   '--to-y': px(wonCorner.y + purseTop(index % players.length) / won.zoom - spot.y),
+                  '--fly': `${String(motionTokens.pickUp.fly)}s`,
                 } as CSSProperties
               }
               onClick={() => {
                 effect(sounds.coin);
                 setLoot({ ...loot, taken: new Set([...loot.taken, index]) });
+                later(motionTokens.pickUp.fly * 1000, () => {
+                  setLoot((now) => now && { ...now, home: new Set([...now.home, index]) });
+                });
                 if (coinLesson) {
                   setLearned(new Set([...learned, 'coins']));
                   for (const learner of coinLearners) onTaught?.(learner, 'coins');

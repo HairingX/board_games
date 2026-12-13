@@ -29,6 +29,13 @@ const click = (name: string | RegExp) => {
   fireEvent.click(screen.getByRole('button', { name }));
 };
 
+/** A coin tapped flying all the way into its purse. */
+const flown = () => {
+  act(() => {
+    vi.advanceTimersByTime(motionTokens.pickUp.fly * 1000);
+  });
+};
+
 beforeEach(() => {
   vi.useFakeTimers();
   vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
@@ -233,6 +240,13 @@ describe('Fight', () => {
     fireEvent.click(coins[0] as HTMLElement);
     expect(coins[0]).toBeDisabled();
     expect(coins[0]).toHaveAttribute('data-taken', 'true');
+    // The purse counts it only once it has flown there, not as it is tapped.
+    expect(screen.getByRole('img', { name: 'Milles pung: 0 mønter' })).toBeInTheDocument();
+    act(() => {
+      vi.advanceTimersByTime(motionTokens.pickUp.fly * 1000 - 1);
+    });
+    expect(screen.getByRole('img', { name: 'Milles pung: 0 mønter' })).toBeInTheDocument();
+    flown();
     expect(screen.getByRole('img', { name: 'Milles pung: 1 mønt' })).toBeInTheDocument();
     expect(played()).toContainEqual([sounds.coin.url, sounds.coin.gain, 0]);
     // A new fight is played again, the arrow going round, as the chapter is from its end.
@@ -397,6 +411,7 @@ describe('Fight', () => {
     const coins = screen.getAllByRole('button', { name: 'Saml mønten op' });
     expect(coins).toHaveLength(6);
     fireEvent.click(coins[1] as HTMLElement);
+    flown();
     expect(screen.getByRole('img', { name: 'Fars pung: 1 mønt' })).toBeInTheDocument();
     expect(screen.getByRole('img', { name: 'Milles pung: 0 mønter' })).toBeInTheDocument();
   });
@@ -423,6 +438,7 @@ describe('Fight', () => {
     const bags = screen.getAllByRole('button', { name: 'Saml posen med mønter op' });
     expect(bags).toHaveLength(2);
     fireEvent.click(bags[1] as HTMLElement);
+    flown();
     expect(screen.getByRole('img', { name: 'Milles pung: 5 mønter' })).toBeInTheDocument();
     expect(screen.getByRole('img', { name: 'Fars pung: 0 mønter' })).toBeInTheDocument();
   });
@@ -628,7 +644,9 @@ describe('Fight', () => {
     }
     expect(onCoins).toHaveBeenCalledWith([3]);
     await pause(2);
-    fireEvent.click(screen.getAllByRole('button', { name: 'Saml mønten op' })[0] as HTMLElement);
+    const coin = screen.getAllByRole('button', { name: 'Saml mønten op' })[0];
+    fireEvent.click(coin as HTMLElement);
+    flown();
     expect(screen.getByRole('img', { name: 'Milles pung: 1 mønt' })).toBeInTheDocument();
   });
 
