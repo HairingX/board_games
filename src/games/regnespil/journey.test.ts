@@ -8,6 +8,7 @@ import {
   fightWon,
   pedlarLeft,
   rested,
+  nextChapter,
   reviveJourney,
   rewardOf,
   screenOf,
@@ -206,6 +207,10 @@ describe('the journey through the first chapter', () => {
     expect(reviveJourney(atChest)).toEqual(atChest);
     const dogsChest = fightWon(filmSeen(begun), 0);
     expect(reviveJourney(dogsChest)).toEqual(dogsChest);
+    // One at its chapter's end has cleared it, however it was saved, so the way on is there.
+    const atEnd = { ...startJourney(5, 2, 1), at: 'møllen', scene: 'end' };
+    expect(reviveJourney(atEnd)).toEqual({ ...atEnd, cleared: 2 });
+    expect(nextChapter(reviveJourney(atEnd) as Journey)).toBe(3);
     for (const broken of [
       undefined,
       'rejse',

@@ -193,6 +193,7 @@ describe('JourneyEnd', () => {
     expect(scene?.querySelector('.rs-end-heart')).toBeInTheDocument();
     expect(scene?.querySelector('[data-icon="to"]')).toBeInTheDocument();
     expect(scene?.querySelector('[data-icon="lock"]')).not.toBeInTheDocument();
+    expect(container.querySelector('.rs-end-later')).not.toBeInTheDocument();
     // Never the emoji lock, which looks different on every phone.
     expect(container).not.toHaveTextContent('🔒');
   });
@@ -215,6 +216,9 @@ describe('JourneyEnd', () => {
     const next = screen.getByRole('img', { name: /Kapitel 4: fyrtøjet venter/ }).closest('figure');
     expect(next).toHaveAttribute('data-open', 'false');
     expect(next?.querySelector('[data-icon="lock"]')).toBeInTheDocument();
+    // The end for now, said under the title with the same lock, so it is never a dead end.
+    const later = screen.getByText('Kapitel 4 kommer senere');
+    expect(later.querySelector('[data-icon="lock"]')).toBeInTheDocument();
     // The tinderbox dimmed in its own colours, its flame lit, never blacked out to a blot.
     expect(next?.querySelector('img')?.getAttribute('src')).toContain('tinderbox-dim');
     // Small, so it reads as a box with a flame, never a chest, and dimmed in the dark, its flame
@@ -242,8 +246,16 @@ describe('JourneyEnd', () => {
     expect(css).not.toMatch(/\.rs-end-next-lit \{[^}]*filter/);
     expect(screen.queryByRole('button', { name: /Videre til kapitel/ })).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Til start' })).toHaveClass('rs-button');
+    // The way home with its picture, a house, never words alone.
+    expect(
+      screen.getByRole('button', { name: 'Til start' }).querySelector('[data-icon="home"]'),
+    ).not.toBeNull();
     expect(screen.getByRole('button', { name: 'Spil kapitlet igen' })).toBeInTheDocument();
     expect(container.querySelectorAll('.rs-end-more button')).toHaveLength(1);
+    // What the heroes did told by its picture beside its words: a lantern lit again.
+    expect(
+      container.querySelector('.rs-end-done .rs-end-deed .rs-art')?.getAttribute('style'),
+    ).toContain('lantern');
   });
 
   it('ends the second chapter with the silver dog as a friend and the gold dog still to come', async () => {
