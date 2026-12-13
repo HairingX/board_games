@@ -4,6 +4,7 @@ import { dousedAt } from './deep';
 import { motionTokens } from '../../ui/motion';
 import {
   coinDrop,
+  comingOut,
   windUp,
   coinSpots,
   dust,
@@ -125,13 +126,16 @@ export const spitting = { lob: 12, onward: 1.8 } as const;
 
 /**
  * When the victory's moments come after the last stroke shows, in seconds: the monster
- * vanishing, its puff, the first coin springing out and the next after it, and the cheers.
+ * vanishing, its puff, the first coin springing out and the next after it, the cheers, and the
+ * waiting players' pets coming out at their heroes' feet once the heart over the hero who struck
+ * is gone, so none stands under it.
  */
 export const victory = {
   vanish: 0.12,
   puff: 0.3,
   coins: { first: 0.45, apart: 0.07 },
   cheers: [0.8, 1.5],
+  petsOut: 0.8 + motionTokens.sign.seconds,
 } as const;
 
 /**
@@ -152,18 +156,18 @@ export const celebration = {
 
 /**
  * The flag and fireworks of a victory, from `at`: the flag falling where the monster stood
- * (its `middle`), and the fireworks for `lasts` seconds, under the players' `purses`.
+ * (its `middle`), and the fireworks for `lasts` seconds, left of the players' purses.
  */
 const celebrate = (
   at: number,
   lasts: number,
   middle: number,
   won?: View,
-  purses = 1,
+  waiting = 0,
 ): readonly Effect[] => [
   flagPlanted(at, middle),
   flagLands(at + flagFall.seconds, middle),
-  ...fireworks(at, lasts, celebration.every, won, purses),
+  ...fireworks(at, lasts, celebration.every, won, waiting),
 ];
 
 /** A hero's victory dance from `at`: a cheering hop again and again, the `index`th a little after. */
@@ -174,25 +178,10 @@ const dance = (at: number, index: number): Act => ({
 });
 
 /**
- * How every other hero waiting in the line dances at a victory: this many pixels aside, away
- * from the monster, walked to over `step` seconds as the dance begins, so in four players' close
- * line (`crowdedGap`) no hop runs into the hero above.
+ * The victory dance of the `index`th hero waiting in the row at the back (from 0), from `at`:
+ * hopping where they stand, clear of the next beside them.
  */
-export const danceAside = { x: 8, step: 0.3 } as const;
-
-/**
- * The victory dance of the `index`th hero waiting in the line (from 0), from `at`: every other
- * one a step aside first, and dancing there (`danceAside`).
- */
-const benchDance = (at: number, index: number): readonly Act[] => {
-  const hop = dance(at, index + 1);
-  if (index % 2 === 0) return [hop];
-  const aside = { x: danceAside.x, y: 0 };
-  return [
-    { kind: 'go', at, from: { x: 0, y: 0 }, to: aside, lasts: danceAside.step },
-    { ...hop, to: aside },
-  ];
-};
+const benchDance = (at: number, index: number): readonly Act[] => [dance(at, index + 1)];
 
 /**
  * The heroes' friend the dog, if it is with them, at a victory shown at `shown`: it hops with
@@ -223,7 +212,7 @@ function petsDance(
       others.map((id, index) => [
         id,
         {
-          ...(out === undefined ? {} : { comesOut: out }),
+          ...(out === undefined ? {} : { comesOut: out + index * comingOut.apart }),
           acts: [dance(at, first + 1 + index)],
         },
       ]),
@@ -628,7 +617,7 @@ export const attacks = {
    * along the ground to each lantern lit (`lit`, by their places, two for a power stroke), which
    * catches with a glint as the spark lands (`kindling`, and the stage lights it then,
    * `wards.ts`), the dog still afraid, shivering; once all burn, `calmed`, it leaps for joy,
-   * barking. The heroes have no fire of their own yet: the tinderbox helps those who come for it.
+   * barking, a heart over it. The heroes have no fire of their own yet: the tinderbox helps those who come for it.
    */
   lamp: (moment: Moment, lit: readonly number[], calmed: boolean): Beat => {
     const shown = moment.at + reveal;
@@ -647,6 +636,8 @@ export const attacks = {
                 { kind: 'cheer', at: caught + moments.glint },
                 { kind: 'cheer', at: caught + moments.glint + moments.freed },
               ],
+              // Glad, no longer afraid: a heart over it, as the silver dog's at its stick.
+              sign: { sheet: 'heart', at: caught + moments.glint },
             }
           : {
               acts: [...hurry(moment), shiver(shown)],
@@ -743,7 +734,7 @@ export const attacks = {
           sign: { sheet: 'heart', at: shown + victory.cheers[0] },
         },
         companions: {
-          ...petsDance(moment.others, shown + celebration.dance, shown + victory.cheers[1]),
+          ...petsDance(moment.others, shown + celebration.dance, shown + victory.petsOut),
           friend: friendDance(moment, shown),
         },
         monster: {
@@ -765,7 +756,7 @@ export const attacks = {
             celebration.fireworks,
             celebration.every,
             moment.won,
-            moment.others.length + 1,
+            moment.others.length,
           ),
         ],
       },
@@ -796,7 +787,7 @@ export const attacks = {
           sign: { sheet: 'heart', at: shown + victory.cheers[0] },
         },
         companions: {
-          ...petsDance(moment.others, shown + celebration.dance, shown + victory.cheers[1]),
+          ...petsDance(moment.others, shown + celebration.dance, shown + victory.petsOut),
           friend: friendDance(moment, shown),
         },
         monster: { acts: [...hurry(moment), { kind: 'vanish', at: shown + victory.vanish }] },
@@ -812,7 +803,7 @@ export const attacks = {
             celebration.fireworks,
             moment.middle,
             moment.won,
-            moment.others.length + 1,
+            moment.others.length,
           ),
         ],
       },
@@ -1933,7 +1924,7 @@ export function aftermath(
     },
     effects: [
       ...(befriends ? [] : [flagPlanted(at - flagFall.seconds, middle)]),
-      ...fireworks(at, celebration.again, celebration.every, won, others.length + 1),
+      ...fireworks(at, celebration.again, celebration.every, won, others.length),
     ],
   };
 }

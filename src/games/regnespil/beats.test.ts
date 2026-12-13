@@ -32,7 +32,7 @@ import {
   teases,
   teasing,
   heraldOf,
-  danceAside,
+  victory,
   blowLands,
   type Beat,
   type Moment,
@@ -61,6 +61,7 @@ import {
   flicking,
   atWheel,
   wheelAt,
+  comingOut,
 } from './clearing';
 import { sceneries } from './lands';
 import { copperDog, giantSlime, slime } from './monsters';
@@ -154,17 +155,21 @@ describe('the fight’s beats', () => {
     expect(atParty).not.toContain('smoke');
     // Two cheers, then the dance, again and again.
     expect(won.staging.bench?.far?.acts?.at(-1)).toMatchObject({ kind: 'cheer', repeat: 2.4 });
-    // Four players' line stands close, so every other one waiting dances a step aside, away
-    // from the line, and their hops never run into each other.
+    // Those waiting in the row at the back dance where they stand, each a little after the one
+    // before, so their hops never run into each other; their pets come out once the heart over
+    // the hero who struck is gone.
     const four = attacks.victory({ ...moment, others: ['a', 'b', 'c'] }, false, dropsOf(4, 1));
-    expect(four.staging.bench?.a?.acts?.at(-1)).not.toHaveProperty('to');
-    const aside = { x: danceAside.x, y: 0 };
-    expect(four.staging.bench?.b?.acts?.at(-2)).toMatchObject({ kind: 'go', to: aside });
-    expect(four.staging.bench?.b?.acts?.at(-1)).toMatchObject({ kind: 'cheer', to: aside });
+    for (const id of ['a', 'b', 'c']) {
+      expect(four.staging.bench?.[id]?.acts?.at(-1)).not.toHaveProperty('to');
+    }
+    const heartGone = victory.cheers[0] + motionTokens.sign.seconds;
+    expect(victory.petsOut).toBe(heartGone);
+    const first = four.staging.companions?.a?.comesOut ?? 0;
+    expect(four.staging.companions?.b?.comesOut).toBeCloseTo(first + comingOut.apart);
+    expect(first).toBeGreaterThanOrEqual(moment.at + heartGone);
     const over = { ...startFight(2), lives: 0, outcome: 'won' } as const;
     expect(aftermath(over, 5, ['a', 'b'], 108).bench?.b?.acts).toEqual([
-      expect.objectContaining({ kind: 'go', to: aside, lasts: danceAside.step }),
-      expect.objectContaining({ kind: 'cheer', to: aside }),
+      expect.objectContaining({ kind: 'cheer', repeat: 2.4 }),
     ]);
     // The friend dog, if one is with them, cheers along and dances after the last hero.
     expect(won.staging.companions?.friend?.acts?.at(-1)).toMatchObject({
