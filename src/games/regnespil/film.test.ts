@@ -250,7 +250,7 @@ describe('the films', () => {
     ]);
     expect(down).toEqual({ arrow: 'down' });
     expect(box && 'parts' in box ? [box.parts[0]?.url, box.zoom] : []).toEqual([
-      filmSheets.tinderbox,
+      filmSheets.tinderboxFlame,
       2,
     ]);
   });
@@ -293,12 +293,12 @@ describe('the films', () => {
         return picture.parts.map((part) => part.url);
       });
     expect(bubbles.map((bubble) => urls(bubble))).toEqual([
-      [filmSheets.nature, filmSheets.nature, '→', filmSheets.tinderbox],
+      [filmSheets.nature, filmSheets.nature, '→', filmSheets.tinderboxFlame],
       [filmSheets.houseDark],
-      [filmSheets.tinderbox, '→', filmSheets.houseLit],
-      ['hero', '→', filmSheets.tinderbox],
+      [filmSheets.tinderboxFlame, '→', filmSheets.houseLit],
+      ['hero', '→', filmSheets.tinderboxFlame],
       [
-        filmSheets.tinderbox,
+        filmSheets.tinderboxFlame,
         sheetOf(dogs.copper.sheet),
         filmSheets.grumpy,
         filmSheets.silverDim,
@@ -315,7 +315,7 @@ describe('the films', () => {
     const parts = guarded && 'parts' in guarded ? guarded.parts : [];
     const { copper } = dogs;
     expect(parts.map((part) => part.url)).toEqual([
-      filmSheets.tinderbox,
+      filmSheets.tinderboxFlame,
       sheetOf(copper.sheet),
       filmSheets.grumpy,
       filmSheets.silverDim,
@@ -356,7 +356,7 @@ describe('the films', () => {
     expect(box?.zoom).toBe(2);
     // The same tinderbox at the end of the third chapter, where it waits next.
     expect(goldEpilogue.flatMap((shot) => shot.bubbles).flatMap(urls)).toContain(
-      filmSheets.tinderbox,
+      filmSheets.tinderboxFlame,
     );
   });
 
