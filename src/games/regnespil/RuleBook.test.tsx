@@ -15,6 +15,7 @@ import {
 import { chapters } from './chapters';
 import { image, sections, type Reach } from './rules';
 import { clearingSheets } from './clearing';
+import { fuseAshPicture, fusePicture } from './tunnel';
 import { faces, weaponPictures } from './art';
 import mapPaper from './drawn/map-paper.png';
 import { rewards } from './battle';
@@ -272,10 +273,22 @@ describe('the rule book', () => {
     // The next as plainly there as the first, never faded, which read as a ghost.
     expect(css).not.toMatch(/\.rs-art-turn\[data-now='false'\] \{[^}]*opacity/);
     fireEvent.click(within(book).getByRole('tab', { name: 'Gnister' }));
-    // The fuse: its flame, the cord, and the rocket at its end, never a stick with a stone.
+    // The fuse: its ash, its flame on the burning end, the cord, and the rocket at its end, never
+    // a stick with a stone; the cord the tunnel's twisted rope and the flame in a full frame,
+    // never a candle by a ruler.
     expect(
-      card('Lunten').querySelector('.rs-art-flame + .rs-art-cord + .rs-art-rocket'),
+      card('Lunten').querySelector('.rs-art-ash + .rs-art-flame + .rs-art-cord + .rs-art-rocket'),
     ).not.toBeNull();
+    expect(card('Lunten').querySelector<HTMLElement>('.rs-art-cord')?.style.backgroundImage).toBe(
+      `url("${fusePicture}")`,
+    );
+    expect(card('Lunten').querySelector<HTMLElement>('.rs-art-ash')?.style.backgroundImage).toBe(
+      `url("${fuseAshPicture}")`,
+    );
+    const flame = /\.rs-art-flame \{[^}]*\}/.exec(css)?.[0] ?? '';
+    expect(flame).toContain('background-position-x: -24px;');
+    expect(flame).toContain('margin: 0 -6px 4.5px;');
+    expect(/\.rs-art-cord \{[^}]*\}/.exec(css)?.[0]).toContain('height: 7.5px;');
     expect(card('Lunten').querySelectorAll('img')).toHaveLength(1);
   });
 

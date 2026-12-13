@@ -1871,7 +1871,9 @@ game builds on them, and everything must stay smooth on a phone.
     a chapter's last boss a cross slime's face larger than the monster's, as the giant slime,
     one great eye, read as an eye or a flying saucer; coins for a ware, the price, an arrow and the spear; the
     players numbered 1 and 2 in turn, the one whose turn it is outlined in ink and the other
-    plain, never faded, which read as a ghost; the fuse's flame, its cord and the rocket; before the
+    plain, never faded, which read as a ghost; the fuse as the tunnel draws it, its ash, the flame on its
+    burning end in one of the fire's full frames and the twisted rope on to the rocket, as a
+    flame's first frame by a thin plank read as a candle and a ruler; before the
     crystals are met, the rock alone with a lock on a dark plate of its own, never a gem) and its words in `text.ts`, a
     card shown from a chapter or once the dog is won, each treasure's and crystal's card with
     what it does as pictures, as its row at the chest or the rock shows it; treasures, crystals and the wards come from their own

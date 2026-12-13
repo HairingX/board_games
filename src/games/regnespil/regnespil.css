@@ -5409,22 +5409,41 @@ img.rs-art {
   align-items: end;
 }
 
-/* Each half again its own size, so three of the card's pixels to each of the pack's. */
+/*
+ * Each half again its own size, so three of the card's pixels to each of the pack's: the ash, the
+ * flame on the cord's burning end, its foot in the cord, in one of the fire's full frames, never
+ * its first, a tall pale bar that read as a candle, and the cord a twisted rope as thick as the
+ * tunnel's, never a thin plank that read as a ruler.
+ */
+.rs-art-ash {
+  width: 18px;
+  height: 4.5px;
+  margin-bottom: 3px;
+  background-repeat: repeat-x;
+  background-size: 6px 100%;
+  image-rendering: pixelated;
+}
+
 .rs-art-flame {
+  position: relative;
+  z-index: 1;
   width: 12px;
   height: 18px;
-  margin-right: -5px;
+  margin: 0 -6px 4.5px;
+  background-position-x: -24px;
   background-size: 144px 18px;
   image-rendering: pixelated;
 }
 
 .rs-art-cord {
-  width: 45px;
-  height: 3px;
+  width: 42px;
+  height: 7.5px;
   margin-bottom: 1.5px;
-  background: linear-gradient(to right, var(--pixel-fuse) 2px, var(--pixel-fuse-twist) 0) left / 3px
-    100%;
-  box-shadow: 0 0 0 1px var(--pixel-ink);
+  background-repeat: repeat-x;
+  background-position: right;
+  background-size: 6px 100%;
+  box-shadow: 0 0 0 1.5px var(--pixel-ink);
+  image-rendering: pixelated;
 }
 
 .rs-art-rocket {
