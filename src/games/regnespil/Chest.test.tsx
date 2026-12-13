@@ -311,6 +311,11 @@ describe('Chest', () => {
     expect(row).toContain("'picture shows'");
     expect(row).not.toContain("'look");
     expect(/\.rs-choice-look \{[^}]*\}/.exec(css)?.[0]).toContain('display: contents');
+    // Each picture hovers over what it came out of only a little larger, so it never covers the
+    // heading beside it.
+    const flight = /@keyframes rs-flight \{[\s\S]*?\n\}/.exec(css)?.[0] ?? '';
+    expect(flight).toContain('scale: 1.2;');
+    expect(flight).not.toContain('scale: 1.5;');
   });
 
   it('shows the purple crystal on the warded monster ahead, its face and its ward', () => {

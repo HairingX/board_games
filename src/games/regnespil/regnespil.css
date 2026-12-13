@@ -2162,12 +2162,12 @@
     opacity: 1;
   }
 
-  /* Up out of it, just over it, half again as large, clear of the heading beside it. */
+  /* Up out of it, just over it, a little larger, clear of the heading beside it. */
   35%,
   55% {
     opacity: 1;
     translate: var(--from-x) calc(var(--from-y) - 28px);
-    scale: 1.5;
+    scale: 1.2;
   }
 
   90% {
