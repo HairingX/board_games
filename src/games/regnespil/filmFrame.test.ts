@@ -282,6 +282,7 @@ const passing = new Set([
   'fire',
   'treat',
   'stick',
+  'twig',
   'eyes',
   'roofHole',
   'stairsDown',
@@ -328,6 +329,24 @@ function facesCovered(shot: Shot, party: readonly Hero[]): string[] {
           found.set(problem, [seen?.[0] ?? at, at]);
         }
       }
+      // Nor any of a body under a rock or a bush standing nearer the front, as a hero's legs.
+      const before = drawScene(
+        {
+          ...scene,
+          ground: [],
+          figures: [],
+          effects: [],
+          things: scene.things.filter((thing) => (thing.foot ?? thing.y + thing.cut.height) > foot),
+        },
+        at,
+      );
+      for (const over of before) {
+        if ((over.opacity ?? 1) > 0.5 && overlaps(edgesOf(over), whole, 2)) {
+          const problem = `${figure.sheet}'s body under ${over.sheet}`;
+          const seen = found.get(problem);
+          found.set(problem, [seen?.[0] ?? at, at]);
+        }
+      }
     }
   }
   return [...found].map(
@@ -337,7 +356,7 @@ function facesCovered(shot: Shot, party: readonly Hero[]): string[] {
 
 describe('every film shot', () => {
   it.each(Object.keys(films))(
-    'never hides a face in %s behind what stands in front of it',
+    'never hides a face in %s behind what stands in front of it, nor a body behind a thing',
     (name) => {
       const found = (films[name] ?? []).flatMap((shot, index) =>
         parties.flatMap((party) =>
@@ -391,6 +410,9 @@ const keyObjects: Readonly<
   ],
   goldEpilogue: [['the tinderbox', (draw) => draw.sheet === 'tinderboxFlame']],
   slidBack: [['the slab', (draw) => draw.sheet === 'dungeon' && draw.cut.height === slab.height]],
+  slidBackPedlar: [
+    ['the slab', (draw) => draw.sheet === 'dungeon' && draw.cut.height === slab.height],
+  ],
 };
 
 /**
@@ -442,4 +464,66 @@ describe('every film', () => {
     );
     expect(short).toEqual([]);
   });
+});
+
+/**
+ * The moments a film's frame shows no one at all, at rest, with one player or four: an empty
+ * glade or a bare floor tells a child nothing, unless the frame is close on a thing the story
+ * turns on, filling a good part of it, as the hole a dog has jumped into.
+ */
+function emptyFrames(name: string, party: readonly Hero[]): string[] {
+  const [across, down] = canvases[0] as readonly [number, number, number];
+  const keys = (keyObjects[name] ?? []).map(([, key]) => key);
+  return (films[name] ?? []).flatMap((shot, index) => {
+    const scene = shot.scene(100, party);
+    const { scale, shown } = filling(stageSize(scene), across, down);
+    const empty: number[] = [];
+    for (let step = 0; step <= Math.round(shot.seconds * 10); step += 1) {
+      const at = 100 + step / 10;
+      if (cameraMoving(scene, at)) continue;
+      const { zoom, corner } = drawnView(scene, at, scale, false, shown);
+      const frame = {
+        left: corner.x,
+        top: corner.y,
+        right: corner.x + shown.width / zoom,
+        bottom: corner.y + shown.height / zoom,
+      };
+      const someone = scene.figures.some((figure) => {
+        const body = drawScene(alone(scene, figure), at).find(
+          (draw) => draw.sheet === figure.sheet,
+        );
+        return body !== undefined && overlaps(edgesOf(body), frame, 4);
+      });
+      const close = drawScene(scene, at)
+        .filter((draw) => keys.some((key) => key(draw)))
+        .some((draw) => {
+          const edges = edgesOf(draw);
+          return (
+            overlaps(edges, frame) &&
+            Math.max(
+              (edges.bottom - edges.top) / (frame.bottom - frame.top),
+              (edges.right - edges.left) / (frame.right - frame.left),
+            ) >= insertShare
+          );
+        });
+      if (!someone && !close) empty.push(at - 100);
+    }
+    return empty.length > 0
+      ? [
+          `${name}[${String(index)}] ${String(party.length)}p empty at ${empty.map((when) => when.toFixed(1)).join(', ')} s`,
+        ]
+      : [];
+  });
+}
+
+describe('every film', () => {
+  it.each(Object.keys(films))(
+    'never shows an empty frame in %s, but close on a thing its story turns on',
+    (name) => {
+      const found = [parties[0], parties[3]].flatMap((party) =>
+        emptyFrames(name, party as readonly Hero[]),
+      );
+      expect(found).toEqual([]);
+    },
+  );
 });

@@ -520,6 +520,33 @@ describe('figures acting', () => {
     expect(one({ acts: [{ kind: 'rebound', at }] }, at + eps)?.x).toBe(20);
   });
 
+  it('shows its sign shining through the light only where the scene says signs shine', () => {
+    const sleepy = {
+      sheet: 'hero',
+      x: 20,
+      y: 40,
+      facing: 'down',
+      doing: 'standing',
+      sign: { sheet: 'sleepy', at },
+    } as const;
+    const signOf = (signsShine?: boolean) =>
+      drawScene(
+        { ...scene, ground: [], things: [], figures: [sleepy], ...(signsShine && { signsShine }) },
+        at + eps,
+        true,
+      ).find((draw) => draw.sheet === 'sleepy');
+    expect(signOf(true)).toMatchObject({ glow: true });
+    expect(signOf()).not.toHaveProperty('glow');
+    // Its figure stays in the stage's light.
+    expect(
+      drawScene(
+        { ...scene, ground: [], things: [], figures: [sleepy], signsShine: true },
+        at,
+        true,
+      )[0],
+    ).not.toHaveProperty('glow');
+  });
+
   it('shines through the stage’s light in its own colours when lit', () => {
     expect(one({ lit: true }, 1)).toMatchObject({ glow: true });
     expect(one({}, 1)).not.toHaveProperty('glow');

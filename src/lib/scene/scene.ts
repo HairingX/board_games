@@ -284,6 +284,11 @@ export interface Scene {
   /** Where the camera looks; the whole stage if not said. */
   camera?: Camera;
   light?: Light;
+  /**
+   * Whether the signs over heads shine through the light in their own colours, as a sleepy
+   * balloon by a campfire at night, which would sink grey into the dark.
+   */
+  signsShine?: boolean;
 }
 
 /** One image to draw: a cut of a sheet, at a place on the stage. */
@@ -1017,12 +1022,14 @@ export function drawScene(scene: Scene, seconds: number, still = false): Draw[] 
           draw && rolling(figure, seconds) ? draw.y - figure.y : 0,
         ),
   );
+  const shown =
+    scene.signsShine === true ? signs.map((sign) => sign && { ...sign, glow: true }) : signs;
   const over = effects
     .filter((effect) => effect.foot === undefined)
     .map((effect) => drawEffect(effect, seconds));
   return [
     ...ground,
-    ...[...standing.map(({ draw }) => draw), ...signs, ...over].filter(
+    ...[...standing.map(({ draw }) => draw), ...shown, ...over].filter(
       (draw): draw is Draw => draw !== undefined,
     ),
   ].map((draw: Draw): Draw => {
