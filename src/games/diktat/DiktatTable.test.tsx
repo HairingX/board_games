@@ -535,6 +535,27 @@ describe('playing', () => {
     expect(two?.dataset.rows).toBe('2');
     expect(two?.style.getPropertyValue('--columns')).toBe('4');
   });
+
+  it('lays five words’ marks three to a row where five or more share the strip', () => {
+    // Six on a 360 px phone: five stars in one row were 6–7 px each in a seat 48 px wide.
+    const five = ['ida', 'bo', 'far', 'mia', 'eva'];
+    const people = [
+      ...family,
+      { id: 'mia', name: 'Mia', role: 'barn', color: 'teal' },
+      { id: 'eva', name: 'Eva', role: 'barn', color: 'plum' },
+    ] satisfies readonly Profile[];
+    const each = ['mus', 'ko', 'is', 'bus', 'hus'];
+    const game = begin(
+      withEach(newGame(five), 5),
+      Object.fromEntries(five.map((id) => [id, each])),
+      Object.fromEntries(five.map((id) => [id, 1])),
+    );
+    open(game, { people, settings: five.map(() => own(1)) });
+    expect(document.querySelector('.diktat')).toHaveAttribute('data-many', 'true');
+    const marks = document.querySelector<HTMLElement>('.marks');
+    expect(marks?.dataset.rows).toBe('2');
+    expect(marks?.style.getPropertyValue('--columns')).toBe('3');
+  });
 });
 
 describe('the end', () => {

@@ -322,9 +322,10 @@ game builds on them, and everything must stay smooth on a phone.
   the phone down; opened again, a shaken cup stands closed with "Kig" on the table. On a low
   table, under 361 px, the cup steps aside and the dice lie centred across it under "Skjul",
   never under it, their name under them on a line no taller than it needs, at their size where
-  it allows (96 px on a 360 × 780 phone installed, 92 px with ten players in a 393 × 852 phone's
-  browser), the name kept off the table's frame; only a table too low for them to keep 80 px
-  there, under 188 px, has them beside "Skjul", centred in the room left of it (89 px on
+  it allows (96 px on a 360 × 780 phone installed), a step under "Skjul", so no die lies tucked
+  under its end, the name kept 20 px off the table's foot, a "y"'s tail clear of the frame; only
+  a table too low for them to keep 80 px there, under 206 px (ten players in an S24's or an
+  iPhone 15's browser too), has them beside "Skjul", centred in the room left of it (89 px on
   375 × 667 installed), "Skjul" and "Kig" there at the dice's middle, never moving between them.
   On many players' strip the lives' heart and the cup lie on the face's rim, inside the turn
   card's inner frame.
@@ -442,7 +443,10 @@ game builds on them, and everything must stay smooth on a phone.
   card's inner frame), the card, and the actions. The
   marks lie in a fixed grid with a place for every word the player was dealt, one row up to five and
   two even rows above, as large as the seat lets them be, each star drawn across its whole place
-  (6–7 px for six players on a 360 px phone), clear of the turn card's inner frame, so the strip never grows or jumps; a new mark grows into its place
+  (11 px for six players on a 360 px phone, as five or six seats take three to a row, `perRow`,
+  in a strip a little taller than the quiz's, whose card is measured), clear of the turn card's
+  inner frame, which reaches 2 px into the strip's padding round the seat so the face and the
+  marks keep inside it (`--turn-card-out`), so the strip never grows or jumps; a new mark grows into its place
   (`motionTokens.diktat.mark`), simply there with reduced motion. To screen readers a seat is "Ida,
   3 rigtige, 1 forkert". On a low phone up to four seats have the face beside the name and the marks
   under both, and five or six stack them in a strip a little taller. The card is the shared
@@ -2074,12 +2078,14 @@ game builds on them, and everything must stay smooth on a phone.
   grown-up is made there, without being asked for a code: a form (name, colour, picture,
   birthday) that scrolls under the hand, its six colours in one row, the chosen colour's and
   picture's rings kept whole inside it, the row of pictures fading at its end while more lie
-  past it, and its "Gem" kept clear of its last words at the foot
+  past it, sized so five and three quarters show on every phone, the sixth plainly seen before
+  it fades, and its "Gem" kept clear of its last words at the foot
   of the screen across its width, as every setup's start (`play-start`, `pinned` on
   `ProfileForm`). The hand, the welcome, the name and the colours fill the screen over "Gem"
   (`profile-fold`, its `lead` the hand and the welcome), the hand taking what they leave, so on
-  every phone the colours' upper half stands over the fade, plainly more of the form to come,
-  and the fade never cuts through the name's field or a label.
+  every phone the colours stand whole a step over the fade, never fading into the page, and
+  "Billede" lies a fade and a step under them, wholly behind "Gem" on the first screen: the fade
+  falls on the room between, never on a colour, the name's field or a label.
 - The app remembers who is playing and where (`src/family/remembered.ts`, saved under `sted`).
   A reload or an update stays on the screen it was on; opened from its start address, the app
   shows the start screen, and "Fortsæt" goes back. The owner decided this: being asked again
@@ -2141,7 +2147,10 @@ game builds on them, and everything must stay smooth on a phone.
   family never has to look for it. While more lies below, what scrolls under every such start
   fades into it over `--more-fade`, so a row or a colour cut at its edge reads as going on,
   never as cut off; tied to the page's scroll in CSS, it is gone at the page's end, and a
-  browser that cannot follow the scroll shows the plain edge.
+  browser that cannot follow the scroll shows the plain edge. A setup's heading never shows
+  cut there: it stays out of sight while any of it lies in the fade or under the start, and
+  comes in as it rises whole over the fade (`heading-whole` in `src/ui/TurnTable.css`), as half
+  of "Antal spørgsmål" over the start read as a glitch.
 - Guests, as the owner asked, for friends who play now and then without a profile on the
   phone: where a game takes them (`guests` in `src/lib/games.tsx`, Meyer so far; never where
   progress belongs to a profile, as Regnespil's levels and coins), "Hvem er med?" has a folded
