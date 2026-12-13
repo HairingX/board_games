@@ -886,6 +886,64 @@ function crowdProblems(stretches: readonly Stretch[], found: Found, foeSheets: S
   }
 }
 
+/**
+ * How close over another's head a figure's feet may come and still read as standing further
+ * back, in the stage's pixels: nearer, a child takes it for riding on them or for a hat.
+ */
+const headRoom = 6;
+
+/**
+ * No figure stands on, or passes just over, another's head: a hero, a pet or the friend dog,
+ * whoever it is, never has its feet from just over another's top down into the top third
+ * of them, across them, at any moment, so a dog behind a pet or a hero stepping up is never read
+ * as one creature on another or as a hat.
+ */
+function headProblems(stretches: readonly Stretch[], found: Found, foeSheets: Set<string>): void {
+  for (const stretch of stretches) {
+    for (const at of moments(stretch)) {
+      // The monster is left out: what it does to a hero, as a slam, is meant to be seen.
+      const now = figuresAt(stretch.scene, at, foeSheets).filter(
+        (one) => one.opacity >= 0.6 && !one.lying && one.who !== 'monster',
+      );
+      // Where each stands, as it would without a cheer's hop: one hopping up from below towards
+      // another's feet is jumping for joy, not stood on.
+      const standing = new Map(
+        figuresAt(
+          {
+            ...stretch.scene,
+            figures: stretch.scene.figures.map((figure) =>
+              figure.acts
+                ? { ...figure, acts: figure.acts.filter((act) => act.kind !== 'cheer') }
+                : figure,
+            ),
+          },
+          at,
+          foeSheets,
+        ).map((one) => [one.who, one.body]),
+      );
+      for (const one of now) {
+        for (const other of now) {
+          // A pet comes out from behind its own hero, as it is theirs.
+          if (one === other || petsOf.get(one.who) === other.who) continue;
+          if (petsOf.get(other.who) === one.who) continue;
+          const hops = other.body.top < (standing.get(other.who) ?? other.body).top;
+          const below = hops ? (standing.get(other.who) ?? other.body) : other.body;
+          const third = (below.bottom - below.top) / 3;
+          // Across a third of the narrower of them: a corner passing by is not stood on.
+          const narrower = Math.min(one.body.right - one.body.left, below.right - below.left);
+          const across =
+            Math.min(one.body.right, below.right) - Math.max(one.body.left, below.left) >
+            narrower / 3;
+          const feet = one.body.bottom;
+          if (across && feet > below.top - headRoom && feet < below.top + third) {
+            found.add(`${one.who} on ${other.who}'s head`, at);
+          }
+        }
+      }
+    }
+  }
+}
+
 /** What stands by the figures and is to be seen standing on the ground of its own. */
 const props = new Set(['tinderbox', 'bag']);
 
@@ -959,7 +1017,7 @@ const allFoes: ReadonlySet<string> = new Set(
 
 /**
  * Every balloon beside the head of the figure it is: nearer it than any other, over no other's
- * face; and one balloon at a time but for the hero in front and the monster.
+ * face; one balloon at a time but for the hero in front and the monster; and one "!" at a time.
  */
 function signProblems(stretches: readonly Stretch[], found: Found, foeSheets: Set<string>): void {
   for (const stretch of stretches) {
@@ -980,6 +1038,9 @@ function signProblems(stretches: readonly Stretch[], found: Found, foeSheets: Se
         ({ owner }) => owner.figure.sheet !== stretch.party.front && owner !== foe,
       );
       if (others.length > 1) found.add(`${String(others.length)} balloons at once`, at);
+      // One "!" at a time, so it is plain who warns whom.
+      const alerts = draws.filter((draw) => draw.sheet === 'alert' && (draw.opacity ?? 1) >= 0.6);
+      if (alerts.length > 1) found.add(`${String(alerts.length)} "!" at once`, at);
       for (const { owner, sign } of owned) {
         const mine = distance(middleOf(sign), owner.body);
         for (const other of now) {
@@ -987,7 +1048,10 @@ function signProblems(stretches: readonly Stretch[], found: Found, foeSheets: Se
           const face = { ...other.body, bottom: (other.body.top + other.body.bottom) / 2 };
           if (overlaps(sign, face, 1)) {
             found.add(`${owner.figure.sheet}'s balloon over ${other.figure.sheet}'s face`, at);
-          } else if (distance(middleOf(sign), other.body) < mine - 1) {
+          } else if (
+            petsOf.get(other.who) !== owner.who &&
+            distance(middleOf(sign), other.body) < mine - 1
+          ) {
             found.add(`${owner.figure.sheet}'s balloon nearer ${other.figure.sheet}`, at);
           }
         }
@@ -1171,6 +1235,7 @@ describe('the fight, beat by beat', () => {
         strayProblems(stretches, found, foeSheets);
         crowdProblems(stretches, found, foeSheets);
         hatProblems(stretches, found, foeSheets);
+        headProblems(stretches, found, foeSheets);
         foeProblems(stretches, found, foeSheets);
         for (const scale of scales) plateProblems(stretches, found, scale, players);
         return found.list(`${String(players)}p`);

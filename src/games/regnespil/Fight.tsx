@@ -87,6 +87,7 @@ import {
   spotsClearOf,
   foeFocus,
   lifeBar,
+  smartAt,
   heroAt,
   slimeAt,
   heldWeapons,
@@ -161,18 +162,18 @@ const settle = 1;
 const halfOf = (drop: Drop) => (drop.bag ? bagSize.width / 2 : 5);
 
 /**
- * How far in front of the hero the middle of the hearts they lose or win rises, in the stage's
- * pixels: between them and the monster, in rows of three, clear of both, of the balloon over
- * the hero's head and of those waiting.
- */
-const smartBeside = 24;
-
-/**
  * How far left of the monster's life bar the middle of the treats a monster won over ate rise,
  * and a life it ate back, in the stage's pixels: on the side of the heroes, so they are never
  * cut at the stage's right edge nor over its face or the bar filling.
  */
 const healBeside = 12;
+
+/**
+ * How far left of the monster's life bar the middle of a life it ate back rises, in the stage's
+ * pixels: hard by the bar's end, level with it, so it is plainly the bar's and never drifts out
+ * towards the hero.
+ */
+const healed = 6;
 
 /**
  * The slime walking up to the hero while a sum is thought over: when the sum was asked, when
@@ -1494,8 +1495,8 @@ export function Fight({
                 // side, once it is home again, never over the bar filling, the bush it ate
                 // from, nor by the hero.
                 ({
-                  left: px(middle - lifeBar.width / 2 - healBeside),
-                  top: px(slimeAt.y + tile - lifeBar.height),
+                  left: px(middle - lifeBar.width / 2 - healed),
+                  top: px(slimeAt.y + tile + lifeBar.below),
                   '--after': `${String(eating.down + eating.up)}s`,
                 } as CSSProperties)
               : befriends
@@ -1521,8 +1522,8 @@ export function Fight({
         </span>
       )}
       {smart && (
-        // The hearts lost or won, beside the hero, clear of their name, as they go: drawn anew
-        // each time, so they rise.
+        // The hearts lost or won, beside the hero's head and over everyone's, as they go: drawn
+        // anew each time, so they rise.
         <span
           key={smart.key}
           className="rs-smart"
@@ -1530,8 +1531,8 @@ export function Fight({
           data-heal={smart.change > 0}
           style={
             {
-              left: px(heroAt.x + tile + smartBeside),
-              top: px(heroAt.y + 6),
+              left: px(smartAt.x),
+              top: px(smartAt.y),
               '--after': `${String(Math.max(0, smart.at - now()))}s`,
             } as CSSProperties
           }
