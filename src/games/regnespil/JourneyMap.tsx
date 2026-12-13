@@ -136,12 +136,12 @@ export function JourneyMap({
    * gliding with them.
    */
   const pinned = useRef<HTMLSpanElement>(null);
-  const scroller = useRef<HTMLDivElement>(null);
+  const [scroller, setScroller] = useState<HTMLDivElement | null>(null);
   const [stage, setStage] = useState<HTMLDivElement | null>(null);
   /** The map as drawn on the page: its width and one of its pixels. */
   const [frame, setFrame] = useState<{ width: number; pixel: number }>();
   const centre = useEffectEvent((behavior: ScrollBehavior) => {
-    const map = scroller.current;
+    const map = scroller;
     const pin = pinned.current;
     if (!map || !pin) return;
     // Only the map scrolls: the scene inside it clips what lies over it, and must stay put.
@@ -149,18 +149,18 @@ export function JourneyMap({
     map.scrollTo({ top: map.scrollTop + below - map.clientHeight / 2, behavior });
   });
   useEffect(() => {
-    if (!stage) return;
+    if (!stage || !scroller) return;
     const observer = new ResizeObserver(() => {
       centre('instant');
     });
     // The map is laid out anew as it is drawn wider, and as only its height changes, as when a
     // browser's bars show or hide: either way, the heroes are put back in the middle.
     observer.observe(stage);
-    if (scroller.current) observer.observe(scroller.current);
+    observer.observe(scroller);
     return () => {
       observer.disconnect();
     };
-  }, [stage]);
+  }, [stage, scroller]);
   useEffect(() => {
     if (walk) centre('smooth');
   }, [walk]);
@@ -394,7 +394,7 @@ export function JourneyMap({
               } as CSSProperties)
         }
       >
-        <div ref={scroller} className="rs-map-scroll">
+        <div ref={setScroller} className="rs-map-scroll">
           <div ref={setStage} className="rs-stage rs-map-stage">
             <SceneCanvas
               scene={scene}
