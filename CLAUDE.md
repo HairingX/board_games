@@ -1552,7 +1552,8 @@ game builds on them, and everything must stay smooth on a phone.
     hollow left out of the chapter's end so the dog is never seen leaping into the tree (ours, `drawn/tree-pit.png`, earth
     round the dark, in front of the trunk, so they are seen dropping into it, never climbing
     into the crown) and barking into it at its rim ("!" and hops), the camera going close as eyes glint in the
-    dark, and the dog's box showing what they are (down, the silver dog dimmed), so the eyes are
+    dark, small and low in it (`blinkingDeep`, `drawn/eyes-deep.png`), as two big eyes under the
+    trunk's roots made the tree a monster's face, and the dog's box showing what they are (down, the silver dog dimmed), so the eyes are
     the next dog to win and down is the way on; then the heroes take heart,
     diving down it one by one from its rim, from two short rows beside it at its own height,
     each a little aside from the others (`pitSide`), the nearest the pit first (the `dive` act, a leap

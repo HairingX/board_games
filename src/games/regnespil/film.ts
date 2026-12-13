@@ -28,6 +28,7 @@ import sad from '../../../assets/ninja-adventure/Ui/Emote/emote16.png';
 import bold from '../../../assets/ninja-adventure/Ui/Emote/emote21.png';
 import tinderbox from './drawn/tinderbox.png';
 import eyes from './drawn/eyes.png';
+import eyesDeep from './drawn/eyes-deep.png';
 import copperDim from './drawn/dog-copper-dim.png';
 import silverDim from './drawn/dog-silver-dim.png';
 import goldDim from './drawn/dog-gold-dim.png';
@@ -113,6 +114,7 @@ export const filmSheets = {
   tinderboxFlame: tinderbox,
   wisp,
   eyes,
+  eyesDeep,
   copperDim,
   silverDim,
   goldDim,
@@ -886,6 +888,23 @@ const blinking = (at: Spot, from: number): Effect => ({
   glow: true,
 });
 
+/**
+ * Eyes far down a hole, blinking as the eyes in the dark do: small glints, two pixels each
+ * (ours, `drawn/eyes-deep.png`, from `drawn/eyes.png`), low and to one side in the dark, so they
+ * read as something deep below, never as the eyes of a face whose mouth is the hole and whose
+ * nose the tree's roots, as a judge saw a tree monster.
+ */
+const blinkingDeep = (at: Spot, from: number): Effect => ({
+  sheet: 'eyesDeep',
+  width: 6,
+  height: 1,
+  frames: 34,
+  ...at,
+  at: from,
+  lasts: Number.POSITIVE_INFINITY,
+  glow: true,
+});
+
 /** A sparkle of stars where something shows itself, as the tinderbox in the hole, from `at`. */
 const glint = (middle: Spot, from: number): Effect => ({
   sheet: 'sparkle',
@@ -1557,8 +1576,8 @@ const friend = (doing: Partial<Figure>): Figure =>
 /** Where one jumping in lands, to drop out of sight in the pit's dark. */
 const intoPit = plus(treePitAt, treePitLook.width / 2 - tile / 2, treePitLook.height / 2 - tile);
 
-/** Eyes in the pit's dark, blinking. */
-const holeEyes = plus(treePitAt, treePitLook.width / 2 - 5, 3);
+/** Eyes deep in the pit's dark, low in it and small, blinking. */
+const holeEyes = plus(treePitAt, treePitLook.width / 2 - 1, 7);
 
 /** What the copper dog shows, barking into the hole: down there waits the silver dog. */
 const silverBelow: Bubble = {
@@ -1648,7 +1667,7 @@ export const epilogue: readonly Shot[] = [
       // Close on them setting out, going along with them to the tree, the hole and the dog.
       return forestStage(
         cast,
-        [blinking(holeEyes, at + 3.4)],
+        [blinkingDeep(holeEyes, at + 3.4)],
         shoot(framed(setOut), [
           { at, to: framed(cast, [treePitBox]), seconds: walkSeconds },
           { at: at + 3.3, to: framed([barking], [treePitBox]) },
@@ -1714,8 +1733,8 @@ export const epilogue: readonly Shot[] = [
       return forestStage(
         cast,
         [
-          { ...blinking(holeEyes, at), lasts: diveOf(0, count) - 0.2 },
-          blinking(holeEyes, at + allDown),
+          { ...blinkingDeep(holeEyes, at), lasts: diveOf(0, count) - 0.2 },
+          blinkingDeep(holeEyes, at + allDown),
         ],
         shoot(framed(cast, [treePitBox]), [{ at: at + gone - 0.2, to: framed([], [treePitBox]) }]),
       );

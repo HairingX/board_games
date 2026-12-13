@@ -435,6 +435,26 @@ describe('the films', () => {
     }
   });
 
+  it('glint small eyes deep in the hole at the chapter’s end, never a face under the tree', () => {
+    // Two big eyes in the hole under the trunk's roots made a face, the tree a monster, as a
+    // judge saw: the eyes there are small glints, low in the hole's dark.
+    for (const shot of epilogue) {
+      const scene = shot.scene(100, ['Knight']);
+      const pit = scene.effects?.find((effect) => effect.sheet === 'treePit');
+      expect(scene.effects?.some((effect) => effect.sheet === 'eyes')).toBe(false);
+      for (const eyes of scene.effects?.filter((effect) => effect.sheet === 'eyesDeep') ?? []) {
+        expect(eyes.height).toBe(1);
+        expect(eyes.width).toBeLessThanOrEqual(6);
+        expect(eyes.y).toBeGreaterThan((pit?.y ?? 0) + (pit?.height ?? 0) / 2);
+      }
+    }
+    expect(
+      epilogue.some((shot) =>
+        shot.scene(100, ['Knight']).effects?.some((effect) => effect.sheet === 'eyesDeep'),
+      ),
+    ).toBe(true);
+  });
+
   it('let the copper dog burst out of the bush it peeked over, and lunge plainly', () => {
     // A judge saw the dog out on the road already as the shot began, and no lunge at all.
     const shot = prologue[7] as Shot;
