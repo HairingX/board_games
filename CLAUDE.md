@@ -716,9 +716,9 @@ game builds on them, and everything must stay smooth on a phone.
   `standingOf`, `buy`, `use`), so gear can come as one kind more. The setup has a row of the
   pets owned, beginning with "Intet" and ending at the shop's pets (place
   `butik/<player>/kaeledyr`), as the weapons' row does (`OwnedPicker.tsx`). The pet along walks
-  with the heroes on the map, the party in single file and each pet right behind its own
-  hero, tucked in at their heels on the side away from the friend dog at the leader's side
-  (`partyFile` in `map.ts`). In a fight only the pet of the player whose turn it is is out, at
+  with the heroes on the map, the party a band along the road, two heroes to a row, each row
+  a little aside so no face hides another, each pet at its own hero's feet and the dog last
+  (`partyFile` in `map.ts`, `band`). In a fight only the pet of the player whose turn it is is out, at
   their heels behind and below them, the friend dog at their feet, stepping forward with them
   as the turn passes; at a
   victory every pet comes out from the stage's side and joins the dance (`petsDance` in
@@ -1236,12 +1236,15 @@ game builds on them, and everything must stay smooth on a phone.
     what stands at every other step; tapped, with a sound, the heroes walk there, and where a
     monster waits they meet it first (`motionTokens.meet`, `Meeting` and `meetingCamera` in
     `map.ts`), so its fight never just cuts in: the heroes stand to meet it as they will fight
-    it (`meetingAt`), the leader beside it with clear room between, the others in a line behind
-    the leader, each pet beside its own hero and the dog last; the camera closes in, at most
+    it (`meetingAt`), the leader beside it with clear room between, the others in the band behind
+    the leader, two to a row, each pet at its own hero's feet and the dog last, on the side the
+    widest band of four has room for (`bandMost`, `meetingSide`); the camera closes in, at most
     twice enlarged and at whole pixels of the phone, on the box round them and the monster with
     the signs over their heads (`meetingBox`), in the middle of the part of the map in sight as
-    it is scrolled (`Sight`), so all four players are seen whole, every other monster and what
-    stands in the box toned down (`farOff`, a figure's `opacity` in the scene), the pin fading;
+    it is scrolled (`Sight`), so all four players are seen whole, every other monster fading
+    away as it closes in and what stands where a figure or sign is fading too (`fades` on a
+    figure or thing in the scene, `meetingSpots`), never left see-through over the heroes, the
+    pin fading;
     it hops up cross with an angry sign and its voice, and the heroes turn to it and brace with
     a hop, one "!" for the whole party, over the leader; then all of it once
     more, before the fight's screen, about two and a half seconds in all. No ring marks a step, which the owner took for where the
@@ -1252,7 +1255,7 @@ game builds on them, and everything must stay smooth on a phone.
     Monsters further on have more lives (`toughness` per step). A chest opened stands open and
     faded (`emptied`); a campfire is our own logs with flames over them (`logs.png`), burnt
     out once the heroes have rested; the pedlar has his crate of wares beside him; and the
-    heroes stand in a loose file beside the step, so none hides another.
+    heroes stand in their band beside the step, so none hides another.
   - At the hollow tree the giant slime, fought in its clearing (the `tree` scenery in
     `forest.ts`, the tree itself left out of the fight where it would stand over the slime); beaten, a film shows the heroes and the dog at the tree, in the evening's light as the first film, the dog running to
     the hole and barking into it ("!" and hops), the camera going close as eyes glint in the
@@ -1456,9 +1459,11 @@ game builds on them, and everything must stay smooth on a phone.
   with the cave's stone frame and the pack's "35 - Adventure" (`sparkMusic`, chosen by its
   title, for the owner to hear). The players run in turn, in seat order: each lights a fuse
   of 60 seconds (`fuseSeconds`), a thick cord, five pixels, twisted as a rope and outlined in
-  ink, gone once it is burnt to the rocket, with a flame twice its size at
-  its burning end, that burns along the floor to a rocket, drawn twice its size, in sight at
-  its end from the start, only while a sum waits; with flint before chapter 4 and with the
+  ink, in sight to the very end, gone once it is burnt to the rocket, with a flame twice its
+  size on the burnt side of its burning end, so all the cord left shows (`fuse` in
+  `tunnel.ts`), that burns along the floor to a rocket, drawn twice its size, in sight at
+  its end from the start; the sparks hang clear above the flame's top (`sparkAt`), never
+  touching it; with flint before chapter 4 and with the
   tinderbox after it (`lighterOf`; its picture the films' tinderbox, still,
   `tinderbox-still.png`). Sums
   are one level below the player's own (`sparkLevel`), level 1 staying level 1, and a player
@@ -1471,8 +1476,10 @@ game builds on them, and everything must stay smooth on a phone.
   Out of sight, the fuse stops. Time running out is seen, never taken for a wrong answer: an
   answer that burns the last of the fuse, or leaves less than `leastToAnswer` (two seconds),
   ends the run (`endsAfter`), so no new sum comes that the fuse would not let be answered; it
-  shows as any answer does, the sparks still hanging fizzle out, so none is left to catch, then,
-  with the panel dimmed and nothing to tap,
+  shows as any answer does, the sparks still hanging fizzle out, so none is left to catch, then
+  the sum and its answers go at once and the panel says the run is over ("Sikke et løb!" and
+  the sparks), its button kept hidden and untouchable until the rocket has burst, so nothing
+  dimmed waits to be tapped, while
   the flame races along what is left of the cord to the rocket (`race`, as along the stretch a
   wrong answer burns), and the rocket stands fizzing a moment (`wait`, sparks every `fizz` in
   `motionTokens.sparks`) before it goes up and bursts as fireworks; the sparks are counted ("Sikke et løb!"); no coins. Nothing of a run is
@@ -1484,8 +1491,9 @@ game builds on them, and everything must stay smooth on a phone.
   heroes, its lid well under "Sammen" (our own glass jar, `drawn/jar.png`: rounded, a wooden
   lid on a neck over shoulders, its glass deep blue and opaque with a shine down its side, so
   no rock shows through and it never reads as a box or a screen) with every spark in it seen,
-  each our own four-pointed star (`drawn/jar-spark.png`, `jarSpark`), a heap of them from its
-  floor, this game's flying in one after another from the hero through its mouth; at the end
+  each our own five-pointed star, pale with yellow tips and a shade (`drawn/jar-spark.png`,
+  `jarSpark`), in rows from its floor each centred in the glass (`jarSparkAt`), this game's
+  flying in one after another from over the heroes' heads (`overHeads`) through its mouth; at the end
   every player's hero stands in the tunnel beside the jar, facing us, the dog in front
   (`partyAt`); it holds fifty (`jarHolds`,
   `jarsOf`), and the jars filled before stand small, stacked beside the hero, three drawn and

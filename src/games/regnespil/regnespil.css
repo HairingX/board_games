@@ -3473,16 +3473,16 @@ button.rs-shopper[aria-checked='true'] {
   background: var(--pixel-bad);
 }
 
-/* The sum and its answers, fading away if the fuse reaches the rocket while it waits. */
+/* The sum and its answers, while a run goes on. */
 .rs-spark-sum {
   display: flex;
   flex: 1;
   flex-direction: column;
-  transition: opacity var(--duration-rise) ease;
 }
 
-.rs-spark-sum[data-faded='true'] {
-  opacity: 0.3;
+/* The way on, its room kept and nothing of it shown, while the rocket goes up. */
+.rs-spark-result .rs-button[data-waiting='true'] {
+  visibility: hidden;
 }
 
 /* The big pale star the heroes catch, cut from the pack's sparkle; in the scene, at its scale. */
@@ -3583,8 +3583,9 @@ button.rs-shopper[aria-checked='true'] {
 }
 
 /*
- * The flame at the fuse's burning end, twice its size; with reduced motion the fuse is a plain
- * cord.
+ * The flame at the fuse's burning end, twice its size, standing on what has burnt, just touching
+ * the cord, so all of the cord still to burn is seen to the rocket's stick, however little is
+ * left; with reduced motion the fuse is a plain cord.
  */
 .rs-fuse-flame {
   position: absolute;
@@ -3594,7 +3595,7 @@ button.rs-shopper[aria-checked='true'] {
   width: calc(var(--px) * 16);
   height: calc(var(--px) * 24);
   background-size: calc(var(--px) * 192) 100%;
-  transform: translateX(-50%);
+  transform: translateX(calc(var(--px) * -13));
   image-rendering: pixelated;
 }
 
