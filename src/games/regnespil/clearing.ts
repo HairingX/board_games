@@ -8,8 +8,8 @@ import alert from '../../../assets/ninja-adventure/Ui/Emote/emote22.png';
 import sleepy from '../../../assets/ninja-adventure/Ui/Emote/emote28.png';
 import heart from '../../../assets/ninja-adventure/Ui/Emote/emote27.png';
 import star from '../../../assets/ninja-adventure/Ui/Emote/emote29.png';
-import coin from '../../../assets/ninja-adventure/Items/Treasure/Coin2.png';
 import bag from './drawn/coin-bag.png';
+import coin from './drawn/coin.png';
 import shield from '../../../assets/ninja-adventure/FX/Magic/Shield/SpriteSheetBlue.png';
 import splash from '../../../assets/ninja-adventure/FX/Elemental/Water/SpriteSheet.png';
 import pebble from '../../../assets/ninja-adventure/FX/Projectile/SpriteSheetRock.png';
@@ -131,6 +131,10 @@ export const clearingSheets = {
   sleepy,
   star,
   heart,
+  /**
+   * Our own copy of the pack's coin (`Coin2`), a square hole struck through its face, so it reads
+   * as a coin and never a plain orange disc or a sweet.
+   */
   coin,
   bag,
   shield,

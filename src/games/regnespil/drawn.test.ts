@@ -692,3 +692,12 @@ describe('the scared balloon', () => {
     }
   });
 });
+
+describe('the coin', () => {
+  it('has a square hole struck through its face, so it reads as a coin, never a plain disc', () => {
+    const { width, data } = pixelsOf('src/games/regnespil/drawn/coin.png');
+    const dark = (x: number, y: number) => (data[(y * width + x) * 4] ?? 255) < 60;
+    expect([dark(4, 4), dark(5, 4), dark(4, 5), dark(5, 5)]).toEqual([true, true, true, true]);
+    expect([dark(3, 3), dark(6, 6)]).toEqual([false, false]);
+  });
+});

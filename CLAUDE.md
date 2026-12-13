@@ -826,7 +826,7 @@ game builds on them, and everything must stay smooth on a phone.
   (`celebration` in `beats.ts`, `fireworks`), at the pack's size, high in the sky the
   victory's view keeps over everyone, the heroes waiting in their row below (`skyBursts`), never at the heroes' height; no flag in the hand, which looked stiff held still, and no gravestone, not for
   the youngest. The coins are picked up, as the owner asked, since children love
-  taking money: each lands twice the pack's size, so a child sees it, hopping and glinting
+  taking money: each, our own copy of the pack's coin with a square hole struck through its face (`drawn/coin.png`, the one coin everywhere), as the plain orange disc read as a sweet, lands twice the pack's size, so a child sees it and its hole, hopping and glinting
   again and again until it is picked up, so it is plainly to be tapped, a hand pointing at the
   first the first time (the lesson `coins`), lying face up, never turned to its edge, which
   read as a bar, face up in the air too as it springs out, as a button
