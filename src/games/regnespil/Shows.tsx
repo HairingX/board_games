@@ -59,10 +59,10 @@ const landing: Art = {
 const inBubble = 2;
 
 /**
- * A hero standing, as the pack draws them, `inBubble` times their size: facing us, or facing
- * left, towards a monster's blow coming from the left of the picture.
+ * A hero standing, as the pack draws them, `inBubble` times their size, facing left, towards a
+ * monster's blow coming from the left of the picture.
  */
-function HeroStanding({ hero, facing = 'down' }: { hero: Hero; facing?: 'down' | 'left' }) {
+function HeroStanding({ hero }: { hero: Hero }) {
   return (
     <span
       className="rs-shows-hero"
@@ -71,7 +71,7 @@ function HeroStanding({ hero, facing = 'down' }: { hero: Hero; facing?: 'down' |
         height: tile * inBubble,
         backgroundImage: `url("${heroSheets[hero]}")`,
         backgroundSize: `${String(tile * 4 * inBubble)}px auto`,
-        backgroundPosition: `${String(facing === 'left' ? -2 * tile * inBubble : 0)}px 0`,
+        backgroundPosition: `${String(-2 * tile * inBubble)}px 0`,
       }}
     />
   );
@@ -127,11 +127,11 @@ function Stopped({ hero, by }: { hero: Hero; by: 'bubble' | 'dog' }) {
         {by === 'dog' ? (
           <>
             <DogStanding />
-            <HeroStanding hero={hero} facing="left" />
+            <HeroStanding hero={hero} />
           </>
         ) : (
           <span className="rs-shows-guarded">
-            <HeroStanding hero={hero} facing="left" />
+            <HeroStanding hero={hero} />
             <img src={bubble} alt="" />
           </span>
         )}
