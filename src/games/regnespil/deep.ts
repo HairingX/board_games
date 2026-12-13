@@ -7,6 +7,7 @@ import goldCoin from '../../../assets/ninja-adventure/Items/Treasure/GoldCoin.pn
 import goldCup from '../../../assets/ninja-adventure/Items/Treasure/GoldCup.png';
 import goldBar from '../../../assets/ninja-adventure/Items/Resource/BarGold.png';
 import fire from '../../../assets/ninja-adventure/FX/Particle/Fire.png';
+import lantern from './drawn/lantern.png';
 import type { Cut, Effect, Light, Thing } from '../../lib/scene/scene';
 import { caveGround, waterfall } from './cave';
 import { flicker, goingOut, litLamp, outLamp } from './lamp';
@@ -26,8 +27,8 @@ import { groundOf, mapRows, natureCuts, type Tile } from './tiles';
 
 /**
  * The pictures the deep halls are drawn from, beside the forest's and the cave's: the floors of
- * old halls, the house tiles' pillars and statues, the dungeon's lanterns and crates, the
- * elements' stairs, the ladders and mine entrance, gold, and a flame.
+ * old halls, the house tiles' pillars and statues, the dungeon's crates, the elements' stairs,
+ * the ladders and mine entrance, gold, a flame, and our own lantern.
  */
 export const deepSheets = {
   interior,
@@ -39,6 +40,7 @@ export const deepSheets = {
   goldCup,
   goldBar,
   fire,
+  lantern,
 } as const;
 
 const cut = (x: number, y: number, width: number, height: number): Cut => ({ x, y, width, height });

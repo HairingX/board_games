@@ -7,6 +7,7 @@ import { counterArt, counterRoom } from './shop';
 import { jarArt } from './tunnel';
 import { treasurePictures } from './treasures';
 import { weapons } from './weapons';
+import { chapters } from './chapters';
 
 /** The pixels of one of our own 8-bit RGBA pictures, row after row, four bytes each. */
 function pixelsOf(file: string): { width: number; height: number; data: Uint8Array } {
@@ -172,14 +173,121 @@ describe('the power ring', () => {
 });
 
 describe('the spark jar', () => {
-  it('is light glass the tunnel shows through, tinted so pale sparks stand out, never a dark box', () => {
+  it('is a rounded jar, a lid on a neck over shoulders, its glass deep blue that no rock shows through', () => {
     const { width, height, data } = pixelsOf('src/games/regnespil/drawn/jar.png');
     expect([width, height]).toEqual([jarArt.width, jarArt.height]);
-    const middle = (24 * width + 24) * 4;
-    const [red = 0, green = 0, blue = 0, alpha = 0] = data.slice(middle, middle + 4);
-    expect(alpha).toBeLessThanOrEqual(120);
-    expect(red + green + blue).toBeGreaterThan(420);
-    expect(red + green + blue).toBeLessThan(600);
-    expect(blue).toBeGreaterThan(red);
+    const at = (x: number, y: number) => [
+      ...data.slice((y * width + x) * 4, (y * width + x) * 4 + 4),
+    ];
+    const across = (y: number) =>
+      Array.from({ length: width }, (_, x) => at(x, y)[3] ?? 0).filter((alpha) => alpha > 0).length;
+    // Its glass opaque and deep blue, so the tunnel never shows through it and pale sparks
+    // stand out in it.
+    const [red = 0, green = 0, blue = 0, alpha = 0] = at(width / 2, 30);
+    expect(alpha).toBe(255);
+    expect(blue).toBeGreaterThan(red + 30);
+    expect(red + green + blue).toBeLessThan(300);
+    // A wooden lid on top, brown, never glass.
+    const [lidRed = 0, , lidBlue = 0] = at(width / 2, 2);
+    expect(lidRed).toBeGreaterThan(lidBlue + 50);
+    // A neck narrower than its body, and its foot rounded, never a box's square corners.
+    expect(across(8)).toBeLessThan(across(30) * 0.7);
+    expect(at(0, height - 1)[3]).toBe(0);
+    expect(at(width - 1, height - 1)[3]).toBe(0);
+    // A shine down its side, so it reads as glass.
+    expect(
+      Array.from({ length: width }, (_, x) => at(x, 24)).some(
+        ([r = 0, g = 0, b = 0]) => r + g + b > 650,
+      ),
+    ).toBe(true);
+  });
+});
+
+describe('what waits in the next chapter', () => {
+  it('lights exactly the parts of its picture that shine in the dark, its eyes or its flame', () => {
+    for (const { teaser } of chapters) {
+      const { width, height, data } = pixelsOf(teaser.picture.slice(1));
+      expect([width, height]).toEqual([teaser.width, teaser.height]);
+      const lit = (x: number, y: number) =>
+        teaser.lit.some(
+          (spot) =>
+            x >= spot.x && x < spot.x + spot.width && y >= spot.y && y < spot.y + spot.height,
+        );
+      for (let y = 0; y < height; y += 1) {
+        for (let x = 0; x < width; x += 1) {
+          const [red = 0, green = 0, blue = 0, alpha = 0] = data.subarray(
+            (y * width + x) * 4,
+            (y * width + x) * 4 + 4,
+          );
+          // The films' glowing tones: a pale gold and an ember orange.
+          const glows = alpha > 0 && red === 255 && green > 140 && blue < 160;
+          // What glows is lit, and nothing else is: the dimmed body never shines through.
+          if (alpha > 0) expect([x, y, lit(x, y)]).toEqual([x, y, glows]);
+        }
+      }
+    }
+  });
+});
+
+describe('what the fight shows of our own', () => {
+  /** How light a colour looks, from nought to 255. */
+  const light = ([red = 0, green = 0, blue = 0]: readonly number[]) =>
+    0.299 * red + 0.587 * green + 0.114 * blue;
+
+  /** How light a picture looks, inside its ink outline: the mean of what is not ink. */
+  const lightOf = (file: string) => {
+    const { data } = pixelsOf(file);
+    const seen: number[] = [];
+    for (let at = 0; at < data.length; at += 4) {
+      const shade = light(Array.from(data.subarray(at, at + 3)));
+      if ((data[at + 3] ?? 0) > 0 && shade > 40) seen.push(shade);
+    }
+    return seen.reduce((sum, one) => sum + one, 0) / seen.length;
+  };
+
+  it('has a stick bright against the mill wheel’s dark wood, so a child sees it stuck there', () => {
+    const stick = lightOf('src/games/regnespil/stick.png');
+    const wheel = lightOf('src/games/regnespil/drawn/wheel.png');
+    expect(stick).toBeGreaterThanOrEqual(180);
+    expect(stick - wheel).toBeGreaterThanOrEqual(50);
+    expect(lightOf('src/games/regnespil/drawn/want-stick.png')).toBeGreaterThanOrEqual(150);
+  });
+
+  it('has fireworks of red, green and blue, rising and bursting, never gold, which is coins', () => {
+    for (const [colour, strongest] of [
+      ['red', 0],
+      ['green', 1],
+      ['blue', 2],
+    ] as const) {
+      const file = `src/games/regnespil/drawn/firework-${colour}.png`;
+      const { width, height } = pixelsOf(file);
+      // Ten frames of 32 by 40.
+      expect([width, height]).toEqual([320, 40]);
+      const body = bodyOf(file);
+      expect(Math.max(...body)).toBe(body[strongest]);
+    }
+  });
+
+  it('casts a soft oval of a shadow, darkest in its middle and faint at its edge', () => {
+    const { width, height, data } = pixelsOf('src/games/regnespil/drawn/shade.png');
+    expect([width, height]).toEqual([12, 5]);
+    const alpha = (x: number, y: number) => data[(y * width + x) * 4 + 3] ?? 0;
+    expect(alpha(6, 2)).toBeGreaterThan(alpha(1, 2));
+    expect(alpha(0, 0)).toBe(0);
+    expect(alpha(11, 4)).toBe(0);
+  });
+
+  it('has a lantern burning and gone out, side by side, each with its glass and frame', () => {
+    const { width, height, data } = pixelsOf('src/games/regnespil/drawn/lantern.png');
+    expect([width, height]).toEqual([32, 24]);
+    // Gone out, its glass is drawn, dark, never left clear as a pot of stone would be.
+    const seen = (from: number) =>
+      Array.from({ length: 16 * height }, (_, at) => {
+        const x = from + (at % 16);
+        const y = Math.floor(at / 16);
+        return data[(y * width + x) * 4 + 3] ?? 0;
+      }).filter((alpha) => alpha > 0).length;
+    expect(seen(0)).toBeGreaterThan(100);
+    expect(seen(16)).toBeGreaterThan(100);
   });
 });

@@ -64,8 +64,8 @@ export interface Cutting {
 
 /**
  * A picture the game itself draws, not one of the pack's: an answer button as it waits, the
- * map's gold marker over a road's white dots, the pips over the map, the combo's weapons, a
- * purse's count, the big button with a coin, the fuse's cord, a level one easier, an empty belt,
+ * map's gold marker over a road's white dots, the pips over the map, the combo's weapons,
+ * coins piling up, the big button with a coin, the fuse's cord, a level one easier, an empty belt,
  * and the spark the heroes catch.
  */
 export type Drawn =
@@ -73,7 +73,7 @@ export type Drawn =
   | 'marker'
   | 'pips'
   | 'combo'
-  | 'purse'
+  | 'savings'
   | 'buy'
   | 'fuse'
   | 'easier'
@@ -308,7 +308,7 @@ export const cards: Readonly<Record<Section, readonly Card[]>> = {
   ],
   shop: [
     { rule: 'earn', pictures: [coin] },
-    { rule: 'save', pictures: [{ drawn: 'purse' }] },
+    { rule: 'save', pictures: [{ drawn: 'savings' }] },
     { rule: 'weapons', pictures: weapons.map((weapon) => image(weaponPictures[weapon])) },
     { rule: 'pets', pictures: [image(petFaces.hamster), image(petFaces.panda)] },
     { rule: 'buy', pictures: [{ drawn: 'buy' }] },

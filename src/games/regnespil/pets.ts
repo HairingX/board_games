@@ -2,11 +2,11 @@ import hamster from '../../../assets/ninja-adventure/Actor/Animal/Hamster/Sprite
 import hamsterFace from '../../../assets/ninja-adventure/Actor/Animal/Hamster/Faceset.png';
 import monkey from '../../../assets/ninja-adventure/Actor/Animal/Monkey/SpriteSheetBrown.png';
 import monkeyFace from '../../../assets/ninja-adventure/Actor/Animal/Monkey/FacesetBrown.png';
-import donkey from '../../../assets/ninja-adventure/Actor/Animal/Donkey/SpriteSheeGreySide.png';
+import donkey from './drawn/pet-aesel.png';
 import donkeyFace from '../../../assets/ninja-adventure/Actor/Animal/Donkey/FacesetGrey.png';
-import panda from '../../../assets/ninja-adventure/Actor/Monster/Panda/SpriteSheet.png';
-import pandaFace from '../../../assets/ninja-adventure/Actor/Monster/Panda/Faceset.png';
-import horse from '../../../assets/ninja-adventure/Actor/Animal/Horse/SpriteSheetBrownSide.png';
+import panda from './drawn/pet-panda.png';
+import pandaFace from './drawn/pet-panda-face.png';
+import horse from './drawn/pet-hest.png';
 import horseFace from '../../../assets/ninja-adventure/Actor/Animal/Horse/FacesetBrown.png';
 import dino from '../../../assets/ninja-adventure/Actor/Monster/TRex/SpriteSheet.png';
 import dinoFace from '../../../assets/ninja-adventure/Actor/Monster/TRex/Faceset.png';
@@ -30,7 +30,13 @@ export function isPet(value: unknown): value is Pet {
   return pets.includes(value as Pet);
 }
 
-/** Each pet's portrait, as the shop and the setup show it. */
+/**
+ * Each pet's portrait, as the setup shows it. Three are our own from the pack's, so a child
+ * knows each animal: the donkey with long ears and a pale muzzle (`drawn/pet-aesel.png`), the
+ * horse chestnut with a dark mane and tail, its muzzle its own colour (`drawn/pet-hest.png`),
+ * as the pack's read as a hippo and a red cow; and the panda black and white, as a panda is
+ * (`drawn/pet-panda.png` and its portrait), as the pack's green one read as a raccoon.
+ */
 export const petFaces: Readonly<Record<Pet, string>> = {
   hamster: hamsterFace,
   abekat: monkeyFace,
@@ -61,14 +67,45 @@ export const petSheets: Readonly<Record<ReturnType<typeof sheetOf>, string>> = {
 const looks: Readonly<Record<Pet, Figure['big']>> = {
   hamster: { width: 15, height: 15, frames: 2, faces: 'right' },
   abekat: { width: 16, height: 16, frames: 2, faces: 'right' },
-  æsel: { width: 23, height: 16, frames: 2, faces: 'right' },
+  æsel: { width: 23, height: 20, frames: 2, faces: 'right' },
   panda: undefined,
-  hest: { width: 23, height: 16, frames: 2, faces: 'right' },
+  hest: { width: 23, height: 18, frames: 2, faces: 'right' },
   dino: undefined,
 };
 
-/** How wide a pet stands, in pixels. */
+/** How wide and how tall a pet stands, in pixels. */
 export const petWidth = (pet: Pet): number => looks[pet]?.width ?? tile;
+export const petHeight = (pet: Pet): number => looks[pet]?.height ?? tile;
+
+/**
+ * A pet standing still, as the shop shows it, so a child knows the animal by its whole body:
+ * its sheet, and its first frame there, standing, facing right, or facing us for the small
+ * monsters; and the sheet's size, in pixels.
+ */
+export function petStill(pet: Pet): {
+  sheet: string;
+  width: number;
+  height: number;
+  sheetWidth: number;
+  sheetHeight: number;
+} {
+  const big = looks[pet];
+  return big
+    ? {
+        sheet: petSheets[sheetOf(pet)],
+        width: big.width,
+        height: big.height,
+        sheetWidth: big.width * big.frames,
+        sheetHeight: big.height,
+      }
+    : {
+        sheet: petSheets[sheetOf(pet)],
+        width: tile,
+        height: tile,
+        sheetWidth: tile * 4,
+        sheetHeight: tile * 4,
+      };
+}
 
 /**
  * A pet standing at a place on a stage, its feet on the same ground as a 16-pixel figure's

@@ -15,6 +15,7 @@ import { common } from '../../ui/text';
 import {
   answerRun,
   asked,
+  endsAfter,
   fuseLeft,
   fuseSeconds,
   isOver,
@@ -47,8 +48,8 @@ import {
   enter,
   fizzled,
   fuse,
-  heroAtSpark,
   jarArt,
+  jarSpark,
   jarFullPicture,
   jarPicture,
   jarSparkAt,
@@ -56,7 +57,7 @@ import {
   launched,
   lighterPictures,
   lit,
-  runY,
+  partyAt,
   shelfArt,
   shelfAt,
   sparksAlong,
@@ -240,8 +241,13 @@ export function Gnister({
   function finish(): void {
     const at = now();
     const done = paused(run, at);
-    // The fuse as it was last seen: before the last answer, if one showed, or burnt to the end.
-    const from = run.timed ? (answered?.left ?? fuseLeft(run, at) / fuseSeconds) : 0;
+    // The fuse as it was last seen: held where it was as the last answer burnt the rest, what
+    // little is left after an answer, or burnt to the end.
+    const from = !run.timed
+      ? 0
+      : answered !== undefined && isOver(run, at)
+        ? answered.left
+        : fuseLeft(run, at) / fuseSeconds;
     const { race, wait, launch } = motionTokens.sparks;
     const delay = (from > 0 ? race : 0) + wait;
     const before = (records as readonly SparkRecord[])[active] as SparkRecord;
@@ -261,11 +267,16 @@ export function Gnister({
       best: record.best[done.level],
     });
     const flight = launched(at, delay);
+    // The sparks not caught fizzle out as the run ends, so none is left hanging to grab.
+    const left = Array.from({ length: sparksAlong - along }, (_, index) => along + index).filter(
+      (index) => ahead || index > along,
+    );
     setStaging({
       hero: flight.hero,
       ...(dog ? { dog: flight.hero } : {}),
-      effects: flight.effects,
+      effects: [...left.map((index) => fizzled(at, index)), ...flight.effects],
     });
+    if (left.length > 0) effect(sparkSounds.sputter);
     effect(sparkSounds.launch, delay);
     [0, 0.4, 0.8].forEach((after) => {
       effect(sparkSounds.pop, delay + launch + after);
@@ -303,10 +314,11 @@ export function Gnister({
     };
   }, [phase, answered, run, now]);
 
-  // After an answer shows, the next sum comes, or the run is over.
+  // After an answer shows, the next sum comes, or the run is over, also with too little fuse
+  // left for another sum.
   const afterAnswer = useEffectEvent(() => {
     const at = now();
-    if (isOver(run, at)) {
+    if (endsAfter(run, at)) {
       runOut();
       return;
     }
@@ -445,6 +457,8 @@ export function Gnister({
     along: phase.kind === 'end' ? sparksAlong : along,
     ahead,
     rocket: phase.kind !== 'out' && phase.kind !== 'end',
+    spent: phase.kind === 'out' || phase.kind === 'end',
+    ...(phase.kind === 'end' ? { party: players.map((_, index) => own(index).hero) } : {}),
     staging,
     still,
     ...(answered === undefined || phase.kind !== 'running'
@@ -475,8 +489,8 @@ export function Gnister({
   const flying = Math.min(sum, jars.inJar);
   const { fly } = motionTokens.sparks;
   const flyApart = Math.min(fly.apart, fly.within / Math.max(1, flying));
-  /** Where the sparks fly from: the hero's hands, where the rocket stood. */
-  const fromHero = { x: heroAtSpark(sparksAlong - 1) + 4, y: runY + 4 };
+  /** Where the sparks fly from: the party's hands, beside the jar. */
+  const fromHero = partyAt(players.length).hands;
   const face = (index: number) => heroFaces[own(index).hero];
 
   const overlay = (
@@ -565,6 +579,7 @@ export function Gnister({
                 width: px(jarArt.width * jarArt.size),
                 height: px(jarArt.height * jarArt.size),
                 '--jar-size': jarArt.size,
+                '--jar-spark': jarSpark.size,
               } as CSSProperties
             }
           >
@@ -588,7 +603,7 @@ export function Gnister({
                       top: px(spot.y),
                       '--from-x': px(fromHero.x - jarArt.x - spot.x),
                       '--from-y': px(fromHero.y - jarArt.y - spot.y),
-                      '--mouth-x': px((jarArt.width / 2 - 2) * jarArt.size - spot.x),
+                      '--mouth-x': px((jarArt.width - jarSpark.size) * (jarArt.size / 2) - spot.x),
                       '--mouth-y': px(-spot.y - 6 * jarArt.size),
                       '--delay': `${String(Math.max(0, fresh) * flyApart)}s`,
                     } as CSSProperties
