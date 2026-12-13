@@ -46,6 +46,21 @@ describe('useMoreBelow', () => {
     expect(list).toHaveAttribute('data-more', 'true');
   });
 
+  it('looks again as rows that rose past the foot come to rest', () => {
+    const sizes = { rows: 340, top: 0 };
+    laidOut(sizes);
+    render(<List />);
+    const list = screen.getByTestId('list');
+    // Rising, a row reaches past the foot; at rest, all fits, though no size changed.
+    expect(list).toHaveAttribute('data-more', 'true');
+    sizes.rows = 300;
+    fireEvent.animationEnd(screen.getByText('Ida'));
+    expect(list).toHaveAttribute('data-more', 'false');
+    sizes.rows = 340;
+    fireEvent.transitionEnd(screen.getByText('Ida'));
+    expect(list).toHaveAttribute('data-more', 'true');
+  });
+
   it('looks again as the box changes size, and lets go of it', () => {
     let resized: (() => void) | undefined;
     const disconnect = vi.fn();
