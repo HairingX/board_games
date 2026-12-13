@@ -18,6 +18,7 @@ import {
   nuzzling,
   nuzzleAt,
   restsAfter,
+  rested,
   tumbling,
   eating,
   guarding,
@@ -429,6 +430,8 @@ describe('the fight’s beats', () => {
       moved: nuzzleAt,
       acts: [
         { kind: 'step', at: there, from: { x: -nuzzleAt.x, y: -nuzzleAt.y }, lasts: nuzzling.walk },
+        // It turns to the hero lying behind it, never to the monster.
+        { kind: 'turn', at: there + nuzzling.walk, facing: 'left' },
         { kind: 'cheer', at: there + nuzzling.walk, repeat: nuzzling.every },
       ],
       sign: { sheet: 'worried', at: there },
@@ -720,6 +723,26 @@ describe('the fight’s beats', () => {
     );
   });
 
+  it('fires the red and the yellow crystal over the hero they help, never over the monster', () => {
+    const fight = startFight(4);
+    const ways = { strike: 'charge', evasion: 'leap' } as const;
+    const struck = { ...fight, last: 'struck', fired: ['power'] } as const;
+    const gemOver = (beat: Beat, sheet: string) =>
+      beat.staging.effects?.find((effect) => effect.sheet === sheet);
+    // Run out to the monster, the gem is over the back of the hero's head, clear of the monster.
+    const ran = heroAt.x + duel(moment.inward).hero;
+    const power = gemOver(answerBeat(struck, fight, moment, ways, []), 'gemYellow');
+    expect((power?.x ?? 0) + (power?.width ?? 0)).toBeLessThanOrEqual(ran + 16);
+    expect(power?.x).toBeLessThan(ran + 8);
+    // One who shoots from home has it over their head there.
+    const shooting = { ...moment, weapon: 'bue' } as const;
+    const shot = gemOver(answerBeat(struck, fight, shooting, ways, []), 'gemYellow');
+    expect(shot?.x).toBeLessThan(heroAt.x + 16);
+    const bumped = { ...fight, health: 2, last: 'bumped', fired: ['rescue'] } as const;
+    const rescue = gemOver(answerBeat(bumped, fight, { ...moment, far: true }, ways, []), 'gemRed');
+    expect(rescue?.x).toBeLessThan(ran + 8);
+  });
+
   it('lets the friend dog take a blow with the green crystal, with no charm’s glow', () => {
     const fight = { ...startFight(4), threat: true };
     const ways = { strike: 'spit', evasion: 'sink' } as const;
@@ -750,6 +773,12 @@ describe('the fight’s beats', () => {
     const resting = aftermath({ ...startFight(2), health: 0, outcome: 'lost' }, 5, [], 108);
     expect(resting.hero).toMatchObject({ acts: [{ kind: 'lie' }], sign: { sheet: 'sleepy' } });
     expect(resting.companions?.friend).toMatchObject({ sign: { sheet: 'worried', at: 5 } });
+    // Those waiting sit down to rest too, and get up again with the hero.
+    const together = aftermath({ ...startFight(2), health: 0, outcome: 'lost' }, 5, ['bo'], 108);
+    expect(together.bench?.bo?.acts).toEqual([{ kind: 'sit', at: Number.NEGATIVE_INFINITY }]);
+    const up = rested(9, ['bo']);
+    expect(up.staging.bench?.bo?.acts?.map((act) => act.kind)).toEqual(['sit', 'cheer']);
+    expect(up.staging.hero?.acts?.[0]).toMatchObject({ kind: 'getUp', at: 9 });
   });
 
   it('shows how an answer went as the hero or the monster arrives', () => {

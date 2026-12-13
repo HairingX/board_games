@@ -16,6 +16,7 @@ import { sound as defaultSound, type SoundEngine } from '../../lib/sound/engine'
 import { voices } from '../../lib/sound/voices';
 import { nextTurn } from '../../lib/turns';
 import { motionTokens } from '../../ui/motion';
+import { useLater } from '../../ui/useLater';
 import { tile, viewCorner, type Scene } from '../../lib/scene/scene';
 import { SceneCanvas, type LoadPicture } from '../../ui/SceneCanvas';
 import { useWakeLock } from '../../lib/wakeLock';
@@ -63,8 +64,10 @@ import {
   type Phase,
 } from './beats';
 import {
-  benchAt,
   clearing,
+  framing,
+  handOver,
+  handing,
   clearingSheets,
   fightView,
   victoryView,
@@ -81,11 +84,12 @@ import {
   slimeAt,
   heldWeapons,
   swellShift,
-  type Doing,
   type Party,
   type Staging,
+  bagSize,
 } from './clearing';
 import type { Companion } from './companions';
+import { counterArt } from './shop';
 import type { Crystal } from './crystals';
 import { lands, sceneries, type Scenery } from './lands';
 import { monsters, sizeOf, type Foe } from './monsters';
@@ -149,10 +153,19 @@ const pipSize = 15;
 const settle = 1;
 
 /** How far a coin's middle is from where it landed: a coin is ten pixels across, a bag fourteen. */
-const halfOf = (drop: Drop) => (drop.bag ? 7 : 5);
+const halfOf = (drop: Drop) => (drop.bag ? bagSize.width / 2 : 5);
 
-/** How far beside the monster's life bar a life it ate back rises, in the stage's pixels. */
-const healBeside = 4;
+/**
+ * How far in front of the hero the middle of the hearts they lose or win rises, in the stage's
+ * pixels: between them and the monster, in rows of two, clear of both and of those waiting.
+ */
+const smartBeside = 18;
+
+/**
+ * How far left of the monster's life bar the middle of a life it ate back rises, in the stage's
+ * pixels: on the side of the heroes, so it is never cut at the stage's right edge.
+ */
+const healBeside = 12;
 
 /**
  * The slime walking up to the hero while a sum is thought over: when the sum was asked, when
@@ -178,26 +191,9 @@ function walkFor(
     : undefined;
 }
 
-/**
- * The heroes changing places as the turn passes: the one whose turn it is now steps forward
- * from their place behind, their pet with them, and the one whose turn it was steps back into
- * theirs.
- */
-function changePlaces(ids: readonly string[], was: string, now: string, at: number): Staging {
-  const behind = (front: string) => ids.filter((id) => id !== front);
-  const places = benchAt(ids.length - 1);
-  const from = places[behind(was).indexOf(now)] as { x: number; y: number };
-  const to = places[behind(now).indexOf(was)] as { x: number; y: number };
-  const forward: Doing = {
-    acts: [{ kind: 'step', at, from: { x: from.x - heroAt.x, y: from.y - heroAt.y } }],
-  };
-  return {
-    hero: forward,
-    companions: { pet: forward },
-    bench: {
-      [was]: { acts: [{ kind: 'step', at, from: { x: heroAt.x - to.x, y: heroAt.y - to.y } }] },
-    },
-  };
+/** The others, waiting in the line, in the order their turns come after `active`'s. */
+function waitingAfter<T>(players: readonly T[], active: number): readonly T[] {
+  return players.map((_, step) => players[(active + step + 1) % players.length] as T).slice(0, -1);
 }
 
 /** The slime's walk as an act, up to the hero from a monster standing `inward` (`duel` in `clearing.ts`). */
@@ -213,13 +209,15 @@ const walkedAt = (walk: Walk | undefined, seconds: number, inward: number) =>
 /**
  * A victory's coins, to pick up: when the last stroke showed, on the page's clock; how many
  * have landed, to be picked up; how many each player had before, so the purses count up as
- * the coins are taken; and which have been taken. Coin `i` is for player `i` round the table.
+ * the coins reach them; which have been taken, and which have flown into their purse (`home`).
+ * Coin `i` is for player `i` round the table.
  */
 interface Loot {
   at: number;
   landed: number;
   before: readonly number[];
   taken: ReadonlySet<number>;
+  home: ReadonlySet<number>;
 }
 
 interface Props {
@@ -447,6 +445,11 @@ export function Fight({
     players.length,
     coinHanded,
   );
+  /**
+   * Whether the team's plate has a second line, of what the heroes carry, as the fight began,
+   * so the camera leaves it room over every head; held for the fight, so it never moves.
+   */
+  const [carrying] = useState(() => treasures.length > 0 || save.fight.belt.length > 0);
   /** The monster as named in a sentence. */
   const called = t.foes[monster.kind];
   const shown = view.fight;
@@ -489,7 +492,13 @@ export function Fight({
     aftermath(
       save.fight,
       now(),
-      players.filter((one) => one.id !== save.activeId).map((one) => one.id),
+      waitingAfter(
+        players.map((one) => one.id),
+        Math.max(
+          0,
+          players.findIndex((one) => one.id === save.activeId),
+        ),
+      ),
       middle,
       befriends,
       toHeroes,
@@ -602,6 +611,7 @@ export function Fight({
   // The screen stays on while the fight goes on, as a child thinks over a sum; once it is won
   // or the hero rests, it may go dark, as the owner chose.
   useWakeLock(shown.outcome === 'fighting');
+  const later = useLater();
 
   // A fight begun, or opened again while it goes on, plays its music; it goes on if it already
   // plays, as when a tap began it.
@@ -718,11 +728,16 @@ export function Fight({
     setBurst(undefined);
     setWalk(walkFor(paces, save, now()));
     const at = now();
-    const ids = players.map((one) => one.id);
     // The heroes change places, and the monster announces its blow, a sign over its head
     // and a growl, or that it goes to eat, turning to the bush with a hum.
+    const comes = players.findIndex((one) => one.id === save.activeId);
     const places =
-      save.activeId === view.activeId ? {} : changePlaces(ids, view.activeId, save.activeId, at);
+      save.activeId === view.activeId
+        ? {}
+        : handOver(
+            waitingAfter(players, comes).map((one) => one.id),
+            at,
+          );
     if (save.fight.threat) {
       // It winds up for its blow, a large "!" beside its head for the whole sum.
       setStaging({ ...places, ...heraldOf(save.fight, at, herald) });
@@ -803,12 +818,14 @@ export function Fight({
         clearTimeout(timer);
       };
     }
-    const { right, wrong } = motionTokens.fightPause;
+    const { right, wrong, freed } = motionTokens.fightPause;
+    const broke = (fight.last === 'shielded' || fight.last === 'shattered') && fight.shield === 0;
     const timer = setTimeout(
       () => {
         afterPause();
       },
-      (isStroke(fight.last) || fight.last === 'dodged' ? right : wrong) * 1000,
+      ((isStroke(fight.last) || fight.last === 'dodged' ? right : wrong) + (broke ? freed : 0)) *
+        1000,
     );
     return () => {
       clearTimeout(timer);
@@ -839,7 +856,17 @@ export function Fight({
       }
     }
     if (pounced) {
-      const moment = { at, walked: 0, others: [], lost: next.outcome === 'lost', middle, inward };
+      const moment = {
+        at,
+        walked: 0,
+        others: waitingAfter(
+          players.map((one) => one.id),
+          active,
+        ),
+        lost: next.outcome === 'lost',
+        middle,
+        inward,
+      };
       perform(
         firedBeat(reachedBeats.pounce(moment, approachOf(walk, inward)), next.fired, at, 0, middle),
       );
@@ -885,14 +912,44 @@ export function Fight({
 
   function restart(): void {
     play(music.fight);
-    // Rested, the heroes have every heart, and the fight goes on where it was, the monster
-    // keeping its wounds, with the turn and the sum that were next; won, a new fight begins.
-    const next =
-      fight.outcome === 'lost'
-        ? { ...save, fight: tryAgain(fight, { sniff: aidsOf(helped).sniff }) }
-        : fresh(shownWith(save.recent, task), 0);
-    keep(next);
+    const at = now();
     setResting(false);
+    setBurst(undefined);
+    setSaid(undefined);
+    setTold(undefined);
+    setWalking(false);
+    setBack(0);
+    if (fight.outcome === 'lost') {
+      // Rested, the heroes have every heart, and the fight goes on where it was, the monster
+      // keeping its wounds. The hero who lay down gets up where they lay, the hearts rising
+      // over them, those waiting stand up, and only then does the turn pass on, with the sum
+      // that was next (`showNext`, after `restedAgain.seconds`).
+      const next = { ...save, fight: tryAgain(fight, { sniff: aidsOf(helped).sniff }) };
+      keep(next);
+      setView((before) => ({ ...before, threat: false, hungry: false, fight: next.fight }));
+      perform(
+        rested(
+          at,
+          waitingAfter(
+            players.map((one) => one.id),
+            active,
+          ),
+        ),
+      );
+      setSmart({
+        change: next.fight.health - fight.health,
+        from: fight.health,
+        at: at + restedAgain.rise,
+        key: `rested-${String(answers)}`,
+      });
+      // A fight opened lost has no answer showing, and its sum waits at once.
+      if (chosen === undefined) setWalk(walkFor(paces, next, at));
+      else setTeaseEnds(at + restedAgain.seconds);
+      return;
+    }
+    // Won, a new fight begins.
+    const next = fresh(shownWith(save.recent, task), 0);
+    keep(next);
     setView({
       activeId: next.activeId,
       task: next.task,
@@ -903,26 +960,9 @@ export function Fight({
     });
     setChosen(undefined);
     setRevealed(false);
-    setBurst(undefined);
     setLoot(undefined);
-    if (fight.outcome === 'lost') {
-      // The hero gets up with every heart, the hearts rising over them, and cheers.
-      const at = now();
-      perform(rested(at));
-      setSmart({
-        change: next.fight.health - fight.health,
-        from: fight.health,
-        at: at + restedAgain.rise,
-        key: `rested-${String(answers)}`,
-      });
-    } else {
-      setStaging({});
-      setSmart(undefined);
-    }
-    setBack(0);
-    setSaid(undefined);
-    setTold(undefined);
-    setWalking(false);
+    setStaging({});
+    setSmart(undefined);
     setWalk(walkFor(paces, next, now()));
   }
 
@@ -953,7 +993,10 @@ export function Fight({
     const at = now();
     // The slime, if it was on its way, hurries home as the hero runs at it.
     const walked = walkedAt(walk, at, inward);
-    const others = players.filter((one) => one.id !== view.activeId).map((one) => one.id);
+    const others = waitingAfter(
+      players.map((one) => one.id),
+      active,
+    );
     // How the monster acts at this turn, as the fight's seed has it, and the beat it plays.
     const ways = {
       strike: strikeFor(
@@ -1018,6 +1061,7 @@ export function Fight({
         landed: 0,
         before: settings.map((one) => one.coins),
         taken: new Set(),
+        home: new Set(),
       });
     }
   }
@@ -1078,6 +1122,9 @@ export function Fight({
   const player = players[active] as Profile;
   /** What the player strikes with: their weapon, or a treat for a monster won over. */
   const weapon = befriends ? hud.treat : weaponPictures[own(active).weapon];
+  // On the combo's small tiles, the weapon as it lies on the shop's counter, on the diagonal,
+  // so even the bow reads as a bow at that size, never as a bun.
+  const pip = befriends ? hud.treat : counterArt[own(active).weapon].picture;
   /** What a wrong answer costs the active player, in half hearts, at its worst. */
   const cost = difficultyRules[own(active).difficulty].far;
   const px = (pixels: number) => `calc(var(--px) * ${String(pixels)})`;
@@ -1134,8 +1181,9 @@ export function Fight({
     // A monster won over is thrown treats, not struck.
     held: befriends ? undefined : heldWeapons[own(active).weapon],
     pet: own(active).pet,
-    bench: players.flatMap((one, index) =>
-      index === active ? [] : [{ id: one.id, hero: own(index).hero, pet: own(index).pet }],
+    bench: waitingAfter(
+      players.map((one, index) => ({ id: one.id, hero: own(index).hero, pet: own(index).pet })),
+      active,
     ),
     friend,
   };
@@ -1143,15 +1191,23 @@ export function Fight({
    * The camera close on the duel while the sums come; at a victory it pulls back to the whole
    * stage as the coins spring out, and a fight opened won shows it all at once.
    */
-  const duel = fightView({ ...figure, bush: monster.plan.bush }, gathered, guarding.keep ?? []);
+  const duel = fightView(
+    { ...figure, bush: monster.plan.bush },
+    gathered,
+    guarding.keep ?? [],
+    carrying ? framing.carrying : framing.plates,
+  );
   /**
    * The party, with room over the head of the one whose turn it is for their name, in the
    * stage's pixels as the camera draws them, so their signs show over it.
    */
   const party: Party = {
     ...gathered,
+    // Only while the name shows, over the one whose turn it is.
     named:
-      players.length > 1 && pixel > 0 ? Math.ceil(nameHeight / (pixel * duel.zoom)) : undefined,
+      players.length > 1 && pixel > 0 && shown.outcome === 'fighting'
+        ? Math.ceil(nameHeight / (pixel * duel.zoom))
+        : undefined,
   };
   /** Whether the monster's ward is up: once it has formed or been shown, not while it is. */
   const warded = shown.shield > 0 && phase !== ward;
@@ -1256,7 +1312,7 @@ export function Fight({
           {Array.from({ length: shown.powerAt }, (_, index) => (
             <img
               key={index}
-              src={weapon}
+              src={pip}
               alt=""
               className="rs-combo-pip"
               data-lit={index < shown.combo}
@@ -1270,7 +1326,8 @@ export function Fight({
           {players.map((player, index) => {
             const count =
               (loot.before[index] as number) +
-              [...loot.taken]
+              // A coin counts once it has flown into the purse, never as it is tapped.
+              [...loot.home]
                 .filter((coin) => coin % players.length === index)
                 .reduce((sum, coin) => sum + (drops[coin] as Drop).worth, 0);
             return (
@@ -1328,11 +1385,15 @@ export function Fight({
                   top: px(spot.y + half),
                   '--to-x': px(wonCorner.x + purseX / won.zoom - spot.x),
                   '--to-y': px(wonCorner.y + purseTop(index % players.length) / won.zoom - spot.y),
+                  '--fly': `${String(motionTokens.pickUp.fly)}s`,
                 } as CSSProperties
               }
               onClick={() => {
                 effect(sounds.coin);
                 setLoot({ ...loot, taken: new Set([...loot.taken, index]) });
+                later(motionTokens.pickUp.fly * 1000, () => {
+                  setLoot((now) => now && { ...now, home: new Set([...now.home, index]) });
+                });
                 if (coinLesson) {
                   setLearned(new Set([...learned, 'coins']));
                   for (const learner of coinLearners) onTaught?.(learner, 'coins');
@@ -1371,8 +1432,8 @@ export function Fight({
               ? // A life eaten back rises by the monster's life bar once it is home again,
                 // never over the bush it ate from.
                 ({
-                  left: px(middle + lifeBar.width / 2 + healBeside),
-                  top: px(slimeAt.y + tile - healBeside),
+                  left: px(middle - lifeBar.width / 2 - healBeside),
+                  top: px(slimeAt.y + tile - lifeBar.height),
                   '--after': `${String(eating.down + eating.up)}s`,
                 } as CSSProperties)
               : { left: px(middle), top: px(slimeAt.y - 6) }
@@ -1403,7 +1464,7 @@ export function Fight({
           data-heal={smart.change > 0}
           style={
             {
-              left: px(heroAt.x + 26),
+              left: px(heroAt.x + tile + smartBeside),
               top: px(heroAt.y + 6),
               '--after': `${String(Math.max(0, smart.at - now()))}s`,
             } as CSSProperties
@@ -1455,7 +1516,14 @@ export function Fight({
           {/* Drawn anew at every stroke, so it shakes and a piece breaks off. */}
           <span key={shown.lives} className="rs-life-pieces" data-hit={isStroke(shown.last)}>
             {Array.from({ length: lives }, (_, index) => (
-              <span key={index} className="rs-life-piece" data-left={index < shown.lives} />
+              <span
+                key={index}
+                className="rs-life-piece"
+                data-left={index < shown.lives}
+                // A life eaten back fills its piece as its "+1" rises, never before.
+                data-regained={shown.last === 'fed' && index === shown.lives - 1}
+                style={{ '--after': `${String(eating.down + eating.up)}s` } as CSSProperties}
+              />
             ))}
           </span>
           {warded && (
@@ -1475,7 +1543,8 @@ export function Fight({
           )}
         </span>
       )}
-      {players.length > 1 && shown.outcome === 'fighting' && (
+      {/* Only while the sum waits: as the answer plays the hero leaves their place. */}
+      {players.length > 1 && shown.outcome === 'fighting' && chosen === undefined && (
         <p
           // Drawn anew as the turn passes, so it comes once the hero has stepped forward.
           key={view.activeId}
@@ -1488,7 +1557,7 @@ export function Fight({
             {
               left: px(heroAt.x + tile / 2),
               top: px(heroAt.y + 1),
-              '--after': `${String(motionTokens.act.step.seconds)}s`,
+              '--after': `${String(handing.seconds)}s`,
             } as CSSProperties
           }
         >
@@ -1639,6 +1708,21 @@ export function Fight({
           </>
         ) : shown.outcome === 'lost' && !resting ? null : (
           <div className="fight-over">
+            {shown.outcome === 'lost' && (
+              // Told in pictures for a child who cannot read: the hero asleep, and up again
+              // with a heart, as the button does.
+              <div className="rs-rest" aria-hidden="true">
+                <span className="rs-rest-hero">
+                  <img src={clearingSheets.sleepy} alt="" className="rs-rest-sign" />
+                  <img src={heroFaces[own(active).hero]} alt="" className="rs-rest-face" />
+                </span>
+                <PixelIcon icon="to" />
+                <span className="rs-rest-hero">
+                  <img src={clearingSheets.heart} alt="" className="rs-rest-sign" />
+                  <img src={heroFaces[own(active).hero]} alt="" className="rs-rest-face" />
+                </span>
+              </div>
+            )}
             <p role="status">
               {shown.outcome === 'lost'
                 ? players.length > 1
