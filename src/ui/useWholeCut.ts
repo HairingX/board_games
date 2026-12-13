@@ -13,6 +13,11 @@ export interface WholeParts {
    * in the fade, and would show only as a faint strip, is left out whole.
    */
   fades: string;
+  /**
+   * Pictures never cut or faded through mid-face: whole above the cut, the fade under them, or,
+   * where one reaches past the foot, cut just inside its top, so the next card shows as coming.
+   */
+  wholes: string;
   /** The custom property that says how tall the fade at the foot is, in px. */
   fade: string;
 }
@@ -21,13 +26,14 @@ export interface WholeParts {
  * Where a box that scrolls is cut off at its foot while more lies below, so a line of words is
  * never cut or faded through, in CSS px from the top of what is in sight: under the last line
  * of a paragraph wholly above the fade, or, with none of it there, under the lowest of its
- * `breaks` above it. With no words in the fade, none: the box's foot fades as any list's does,
- * through a picture, so the next card shows as coming and the page never looks finished over
- * an empty gap. A card or picture that would show only in the fade is left out whole as a
+ * `breaks` above it. A picture (`wholes`) reaching into the fade is whole, the fade under it, or
+ * cut just inside its top, so the next card shows as coming and the page never looks finished
+ * over an empty gap, never sliced through a face. With nothing in the fade, none: the box's foot
+ * fades as any list's does. A card or picture that would show only in the fade is left out whole as a
  * line is, so a card never shows as a strip.
  */
 export function useWholeCut(box: HTMLElement | null, parts: WholeParts): number | undefined {
-  const { breaks, lines, fades, fade } = parts;
+  const { breaks, lines, fades, wholes, fade } = parts;
   const subscribe = useCallback((changed: () => void) => watchBox(box, changed), [box]);
   const cut = useSyncExternalStore(subscribe, () => {
     if (box === null || box.scrollHeight - box.scrollTop - box.clientHeight <= 1) return -1;
@@ -37,14 +43,22 @@ export function useWholeCut(box: HTMLElement | null, parts: WholeParts): number 
     // Where the page must end: above a card or picture beginning in the fade, or a paragraph
     // reaching into it, under its last line wholly above the fade (`split`), or above it whole.
     const end = { limit: sight, split: false };
-    const leftOut = (from: number, at = from) => {
+    const leftOut = (from: number, at = from, exact = at > from) => {
       if (at <= 0 || from >= sight || at >= end.limit) return;
       end.limit = Math.floor(at);
-      end.split = at > from;
+      end.split = exact;
     };
     for (const part of box.querySelectorAll(fades)) {
       const head = part.getBoundingClientRect().top - top;
       if (head > faded) leftOut(head);
+    }
+    // A picture reaching into the fade: whole, the fade under it, if it ends in sight; else cut
+    // just inside its top, its band showing as the next card coming, never sliced mid-face.
+    for (const part of box.querySelectorAll(wholes)) {
+      const { top: head, bottom: foot } = part.getBoundingClientRect();
+      if (head - top > faded || foot - top <= faded) continue;
+      const inset = Number.parseFloat(getComputedStyle(part).paddingTop) || 0;
+      leftOut(head - top, foot - top <= sight ? foot - top : head - top + inset, true);
     }
     for (const line of box.querySelectorAll(lines)) {
       const { top: head, bottom: foot } = line.getBoundingClientRect();

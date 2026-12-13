@@ -144,6 +144,10 @@ function TimeUp() {
 const hourglassArt = 16;
 const timeUpRoom = 88;
 
+/** How large the next runner's face, or the jar, is drawn on the way on: about 58 px. */
+export const onwardRoom = 58;
+const faceArt = 38;
+
 /** Whether the app is out of sight, when the fuse must not burn. */
 const hidden = () => document.visibilityState === 'hidden';
 
@@ -486,6 +490,8 @@ export function Gnister({
   }
 
   const px = (pixels: number) => `calc(var(--px) * ${String(pixels)})`;
+  const onwardFace = wholeSide({ art: faceArt, room: onwardRoom });
+  const onwardJar = wholeSide({ art: shelfArt.height, room: onwardRoom });
   const scene = tunnel({
     hero,
     dog,
@@ -756,12 +762,28 @@ export function Gnister({
             else setPhase({ kind: 'end' });
           }}
         >
-          {/* On to the next runner, by their face, or, the last, to the jar. */}
-          <img
-            src={active + 1 < players.length ? face(active + 1) : jarFullPicture}
-            alt=""
-            className="rs-spark-onward"
-          />
+          {/*
+           * On to the next runner, by their face, or, the last, to the jar, large enough to tell
+           * whose turn comes, at a whole number of the phone's pixels to each of its own.
+           */}
+          {active + 1 < players.length ? (
+            <img
+              src={face(active + 1)}
+              alt=""
+              className="rs-spark-onward"
+              style={{ width: `${String(onwardFace)}px`, height: `${String(onwardFace)}px` }}
+            />
+          ) : (
+            <img
+              src={jarFullPicture}
+              alt=""
+              className="rs-spark-onward"
+              style={{
+                width: `${String((onwardJar * shelfArt.width) / shelfArt.height)}px`,
+                height: `${String(onwardJar)}px`,
+              }}
+            />
+          )}
           {s.onward}
         </button>
       </div>
