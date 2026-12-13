@@ -832,6 +832,10 @@ describe('Fight', () => {
     const healed = document.querySelector('.rs-smart');
     expect(healed).toHaveAttribute('data-heal', 'true');
     expect(healed?.textContent).toBe('+');
+    // In front of the hero, between them and the monster, never over the heads beside them.
+    expect(healed?.getAttribute('style')).toContain(
+      `left: calc(var(--px) * ${String(heroAt.x + 16 + 18)})`,
+    );
     expect(healed?.querySelector('.fight-heart')).toHaveAttribute('data-fill', '2');
   });
 

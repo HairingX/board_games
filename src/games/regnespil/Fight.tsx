@@ -156,6 +156,12 @@ const settle = 1;
 const halfOf = (drop: Drop) => (drop.bag ? bagSize.width / 2 : 5);
 
 /**
+ * How far in front of the hero the middle of the hearts they lose or win rises, in the stage's
+ * pixels: between them and the monster, in rows of two, clear of both and of those waiting.
+ */
+const smartBeside = 18;
+
+/**
  * How far left of the monster's life bar the middle of a life it ate back rises, in the stage's
  * pixels: on the side of the heroes, so it is never cut at the stage's right edge.
  */
@@ -1458,7 +1464,7 @@ export function Fight({
           data-heal={smart.change > 0}
           style={
             {
-              left: px(heroAt.x + 26),
+              left: px(heroAt.x + tile + smartBeside),
               top: px(heroAt.y + 6),
               '--after': `${String(Math.max(0, smart.at - now()))}s`,
             } as CSSProperties

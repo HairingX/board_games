@@ -893,8 +893,14 @@
 .rs-smart {
   position: absolute;
   display: flex;
+  flex-wrap: wrap;
   gap: calc(var(--px) * 1);
   align-items: center;
+  justify-content: center;
+
+  /* The sign and two hearts a row, so many hearts rise in a small heap, never a long row over
+     those beside the hero. */
+  width: calc(var(--px) * 36);
   font-size: calc(var(--px) * 12);
   font-weight: 800;
   line-height: 1;
