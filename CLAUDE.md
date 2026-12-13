@@ -936,12 +936,17 @@ game builds on them, and everything must stay smooth on a phone.
     and staged after a director's and a children's-media review, as the owner asked, then
     restaged (December 2026) after a review of every film found that no child could tell what
     the old woman wanted or why the heroes go on: evening light over the forest with faint rays
-    of sun, leaves drifting only while the whole stage is in view, never across faces; whatever
-    is said is said close up (the camera at least twice the stage), wide shots only set the
-    place, and no friend is cut at the frame's edge. What a character means is shown in a dialog
+    of sun, leaves drifting only while the whole stage is in view, never across faces; every
+    shot framed from the bounds of all it shows, as a fight's is (`framed` in `film.ts`), as
+    close as the stage allows and never more than three times, with room over each head for a
+    sign, so no hero, dog or old woman is cut at the frame's edge with one player or four
+    (`filmFrame.test.ts` checks every shot), whoever speaks in sight while their box shows, the
+    old woman at least one and a half times the stage; a party reacts by its first hero's sign
+    and the others' hops, so no sign covers a face. What a character means is shown in a dialog
     box in the dark under the stage, never over it, one height for the whole film so nothing
     moves as it comes and goes (`--pixel-dialog-height`), with the speaker's portrait and one
-    picture, or two with an arrow, each at least two and a half seconds, as large as the room
+    picture, or two with an arrow, the box whole on the screen at least two and a half seconds
+    once its last picture has popped up (`takeIn`, `shownAfter`), as large as the room
     allows in whole pixels of the phone (`pictureScale`, `faceScale`; boxes shown one after
     another keep their sizes, `span`), popping up one after another (`reveal`) with a tap;
     babble and sound, each shot told in words to screen readers. The heroes march in ("én,
@@ -949,16 +954,22 @@ game builds on them, and everything must stay smooth on a phone.
     kindest face the pack has for her, as the owner asked, where the `NinjaMageOrange` she was
     had a black mask a child could take for a bandit's) waits by the real hollow tree, her
     raccoon (the pack's `Racoon`, her animal) hidden behind her, peeking out with a giggle (a
-    grin in a balloon, its own high babble) and hiding again; she points her stick at the hole,
-    the camera pushes in on it, a warm glow rises in it (`glow`, our own) and her box shows
+    grin in a balloon, its own high babble) and hiding again; she smiles and nods, never
+    standing still for long; she points her stick at the hole, the camera pushes in on it, a
+    warm glow rises in it (`glow`, our own) and in a sparkle the tinderbox shows in the hole on
+    the stage, never a bare flame, which the owner took for a fireball; she turns her face to
+    the heroes and the camera (the `turn` act), as she does whenever her box shows, and it shows
     what lies there: the tinderbox, the films' one picture of it (`tinderboxArt`, a small red
     box with the pack's flame, drawn by us in `drawn/`), the same on the title card, at the
     gold dog's end, as the lighter Gnister shows from chapter 4, and as the next chapter's
     teaser; she is sad, and shows why: a house of the town dark and cold, then the tinderbox
     and the house lit and warm (`house-dark.png`, `house-lit.png`, ours from the pack's house);
-    then the three dogs one at a time, each bigger, the two still to come dimmed with their
-    eyes lit (`dimDogs`, the pack's dogs darkened by us), as at the chapters' ends; the heroes
-    are worried, and she shows how a dog is won: a treat, then a dog with a heart; she tosses
+    (a "?" from the hero, a hop for joy); who is to fetch it: the first hero's own face, whoever
+    plays, and the tinderbox (the hero nods, brave); then the three dogs gathered round the
+    tinderbox in one picture (`guarded`), popping up one after another, each bigger, the two
+    still to come dimmed with their eyes lit (`dimDogs`, the pack's dogs tinted by us in each
+    dog's own hue, so the gold one reads as gold), as at the chapters' ends; the hero is
+    worried, and she shows how a dog is won: a treat, then a dog with a heart; she tosses
     the first hero a treat, a bone lying on its side as a dog's biscuit (`treat.png`, ours, so
     it reads as food), which the hero holds out at their chest, and she waves, and in a shot
     of its own hobbles slowly off the stage with the pack's stick in her hand (`carried`), her
@@ -1068,7 +1079,8 @@ game builds on them, and everything must stay smooth on a phone.
     `wounds`, shown on the map), so a campfire on the main road (`rest` steps, `restFilm`:
     the heroes and their dog lie down by it at night, its flames twice their size and shining
     through the dark, the moon over them where the land has sky (`sky` on the land's camp),
-    and wake with every heart, hearts rising over them) matters, and a pedlar further on (`pedlar` steps) opens the shop on the road,
+    the dog clear of the fire, and wake in the morning in the land's own light, the fire burnt
+    low, with every heart, hearts rising over them within the frame) matters, and a pedlar further on (`pedlar` steps) opens the shop on the road,
     with his face at its own size, so his top bar is as low as the shop's, and the land's
     frame, and "Videre" goes on: beside the big button once a ware is picked, narrow, its
     pixel arrow over its word as the shelves' pictures are over theirs, the big button's
@@ -1099,8 +1111,10 @@ game builds on them, and everything must stay smooth on a phone.
     out once the heroes have rested; the pedlar has his crate of wares beside him; and the
     heroes stand in a loose file beside the step, so none hides another.
   - At the hollow tree the giant slime, fought in its clearing (the `tree` scenery in
-    `forest.ts`, the tree itself left out of the fight where it would stand over the slime); beaten, a film shows the heroes and the dog at the tree, the dog barking at
-    the hole, the camera going close as eyes glint in the dark, the heroes starting, then
+    `forest.ts`, the tree itself left out of the fight where it would stand over the slime); beaten, a film shows the heroes and the dog at the tree, the dog running to
+    the hole and barking into it ("!" and hops), the camera going close as eyes glint in the
+    dark, and the dog's box showing what they are (down, the silver dog dimmed), so the eyes are
+    the next dog to win and down is the way on; then the heroes take heart,
     diving down it one by one (the `dive` act) and the dog after them, the hole left
     glinting, and "Kapitel 1 er klaret!" (`JourneyEnd.tsx`) is told in pictures: the dog won,
     its portrait with a heart, an arrow to what waits in the next chapter, dimmed with its eyes
@@ -1117,7 +1131,8 @@ game builds on them, and everything must stay smooth on a phone.
     stream with a turning mill wheel and waterfalls; its top frame stone, its music "2 - The
     Cave"): a film of about sixteen seconds (`cavePrologue`) where the heroes and the copper
     dog land with a bump in the light from the hole above, see the mill wheel turning in its
-    pool and beside it the silver dog dimmed in the dark, its eyes blinking, and a bat, woken,
+    pool, splashing at its foot and its far side, so it reads as a wheel in water, and beside
+    it the silver dog dimmed in the dark, its eyes blinking, and a bat (twice its size), woken,
     starts the first fight; a map past bats (`BlueBat`, a fairy's voice) and moles
     (`Mole`), a fork with a detour past a tougher mole to a chest and the "?" road (below), up
     to the silver hall, where the silver dog (the pack's white dog, three times its size, a
@@ -1129,13 +1144,15 @@ game builds on them, and everything must stay smooth on a phone.
     pieces are, in wood), until the stick flies free and the dog cheers. Its end's film
     (`caveEpilogue`): the hero throws the stick, which tumbles through the air, the dog runs
     for it and trots back with it in its mouth, a heart over its head; then it barks at the
-    stairs down, where a golden glow and two eyes blink deep below, and shows the gold dog
+    stairs down, their steps going into the dark, where a faint golden glow and two small eyes
+    blink deep below, never a glow over the steps, and, in sight with the heroes, shows the gold dog
     further down, dimmed with its eyes lit, and only that, so each chapter shows the next step; "Kapitel 2 er klaret!" with the gold dog locked.
   - Chapter 3, "Guldhunden", as the owner asked ("Vi skal have flere kapitler. Bare gå i gang
     med at lave det hele."), as rich as the others: the deep halls below the silver hall
     (`deep.ts`; its top frame metal, its music "30 - Ruins"). A film (`goldPrologue`): the
     silver dog wags goodbye, a heart over its head, as a won dog stays at its own hall and only
-    the copper dog, the first friend, travels with the heroes; down the stairs in great halls
+    the copper dog, the first friend, travels with the heroes, who wave back, turn and walk off
+    to the stairs while it stays; down the stairs in great halls
     of stone a golden glow in an empty dark doorway (the pack's arch over its dark pit), two
     great eyes blinking in it; a mouse squeaks and the first fight begins. The
     lands and who lives there: the old halls (mice, woodlice), the ember cavern (a salamander
@@ -1163,13 +1180,17 @@ game builds on them, and everything must stay smooth on a phone.
     the road behind them: in the forest an old tree on the hill creaks and falls, the heroes
     rolling away down the slope to the left with their dog (the scene's `roll` act), and it
     lies across the road as logs and a bush, where they roll back in from the side they went
-    (`tumbledBack`); in the cave a wall of falling water sweeps over them from the right and
-    they roll away with it, the floor left flooded, and they roll back in past the flooded way,
-    puddles rippling along it (`washedAway`); in the deep halls the copper dog sniffs about and
+    (`tumbledBack`; the tree falls in a cloud of dust, never drawn halfway over); in the cave a
+    band of falling water at the heroes' height, two fifths of the stage wide, sweeps in from
+    the right and they roll away with it, the floor left flooded in the cave's own rounded
+    puddles, and they roll back in past the flooded way (`washedAway`); in the deep halls the
+    copper dog sniffs about and
     steps on a lever, stone pits open under the heroes, laughing, down a slide back to the
     fork in the same light, and a slab of stone slides quietly across behind them (`slidBack`;
     no click, rumble or shake),
-    slabs then lying across the road on the map. Nothing bought or earned is lost. A journey saved on
+    slabs then lying across the road on the map. Each ends as plainly at the fork: the first
+    hero holds the open chest up over their head in a sparkle, with its jingle (`keptTreasure`),
+    the others hopping, the closed way in sight, and the map follows. Nothing bought or earned is lost. A journey saved on
     the shorter chapters' map begins its chapter again (`reviveJourney`).
   - Chapters and lands are data, as the owner accepted (`docs/regnespil-whole.md`, J1), so a
     new chapter is one file and, where it goes somewhere new, one land. A chapter
@@ -1553,8 +1574,9 @@ game builds on them, and everything must stay smooth on a phone.
 - The pack has no standing animation, so a standing figure breathes by rising one pixel for
   part of each breath (`breath` in `src/ui/motion.ts`). A slime bounces through its sheet's
   four rows. Figures act one act after another (attack on the sheet's fifth row with a lunge,
-  hurt as a blink, cheer as a jump, vanish), show signs over their heads (the pack's
-  `Ui/Emote` balloons, going along with them as they move), and effects such as a sword's
+  hurt as a blink, cheer as a jump, vanish, turn to face another way from a moment on,
+  `facedAt`), show signs over their heads (the pack's `Ui/Emote` balloons, going along with
+  them as they move; one after another, `signs`), and effects such as a sword's
   sweep or a puff play over the stage.
   A figure can be drawn a whole number of times larger (`size`, about its feet), a big sheet
   that faces one way is mirrored to face the other (`big.faces`), a step may take its own
