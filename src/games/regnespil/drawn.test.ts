@@ -183,3 +183,66 @@ describe('the spark jar', () => {
     expect(blue).toBeGreaterThan(red);
   });
 });
+
+describe('what the fight shows of our own', () => {
+  /** How light a colour looks, from nought to 255. */
+  const light = ([red = 0, green = 0, blue = 0]: readonly number[]) =>
+    0.299 * red + 0.587 * green + 0.114 * blue;
+
+  /** How light a picture looks, inside its ink outline: the mean of what is not ink. */
+  const lightOf = (file: string) => {
+    const { data } = pixelsOf(file);
+    const seen: number[] = [];
+    for (let at = 0; at < data.length; at += 4) {
+      const shade = light(Array.from(data.subarray(at, at + 3)));
+      if ((data[at + 3] ?? 0) > 0 && shade > 40) seen.push(shade);
+    }
+    return seen.reduce((sum, one) => sum + one, 0) / seen.length;
+  };
+
+  it('has a stick bright against the mill wheel’s dark wood, so a child sees it stuck there', () => {
+    const stick = lightOf('src/games/regnespil/stick.png');
+    const wheel = lightOf('src/games/regnespil/drawn/wheel.png');
+    expect(stick).toBeGreaterThanOrEqual(180);
+    expect(stick - wheel).toBeGreaterThanOrEqual(50);
+    expect(lightOf('src/games/regnespil/drawn/want-stick.png')).toBeGreaterThanOrEqual(150);
+  });
+
+  it('has fireworks of red, green and blue, rising and bursting, never gold, which is coins', () => {
+    for (const [colour, strongest] of [
+      ['red', 0],
+      ['green', 1],
+      ['blue', 2],
+    ] as const) {
+      const file = `src/games/regnespil/drawn/firework-${colour}.png`;
+      const { width, height } = pixelsOf(file);
+      // Ten frames of 32 by 40.
+      expect([width, height]).toEqual([320, 40]);
+      const body = bodyOf(file);
+      expect(Math.max(...body)).toBe(body[strongest]);
+    }
+  });
+
+  it('casts a soft oval of a shadow, darkest in its middle and faint at its edge', () => {
+    const { width, height, data } = pixelsOf('src/games/regnespil/drawn/shade.png');
+    expect([width, height]).toEqual([12, 5]);
+    const alpha = (x: number, y: number) => data[(y * width + x) * 4 + 3] ?? 0;
+    expect(alpha(6, 2)).toBeGreaterThan(alpha(1, 2));
+    expect(alpha(0, 0)).toBe(0);
+    expect(alpha(11, 4)).toBe(0);
+  });
+
+  it('has a lantern burning and gone out, side by side, each with its glass and frame', () => {
+    const { width, height, data } = pixelsOf('src/games/regnespil/drawn/lantern.png');
+    expect([width, height]).toEqual([32, 24]);
+    // Gone out, its glass is drawn, dark, never left clear as a pot of stone would be.
+    const seen = (from: number) =>
+      Array.from({ length: 16 * height }, (_, at) => {
+        const x = from + (at % 16);
+        const y = Math.floor(at / 16);
+        return data[(y * width + x) * 4 + 3] ?? 0;
+      }).filter((alpha) => alpha > 0).length;
+    expect(seen(0)).toBeGreaterThan(100);
+    expect(seen(16)).toBeGreaterThan(100);
+  });
+});

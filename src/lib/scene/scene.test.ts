@@ -418,6 +418,51 @@ describe('figures acting', () => {
     expect(one(far, at + 2 + eps)?.x).toBe(20);
   });
 
+  it('goes from where it is told to where it is told, walking, and stays there', () => {
+    const going = { acts: [{ kind: 'go', at, to: { x: 10, y: -6 }, lasts: 1 }] } as const;
+    expect(one(going, at + eps)).toMatchObject({ x: 20, y: 20 });
+    expect(one(going, at + 0.5)).toMatchObject({ x: 25, y: 17 });
+    // There for good, breathing where it stands.
+    expect(one(going, at + 5)?.x).toBe(30);
+    expect(one(going, at + 5)?.y).toBeGreaterThanOrEqual(13);
+    expect(one(going, at + 5)?.y).toBeLessThanOrEqual(14);
+    // Walking while it goes, still once there.
+    const rows = new Set(
+      Array.from({ length: 9 }, (_, step) => one(going, at + 0.05 + step / 10)?.cut.y),
+    );
+    expect(rows.size).toBeGreaterThan(1);
+    expect(one(going, at + 5)?.cut.y).toBe(0);
+    // Back from somewhere, in the act's usual time; and with nowhere said, where it stands.
+    const back = { acts: [{ kind: 'go', at, from: { x: 10, y: -6 } }] } as const;
+    expect(one(back, at + eps)).toMatchObject({ x: 30, y: 14 });
+    expect(one(back, at + act.go.seconds + eps)).toMatchObject({ x: 20, y: 20 });
+    expect(one({ acts: [{ kind: 'go', at }] }, at + eps)).toMatchObject({ x: 20, y: 20 });
+  });
+
+  it('strikes where it went to, if it went somewhere first', () => {
+    const there = { acts: [{ kind: 'attack', at, to: { x: 12, y: 2 } }] } as const;
+    expect(one(there, at + eps)).toMatchObject({ x: 32 + act.attack.lunge, y: 22 });
+    expect(one({ acts: [{ kind: 'attack', at }] }, at + eps)).toMatchObject({
+      x: 20 + act.attack.lunge,
+      y: 20,
+    });
+  });
+
+  it('bounces back off what it ran into, home in a little hop', () => {
+    const bounced = { facing: 'left', acts: [{ kind: 'rebound', at, reach: 30 }] } as const;
+    expect(one(bounced, at + eps)?.x).toBe(-10);
+    const half = one(bounced, at + act.rebound.seconds / 2);
+    expect(half?.x).toBe(5);
+    expect(half?.y).toBe(20 - act.rebound.height);
+    expect(one(bounced, at + act.rebound.seconds + eps)).toMatchObject({ x: 20, y: 20 });
+    expect(one({ acts: [{ kind: 'rebound', at }] }, at + eps)?.x).toBe(20);
+  });
+
+  it('shines through the stage’s light in its own colours when lit', () => {
+    expect(one({ lit: true }, 1)).toMatchObject({ glow: true });
+    expect(one({}, 1)).not.toHaveProperty('glow');
+  });
+
   it('rolls over and over from where it was to where it is told, upright at the end', () => {
     const away = { acts: [{ kind: 'roll', at, to: { x: -40, y: 8 }, lasts: 1 }] } as const;
     expect(one(away, at + eps)).toMatchObject({ x: 20, y: 20, cut: { y: 0 } });
@@ -1039,8 +1084,9 @@ describe('what stands back and what stands out', () => {
         },
         seconds,
       ).find((draw) => draw.sheet === 'foe');
-    // Gone in a blink at first, then pushed away from where it faces, and home again.
-    expect(hit(0.001)).toBeUndefined();
+    // Faint in a blink at first, never gone, so it is still seen behind the stroke's star, then
+    // pushed away from where it faces, and home again.
+    expect(hit(0.001)?.opacity).toBe(recoil.faint);
     const pushed = hit(hurt.blink + 0.001);
     expect(pushed?.x).toBeGreaterThan(50);
     expect(pushed?.x).toBeLessThanOrEqual(50 + recoil.push);

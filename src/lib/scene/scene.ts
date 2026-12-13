@@ -59,7 +59,10 @@ export interface Act {
   lasts?: number;
   /** Where a figure stepping into place comes from, in pixels from its place. */
   from?: { x: number; y: number };
-  /** Where a figure diving into a hole lands, or one rolling away ends, in pixels from its place. */
+  /**
+   * Where a figure diving into a hole lands, one rolling away ends, or one going somewhere goes
+   * to, in pixels from its place; and where one strikes, if not at its place.
+   */
   to?: { x: number; y: number };
   /** Done again every so many seconds, for good, as a hero cheering after a victory. */
   repeat?: number;
@@ -104,6 +107,11 @@ export interface Figure {
   signAt?: { x: number; y: number };
   /** How many rows its walk has, if fewer than the pack's four, as the old woman's two. */
   walkRows?: number;
+  /**
+   * Whether it shines through the stage's light in its own colours, as a hero whose turn it is
+   * in a dark hall, so it is never lost in the dark.
+   */
+  lit?: boolean;
   /** What it holds out in its hand as it strikes, as a hero's weapon; only a 16-pixel figure. */
   held?: Held;
   /**
@@ -315,7 +323,7 @@ function drawFigure(figure: Figure, seconds: number, still: boolean): Draw | und
     sideways && figure.big?.faces !== undefined && figure.big.faces !== figure.facing;
   const flip = mirrored !== (draw.flip ?? false);
   const grow = (draw.grow ?? 1) * (figure.size ?? 1);
-  const { sheet, cut, x, y, turn } = draw;
+  const { sheet, cut, x, y, turn, opacity } = draw;
   return {
     sheet,
     cut,
@@ -324,6 +332,8 @@ function drawFigure(figure: Figure, seconds: number, still: boolean): Draw | und
     ...(turn === undefined ? {} : { turn }),
     ...(grow === 1 ? {} : { grow }),
     ...(flip ? { flip } : {}),
+    ...(opacity === undefined ? {} : { opacity }),
+    ...(figure.lit === true ? { glow: true } : {}),
   };
 }
 
@@ -363,6 +373,9 @@ function pose(figure: Figure, seconds: number, still: boolean): Draw | undefined
     const striking = into < act.attack.seconds;
     if (striking) row = 4;
     x += toward * ((current?.reach ?? 0) + (striking ? act.attack.lunge : 0));
+    // Striking where it went to, if it went somewhere first.
+    x += current?.to?.x ?? 0;
+    y += current?.to?.y ?? 0;
   }
   const walking = (moving: boolean) => {
     if (moving && figure.doing === 'standing') {
@@ -379,6 +392,21 @@ function pose(figure: Figure, seconds: number, still: boolean): Draw | undefined
     x += Math.round((current?.from?.x ?? 0) * left);
     y += Math.round((current?.from?.y ?? 0) * left);
     walking(left > 0);
+  }
+  if (kind === 'go') {
+    // Walking from where the act says to where it says, and staying there.
+    const share = Math.min(1, into / (current?.lasts ?? act.go.seconds));
+    const from = current?.from ?? { x: 0, y: 0 };
+    const to = current?.to ?? { x: 0, y: 0 };
+    x += Math.round(from.x + (to.x - from.x) * share);
+    y += Math.round(from.y + (to.y - from.y) * share);
+    walking(share < 1);
+  }
+  if (kind === 'rebound') {
+    // Bounced back off something it ran into, the act's `reach` out, home in a little hop.
+    const share = Math.min(1, into / act.rebound.seconds);
+    x += toward * Math.round((current?.reach ?? 0) * (1 - share));
+    y -= Math.round(Math.sin(Math.PI * share) * act.rebound.height);
   }
   if (kind === 'roll') {
     // Rolling over and over from where the act says to where it says, a quarter turn at a time,
@@ -452,7 +480,10 @@ function pose(figure: Figure, seconds: number, still: boolean): Draw | undefined
     // Knocked back by a stroke, and easing home again, blinking as one hurt does.
     const share = 1 - into / act.recoil.seconds;
     x -= toward * Math.round(act.recoil.push * share);
-    if (Math.floor(into / act.hurt.blink) % 2 === 0 && into < act.recoil.blinks) return undefined;
+    // Blinking faint, never gone, so it is still seen where the stroke landed.
+    if (Math.floor(into / act.hurt.blink) % 2 === 0 && into < act.recoil.blinks) {
+      return { sheet: figure.sheet, cut: cutOf(row), x, y, opacity: act.recoil.faint };
+    }
   }
   if (kind === 'hurt' && into < act.hurt.seconds && Math.floor(into / act.hurt.blink) % 2 === 0) {
     return undefined;
@@ -494,10 +525,12 @@ function pose(figure: Figure, seconds: number, still: boolean): Draw | undefined
     const { up, hold, down, size, shake } = act.swell;
     const share = into < up ? into / up : into < up + hold ? 1 : 1 - (into - up - hold) / down;
     const trembling = into >= up && into < up + hold;
+    // Growing away from the stage's edge it stands by, the act's `reach` towards where it faces.
+    const shifted = x + toward * Math.round((current?.reach ?? 0) * share);
     return {
       sheet: figure.sheet,
       cut: cutOf(row),
-      x: x + (trembling ? (Math.floor(into * 30) % 2 === 0 ? shake : -shake) : 0),
+      x: shifted + (trembling ? (Math.floor(into * 30) % 2 === 0 ? shake : -shake) : 0),
       y,
       grow: 1 + (size - 1) * share,
     };

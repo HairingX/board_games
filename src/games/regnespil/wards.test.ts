@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { drawScene } from '../../lib/scene/scene';
+import { drawScene, tile } from '../../lib/scene/scene';
+import { motionTokens } from '../../ui/motion';
 import { kindling, reveal } from './beats';
 import { lantern } from './lamp';
 import {
@@ -12,7 +13,10 @@ import {
   domeWorn,
   gooDomeLook,
   tinderSpark,
+  tinderboxAt,
   tinderboxStands,
+  heroAt,
+  slimeAt,
   wheelAt,
   wheelBox,
   wheelLook,
@@ -115,14 +119,14 @@ describe('the wards', () => {
     expect(lit.light).toBeUndefined();
     expect(lit.things.filter((thing) => litLamps.things.includes(thing))).toEqual([]);
     expect(
-      lit.things.filter((thing) => thing.sheet === 'dungeon').map(({ x, y }) => ({ x, y })),
+      lit.things.filter((thing) => thing.sheet === 'lantern').map(({ x, y }) => ({ x, y })),
     ).toEqual(lanternsAt);
     expect(lit.effects).toContain(tinderboxStands);
     expect(lit.effects.some((effect) => effect.sheet === 'glow')).toBe(false);
     // All out: dark, each glinting with an ember, only the tinderbox glowing.
     const dark = wards.lights.stage({ left: 3, raised: true }, hall, 100);
     expect(dark.light).toBe('night');
-    expect(dark.things.filter((thing) => thing.sheet === 'dungeon')).toHaveLength(
+    expect(dark.things.filter((thing) => thing.sheet === 'lantern')).toHaveLength(
       lanternsAt.length,
     );
     expect(dark.effects.some((effect) => effect.sheet === 'fire')).toBe(false);
@@ -153,8 +157,8 @@ describe('the wards', () => {
     expect(flames(1.2 - 0.35)).toBe(3);
     expect(flames(1.2 + 0.05)).toBe(2);
     expect(flames(10)).toBe(0);
-    // A right answer sends a spark from the tinderbox's flame to each lantern lit, two for a
-    // power stroke, each with a trail behind it.
+    // A right answer: the hero strikes the tinderbox standing in front of them, and it sends a
+    // spark from its flame to each lantern lit, two for a power stroke, each with a trail.
     const two = wards.lights.answer(moment, 3, 1);
     const sparks =
       two.staging.effects?.filter((effect) => effect.arc && effect.opacity === 1) ?? [];
@@ -162,10 +166,24 @@ describe('the wards', () => {
     for (const spark of sparks) {
       expect(spark.x + spark.width / 2).toBe(tinderSpark.x);
     }
-    expect(two.staging.hero?.acts?.[0]?.kind).toBe('cheer');
-    // Slow enough to follow, catching as each spark lands, the lantern drawn lit only then.
-    for (const spark of sparks) expect(spark.lasts).toBe(kindling.seconds);
-    expect(two.cues).toContainEqual({ sound: 'fire', after: kindling.seconds });
+    expect(two.staging.hero?.acts?.[0]).toEqual({ kind: 'attack', at: moment.at });
+    // The tinderbox stands where the hero's lunge reaches, so the stroke is what sends it.
+    expect(tinderboxAt.x).toBeLessThanOrEqual(heroAt.x + tile + motionTokens.act.attack.lunge);
+    expect(tinderboxAt.x + 16).toBeGreaterThan(heroAt.x + tile);
+    expect(two.cues).toContainEqual({ sound: 'clang', after: kindling.strike });
+    // Slow enough to follow, catching as each spark lands, the lantern drawn lit only then; low
+    // along the ground into each lantern's flame, never across the dog over them.
+    for (const spark of sparks) {
+      expect(spark.lasts).toBe(kindling.seconds);
+      expect(spark.at).toBe(moment.at + kindling.strike);
+      expect(spark.arc?.height).toBeLessThanOrEqual(lantern.flame.y);
+      const landsAt = spark.y + spark.height / 2 + (spark.arc?.dy ?? 0);
+      expect(landsAt).toBeGreaterThan(slimeAt.y + tile);
+    }
+    expect(two.cues).toContainEqual({
+      sound: 'fire',
+      after: kindling.strike + kindling.seconds,
+    });
     expect(two.staging.monster).toMatchObject({ sign: { sheet: 'scared' } });
     // On the stage, the lantern a spark is on its way to stands out until it lands, then
     // catches, and every flame and glow is held steady, so it is seen with motion reduced too.
@@ -175,9 +193,12 @@ describe('the wards', () => {
       hall,
       100,
     );
-    const landed = moment.at + kindling.seconds;
+    const landed = moment.at + kindling.strike + kindling.seconds;
     const relit = catching.effects.filter(
-      (effect) => effect.sheet === 'dungeon' && effect.from?.y === lantern.lit.y,
+      (effect) =>
+        effect.sheet === 'lantern' &&
+        effect.from?.x === lantern.lit.x &&
+        effect.from.y === lantern.lit.y,
     );
     expect(relit).toEqual([expect.objectContaining({ ...lanternsAt[1], at: landed })]);
     expect(

@@ -239,6 +239,7 @@
   /* How long a coin takes to turn once, lying to be picked up, and to fly up to the purse. */
   --duration-coin-spin: 600ms;
   --duration-coin-fly: 650ms;
+  --duration-coin-bob: 1100ms;
   /* A step on the map bouncing under its arrow, and treasures rising from a chest. */
   --duration-beckon: 900ms;
   --duration-rise: 500ms;
