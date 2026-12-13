@@ -781,14 +781,17 @@ function drawSign(
   };
 }
 
-/** Whether a figure's latest act by the moment is a roll, so it lies where it rolled to. */
+/**
+ * Whether a figure's latest act by the moment is a roll, so it lies where it rolled to, or a
+ * leap into a hole, so its sign rises and drops with it, never over its own face in the air.
+ */
 function rolling(figure: Figure, seconds: number): boolean {
   const begun = (figure.acts ?? []).filter((one) => one.at <= seconds);
   const latest = begun.reduce<Act | undefined>(
     (found, one) => (found && found.at > one.at ? found : one),
     undefined,
   );
-  return latest?.kind === 'roll';
+  return latest?.kind === 'roll' || latest?.kind === 'dive';
 }
 
 /**
@@ -1103,7 +1106,7 @@ export function drawScene(scene: Scene, seconds: number, still = false): Draw[] 
     }),
   ].sort((a, b) => a.foot - b.foot);
   // A sign goes with its figure: none over where one has dived or vanished, gone for good; up
-  // or down the stage only where it rolled to, never bobbing with a hop.
+  // or down the stage only where it rolled to or leapt, never bobbing with a hop.
   const signs = figures.map(({ figure, draw }) =>
     gone(figure, seconds)
       ? undefined

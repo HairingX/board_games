@@ -17,6 +17,8 @@ import {
   epilogue,
   goldEpilogue,
   goldPrologue,
+  hatRoom,
+  hatSize,
   lever,
   prologue,
   restFilm,
@@ -120,14 +122,14 @@ const canvases: readonly (readonly [number, number, number])[] = [
  * its body, about thirteen of them, is at least 40 px on every phone, never a speck in a wide
  * shot.
  */
-const leastTile = 48;
+const leastTile = 53;
 
 /**
  * The least on a phone 393 px wide or wider, as an iPhone 15, whose stage is drawn taller than
  * the stage's own shape: a tile a little larger than the narrow phones' least, as no shot there
  * shows more than `filmFraming.widest` of the stage across.
  */
-const leastTileWide = { from: 393, least: 52 } as const;
+const leastTileWide = { from: 393, least: 58 } as const;
 const leastTileOn = (across: number, density: number) =>
   across / density >= leastTileWide.from ? leastTileWide.least : leastTile;
 
@@ -445,8 +447,8 @@ const keyObjects: Readonly<
     ['the mouse', (draw) => draw.sheet === 'mouse'],
   ],
   goldEpilogue: [['the tinderbox', (draw) => draw.sheet === 'tinderboxFlame']],
-  slidBack: [['the slab', isSlab]],
-  slidBackPedlar: [['the slab', isSlab]],
+  slidBack: [['the slabs', isSlab]],
+  slidBackPedlar: [['the slabs', isSlab]],
 };
 
 /**
@@ -472,15 +474,23 @@ function closest(shots: readonly Shot[], key: (draw: Draw) => boolean, party: re
         right: corner.x + shown.width / zoom,
         bottom: corner.y + shown.height / zoom,
       };
-      for (const draw of drawScene(scene, at).filter(key)) {
-        const edges = edgesOf(draw);
-        if (!overlaps(edges, frame)) continue;
-        most = Math.max(
-          most,
-          (edges.bottom - edges.top) / (frame.bottom - frame.top),
-          (edges.right - edges.left) / (frame.right - frame.left),
-        );
-      }
+      // A thing drawn in pieces, as the two slabs side by side, is seen as the one it makes.
+      const pieces = drawScene(scene, at)
+        .filter(key)
+        .map(edgesOf)
+        .filter((edges) => overlaps(edges, frame));
+      if (pieces.length === 0) continue;
+      const edges = {
+        left: Math.min(...pieces.map((one) => one.left)),
+        top: Math.min(...pieces.map((one) => one.top)),
+        right: Math.max(...pieces.map((one) => one.right)),
+        bottom: Math.max(...pieces.map((one) => one.bottom)),
+      };
+      most = Math.max(
+        most,
+        (edges.bottom - edges.top) / (frame.bottom - frame.top),
+        (edges.right - edges.left) / (frame.right - frame.left),
+      );
     }
   }
   return most;
@@ -564,7 +574,7 @@ describe('every film', () => {
 
 describe('every film shot', () => {
   it.each(Object.keys(films))(
-    'puts no small thing, a crystal or a stone, just behind anyone in %s, where it reads as a hat',
+    'puts no small thing, a crystal or a stone, just behind anyone in %s, standing or moving, where it reads as a hat',
     (name) => {
       const found = (films[name] ?? []).flatMap((shot, index) =>
         parties.flatMap((party) => {
@@ -577,13 +587,38 @@ describe('every film shot', () => {
               right: thing.x + thing.cut.width * grown,
               bottom: thing.y + thing.cut.height * grown,
             };
-            if (Math.max(thing.cut.width, thing.cut.height) * grown > 2 * tile) return [];
+            const across = Math.max(thing.cut.width, thing.cut.height) * grown;
+            if (across > hatSize.standing) return [];
+            // Where they stand, and wherever they go in the shot, as one falling past it.
+            const moments = [
+              ...Array.from({ length: Math.round(shot.seconds * 10) + 1 }, (_, step) => step / 10),
+            ];
             return scene.figures
               .filter((figure) => {
-                const body = drawScene(alone(scene, figure), 100, true).find(
+                // Where they stand, a bush or a rock behind them.
+                const standing = drawScene(alone(scene, figure), 100, true).find(
                   (draw) => draw.sheet === figure.sheet,
                 );
-                return body !== undefined && overlaps(edgesOf(body), edges);
+                if (standing !== undefined && overlaps(edgesOf(standing), edges)) return true;
+                if (across > hatSize.passing) return false;
+                return moments.some((step) => {
+                  const body = drawScene(alone(scene, figure), 100 + step).find(
+                    (draw) => draw.sheet === figure.sheet,
+                  );
+                  if (body === undefined) return false;
+                  // Behind them, drawn before them: one in front covers them, another failing.
+                  const foot = thing.foot ?? edges.bottom;
+                  if (foot > body.y + body.cut.height) return false;
+                  // Its head, the top half of it, and a little round it.
+                  const { left, top, right, bottom } = edgesOf(body);
+                  const head = {
+                    left: left - hatRoom,
+                    top: top - hatRoom,
+                    right: right + hatRoom,
+                    bottom: (top + bottom) / 2,
+                  };
+                  return overlaps(head, edges);
+                });
               })
               .map(
                 (figure) =>
