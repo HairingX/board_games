@@ -274,6 +274,28 @@ describe('figures acting', () => {
       true,
     );
     expect(signed[1]).toMatchObject({ sheet: 'alert', x: 23 });
+    // A sign told where to stand beside the figure stands there, not over its head.
+    const beside = drawScene(
+      {
+        ...scene,
+        ground: [],
+        things: [],
+        figures: [
+          {
+            sheet: 'boss',
+            x: 0,
+            y: 40,
+            facing: 'left',
+            ...giant,
+            sign: { sheet: 'alert', at },
+            signAt: { x: -12, y: 6 },
+          },
+        ],
+      },
+      at,
+      true,
+    );
+    expect(beside[1]).toMatchObject({ sheet: 'alert', x: -12, y: 46 });
   });
 
   it('draws a figure larger by a whole number, its sign over its head, and mirrors a sheet facing the other way', () => {

@@ -105,8 +105,8 @@ export interface Monster {
 
 /**
  * How many times its size a small monster is drawn, so a child tells it apart at once: the
- * frog, the troll, the snail, the spider, the mouse, the woodlouse and the bat, whose sheets
- * hold them smaller than a hero.
+ * frog, the troll, the snail, the spider, the mouse, the woodlouse, the salamander and the bats,
+ * whose sheets hold them smaller than a hero.
  */
 export const smallSize = 2;
 
@@ -423,6 +423,7 @@ export const salamander: Monster = {
   kind: 'salamander',
   look: { calm: 'salamander', enraged: 'salamander' },
   face: { calm: salamanderFace, enraged: salamanderFace },
+  size: smallSize,
   voice: voices.crone,
   toughness: 1,
   plan: cavePlan,
@@ -474,6 +475,7 @@ export const goldBat: Monster = {
   kind: 'goldBat',
   look: { calm: 'goldBat', enraged: 'goldBat' },
   face: { calm: goldBatFace, enraged: goldBatFace },
+  size: smallSize,
   voice: voices.fairy,
   toughness: 1.5,
   plan: cavePlan,
@@ -486,8 +488,11 @@ export const goldBat: Monster = {
 /** The pack's yellow dog: two frames side by side, facing right, its nose at the front. */
 export const goldFrames: Big = { width: 21, height: 17, frames: 2, faces: 'right', front: 1 };
 
-/** How many times its size the gold dog is drawn: the biggest dog, as the tale has it. */
-export const goldDogSize = 4;
+/**
+ * How many times its size the gold dog is drawn: the biggest dog, as the tale has it, and still
+ * small enough for the fight's camera to keep the heroes large beside it and its lanterns.
+ */
+export const goldDogSize = 3;
 
 /**
  * The gold dog, the story's third dog, with eyes as big as round towers: the third chapter's

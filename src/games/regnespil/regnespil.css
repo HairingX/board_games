@@ -578,6 +578,28 @@
   opacity: 0.6;
 }
 
+/* As it takes the blow, it lights up before it greys; with reduced motion, simply grey. */
+@media (prefers-reduced-motion: no-preference) {
+  .rs-treasure[data-used='true'] {
+    animation: rs-charm-spent var(--duration-gem) ease-in;
+  }
+}
+
+@keyframes rs-charm-spent {
+  0%,
+  50% {
+    opacity: 1;
+    filter: drop-shadow(0 0 4px var(--pixel-glow)) brightness(1.4);
+    transform: scale(1.4);
+  }
+
+  100% {
+    opacity: 0.6;
+    filter: grayscale(1);
+    transform: none;
+  }
+}
+
 /* Right answers in a row: the player's weapon, lit one by one; at the third, a power stroke. */
 .rs-combo {
   position: absolute;
@@ -607,6 +629,7 @@
   width: calc(var(--px) * 13);
   height: calc(var(--px) * 13);
   padding: calc(var(--px) * 1);
+  object-fit: contain;
   image-rendering: pixelated;
   border-radius: var(--radius-sm);
 }
@@ -614,6 +637,29 @@
 .rs-combo-pip[data-lit='true'] {
   background: var(--pixel-attack-light);
   box-shadow: inset 0 -2px 0 var(--pixel-attack-dark);
+}
+
+/*
+ * A power stroke: as the hero runs, the lit weapons fly from the plate to them (to `--to-x`
+ * and `--to-y` from the stage's top right, each from `--from-right` in from it), so the stroke
+ * is plainly the plate's; with reduced motion they simply stay.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  .rs-combo[data-firing='true'] .rs-combo-pip[data-lit='true'] {
+    animation: rs-pip-fly var(--fly) ease-in forwards;
+  }
+}
+
+@keyframes rs-pip-fly {
+  0% {
+    opacity: 1;
+    transform: none;
+  }
+
+  100% {
+    opacity: 0.3;
+    transform: translate(calc(var(--to-x) + var(--from-right)), var(--to-y)) scale(0.6);
+  }
 }
 
 /* Still to come: the weapon as a dark shape. */
@@ -767,6 +813,12 @@
   pointer-events: none;
   transform: translateX(-50%);
   animation: rs-damage var(--duration-damage) ease-out forwards;
+}
+
+/* A power stroke's lives, larger and in the plate's orange, so it is plainly the plate's. */
+.rs-damage[data-power='true'] {
+  font-size: calc(var(--px) * 16);
+  color: var(--pixel-attack-light);
 }
 
 /* A life the monster got back, eating, in the colour of what is good for it. */
@@ -932,7 +984,9 @@
   font-size: var(--pixel-text-label);
   font-weight: 800;
   line-height: 1.2;
-  overflow-wrap: anywhere;
+  /* A long name on two balanced lines, broken between its words, never inside one. */
+  text-wrap: balance;
+  overflow-wrap: break-word;
   /* Room for the letters' tails under the second line, taking no more of the bar's height. */
   margin-block: calc(-1 * var(--space-1));
   padding-block: var(--space-1);
@@ -1262,7 +1316,8 @@
 
 /*
  * The game's own signs (PixelIcon.tsx), each pixel a whole --pixel-icon-cell, outlined in ink:
- * a tick green, a cross red, the bolt the light of an attack, the arrow the text's.
+ * a tick green, a cross red, the bolt the light of an attack, the arrow the text's, the heart a
+ * life's.
  */
 .rs-icon {
   flex-shrink: 0;
@@ -1288,6 +1343,10 @@
 
 .rs-icon[data-icon='bolt'] {
   color: var(--pixel-attack-light);
+}
+
+.rs-icon[data-icon='heart'] {
+  color: var(--pixel-life);
 }
 
 /* Chosen, before it shows how it went: pressed in, and ringed. */

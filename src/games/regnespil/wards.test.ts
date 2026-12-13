@@ -1,8 +1,20 @@
 import { describe, expect, it } from 'vitest';
 import { drawScene } from '../../lib/scene/scene';
 import { reveal } from './beats';
-import { clearing, fightWheel, framing, jammedWheel, shieldHeld, wheelBox } from './clearing';
-import { lampsAt, litLamps, tinderAt } from './deep';
+import {
+  clearing,
+  fightWheel,
+  framing,
+  lanternsAt,
+  notch,
+  shieldHeld,
+  tinderSpark,
+  tinderboxStands,
+  wheelAt,
+  wheelBox,
+  wheelLook,
+} from './clearing';
+import { litLamps } from './deep';
 import { sceneries } from './lands';
 import { wards } from './wards';
 
@@ -32,25 +44,28 @@ describe('the wards', () => {
     );
   });
 
-  it('jam the mill wheel with the stick until it is turned free, only where there is a wheel', () => {
+  it('jam the mill wheel with the stick, turning it a notch at each piece gone, and then free', () => {
     const mill = sceneries.mill;
-    const sheets = (left: number, raised: boolean) =>
-      wards.wheel
-        .stage({ left, raised }, mill)
-        .effects.map((effect) => [effect.sheet, effect.frames]);
-    expect(sheets(0, false)).toEqual([
-      ['mill', 1],
-      ['brightStick', 1],
-    ]);
-    expect(sheets(2, true)).toEqual([
-      ['mill', 1],
-      ['brightStick', 1],
-    ]);
-    // Freed, it turns beside the dog, low, clear of the plates at the top, and in view.
-    expect(wards.wheel.stage({ left: 0, raised: true }, mill).effects).toEqual([fightWheel]);
-    expect(fightWheel.y).toBeGreaterThan(framing.plates + 40);
+    const wheels = (state: Parameters<typeof wards.wheel.stage>[0]) =>
+      wards.wheel.stage(state, mill).effects.filter((effect) => effect.sheet === 'wheel');
+    // Before its phase and as it begins, still, the stick wedged in its spokes.
+    expect(wheels({ left: 0, raised: false })).toEqual(fightWheel(0));
+    expect(fightWheel(0)).toMatchObject([{ frames: 1, from: { x: 0, y: 0 }, ...wheelAt }]);
+    // A notch turned, and the one turning as the answer shows, then still a notch further.
+    expect(wheels({ left: 2, raised: true })).toEqual(fightWheel(1));
+    expect(fightWheel(1)[0]?.from?.x).toBe(wheelLook.notch * wheelLook.width);
+    const turning = wheels({ left: 1, raised: true, changed: 20 });
+    expect(turning).toEqual(fightWheel(2, 20));
+    expect(turning[0]).toMatchObject({ at: 20, lasts: notch, frames: wheelLook.notch });
+    expect(turning[1]).toMatchObject({ at: 20 + notch, frames: 1 });
+    // Free, it turns round and round for good, after its last notch if that was just turned.
+    expect(wheels({ left: 0, raised: true })).toEqual(fightWheel(3, undefined, true));
+    expect(fightWheel(3, undefined, true)).toMatchObject([{ frames: wheelLook.spin, at: 0 }]);
+    expect(fightWheel(3, 30, true)[1]).toMatchObject({ frames: wheelLook.spin, at: 30 + notch });
+    // It stands in front, low, clear of the plates at the top, and in view.
+    expect(wheelAt.y).toBeGreaterThan(framing.plates + 40);
     expect(wards.wheel.keep).toEqual([wheelBox]);
-    expect(jammedWheel[1]).toMatchObject({ sheet: 'brightStick', width: 5 });
+    // Where there is no wheel, nothing changes.
     expect(wards.wheel.stage({ left: 2, raised: true }, sceneries.clearing).effects).toEqual([]);
     const embers = sceneries.embers;
     expect(wards.wheel.stage({ left: 2, raised: true }, embers).effects).toEqual(embers.effects);
@@ -58,16 +73,32 @@ describe('the wards', () => {
     expect(freed.cues).toContainEqual(expect.objectContaining({ sound: 'bark' }));
   });
 
-  it('put the gold hall’s lanterns out, and light them again from the tinderbox far off', () => {
+  it('put the gold hall’s lanterns out, and light them again from the tinderbox', () => {
     const hall = sceneries.goldHall;
-    expect(wards.lights.stage({ left: 0, raised: true }, hall)).toBe(hall);
-    // All out: dark, the burning lanterns gone, each glinting with an ember.
+    // All burning, where the fight stands them, the tinderbox at the back.
+    const lit = wards.lights.stage({ left: 0, raised: true }, hall);
+    expect(lit.light).toBeUndefined();
+    expect(lit.things.filter((thing) => litLamps.things.includes(thing))).toEqual([]);
+    expect(
+      lit.things.filter((thing) => thing.sheet === 'dungeon').map(({ x, y }) => ({ x, y })),
+    ).toEqual(lanternsAt);
+    expect(lit.effects).toContain(tinderboxStands);
+    expect(lit.effects.some((effect) => effect.sheet === 'glow')).toBe(false);
+    // All out: dark, each glinting with an ember, only the tinderbox glowing.
     const dark = wards.lights.stage({ left: 3, raised: true }, hall);
     expect(dark.light).toBe('night');
-    expect(dark.things.filter((thing) => litLamps.things.includes(thing))).toEqual([]);
-    expect(dark.things.filter((thing) => thing.sheet === 'dungeon')).toHaveLength(lampsAt.length);
+    expect(dark.things.filter((thing) => thing.sheet === 'dungeon')).toHaveLength(
+      lanternsAt.length,
+    );
     expect(dark.effects.some((effect) => effect.sheet === 'fire')).toBe(false);
-    expect(wards.lights.stage({ left: 1, raised: true }, hall).light).toBe('evening');
+    expect(dark.effects.filter((effect) => effect.sheet === 'glow')).toHaveLength(1);
+    // One out: warm in the light of the two burning, each with a glow round it.
+    const one = wards.lights.stage({ left: 1, raised: true }, hall);
+    expect(one.light).toBe('evening');
+    expect(one.effects.filter((effect) => effect.sheet === 'glow')).toHaveLength(3);
+    expect(one.effects.filter((effect) => effect.sheet === 'fire').every((fire) => fire.glow)).toBe(
+      true,
+    );
     // While the dark comes, each gutters, flickering back twice, and goes out by itself.
     const scene = clearing(
       {},
@@ -87,14 +118,15 @@ describe('the wards', () => {
     expect(flames(1.2 - 0.35)).toBe(3);
     expect(flames(1.2 + 0.05)).toBe(2);
     expect(flames(10)).toBe(0);
-    // A right answer sends a spark from the tinderbox to each lantern lit, two for a power stroke.
+    // A right answer sends a spark from the tinderbox's flame to each lantern lit, two for a
+    // power stroke, each with a trail behind it.
     const two = wards.lights.answer(moment, 3, 1);
-    const sparks = two.staging.effects?.filter((effect) => effect.arc) ?? [];
+    const sparks =
+      two.staging.effects?.filter((effect) => effect.arc && effect.opacity === 1) ?? [];
     expect(sparks).toHaveLength(2);
-    expect(sparks.map((spark) => [spark.x, spark.y])).toEqual([
-      [tinderAt.x, tinderAt.y],
-      [tinderAt.x, tinderAt.y],
-    ]);
+    for (const spark of sparks) {
+      expect(spark.x + spark.width / 2).toBe(tinderSpark.x);
+    }
     expect(two.staging.hero?.acts?.[0]?.kind).toBe('cheer');
     expect(two.cues).toContainEqual({ sound: 'fire', after: reveal });
     const calm = wards.lights.answer(moment, 1, 0);

@@ -57,14 +57,17 @@ describe('a lamp', () => {
 
   it('is lit by a spark flying from a flame, with a ring of light, and puffs as it goes out', () => {
     const from = { x: 100, y: 4 };
+    // Twice its size, its middle across from the flame, shining through the dark.
     expect(lampSpark(2, at, 1.5, from)).toMatchObject({
-      x: 100,
-      y: 4,
+      x: 95,
+      y: 0,
+      size: 2,
+      glow: true,
       at: 2,
       lasts: 1.5,
       arc: { dx: -57, dy: 12, seconds: 1.5 },
     });
-    expect(lampLit(3, at)).toMatchObject({ sheet: 'ring', x: 32, y: 10, at: 3 });
+    expect(lampLit(3, at)).toMatchObject({ sheet: 'ring', x: 32, y: 22, size: 2, at: 3 });
     expect(lampPuff(4, at)).toMatchObject({ sheet: 'smoke', x: 32, y: 6, at: 4 });
   });
 });
