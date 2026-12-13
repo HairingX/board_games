@@ -1144,8 +1144,9 @@
   vertical-align: top;
 }
 
+/* As wide as the longest box's name ("Femmere"), so six names keep room for "Sofie-" on a line. */
 .yatzy-table-names {
-  width: 112px;
+  width: 104px;
 }
 
 .yatzy-table thead .avatar {
