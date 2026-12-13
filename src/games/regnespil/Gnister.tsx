@@ -18,8 +18,8 @@ import {
   fuseLeft,
   fuseSeconds,
   isOver,
-  jarFill,
   jarKey,
+  jarsOf,
   paused,
   recordAfter,
   recordKey,
@@ -47,10 +47,18 @@ import {
   enter,
   fizzled,
   fuse,
+  heroAtSpark,
+  jarArt,
+  jarFullPicture,
   jarPicture,
+  jarSparkAt,
+  jarSparkPicture,
   launched,
   lighterPictures,
   lit,
+  runY,
+  shelfArt,
+  shelfAt,
   sparksAlong,
   tunnel,
   tunnelSheets,
@@ -407,6 +415,16 @@ export function Gnister({
   const at = now();
   const left = fuseLeft(run, at) / fuseSeconds;
   const sum = together(caughtBy);
+  /**
+   * The jars the sparks fill, and how many of this game's fly into the one in front, each after
+   * the one before, all of them within the flight's time.
+   */
+  const jars = jarsOf(jar);
+  const flying = Math.min(sum, jars.inJar);
+  const { fly } = motionTokens.sparks;
+  const flyApart = Math.min(fly.apart, fly.within / Math.max(1, flying));
+  /** Where the sparks fly from: the hero's hands, where the rocket stood. */
+  const fromHero = { x: heroAtSpark(sparksAlong - 1) + 4, y: runY + 4 };
   const face = (index: number) => heroFaces[own(index).hero];
 
   const overlay = (
@@ -455,22 +473,72 @@ export function Gnister({
       )}
       {phase.kind === 'end' && (
         <div className="rs-jar-place">
+          {Array.from({ length: Math.min(jars.shelf, shelfArt.shows) }, (_, index) => (
+            <img
+              key={index}
+              src={jarFullPicture}
+              alt=""
+              className="rs-jar-shelf"
+              style={{
+                left: px(shelfAt(index).x),
+                top: px(shelfAt(index).y),
+                width: px(shelfArt.width),
+                height: px(shelfArt.height),
+              }}
+            />
+          ))}
+          {jars.shelf > shelfArt.shows && (
+            <span
+              className="rs-jar-more"
+              aria-hidden="true"
+              style={{
+                left: px(shelfAt(shelfArt.shows - 1).x),
+                top: px(shelfAt(0).y - shelfArt.height),
+              }}
+            >
+              +{formatNumber(locale, jars.shelf - shelfArt.shows)}
+            </span>
+          )}
           <span
             className="rs-jar"
             role="img"
             aria-label={s.jar(jar)}
-            style={
-              {
-                '--before': String(jarFill(jar - sum)),
-                '--after': String(jarFill(jar)),
-              } as CSSProperties
-            }
+            style={{
+              left: px(jarArt.x),
+              top: px(jarArt.y),
+              width: px(jarArt.width),
+              height: px(jarArt.height),
+            }}
           >
-            <span className="rs-jar-fill" />
             <img src={jarPicture} alt="" className="rs-jar-glass" />
+            {Array.from({ length: jars.inJar }, (_, index) => {
+              const spot = jarSparkAt(index);
+              // This game's sparks fly from the hero in at the jar's mouth, one after another.
+              const fresh = index - (jars.inJar - flying);
+              return (
+                <img
+                  key={index}
+                  src={jarSparkPicture}
+                  alt=""
+                  className="rs-jar-spark"
+                  data-fresh={fresh >= 0}
+                  style={
+                    {
+                      left: px(spot.x),
+                      top: px(spot.y),
+                      '--from-x': px(fromHero.x - jarArt.x - spot.x),
+                      '--from-y': px(fromHero.y - jarArt.y - spot.y),
+                      '--mouth-x': px(jarArt.width / 2 - 2 - spot.x),
+                      '--mouth-y': px(-spot.y - 6),
+                      '--delay': `${String(Math.max(0, fresh) * flyApart)}s`,
+                    } as CSSProperties
+                  }
+                />
+              );
+            })}
           </span>
           {players.length > 1 && (
-            <p className="rs-jar-together">
+            <p className="rs-jar-together" style={{ top: px(jarArt.y + jarArt.height + 4) }}>
               <Star />
               {s.together(sum)}
             </p>
@@ -549,12 +617,14 @@ export function Gnister({
       <div className="rs-spark-room">
         <ul className="rs-spark-lines">
           {players.map((one, index) => (
-            <li key={one.id} className="rs-spark-line" data-stamped={bests[index] === true}>
+            <li key={one.id} className="rs-spark-line">
               <img src={face(index)} alt="" className="rs-spark-face" />
               <span className="rs-spark-name">{one.name}</span>
+              {/* The star and the number seen, so each player keeps to one line; the words said. */}
               <span className="rs-spark-count">
                 <Star />
-                {s.count(caughtBy[index] as number)}
+                <span aria-hidden="true">{formatNumber(locale, caughtBy[index] as number)}</span>
+                <span className="visually-hidden">{s.count(caughtBy[index] as number)}</span>
               </span>
               {bests[index] === true && <span className="rs-spark-stamp">{s.newBest}</span>}
             </li>

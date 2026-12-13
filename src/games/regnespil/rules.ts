@@ -325,7 +325,7 @@ export const cards: Readonly<Record<Section, readonly Card[]>> = {
       led: difficulties,
     },
     { rule: 'easier', pictures: [{ drawn: 'easier' }] },
-    { rule: 'jar', pictures: [image(jarPicture, 3)] },
+    { rule: 'jar', pictures: [image(jarPicture)] },
   ],
 };
 

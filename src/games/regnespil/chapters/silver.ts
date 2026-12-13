@@ -39,7 +39,7 @@ export const silverChapter: Chapter = {
       next: ['bæk', 'huler', 'gåde'],
     },
     huler: { kind: 'fight', foe: 'mole', toughness: 2, x: 22, y: 330, next: ['kiste'] },
-    kiste: { kind: 'chest', x: 22, y: 292, next: ['krystaller'] },
+    kiste: { kind: 'chest', x: 22, y: 280, next: ['krystaller'] },
     gåde: {
       kind: 'unknown',
       foes: ['bat', 'mole', 'snail'],

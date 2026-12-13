@@ -45,10 +45,11 @@ interface Props<Id extends string> {
 export const chosenFor = 1.4;
 
 /**
- * The one way the game offers "pick one of these" (the chest's treasures, and later the crystal
- * rock and the chapter's take-home): the chooser's face on top, the choices rising as a column of
- * full-width rows (the picture, what it does as pictures, its name and one line, so a name never
- * breaks), one picked and changeable, ringed and ticked, and the big button that takes it.
+ * The one way the game offers "pick one of these" (the chest's treasures, the crystal rock and
+ * the chapter's take-home): the chooser's face on top, the choices rising as a column of
+ * full-width rows (the picture with what it does as pictures under it, for a child, then its
+ * name and one line for a grown-up, so a name never breaks), one picked and changeable, ringed
+ * and ticked, and the big button that takes it.
  */
 export function ChooseOne<Id extends string>({
   title,
@@ -104,11 +105,14 @@ export function ChooseOne<Id extends string>({
                 void sound.effect(sounds.choose.url, sounds.choose.gain);
               }}
             >
-              <img src={choice.picture} alt="" className="rs-choice-picture" />
-              <span className="rs-choice-name">{choice.name}</span>
-              <span className="rs-choice-shows" aria-hidden="true">
-                {choice.shows}
+              {/* The picture and, under it, what it does as pictures: what a child reads. */}
+              <span className="rs-choice-look">
+                <img src={choice.picture} alt="" className="rs-choice-picture" />
+                <span className="rs-choice-shows" aria-hidden="true">
+                  {choice.shows}
+                </span>
               </span>
+              <span className="rs-choice-name">{choice.name}</span>
               <span className="rs-choice-line">{choice.line}</span>
               <PixelIcon icon="right" className="rs-choice-tick" />
             </button>

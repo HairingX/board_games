@@ -227,6 +227,10 @@ describe('Fight', () => {
     expect(coins[0]).toHaveAttribute('data-taken', 'true');
     expect(screen.getByRole('img', { name: 'Milles pung: 1 mønt' })).toBeInTheDocument();
     expect(played()).toContainEqual([sounds.coin.url, sounds.coin.gain, 0]);
+    // A new fight is played again, the arrow going round, as the chapter is from its end.
+    expect(
+      screen.getByRole('button', { name: 'Ny kamp' }).querySelector('[data-icon="again"]'),
+    ).toBeInTheDocument();
     click('Ny kamp');
     expect(screen.queryByRole('button', { name: 'Saml mønten op' })).not.toBeInTheDocument();
     expect(lives(2)).toBeInTheDocument();

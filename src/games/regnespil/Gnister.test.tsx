@@ -248,11 +248,18 @@ describe('Gnister', () => {
     expect(screen.getByText('Ny rekord!')).toBeInTheDocument();
     click('Videre');
     // The end: everyone in seat order, and the jar the players fill together.
+    // One line each: the sparks as a star and a number, said in words.
     expect(screen.getAllByRole('listitem').map((line) => line.textContent)).toEqual([
-      'Far1 gnistNy rekord!',
-      'Mille1 gnistNy rekord!',
+      'Far11 gnistNy rekord!',
+      'Mille11 gnistNy rekord!',
     ]);
     expect(screen.getByRole('img', { name: '102 gnister i krukken' })).toBeInTheDocument();
+    // Every spark in the jar is seen: two jars filled stand beside it, and the two in it are this
+    // game's, flying in from the hero.
+    const sparks = [...document.querySelectorAll('.rs-jar-spark')];
+    expect(sparks.map((spark) => spark.getAttribute('data-fresh'))).toEqual(['true', 'true']);
+    expect(document.querySelectorAll('.rs-jar-shelf')).toHaveLength(2);
+    expect(document.querySelector('.rs-jar-more')).not.toBeInTheDocument();
     expect(screen.getByText('Sammen: 2')).toBeInTheDocument();
     expect(await saved(recordOf(mille))).toEqual({ best: { 1: 1 }, total: 1 });
     click('Løb igen');
@@ -262,6 +269,7 @@ describe('Gnister', () => {
 
   it('counts quietly against the best when it is not beaten, and says nothing of none', async () => {
     await saves.write(recordOf(far), { best: { 7: 12 }, total: 40 });
+    await saves.write(jarAlone, 230);
     const { played, effect } = await open();
     await light();
     await pass(fuseSeconds);
@@ -271,7 +279,14 @@ describe('Gnister', () => {
     expect(screen.queryByText('Ny rekord!')).not.toBeInTheDocument();
     expect(played()).toEqual([]);
     click('Videre');
-    expect(screen.getByRole('listitem')).toHaveTextContent('Far0 gnister');
+    expect(screen.getByRole('listitem')).toHaveTextContent('Far00 gnister');
+    // No spark flies this time: the thirty in the jar lie there, three of the four jars filled
+    // stand beside it, and the fourth is counted.
+    const sparks = [...document.querySelectorAll('.rs-jar-spark')];
+    expect(sparks).toHaveLength(30);
+    expect(sparks.filter((spark) => spark.getAttribute('data-fresh') === 'true')).toHaveLength(0);
+    expect(document.querySelectorAll('.rs-jar-shelf')).toHaveLength(3);
+    expect(document.querySelector('.rs-jar-more')).toHaveTextContent('+1');
     // Played alone, the jar is not shared out.
     expect(screen.queryByText(/Sammen/)).not.toBeInTheDocument();
     click('Løb igen');

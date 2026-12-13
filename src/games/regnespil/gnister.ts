@@ -194,14 +194,24 @@ export function jarKey(saveKey: string, players: readonly Profile[]): string {
   return `${saveKey}/gnister/krukke/${groupKey(players)}`;
 }
 
-/** How many sparks the jar holds when full; it fills toward it, and stays full after. */
-export const jarHolds = 300;
+/**
+ * How many sparks a jar holds, each seen in it as a spark of its own; a full jar goes on the
+ * shelf beside it, and the next is begun.
+ */
+export const jarHolds = 50;
 
 /** The sparks in a jar as saved: a count, or none. */
 export const reviveJar = (saved: unknown): number => (isCount(saved) ? saved : 0);
 
-/** How full the jar is with this many sparks, from nought to one. */
-export const jarFill = (sparks: number): number => Math.min(1, sparks / jarHolds);
+/**
+ * The jars the players' sparks fill, from the count of all of them: how many stand full on the
+ * shelf, and how many sparks are in the jar in front, the one filled last; a jar just filled
+ * stays in front, full, until the next spark begins another.
+ */
+export function jarsOf(sparks: number): { shelf: number; inJar: number } {
+  const shelf = sparks === 0 ? 0 : Math.floor((sparks - 1) / jarHolds);
+  return { shelf, inJar: sparks - shelf * jarHolds };
+}
 
 /** The players' sparks together, for the runs made. */
 export const together = (sparks: readonly number[]): number =>

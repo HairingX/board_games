@@ -3,11 +3,11 @@ import './regnespil.css';
 
 /*
  * The game's few signs drawn as pixel art in the Ninja Adventure pack's style, as the pack has
- * none of its own: a tick, a cross, an arrow, a bolt, the rule book's question mark and a heart
- * for trying again with every heart, each a
- * flat colour outlined in the pack's ink. The question mark is the help's alone, never the
- * pack's "?" balloon, which is the unknown road's. Text glyphs such as ✓ and ⚡ are drawn by each phone's own fonts, ⚡ as a colour
- * emoji on an iPhone, so they never match the art.
+ * none of its own: a tick, a cross, an arrow, a bolt, the rule book's question mark, a lock, an
+ * arrow going round to play again, and a heart for trying again with every heart, each a flat
+ * colour outlined in the pack's ink. The question mark is the help's alone, never the pack's "?"
+ * balloon, which is the unknown road's. Text glyphs such as ✓, ⚡ and 🔒 are drawn by each phone's
+ * own fonts, ⚡ and 🔒 as colour emoji on an iPhone, so they never match the art.
  */
 
 /** Each sign's pixels, row by row: `o` is its colour, `.` nothing; its outline is worked out. */
@@ -17,6 +17,17 @@ export const pixelIcons = {
   to: ['....o..', '....oo.', 'ooooooo', '....oo.', '....o..'],
   bolt: ['...ooo', '..ooo.', '.ooo..', 'oooooo', '...oo.', '..oo..', '.oo...', '.o....'],
   ask: ['.oooo.', 'oo..oo', '....oo', '...oo.', '..oo..', '..oo..', '......', '..oo..'],
+  lock: ['..ooo..', '.o...o.', '.o...o.', 'ooooooo', 'ooo.ooo', 'ooo.ooo', 'ooooooo'],
+  again: [
+    '..oooo.o',
+    '.oo...oo',
+    'oo...ooo',
+    'o.......',
+    'o......o',
+    'oo....oo',
+    '.oo..oo.',
+    '..oooo..',
+  ],
   heart: ['.oo.oo.', 'ooooooo', 'ooooooo', '.ooooo.', '..ooo..', '...o...'],
 } as const satisfies Record<string, readonly string[]>;
 

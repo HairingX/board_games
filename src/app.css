@@ -240,9 +240,9 @@
   /* A step on the map bouncing under its arrow, and treasures rising from a chest. */
   --duration-beckon: 900ms;
   --duration-rise: 500ms;
-  /* Gnister: the fuse's flame flickering, and the jar filling with the game's sparks. */
+  /* Gnister: the fuse's flame flickering, and each of the game's sparks flying into the jar. */
   --duration-flicker: 300ms;
-  --duration-fill: 1400ms;
+  --duration-spark-fly: 700ms;
   /*
    * The hand pointing the way the first time: how long it waits for a tap before it comes,
    * going to and fro under the three answers, and tapping at a chest or the dog; and the puff

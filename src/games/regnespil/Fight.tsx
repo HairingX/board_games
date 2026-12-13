@@ -1521,7 +1521,7 @@ export function Fight({
               </button>
             ) : (
               <button type="button" className="rs-button" onClick={restart}>
-                <PixelIcon icon={shown.outcome === 'won' ? 'to' : 'heart'} />
+                <PixelIcon icon={shown.outcome === 'won' ? 'again' : 'heart'} />
                 {shown.outcome === 'won' ? t.again : t.tryAgain}
               </button>
             )}

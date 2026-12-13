@@ -1,9 +1,8 @@
 import flint from '../../../assets/ninja-adventure/Items/Resource/Rock.png';
 import flame from '../../../assets/ninja-adventure/FX/Particle/Fire.png';
-import jar from '../../../assets/ninja-adventure/Items/Potion/EmptyPot.png';
 import type { Effect, Scene, Thing } from '../../lib/scene/scene';
 import { motionTokens } from '../../ui/motion';
-import { clearingSheets, fireworks, type Doing } from './clearing';
+import { clearingSheets, type Doing } from './clearing';
 import { dogs } from './companions';
 import { forest } from './forest';
 import { placeSheets, sceneries } from './lands';
@@ -11,6 +10,9 @@ import { heroSheets, type Hero } from './heroes';
 import type { Lighter } from './gnister';
 import rocket from './rocket.png';
 import tinderbox from './drawn/tinderbox-still.png';
+import jar from './drawn/jar.png';
+import jarFull from './drawn/jar-full.png';
+import spark from './drawn/spark.png';
 
 /*
  * Gnister's spark tunnel, under the hollow tree: drawn once from the cave land's places (its
@@ -39,8 +41,47 @@ export const tunnelSheets = {
   rocket,
 } as const;
 
-/** The jar the players fill with sparks together, drawn large at the end of a game. */
+/**
+ * The jar the players fill with sparks together, drawn large at the end of a game: our own glass
+ * jar in the pack's colours (its empty pot's), big enough for each spark to be seen in it, a
+ * small full jar for each one filled before, on the shelf beside it, and the spark as it lies in
+ * the jar, the tunnel's star small.
+ */
 export const jarPicture = jar;
+export const jarFullPicture = jarFull;
+export const jarSparkPicture = spark;
+
+/**
+ * Where the jar stands in the tunnel at the end, in the stage's pixels, and its size; where its
+ * sparks lie, a spark's size and how far apart; where the jars filled before stand, their size,
+ * and how many are drawn, the rest counted.
+ */
+export const jarArt = { x: 56, y: 26, width: 48, height: 60 } as const;
+const jarSpark = { size: 5, floor: 52, left: 4 } as const;
+export const shelfArt = { width: 12, height: 16, apart: 14, shows: 3 } as const;
+
+/**
+ * Where the `index`th spark lies in the jar, from its top left corner, in its pixels: from the
+ * bottom up, eight to a row and seven in the rows between, lying in the gaps of the row under
+ * them, so the jar fills as a heap of stars.
+ */
+export function jarSparkAt(index: number): { x: number; y: number } {
+  const pair = Math.floor(index / 15);
+  const inPair = index % 15;
+  const between = inPair >= 8;
+  const row = pair * 2 + (between ? 1 : 0);
+  const column = between ? inPair - 8 : inPair;
+  return {
+    x: jarSpark.left + column * jarSpark.size + (between ? Math.ceil(jarSpark.size / 2) : 0),
+    y: jarSpark.floor - row * jarSpark.size,
+  };
+}
+
+/** Where the `index`th jar filled before stands, from the jar's left, on the floor beside it. */
+export const shelfAt = (index: number): { x: number; y: number } => ({
+  x: jarArt.x - (index + 1) * shelfArt.apart,
+  y: jarArt.y + jarArt.height - shelfArt.height,
+});
 
 /** What lights the fuse, as drawn: flint, or the tinderbox, the films' box with its flame. */
 export const lighterPictures: Readonly<Record<Lighter, string>> = { flint, tinderbox };
@@ -74,9 +115,6 @@ export const rocketAt = { x: 134, y: 68, width: 9, height: 22, size: 2 };
 
 /** The fuse along the floor: from where it is lit to the rocket's stick, at this height. */
 export const fuse = { from: 12, to: rocketAt.x + 4, y: 88 };
-
-/** How far the rocket flies up, in pixels, before it bursts: to just under the tunnel's top. */
-const rocketRise = 30;
 
 /** Whether a thing leaves the run clear: wholly behind it, or wholly before it, under the fuse. */
 const clear = (thing: Thing) => thing.y + thing.cut.height <= runY - 8 || thing.y >= fuse.y + 8;
@@ -295,11 +333,50 @@ export function lit(
 }
 
 /**
- * The rocket going up at `at` from its stick, and bursting over the tunnel as fireworks a
- * while; the hero cheering all the while.
+ * Where the rocket bursts, over the middle of the tunnel, and where the fireworks after it burst,
+ * each twice its size, so they are large and plain: a ring of sparks or a sparkle of stars,
+ * their middles in the stage's pixels, each wholly on the stage.
+ */
+const burstAt = { x: 96, y: 36 } as const;
+const bursts = [
+  { sheet: 'sparkle', x: 44, y: 46 },
+  { sheet: 'ring', x: 118, y: 40 },
+  { sheet: 'ring', x: 62, y: 34 },
+  { sheet: 'sparkle', x: 104, y: 48 },
+] as const;
+
+/** A burst twice its size, its middle at `x`, `y`, from `at`, over and over if `every` says. */
+function burst(
+  sheet: 'ring' | 'sparkle',
+  middle: { x: number; y: number },
+  at: number,
+  more: Partial<Effect> = {},
+): Effect {
+  // Drawn twice its size about its foot, a burst's middle is where its top was.
+  const { width, height, frames } =
+    sheet === 'ring' ? { width: 32, height: 32, frames: 6 } : { width: 30, height: 35, frames: 9 };
+  return {
+    sheet,
+    width,
+    height,
+    frames,
+    size: 2,
+    x: middle.x - width / 2,
+    y: middle.y,
+    at,
+    ...more,
+  };
+}
+
+/**
+ * The rocket going up at `at` from its stick to over the middle of the tunnel, and bursting there
+ * large in a ring and a sparkle at once, then fireworks over the tunnel a while, each large; the
+ * hero cheering all the while.
  */
 export function launched(at: number): { hero: Doing; effects: readonly Effect[] } {
   const { launch, fireworks: lasts } = motionTokens.sparks;
+  const top = rocketAt.y + rocketAt.height * (1 - rocketAt.size);
+  const every = lasts / 3;
   return {
     hero: { acts: [{ kind: 'cheer', at: at + launch, repeat: 1.2 }] },
     effects: [
@@ -314,19 +391,21 @@ export function launched(at: number): { hero: Doing; effects: readonly Effect[] 
         y: rocketAt.y,
         at,
         lasts: launch,
-        arc: { dx: 0, dy: -rocketRise, height: 0, seconds: launch },
+        arc: {
+          dx: burstAt.x - (rocketAt.x + rocketAt.width / 2),
+          dy: burstAt.y - top,
+          height: 0,
+          seconds: launch,
+        },
       },
-      // It bursts where it flew to, and then the fireworks go on over the tunnel.
-      {
-        sheet: 'sparkle',
-        width: 30,
-        height: 35,
-        frames: 9,
-        x: rocketAt.x + 4 - 15,
-        y: rocketAt.y + rocketAt.height * (1 - rocketAt.size) - rocketRise - 6,
-        at: at + launch,
-      },
-      ...fireworks(at + launch, lasts, 1.2),
+      burst('ring', burstAt, at + launch),
+      burst('sparkle', burstAt, at + launch),
+      ...bursts.map((one, index) =>
+        burst(one.sheet, one, at + launch + every / 2 + (index * every) / bursts.length, {
+          lasts: lasts - every / 2,
+          repeat: every,
+        }),
+      ),
     ],
   };
 }
