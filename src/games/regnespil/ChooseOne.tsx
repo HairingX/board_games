@@ -51,7 +51,8 @@ interface Props<Id extends string> {
   /** Shown small between the heading and the choices, as the crystal coming into a full belt. */
   lead?: ReactNode;
   /**
-   * What the choices came out of, beside the heading, as the chest opened or the rock cracked.
+   * What the choices came out of, beside the heading, as the chest opened or the rock cracked;
+   * the part of it marked `data-from` is what stood where `risen` measured it, if not all of it.
    */
   from?: ReactNode;
   /**
@@ -60,7 +61,7 @@ interface Props<Id extends string> {
    * flies from where it hovered down into its row, all at once, the rows showing as they land.
    */
   risen?: Risen | undefined;
-  /** Whether a hand goes up and down over the rows until one is picked, the first time. */
+  /** Whether a hand taps each row's picture in turn until one is picked, the first time. */
   hand?: boolean;
   sound?: SoundEngine;
 }
@@ -164,7 +165,9 @@ export function ChooseOne<Id extends string>({
     const out = source.current;
     if (!whole || !out || !risen) return;
     const corner = whole.getBoundingClientRect();
-    const place = out.getBoundingClientRect();
+    // What stood where it was measured, as the chest without the ground it stands on, so it
+    // glides at the very size it had there; or the whole of it.
+    const place = (out.querySelector('[data-from]') ?? out).getBoundingClientRect();
     const was = middleOf(risen.source);
     const now = middleOf(place);
     setGlide({ x: was.x - now.x, y: was.y - now.y, scale: risen.source.width / place.width });
@@ -242,7 +245,15 @@ export function ChooseOne<Id extends string>({
           data-picked={picked !== undefined}
         >
           {choices.map((choice, index) => (
-            <li key={choice.id} style={{ '--index': String(index) } as CSSProperties}>
+            <li
+              key={choice.id}
+              style={
+                {
+                  '--index': String(index),
+                  '--picture-side': `${String(wholeSide(choice.size))}px`,
+                } as CSSProperties
+              }
+            >
               <button
                 type="button"
                 className="rs-choice"
@@ -273,11 +284,20 @@ export function ChooseOne<Id extends string>({
                 <span className="rs-choice-line">{choice.line}</span>
                 <PixelIcon icon="right" className="rs-choice-tick" />
               </button>
+              {/*
+               * The first time, until one is picked, a hand on each row's picture in turn, as
+               * the picture hops, so it shows where to tap, not what; on the first, with motion
+               * reduced.
+               */}
+              {hand && picked === undefined && (
+                <span className="rs-choose-hand-wait">
+                  <Hand className="rs-choose-hand" />
+                </span>
+              )}
             </li>
           ))}
         </ul>
         {more && <PixelIcon icon="more" className="rs-more" />}
-        {hand && picked === undefined && <Hand className="rs-choose-hand" />}
       </div>
       {/*
        * Each picture flying from where it hovered over what they came out of down into its row,

@@ -29,7 +29,7 @@ import mushroom from '../../../assets/ninja-adventure/Actor/Monster/Mushroom/mus
 import frog from '../../../assets/ninja-adventure/Actor/Animal/Frog/SpriteSheet.png';
 import boar from '../../../assets/ninja-adventure/Actor/Animal/WildBoar/SpriteSheetGray.png';
 import troll from '../../../assets/ninja-adventure/Actor/Monster/Cyclope/SpriteSheet.png';
-import snail from '../../../assets/ninja-adventure/Actor/Monster/Mollusc/Mollusc.png';
+import snail from './drawn/snail.png';
 import spider from '../../../assets/ninja-adventure/Actor/Monster/SpiderRed/SpriteSheet.png';
 import pillar from '../../../assets/ninja-adventure/FX/Elemental/WaterPillar/SpriteSheet.png';
 import thorn from '../../../assets/ninja-adventure/FX/Projectile/PlantSpike.png';
@@ -1210,18 +1210,18 @@ export const shieldUp = (at: number): Effect => ({
 /** How long a shield or a charm glows about a figure, in seconds, so it is seen. */
 export const glowing = 0.8;
 
-/** How large our golden shield bubble is drawn, in pixels, round what it shields. */
+/** How large our pale shield bubble is drawn, in pixels, round what it shields. */
 export const bubbleSize = 36;
 
 /**
- * How the golden shield bubble rises against a blow: `before` seconds before the blow meets it,
+ * How the pale shield bubble rises against a blow: `before` seconds before the blow meets it,
  * so it is seen there as the blow comes, and gone `glowing` seconds later, so it never hides
  * the one it shielded for long.
  */
 export const shielding = { before: 0.15 } as const;
 
 /**
- * Our own golden shield bubble round a figure (`place` its top left, `width` across), rising a
+ * Our own pale shield bubble round a figure (`place` its top left, `width` across), rising a
  * moment before a blow meets it at `at` and glowing for `glowing` seconds, so the blow is
  * plainly seen to bounce off it, never a flash; where it is, as the figure stands still.
  */
@@ -1244,7 +1244,7 @@ const shieldBubble = (
 ];
 
 /**
- * Our golden shield bubble round the hero as a charm turns a blow aside, where the blow meets
+ * Our pale shield bubble round the hero as a charm turns a blow aside, where the blow meets
  * them: at home, or `out` pixels on where they ran.
  */
 export const charmGlow = (at: number, out = 0): readonly Effect[] =>
@@ -1278,7 +1278,7 @@ export const friendAt = companionsAt(heroAt).friend;
 
 /**
  * The friend dog taking a blow for the hero at `at`, where it has run to (`spot`, from where it
- * stands): the golden shield bubble round it, as round a hero the charm guards.
+ * stands): the pale shield bubble round it, as round a hero the charm guards.
  */
 export const dogGuard = (at: number, spot: { x: number; y: number }): readonly Effect[] =>
   shieldBubble(

@@ -298,9 +298,28 @@ describe('the map', () => {
 
   it('fades every other monster away, and what of the land stands on any of them, as they meet', () => {
     const walk = { to: 'blomster', at: 5, lasts: 1 };
+    // Standing, or setting out for a chest, everything stands.
+    const still = mapScene(atFork, ['Knight']);
+    expect(still.figures.some((figure) => figure.fades !== undefined)).toBe(false);
+    expect(still.effects?.some((effect) => effect.fades !== undefined)).toBe(false);
+    const chest = Object.entries(steps).find(([, step]) => step.kind === 'chest')?.[0] as string;
+    const toChest = mapScene(atFork, ['Knight'], { to: chest, at: 5, lasts: 1 });
+    expect(toChest.figures.some((figure) => figure.fades !== undefined)).toBe(false);
+    expect(toChest.things.some((thing) => thing.fades !== undefined)).toBe(false);
+    // Setting out to meet a monster, every other step's monster, chest, fire, flag and "?" fades
+    // away as they go, so none stands by the one they meet or half cut at the camera's edge.
     const quiet = mapScene(atFork, ['Knight'], walk);
-    expect(quiet.figures.some((figure) => figure.fades !== undefined)).toBe(false);
-    expect(quiet.things.some((thing) => thing.fades !== undefined)).toBe(false);
+    const setOut = { at: 5, seconds: motionTokens.meet.away };
+    expect(quiet.figures.filter((figure) => figure.fades !== undefined).length).toBeGreaterThan(2);
+    const stepThings = quiet.things.filter((thing) => thing.fades !== undefined);
+    expect(stepThings.length).toBeGreaterThan(0);
+    for (const thing of stepThings) expect(thing.fades).toEqual(setOut);
+    const flags = quiet.effects?.filter((effect) => effect.sheet === 'flag') ?? [];
+    expect(flags.length).toBeGreaterThan(0);
+    for (const flag of flags) expect(flag.fades).toEqual(setOut);
+    expect(drawScene(quiet, 5 + motionTokens.meet.away).some((draw) => draw.sheet === 'flag')).toBe(
+      false,
+    );
     const scene = mapScene(atFork, ['Knight'], walk, undefined, [], { at: 7 });
     const step = steps.blomster as Extract<Step, { foe: unknown }>;
     const body = bodyOf(step);
@@ -314,17 +333,17 @@ describe('the map', () => {
     expect(others.length).toBeGreaterThan(2);
     const fading = { at: 7, seconds: motionTokens.meet.away };
     for (const figure of others) {
-      // Never a see-through ghost: whole until the camera closes in, then gone.
-      expect(figure.fades).toEqual(fading);
+      // Never a see-through ghost: whole until they set out, then gone.
+      expect(figure.fades).toEqual(setOut);
       expect(figure.opacity).toBeUndefined();
       expect(figure.shadow).toBeUndefined();
     }
     const shown = (at: number) =>
       drawScene(scene, at).filter((draw) => draw.sheet === 'snake' || draw.sheet === 'boar');
-    expect(shown(7).length).toBeGreaterThan(0);
-    // Gone quickly as the camera sets out, long before it has closed in.
+    expect(shown(5).length).toBeGreaterThan(0);
+    // Gone quickly, long before the camera has closed in.
     expect(motionTokens.meet.away).toBeLessThanOrEqual(motionTokens.meet.closing / 3);
-    expect(shown(7 + motionTokens.meet.away)).toEqual([]);
+    expect(shown(5 + motionTokens.meet.away)).toEqual([]);
     // What of the land stands on the leader, the dog or the monster fades away with them; the
     // rest stands whole.
     const party = meetingAt(step, 1);
@@ -341,7 +360,11 @@ describe('the map', () => {
           thing.y < spot.y + spot.height &&
           thing.y + thing.cut.height > spot.y,
       );
-    const land = scene.things.filter((thing) => quiet.things.some((was) => was.cut === thing.cut));
+    const land = scene.things
+      .filter((thing) =>
+        still.things.some((was) => was.cut === thing.cut && was.x === thing.x && was.y === thing.y),
+      )
+      .filter((thing) => thing.fades?.at !== setOut.at);
     expect(land.filter(on).length).toBeGreaterThan(0);
     for (const thing of land.filter(on)) expect(thing.fades).toEqual(fading);
     for (const thing of scene.things) expect(thing.opacity ?? 1).not.toBeLessThan(emptied.opacity);
@@ -418,10 +441,11 @@ describe('the map', () => {
     const dino = scene.figures.at(-4);
     const samurai = scene.figures.at(-1);
     // Meeting a monster from its left, the hamster at the leader's feet, a little away from it;
-    // the third hero a row behind, a little further away, the dino at their feet.
+    // the third hero a row behind, a little further away, the dino at their feet, as wide as
+    // it is drawn (22 pixels, its feet on their ground).
     expect(hamster).toMatchObject({ x: lead.x + 0 - 3, y: lead.y + 12 + 1, facing: 'right' });
     expect(samurai).toMatchObject({ x: lead.x - 6, y: lead.y + 28 });
-    expect(dino).toMatchObject({ x: lead.x - 6 - 3, y: lead.y + 28 + 12, facing: 'right' });
+    expect(dino).toMatchObject({ x: lead.x - 6 - 3 - 3, y: lead.y + 28 + 12 - 2, facing: 'right' });
     // Setting out from where they stood, with their heroes.
     const before = mapScene(atFork, ['Knight', 'Monkey', 'Samurai'], undefined, undefined, [
       'hamster',

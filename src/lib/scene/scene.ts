@@ -219,6 +219,8 @@ export interface Effect {
   cycle?: number;
   /** How much it shows, from 0 to 1, if it is to let what is behind it through, as light. */
   opacity?: number;
+  /** When it fades away, gone for good, as a campfire's flames as the map's heroes meet a foe. */
+  fades?: Fading;
   /** Quarter turns about its middle, clockwise, as an arrow pointing where it flies. */
   turn?: number;
   /** How many times its size it is drawn, about its feet, a whole number, as a big flame. */
@@ -728,11 +730,13 @@ function gone(figure: Figure, seconds: number): boolean {
   );
 }
 
-/** An effect's frame at the moment, while it plays. */
-function drawEffect(effect: Effect, seconds: number): Draw | undefined {
+/** An effect's frame at the moment, while it plays, and until it has faded away, if it does. */
+function drawEffect(effect: Effect, seconds: number, still = false): Draw | undefined {
   const { framesPerSecond, flight } = motionTokens.effect;
   const begun = since(seconds, effect.at);
   if (begun < 0 || (effect.lasts !== undefined && begun >= effect.lasts)) return undefined;
+  const shows = fadedBy(effect.fades, seconds, still);
+  if (shows === 0) return undefined;
   // A cycling effect begins all over again, every cycle.
   const into = effect.cycle === undefined ? begun : begun % effect.cycle;
   // Played once, once every `repeat` seconds, or over and over while it lasts or cycles.
@@ -764,7 +768,9 @@ function drawEffect(effect: Effect, seconds: number): Draw | undefined {
     x,
     y,
     ...(effect.size === undefined ? {} : { grow: effect.size }),
-    ...(effect.opacity === undefined ? {} : { opacity: effect.opacity }),
+    ...(effect.opacity === undefined && shows === 1
+      ? {}
+      : { opacity: (effect.opacity ?? 1) * shows }),
     ...(effect.turn === undefined ? {} : { turn: effect.turn }),
     ...(effect.flip === true ? { flip: true } : {}),
     ...(effect.glow === true ? { glow: true } : {}),
@@ -984,7 +990,7 @@ export function drawScene(scene: Scene, seconds: number, still = false): Draw[] 
   const standing = [
     ...effects
       .filter((effect): effect is Effect & { foot: number } => effect.foot !== undefined)
-      .map((effect) => ({ draw: drawEffect(effect, seconds), foot: effect.foot })),
+      .map((effect) => ({ draw: drawEffect(effect, seconds, still), foot: effect.foot })),
     ...scene.things.map((thing) => {
       const shows = fadedBy(thing.fades, seconds, still);
       const drawn = thing.size === undefined ? thing : { ...thing, grow: thing.size };
@@ -1026,7 +1032,7 @@ export function drawScene(scene: Scene, seconds: number, still = false): Draw[] 
     scene.signsShine === true ? signs.map((sign) => sign && { ...sign, glow: true }) : signs;
   const over = effects
     .filter((effect) => effect.foot === undefined)
-    .map((effect) => drawEffect(effect, seconds));
+    .map((effect) => drawEffect(effect, seconds, still));
   return [
     ...ground,
     ...[...standing.map(({ draw }) => draw), ...shown, ...over].filter(

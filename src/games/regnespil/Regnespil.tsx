@@ -341,6 +341,7 @@ export default function Regnespil({ players, saveKey, place, go }: GameProps) {
   const theirs = settings[choosing] as PlayerSettings;
   const chooser = {
     name: (players[choosing] as Profile).name,
+    hero: theirs.hero,
     face: heroFaces[theirs.hero],
     weapon: theirs.weapon,
   };

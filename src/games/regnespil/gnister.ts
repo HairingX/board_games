@@ -109,9 +109,11 @@ export function isOver(run: Run, now: number): boolean {
 
 /**
  * The least fuse left, in seconds, for another sum to come after an answer: with less, the run
- * ends there, as no child could answer it in time, so a sum never shows as the rocket goes up.
+ * ends there, as no child could answer it in time, so a sum never shows as the rocket goes up,
+ * and none comes with the flame already at the rocket's foot: with four seconds left, the flame
+ * stands clear of the rocket, the last of the cord between them.
  */
-export const leastToAnswer = 2;
+export const leastToAnswer = 4;
 
 /** Whether the run ends once an answer has shown: over, or too little fuse left for a sum. */
 export function endsAfter(run: Run, now: number): boolean {
