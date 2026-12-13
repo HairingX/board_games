@@ -18,6 +18,7 @@ import {
   nuzzling,
   nuzzleAt,
   restsAfter,
+  rested,
   tumbling,
   eating,
   guarding,
@@ -429,6 +430,8 @@ describe('the fight’s beats', () => {
       moved: nuzzleAt,
       acts: [
         { kind: 'step', at: there, from: { x: -nuzzleAt.x, y: -nuzzleAt.y }, lasts: nuzzling.walk },
+        // It turns to the hero lying behind it, never to the monster.
+        { kind: 'turn', at: there + nuzzling.walk, facing: 'left' },
         { kind: 'cheer', at: there + nuzzling.walk, repeat: nuzzling.every },
       ],
       sign: { sheet: 'worried', at: there },
@@ -750,6 +753,12 @@ describe('the fight’s beats', () => {
     const resting = aftermath({ ...startFight(2), health: 0, outcome: 'lost' }, 5, [], 108);
     expect(resting.hero).toMatchObject({ acts: [{ kind: 'lie' }], sign: { sheet: 'sleepy' } });
     expect(resting.companions?.friend).toMatchObject({ sign: { sheet: 'worried', at: 5 } });
+    // Those waiting sit down to rest too, and get up again with the hero.
+    const together = aftermath({ ...startFight(2), health: 0, outcome: 'lost' }, 5, ['bo'], 108);
+    expect(together.bench?.bo?.acts).toEqual([{ kind: 'sit', at: Number.NEGATIVE_INFINITY }]);
+    const up = rested(9, ['bo']);
+    expect(up.staging.bench?.bo?.acts?.map((act) => act.kind)).toEqual(['sit', 'cheer']);
+    expect(up.staging.hero?.acts?.[0]).toMatchObject({ kind: 'getUp', at: 9 });
   });
 
   it('shows how an answer went as the hero or the monster arrives', () => {

@@ -1510,7 +1510,8 @@ export interface Box {
  * most `most` times enlarged and, if it can, at least `least`, so the heroes are always drawn
  * large; with room over every head for a sign (`overHead`), `margin` pixels to either side, and
  * the plates at the stage's top (the hearts and the combo, as many of the stage's pixels as
- * `plates` at its own size) left clear, as they stay where they are. A monster is always kept
+ * `plates` at its own size, or `carrying` with the team's plate's second line of what it
+ * carries) left clear, as they stay where they are, so no head is ever under them. A monster is always kept
  * whole, however big it is drawn, as a child must see the whole boss: a big one stands up to
  * `inward` pixels further in towards the heroes in a fight (`inwardFor`), so the camera keeps
  * the heroes large beside it, and where even that is not enough the camera pulls back under
@@ -1522,6 +1523,7 @@ export const framing = {
   overHead: 16,
   margin: 2,
   plates: 18,
+  carrying: 30,
   inward: 20,
   tall: 40,
 } as const;
@@ -1537,8 +1539,8 @@ const stage = { width: forest.columns * tile, height: forest.rows * tile };
  * leave out (`spare`) are left out where they would keep it under `framing.least`, those it
  * must keep then framed from the heroes' side.
  */
-export function framed(boxes: readonly Box[]): View {
-  const { margin, most, least, plates } = framing;
+export function framed(boxes: readonly Box[], plates: number = framing.plates): View {
+  const { margin, most, least } = framing;
   const span = (some: readonly Box[]) => ({
     left: Math.min(...some.map((box) => box.x)) - margin,
     top: Math.min(...some.map((box) => box.y)),
@@ -1585,8 +1587,9 @@ export function fightView(
   foe: Stand & { bush?: boolean },
   party: Pick<Party, 'bench' | 'pet' | 'friend'>,
   keep: readonly Box[] = [],
+  plates: number = framing.plates,
 ): View {
-  return framed([...castBoxes(foe, party), ...keep]);
+  return framed([...castBoxes(foe, party), ...keep], plates);
 }
 
 /**

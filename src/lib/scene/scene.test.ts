@@ -630,6 +630,7 @@ describe('figures acting', () => {
   it('sits down, and gets up after a rest: lying, sitting up, then standing', () => {
     const sits = one({ acts: [{ kind: 'sit', at, reach: 2 }] }, at + 5);
     expect(sits).toMatchObject({ x: 22, y: 20 + act.sit.tuck });
+    expect(one({ acts: [{ kind: 'sit', at }] }, at + 5)).toMatchObject({ x: 20 });
     const up = { acts: [{ kind: 'getUp', at }] } as const;
     expect(one(up, at + eps)).toMatchObject({ y: 20 + act.lie.drop, turn: -1 });
     expect(one({ ...up, facing: 'left' }, at + eps)).toMatchObject({ turn: 1 });

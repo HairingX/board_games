@@ -361,7 +361,12 @@ function smarting(moment: Moment, at: number): Doing {
     ? {
         acts: [
           { kind: 'hurt', at },
-          { kind: 'lie', at: at + motionTokens.act.hurt.seconds },
+          // Lying where every hero out of hearts lies, a step back from their place.
+          {
+            kind: 'lie',
+            at: at + motionTokens.act.hurt.seconds,
+            reach: -motionTokens.act.knocked.push,
+          },
         ],
         sign: { sheet: 'sleepy', at: at + motionTokens.act.hurt.seconds },
       }
@@ -1595,23 +1600,46 @@ export function sniff(): Beat {
 }
 
 /**
- * How the heroes try again after resting, in seconds from it: every heart comes back as the
- * hero gets up (`rise`), the hearts rising over them as by the campfire, and they cheer
- * (`cheer`) with the friend dog.
+ * How the heroes try again after resting, in seconds from it: the hero who lay down gets up,
+ * lying a moment more, sitting up, then standing (`rise`), as the others sitting tired stand,
+ * and every heart comes back then, the hearts rising over them as by the campfire; they walk
+ * home and cheer (`cheer`) with the friend dog; and the turn passes on (`seconds`).
  */
-export const restedAgain = { rise: 0.3, cheer: 0.6 } as const;
+export const restedAgain = {
+  rise: motionTokens.act.getUp.lie + motionTokens.act.sit.seconds,
+  cheer: motionTokens.act.getUp.lie + motionTokens.act.sit.seconds + 0.25,
+  seconds: 1.5,
+} as const;
 
-/** The heroes trying again, rested, from `at`: a heart over the hero, a cheer and a chime. */
-export function rested(at: number): Beat {
-  const cheer = { acts: [{ kind: 'cheer', at: at + restedAgain.cheer }] } as const;
+/**
+ * The heroes trying again, rested, from `at`: the hero who lay down (as far out as they lay)
+ * gets up and walks home, those waiting (`others`, by their players' ids) stand up from where
+ * they sat, a heart over the hero, a cheer and a chime.
+ */
+export function rested(at: number, others: readonly string[] = []): Beat {
+  const { push } = motionTokens.act.knocked;
+  const cheer = { kind: 'cheer', at: at + restedAgain.cheer } as const;
   return {
     staging: {
-      hero: { ...cheer, sign: { sheet: 'heart', at: at + restedAgain.rise } },
-      companions: { friend: cheer },
+      hero: {
+        acts: [
+          { kind: 'getUp', at, reach: -push },
+          { kind: 'go', at: at + restedAgain.rise, from: { x: -push, y: 0 }, to: { x: 0, y: 0 } },
+          cheer,
+        ],
+        sign: { sheet: 'heart', at: at + restedAgain.rise },
+      },
+      bench: Object.fromEntries(
+        others.map((id) => [id, { acts: [tired(Number.NEGATIVE_INFINITY), cheer] }]),
+      ),
+      companions: { friend: { acts: [cheer] } },
     },
     cues: [sound('powerUp', restedAgain.rise)],
   };
 }
+
+/** A hero waiting behind sitting down tired from `at`, as the heroes rest. */
+const tired = (at: number): Act => ({ kind: 'sit', at });
 
 /**
  * How the friend dog nuzzles a hero resting: it trots to their side over `walk` seconds,
@@ -1623,7 +1651,7 @@ export const nuzzling = { walk: 0.8, every: 2.4 } as const;
  * Where the friend dog stands by a hero resting at home, from its own place: at their side,
  * towards the monster, a little apart, so it never touches them or the monster's life bar.
  */
-export const nuzzleAt = { x: 16, y: -8 } as const;
+export const nuzzleAt = { x: 10, y: -8 } as const;
 
 /**
  * The friend dog nuzzling the hero who rests at home, from `at`: worried, it trots to their
@@ -1636,6 +1664,8 @@ const nuzzle = (at: number): Doing => {
     moved: nuzzleAt,
     acts: [
       { kind: 'step', at, from: { x: -nuzzleAt.x, y: -nuzzleAt.y }, lasts: nuzzling.walk },
+      // There, it turns to the hero lying down, so it is plain whom it comforts.
+      { kind: 'turn', at: there, facing: 'left' },
       { kind: 'cheer', at: there, repeat: nuzzling.every },
     ],
     sign: { sheet: 'worried', at },
@@ -1649,13 +1679,19 @@ const nuzzle = (at: number): Doing => {
  */
 function comforted(beat: Beat, moment: Moment, knocked: number, out = 0): Beat {
   if (!moment.lost) return beat;
+  const rests = knocked + restsAfter(out);
   return {
     ...beat,
     staging: {
       ...beat.staging,
+      // The heroes waiting sit down tired as the one knocked over lies down to rest.
+      bench: {
+        ...beat.staging.bench,
+        ...Object.fromEntries(moment.others.map((id) => [id, { acts: [tired(rests)] }])),
+      },
       companions: {
         ...beat.staging.companions,
-        friend: nuzzle(knocked + restsAfter(out) + motionTokens.act.knocked.down),
+        friend: nuzzle(rests + motionTokens.act.knocked.down),
       },
     },
   };
@@ -1779,12 +1815,18 @@ export function aftermath(
 ): Staging {
   if (fight.outcome === 'fighting') return heraldOf(fight, at, foe);
   if (fight.outcome === 'lost') {
-    // The hero rests where they lay down, out of hearts, sleepy, the friend dog nuzzling them.
+    // The hero rests where they lay down, out of hearts, sleepy, the friend dog nuzzling them,
+    // and those waiting sit tired.
     return {
       hero: {
-        acts: [{ kind: 'lie', at: Number.NEGATIVE_INFINITY }],
+        acts: [
+          { kind: 'lie', at: Number.NEGATIVE_INFINITY, reach: -motionTokens.act.knocked.push },
+        ],
         sign: { sheet: 'sleepy', at },
       },
+      bench: Object.fromEntries(
+        others.map((id) => [id, { acts: [tired(Number.NEGATIVE_INFINITY)] }]),
+      ),
       companions: { friend: nuzzle(at) },
     };
   }

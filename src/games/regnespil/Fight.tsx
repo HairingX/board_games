@@ -64,6 +64,7 @@ import {
 } from './beats';
 import {
   clearing,
+  framing,
   handOver,
   handing,
   clearingSheets,
@@ -430,6 +431,11 @@ export function Fight({
     players.length,
     coinHanded,
   );
+  /**
+   * Whether the team's plate has a second line, of what the heroes carry, as the fight began,
+   * so the camera leaves it room over every head; held for the fight, so it never moves.
+   */
+  const [carrying] = useState(() => treasures.length > 0 || save.fight.belt.length > 0);
   /** The monster as named in a sentence. */
   const called = t.foes[monster.kind];
   const shown = view.fight;
@@ -833,7 +839,17 @@ export function Fight({
       }
     }
     if (pounced) {
-      const moment = { at, walked: 0, others: [], lost: next.outcome === 'lost', middle, inward };
+      const moment = {
+        at,
+        walked: 0,
+        others: waitingAfter(
+          players.map((one) => one.id),
+          active,
+        ),
+        lost: next.outcome === 'lost',
+        middle,
+        inward,
+      };
       perform(
         firedBeat(reachedBeats.pounce(moment, approachOf(walk, inward)), next.fired, at, 0, middle),
       );
@@ -879,14 +895,44 @@ export function Fight({
 
   function restart(): void {
     play(music.fight);
-    // Rested, the heroes have every heart, and the fight goes on where it was, the monster
-    // keeping its wounds, with the turn and the sum that were next; won, a new fight begins.
-    const next =
-      fight.outcome === 'lost'
-        ? { ...save, fight: tryAgain(fight, { sniff: aidsOf(helped).sniff }) }
-        : fresh(shownWith(save.recent, task), 0);
-    keep(next);
+    const at = now();
     setResting(false);
+    setBurst(undefined);
+    setSaid(undefined);
+    setTold(undefined);
+    setWalking(false);
+    setBack(0);
+    if (fight.outcome === 'lost') {
+      // Rested, the heroes have every heart, and the fight goes on where it was, the monster
+      // keeping its wounds. The hero who lay down gets up where they lay, the hearts rising
+      // over them, those waiting stand up, and only then does the turn pass on, with the sum
+      // that was next (`showNext`, after `restedAgain.seconds`).
+      const next = { ...save, fight: tryAgain(fight, { sniff: aidsOf(helped).sniff }) };
+      keep(next);
+      setView((before) => ({ ...before, threat: false, hungry: false, fight: next.fight }));
+      perform(
+        rested(
+          at,
+          waitingAfter(
+            players.map((one) => one.id),
+            active,
+          ),
+        ),
+      );
+      setSmart({
+        change: next.fight.health - fight.health,
+        from: fight.health,
+        at: at + restedAgain.rise,
+        key: `rested-${String(answers)}`,
+      });
+      // A fight opened lost has no answer showing, and its sum waits at once.
+      if (chosen === undefined) setWalk(walkFor(paces, next, at));
+      else setTeaseEnds(at + restedAgain.seconds);
+      return;
+    }
+    // Won, a new fight begins.
+    const next = fresh(shownWith(save.recent, task), 0);
+    keep(next);
     setView({
       activeId: next.activeId,
       task: next.task,
@@ -897,26 +943,9 @@ export function Fight({
     });
     setChosen(undefined);
     setRevealed(false);
-    setBurst(undefined);
     setLoot(undefined);
-    if (fight.outcome === 'lost') {
-      // The hero gets up with every heart, the hearts rising over them, and cheers.
-      const at = now();
-      perform(rested(at));
-      setSmart({
-        change: next.fight.health - fight.health,
-        from: fight.health,
-        at: at + restedAgain.rise,
-        key: `rested-${String(answers)}`,
-      });
-    } else {
-      setStaging({});
-      setSmart(undefined);
-    }
-    setBack(0);
-    setSaid(undefined);
-    setTold(undefined);
-    setWalking(false);
+    setStaging({});
+    setSmart(undefined);
     setWalk(walkFor(paces, next, now()));
   }
 
@@ -1141,7 +1170,12 @@ export function Fight({
    * The camera close on the duel while the sums come; at a victory it pulls back to the whole
    * stage as the coins spring out, and a fight opened won shows it all at once.
    */
-  const duel = fightView({ ...figure, bush: monster.plan.bush }, gathered, guarding.keep ?? []);
+  const duel = fightView(
+    { ...figure, bush: monster.plan.bush },
+    gathered,
+    guarding.keep ?? [],
+    carrying ? framing.carrying : framing.plates,
+  );
   /**
    * The party, with room over the head of the one whose turn it is for their name, in the
    * stage's pixels as the camera draws them, so their signs show over it.

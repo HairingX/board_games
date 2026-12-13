@@ -521,7 +521,10 @@ describe('Fight', () => {
       fight: { health: 10, lives: 1, outcome: 'fighting', aids: { sniff: [1] } },
       lives: 3,
     });
-    // The dog's sniff is back for the child who has just lost.
+    // The heroes get up first; only then does the next sum come, the dog's sniff back
+    // for the child who has just lost.
+    expect(screen.queryByRole('button', { name: /^Snus/ })).not.toBeInTheDocument();
+    await pause(restedAgain.seconds - restedAgain.rise);
     expect(screen.getByRole('button', { name: /^Snus/ })).toBeInTheDocument();
   });
 
@@ -1416,6 +1419,18 @@ describe('Fight', () => {
         fireEvent.click(coin);
       }
       expect(now()).toBe(`Lige nu${won}`);
+    });
+
+    it('lets the heroes of a fight opened lost get up to the sum that waited', () => {
+      open(
+        [{ level: 1, difficulty: 'let', ...taught }],
+        [mille],
+        standing({ health: 0, outcome: 'lost' }),
+      );
+      click('Prøv igen');
+      // No answer was showing, so the same sum waits at once, with every heart back.
+      expect(screen.getByRole('button', { name: '2' })).toBeEnabled();
+      expect(hearts('0')).toBeInTheDocument();
     });
 
     it('says what changed in a line at the stage’s foot with "Aa" on, until the next answer', async () => {
