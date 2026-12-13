@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { drawScene } from '../../lib/scene/scene';
+import { drawScene, viewAt, viewCorner, wholeStage } from '../../lib/scene/scene';
+import { motionTokens } from '../../ui/motion';
 import { petWidth, type Pet } from './pets';
 import { isPeaceful, isTough, startJourney, walkTo, type Journey, type Step } from './journey';
 import { chapters, copperChapter } from './chapters';
@@ -94,29 +95,61 @@ describe('the map', () => {
     );
   });
 
-  it('meets the monster where the heroes walked: it hops up cross, then they brace', () => {
+  it('meets the monster where the heroes walked, close: it hops up cross, they turn and brace, twice', () => {
     const walk = { to: 'blomster', at: 5, lasts: 1 };
     const quiet = mapScene(atFork, ['Knight', 'Monkey'], walk);
-    expect(quiet.figures.filter((figure) => figure.sign !== undefined)).toEqual([]);
+    expect(quiet.figures.filter((figure) => figure.signs !== undefined)).toEqual([]);
+    expect(quiet.camera).toBeUndefined();
     const scene = mapScene(atFork, ['Knight', 'Monkey'], walk, undefined, [], { at: 7 });
-    const signed = scene.figures.filter((figure) => figure.sign !== undefined);
+    const signed = scene.figures.filter((figure) => figure.signs !== undefined);
     const tenths = (at = 0) => Math.round(at * 10) / 10;
     expect(
-      signed.map((figure) => {
-        const act = figure.acts?.at(-1);
-        return [
-          figure.sheet,
-          figure.sign?.sheet,
-          tenths(figure.sign?.at),
-          act?.kind,
-          tenths(act?.at),
-        ];
-      }),
+      signed.map((figure) => [
+        figure.sheet,
+        figure.facing,
+        figure.signs?.map((sign) => [sign.sheet, tenths(sign.at)]),
+        figure.acts?.filter((act) => act.kind === 'cheer').map((act) => tenths(act.at)),
+      ]),
     ).toEqual([
-      ['slime', 'angry', 7, 'cheer', 7],
-      ['Knight', 'alert', 7.3, 'cheer', 7.3],
-      ['Monkey', 'alert', 7.4, 'cheer', 7.4],
+      [
+        'slime',
+        'down',
+        [
+          ['angry', 7],
+          ['angry', 8.2],
+        ],
+        [7, 8.2],
+      ],
+      [
+        'Knight',
+        'right',
+        [
+          ['alert', 7.3],
+          ['alert', 8.5],
+        ],
+        [7.3, 8.5],
+      ],
+      [
+        'Monkey',
+        'right',
+        [
+          ['alert', 7.4],
+          ['alert', 8.6],
+        ],
+        [7.4, 8.6],
+      ],
     ]);
+    // The camera closes in from the whole map, twice enlarged about the point between the
+    // leading hero and the monster, which stays where it was.
+    const step = steps.blomster ?? { x: 0, y: 0 };
+    const lead = heroesAt(step);
+    const point = { x: (lead.x + step.x) / 2 + 8, y: (lead.y + step.y) / 2 + 8 };
+    expect(viewAt(scene, 7)).toEqual(wholeStage(scene));
+    const close = viewAt(scene, 7 + motionTokens.meet.closing);
+    expect(close.zoom).toBe(motionTokens.meet.zoom);
+    const corner = viewCorner(scene, close);
+    expect(corner.x + point.x / close.zoom).toBeCloseTo(point.x);
+    expect(corner.y + point.y / close.zoom).toBeCloseTo(point.y);
   });
 
   it('walks each player’s pet right behind their own hero, those with none alone', () => {

@@ -3,7 +3,7 @@ import { useMessages } from '../../i18n/I18n';
 import type { SoundEngine } from '../../lib/sound/engine';
 import type { LoadPicture } from '../../ui/SceneCanvas';
 import { common } from '../../ui/text';
-import { TreasureShows } from './Chest';
+import { pictureSizes, TreasureShows } from './Chest';
 import { ChooseOne } from './ChooseOne';
 import { Film } from './Film';
 import type { Hero } from './heroes';
@@ -17,6 +17,7 @@ import { text } from './text';
 import { treasurePictures, type Treasure } from './treasures';
 import { hud } from './art';
 import { PixelIcon } from './PixelIcon';
+import type { Weapon } from './weapons';
 import './regnespil.css';
 
 /** How many times its size what waits in the next chapter is drawn: large, as the films show it. */
@@ -32,8 +33,8 @@ interface Props {
   home?: Treasure | undefined;
   /** Keeps the treasure taken home; while none is, and some were found, it is asked first. */
   onHome?: (treasure: Treasure) => void;
-  /** Whose turn it is to choose: their name, their hero's face and their weapon's picture. */
-  chooser?: { name: string; face: string; weapon: string };
+  /** Whose turn it is to choose: their name, their hero's face and their weapon. */
+  chooser?: { name: string; face: string; weapon: Weapon };
   /** Begins the chapter again, from its film. */
   onAgain: () => void;
   /** Goes on to the next chapter, when there is one to go on to. */
@@ -58,8 +59,9 @@ interface Props {
  * The chapter's end: its film, going on where it was left; then, with treasures found, the
  * one the heroes take into the next chapter, chosen on the game's one chooser; and then what was
  * done: the chapter cleared, with the dog won over, the treasure taken along, and what waits in
- * the next chapter, its dog or the tinderbox: to go on to, once there is a chapter for it, or a
- * dark shape with a lock; the way home, and the chapter to play again.
+ * the next chapter, its dog or the tinderbox, dimmed with its eyes or flame lit: to go on to,
+ * once there is a chapter for it, or still to come, a small lock at its corner; the way home,
+ * and the chapter to play again.
  */
 export function JourneyEnd({
   chapter,
@@ -88,7 +90,7 @@ export function JourneyEnd({
   const [taken, setTaken] = useState(false);
   const { land } = chapter;
   // What waits in the next chapter: its dog, dimmed with its eyes lit, or after the gold dog the
-  // tinderbox, open to go on to, or still to come, a dark shape with a lock.
+  // tinderbox, dimmed with its flame lit, open to go on to, or still to come, with a lock.
   const next = chapter.teaser;
   if (!filmed) {
     return (
@@ -159,6 +161,7 @@ export function JourneyEnd({
             choices={treasures.map((treasure) => ({
               id: treasure,
               picture: treasurePictures[treasure],
+              size: pictureSizes.treasure,
               shows: <TreasureShows treasure={treasure} weapon={chooser.weapon} />,
               name: t.treasures[treasure].name,
               line: t.treasures[treasure].does,
@@ -176,7 +179,7 @@ export function JourneyEnd({
       </section>
     );
   }
-  /** Whether what waits next is still to come, with no chapter for it yet: a dark shape, locked. */
+  /** Whether what waits next is still to come, with no chapter for it yet: locked. */
   const locked = onOnward === undefined;
   return (
     <section className="rs-fight rs-end">
@@ -186,8 +189,9 @@ export function JourneyEnd({
         <div className="rs-end-body">
           {/*
            * The chapter told in pictures: the dog won over, a heart by it, and an arrow to what
-           * waits in the next chapter, large, dimmed with its eyes lit as the films show it, or a
-           * dark shape with a lock while there is no chapter for it yet.
+           * waits in the next chapter, large, dimmed with its eyes or flame lit as the films show
+           * it, still in its own colours, a small lock at its corner while there is no chapter
+           * for it yet, so it reads as more to come, never as a dark blot.
            */}
           <div className="rs-end-scene">
             <span className="rs-end-won">

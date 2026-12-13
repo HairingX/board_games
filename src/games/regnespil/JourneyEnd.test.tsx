@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fakeSoundBrowser } from '../../../tests/audio';
@@ -99,7 +100,7 @@ describe('JourneyEnd', () => {
       chapter: copperChapter,
       heroes: ['Knight'],
       treasures: ['heartJar', 'guardCharm'],
-      chooser: { name: 'Ida', face: 'ida.png', weapon: 'club.png' },
+      chooser: { name: 'Ida', face: 'ida.png', weapon: 'kølle' },
       onHome,
       onAgain: vi.fn(),
       onBack: vi.fn(),
@@ -152,7 +153,7 @@ describe('JourneyEnd', () => {
     expect(container).not.toHaveTextContent('🔒');
   });
 
-  it('shows the chapter after the last one built dark and locked, and only the way home', () => {
+  it('shows the chapter after the last one built dimmed and locked, and only the way home', () => {
     const { container } = render(
       <JourneyEnd
         chapter={goldChapter}
@@ -170,6 +171,10 @@ describe('JourneyEnd', () => {
     const next = screen.getByRole('img', { name: /Kapitel 4: fyrtøjet venter/ }).closest('figure');
     expect(next).toHaveAttribute('data-open', 'false');
     expect(next?.querySelector('[data-icon="lock"]')).toBeInTheDocument();
+    // The tinderbox dimmed in its own colours, its flame lit, never blacked out to a blot.
+    expect(next?.querySelector('img')?.getAttribute('src')).toContain('tinderbox-dim');
+    const css = readFileSync('src/games/regnespil/regnespil.css', 'utf8');
+    expect(css).not.toMatch(/\.rs-end-next\[data-open='false'\][^{]*\{[^}]*filter/);
     expect(screen.queryByRole('button', { name: /Videre til kapitel/ })).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Til start' })).toHaveClass('rs-button');
     expect(screen.getByRole('button', { name: 'Spil kapitlet igen' })).toBeInTheDocument();
@@ -245,7 +250,7 @@ describe('JourneyEnd', () => {
           chapter={copperChapter}
           heroes={['Knight']}
           treasures={['heartJar', 'guardCharm']}
-          chooser={{ name: 'Ida', face: 'ida.png', weapon: 'club.png' }}
+          chooser={{ name: 'Ida', face: 'ida.png', weapon: 'kølle' }}
           onHome={vi.fn()}
           onAgain={vi.fn()}
           onBack={vi.fn()}

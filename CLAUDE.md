@@ -674,12 +674,15 @@ game builds on them, and everything must stay smooth on a phone.
   (place `eventyr/butik`, the
   road's music, back to the map) and from the setup's row (place `butik/<player>`). Whoever
   shops is chosen by their hero with their purse; the weapons stand on the counter in two
-  columns (F8), each its picture three times its size, as tall as the ware, beside its price
+  columns (F8), each laid on the diagonal in a pale square (our own copies of the pack's
+  weapons turned, `drawn/counter-*.png`, the bow the pack's own, `counterArt` in `shop.ts`), as
+  large as a whole number of times fits it, so a thin blade reads and a dark one stands out, beside its price
   over its name at the reading size on one line, so "Flammesværd" never breaks, those owned when the shelf was opened first
   (`ownedFirst`), then the rest from the cheapest, the order holding while they shop, those the
   purse cannot pay for greyed, those owned marked "Din" and the one used "Valgt", all with the
   big button on a 375 × 667 phone, and on a lower one the counter scrolls inside with the
-  big button kept at its foot (`.rs-counter`); the shelves stand side by side, each its
+  big button kept at its foot (`.rs-counter`), its foot fading with an arrowhead pointing
+  down while more lies below (`useMoreBelow` in `src/ui/`, as the chooser's rows); the shelves stand side by side, each its
   picture over its word, so the gear's makes three across; a weapon is picked, and the big
   button buys it ("Køb spyd" with the price, a
   coin's sound) or uses one owned ("Brug kølle"), so a stray tap never spends a coin; one too
@@ -1063,15 +1066,20 @@ game builds on them, and everything must stay smooth on a phone.
   - Its chest (`Chest.tsx`), its top bar in the land's frame as the map's and the shop's,
     standing on a patch of the land's ground (`ground` in `lands.ts`), as the crystal rock does:
     until it is tapped it has the whole screen, large and bouncing, never over an empty panel;
-    tapped, it springs open with a jingle and stands small, at twice the pack's size, so the
-    choice fits a low phone, and offers the treasures the heroes do not have, the same from the
+    tapped, it springs open with a jingle beside the chooser's heading, at four times the
+    pack's size on the land's ground, and its treasures rise out of it large one after another
+    and fly down into their rows (`from` on `ChooseOne`; the crystal rock's gems alike), so a
+    child sees what came out of it; it offers the treasures the heroes do not have, the same from the
     journey's seed, on the game's one chooser (`ChooseOne.tsx`, which the crystal rock and the
     chapter's take-home are to use too, `docs/regnespil-whole.md` F9): the chooser's hero's face
     over a column of full-width rows, each told first in pictures for a child who cannot read:
-    the pack's icon large, what it does as pictures under it (with the chooser's own weapon),
+    the pack's icon large (about 60 px, at a whole number of the phone's pixels to each of
+    its own, `wholeSide`), what it does as pictures under it (with the chooser's own weapon as
+    it lies on the counter),
     then its name and what it does in words for the grown-ups (three rows fit a 360 × 668
-    phone in the browser; the rows scroll inside the panel, and "Tag …" stays at its foot, on
-    the chest, the crystal rock and the chapter's end alike); one is picked,
+    phone in the browser and a 375 × 667 installed; on a lower phone the rows scroll inside the
+    panel, their foot fading with an arrowhead pointing down while more lies below, and "Tag …"
+    stays at its foot, on the chest, the crystal rock and the chapter's end alike); one is picked,
     ringed in white with a tick (`--pixel-pick`), and can be changed, until "Tag …" with a
     tick takes it, kept
     for the rest of the chapter. Choices go round the players, as the owner accepted
@@ -1158,9 +1166,11 @@ game builds on them, and everything must stay smooth on a phone.
     dotted larger in white (earth further on, light sand where they walked), and what waits at
     their ends hops, under a gold marker pointing down at it (`markOver`), each marker clear of
     what stands at every other step; tapped, with a sound, the heroes walk there, and where a
-    monster waits they meet it a moment first (`motionTokens.meet`, `Meeting` in `map.ts`), so
-    its fight never just cuts in: it hops up cross with an angry sign and its voice, and the
-    heroes brace, each with a "!" and a hop, before the fight's screen. No ring marks a step, which the owner took for where the
+    monster waits they meet it first (`motionTokens.meet`, `Meeting` and `meetingCamera` in
+    `map.ts`), so its fight never just cuts in: the camera closes in, twice enlarged, on the
+    leading hero and the monster, the pin fading; it hops up cross with an angry sign and its
+    voice, and the heroes turn to it and brace, each with a "!" and a hop; then all of it once
+    more, before the fight's screen, about two and a half seconds in all. No ring marks a step, which the owner took for where the
     heroes stood. At a fork the main road goes on to one fight, and a detour leads past a
     tougher monster (drawn twice its size) to a chest, seen on the map at its end, and
     loops back to the main road. No sign stands at the fork, the owner decided: the map shows
@@ -1177,8 +1187,9 @@ game builds on them, and everything must stay smooth on a phone.
     diving down it one by one (the `dive` act) and the dog after them, the hole left
     glinting, and "Kapitel 1 er klaret!" (`JourneyEnd.tsx`) is told in pictures: the dog won,
     its portrait with a heart, an arrow to what waits in the next chapter, dimmed with its eyes
-    lit as the films show it (the chapter's `teaser`), or, with no chapter for it yet, dark
-    with a pixel lock (never the emoji); then the treasure taken home, "Videre til kapitel 2"
+    lit as the films show it (the chapter's `teaser`; after the gold dog, the films' tinderbox
+    dimmed with its flame lit, `drawn/tinderbox-dim.png`), a small pixel lock at its corner
+    (never the emoji) while no chapter for it is built; then the treasure taken home, "Videre til kapitel 2"
     with the arrow, and, quieter, side by side, "Til start" and the chapter again with a
     turning arrow.
   - Chapters, as the owner asked ("Lav kapitel 2 med
@@ -1290,7 +1301,7 @@ game builds on them, and everything must stay smooth on a phone.
     shop and pedlar, the chapter's end, Gnister; the films have only "Aa"), its bar end the one
     `BarEnd` (`RuleBook.tsx`). It opens the book, a `<dialog>` over the game in the land's frame:
     picture tabs for its six sections (Kampen, Kortet, Skatte, Krystaller, Butikken, Gnister),
-    opened at the screen's own, a "Lige nu" card first that says in words what is on the screen
+    opened at the screen's own (the pedlar's at Butikken, as his is the shop), a "Lige nu" card first that says in words what is on the screen
     (each screen builds its own `Now`), then the cards, and the way back at the thumb with the
     screen's picture ("Tilbage til kampen"). It shows only what the party has reached
     (`reachOf` the journey: the chapter, and whether the copper dog is won), "Flere regler
@@ -1330,7 +1341,8 @@ game builds on them, and everything must stay smooth on a phone.
   `tunnel.ts`). The tunnel is drawn from the cave land's places (the spark grotto's look),
   with the cave's stone frame and the pack's "35 - Adventure" (`sparkMusic`, chosen by its
   title, for the owner to hear). The players run in turn, in seat order: each lights a fuse
-  of 60 seconds (`fuseSeconds`), a thick cord outlined in ink with a flame twice its size at
+  of 60 seconds (`fuseSeconds`), a thick cord, five pixels, twisted as a rope and outlined in
+  ink, gone once it is burnt to the rocket, with a flame twice its size at
   its burning end, that burns along the floor to a rocket, drawn twice its size, in sight at
   its end from the start, only while a sum waits; with flint before chapter 4 and with the
   tinderbox after it (`lighterOf`; its picture the films' tinderbox, still,
@@ -1348,15 +1360,17 @@ game builds on them, and everything must stay smooth on a phone.
   sums and their sparks in all are kept on their profile (`<player>/gnister`, `recordAfter`),
   "Ny rekord!" with the victory's jingle when beaten, else "Din bedste: 12" quietly; and the
   sparks go in a jar kept with the group (`gnister/krukke/<players>`, so the attic to come can
-  show it), drawn at the end large in the tunnel (our own glass jar, `drawn/jar.png`, in the
-  pack's colours) with every spark in it seen, a heap of stars from its floor, this game's
+  show it), drawn at the end twice its size in front of the tunnel, left of the hero (our own
+  glass jar, `drawn/jar.png`, in the pack's colours, `jarArt`) with every spark in it seen
+  and large, a heap of stars from its floor, this game's
   flying in one after another from the hero through its mouth; it holds fifty (`jarHolds`,
-  `jarsOf`), and the jars filled before stand small beside it, three drawn and the rest
-  counted ("+2"); "Sammen" under it for more than one, everyone in seat order on one line
+  `jarsOf`), and the jars filled before stand small, stacked beside the hero, three drawn and
+  the rest counted ("+2"); "Sammen" over it, at the top of the tunnel, for more than one, everyone in seat order on one line
   each, a new best stamped beside the name and the sparks as a star and a number, never
-  ranked, and "Løb igen". The rocket rises to over the middle of the tunnel and bursts there
-  large, a ring and a sparkle twice their size at once, then fireworks, each wholly on the
-  stage (`launched` in `tunnel.ts`). The panel is violet
+  ranked, and "Løb igen". The rocket leaves its stick in a puff and rises nearly straight up to
+  the top of the tunnel, sparks twice their size behind it (`motionTokens.sparks.launch`), and
+  bursts there large, a ring and a sparkle twice their size at once, then fireworks, each
+  wholly on the stage (`launched` in `tunnel.ts`). The panel is violet
   (`--pixel-panel-spark`, `--pixel-spark*`), so yellow means only "close".
 - The stage is the forest clearing (`forest.ts`, `clearing.ts`), ten tiles by nine. A big
   monster stands with its front where the slime's is and its feet on the same ground, however

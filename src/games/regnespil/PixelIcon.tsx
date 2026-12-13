@@ -4,7 +4,8 @@ import './regnespil.css';
 /*
  * The game's few signs drawn as pixel art in the Ninja Adventure pack's style, as the pack has
  * none of its own: a tick, a cross, an arrow, a bolt, the rule book's question mark, a lock, an
- * arrow going round to play again, and a heart for trying again with every heart, each a flat
+ * arrow going round to play again, a heart for trying again with every heart, and an arrowhead
+ * pointing down at the foot of a list with more below it, each a flat
  * colour outlined in the pack's ink. The question mark is the help's alone, never the pack's "?"
  * balloon, which is the unknown road's. Text glyphs such as ✓, ⚡ and 🔒 are drawn by each phone's
  * own fonts, ⚡ and 🔒 as colour emoji on an iPhone, so they never match the art.
@@ -29,6 +30,7 @@ export const pixelIcons = {
     '..oooo..',
   ],
   heart: ['.oo.oo.', 'ooooooo', 'ooooooo', '.ooooo.', '..ooo..', '...o...'],
+  more: ['ooooooo', '.ooooo.', '..ooo..', '...o...'],
 } as const satisfies Record<string, readonly string[]>;
 
 export type PixelIconName = keyof typeof pixelIcons;
