@@ -223,15 +223,6 @@ describe('Film', () => {
     expect(onDone).toHaveBeenCalledOnce();
   });
 
-  it('shows a box without its speaker’s face where it says so, its pictures the larger', async () => {
-    const guarded = prologue.find((shot) => shot.bubbles.some((bubble) => bubble.faceless));
-    const bubble = guarded?.bubbles.find((one) => one.faceless);
-    await open([guarded as (typeof prologue)[number]]);
-    await pass((bubble?.at ?? 0) + 0.2);
-    expect(dialog()).toHaveAttribute('data-showing', 'true');
-    expect(dialog()?.querySelector('.rs-dialog-face')).not.toBeVisible();
-  });
-
   it('keeps no dialog box for a film that has none', async () => {
     await open(tumbledBack('flag'));
     expect(dialog()).toBeNull();

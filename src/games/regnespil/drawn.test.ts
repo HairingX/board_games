@@ -118,22 +118,34 @@ describe('the dogs still to come', () => {
     }
   });
 
-  it('are dark shapes, their edge in their own metal, so the gold dog reads as gold', () => {
-    // The edge: every pixel drawn beside one not drawn, so the gold dog's is gold, never brown.
-    const [red = 0, green = 0, blue = 0] = rimOf('dog-gold-dim.png');
-    expect(red).toBeGreaterThanOrEqual(140);
-    expect(green).toBeGreaterThan(red * 0.65);
-    expect(blue).toBeLessThan(red * 0.6);
-    // The silver dog's stays cool and the copper dog's warm, each in its own hue.
-    const [silverRed = 0, , silverBlue = 0] = rimOf('dog-silver-dim.png');
-    expect(silverBlue).toBeGreaterThan(silverRed);
-    const [copperRed = 0, , copperBlue = 0] = rimOf('dog-copper-dim.png');
-    expect(copperRed).toBeGreaterThan(copperBlue);
-    // Inside, dark: a dog not yet met, never a bright dog read as a ghost or a polar bear.
+  it('are dogs in the shadow, inked as the copper dog is, their coat dimmed towards their metal', () => {
+    // The outline stays ink, as on every dog, so the breed's ears, legs and tail read.
     for (const dim of ['dog-copper-dim.png', 'dog-silver-dim.png', 'dog-gold-dim.png']) {
-      const inside = pixelsIn(dim, false);
-      const light = inside.reduce((sum, [r = 0, g = 0, b = 0]) => sum + (r + g + b) / 3, 0);
-      expect(light / inside.length).toBeLessThan(64);
+      expect(Math.max(...rimOf(dim))).toBeLessThan(60);
+    }
+    // The coat dimmed, each in its own hue: the gold dog's warm and yellow, never brown or grey,
+    // the silver dog's cool, the copper dog's warm.
+    const coat = (file: string) => {
+      const inside = pixelsIn(file, false);
+      return [0, 1, 2].map(
+        (channel) => inside.reduce((sum, one) => sum + (one[channel] ?? 0), 0) / inside.length,
+      );
+    };
+    const [red = 0, green = 0, blue = 0] = coat('dog-gold-dim.png');
+    expect(green).toBeGreaterThan(red * 0.8);
+    expect(blue).toBeLessThan(red * 0.7);
+    const [silverRed = 0, , silverBlue = 0] = coat('dog-silver-dim.png');
+    expect(silverBlue).toBeGreaterThan(silverRed);
+    const [copperRed = 0, , copperBlue = 0] = coat('dog-copper-dim.png');
+    expect(copperRed).toBeGreaterThan(copperBlue);
+    // In the shadow: a dog not yet met, never a bright dog read as a ghost, nor a black blot
+    // read as a cat or a bear, its pale muzzle and chest still lighter than its back.
+    for (const dim of ['dog-copper-dim.png', 'dog-silver-dim.png', 'dog-gold-dim.png']) {
+      const inside = pixelsIn(dim, false).map(([r = 0, g = 0, b = 0]) => (r + g + b) / 3);
+      const light = inside.reduce((sum, one) => sum + one, 0) / inside.length;
+      expect(light).toBeGreaterThan(64);
+      expect(light).toBeLessThan(110);
+      expect(Math.max(...inside)).toBeGreaterThan(3 * Math.min(...inside));
     }
   });
 });

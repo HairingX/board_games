@@ -662,6 +662,34 @@ describe('figures acting', () => {
     expect(signed([{ kind: 'cheer', at: at + 1.25 }])).toBe(over);
   });
 
+  it('lifts its sign with it as it leaps into a hole, so the sign never lies over its face', () => {
+    const signed = (acts: NonNullable<Figure['acts']>) => {
+      const drawn = drawScene(
+        {
+          ...scene,
+          ground: [],
+          things: [],
+          figures: [
+            {
+              sheet: 'hero',
+              x: 20,
+              y: 40,
+              facing: 'left',
+              doing: 'standing',
+              acts,
+              sign: { sheet: 'giggle', at },
+            },
+          ],
+        },
+        at + act.dive.out / 2,
+      );
+      const sign = drawn.find((draw) => draw.sheet === 'giggle');
+      const body = drawn.find((draw) => draw.sheet === 'hero');
+      return (body?.y ?? 0) - (sign?.y ?? 0);
+    };
+    expect(signed([{ kind: 'dive', at, to: { x: 0, y: 0 } }])).toBe(signed([]));
+  });
+
   it('takes its sign with it when it dives into a hole or vanishes for good', () => {
     const { dive, vanish } = act;
     const signed = (kind: 'dive' | 'vanish', seconds: number) =>

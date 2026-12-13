@@ -307,11 +307,11 @@ describe('the films', () => {
       [
         filmSheets.tinderboxFlame,
         sheetOf(dogs.copper.sheet),
-        filmSheets.grumpy,
+        filmSheets.growl,
         filmSheets.silverDim,
-        filmSheets.grumpy,
+        filmSheets.growl,
         filmSheets.goldDim,
-        filmSheets.grumpy,
+        filmSheets.growl,
       ],
       [filmSheets.treat, '→', expect.stringContaining('') as string, filmSheets.heart],
     ]);
@@ -324,11 +324,11 @@ describe('the films', () => {
     expect(parts.map((part) => part.url)).toEqual([
       filmSheets.tinderboxFlame,
       sheetOf(copper.sheet),
-      filmSheets.grumpy,
+      filmSheets.growl,
       filmSheets.silverDim,
-      filmSheets.grumpy,
+      filmSheets.growl,
       filmSheets.goldDim,
-      filmSheets.grumpy,
+      filmSheets.growl,
     ]);
     expect(parts.some((part) => part.url === filmSheets.heart)).toBe(false);
     const box = parts[0];
@@ -581,12 +581,14 @@ describe('the films', () => {
       drawScene(out, at)
         .filter((draw) => draw.sheet === 'dungeon' && draw.cut.x === 128 && draw.cut.y === 48)
         .map((draw) => draw.x);
-    expect(slabs(101.9)).toEqual([]);
-    const sliding = slabs(102.6);
-    const shut = slabs(103.5);
-    expect(sliding).toHaveLength(1);
-    expect(shut).toHaveLength(1);
+    // Two slabs side by side, as the map shows the road closed, seen coming in the frame.
+    expect(slabs(102.9)).toEqual([]);
+    const sliding = slabs(103.6);
+    const shut = slabs(104.5);
+    expect(sliding).toHaveLength(2);
+    expect(shut).toHaveLength(2);
     expect(sliding[0]).toBeGreaterThan(shut[0] ?? 0);
+    expect((shut[1] ?? 0) - (shut[0] ?? 0)).toBe(16);
     // Seen coming up out of it, never there before: already rising, the head first, as the shot
     // begins, so the fork is never seen empty, and whole once out.
     const hero = (at: number) => drawScene(out, at).find((draw) => draw.sheet === 'Knight');
@@ -639,14 +641,22 @@ describe('the films', () => {
       const scene = shot.scene(100, party);
       expect(scene.light).toBe('evening');
       const trees = (at: number) =>
-        drawScene(scene, at).filter((draw) => ['oldTree', 'fallenTree'].includes(draw.sheet));
+        drawScene(scene, at).filter((draw) =>
+          ['oldTree', 'oldTreeTipping', 'fallenTree'].includes(draw.sheet),
+        );
       // The old tree stands, shakes, tips over and falls, slowly enough to be seen, and lies
       // across the way on its side for good: its trunk drawn long, so it reads as a tree.
       expect(trees(100.1)).toEqual([expect.objectContaining({ sheet: 'oldTree' })]);
       expect(trees(100.1)[0]?.turn).toBeUndefined();
       expect(falling.falls - falling.tips).toBeGreaterThanOrEqual(0.8);
-      const midway = trees(100 + (falling.tips + falling.falls) / 2);
-      expect(midway).toEqual([expect.objectContaining({ sheet: 'oldTree', turn: -1 })]);
+      // Tipping further frame by frame as it falls, each frame seen, never standing and then lying.
+      const tipped = through(shot)
+        .filter((at) => at > 100 + falling.tips && at < 100 + falling.falls)
+        .map((at) => trees(at)[0]?.cut.x);
+      expect(new Set(tipped).size).toBeGreaterThanOrEqual(4);
+      expect(trees(100 + (falling.tips + falling.falls) / 2)).toEqual([
+        expect.objectContaining({ sheet: 'oldTreeTipping' }),
+      ]);
       expect(trees(100 + shot.seconds)).toEqual([expect.objectContaining({ sheet: 'fallenTree' })]);
       // The heroes are seen rolling away down the hill for more than a moment, and lie in a row
       // below it at the end, every one on the stage and in the camera's frame, dizzy.
