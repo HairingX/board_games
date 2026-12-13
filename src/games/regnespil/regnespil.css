@@ -1427,13 +1427,28 @@
 }
 
 .rs-bubble-picture[data-reveal='true'],
-.rs-bubble-arrow[data-reveal='true'] {
+.rs-bubble-arrow[data-reveal='true'],
+.rs-bubble-part[data-reveal='true'] {
   animation: rs-pop var(--duration-reveal) var(--ease-spring) both;
 }
 
+/* The first hero's own face, whoever plays, as a picture in a box. */
+.rs-bubble-face {
+  display: block;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+}
+
 @media (prefers-reduced-motion: no-preference) {
-  .rs-bubble-picture:not([data-frames='1']) .rs-bubble-part {
+  .rs-bubble-part:not([data-frames='1']) {
     animation: rs-dialog-flicker var(--duration-tinder) steps(6) infinite;
+  }
+
+  .rs-bubble-part[data-reveal='true']:not([data-frames='1']) {
+    animation:
+      rs-pop var(--duration-reveal) var(--ease-spring) both,
+      rs-dialog-flicker var(--duration-tinder) steps(6) infinite;
   }
 }
 
@@ -3935,6 +3950,10 @@ img.rs-art {
   font-size: var(--pixel-text-button);
   line-height: 1.35;
   text-align: center;
+}
+
+.rs-film-words[data-showing='false'] {
+  visibility: hidden;
 }
 
 /* The rule book offered once to the grown-ups on the setup: quiet, above the adventure's buttons. */

@@ -650,17 +650,21 @@ child knows what is going on." The films were restaged so every shot reads (`CLA
 
 1. The dialog box lies in the dark under the stage, one height for the whole film, never over
    the scene or the speaker, its pictures two to three times larger: one picture a box, or two
-   with an arrow, each at least two and a half seconds.
-2. Whatever is said is said close up (the camera at least twice the stage); wide shots only
-   set the place; no friend is cut at the frame's edge; big dogs are framed whole; leaves drift
-   only in wide shots.
+   with an arrow, the box whole at least two and a half seconds after its last picture.
+2. Every shot is framed from the bounds of all it shows, as a fight is, so no one is cut at
+   the frame's edge and no sign covers a face, with one player or four; whoever speaks is in
+   sight while their box shows; big dogs are framed whole; leaves drift only in wide shots.
+   This replaced "the camera at least twice the stage" for every box, which a party of four
+   and the old woman cannot keep whole together (about 1.6 times); proposed to the owner.
 3. One tinderbox everywhere, our own small red box with the pack's flame: on the title card,
    in the old woman's request, at the gold dog's end, as the lighter Gnister shows, and as
    chapter 4's teaser. The treat is a bone on its side, as a dog's biscuit, so it reads as
    food.
 4. The old woman asks at the real hollow tree: she points at the hole, the camera closes on
-   it, a warm glow rises, and her box shows the tinderbox; then why it is needed: a house of
-   the town dark and cold, and the tinderbox making it lit and warm.
+   it, a warm glow rises, the tinderbox shows in the hole on the stage, never a bare flame, and
+   she turns to the heroes, nodding, as her box shows it; then why it is needed: a house of
+   the town dark and cold, and the tinderbox making it lit and warm; who fetches it: the first
+   hero's face and the tinderbox; and the three dogs gathered round it in one picture.
 5. The dogs still to come are drawn dimmed with their eyes lit, the eyes blinking on the
    stage, never black blobs or sparkles; the title card shows its chapter's dog so, for 2.6
    seconds. Proposed to the owner, as it changes the title card decided above (a second and a
@@ -668,7 +672,9 @@ child knows what is going on." The films were restaged so every shot reads (`CLA
 6. Each chapter's films: the mill wheel in its pool with the silver dog dimmed beside it; the
    stick thrown, fetched and carried; the gold glow in an empty dark doorway; the silver dog's
    goodbye; the old tree lying as logs across the road; a wall of water and the flooded way;
-   the stone slide in one light; the campfire twice its size under the moon.
+   the stone slide in one light; the campfire twice its size under the moon, and the morning
+   after in daylight. Every road sent back ends with the first hero holding the treasure
+   chest up at the fork.
 7. Signs mean one thing: "!" and a hop for courage, a smile for gladness, a heart only for
    love, never at a growling dog.
 

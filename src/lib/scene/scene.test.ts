@@ -158,6 +158,23 @@ describe('figures acting', () => {
     expect(held('right', at, { acts: [] })).toHaveLength(1);
   });
 
+  it('turns to face another way from a moment on, the last turn begun counting', () => {
+    const turning: Partial<Figure> = {
+      acts: [
+        { kind: 'turn', at: at + 2, facing: 'left' },
+        { kind: 'turn', at: at + 1, facing: 'down' },
+        { kind: 'cheer', at: at + 3 },
+      ],
+    };
+    const column = (seconds: number) => one(turning, seconds)?.cut.x;
+    expect(column(at)).toBe(3 * 16);
+    expect(column(at + 1.5)).toBe(0);
+    expect(column(at + 2.5)).toBe(2 * 16);
+    // Turned, it goes on doing what it does next, facing its new way.
+    expect(column(at + 3.1)).toBe(2 * 16);
+    expect(one(turning, at + 3.1 + motionTokens.act.cheer.seconds / 2)?.y).toBeLessThan(20);
+  });
+
   it('carries what it carries wherever it goes, drawn just after it, and hides it with it', () => {
     const stick = { sheet: 'stick', width: 3, height: 12, x: 13, y: 4 };
     const carrying = (more: Partial<Scene> = {}) =>
@@ -529,6 +546,37 @@ describe('figures acting', () => {
     expect(signed(at - 0.1)).toBeUndefined();
     expect(signed(at)).toEqual({ sheet: 'star', cut: signSize, x: 21, y: 6 });
     expect(signed(at + sign.seconds + eps)).toBeUndefined();
+  });
+
+  it('shows one sign after another, the latest begun in place of any before it', () => {
+    const signing = (seconds: number) =>
+      drawScene(
+        {
+          ...scene,
+          ground: [],
+          things: [],
+          figures: [
+            {
+              sheet: 'hero',
+              x: 20,
+              y: 20,
+              facing: 'down',
+              doing: 'standing',
+              signs: [
+                { sheet: 'glad', at: at + 1 },
+                { sheet: 'ask', at },
+              ],
+            },
+          ],
+        },
+        seconds,
+      )
+        .filter((draw) => draw.sheet !== 'hero')
+        .map((draw) => draw.sheet);
+    expect(signing(at - 0.1)).toEqual([]);
+    expect(signing(at + 0.5)).toEqual(['ask']);
+    expect(signing(at + 1.5)).toEqual(['glad']);
+    expect(signing(at + 1 + sign.seconds + eps)).toEqual([]);
   });
 
   it('flies an effect out in an arc and keeps it, its frames over and over, while it lasts', () => {
