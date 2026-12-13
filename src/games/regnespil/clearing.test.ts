@@ -53,6 +53,7 @@ import {
   thornShot,
   shieldUp,
   wheelAt,
+  smartAt,
   wheelLook,
   wheelBox,
   lifeBar,
@@ -113,8 +114,8 @@ describe('the clearing', () => {
     }
     // The next waits at the heels of the one in front, between their place and the row's.
     expect(readyAt.x).toBe(waitingRow.x);
-    expect(readyAt.y).toBeGreaterThan(heroAt.y);
-    expect(readyAt.y + tile).toBeLessThanOrEqual(waitingRow.y);
+    expect(readyAt).toMatchObject({ y: heroAt.y });
+    expect(readyAt.x + tile).toBeLessThan(heroAt.x);
     // The next up stands at the row's left end, the one who just played furthest.
     const bench = [
       { id: 'a', seat: 0 },
@@ -245,6 +246,8 @@ describe('the clearing', () => {
       'mill',
     );
     expect(scene.light).toBe('night');
+    // Its signs shine through the dark in their own colours, as the gold dog's scared balloon.
+    expect(scene.signsShine).toBe(true);
     expect(scene.effects).toEqual(sceneries.mill.effects);
   });
 
@@ -411,8 +414,9 @@ describe('the fight’s camera', () => {
     expect(close.zoom).toBeLessThanOrEqual(framing.most);
     inView(close, castBoxes(slime, alone));
     // Alone, no one waits behind, so the camera keeps no room for them; the slime's swell on
-    // either side is kept where there is room, and what it shows beside its head for a sum.
-    expect(castBoxes(slime, alone)).toHaveLength(7);
+    // either side is kept where there is room, and what it shows for a sum: the "!" over its
+    // head and the berry beside it.
+    expect(castBoxes(slime, alone)).toHaveLength(8);
     expect(castBoxes(slime, alone).filter((box) => box.spare)).toHaveLength(2);
     // Four players with pets and the friend dog against every boss, its berry bush and ward:
     // the whole monster kept in view, however big, a big one standing further in so the
@@ -540,14 +544,14 @@ describe('the fight’s camera', () => {
     // Its fireworks burst large in its sky, one after another, never over the hearts or a
     // purse: each burst's top under the plates and every player's purse, and wholly in view.
     const area = shown(won);
-    // Four purses, and high over the friend dog behind the hero and the row of those waiting.
+    // Four purses, and far off behind the friend dog dancing high behind the hero, so it is
+    // drawn in front of them, never under them.
     const { friend } = companionsAt(heroAt);
     for (const purses of [1, 4]) {
       const purse = (purseTop(purses - 1) + purseHeight) / won.zoom;
       for (const burst of fireworks(5, 12, 2.4, won)) {
-        expect(burst.y + burst.height).toBeLessThanOrEqual(
-          friend.y - motionTokens.act.cheer.height,
-        );
+        expect(burst.foot).toBe(burst.y + burst.height);
+        expect(burst.foot).toBeLessThan(friend.y + tile);
         const size = burst.size ?? 1;
         const top = burst.y - burst.height * (size - 1);
         const left = burst.x - (burst.width * (size - 1)) / 2;
@@ -699,11 +703,10 @@ describe('what lands where it happens', () => {
     expect(flying?.size).toBe(flicking.scale);
     // Its foot on the top of the head, never over the face.
     expect(head.y + flicking.size).toBeLessThanOrEqual(heroAt.y + 2);
-    // Then it bounces off onto the ground behind the hero, clear of them.
+    // Then it bounces off onto the ground in front of the hero, clear of them, the friend dog
+    // behind them and their pet at their heels.
     expect(bouncing).toMatchObject({ ...head, at: 5 });
-    expect((bouncing?.x ?? 0) + (bouncing?.arc?.dx ?? 0) + flicking.size).toBeLessThanOrEqual(
-      heroAt.x,
-    );
+    expect((bouncing?.x ?? 0) + (bouncing?.arc?.dx ?? 0)).toBeGreaterThanOrEqual(heroAt.x + 16);
   });
 
   it('keeps three heroes waiting apart, a coin and a thorn large, and a dodge a shield', () => {
@@ -721,10 +724,16 @@ describe('what lands where it happens', () => {
     expect(shieldUp(0)).toMatchObject({ sheet: 'wardShield', x: heroAt.x + 8 });
   });
 
-  it('stands the mill wheel clear of the hero, the friend dog and the life bar, a little apart', () => {
+  it('stands the mill wheel clear of the hero, the friend dog, the life bar and the row', () => {
     const wheel = { ...wheelAt, width: wheelLook.width, height: wheelLook.height };
-    // Under the dog's life bar and its ward's pieces, two rows a little apart.
-    expect(wheel.y).toBeGreaterThanOrEqual(slimeAt.y + 16 + lifeBar.below + 2 * lifeBar.height + 2);
+    // In the duel's lane, over the dog's life bar and its ward's pieces under the dog's feet, and
+    // over the row of those waiting as they hop, so it never stands among them.
+    expect(wheel.y + wheel.height).toBeLessThanOrEqual(slimeAt.y + 16 + lifeBar.below);
+    for (const waiting of [1, 2, 3]) {
+      for (const seat of lineAt(waiting)) {
+        expect(wheel.y + wheel.height).toBeLessThanOrEqual(seat.y - motionTokens.act.cheer.height);
+      }
+    }
     // The camera keeps the wheel and the water round it, its pool's far rim allowed to run on
     // past the view's foot, so it need not pull back for it.
     expect(wheelBox).toEqual({ ...wheelAt, width: wheelLook.width, height: wheelLook.height - 3 });
@@ -741,6 +750,15 @@ describe('what lands where it happens', () => {
           wheel.y + wheel.height <= one.y,
       ).toBe(true);
     }
+  });
+
+  it('raises the hearts a hero loses or wins over every head, never over a face', () => {
+    // Its foot at the top of the hero's head and of the monster charging at them, so it rises
+    // over them all; just past the hero's head, on the monster's side, so it is theirs.
+    expect(smartAt.y).toBeLessThanOrEqual(heroAt.y);
+    expect(smartAt.y).toBeLessThanOrEqual(slimeAt.y);
+    expect(smartAt.x).toBeGreaterThan(heroAt.x + tile);
+    expect(smartAt.x - heroAt.x - tile).toBeLessThanOrEqual(tile / 2);
   });
 
   it('keeps room behind a monster for as far as it goes back, a big one less', () => {
@@ -806,7 +824,9 @@ describe('the turn passing', () => {
   it('shows what the monster does for the next sum once the heroes have changed places', () => {
     expect(afterHanding(10, false)).toBe(10);
     expect(afterHanding(10, true)).toBe(10 + handingSeconds);
-    expect(handingSeconds).toBe(handing.out + handing.back + handing.forth + handing.heel);
+    expect(handingSeconds).toBe(
+      handing.clear + handing.out + handing.back + handing.forth + handing.heel,
+    );
   });
 
   it('never walks one hero through another, however many play', () => {

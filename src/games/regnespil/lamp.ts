@@ -182,7 +182,7 @@ export const sparkRise = 4;
 /**
  * A warm spark of fire flying from a flame (`from`, its middle) into a lamp's wick, the middle
  * of its flame, over `seconds`, to light it: our own ember, a small white-hot speck with points
- * flickering about it, at its own size, never a ball of fire, glowing through the dark, slow
+ * flickering about it, twice its size, never a ball of fire, glowing through the dark, slow
  * enough to follow all the way, and low, so it never crosses what stands over the lamps.
  */
 export const lampSpark = (
@@ -196,9 +196,10 @@ export const lampSpark = (
   width: 8,
   height: 8,
   frames: 4,
-  // Its middle at `from`.
+  // Its middle at `from`, drawn twice its size about its foot, so a child sees it fly.
   x: from.x - 4,
-  y: from.y - 4,
+  y: from.y,
+  size: 2,
   at,
   lasts: seconds,
   arc: {

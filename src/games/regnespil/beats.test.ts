@@ -70,6 +70,7 @@ import { copperDog, giantSlime, slime } from './monsters';
 import { motionTokens } from '../../ui/motion';
 import { sounds } from './sounds';
 import { crystals } from './crystals';
+import { dogs } from './companions';
 
 const moment: Moment = { at: 10, walked: 0, others: [], lost: false, middle: 108 };
 
@@ -729,6 +730,10 @@ describe('the fight’s beats', () => {
       expect((beat.staging.effects?.at(-1)?.y ?? 0) + charmSize).toBeLessThanOrEqual(
         bubble?.y ?? 0,
       );
+      // Clear of the friend dog standing behind the hero, never over its face.
+      expect(beat.staging.effects?.at(-1)?.x).toBeGreaterThanOrEqual(
+        friendAt.x + dogs.copper.big.width,
+      );
       expect(beat.cues).toContainEqual({ sound: 'clang', after });
       expect(beat.staging.hero?.acts?.some((act) => act.kind === 'knocked')).toBe(false);
     }
@@ -795,13 +800,14 @@ describe('the fight’s beats', () => {
     expect(firings.rescue(plain, 10, reveal, 108).staging.hero?.sign?.sheet).toBe('heart');
     const guarded = firings.guard(plain, 10, reveal, 108);
     const legs = guarded.staging.companions?.friend?.acts ?? [];
-    // Out over the hero's head in three legs, there as the blow comes, and back the same way.
-    expect(legs).toHaveLength(6);
+    // Out across its own ground behind the hero, its feet over their head, then down in front of
+    // them, there as the blow comes, and back the same way.
+    expect(legs).toHaveLength(4);
     expect(legs[0]).toMatchObject({ kind: 'go', at: 10 + reveal - firing.run });
-    expect((legs[2]?.at ?? 0) + (legs[2]?.lasts ?? 0)).toBeCloseTo(10 + reveal);
-    expect(legs[0]?.to?.y).toBeLessThan(0);
+    expect((legs[1]?.at ?? 0) + (legs[1]?.lasts ?? 0)).toBeCloseTo(10 + reveal);
+    expect(friendAt.y + (legs[0]?.to?.y ?? 0) + tile).toBeLessThan(heroAt.y);
     expect(legs.at(-1)).toMatchObject({ kind: 'go', to: { x: 0, y: 0 } });
-    expect(legs[3]?.at).toBeCloseTo(10 + reveal + firing.stays);
+    expect(legs[2]?.at).toBeCloseTo(10 + reveal + firing.stays);
     expect(guarded.cues).toContainEqual(expect.objectContaining({ sound: 'bark' }));
     // Struck at once, the help never comes before the beat begins.
     expect(firings.power(plain, 10, 0, 108).cues).toContainEqual({ sound: 'powerUp', after: 0 });
@@ -967,6 +973,14 @@ describe('the fight’s beats', () => {
     expect(big.monster?.acts?.[0]).toMatchObject({ kind: 'charge', at, reach: -windUp.big });
     expect(windUp.big).toBeLessThan(windUp.back);
     expect(coming.effects?.[0]).toMatchObject({ sheet: 'alert', size: 2, at });
+    // Right over the slime's head, its tail over the slime, never floating in the way between it
+    // and the hero over no one.
+    const alert = coming.effects?.[0];
+    const tail = (alert?.x ?? 0) + (alert?.width ?? 0) / 2;
+    // Over it home and reared back alike.
+    expect(tail).toBeGreaterThanOrEqual(slimeAt.x + windUp.back);
+    expect(tail).toBeLessThanOrEqual(slimeAt.x + tile);
+    expect((alert?.y ?? 0) + (alert?.height ?? 0)).toBeLessThan(slimeAt.y);
     expect(coming.effects?.[0]?.lasts).toBe(Number.POSITIVE_INFINITY);
     // Seen with motion reduced too, and over a dark hall's tinderbox, never behind it.
     expect(coming.effects?.[0]).toMatchObject({ steady: true, glow: true });
@@ -1022,7 +1036,7 @@ describe('the fight’s beats', () => {
     // At home: the dog stands on the hero's own ground between them and the monster, clear of
     // the hero, never over them as on their back.
     const home = firings.guard({ staging: {}, cues: [] }, 10, reveal, 108);
-    const spot = (home.staging.companions?.friend?.acts?.[2] as { to: { x: number; y: number } })
+    const spot = (home.staging.companions?.friend?.acts?.[1] as { to: { x: number; y: number } })
       .to;
     expect(friendAt.x + spot.x).toBeGreaterThan(heroAt.x + tile);
     expect(friendAt.y + spot.y).toBe(heroAt.y);
@@ -1045,7 +1059,7 @@ describe('the fight’s beats', () => {
     // Where the hero ran out, the dog runs there.
     const out = 30;
     const guarded = firings.guard({ staging: {}, cues: [] }, 10, reveal, 108, out);
-    expect(guarded.staging.companions?.friend?.acts?.[2]).toMatchObject({
+    expect(guarded.staging.companions?.friend?.acts?.[1]).toMatchObject({
       kind: 'go',
       to: { x: spot.x + out, y: spot.y },
     });
@@ -1058,8 +1072,8 @@ describe('the fight’s beats', () => {
   it('has the hero heave at the mill wheel with their weapon as the answer turns it', () => {
     const turned = attacks.wheel(moment, 2);
     const there = { x: atWheel.x - heroAt.x, y: atWheel.y - heroAt.y };
-    // Runs to the wheel as the answer is thought on, down to the right between the dog's paws
-    // and the row of those waiting, strikes it as it shows, and goes back the way they came.
+    // Runs to the wheel as the answer is thought on, along their own ground, strikes it as it
+    // shows, and goes back the way they came.
     const below = { x: toWheel.x - heroAt.x, y: toWheel.y - heroAt.y };
     const back = moment.at + reveal + motionTokens.act.attack.seconds + moments.glint;
     const step = motionTokens.act.go.seconds / 2;
@@ -1070,10 +1084,11 @@ describe('the fight’s beats', () => {
       { kind: 'go', at: back, from: there, to: below, lasts: step },
       { kind: 'go', at: back + step, from: below, to: { x: 0, y: 0 }, lasts: step },
     ]);
-    // Below the friend dog's feet, never on it, and right of the row of those waiting.
+    // On their own ground, below the friend dog's feet, never on it, and over the row of those
+    // waiting, never among them.
+    expect([atWheel.y, toWheel.y]).toEqual([heroAt.y, heroAt.y]);
     expect(atWheel.y).toBeGreaterThanOrEqual(friendAt.y + tile);
-    expect(toWheel.x).toBeGreaterThanOrEqual(heroAt.x + tile - 1);
-    expect(atWheel.x).toBeGreaterThanOrEqual((lineAt(3).at(-1)?.x ?? 0) + tile);
+    expect(atWheel.y + tile).toBeLessThanOrEqual(lineAt(3)[0]?.y ?? 0);
     // At the wheel's left, so the stroke meets its spokes.
     expect(atWheel.x + tile + motionTokens.act.attack.lunge).toBeGreaterThan(wheelAt.x);
     expect(turned.cues).toContainEqual({ sound: 'clang', after: reveal });

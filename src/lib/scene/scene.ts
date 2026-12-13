@@ -641,9 +641,10 @@ function pose(figure: Figure, seconds: number, still: boolean): Draw | undefined
       return { sheet: figure.sheet, cut: cutOf(row), x, y, opacity: act.recoil.faint };
     }
   }
-  if (kind === 'hurt' && into < act.hurt.seconds && Math.floor(into / act.hurt.blink) % 2 === 0) {
-    // Blinking faint, never gone, so it is always seen who was hurt.
-    return { sheet: figure.sheet, cut: cutOf(row), x, y, opacity: act.recoil.faint };
+  if (kind === 'hurt' && into < act.hurt.seconds) {
+    // Flinching back and shaking from side to side, solid all the while, so it is plain who was
+    // hurt and never taken for one fading away as a ghost.
+    x -= toward * (act.hurt.flinch + (Math.floor(into / act.hurt.blink) % 2 === 0 ? 1 : 0));
   }
   if (kind === 'leap' && into < act.leap.seconds) {
     y -= Math.round(Math.sin((into / act.leap.seconds) * Math.PI) * act.leap.height);
