@@ -127,17 +127,21 @@ function framingProblems(
     const cast = scene.figures.flatMap((figure) => {
       const now = drawScene(alone(scene, figure), at);
       const before = drawScene(alone(scene, figure), at - 0.15);
+      const after = drawScene(alone(scene, figure), at + 0.15);
       const body = now.find((draw) => draw.sheet === figure.sheet);
       const was = before.find((draw) => draw.sheet === figure.sheet);
+      const will = after.find((draw) => draw.sheet === figure.sheet);
       const signs = new Set(
         [figure.sign, ...(figure.signs ?? [])].flatMap((shown) => (shown ? [shown.sheet] : [])),
       );
       const sign = now.find((draw) => signs.has(draw.sheet));
       if (!body) return [];
+      // Still, as neither come nor about to go: one waiting at the edge to walk in is not.
       const still =
-        was !== undefined &&
-        Math.abs(was.x - body.x) < 2 &&
-        Math.abs(was.y - body.y) < 2 &&
+        [was, will].every(
+          (then) =>
+            then !== undefined && Math.abs(then.x - body.x) < 2 && Math.abs(then.y - body.y) < 2,
+        ) &&
         body.turn === undefined &&
         (body.grow ?? 1) === (figure.size ?? 1);
       return [{ figure, body: edgesOf(body), sign: sign && edgesOf(sign), still }];

@@ -1824,7 +1824,9 @@ game builds on them, and everything must stay smooth on a phone.
   time (`lasts`, as heroes walking on the map), one lies down for good (`lie`), and one dives
   into a hole where it is told (`dive`, `to`), dropping out of sight for good; one rolls over
   and over from where it is told to where it is told (`roll`, `from` and `to`), upright at the
-  end, its sign going with it (`rolling`). A sheet with
+  end, its sign going with it (`rolling`). One that comes in from elsewhere (a `step`, `roll`
+  or `emerge` as its first act) waits where it comes from until it sets out (`arrivals`), so a
+  shot's first frame never shows it where it will stand. A sheet with
   fewer walking rows than the pack's four walks through those it has (`walkRows`, as the old
   woman's two), and what a figure carries wherever it goes (`carried`, as her stick) is drawn
   just after it, so it hides with it behind what stands in front. One paint

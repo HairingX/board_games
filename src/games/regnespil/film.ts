@@ -950,13 +950,19 @@ export const prologue: readonly Shot[] = [
           ...sign('giggle', at + 4.2),
         }),
       ];
-      // Close on the heroes as they march in, a little closer than on the meeting, so she is
-      // wholly out of sight until it finds her, the camera going along with them to her.
+      // Close on the heroes as they set out, a little closer than on the meeting, so she is
+      // wholly out of sight until it finds her, the camera going along with them to her; never
+      // so close that the last of four is cut at the frame's left as they set out.
       const met = meeting(cast);
+      const setOut = framed(
+        cast
+          .slice(0, party.length)
+          .map((one) => ({ ...one, x: one.x - marchOf(party.length), acts: [] })),
+      );
       return forestStage(
         cast,
         [],
-        shoot({ ...met, x: met.x - marchOf(party.length), zoom: met.zoom * marchCloser }, [
+        shoot({ ...setOut, zoom: Math.min(setOut.zoom, met.zoom * marchCloser) }, [
           { at, to: met, seconds: marchSeconds },
         ]),
       );

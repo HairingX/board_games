@@ -448,6 +448,8 @@ describe('figures acting', () => {
 
   it('steps into place from where it was', () => {
     const stepping = { acts: [{ kind: 'step', at, from: { x: -20, y: 10 } }] } as const;
+    // Waiting where it comes from until it sets out, never seen at its place first.
+    expect(one(stepping, at - 1)).toMatchObject({ x: 0, y: 30, cut: { y: 0 } });
     expect(one(stepping, at + eps)).toMatchObject({ x: 0, y: 30 });
     expect(one(stepping, at + act.step.seconds / 2)).toMatchObject({ x: 10, y: 25 });
     expect(one(stepping, at + act.step.seconds + eps)).toMatchObject({ x: 20, cut: { y: 0 } });
@@ -516,6 +518,7 @@ describe('figures acting', () => {
     expect(one(away, at + 2)).not.toHaveProperty('turn');
     // Rolling in from elsewhere, in the act's usual time, to where it stands.
     const back = { acts: [{ kind: 'roll', at, from: { x: -40, y: 0 } }] } as const;
+    expect(one(back, at - 1)?.x).toBe(-20);
     expect(one(back, at + eps)?.x).toBe(-20);
     expect(one(back, at + act.roll.seconds + eps)?.x).toBe(20);
     expect(one({ acts: [{ kind: 'roll', at }] }, at + 0.5)?.x).toBe(20);
