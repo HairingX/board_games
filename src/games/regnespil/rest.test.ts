@@ -12,7 +12,7 @@ const parties: readonly (readonly Hero[])[] = [
 ];
 
 describe('the campfire', () => {
-  it('keeps the hearts rising over the rested heroes in the camera’s view, however many play', () => {
+  it('keeps the row of hearts over the rested heroes in the camera’s view, however many play', () => {
     for (const land of ['forest', 'cave', 'deep'] as const) {
       const wake = restFilm(lands[land].camp)[1] as Shot;
       for (const party of parties) {
@@ -22,14 +22,12 @@ describe('the campfire', () => {
           width: (scene.columns * 16) / 2 / view.zoom,
           height: (scene.rows * 16) / 2 / view.zoom,
         };
-        const hearts = (scene.effects ?? []).filter((effect) => effect.sheet === 'heart');
-        expect(hearts).toHaveLength(party.length);
+        const hearts = (scene.effects ?? []).filter((effect) => effect.sheet === 'heartRow');
+        expect(hearts.length).toBeGreaterThan(0);
         for (const heart of hearts) {
-          // From where it rises to where it ends, the whole heart is in sight.
-          const top = heart.y + Math.min(0, heart.arc?.dy ?? 0);
-          const bottom = heart.y + heart.height + Math.max(0, heart.arc?.dy ?? 0);
-          expect(top).toBeGreaterThanOrEqual(view.y - half.height);
-          expect(bottom).toBeLessThanOrEqual(view.y + half.height);
+          // Every heart of the row whole in sight, empty or full.
+          expect(heart.y).toBeGreaterThanOrEqual(view.y - half.height);
+          expect(heart.y + heart.height).toBeLessThanOrEqual(view.y + half.height);
           expect(heart.x).toBeGreaterThanOrEqual(view.x - half.width);
           expect(heart.x + heart.width).toBeLessThanOrEqual(view.x + half.width);
         }

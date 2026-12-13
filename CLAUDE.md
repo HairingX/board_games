@@ -970,7 +970,7 @@ game builds on them, and everything must stay smooth on a phone.
     and staged after a director's and a children's-media review, as the owner asked, then
     restaged (December 2026) after a review of every film found that no child could tell what
     the old woman wanted or why the heroes go on: evening light over the forest with faint rays
-    of sun, leaves drifting only while the whole stage is in view, never across faces; every
+    of sun; every
     shot framed from the bounds of all it shows, as a fight's is (`framed` in `film.ts`), as
     close as the stage allows and never more than three times, with room over each head for a
     sign, so no hero, dog or old woman is cut at the frame's edge with one player or four
@@ -990,19 +990,20 @@ game builds on them, and everything must stay smooth on a phone.
     raccoon (the pack's `Racoon`, her animal) hidden behind her, peeking out with a giggle (a
     grin in a balloon, its own high babble) and hiding again; she smiles and nods, never
     standing still for long; she points her stick at the hole, the camera pushes in on it, a
-    warm glow rises in it (`glow`, our own) and in a sparkle the tinderbox shows in the hole on
-    the stage, never a bare flame, which the owner took for a fireball; she turns her face to
+    warm glow rises in it (`glow`, our own) with a sparkle, and nothing more on the stage, as a
+    box drawn in the hole read as a fireball; she turns her face to
     the heroes and the camera (the `turn` act), as she does whenever her box shows, and it shows
-    what lies there: the tinderbox, the films' one picture of it (`tinderboxArt`, a small red
+    what lies far down it, the hollow tree, an arrow down and the tinderbox, the films' one
+    picture of it (`tinderboxArt`, a small red
     box with the pack's flame, drawn by us in `drawn/`), the same on the title card, at the
     gold dog's end, as the lighter Gnister shows from chapter 4, and as the next chapter's
     teaser; she is sad, and shows why: a house of the town dark and cold, then the tinderbox
     and the house lit and warm (`house-dark.png`, `house-lit.png`, ours from the pack's house);
     (a "?" from the hero, a hop for joy); who is to fetch it: the first hero's own face, whoever
     plays, and the tinderbox (the hero nods, brave); then the three dogs gathered round the
-    tinderbox in one picture (`guarded`), popping up one after another, each bigger, the two
-    still to come dimmed with their eyes lit (`dimDogs`, the pack's dogs tinted by us in each
-    dog's own hue, so the gold one reads as gold), as at the chapters' ends; the hero is
+    tinderbox in one picture (`guarded`), popping up one after another, each bigger, the box
+    last, the two still to come dimmed with their eyes lit (`dimDogs`, the pack's dogs dimmed by
+    us in each dog's own colours, so neither reads as a cat or a bear), as at the chapters' ends; the hero is
     worried, and she shows how a dog is won: a treat, then a dog with a heart; she tosses
     the first hero a treat, a bone lying on its side as a dog's biscuit (`treat.png`, ours, so
     it reads as food), which the hero holds out at their chest, and she waves, and in a shot
@@ -1117,7 +1118,8 @@ game builds on them, and everything must stay smooth on a phone.
     the heroes and their dog lie down by it at night, its flames twice their size and shining
     through the dark, the moon over them where the land has sky (`sky` on the land's camp),
     the dog clear of the fire, and wake in the morning in the land's own light, the fire burnt
-    low, with every heart, hearts rising over them within the frame) matters, and a pedlar further on (`pedlar` steps) opens the shop on the road,
+    low, with every heart, a row of the team's hearts over them filling one by one, as a heart
+    over each read as love) matters, and a pedlar further on (`pedlar` steps) opens the shop on the road,
     with his face at its own size, so his top bar is as low as the shop's, and the land's
     frame, and "Videre" goes on: beside the big button once a ware is picked, narrow, its
     pixel arrow over its word as the shelves' pictures are over theirs, the big button's
@@ -1167,8 +1169,8 @@ game builds on them, and everything must stay smooth on a phone.
     the hollow tree (`cave.ts`: a floor of the pack's dungeon tiles, walls of rock, crystals, a
     stream with a turning mill wheel and waterfalls; its top frame stone, its music "2 - The
     Cave"): a film of about sixteen seconds (`cavePrologue`) where the heroes and the copper
-    dog land with a bump in the light from the hole above, see the mill wheel turning in its
-    pool, splashing at its foot and its far side, so it reads as a wheel in water, and beside
+    dog land with a bump in the light from the hole above, see the mill wheel turning (the
+    fight's own wheel, side on with its spokes, as the pack's read as a barrel), and beside
     it the silver dog dimmed in the dark, its eyes blinking, and a bat (twice its size), woken,
     starts the first fight; a map past bats (`BlueBat`, a fairy's voice) and moles
     (`Mole`), a fork with a detour past a tougher mole to a chest and the "?" road (below), up
@@ -1181,7 +1183,8 @@ game builds on them, and everything must stay smooth on a phone.
     pieces are, in wood), until the stick flies free and the dog cheers. Its end's film
     (`caveEpilogue`): the hero throws the stick, which tumbles through the air, the dog runs
     for it and trots back with it in its mouth, a heart over its head; then it barks at the
-    stairs down, their steps going into the dark, where a faint golden glow and two small eyes
+    stairs down, their steps going into the dark (ours, `drawn/stairs-down.png`, each step
+    darker, as the pack's stairs seen from above read as a statue), where a faint golden glow and two small eyes
     blink deep below, never a glow over the steps, and, in sight with the heroes, shows the gold dog
     further down, dimmed with its eyes lit, and only that, so each chapter shows the next step; "Kapitel 2 er klaret!" with the gold dog locked.
   - Chapter 3, "Guldhunden", as the owner asked ("Vi skal have flere kapitler. Bare gå i gang
@@ -1223,8 +1226,8 @@ game builds on them, and everything must stay smooth on a phone.
     lies across the road as logs and a bush, where they roll back in from the side they went
     (`tumbledBack`; the tree falls in a cloud of dust, never drawn halfway over); in the cave a
     band of falling water at the heroes' height, two fifths of the stage wide, sweeps in from
-    the right and they roll away with it, the floor left flooded in the cave's own rounded
-    puddles, and they roll back in past the flooded way (`washedAway`); in the deep halls the
+    the right and they roll away with it, the floor left flooded in rounded puddles in the
+    waterfalls' blue (`drawn/flood.png`, the cave's pink pool recoloured, which read as logs), and they roll back in past the flooded way (`washedAway`); in the deep halls the
     copper dog sniffs about and
     steps on a lever, stone pits open under the heroes, laughing, down a slide back to the
     fork in the same light, and a slab of stone slides quietly across behind them (`slidBack`;
@@ -1613,7 +1616,12 @@ game builds on them, and everything must stay smooth on a phone.
   ground first and then what stands, from the back to the front by where each stands.
 - `src/ui/SceneCanvas.tsx` draws it on a canvas, each of the stage's pixels the largest whole
   number of the phone's own pixels that fits the width, so it fills the width closely and every
-  pixel is sharp, or with `fit="box"` fitting a box's height too; the phone's pixels are
+  pixel is sharp, or with `fit="box"` fitting a box's height too, or with `fit="fill"`, as the
+  films, filling the whole box, each stage pixel the fewest whole phone pixels that cover it both
+  ways (`filling` in `scene.ts`), a few of the stage's pixels cut at its sides, and the camera
+  framing within what shows (`drawnView` with the frame); a film's stage is the stage's own
+  shape at most (`--pixel-film-tallest`), so a shot framed for the stage is seen whole on every
+  phone (`filmFrame.test.ts` checks every shot on their canvases); the phone's pixels are
   counted at its exact pixel ratio (2.625 on a Pixel 8, 2.8125 on a Galaxy S24+), never
   rounded, and counted again when the ratio changes, so a stage pixel may be a fraction of a
   CSS pixel and still whole on the screen; what lies over the scene (`overlay`) is placed in
@@ -1625,7 +1633,8 @@ game builds on them, and everything must stay smooth on a phone.
   four rows. Figures act one act after another (attack on the sheet's fifth row with a lunge,
   hurt as a blink, cheer as a jump, vanish, turn to face another way from a moment on,
   `facedAt`), show signs over their heads (the pack's `Ui/Emote` balloons, going along with
-  them as they move; one after another, `signs`), and effects such as a sword's
+  them as they move and gone with them once they dive or vanish for good; one after another,
+  `signs`), and effects such as a sword's
   sweep or a puff play over the stage.
   A figure can be drawn a whole number of times larger (`size`, about its feet), a big sheet
   that faces one way is mirrored to face the other (`big.faces`), a step may take its own
