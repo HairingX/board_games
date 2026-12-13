@@ -1539,9 +1539,10 @@ game builds on them, and everything must stay smooth on a phone.
     pin fading;
     it hops up cross with an angry sign held close over its head, rising and falling with it as
     it hops (`signOverHead`, `signHops` on a figure), never floating apart, the crystal it
-    carries staying in its balloon beside its head (`data-met`, kept in the meeting's box), so the
-    crystal is one picture with one meaning everywhere, as in its fight, never also lying on the
-    ground, which a judge read as a second thing; what stands where the leader's ring lies fades
+    carries in its balloon beside its head giving way while the angry sign shows, so a monster
+    shows one sign at a time, and back in its balloon as its fight opens (`data-met`, kept in the
+    meeting's box), so the crystal is one picture with one meaning everywhere, never also lying
+    on the ground, which a judge read as a second thing; what stands where the leader's ring lies fades
     too, as a sunflower under it did; and its voice, and the heroes turn to it and brace,
     the whole team, heroes, pets and the dog, with one hop together, one "!" for the whole
     party, over the leader; the team's plate and the bag of money fade with the pin, so no plate lies over them
@@ -1946,21 +1947,24 @@ game builds on them, and everything must stay smooth on a phone.
   sparks go in a jar kept with the group (`gnister/krukke/<players>`, so the attic to come can
   show it), drawn at the end twice its size in front of the tunnel, its foot on clear floor
   before the near wall's rocks, left of the heroes, nothing of the stretch behind its glass
-  (`behindJar`) (our own glass jar, `drawn/jar.png`: rounded, open, a thick pale lip round its
-  mouth on a neck over shoulders, its glass pale blue and see-through, lighter at its edges,
+  (`behindJar`) (our own glass jar, `drawn/jar.png`: rounded, a neck over shoulders, narrow, its
+  open mouth an oval seen from a little above, a pale rim round the dark inside, as a flat lip
+  read as a closed lid, its glass pale blue and see-through, lighter at its edges,
   with shines down both sides, so it reads as glass, never a pot or a bin; the jars filled
   before the same glass, corked) with every spark in it seen, each the very star caught in the
   run, small: four-pointed, pale with a gold edge (`drawn/jar-spark.png`, `jarSpark`), never a
-  five-pointed star of another kind, four to a row from its
+  five-pointed star of another kind, three to a row from its
   floor, a pixel apart, every other row half a place over, the rows a star's height apart, so
   each is seen and a few counted, heaping closer only once the jar fills (`jarSparkAt`), this
   game's flying in one after another from over the heroes' heads (`overHeads`) through its
   open mouth; at the end
   every player's hero stands in the tunnel beside the jar, facing us, drawn twice their size as
   the jar is (`partySize`), as at their size they were small heads beside it: the first two
-  side by side in front, the others behind them a whole head higher, so every hero is seen
-  whole, never a heap, the dog sitting between the front two, or beside one alone (`partyAt`,
-  `partyRows`, `dogBeside`); it holds fifty (`jarHolds`,
+  side by side in front, the others behind them a whole head higher and half a place over, as bricks
+  lie, one left of the first and one between the two in front, so no one stands straight behind
+  another and four read as four, never a heap or a column, as a blind judge found two rows
+  of two; the dog drawn twice its size too, at the front by the jar's foot, lower than everyone,
+  never a toy half hidden among their legs (`partyAt`, `partyRows`, `dogSize`); it holds fifty (`jarHolds`,
   `jarsOf`), and the jars filled before stand small, stacked at the tunnel's right edge beyond
   the party, three drawn and the rest counted ("+2") (`shelfArt`); in the panel, for more than
   one, "Sammen" with what they caught together heads the lines, never a plate over the scene,

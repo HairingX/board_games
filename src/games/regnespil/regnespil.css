@@ -1962,8 +1962,11 @@
   image-rendering: pixelated;
 }
 
-/* Gone with its monster as the heroes set out to meet another. */
-.rs-map-crystal[data-away='true'] {
+/*
+ * Gone with its monster as the heroes set out to meet another; and, met, giving way while its
+ * monster's angry sign shows, so it shows one sign at a time, its fight showing it again.
+ */
+.rs-map-crystal:is([data-away='true'], [data-met='true']) {
   opacity: 0;
   transition: opacity var(--duration-press) ease;
 }

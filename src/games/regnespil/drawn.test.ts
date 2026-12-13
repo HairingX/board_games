@@ -506,7 +506,7 @@ describe('the power ring', () => {
 });
 
 describe('the spark jar', () => {
-  it('is a rounded glass jar, open at its mouth, its glass pale and see-through with shines', () => {
+  it('is a rounded glass jar, its mouth an open oval, its glass pale and see-through with shines', () => {
     const { width, height, data } = pixelsOf('src/games/regnespil/drawn/jar.png');
     expect([width, height]).toEqual([jarArt.width, jarArt.height]);
     const at = (x: number, y: number) => [
@@ -520,14 +520,34 @@ describe('the spark jar', () => {
     expect(alpha).toBeLessThan(180);
     expect(blue).toBeGreaterThan(red + 80);
     expect(red + green + blue).toBeGreaterThan(400);
-    // No lid: its lip pale glass, the opening seen along its top, so the sparks fly in there.
-    const [lipRed = 0, , lipBlue = 0] = at(8, 2);
-    expect(lipBlue).toBeGreaterThan(lipRed);
-    expect(lipBlue).toBeGreaterThan(200);
-    const [openRed = 0, openGreen = 0, openBlue = 0] = at(width / 2, 1);
-    expect(openRed + openGreen + openBlue).toBeLessThan(300);
+    // No lid: its mouth an oval seen from a little above, a pale rim of glass all round the
+    // dark inside, above it, below it and at its sides, never a flat lip or a dark band across
+    // its top, which read as a closed lid; so the sparks fly in there.
+    const pale = (x: number, y: number) => {
+      const [red = 0, , blue = 0] = at(x, y);
+      return blue > red && blue > 200;
+    };
+    const dark = (x: number, y: number) => {
+      const [red = 0, green = 0, blue = 0, seen = 0] = at(x, y);
+      return seen === 255 && red + green + blue < 300;
+    };
+    expect([pale(width / 2, 1), dark(width / 2, 3), pale(width / 2, 6)]).toEqual([
+      true,
+      true,
+      true,
+    ]);
+    expect([pale(5, 4), dark(7, 4), dark(width - 8, 4), pale(width - 6, 4)]).toEqual([
+      true,
+      true,
+      true,
+      true,
+    ]);
+    // An oval, rounded at its ends: the opening narrower on its top row than across its middle.
+    const opening = (y: number) =>
+      Array.from({ length: width }, (_, x) => dark(x, y)).filter(Boolean).length;
+    expect(opening(2)).toBeLessThan(opening(4));
     // A neck narrower than its body, and its foot rounded, never a box's square corners.
-    expect(across(6)).toBeLessThan(across(30) * 0.7);
+    expect(across(9)).toBeLessThan(across(30) * 0.7);
     expect(at(0, height - 1)[3]).toBe(0);
     expect(at(width - 1, height - 1)[3]).toBe(0);
     // Shines down both its sides.
@@ -536,7 +556,7 @@ describe('the spark jar', () => {
         ([r = 0, g = 0, b = 0]) => r + g + b > 700,
       );
     expect(shines(0, 10)).toBe(true);
-    expect(shines(30, width)).toBe(true);
+    expect(shines(width - 10, width)).toBe(true);
   });
 });
 
