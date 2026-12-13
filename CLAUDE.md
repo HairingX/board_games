@@ -1169,7 +1169,10 @@ game builds on them, and everything must stay smooth on a phone.
     (`behindOf`), so they share a frame as close as three: in sight and at rest, no two
     heroes' bodies come within two pixels of each other or of the campfire's stones, and three
     or four never stand in a column more than twice as tall as it is wide (`groupProblems` in
-    `filmFrame.test.ts`); nothing comes into sight from nowhere, but is seen coming in; and each thing a story
+    `filmFrame.test.ts`); moving too, walking, hopping, rolling, tumbling or lying, the bodies of
+    the heroes and their dog never touch, nor share a fifth of the smaller one, but while one
+    dives or rises out of a hole (`heapProblems`), as a test that kept them apart only at rest
+    let five bodies heap up over the halls' pits and a tumble jumble; nothing comes into sight from nowhere, but is seen coming in; and each thing a story
     turns on that a child once took for another (the hollow tree, the roof hole, the mill wheel,
     the bat, the stick, the stairs, the wave, the fallen tree, the slab, the dogs, the
     tinderbox) is seen close once, filling a quarter of the frame (`keyObjects` in
@@ -1222,7 +1225,9 @@ game builds on them, and everything must stay smooth on a phone.
     standing on the box), the same on the title card, at the
     gold dog's end, as the lighter Gnister shows from chapter 4, and as the next chapter's
     teaser; she is sad, and shows why: a house of the town dark and cold, then the tinderbox
-    and the house lit and warm (`house-dark.png`, `house-lit.png`, ours from the pack's house);
+    and the house lit and warm (`house-dark.png`, `house-lit.png`, ours from the pack's house,
+    with sky over it: the cold one blue, snow thick on its roof and falling round it, the warm
+    one with glowing windows and smoke curling from a chimney, so the two are never alike);
     (a "?" from the hero, a hop for joy); who is to fetch it: the first hero as the stage draws them, facing right, whoever
     plays, and the tinderbox (the hero nods, brave); then the three dogs keeping it in one
     picture (`guarded`): the tinderbox first, in the middle, then the dogs coming round it one
@@ -1233,8 +1238,9 @@ game builds on them, and everything must stay smooth on a phone.
     eyes lit (`guarding`, `guardsCome`), the box with her face, as every box has its speaker's,
     the dogs cut to the columns they are drawn in (`dogDrawn`), so they are as large as the box
     allows beside it; a dog's dimmed shape (`dimDogs`, `drawn/dog-*-dim.png`) is its own
-    sprite's first frame, outlined in ink as the copper dog is, its coat darkened towards its
-    own metal (copper, silver, gold) with the pattern of its coat seen, and its one eye lit, as
+    sprite's first frame, outlined in ink as the copper dog is, dimmed only a little, to about
+    four fifths of its light and a little cooler, so its ear, snout, tail and legs and its own
+    colours still read (a darker shape read as a lion, a T. rex or a statue), and its one eye lit, as
     it is seen from the side (`dogEyes`; two side by side made a face looking out, read as a
     cat's), as a blind review found the darker shapes read as a black cat, a bear or a ghost and
     lighter ones as the dogs themselves in full colour: so it reads as a dog of the copper dog's breed not
@@ -1243,8 +1249,8 @@ game builds on them, and everything must stay smooth on a phone.
     worried, and she shows how a dog is won: a treat, then a dog with a heart; she tosses
     the first hero a treat, a bone lying on its side as a dog's biscuit (`treat.png`, ours, so
     it reads as food), which flies in an arc from her hand to theirs (`toss`, `tossAt`), and
-    which the hero holds out low and forward as an offering (`treatOut`), never at their chest
-    like a club, and she waves, and in a shot
+    which lands in their hands and which they hold out forward, at their waist, as an offering
+    (`treatOut`), never at their chest like a club, nor by their feet, where it read as dropped, and she waves, and in a shot
     of its own hobbles slowly off the stage with the pack's stick in her hand (`carried`), her
     raccoon giggling and scampering after her, as the owner chose over vanishing in a puff. A
     bush rustles, a bark shakes the stage, the heroes gasp, and the copper dog rises slowly to
@@ -1519,7 +1525,8 @@ game builds on them, and everything must stay smooth on a phone.
     into the crown) and barking into it at its rim ("!" and hops), the camera going close as eyes glint in the
     dark, and the dog's box showing what they are (down, the silver dog dimmed), so the eyes are
     the next dog to win and down is the way on; then the heroes take heart,
-    diving down it one by one from its rim, the nearest the pit first (the `dive` act, a leap
+    diving down it one by one from its rim, from two short rows beside it at its own height,
+    each a little aside from the others (`pitSide`), the nearest the pit first (the `dive` act, a leap
     slow enough to be seen, and low, `pitLeap`, so none is seen against the trunk as climbing
     it, a sign leaping with whoever wears it) and the dog after
     them, the eyes shut while they go, so none lie over a hero, and the camera closes on the
@@ -1576,10 +1583,10 @@ game builds on them, and everything must stay smooth on a phone.
     (a fairy's voice) and moles
     (`Mole`), a fork with a detour past a tougher mole to a chest and the "?" road (below), up
     to the silver hall, where the silver dog (the pack's running dog, `DogOrange`, recoloured
-    by us to silver, a mid grey coat on white, as much darker than its white as the copper
-    dog's orange, its floppy ears darker still (`drawn/dog-silver.png` and its face), so it is
-    never taken for a big cat, nor, too pale, for a seal or a ghost, and never with so dark a
-    back as read as a shark, three times its size, a
+    by us to silver: white, nearly all over, with one floppy ear dark grey and a red collar
+    (`drawn/dog-silver.png` and its face), as a grey coat over white read as a seal's or a
+    shark's back whatever its grey, so it is plainly a dog of the copper dog's breed and never
+    a big cat, three times its size, a
     troll's voice, two and a half times as tough, at least seven treats) is won over by the mill wheel, as the copper dog was,
     its chest opening. Midway its stick is stuck in the mill wheel, as the owner chose, a phase
     of its own (`ward: 'wheel'` in `monsters.ts`, on the shield's rules): the wheel stands
@@ -1592,23 +1599,29 @@ game builds on them, and everything must stay smooth on a phone.
     pencil, the dog turns and dashes a short way after it, where it lands in sight, and trots back with it in its mouth (`return`
     over its own `lasts`), seen close, a heart over its head; then it barks at the
     stairs down, in the hall's back wall left of the wheel (`stairsDown`), kept clear of rocks
-    (`clear`, the floor before them and the wall over them too) and framed with the wheel, their steps going away from us into the dark (ours,
-    `drawn/stairs-down.png`, wider than it is deep, each step further down darker, to the foot of a far wall of
-    bricks, between straight sides, the floor's rim all round and lying over the top step, so it
-    reads as a stairwell sunk in the floor, the heroes walking up to it and down it into the
-    dark at the far wall's foot, as steps
-    narrowing away read as stairs going up, and the pack's stairs seen from above as a statue, and a flat dark opening as a door or a box), where a faint golden glow and two small eyes
-    blink deep in the dark at the far wall's foot, never a glow over the steps, and, in sight with the heroes, shows the gold dog
+    (`clear`, the floor before them and the wall over them too) and framed with the wheel (ours,
+    `drawn/stairs-down.png`: a stairwell in the floor under the back wall's bricks, the floor's
+    rim before it, its five steps going down from its right to its left, each lower and darker
+    than the last, their edges a staircase on its far wall and a wooden handrail on posts going
+    down beside them into the dark, as steps going away from us read as a box, an oven or a
+    vent, steps narrowing away as stairs going up, and the pack's stairs seen from above as a
+    statue), where a faint golden glow and two small eyes blink at the bottom step, in the dark,
+    never on the top step, and, in sight with the heroes, shows the gold dog
     further down, dimmed with its eyes lit, and only that, so each chapter shows the next step; "Kapitel 2 er klaret!" with the gold dog locked.
   - Chapter 3, "Guldhunden", as the owner asked ("Vi skal have flere kapitler. Bare gå i gang
     med at lave det hele."), as rich as the others: the deep halls below the silver hall
     (`deep.ts`; its top frame metal, its music "30 - Ruins"). A film (`goldPrologue`): the
     silver dog wags goodbye, a heart over its head, as a won dog stays at its own hall and only
     the copper dog, the first friend, travels with the heroes, who wave back, turn and go down
-    the stairs one after another, each walking to them and on down them into the dark, going
-    out of sight from the feet up and fading (the `descend` act), the copper dog last, while it
-    stays wagging, a smaller party waving a little longer first, so the shot ends as the dog
-    goes down, never on the silver dog alone; at the stairs' foot in the old halls they come out of the dark one after
+    the stairs one after another, those furthest back first, each walking to the top step and
+    on down them to the left, a step at a time, lower with each, going out of sight from the
+    feet up behind the floor's rim and fading (the `descend` act, `down`), never sinking
+    smoothly into the floor, the copper dog last, while it stays wagging, a smaller party
+    waving a little longer first, so the shot ends as the dog takes its last steps down, its
+    head still seen, the camera closing on the stairs (`onStairs`), never on the silver dog
+    alone; close on the stairs as the first comes up them at the old halls, so that shot never
+    opens on an empty hall of small figures, and close on them again as they wonder at the hall,
+    its wall behind them; at the stairs' foot in the old halls they come out of the dark one after
     another, those going furthest first (the `emerge` act), the stairs, at the hall's left, and
     the hall's wall and pillars in sight with them, the far doorway not yet, no statue or rock below the stairs, and every close shot against the wall
     (`hallWall`), never bare floor,
@@ -1672,7 +1685,10 @@ game builds on them, and everything must stay smooth on a phone.
     heaped with gold (ours, `drawn/held-chest.png`, its wood brown, as a pink one read as a
     cake), under their arm from the film's first moment,
     through the mishap and back, and set down there, at the size it was carried, never jumping
-    larger as it lands, on the ground beside the first hero, just past their dog (`chestSetDown`, `carried`'s `until`), glinting as they go on, so it is plainly
+    larger as it lands, lowered from their hands to the ground at their side, never flying off
+    by itself to beside the dog (`chestSetDown`, `carried`'s `until`), a small twinkle on it
+    as they go on (`chestGlint`), never the big sparkle, which hid their face and read as a
+    ball or a ghost, so it is plainly
     found and kept. Each mishap is seen as it
     happens: in the forest an old tree on the hill (ours, `drawn/old-tree.png`, the pack's
     round tree on a long trunk, its roots brown, as orange ones read as flames), seen with the heroes standing under it, creaks and shakes, the heroes look up, and it is seen tipping
@@ -1684,14 +1700,16 @@ game builds on them, and everything must stay smooth on a phone.
     lower rolling first, in sight (`rolledTo`); it lies on its side, a fallen tree (`drawn/fallen-tree.png`) (`tumbledBack`); in
     the cave a wave of our own (`drawn/wave.png`), curling over in foam, its back sloping down
     to the floor so it never shows a straight edge as a wall of water does, rolls in from the
-    right behind them, never over them, seen coming, whole, before it reaches them, slowly,
+    right behind them, its foot just behind the heroes furthest back and drawn behind them all
+    (`waveBehind`), never over them, as one drawn on its body read as riding inside it, seen coming, whole, before it reaches them, slowly,
     from just past the frame's edge (`sweep`), never sweeping in all at once, the camera
     taking in where it comes from, and as its front reaches each of them they tumble away
     out from under it and lie dizzy, in sight all the while, the way they came left one pool
-    of water in the waterfalls' blue (`drawn/flood.png`), never long puddles, which read as
+    of water in the waterfalls' blue (`drawn/flood.png`), left behind the wave strip by strip
+    as it passes (`leftBehind`), never there before it nor appearing whole, never long puddles, which read as
     bones, lying across the way as the map draws it, never turned (`washedAway`); in the deep
-    halls the copper dog sniffs about and steps on a lever, and stone pits are seen opening
-    under the heroes, a crack, a small hole and then the pit (ours, `drawn/pit-opening.png` and
+    halls the copper dog sniffs about, walks onto a lever, under its plate, and steps on it
+    (`onLever`), and stone pits are seen opening under the heroes, clear of the dog, a crack, a small hole and then the pit (ours, `drawn/pit-opening.png` and
     `drawn/pit.png`, `pitOpening`, `lever`), laughing, down a slide back to
     the fork (`slidBack`; no click, rumble or shake). Each ends at the fork as the map shows
     it, so it is plainly the place they set out from (`backAtFork`, the chapter's
@@ -1712,8 +1730,8 @@ game builds on them, and everything must stay smooth on a phone.
     never over it, each a moment after the one before, so none rolls over another
     (`rollingIn`), or come up out of the slide's mouth, a pit in the road's branch itself, one
     after another, the head first, the one whose place is furthest first and the first hero,
-    holding the treasure, last of the heroes, so none walks past another (`emerge`,
-    `chuteOut`), clear of the pedlar's crate, two slabs side by side, as the map draws the way
+    holding the treasure, last of the heroes, so none walks past another, each walking on to
+    their place at a walking pace (`emerge`, `chuteOut`, `walkFrom`), clear of the pedlar's crate, two slabs side by side, as the map draws the way
     shut, lying beside its mouth from the first moment and then sliding across it behind them,
     never appearing all at once (`slabLook`, `slabAcross`), in the same frame; dizzy,
     once the treasure is set down where its carrier came up (`settled`),

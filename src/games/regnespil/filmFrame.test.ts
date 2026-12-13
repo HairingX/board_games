@@ -1152,3 +1152,95 @@ describe('the pits that open under the heroes in the deep halls', () => {
     expect(cut).toEqual([]);
   });
 });
+
+/** How much of the smaller of two bodies another may cover, moving or still: a little. */
+const bodyShare = 0.2;
+
+/** The area two parts of the stage share. */
+const shared = (a: Edges, b: Edges) =>
+  Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left)) *
+  Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top));
+const area = (a: Edges) => (a.right - a.left) * (a.bottom - a.top);
+
+/** Whether one coming up out of a hole is still rising out of it at `at`, cut at its edge. */
+const rising = (figure: Figure, at: number) =>
+  (figure.acts ?? []).some(
+    (act) => act.kind === 'emerge' && act.at <= at && at < act.at + motionTokens.act.emerge.up,
+  );
+
+/**
+ * Whose body in a shot lies over another's, or touches it, a tenth of a second apart, whether
+ * they stand, walk, roll, tumble, land or lie: the heroes and their dog, so four players are
+ * always four bodies, never a heap. Those diving into a hole or rising out of one are left out,
+ * as they are cut at its edge.
+ */
+function heapProblems(shot: Shot, party: readonly Hero[]): string[] {
+  const scene = shot.scene(100, party);
+  const ours = new Set<string>([...party, dogs.copper.sheet]);
+  const problems = new Map<string, [number, number]>();
+  for (let step = 0; step <= Math.round(shot.seconds * 10); step += 1) {
+    const at = 100 + step / 10;
+    const frame = frameAt(scene, at);
+    const cast = bodiesAt(scene, at).filter(
+      (one) =>
+        ours.has(one.figure.sheet) &&
+        !diving(one.figure, at) &&
+        !rising(one.figure, at) &&
+        (one.body.opacity ?? 1) > 0.5 &&
+        overlaps(one.edges, frame),
+    );
+    for (const [index, one] of cast.entries()) {
+      for (const other of cast.slice(index + 1)) {
+        const a = inked(one.edges);
+        const b = inked(other.edges);
+        if (shared(a, b) > bodyShare * Math.min(area(a), area(b)) || overlaps(a, b, 0)) {
+          const problem = `${one.figure.sheet} and ${other.figure.sheet} ${shared(a, b) > bodyShare * Math.min(area(a), area(b)) ? 'in a heap' : 'touch'}`;
+          const seen = problems.get(problem);
+          problems.set(problem, [seen?.[0] ?? at, at]);
+        }
+      }
+    }
+  }
+  return [...problems].map(
+    ([problem, [from, to]]) => `${problem} ${(from - 100).toFixed(1)}–${(to - 100).toFixed(1)} s`,
+  );
+}
+
+describe('every film shot', () => {
+  it.each(Object.keys(films))(
+    'never heaps the bodies in %s, moving or still, with one to four players',
+    (name) => {
+      const found = (films[name] ?? []).flatMap((shot, index) =>
+        parties.flatMap((party) =>
+          heapProblems(shot, party).map(
+            (problem) => `${name}[${String(index)}] ${String(party.length)}p ${problem}`,
+          ),
+        ),
+      );
+      expect(found).toEqual([]);
+    },
+  );
+});
+
+describe('the wave in the cave', () => {
+  it('rolls past at the heroes’ backs, never over one of them, with one to four players', () => {
+    // One drawn on the wave's body read as riding inside it.
+    const found = new Set<string>();
+    for (const party of parties) {
+      const shot = washedAway('flag')[0] as Shot;
+      const scene = shot.scene(100, party);
+      for (let step = 0; step <= Math.round(shot.seconds * 10); step += 1) {
+        const at = 100 + step / 10;
+        const wave = drawScene(scene, at).find((draw) => draw.sheet === 'wave');
+        if (!wave) continue;
+        for (const one of bodiesAt(scene, at)) {
+          const body = inked(one.edges);
+          if (shared(edgesOf(wave), body) > 0.15 * area(body)) {
+            found.add(`${String(party.length)}p ${one.figure.sheet}`);
+          }
+        }
+      }
+    }
+    expect([...found]).toEqual([]);
+  });
+});
