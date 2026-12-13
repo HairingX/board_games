@@ -742,8 +742,8 @@
 }
 
 .rs-bag-face {
-  width: calc(var(--px) * 14);
-  height: calc(var(--px) * 15);
+  width: calc(var(--px) * 16);
+  height: calc(var(--px) * 18);
   image-rendering: pixelated;
 }
 

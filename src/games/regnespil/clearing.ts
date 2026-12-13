@@ -9,7 +9,7 @@ import sleepy from '../../../assets/ninja-adventure/Ui/Emote/emote28.png';
 import heart from '../../../assets/ninja-adventure/Ui/Emote/emote27.png';
 import star from '../../../assets/ninja-adventure/Ui/Emote/emote29.png';
 import coin from '../../../assets/ninja-adventure/Items/Treasure/Coin2.png';
-import bag from '../../../assets/ninja-adventure/Items/Object/MoneyBag.png';
+import bag from './drawn/coin-bag.png';
 import shield from '../../../assets/ninja-adventure/FX/Magic/Shield/SpriteSheetBlue.png';
 import cross from '../../../assets/ninja-adventure/FX/Attack/CutX/SpriteSheet.png';
 import splash from '../../../assets/ninja-adventure/FX/Elemental/Water/SpriteSheet.png';
@@ -443,6 +443,12 @@ export const berryGlint = (at: number): Effect => ({
  * child sees it to pick up; a bag of coins is drawn at its own size, already larger.
  */
 const landed = { size: 2, width: 10 } as const;
+
+/**
+ * A bag of coins as it lands, in pixels: our own tied sack with a coin on it
+ * (`drawn/coin-bag.png`, in the pack's colours), as the pack's round bag read as a pot.
+ */
+export const bagSize = { width: 16, height: 18 } as const;
 
 /** How wide a coin, or a bag, lands on the stage, in pixels. */
 const coinWidth = landed.width * landed.size;
@@ -1279,7 +1285,7 @@ export const coinDrop = (at: number, to: { x: number; y: number }, bag = false):
   const foot = bag ? 0 : coinOut;
   return {
     ...(bag
-      ? { sheet: 'bag', width: 14, height: 15, frames: 1 }
+      ? { sheet: 'bag', width: bagSize.width, height: bagSize.height, frames: 1 }
       : { sheet: 'coin', width: landed.width, height: landed.width, frames: 4, size: landed.size }),
     ...coinFrom,
     at,

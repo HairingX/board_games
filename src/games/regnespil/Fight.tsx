@@ -86,8 +86,10 @@ import {
   swellShift,
   type Party,
   type Staging,
+  bagSize,
 } from './clearing';
 import type { Companion } from './companions';
+import { counterArt } from './shop';
 import type { Crystal } from './crystals';
 import { lands, sceneries, type Scenery } from './lands';
 import { monsters, sizeOf, type Foe } from './monsters';
@@ -151,7 +153,7 @@ const pipSize = 15;
 const settle = 1;
 
 /** How far a coin's middle is from where it landed: a coin is ten pixels across, a bag fourteen. */
-const halfOf = (drop: Drop) => (drop.bag ? 7 : 5);
+const halfOf = (drop: Drop) => (drop.bag ? bagSize.width / 2 : 5);
 
 /**
  * How far left of the monster's life bar the middle of a life it ate back rises, in the stage's
@@ -1112,6 +1114,9 @@ export function Fight({
   const player = players[active] as Profile;
   /** What the player strikes with: their weapon, or a treat for a monster won over. */
   const weapon = befriends ? hud.treat : weaponPictures[own(active).weapon];
+  // On the combo's small tiles, the weapon as it lies on the shop's counter, on the diagonal,
+  // so even the bow reads as a bow at that size, never as a bun.
+  const pip = befriends ? hud.treat : counterArt[own(active).weapon].picture;
   /** What a wrong answer costs the active player, in half hearts, at its worst. */
   const cost = difficultyRules[own(active).difficulty].far;
   const px = (pixels: number) => `calc(var(--px) * ${String(pixels)})`;
@@ -1299,7 +1304,7 @@ export function Fight({
           {Array.from({ length: shown.powerAt }, (_, index) => (
             <img
               key={index}
-              src={weapon}
+              src={pip}
               alt=""
               className="rs-combo-pip"
               data-lit={index < shown.combo}

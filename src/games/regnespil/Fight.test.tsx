@@ -24,6 +24,7 @@ import type { SavedFight } from './fightSave';
 import type { PlayerSettings } from './players';
 import { hits, sounds, victoryLength } from './sounds';
 import { economy } from './weapons';
+import { counterArt } from './shop';
 
 const click = (name: string | RegExp) => {
   fireEvent.click(screen.getByRole('button', { name }));
@@ -564,6 +565,8 @@ describe('Fight', () => {
       screen.getByRole('img', { name: `Rigtige i træk: ${String(count)} af 3` });
     const stage = () => container.querySelector('.rs-stage');
     expect(combo(0)).toHaveAttribute('data-full', 'false');
+    // Its tiles show the weapon as it lies on the shop's counter, on the diagonal.
+    expect(combo(0).querySelector('img')).toHaveAttribute('src', counterArt.sværd.picture);
     await choose('2');
     const damage = () => container.querySelector('.rs-damage');
     expect(damage()).toHaveTextContent('−1');
