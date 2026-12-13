@@ -468,7 +468,8 @@ const pictures = {
   // it; warm, its windows glowing and smoke curling from its chimney, so the two are never alike.
   dark: single(houseDark, cut(0, 0, 48, 56), size(48, 56)),
   lit: single(houseLit, cut(0, 0, 48, 56), size(48, 56)),
-  // The warm house with the tinderbox standing lit before its corner: what made it warm.
+  // The warm house with the tinderbox standing lit beside it, as large as the houses' box
+  // allows: what made it warm.
   litByTinderbox: {
     parts: [
       { url: houseLit, cut: cut(0, 0, 48, 56), image: size(48, 56), x: 0, y: 0 },
@@ -476,12 +477,13 @@ const pictures = {
         url: tinderbox,
         cut: cut(0, 0, 16, 20),
         image: size(96, 20),
-        x: 44,
-        y: 36,
+        x: 48,
+        y: 16,
+        zoom: 2,
         frames: tinderboxArt.frames,
       },
     ],
-    width: 60,
+    width: 80,
     height: 56,
   },
   hero: heroPicture,
@@ -1181,7 +1183,7 @@ const questBubble: Bubble = {
 
 /**
  * Why it is needed, in one box, so the cause is seen whole: a house in the town dark and cold,
- * an arrow, and the house lit and warm with the tinderbox lit before it, both standing together
+ * an arrow, and the house lit and warm with the tinderbox lit beside it, both standing together
  * once shown, as a judge saw two boxes as two pictures, not one cause. Her face sad as she shows
  * it (our copy of her portrait with its smile turned down, a brow raised and a tear,
  * `drawn/crone-sad-face.png`), as her smile read as glad.
