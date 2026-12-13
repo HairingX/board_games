@@ -163,16 +163,18 @@ export const motionTokens = {
     dash: 0.25,
     right: 0.7,
     wrong: 1.8,
-    launch: 0.8,
+    launch: 1.4,
     fireworks: 3.6,
     result: 2,
     fly: { apart: 0.15, within: 2.4 },
   },
   /**
-   * Regnespil's map: how long, in seconds, the heroes and a monster meet where they have walked
-   * to, the monster hopping up cross and the heroes bracing, before its fight begins.
+   * Regnespil's map: the heroes and a monster meeting where they have walked to, the monster
+   * hopping up cross and the heroes bracing, twice, before its fight begins: how long, in
+   * seconds; the camera closing in on them, how many times enlarged and over how many seconds;
+   * and how long after the first the monster hops up again, the heroes bracing again.
    */
-  meet: 1.1,
+  meet: { seconds: 2.6, zoom: 2, closing: 0.7, again: 1.2 },
   /**
    * Regnespil's films with words on: a shot lasts at least as long as its line takes to read,
    * `base` seconds and `word` seconds a word, about what a reader of eight manages; and how tall

@@ -4,7 +4,8 @@ import { formatNumber } from '../../i18n/format';
 import { useLocale, useMessages } from '../../i18n/I18n';
 import { sound as defaultSound, type SoundEngine } from '../../lib/sound/engine';
 import { common } from '../../ui/text';
-import { pedlarFace, shopPicture, weaponPictures } from './art';
+import { useMoreBelow } from '../../ui/useMoreBelow';
+import { pedlarFace, shopPicture } from './art';
 import { petFaces } from './pets';
 import { lands, type Land } from './lands';
 import { clearingSheets } from './clearing';
@@ -17,6 +18,7 @@ import { needsHand, withTaught, type PlayerSettings } from './players';
 import {
   buy,
   catalogue,
+  counterArt,
   lacking,
   ownedFirst,
   shelves,
@@ -132,6 +134,8 @@ export function Shop({
   const counter = useId();
   /** The ware picked on the shelf shown, by its key. */
   const [picked, setPicked] = useState<string>();
+  const [counterBox, setCounterBox] = useState<HTMLDivElement | null>(null);
+  const more = useMoreBelow(counterBox);
   /** What was just done, said to screen readers and shown by a hop of the ware. */
   const [done, setDone] = useState<{ ware: string; said: string }>();
   /** The shoppers, by their place, whose hand pointing at the big button a tap has sent away. */
@@ -161,7 +165,17 @@ export function Shop({
   const wares: readonly Ware[] =
     shelf === 'weapons'
       ? waresOf(own, ownOpened, catalogue.weapons, (weapon) => ({
-          picture: <img src={weaponPictures[weapon]} alt="" />,
+          // On the counter, lying on the diagonal and as large as fits its square.
+          picture: (
+            <img
+              src={counterArt[weapon].picture}
+              alt=""
+              style={{
+                width: counterArt[weapon].width * counterArt[weapon].scale,
+                height: counterArt[weapon].height * counterArt[weapon].scale,
+              }}
+            />
+          ),
           frame: 'weapon-picture',
           name: t.weapons[weapon],
           useLabel: t.shop.use(t.weapons[weapon]),
@@ -280,8 +294,8 @@ export function Shop({
         </h1>
         <BarEnd
           book={book}
-          // The pedlar is met on the road, so his book opens at the map, the shop beside it.
-          section={pedlar ? 'map' : 'shop'}
+          // The pedlar's too, as his is the shop the book's way back leads to.
+          section="shop"
           now={current}
           back="shop"
           backPicture={image(pedlar ? pedlarFace : shopPicture)}
@@ -346,57 +360,67 @@ export function Shop({
                 setDone(undefined);
               }}
             >
-              <img src={one === 'weapons' ? weaponPictures.sværd : petFaces.hamster} alt="" />
+              <img src={one === 'weapons' ? counterArt.sværd.picture : petFaces.hamster} alt="" />
               {t.pets.shelves[one]}
             </button>
           ))}
         </div>
-        <div role="tabpanel" id={counter} className="rs-counter" aria-label={t.pets.shelves[shelf]}>
-          <ul className="rs-wares">
-            {wares.map((ware) => {
-              const tag =
-                ware.standing === 'worn'
-                  ? t.shop.chosen
-                  : ware.standing === 'owned'
-                    ? t.shop.owned
-                    : t.shop.price(ware.price);
-              return (
-                <li key={ware.key}>
-                  <button
-                    type="button"
-                    className="rs-ware"
-                    aria-pressed={picked === ware.key}
-                    aria-label={`${ware.name}, ${tag}`}
-                    data-standing={ware.standing}
-                    data-hop={done?.ware === ware.key}
-                    onClick={() => {
-                      setPicked(ware.key);
-                      setDone(undefined);
-                      void sound.effect(sounds.choose.url, sounds.choose.gain);
-                    }}
-                  >
-                    <span className={ware.frame}>{ware.picture}</span>
-                    <span className="rs-ware-name" aria-hidden="true">
-                      {ware.name}
-                    </span>
-                    <span className="rs-ware-tag" aria-hidden="true">
-                      {ware.standing === 'worn' || ware.standing === 'owned' ? (
-                        <>
-                          {ware.standing === 'worn' && <PixelIcon icon="right" />}
-                          {tag}
-                        </>
-                      ) : (
-                        <>
-                          <Coin />
-                          {formatNumber(locale, ware.price)}
-                        </>
-                      )}
-                    </span>
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
+        <div className="rs-scroll">
+          <div
+            ref={setCounterBox}
+            role="tabpanel"
+            id={counter}
+            className="rs-counter"
+            aria-label={t.pets.shelves[shelf]}
+            data-more={more}
+          >
+            <ul className="rs-wares">
+              {wares.map((ware) => {
+                const tag =
+                  ware.standing === 'worn'
+                    ? t.shop.chosen
+                    : ware.standing === 'owned'
+                      ? t.shop.owned
+                      : t.shop.price(ware.price);
+                return (
+                  <li key={ware.key}>
+                    <button
+                      type="button"
+                      className="rs-ware"
+                      aria-pressed={picked === ware.key}
+                      aria-label={`${ware.name}, ${tag}`}
+                      data-standing={ware.standing}
+                      data-hop={done?.ware === ware.key}
+                      onClick={() => {
+                        setPicked(ware.key);
+                        setDone(undefined);
+                        void sound.effect(sounds.choose.url, sounds.choose.gain);
+                      }}
+                    >
+                      <span className={ware.frame}>{ware.picture}</span>
+                      <span className="rs-ware-name" aria-hidden="true">
+                        {ware.name}
+                      </span>
+                      <span className="rs-ware-tag" aria-hidden="true">
+                        {ware.standing === 'worn' || ware.standing === 'owned' ? (
+                          <>
+                            {ware.standing === 'worn' && <PixelIcon icon="right" />}
+                            {tag}
+                          </>
+                        ) : (
+                          <>
+                            <Coin />
+                            {formatNumber(locale, ware.price)}
+                          </>
+                        )}
+                      </span>
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+          {more && <PixelIcon icon="more" className="rs-more" />}
         </div>
         {/*
          * The big button, and at the pedlar's "Videre" beside it in the same row, so all of the

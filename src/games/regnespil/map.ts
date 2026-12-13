@@ -2,7 +2,15 @@ import chest from '../../../assets/ninja-adventure/Items/Treasure/BigTreasureChe
 import ripples from '../../../assets/ninja-adventure/Backgrounds/Animated/Water Ripples/SpriteSheet16x16.png';
 import pedlar from '../../../assets/ninja-adventure/Actor/Character/OldMan2/SpriteSheet.png';
 import crate from '../../../assets/ninja-adventure/Items/Object/CrateEmpty.png';
-import { type Cut, type Effect, type Figure, type Scene, type Thing } from '../../lib/scene/scene';
+import {
+  type Camera,
+  type Cut,
+  type Effect,
+  type Figure,
+  type Scene,
+  type Thing,
+} from '../../lib/scene/scene';
+import { motionTokens } from '../../ui/motion';
 import type { Chapter } from './chapters';
 import { clearingSheets } from './clearing';
 import { dogs } from './companions';
@@ -405,10 +413,19 @@ function atStep(
         doing: 'bouncing',
         ...token,
         ...(next ? { acts: [{ kind: 'cheer', at: 0, repeat: beckoning }] } : {}),
-        // Met, it hops up cross at the heroes come to fight it.
+        // Met, it hops up cross at the heroes come to fight it, and again, growling.
         ...(met === undefined
           ? {}
-          : { acts: [{ kind: 'cheer', at: met }], sign: { sheet: 'angry', at: met } }),
+          : {
+              acts: [
+                { kind: 'cheer', at: met },
+                { kind: 'cheer', at: met + motionTokens.meet.again },
+              ],
+              signs: [
+                { sheet: 'angry', at: met },
+                { sheet: 'angry', at: met + motionTokens.meet.again },
+              ],
+            }),
       },
     ],
     effects: [],
@@ -416,15 +433,43 @@ function atStep(
 }
 
 /**
- * The heroes and a monster meeting where they walked to, from the moment `at`: the monster hops
- * up cross and the heroes, a moment later, brace with a "!" and a hop, before its fight begins.
+ * The heroes and a monster meeting where they walked to, from the moment `at`: the camera closes
+ * in on them, the monster hops up cross and the heroes, a moment later, turn to it and brace
+ * with a "!" and a hop; then it hops up again, and they brace again, before its fight begins.
  */
 export interface Meeting {
   at: number;
 }
 
 /** How long after the monster hops up the heroes brace, in seconds. */
-const bracing = 0.3;
+export const bracing = 0.3;
+
+/**
+ * The camera at a meeting: from the whole map, closing in on the point between the leading hero
+ * and the monster, enlarged about it, so it stays where it was on the page, in the middle of
+ * the map as it is scrolled to the heroes.
+ */
+export function meetingCamera(step: Step, at: number, columns: number): Camera {
+  const width = columns * 16;
+  const height = mapRows * 16;
+  const lead = heroesAt(step);
+  const point = { x: (lead.x + step.x) / 2 + 8, y: (lead.y + step.y) / 2 + 8 };
+  const { zoom, closing } = motionTokens.meet;
+  return {
+    start: { x: width / 2, y: height / 2, zoom: 1 },
+    moves: [
+      {
+        at,
+        to: {
+          x: point.x * (1 - 1 / zoom) + width / (2 * zoom),
+          y: point.y * (1 - 1 / zoom) + height / (2 * zoom),
+          zoom,
+        },
+        seconds: closing,
+      },
+    ],
+  };
+}
 
 /**
  * The map as it stands on the journey: each step as it is, and the heroes at their
@@ -476,6 +521,7 @@ export function mapScene(
   return {
     columns: 10,
     rows: mapRows,
+    ...(meeting ? { camera: meetingCamera(there, meeting.at, 10) } : {}),
     groundSheet: land.groundSheet ?? 'floor',
     ground: land.ground,
     things: [
@@ -516,16 +562,15 @@ export function mapScene(
           return { x: lead.x + offset.x, y: lead.y + offset.y };
         };
         const brace = meeting && meeting.at + bracing + index * 0.1;
+        const braces = brace === undefined ? [] : [brace, brace + motionTokens.meet.again];
         return {
           sheet: hero,
           ...place(there),
-          facing: 'up',
+          // Meeting a monster, they turn to it.
+          facing: brace === undefined ? 'up' : 'right',
           doing: 'standing',
-          acts: [
-            ...from(place),
-            ...(brace === undefined ? [] : [{ kind: 'cheer' as const, at: brace }]),
-          ],
-          ...(brace === undefined ? {} : { sign: { sheet: 'alert', at: brace } }),
+          acts: [...from(place), ...braces.map((at) => ({ kind: 'cheer' as const, at }))],
+          ...(brace === undefined ? {} : { signs: braces.map((at) => ({ sheet: 'alert', at })) }),
         };
       }),
     ],

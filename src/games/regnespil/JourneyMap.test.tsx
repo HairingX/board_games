@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fakeSoundBrowser } from '../../../tests/audio';
 import { SoundEngine } from '../../lib/sound/engine';
 import { startJourney, stepAt, type Journey } from './journey';
-import { heroesAt, markOver, walkSeconds } from './map';
+import { bracing, heroesAt, markOver, walkSeconds } from './map';
 import { monsters } from './monsters';
 import { voices } from '../../lib/sound/voices';
 import { motionTokens } from '../../ui/motion';
@@ -109,12 +109,17 @@ describe('JourneyMap', () => {
     await act(async () => {
       await vi.advanceTimersByTimeAsync(walk * 1000);
     });
-    // There: the wild boar hops up cross with its voice, and a hero cries out, bracing.
+    // There: the wild boar hops up cross with its voice, and a hero cries out, bracing; twice.
     expect(onGo).not.toHaveBeenCalled();
-    expect(babble).toHaveBeenCalledWith(monsters.boar.voice, 2);
-    expect(babble).toHaveBeenCalledWith(voices.hero, 1, undefined, motionTokens.meet / 3);
+    expect(babble).toHaveBeenCalledWith(monsters.boar.voice, 2, undefined, 0);
+    expect(babble).toHaveBeenCalledWith(voices.hero, 1, undefined, bracing);
+    const again = motionTokens.meet.again;
+    expect(babble).toHaveBeenCalledWith(monsters.boar.voice, 2, undefined, again);
+    expect(babble).toHaveBeenCalledWith(voices.hero, 1, undefined, again + bracing);
+    // The pin over the heroes goes as the camera closes in on them.
+    expect(document.querySelector('.rs-party')).toHaveAttribute('data-meeting', 'true');
     await act(async () => {
-      await vi.advanceTimersByTimeAsync(motionTokens.meet * 1000 - 1);
+      await vi.advanceTimersByTimeAsync(motionTokens.meet.seconds * 1000 - 1);
     });
     expect(onGo).not.toHaveBeenCalled();
     await act(async () => {
@@ -130,7 +135,7 @@ describe('JourneyMap', () => {
       await vi.advanceTimersByTimeAsync(2000);
     });
     await act(async () => {
-      await vi.advanceTimersByTimeAsync(motionTokens.meet * 1000);
+      await vi.advanceTimersByTimeAsync(motionTokens.meet.seconds * 1000);
     });
     expect(onGo).toHaveBeenCalledWith('siv');
   });
