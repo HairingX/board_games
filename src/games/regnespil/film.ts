@@ -268,7 +268,11 @@ const single = (
   ...look,
 });
 
-/** The tinderbox, the one picture of it everywhere: a small brass box with a flame rising out. */
+/**
+ * The tinderbox, the one picture of it everywhere, ours: a small red box, its lid shut and a
+ * pixel wider than it, brass at its corners, a little low flame rising out of a glowing slot in
+ * the lid, wide at its foot, never a candle on a present.
+ */
 export const tinderboxArt = { width: 16, height: 20, frames: 6 } as const;
 
 /**

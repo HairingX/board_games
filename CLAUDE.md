@@ -1191,7 +1191,10 @@ game builds on them, and everything must stay smooth on a phone.
     what lies far down it, the hollow tree, an arrow down and the tinderbox, the films' one
     picture of it (`tinderboxArt`, a small red
     box, its lid shut, with a little low flame of our own on its top, drawn by us in `drawn/`,
-    as a box with the pack's tall flame read as a chest on fire), the same on the title card, at the
+    as a box with the pack's tall flame read as a chest on fire; its lid a pixel wider than it,
+    brass at its corners, never a band across it with a clasp, which read as a present, and the
+    flame rising out of a glowing slot in the lid, wide at its foot, never a candle's flame
+    standing on the box), the same on the title card, at the
     gold dog's end, as the lighter Gnister shows from chapter 4, and as the next chapter's
     teaser; she is sad, and shows why: a house of the town dark and cold, then the tinderbox
     and the house lit and warm (`house-dark.png`, `house-lit.png`, ours from the pack's house);
