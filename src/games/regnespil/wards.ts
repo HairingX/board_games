@@ -71,10 +71,19 @@ export interface Picture {
 /**
  * A ward as the purple crystal's row shows it: its picture, and what is stuck in it, if anything,
  * as the stick in the mill wheel's spokes: its picture's size, where its middle is from the
- * ward's corner and how many quarters round it is turned, in the ward's pixels.
+ * ward's corner and how many quarters round it is turned, in the ward's pixels, and how many
+ * times larger than the ward it is drawn (`grow`), so a child sees it at a glance.
  */
 export interface Lessened extends Picture {
-  stuck?: { sheet: string; width: number; height: number; x: number; y: number; turn: number };
+  stuck?: {
+    sheet: string;
+    width: number;
+    height: number;
+    x: number;
+    y: number;
+    turn: number;
+    grow: number;
+  };
 }
 
 export interface WardSpec {
@@ -134,12 +143,23 @@ const lit: Picture = {
 };
 
 /**
+ * How the purple crystal's row draws the stick: twice as large as the wheel's own picture of it,
+ * so stuck fast and coming loose are told apart at a glance, and where it comes loose: its
+ * middle out past the wheel's rim at its top right, a quarter less than across, as pulled half
+ * out of the spokes.
+ */
+export const stickShown = { grow: 2, loose: { x: 38, y: 2, turn: -0.5 } } as const;
+
+/**
  * The mill wheel with its stick, as the purple crystal's row shows it: the wheel without its
  * pool, and the stick ringed in light stuck in its spokes where the fight has it, at the notch
- * it is turned to.
+ * it is turned to; or, `loose`, the wheel a notch on and the stick half out of it, as a notch
+ * less to turn before it is out.
  */
-const stuckIn = (notch: number): Lessened => {
-  const middle = stickIn[notch] as { x: number; y: number };
+const stuckIn = (notch: number, loose = false): Lessened => {
+  const middle = loose
+    ? stickShown.loose
+    : { ...(stickIn[notch] as { x: number; y: number }), turn: notch };
   return {
     ...mill,
     cut: {
@@ -153,7 +173,7 @@ const stuckIn = (notch: number): Lessened => {
       width: twigLook.width + 2 * twigLook.lit,
       height: twigLook.height + 2 * twigLook.lit,
       ...middle,
-      turn: notch,
+      grow: stickShown.grow,
     },
   };
 };
@@ -282,8 +302,9 @@ export const wards: Readonly<Record<Ward, WardSpec>> = {
     piece: '--pixel-wood',
     stake: mill,
     picture: mill,
-    // A notch less for the wheel to turn before the stick is out: a notch on, with its stick.
-    lessened: { before: stuckIn(0), after: stuckIn(1) },
+    // A notch less for the wheel to turn before the stick is out: stuck fast, and then a notch
+    // on with the stick half out, coming loose.
+    lessened: { before: stuckIn(0), after: stuckIn(1, true) },
   },
   lights: {
     // The lanterns lit, by their places, as the pieces left go from `before` to `after`.

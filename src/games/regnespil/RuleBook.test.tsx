@@ -177,6 +177,12 @@ describe('the rule book', () => {
     ]);
     const values = (answers: Iterable<Element>) => Array.from(answers, (one) => one.textContent);
     expect(values(verdicts)).toEqual(values(solve.querySelectorAll('.rs-art-answer')));
+    // On both cards each answer in its own colour, never the others in a button's orange.
+    expect(
+      Array.from(solve.querySelectorAll('.rs-art-answer'), (one) =>
+        one.getAttribute('data-verdict'),
+      ),
+    ).toEqual(['close', 'right', 'far']);
     expect(solve.querySelector('[data-picked="true"]')).toHaveTextContent('12');
     expect(
       card('Tre svar at vælge imellem').querySelector('[data-verdict="right"]'),
@@ -219,6 +225,9 @@ describe('the rule book', () => {
       '2',
     ]);
     expect(turns.querySelector('[data-now="true"]')).not.toBeNull();
+    // The next as plainly there as the first, never faded, which read as a ghost.
+    const css = readFileSync('src/games/regnespil/regnespil.css', 'utf8');
+    expect(css).not.toMatch(/\.rs-art-turn\[data-now='false'\] \{[^}]*opacity/);
     fireEvent.click(within(book).getByRole('tab', { name: 'Gnister' }));
     // The fuse: its flame, the cord, and the rocket at its end, never a stick with a stone.
     expect(

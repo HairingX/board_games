@@ -150,6 +150,11 @@ export interface Figure {
    * head of a figure drawn so tall that a sign over it would be out of view.
    */
   signAt?: { x: number; y: number };
+  /**
+   * Whether its sign rises and falls with it as it hops, as a cross monster's sign held close
+   * over its head while it hops up at the heroes, so the sign plainly stays its own.
+   */
+  signHops?: boolean;
   /** How many rows its walk has, if fewer than the pack's four, as the old woman's two. */
   walkRows?: number;
   /**
@@ -1106,7 +1111,8 @@ export function drawScene(scene: Scene, seconds: number, still = false): Draw[] 
     }),
   ].sort((a, b) => a.foot - b.foot);
   // A sign goes with its figure: none over where one has dived or vanished, gone for good; up
-  // or down the stage only where it rolled to or leapt, never bobbing with a hop.
+  // or down the stage only where it rolled to or leapt, never bobbing with a hop, unless it is
+  // held close over the head of one that hops (`signHops`).
   const signs = figures.map(({ figure, draw }) =>
     gone(figure, seconds)
       ? undefined
@@ -1115,7 +1121,7 @@ export function drawScene(scene: Scene, seconds: number, still = false): Draw[] 
           seconds,
           signSize,
           draw ? draw.x - figure.x : 0,
-          draw && rolling(figure, seconds) ? draw.y - figure.y : 0,
+          draw && (rolling(figure, seconds) || figure.signHops === true) ? draw.y - figure.y : 0,
         ),
   );
   const shown =

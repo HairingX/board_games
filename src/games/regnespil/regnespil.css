@@ -1947,8 +1947,12 @@
   image-rendering: pixelated;
 }
 
-/* Gone with its monster as the heroes set out to meet another. */
-.rs-map-crystal[data-away='true'] {
+/*
+ * Gone with its monster as the heroes set out to meet another; and, as they meet its own, gone
+ * while its cross sign shows over its head, so it has one sign at a time, plainly its own.
+ */
+.rs-map-crystal[data-away='true'],
+.rs-map-crystal[data-met='true'] {
   opacity: 0;
   transition: opacity var(--duration-press) ease;
 }
@@ -2396,6 +2400,14 @@
     animation: rs-fade calc(var(--chest-fly) * 0.4) ease calc(var(--chest-fly) * 0.6) backwards;
   }
 
+  /*
+   * A row's words and story come once every picture has landed, so a picture on its way down
+   * to a lower row only ever crosses the rows' empty plates, never a word.
+   */
+  .rs-choose[data-rising='true'] :is(.rs-choice-words, .rs-choice-shows) {
+    animation: rs-fade calc(var(--chest-fly) * 0.3) ease var(--chest-fly) backwards;
+  }
+
   .rs-choose[data-rising='true'] .rs-choice-picture {
     animation: rs-landed 1ms var(--chest-fly) backwards;
   }
@@ -2751,11 +2763,14 @@
   display: none;
 }
 
-/* The tick on the one picked, at the ring's corner by its picture. */
+/*
+ * The tick on the one picked, inside the ring at its top right corner, where the row's story
+ * leaves room, never across the ring's border.
+ */
 .rs-choice-tick {
   position: absolute;
-  top: calc(var(--space-3) * -1);
-  left: calc(var(--space-2) * -1);
+  top: var(--space-1);
+  right: var(--space-1);
   visibility: hidden;
 }
 
@@ -3652,11 +3667,11 @@ button.rs-shopper[aria-checked='true'] {
 }
 
 /*
- * The first time a child chooses, a hand on each row's picture in turn, its fingertip at the
- * picture's middle, a while on each (`--duration-hand-row`), until one is picked, so it shows
- * where to tap, not what, never between two rows and never on a word; still on the first row,
- * with motion reduced. It waits, as every hand does, before it comes, and comes after the
- * pictures have flown into their rows.
+ * The first time a child chooses, a hand at each row's picture in turn, pointing up at it from
+ * under it, its fingertip at the picture's foot, a while on each (`--duration-hand-row`), until
+ * one is picked, so it shows where to tap, not what, never covering the picture it points at and
+ * never between two rows; still on the first row, with motion reduced. It waits, as every hand
+ * does, before it comes, and comes after the pictures have flown into their rows.
  */
 .rs-choices li {
   position: relative;
@@ -3664,11 +3679,18 @@ button.rs-shopper[aria-checked='true'] {
 
 .rs-choose-hand {
   --hand-wait: var(--duration-hand-wait);
-  /* A little smaller than elsewhere, so it stays on the picture and off the words under it. */
+  /* A little smaller than elsewhere, so it stays inside its own row. */
   --hand-px: 2px;
 
-  /* The row's border and padding, then half its picture, less the fingertip's place. */
-  top: calc(3px + var(--space-1) + var(--pixel-story) / 2 - var(--hand-px) * 2);
+  /*
+   * The row's border and padding, then the picture's foot (the picture centred in the row's
+   * first line, as tall as the larger of it and the story), less a fingertip; across, the middle
+   * of the picture.
+   */
+  top: calc(
+    3px + var(--space-1) + max(var(--picture-side), var(--pixel-story)) / 2 + var(--picture-side) /
+      2 - var(--hand-px) * 2
+  );
   left: calc(3px + var(--space-3) + var(--picture-side) / 2 - var(--hand-px) * 5);
 }
 
@@ -5143,12 +5165,9 @@ img.rs-art {
   justify-items: center;
 }
 
-.rs-art-turn[data-now='false'] {
-  opacity: 0.6;
-}
-
+/* The one whose turn it is ringed in ink; the next as plainly there, never faded to a ghost. */
 .rs-art-turn[data-now='true'] .rs-art-face {
-  outline: 1px solid var(--pixel-ink);
+  outline: 2px solid var(--pixel-ink);
 }
 
 .rs-art-tag {
