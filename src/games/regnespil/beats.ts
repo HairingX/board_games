@@ -208,6 +208,7 @@ function petsDance(
       others.map((id, index) => [
         id,
         {
+          dancing: true,
           ...(out === undefined ? {} : { comesOut: out + index * comingOut.apart }),
           acts: [dance(at, first + 1 + index)],
         },
@@ -222,7 +223,7 @@ function petsDance(
  * one further, as near as `near` pixels from the hero, so it stands clear of the purses that
  * come at the stage's top right.
  */
-export const befriending = { comes: 1.4, reach: 30, run: 1, near: 2 } as const;
+export const befriending = { comes: 1.4, reach: 30, run: 1, near: 0 } as const;
 
 /**
  * How far a monster won over runs to the heroes (`befriending`), standing `inward` pixels nearer
@@ -248,8 +249,15 @@ const byHeroes = (at: number, reach: number): Act => ({
   lasts: befriending.run,
 });
 
-/** When a victory's coin springs out, after the last stroke shows, in seconds. */
-export const coinAt = (index: number) => victory.coins.first + index * victory.coins.apart;
+/**
+ * When a victory's coin springs out, after the last stroke shows, in seconds: `after` that, as
+ * once a monster won over has run to the heroes, so they land where it stood.
+ */
+export const coinAt = (index: number, after = 0) =>
+  after + victory.coins.first + index * victory.coins.apart;
+
+/** When the coins spring out after a monster is won over: once it has run to the heroes. */
+export const befriendedCoins = befriending.comes + befriending.run;
 
 /** How long the monster's teasing between two sums lasts, in seconds, and its moments. */
 export const teasing = { seconds: 1.6, apart: 0.3, ducks: 0.35, away: 20 } as const;
@@ -746,7 +754,11 @@ export const attacks = {
         effects: [
           ...treats(moment, power),
           ...drops.map((drop, index) =>
-            coinDrop(shown + coinAt(index), (moment.spots ?? coinSpots)[index] as Spot, drop.bag),
+            coinDrop(
+              shown + coinAt(index, befriendedCoins),
+              (moment.spots ?? coinSpots)[index] as Spot,
+              drop.bag,
+            ),
           ),
           ...fireworks(
             shown + celebration.flag,

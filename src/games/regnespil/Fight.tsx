@@ -47,6 +47,7 @@ import {
   firing,
   befriending,
   coinAt,
+  befriendedCoins,
   glare,
   reached as reachedBeats,
   reveal,
@@ -72,7 +73,7 @@ import {
   framing,
   handOver,
   afterHanding,
-  handingSeconds,
+  handingStands,
   clearingSheets,
   fightView,
   underPlates,
@@ -81,10 +82,9 @@ import {
   coinHand,
   purseTop,
   purseX,
-  flagBox,
   inwardFor,
   duel as lengthsOf,
-  spotsClearOf,
+  victorySpots,
   foeFocus,
   lifeBar,
   smartAt,
@@ -432,10 +432,14 @@ export function Fight({
    * friend, as it stays; a beaten one is gone in its puff before they land, so they may land
    * where it stood, clear of the flag planted there; and clear of what its ward set on the stage.
    */
-  const spots = spotsClearOf(befriends ? figure : {}, befriends ? toHeroes : 0, [
-    ...(befriends ? [] : [flagBox(middle)]),
-    ...(guarding.keep ?? []),
-  ]);
+  const spots = victorySpots(
+    figure,
+    befriends,
+    toHeroes,
+    middle,
+    guarding.keep ?? [],
+    players.map((_, index) => own(index).pet),
+  );
   /**
    * Whether a child playing had still to be shown how to pick up a victory's coins as the fight
    * began, so the victory's camera keeps the hand in view; held for the fight, so picking one
@@ -707,13 +711,19 @@ export function Fight({
             return { ...coinsThere, landed: Math.max(coinsThere.landed, index + 1) };
           });
         },
-        Math.max(0, lootAt + coinAt(index) + motionTokens.effect.flight - now()) * 1000,
+        Math.max(
+          0,
+          lootAt +
+            coinAt(index, befriends ? befriendedCoins : 0) +
+            motionTokens.effect.flight -
+            now(),
+        ) * 1000,
       ),
     );
     return () => {
       timers.forEach(clearTimeout);
     };
-  }, [lootAt, coins, now]);
+  }, [lootAt, coins, now, befriends]);
 
   function play({ url, gain }: Mixed): void {
     sound.music(url, gain);
@@ -1614,7 +1624,7 @@ export function Fight({
       {/* Only while the sum waits: as the answer plays the hero leaves their place. */}
       {players.length > 1 && shown.outcome === 'fighting' && chosen === undefined && (
         <p
-          // Drawn anew as the turn passes, so it comes once the hero has stepped forward; as
+          // Drawn anew as the turn passes, so it comes as the hero stands in front; as
           // the fight opens, at once, as they stand there already.
           key={view.activeId}
           ref={(name) => {
@@ -1626,7 +1636,7 @@ export function Fight({
             {
               left: px(heroAt.x + tile / 2),
               top: px(heroAt.y + 1),
-              '--after': `${String(handed ? handingSeconds : 0)}s`,
+              '--after': `${String(handed ? handingStands : 0)}s`,
             } as CSSProperties
           }
         >

@@ -13,7 +13,7 @@ import { motionTokens } from '../../ui/motion';
 import { faces, weaponPictures } from './art';
 import { heroFaces } from './heroes';
 import { eating, kindling, moments, phaseSeconds, restedAgain, shooting } from './beats';
-import { clearingSheets, handingSeconds, heroAt, lifeBar, slimeAt, smartAt } from './clearing';
+import { clearingSheets, handingStands, heroAt, lifeBar, slimeAt, smartAt } from './clearing';
 import { dogs } from './companions';
 import { giantSlime, goldDog, silverDog, type Foe } from './monsters';
 import { Fight } from './Fight';
@@ -442,7 +442,7 @@ describe('Fight', () => {
     // As the turn passes, it comes once the next hero has stepped forward.
     expect(
       screen.getByText('Nu er det Milles tur').closest('p')?.style.getPropertyValue('--after'),
-    ).toBe(`${String(handingSeconds)}s`);
+    ).toBe(`${String(handingStands)}s`);
     expect(screen.getByRole('img', { name: '1 plus 1' })).toBeInTheDocument();
     expect(face()).toBe(heroFaces.Samurai);
     await choose('3');

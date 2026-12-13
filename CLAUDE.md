@@ -774,9 +774,11 @@ game builds on them, and everything must stay smooth on a phone.
   clear over every head (`friendBehind`), stepping forward with them as the turn passes, the pet leaving walking
   behind its hero and fading there, the next one coming out from behind theirs, never in a puff;
   at a victory, once the heart over the hero who struck is gone (`victory.petsOut`), every
-  waiting player's pet fades into sight behind its own hero in the row at the back and steps
-  out to their feet (`comingOut`, `petBefore` in `clearing.ts`, `petsDance` in `beats.ts`), so
-  it is plainly theirs, and a won fight reopened has them all dancing. The heels and the friend
+  waiting player's pet fades into sight behind its own hero in the row and steps out close by
+  their side, its tail tucked behind them and its face out, never on a head, not even its own
+  hero's, those waiting first stepping along the row from its left end to make room
+  (`comingOut`, `danceRow` in `clearing.ts`, `petsDance` in `beats.ts`), so it is plainly
+  theirs, and a won fight reopened has them all dancing. The heels and the friend
   dog's place are the companions' (`companionsAt` in `companions.ts`), clear of each other,
   every hero, the coins and the flag. Not in
   the films, which are staged by hand shot by shot.
@@ -830,7 +832,8 @@ game builds on them, and everything must stay smooth on a phone.
   ring on the ground under their hero in the panel's colour, orange to attack and blue to
   defend, in place of their shadow (`turnRing`, our own `drawn/turn-ring-*.png`), and their
   name, small, right on their hero's head, there from the fight's first frame as they stand in
-  front already, and as the turn passes coming once the next has stepped forward, and their
+  front already, and as the turn passes, the ring and the name together, coming only once the
+  next stands in front (`ringFrom`, `handingStands`), never on one still on their way, and their
   balloons rise over it (`named` on the party, the name's height as the camera draws it), never
   in the air beside those waiting, and only while their sum waits, as the hero leaves their
   place while an answer plays, said in full to screen readers ("Nu er det Idas tur"). The next sum comes by itself after a short pause (`fightPause`). The fight
@@ -853,10 +856,15 @@ game builds on them, and everything must stay smooth on a phone.
   first the first time (the lesson `coins`), lying face up, never turned to its edge, which
   read as a bar, face up in the air too as it springs out, as a button
   (`coinSpots`, on a grid a coin's width apart, `coinGrid`, so they lie side by side in clear
-  rows, never a heap, each whole on the stage, gathered under the flag, the row beside the
-  flag before the one under it, clear of the flag's pole and cloth, of the hero, the friend dog,
-  the heels, and the row of heroes waiting and their pets' places, enough for four players' coins however near a dog won over runs; a beaten
-  monster is gone in its puff before they land, so they may land where it stood), its hit area at least `--touch` and
+  rows, never a heap, each whole on the stage, gathered where the monster stood, on its ground
+  and the rows over it first, three rows over the row of those waiting, one beside its end and
+  one in front of their feet, clear of the flag's pole and cloth, of the hero, the friend dog,
+  the heels, and those waiting as they dance with their pets (`danceBand`), and never landing
+  or flying under the purses, enough for four players' coins however near a dog won over runs
+  (`victorySpots`); a beaten monster is gone in its puff before they land, so they may land
+  where it stood, and one won over runs to the heroes first, so they land where it stood,
+  never past it among the heroes, flying over its head (`befriendedCoins` in `beats.ts`); each
+  springs up less the higher it lands, `coinArc`), its hit area at least `--touch` and
   allowed to overlap its neighbours', as each coin is shared out whoever taps it, and,
   tapped, flashes and flies up into its player's purse with the pack's "Coin2", seen all the
   way there, the purse's count growing with a bounce only as it arrives (`pickUp` in
@@ -891,16 +899,19 @@ game builds on them, and everything must stay smooth on a phone.
   judge found four in a tight column at the left edge read as a heap and a row across the back
   stood under the bosses' signs and reaches; the friend dog stands behind the hero in front
   (`friendBehind` in `companions.ts`), so the duel's camera stays close. The row is a queue
-  (`benchPlaces`), the next up at its left end, nearest the hero in front's heels, the one who
-  just played at its right end, and at a victory they dance where they stand, each one's pet
-  at their feet (`petBefore`). As the turn passes (`handing`), the pet of the hero in front first
-  goes behind them and fades, so the way is clear; then the next steps up out of the row to
-  the heels of the hero in front, on their ground (`readyAt`), and waits there, while the others move a place
-  along; the hero in front waits until they have, then goes round the corner to the row's
-  right end, never across anyone; and the next steps forward, their pet coming out from behind
-  them; so no hero ever walks through another (`handOver` in `clearing.ts`, checked frame by
+  (`benchPlaces`), the next up at its right end, under the place in front, the one who just
+  played at its left end, and at a victory they dance along it with their pets out by their
+  sides (`danceRow`). As the turn passes (`handing`), one way for every monster and ward and for
+  two to four players: the pet of the hero in front first goes behind them and fades, so the
+  way is clear; the hero in front steps back to the heels of the place in front (`asideAt`), so
+  only one ever stands in the duel's place; the next walks up out of the row's right end into
+  it and stands there, their ring and name coming only then, their pet coming out from behind
+  them; the others move a place along; and the one who played goes down into the row's left
+  end, never across anyone; so no hero ever walks through another (`handOver` in `clearing.ts`,
+  checked frame by
   frame for two to four players by `fightFrame.test.ts`, which plays every beat of the fight
-  with one to four players and every monster and checks whose turn shows and that nothing else
+  with one to four players and every monster and checks whose turn shows, that the ring and
+  the name are only ever on the one standing in front and one only stands there, and that nothing else
   stands on its ring, whose each balloon is, that nothing lies under the plates or is cut, that
   nothing comes from nowhere and no pet goes in a puff, that no hero or pet lies over another
   player's by more than a small share, that no one knocked over or lying touches one waiting,
@@ -1639,7 +1650,8 @@ game builds on them, and everything must stay smooth on a phone.
     never beside it over a lantern, and barks at a dark doorway
     at the back of the hall, where the tinderbox glows, the films' one tinderbox, which it
     shows as the way on; "Kapitel 3 er klaret!" with chapter 4, a dark flame, locked. In the
-    fight the lanterns stand in a row before the dog, low (`lanternsAt` in `clearing.ts`), each
+    fight the lanterns stand in a row before the dog, low, past where those waiting dance at a
+    victory, close together, so the duel stays close (`lanternsAt` in `clearing.ts`), each
     our own lantern (`drawn/lantern.png`, in `lamp.ts` for the films and the map too): a
     handle and a little roof over glass in a frame, its flame in the glass, burning through the
     fire's full frames only (`steadyFrames`), never dying down as if going out, and gone out its
