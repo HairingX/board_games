@@ -34,6 +34,53 @@ export const litClip = (spot: Spot, of: Teaser): string => {
   )} ${part(spot.x, of.width)})`;
 };
 
+/**
+ * What waits in the next chapter, as the films draw it: dimmed in its own colours, its eyes or
+ * flame lit over it, whom it is wanted by at its top corner where the films show it so (the old
+ * woman, for the tinderbox), the treasure carried into it at its lower corner once one is taken,
+ * and a lock at its other lower corner while there is no chapter for it yet; at `zoom` of the
+ * phone's pixels to each of its own.
+ */
+function NextUp({
+  chapter,
+  locked,
+  zoom,
+  label = '',
+  carried,
+}: {
+  chapter: Chapter;
+  locked: boolean;
+  zoom: number;
+  label?: string;
+  carried?: Treasure | undefined;
+}) {
+  const next = chapter.teaser;
+  return (
+    <figure className="rs-end-next" data-open={!locked}>
+      <img src={next.picture} alt={label} className="rs-end-next-dog" style={{ zoom }} />
+      {next.lit.map((spot) => (
+        <img
+          key={`${String(spot.x)},${String(spot.y)}`}
+          src={next.picture}
+          alt=""
+          className="rs-end-next-lit"
+          style={{ zoom, clipPath: litClip(spot, next) }}
+        />
+      ))}
+      {next.wantedBy !== undefined && <img src={next.wantedBy} alt="" className="rs-end-wanted" />}
+      {carried !== undefined && (
+        <img src={treasurePictures[carried]} alt="" className="rs-end-carried" />
+      )}
+      {locked && <PixelIcon icon="lock" className="rs-end-lock" />}
+    </figure>
+  );
+}
+
+/** How large what waits next is drawn beside the chooser: about as large as a choice's picture. */
+export const intoZoom = (next: Teaser): number =>
+  Math.max(1, Math.round(intoSide / Math.max(next.width, next.height)));
+const intoSide = 56;
+
 interface Props {
   /** The chapter at its end. */
   chapter: Chapter;
@@ -100,9 +147,8 @@ export function JourneyEnd({
   const [bookOpen, setBookOpen] = useState(false);
   const [taken, setTaken] = useState(false);
   const { land } = chapter;
-  // What waits in the next chapter: its dog, dimmed with its eyes lit, or after the gold dog the
-  // tinderbox, dimmed with its flame lit, open to go on to, or still to come, with a lock.
-  const next = chapter.teaser;
+  /** Whether what waits next is still to come, with no chapter for it yet: locked. */
+  const locked = onOnward === undefined;
   if (!filmed) {
     return (
       <Film
@@ -182,6 +228,8 @@ export function JourneyEnd({
             chooser={chooser}
             take={t.end.take}
             took={t.end.took}
+            // The one picked goes into the next chapter, told in pictures: it flies into it.
+            into={<NextUp chapter={chapter} locked={locked} zoom={intoZoom(chapter.teaser)} />}
             onChoose={onHome}
             onTake={() => {
               setTaken(true);
@@ -192,8 +240,6 @@ export function JourneyEnd({
       </section>
     );
   }
-  /** Whether what waits next is still to come, with no chapter for it yet: locked. */
-  const locked = onOnward === undefined;
   return (
     <section className="rs-fight rs-end">
       {header}
@@ -203,8 +249,8 @@ export function JourneyEnd({
           {/*
            * The chapter told in pictures: the dog won over, a heart by it, and an arrow to what
            * waits in the next chapter, large, dimmed with its eyes or flame lit as the films show
-           * it, still in its own colours, a small lock at its corner while there is no chapter
-           * for it yet, so it reads as more to come, never as a dark blot.
+           * it, still in its own colours, the treasure taken home flying into it, and a lock at
+           * its corner while there is no chapter for it yet, so it reads as more to come.
            */}
           <div className="rs-end-scene">
             <span className="rs-end-won">
@@ -212,24 +258,13 @@ export function JourneyEnd({
               <img src={hud.heartIcon} alt="" className="rs-end-heart" />
             </span>
             <PixelIcon icon="to" className="rs-end-to" />
-            <figure className="rs-end-next" data-open={!locked}>
-              <img
-                src={next.picture}
-                alt={t.chapters[chapter.id].next}
-                className="rs-end-next-dog"
-                style={{ zoom: next.zoom }}
-              />
-              {next.lit.map((spot) => (
-                <img
-                  key={`${String(spot.x)},${String(spot.y)}`}
-                  src={next.picture}
-                  alt=""
-                  className="rs-end-next-lit"
-                  style={{ zoom: next.zoom, clipPath: litClip(spot, next) }}
-                />
-              ))}
-              {locked && <PixelIcon icon="lock" className="rs-end-lock" />}
-            </figure>
+            <NextUp
+              chapter={chapter}
+              locked={locked}
+              zoom={chapter.teaser.zoom}
+              label={t.chapters[chapter.id].next}
+              carried={home}
+            />
           </div>
           <h2 className="rs-end-title">{t.end.title(chapter.number)}</h2>
           <p>{t.chapters[chapter.id].done}</p>
