@@ -3,7 +3,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fakeSoundBrowser } from '../../../tests/audio';
 import { SoundEngine } from '../../lib/sound/engine';
 import { voices } from '../../lib/sound/voices';
-import { epilogue, filmSheets, prologue } from './film';
+import { filmSheets, prologue, tumbledBack } from './film';
+import { heroFaces } from './heroes';
 import { faceScale, Film, pictureScale, readSeconds, skipAfter } from './Film';
 import { titleSeconds } from './TitleCard';
 import { copperChapter, silverChapter } from './chapters';
@@ -83,20 +84,20 @@ describe('Film', () => {
     expect(told()).toBe(text.da.film.shots.quest);
     expect(babble).toHaveBeenCalledWith(voices.crone, 4, undefined, 0.2);
     // The picture pops up with a tap.
-    expect(effect).toHaveBeenCalledWith(sounds.choose.url, sounds.choose.gain, 2.6);
-    await at(1, 2.7);
+    expect(effect).toHaveBeenCalledWith(sounds.choose.url, sounds.choose.gain, 2.8);
+    await at(1, 2.9);
     // In the dialog box with her portrait: the tinderbox alone, its flame flickering.
     expect(dialog()).toHaveAttribute('data-showing', 'true');
     expect(dialog()?.querySelector('.rs-dialog-face img')).toBeInTheDocument();
     expect(pictures().map((one) => one.className)).toEqual(['rs-bubble-picture']);
-    expect(pictures()[0]).toHaveAttribute('data-frames', '6');
-    await at(1, 7.5);
+    expect(pictures()[0]?.querySelector('.rs-bubble-part')).toHaveAttribute('data-frames', '6');
+    await at(1, 6.3);
     expect(dialog()).toHaveAttribute('data-showing', 'false');
     // Why: the town dark and cold, and then the tinderbox making it lit and warm.
-    await at(2, 0.4);
+    await at(2, 0.5);
     expect(told()).toBe(text.da.film.shots.why);
     expect(pictures()).toHaveLength(1);
-    await at(2, 3.4);
+    await at(2, 3.5);
     const shown = pictures();
     expect(shown.map((one) => one.className)).toEqual([
       'rs-bubble-picture',
@@ -104,27 +105,33 @@ describe('Film', () => {
       'rs-bubble-picture',
     ]);
     expect(shown.map((one) => one.style.animationDelay)).toEqual(['0s', '0.9s', '1.8s']);
-    // The three dogs, one a box, each bigger than the last, the two still to come dimmed.
+    // The first hero's own face, whoever plays, to the tinderbox: you are to fetch it.
     await at(3, 0.4);
     expect(told()).toBe(text.da.film.shots.dogs);
-    const copper = pictures()[0];
-    expect(
-      copper?.querySelector<HTMLElement>('.rs-bubble-part')?.style.backgroundImage,
-    ).not.toContain('dim');
-    await at(3, 3.1);
-    expect(
-      pictures()[0]?.querySelector<HTMLElement>('.rs-bubble-part')?.style.backgroundImage,
-    ).toContain(filmSheets.silverDim);
-    await at(3, 5.8);
-    expect(Number.parseFloat(pictures()[0]?.style.width ?? '')).toBeGreaterThan(
-      Number.parseFloat(copper?.style.width ?? ''),
+    expect(pictures()[0]?.querySelector('.rs-bubble-face')).toHaveAttribute(
+      'src',
+      heroFaces.Knight,
     );
+    // Then the three dogs round it, in one picture: the box first, each dog popping up after
+    // the last, each bigger, the two still to come dimmed.
+    await at(3, 4.8);
+    const parts = [...(pictures()[0]?.querySelectorAll<HTMLElement>('.rs-bubble-part') ?? [])];
+    expect(parts.map((part) => part.dataset.reveal)).toEqual(['true', 'true', 'true', 'false']);
+    expect(parts.map((part) => part.style.animationDelay)).toEqual(['2.1s', '1.4s', '0.7s', '']);
+    expect(parts[2]?.style.backgroundImage).not.toContain('dim');
+    expect(parts[1]?.style.backgroundImage).toContain(filmSheets.silverDim);
+    expect(parts[0]?.style.backgroundImage).toContain(filmSheets.goldDim);
+    expect(parts[3]).toHaveAttribute('data-frames', '6');
+    expect(parts[0]).toHaveAttribute('data-frames', '1');
+    const width = (part?: HTMLElement) => Number.parseFloat(part?.style.width ?? '');
+    expect(width(parts[0])).toBeGreaterThan(width(parts[1]));
+    expect(width(parts[1])).toBeGreaterThan(width(parts[2]));
     await at(4, 0.05);
     expect(told()).toBe(text.da.film.shots.treats);
     // She hobbles off, and her raccoon giggles after her.
     await at(5, 0.05);
     expect(told()).toBe(text.da.film.shots.leave);
-    expect(babble).toHaveBeenCalledWith(voices.fairy, 3, undefined, 1.2);
+    expect(babble).toHaveBeenCalledWith(voices.fairy, 3, undefined, 1.7);
     // A rustle, then the bark, and the stage shakes.
     await at(6, 0.05);
     expect(told()).toBe(text.da.film.shots.bark);
@@ -135,7 +142,7 @@ describe('Film', () => {
     // The next shot begins still, and shakes at its own bark.
     await at(7, 0.05);
     expect(stage()).toHaveAttribute('data-shake', 'false');
-    expect(babble).toHaveBeenCalledWith(voices.dog, 6, undefined, 4.3);
+    expect(babble).toHaveBeenCalledWith(voices.dog, 6, undefined, 5.1);
     await at(7, (prologue[7]?.seconds ?? 0) - 0.1);
     expect(onDone).not.toHaveBeenCalled();
     await at(7, (prologue[7]?.seconds ?? 0) + 0.1);
@@ -143,7 +150,7 @@ describe('Film', () => {
   });
 
   it('keeps no dialog box for a film that has none', () => {
-    open(epilogue);
+    open(tumbledBack);
     expect(dialog()).toBeNull();
     expect(document.querySelector('.rs-film-room')).toHaveAttribute('data-speaks', 'false');
   });
@@ -159,6 +166,8 @@ describe('Film', () => {
     // Nothing of the first shot is heard or kept until the card has given way to it.
     expect(babble).not.toHaveBeenCalled();
     expect(onShot).not.toHaveBeenCalled();
+    // The dialog box's room is kept under the card, hidden, so the stage never moves as it goes.
+    expect(dialog()).toHaveAttribute('data-showing', 'false');
     await pass(titleSeconds);
     expect(document.querySelector('.rs-title')).toBeNull();
     expect(told()).toBe(text.da.film.shots.road);
@@ -187,7 +196,7 @@ describe('Film', () => {
   });
 
   it('can be skipped after its first moments, or left', async () => {
-    const { onDone, onBack } = open(epilogue);
+    const { onDone, onBack } = open(tumbledBack);
     expect(screen.queryByRole('button', { name: /Spring over/ })).not.toBeInTheDocument();
     await pass(skipAfter);
     fireEvent.click(screen.getByRole('button', { name: /Spring over/ }));
@@ -218,6 +227,8 @@ describe('Film', () => {
     expect(pictureScale({ pictures: [picture(8, 8)], span: 20 }, room, 1)).toBe(2);
     // Never smaller than one of the phone's pixels.
     expect(pictureScale({ pictures: [picture(80, 80)] }, room, 2)).toBe(0.5);
+    // The first hero's face is drawn its own size, as the pack's portraits are.
+    expect(pictureScale({ pictures: [{ hero: 'face', width: 20, height: 20 }] }, room, 1)).toBe(2);
   });
 
   it('draws the speaker’s portrait as near its size as whole pixels allow, never taller than the room', () => {
@@ -292,8 +303,11 @@ describe('Film', () => {
 
     it('leaves the title card its own words, the line coming with the first shot', async () => {
       open(prologue, { book: book(true), chapter: copperChapter });
-      expect(words()).toBeUndefined();
+      // Its room is kept, hidden, under the card, so the stage never moves as the card goes.
+      const line = document.querySelector('.rs-film-words');
+      expect(line).toHaveAttribute('data-showing', 'false');
       await pass(titleSeconds);
+      expect(line).toHaveAttribute('data-showing', 'true');
       expect(words()).toBe(road);
     });
   });
