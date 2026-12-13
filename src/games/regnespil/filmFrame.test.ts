@@ -100,16 +100,18 @@ const alone = (scene: Scene, figure: Figure): Scene => ({
 });
 
 /**
- * The film's canvas on the phones it is made for, in their own pixels: as tall as the stage may be
- * for its width (`--pixel-film-tallest`, square) on an iPhone 15, a Galaxy S24, an iPhone SE and
- * a Pro Max, and a lower one, as where the dialog box leaves a low phone less.
+ * The film's canvas on the phones it is made for, in their own pixels, as measured in the built
+ * app: as tall as the stage may be for its width (`--pixel-film-tallest`) on an iPhone 15, a
+ * 375 × 812 and a Pro Max installed, the tallest; a Galaxy S24 in Chrome; and the lowest, where
+ * the dialog box leaves least: a 375 × 667 installed and an iPhone 15 in Safari with its bars.
  */
 const canvases: readonly (readonly [number, number, number])[] = [
-  [1179, 1061, 3],
-  [1080, 972, 3],
-  [750, 675, 2],
-  [1320, 1188, 3],
-  [1125, 1050, 3],
+  [1179, 1414, 3],
+  [1080, 1284, 3],
+  [750, 814, 2],
+  [1320, 1584, 3],
+  [1125, 1350, 3],
+  [1179, 1257, 3],
 ];
 
 /**
@@ -977,6 +979,92 @@ describe('every film', () => {
         });
       });
       expect([...found]).toEqual([]);
+    },
+  );
+});
+
+/** How far apart the inked bodies of two of the party stay at rest, in the stage's pixels. */
+const partyGap = 2;
+/** How much taller than wide a party of three or four may stand together, at the most. */
+const partyTallest = 2;
+
+/** The campfire's ring of stones, as drawn: a thing on the camp's sheet. */
+const isFire = (draw: Draw) => draw.sheet === 'camp';
+
+/**
+ * What is wrong with how a shot groups the party at rest, a tenth of a second apart: two heroes
+ * touching, so they read as one shape; one touching the campfire's
+ * stones; or three or four standing or lying in a tall column, more than twice as tall as wide,
+ * read as a pile.
+ */
+function groupProblems(shot: Shot, party: readonly Hero[]): string[] {
+  const scene = shot.scene(100, party);
+  const ours = new Set<string>([...party, dogs.copper.sheet]);
+  const problems = new Map<string, [number, number]>();
+  const add = (problem: string, at: number) => {
+    const seen = problems.get(problem);
+    problems.set(problem, [seen?.[0] ?? at, at]);
+  };
+  const restingAt = (at: number) =>
+    bodiesAt(scene, at).filter((one) => ours.has(one.figure.sheet));
+  for (let step = 1; step < Math.round(shot.seconds * 10); step += 1) {
+    const at = 100 + step / 10;
+    const was = restingAt(at - 0.2);
+    const will = restingAt(at + 0.2);
+    // Only those at rest, neither coming nor going, nor diving, nor turned between.
+    const still = restingAt(at).filter((one) =>
+      [was, will].every((then) =>
+        then.some(
+          (other) =>
+            other.figure === one.figure &&
+            Math.abs(other.edges.left - one.edges.left) < 2 &&
+            Math.abs(other.edges.top - one.edges.top) < 2 &&
+            other.body.cut.height === one.body.cut.height,
+        ),
+      ),
+    );
+    const fire = drawScene(scene, at).filter(isFire).map(edgesOf);
+    for (const [index, one] of still.entries()) {
+      const body = inked(one.edges);
+      // Their dog at the first one's feet goes with them, as a dog does.
+      for (const other of still.slice(index + 1)) {
+        if (one.figure.sheet === dogs.copper.sheet || other.figure.sheet === dogs.copper.sheet) {
+          continue;
+        }
+        if (overlaps(body, inked(other.edges), -partyGap)) {
+          add(`${one.figure.sheet} touches ${other.figure.sheet}`, at);
+        }
+      }
+      if (fire.some((stones) => overlaps(body, inked(stones), -partyGap))) {
+        add(`${one.figure.sheet} touches the fire`, at);
+      }
+    }
+    const heroes = still.filter((one) => party.includes(one.figure.sheet as Hero));
+    if (heroes.length >= 3) {
+      const all = heroes.map((one) => inked(one.edges));
+      const width = Math.max(...all.map((box) => box.right)) - Math.min(...all.map((box) => box.left));
+      const height =
+        Math.max(...all.map((box) => box.bottom)) - Math.min(...all.map((box) => box.top));
+      if (height > partyTallest * width) add('the party stands in a column', at);
+    }
+  }
+  return [...problems].map(
+    ([problem, [from, to]]) => `${problem} ${(from - 100).toFixed(1)}–${(to - 100).toFixed(1)} s`,
+  );
+}
+
+describe('every film shot', () => {
+  it.each(Object.keys(films))(
+    'keeps the party in %s apart at rest, as people one tells apart, never a pile or a column',
+    (name) => {
+      const found = (films[name] ?? []).flatMap((shot, index) =>
+        parties.flatMap((party) =>
+          groupProblems(shot, party).map(
+            (problem) => `${name}[${String(index)}] ${String(party.length)}p ${problem}`,
+          ),
+        ),
+      );
+      expect(found).toEqual([]);
     },
   );
 });

@@ -1814,7 +1814,8 @@
 /*
  * The film is shown as at the cinema: the stage and what is under it in the middle of the dark,
  * the stage filling its whole box at whole pixels of the phone (`fit` "fill"): the width, and the
- * height the dialog box leaves up to `--pixel-film-tallest` times the width, the stage's shape.
+ * height the dialog box leaves up to `--pixel-film-tallest` times the width, taller than the
+ * stage's shape where the phone is tall, the camera framing within what shows.
  */
 .rs-film .rs-stage {
   flex: 1 1 0;
