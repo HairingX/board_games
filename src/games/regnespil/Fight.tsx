@@ -84,6 +84,7 @@ import {
   slimeAt,
   heldWeapons,
   swellShift,
+  swellSize,
   type Party,
   type Staging,
   bagSize,
@@ -735,7 +736,9 @@ export function Fight({
       save.activeId === view.activeId
         ? {}
         : handOver(
-            waitingAfter(players, comes).map((one) => one.id),
+            players.map((one, index) => ({ id: one.id, pet: own(index).pet })),
+            active,
+            comes,
             at,
           );
     if (save.fight.threat) {
@@ -763,7 +766,7 @@ export function Fight({
       const at = now();
       setTeaseEnds(at + phaseSeconds[phase]);
       setSaid(phase === 'rage' ? t.fightWords.rage : t.fightWords.wards[phase]);
-      const begins = phases[phase](at, swellShift(figure), middle);
+      const begins = phases[phase](at, swellShift(figure), middle, swellSize(figure));
       // The purple crystal knocks a piece off the ward as it forms.
       const broken = phase !== 'rage' && fight.fired.includes('breaker');
       perform(
@@ -1181,11 +1184,14 @@ export function Fight({
     // A monster won over is thrown treats, not struck.
     held: befriends ? undefined : heldWeapons[own(active).weapon],
     pet: own(active).pet,
-    bench: waitingAfter(
-      players.map((one, index) => ({ id: one.id, hero: own(index).hero, pet: own(index).pet })),
-      active,
+    // The others in their own places in the line, by their seats round the table.
+    bench: players.flatMap((one, index) =>
+      index === active
+        ? []
+        : [{ id: one.id, hero: own(index).hero, pet: own(index).pet, seat: index }],
     ),
     friend,
+    turn: view.threat ? 'defend' : 'attack',
   };
   /**
    * The camera close on the duel while the sums come; at a victory it pulls back to the whole
@@ -1557,7 +1563,7 @@ export function Fight({
             {
               left: px(heroAt.x + tile / 2),
               top: px(heroAt.y + 1),
-              '--after': `${String(handing.seconds)}s`,
+              '--after': `${String(handing.back + handing.forth)}s`,
             } as CSSProperties
           }
         >

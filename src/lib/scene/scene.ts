@@ -32,6 +32,15 @@ export interface Fading {
   seconds: number;
 }
 
+/**
+ * How much of something coming into sight shows at a moment, from 0 to 1, fading in from `at`
+ * over `seconds`; whole with motion reduced, and whole if it does not fade in.
+ */
+export function fadedIn(appears: Fading | undefined, seconds: number, still = false): number {
+  if (appears === undefined || still) return 1;
+  return Math.min(1, Math.max(0, (seconds - appears.at) / appears.seconds));
+}
+
 /** How much of something fading shows at a moment, from 1 to 0, and 0 once it is gone. */
 export function fadedBy(fades: Fading | undefined, seconds: number, still = false): number {
   if (fades === undefined) return 1;
@@ -86,6 +95,8 @@ export interface Act {
   repeat?: number;
   /** Which way a figure turning faces from then on. */
   facing?: Facing;
+  /** How many times its size a figure swelling grows to, if not as much as `swell.size`. */
+  size?: number;
 }
 
 /** A figure, drawn from a sprite sheet of 16-pixel frames, a column for each way it faces. */
@@ -115,6 +126,8 @@ export interface Figure {
   opacity?: number;
   /** When it fades away, gone for good, as the monsters in sight of a meeting on the map. */
   fades?: Fading;
+  /** When it fades into sight, unseen before, as a pet coming out from behind its hero. */
+  appears?: Fading;
   /** A sign over its head, from a sheet of its own, shown for a while from `at`. */
   sign?: Shown;
   /**
@@ -340,7 +353,7 @@ const since = (seconds: number, at: number) => seconds - at;
  */
 function drawFigure(figure: Figure, seconds: number, still: boolean): Draw | undefined {
   const draw = pose(figure, seconds, still);
-  const shows = fadedBy(figure.fades, seconds, still);
+  const shows = fadedBy(figure.fades, seconds, still) * fadedIn(figure.appears, seconds, still);
   if (!draw || shows === 0) return undefined;
   // A sheet facing one way, drawn facing the other, is mirrored, and a spin mirrors it again.
   const sideways = figure.facing === 'left' || figure.facing === 'right';
@@ -639,7 +652,7 @@ function pose(figure: Figure, seconds: number, still: boolean): Draw | undefined
       cut: cutOf(row),
       x: shifted + (trembling ? (Math.floor(into * 30) % 2 === 0 ? shake : -shake) : 0),
       y,
-      grow: 1 + (size - 1) * share,
+      grow: 1 + ((acting?.size ?? size) - 1) * share,
     };
   }
   if (kind === 'shiver' && into < act.shiver.seconds) {

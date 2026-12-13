@@ -1,0 +1,897 @@
+import { describe, expect, it } from 'vitest';
+import {
+  cameraMoving,
+  drawScene,
+  drawnView,
+  signSize,
+  stageSize,
+  tile,
+  type Draw,
+  type Figure,
+  type Scene,
+} from '../../lib/scene/scene';
+import { motionTokens } from '../../ui/motion';
+import {
+  answerBeat,
+  heraldOf,
+  phaseEntered,
+  phases,
+  phaseSeconds,
+  rested,
+  restedAgain,
+  reveal,
+  befriending,
+  type Beat,
+} from './beats';
+import { answerFight, dropsOf, startFight, tryAgain, type Fight } from './battle';
+import {
+  clearing,
+  fightView,
+  foeFocus,
+  foeShift,
+  framing,
+  handOver,
+  heldWeapons,
+  inwardFor,
+  purseHeight,
+  purseTop,
+  spotsClearOf,
+  flagBox,
+  swellShift,
+  swellSize,
+  victoryView,
+  type Party,
+  type Staging,
+} from './clearing';
+import { dogs, type Companion } from './companions';
+import type { Hero } from './heroes';
+import type { Scenery } from './lands';
+import { monsters, sizeOf, type Foe } from './monsters';
+import type { Pet } from './pets';
+import type { Verdict } from './tasks';
+import { wards } from './wards';
+import type { Crystal } from './crystals';
+
+/**
+ * The fight, played beat by beat as the fight's screen plays it (`Fight.tsx`), through the
+ * puppet theatre, with one to four players on the phones it is made for, so what a child must
+ * see is checked at every moment as a rule, not shot by shot: whose turn it is, whose each
+ * balloon is, nothing under the plates or cut at the frame's edge, nothing come from nowhere,
+ * and no long stretch where nothing happens.
+ */
+
+/** The players, in their seats round the table, each with a hero and some with a pet. */
+const table: readonly { id: string; hero: Hero; pet?: Pet }[] = [
+  { id: 'a', hero: 'Knight', pet: 'panda' },
+  { id: 'b', hero: 'Samurai' },
+  { id: 'c', hero: 'Monkey', pet: 'hamster' },
+  { id: 'd', hero: 'NinjaGreen', pet: 'dino' },
+];
+
+/** The canvases of the phones the fight is made for: each of the stage's pixels in phone pixels. */
+const scales = [7, 6] as const;
+
+/** A fight against a monster, set up as the fight's screen sets it up. */
+interface Setup {
+  foe: Foe;
+  scenery: Scenery;
+  players: number;
+  friend?: Companion;
+  reward: number;
+}
+
+/** What the fight's screen works out from its setup, as `Fight.tsx` does. */
+function prepare({ foe, players, friend, reward }: Setup) {
+  const monster = monsters[foe];
+  const ward = monster.ward ?? 'shield';
+  const guarding = wards[ward];
+  const seated = table.slice(0, players);
+  const seen = {
+    pet: seated[0]?.pet,
+    bench: seated.slice(1).map((one) => ({ id: one.id, hero: one.hero, pet: one.pet })),
+    friend,
+  };
+  const drawn = { big: monster.big, size: sizeOf(monster, false) };
+  const inward = inwardFor({ ...drawn, bush: monster.plan.bush }, seen, guarding.keep);
+  const figure = { ...drawn, inward };
+  const herald = { ...figure, waits: guarding.waits };
+  const middle = foeFocus(figure);
+  const befriends = monster.befriends ?? false;
+  const toHeroes = Math.max(0, befriending.reach - foeShift(figure) - inward);
+  const spots = spotsClearOf(figure, befriends ? toHeroes : 0, [
+    ...(befriends ? [] : [flagBox(middle)]),
+    ...(guarding.keep ?? []),
+  ]);
+  const drops = dropsOf(players, reward);
+  const won = victoryView(
+    { ...figure, bush: monster.plan.bush },
+    seen,
+    spots.slice(0, drops.length),
+    befriends ? undefined : middle,
+    players,
+    false,
+  );
+  return {
+    monster,
+    ward,
+    guarding,
+    seated,
+    figure,
+    herald,
+    middle,
+    befriends,
+    toHeroes,
+    spots,
+    drops,
+    won,
+    inward,
+  };
+}
+
+type Prepared = ReturnType<typeof prepare>;
+
+/** The others, in the order their turns come after `active`'s, as `Fight.tsx` has them. */
+function waitingAfter<T>(players: readonly T[], active: number): readonly T[] {
+  return players.map((_, step) => players[(active + step + 1) % players.length] as T).slice(0, -1);
+}
+
+/** The party as the camera sees it with `active` to play, to defend if `threat`. */
+function partyOf(setup: Setup, ready: Prepared, active: number, threat = false): Party {
+  const one = ready.seated[active] as (typeof table)[number];
+  return {
+    front: one.hero,
+    held: ready.befriends ? undefined : heldWeapons.sværd,
+    pet: one.pet,
+    bench: ready.seated.flatMap((other, seat) =>
+      seat === active ? [] : [{ id: other.id, hero: other.hero, pet: other.pet, seat }],
+    ),
+    friend: setup.friend,
+    turn: threat ? 'defend' : 'attack',
+  };
+}
+
+/** One stretch of the fight's timeline: a scene, from when to when, and who plays then. */
+interface Stretch {
+  name: string;
+  scene: Scene;
+  party: Party;
+  from: number;
+  to: number;
+  /** Whether a sum waits or a turn is played in it, so whose turn it is must show. */
+  playing: boolean;
+  /** Whether it is a phase's beginning, in which something must happen all the while. */
+  phase?: boolean;
+  /** Whether it is a victory, whose camera must keep the heroes as large as at a sum. */
+  victory?: boolean;
+}
+
+/** The scene the fight's screen draws, for a staging, a party and the fight as shown. */
+function sceneOf(
+  setup: Setup,
+  ready: Prepared,
+  staging: Staging,
+  party: Party,
+  shown: Fight,
+  phase: string | undefined,
+  formingAt: number | undefined,
+  broke: { at: number; left: number; before: number } | undefined,
+  lootAt?: number,
+): Scene {
+  const { monster, guarding } = ready;
+  const wardState = {
+    left: shown.shield,
+    raised: shown.shieldRaised,
+    forming: phase === ready.ward ? formingAt : undefined,
+    changed: broke?.left === shown.shield ? broke.at : undefined,
+    before: broke?.left === shown.shield ? broke.before : undefined,
+  };
+  const setting = clearing(
+    staging,
+    party,
+    {
+      look: shown.enraged ? monster.look.enraged : monster.look.calm,
+      big: monster.big,
+      size: sizeOf(monster, false),
+      stands: monster.stands,
+      bush: monster.plan.bush,
+      ward: { state: wardState, stage: guarding.stage, worn: guarding.worn },
+      inward: ready.inward,
+    },
+    shown.berries,
+    setup.scenery,
+  );
+  const duel = fightView(
+    { ...ready.figure, bush: monster.plan.bush },
+    party,
+    guarding.keep ?? [],
+    shown.belt.length > 0 ? framing.carrying : framing.plates,
+  );
+  const { fightCamera } = motionTokens;
+  return {
+    ...setting,
+    camera:
+      shown.outcome !== 'won'
+        ? { start: duel }
+        : {
+            start: duel,
+            moves: [
+              { at: (lootAt ?? 0) + fightCamera.after, to: ready.won, seconds: fightCamera.seconds },
+            ],
+          },
+  };
+}
+
+/** A scenario: the fight as it stands before an answer, and the answer given. */
+interface Scenario {
+  name: string;
+  setup: Omit<Setup, 'players'>;
+  before: (fight: Fight) => Fight;
+  verdict: Verdict;
+}
+
+const forest = { foe: 'slime', scenery: 'clearing', friend: dogs.copper, reward: 1 } as const;
+
+/** Lives for the slime, as the captures set them: six, enraged at three. */
+const six = (fight: Fight): Fight => ({ ...fight, lives: 6, full: 6, rageAt: 3 });
+
+const scenarios: readonly Scenario[] = [
+  { name: 'right', setup: forest, before: six, verdict: 'right' },
+  { name: 'close', setup: forest, before: six, verdict: 'close' },
+  { name: 'far', setup: forest, before: six, verdict: 'far' },
+  {
+    name: 'defend right',
+    setup: forest,
+    before: (fight) => ({ ...six(fight), round: 2, threat: true }),
+    verdict: 'right',
+  },
+  {
+    name: 'defend wrong',
+    setup: forest,
+    before: (fight) => ({ ...six(fight), round: 2, threat: true }),
+    verdict: 'far',
+  },
+  { name: 'rage', setup: forest, before: (fight) => ({ ...six(fight), lives: 4 }), verdict: 'right' },
+  {
+    name: 'berry',
+    setup: forest,
+    before: (fight) => ({ ...six(fight), lives: 2, enraged: true, hungry: true }),
+    verdict: 'far',
+  },
+  { name: 'power', setup: forest, before: (fight) => ({ ...six(fight), combo: 2 }), verdict: 'right' },
+  {
+    name: 'charm',
+    setup: forest,
+    before: (fight) => ({ ...six(fight), round: 2, threat: true, guards: 1 }),
+    verdict: 'far',
+  },
+  ...(['rescue', 'guard', 'power'] as const satisfies readonly Crystal[]).map(
+    (crystal): Scenario => ({
+      name: `crystal ${crystal}`,
+      setup: forest,
+      before: (fight) => ({
+        ...six(fight),
+        belt: [crystal],
+        ...(crystal === 'power' ? {} : { round: 2, threat: true, health: 3 }),
+      }),
+      verdict: crystal === 'power' ? 'right' : 'far',
+    }),
+  ),
+  { name: 'lost', setup: forest, before: (fight) => ({ ...six(fight), health: 1 }), verdict: 'far' },
+  { name: 'victory', setup: forest, before: (fight) => ({ ...six(fight), lives: 1 }), verdict: 'right' },
+  ...(
+    [
+      ['giant', { foe: 'giantSlime', scenery: 'tree', friend: dogs.copper, reward: 5 }, 9, 6, 3],
+      ['silver', { foe: 'silverDog', scenery: 'mill', friend: dogs.copper, reward: 5 }, 8, 5, 4],
+      ['gold', { foe: 'goldDog', scenery: 'goldHall', friend: dogs.copper, reward: 5 }, 9, 4, 3],
+    ] as const
+  ).flatMap(([boss, setup, lives, rage, shield]): Scenario[] => {
+    const boss0 = (fight: Fight): Fight => ({
+      ...fight,
+      lives,
+      full: lives,
+      rageAt: rage,
+      shieldAt: shield,
+    });
+    return [
+      {
+        name: `${boss} phase`,
+        setup,
+        before: (fight) => ({ ...boss0(fight), lives: shield + 1, enraged: true }),
+        verdict: 'right',
+      },
+      {
+        name: `${boss} ward`,
+        setup,
+        before: (fight) => ({
+          ...boss0(fight),
+          lives: shield,
+          enraged: true,
+          shieldRaised: true,
+          shield: 3,
+          round: 3,
+        }),
+        verdict: 'right',
+      },
+      {
+        name: `${boss} ward last`,
+        setup,
+        before: (fight) => ({
+          ...boss0(fight),
+          lives: shield,
+          enraged: true,
+          shieldRaised: true,
+          shield: 1,
+          round: 3,
+        }),
+        verdict: 'right',
+      },
+      {
+        name: `${boss} won`,
+        setup,
+        before: (fight) => ({
+          ...boss0(fight),
+          lives: 1,
+          enraged: true,
+          shieldRaised: true,
+          shield: 0,
+          round: 3,
+        }),
+        verdict: 'right',
+      },
+    ];
+  }),
+  {
+    name: 'copper won',
+    setup: { foe: 'copperDog', scenery: 'meadow', reward: 3 },
+    before: (fight) => ({ ...fight, lives: 1, full: 6, rageAt: 3, enraged: true, round: 3 }),
+    verdict: 'right',
+  },
+];
+
+/** When the answer is chosen, on the page's clock. */
+const start = 100;
+
+/** The timeline of a scenario with `players`, as the fight's screen plays it. */
+function timeline(scenario: Scenario, players: number): Stretch[] {
+  const setup: Setup = { ...scenario.setup, players };
+  const ready = prepare(setup);
+  const { monster } = ready;
+  const fresh = startFight(6, monster.plan, {
+    aids: { sniff: Array.from({ length: players }, () => 1) },
+  });
+  // The last player's turn, so the turn passes round to the first.
+  const active = players - 1;
+  const before = scenario.before(fresh);
+  const next = answerFight(before, scenario.verdict, 'mellem', () => 0.99);
+  const party = partyOf(setup, ready, active, before.threat);
+  const moment = {
+    at: start,
+    far: scenario.verdict === 'far',
+    walked: 0,
+    others: party.bench.map((one) => one.id),
+    lost: next.outcome === 'lost',
+    middle: ready.middle,
+    weapon: 'sværd' as const,
+    spots: ready.spots,
+    toHeroes: ready.toHeroes,
+    won: ready.won,
+    inward: ready.inward,
+  };
+  const ways = {
+    strike: (before.enraged ? monster.enragedStrikes : monster.strikes)[0] as never,
+    evasion: monster.evasions[0] as never,
+  };
+  const beat = answerBeat(
+    next,
+    before,
+    moment,
+    ways,
+    ready.drops,
+    ready.befriends,
+    ready.guarding.answer,
+  );
+  const broke =
+    next.shield < before.shield
+      ? { at: start + reveal, left: next.shield, before: before.shield }
+      : undefined;
+  const phase = phaseEntered(next, before, ready.ward);
+  const stretches: Stretch[] = [];
+  // Until the answer shows, the fight shows as it was; then as it is.
+  stretches.push({
+    name: 'answer',
+    scene: sceneOf(setup, ready, beat.staging, party, before, undefined, undefined, broke),
+    party,
+    from: start,
+    to: start + reveal,
+    playing: true,
+  });
+  const { right, wrong, freed } = motionTokens.fightPause;
+  const stroke = next.last === 'struck' || next.last === 'smashed' || next.last === 'dodged';
+  const pause =
+    (stroke ? right : wrong) + ((next.last === 'shattered' || next.last === 'shielded') && next.shield === 0 ? freed : 0);
+  const outcomeLasts = next.outcome === 'won' ? 9 : next.outcome === 'lost' ? 4 : pause;
+  stretches.push({
+    name: 'shown',
+    scene: sceneOf(
+      setup,
+      ready,
+      beat.staging,
+      party,
+      next,
+      undefined,
+      undefined,
+      broke,
+      start + reveal,
+    ),
+    party,
+    from: start + reveal,
+    to: start + reveal + outcomeLasts,
+    playing: next.outcome === 'fighting',
+    victory: next.outcome === 'won',
+  });
+  let at = start + reveal + outcomeLasts;
+  if (next.outcome === 'lost') {
+    // Rested, the heroes try again: the hero gets up, the hearts rising over them.
+    const again = tryAgain(next);
+    const getUp = rested(at, moment.others);
+    stretches.push({
+      name: 'rested',
+      scene: sceneOf(setup, ready, getUp.staging, party, again, undefined, undefined, undefined),
+      party,
+      from: at,
+      to: at + restedAgain.seconds,
+      playing: true,
+    });
+    return stretches;
+  }
+  if (next.outcome !== 'fighting') return stretches;
+  if (phase !== undefined) {
+    const begins: Beat = phases[phase](
+      at,
+      swellShift(ready.figure),
+      ready.middle,
+      swellSize(ready.figure),
+    );
+    stretches.push({
+      name: `phase ${phase}`,
+      scene: sceneOf(setup, ready, begins.staging, party, next, phase, at, broke),
+      party,
+      from: at,
+      to: at + phaseSeconds[phase],
+      playing: true,
+      phase: true,
+    });
+    at += phaseSeconds[phase];
+  }
+  // The turn passes: the heroes change places, and the monster shows what it does on it.
+  const comes = (active + 1) % players;
+  const nextParty = partyOf(setup, ready, comes, next.threat);
+  const places = players === 1 ? {} : handOver(ready.seated, active, comes, at);
+  const shows = heraldOf(next, at, ready.herald);
+  stretches.push({
+    name: 'next turn',
+    scene: sceneOf(
+      setup,
+      ready,
+      { ...places, monster: {}, ...shows },
+      nextParty,
+      next,
+      undefined,
+      undefined,
+      broke,
+    ),
+    party: nextParty,
+    from: at,
+    to: at + 3,
+    playing: true,
+  });
+  return stretches;
+}
+
+/** A part of the stage: its left, top, right and bottom, in its pixels. */
+interface Edges {
+  left: number;
+  top: number;
+  right: number;
+  bottom: number;
+}
+
+/** Where a draw lies on the stage, grown about its feet. */
+function edgesOf(draw: Draw): Edges {
+  const grow = draw.grow ?? 1;
+  const { width, height } = draw.cut;
+  const left = draw.x + width / 2 - (width * grow) / 2;
+  const top = draw.y + height - height * grow;
+  return { left, top, right: left + width * grow, bottom: draw.y + height };
+}
+
+const overlapOf = (a: Edges, b: Edges) =>
+  Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left)) *
+  Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top));
+const overlaps = (a: Edges, b: Edges, by = 1) =>
+  Math.min(a.right, b.right) - Math.max(a.left, b.left) > by &&
+  Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > by;
+const middleOf = (a: Edges) => ({ x: (a.left + a.right) / 2, y: (a.top + a.bottom) / 2 });
+/** How far a point lies from a box, none inside it. */
+const distance = (point: { x: number; y: number }, box: Edges) =>
+  Math.hypot(
+    Math.max(box.left - point.x, 0, point.x - box.right),
+    Math.max(box.top - point.y, 0, point.y - box.bottom),
+  );
+
+/** A figure alone on an empty stage, so its own draw and its sign can be told apart. */
+const alone = (scene: Scene, figure: Figure): Scene => ({
+  ...scene,
+  ground: [],
+  things: [],
+  effects: [],
+  figures: [figure],
+});
+
+/** The pack's signs, and ours, by their sheets: what a balloon over a head is drawn from. */
+const signSheets = new Set([
+  'alert',
+  'dizzy',
+  'sleepy',
+  'star',
+  'heart',
+  'angry',
+  'question',
+  'worried',
+  'determined',
+  'gasp',
+  'grumpy',
+  'wantBerry',
+  'wantStick',
+  'scared',
+]);
+
+/** One figure at a moment: who it is, its body, its sign, how much of it shows. */
+interface Seen {
+  figure: Figure;
+  /** Who it is: its sheet, or the monster's, whichever look it has now. */
+  who: string;
+  body: Edges;
+  sign?: Edges | undefined;
+  opacity: number;
+  lying: boolean;
+}
+
+/**
+ * Where a big monster's body lies in its drawn frame, as a share of its width from the side
+ * facing the heroes, so the empty part of its frame is not taken for it.
+ */
+const bodies = new Map(
+  Object.values(monsters).flatMap((monster) =>
+    monster.big
+      ? [monster.look.calm, monster.look.enraged].map(
+          (look) =>
+            [
+              look,
+              {
+                front: monster.big?.front ?? 0,
+                back: (monster.big?.back ?? monster.big?.width ?? 0) / (monster.big?.width ?? 1),
+                width: monster.big?.width ?? 1,
+              },
+            ] as const,
+        )
+      : [],
+  ),
+);
+
+/** The figure's body as drawn, without the empty part of a big monster's frame. */
+function bodyOf(draw: Draw): Edges {
+  const edges = edgesOf(draw);
+  const trim = bodies.get(draw.sheet);
+  if (!trim) return edges;
+  const across = edges.right - edges.left;
+  return {
+    ...edges,
+    left: edges.left + (across * trim.front) / trim.width,
+    right: edges.left + across * trim.back,
+  };
+}
+
+/** Every figure of a scene as drawn at a moment, each alone. */
+function figuresAt(scene: Scene, at: number, foeSheets: ReadonlySet<string> = allFoes): Seen[] {
+  return scene.figures.flatMap((figure) => {
+    const drawn = drawScene(alone(scene, figure), at);
+    const body = drawn.find((draw) => draw.sheet === figure.sheet);
+    if (!body) return [];
+    const sign = drawn.find((draw) => draw !== body && signSheets.has(draw.sheet));
+    return [
+      {
+        figure,
+        who: foeSheets.has(figure.sheet) ? 'monster' : figure.sheet,
+        body: bodyOf(body),
+        sign: sign && edgesOf(sign),
+        opacity: body.opacity ?? 1,
+        lying: body.turn !== undefined,
+      },
+    ];
+  });
+}
+
+/** What the camera shows at a moment, in the stage's pixels, and how large. */
+function frameAt(scene: Scene, at: number, scale: number) {
+  const { zoom, corner } = drawnView(scene, at, scale);
+  const { width, height } = stageSize(scene);
+  return {
+    zoom,
+    edges: {
+      left: corner.x,
+      top: corner.y,
+      right: corner.x + width / zoom,
+      bottom: corner.y + height / zoom,
+    },
+  };
+}
+
+/** The problems found, each with the first and last moment it is seen. */
+class Found {
+  private readonly seen = new Map<string, [number, number]>();
+  add(problem: string, at: number): void {
+    const was = this.seen.get(problem);
+    this.seen.set(problem, [was?.[0] ?? at, at]);
+  }
+  list(prefix: string): string[] {
+    return [...this.seen].map(
+      ([problem, [from, to]]) =>
+        `${prefix} ${problem} ${(from - start).toFixed(1)}–${(to - start).toFixed(1)} s`,
+    );
+  }
+}
+
+/** Every tenth of a second of a stretch. */
+const moments = (stretch: Stretch) =>
+  Array.from(
+    { length: Math.round((stretch.to - stretch.from) * 10) },
+    (_, step) => stretch.from + step / 10,
+  );
+
+/** Whose turn it is: shown by a ring under the feet of the hero in front, and by no other. */
+function turnProblems(stretches: readonly Stretch[], found: Found): void {
+  for (const stretch of stretches) {
+    if (!stretch.playing) continue;
+    for (const at of moments(stretch)) {
+      const draws = drawScene(stretch.scene, at);
+      const rings = draws.filter((draw) => draw.sheet.startsWith('turnRing'));
+      const front = figuresAt(stretch.scene, at).find(
+        (one) => one.figure.sheet === stretch.party.front,
+      );
+      // Knocked over, lying or flying, the hero's ring waits on the ground till they stand.
+      if (rings.length === 0 && (front === undefined || front.lying)) continue;
+      if (rings.length !== 1) {
+        found.add(`${stretch.name}: ${String(rings.length)} turn rings`, at);
+        continue;
+      }
+      const ring = edgesOf(rings[0] as Draw);
+      if (front && !front.lying) {
+        const middle = middleOf(ring).x;
+        if (middle < front.body.left || middle > front.body.right) {
+          found.add(`${stretch.name}: the turn ring not under the hero in front`, at);
+        }
+      }
+    }
+  }
+}
+
+/** How far a figure may go in a tenth of a second, in the stage's pixels: a run, never a jump. */
+const leap = 24;
+
+/**
+ * The heroes changing places: never two through each other, and everyone and every pet seen
+ * the whole while, going or coming only as they fade, never vanishing on the spot.
+ */
+function handOverProblems(
+  stretches: readonly Stretch[],
+  found: Found,
+  foeSheets: ReadonlySet<string>,
+): void {
+  let before: Seen[] | undefined;
+  let beforeAt = 0;
+  /** When each was last seen, so one blinking back is not come from nowhere. */
+  const lastSeen = new Map<string, number>();
+  for (const stretch of stretches) {
+    for (const at of moments(stretch)) {
+      const now = figuresAt(stretch.scene, at, foeSheets);
+      const heroes = now.filter((one) => one.figure.sheet in heroSheets && !one.lying);
+      for (const [index, one] of heroes.entries()) {
+        for (const other of heroes.slice(index + 1)) {
+          if (overlapOf(one.body, other.body) > tile * 4) {
+            found.add(`${one.figure.sheet} through ${other.figure.sheet}`, at);
+          }
+        }
+      }
+      if (before) {
+        for (const was of before) {
+          if (was.opacity < 0.6) continue;
+          const still = now.find((one) => one.who === was.who);
+          if (!still) {
+            // Gone blinking, back a moment later, or in a puff of smoke, as a beaten monster
+            // vanishes, is seen going.
+            const soon = [0, 0.1, 0.2, 0.3, 0.4, 0.5].map((after) => at + after);
+            const puffed = soon.some((then) =>
+              drawScene(stretch.scene, then).some(
+                (draw) => draw.sheet === 'smoke' && overlaps(edgesOf(draw), was.body),
+              ),
+            );
+            const blinks = soon.some((then) =>
+              figuresAt(stretch.scene, then, foeSheets).some((one) => one.who === was.who),
+            );
+            if (!puffed && !blinks) found.add(`${was.who} vanishes`, beforeAt);
+          } else if (
+            Math.abs(middleOf(still.body).x - middleOf(was.body).x) > leap ||
+            Math.abs(still.body.bottom - was.body.bottom) > leap
+          ) {
+            found.add(`${was.who} jumps`, at);
+          }
+        }
+        for (const one of now) {
+          if (one.opacity < 0.6) continue;
+          const lately = (lastSeen.get(one.who) ?? -Infinity) > at - 0.6;
+          if (!before.some((was) => was.who === one.who) && !lately) {
+            found.add(`${one.who} appears from nowhere`, at);
+          }
+        }
+      }
+      for (const one of now) lastSeen.set(one.who, at);
+      before = now;
+      beforeAt = at;
+    }
+  }
+}
+
+const heroSheets = Object.fromEntries(table.map((one) => [one.hero, true]));
+
+/** Every monster's looks. */
+const allFoes: ReadonlySet<string> = new Set(
+  Object.values(monsters).flatMap((monster) => [monster.look.calm, monster.look.enraged]),
+);
+
+/**
+ * Every balloon beside the head of the figure it is: nearer it than any other, over no other's
+ * face; and one balloon at a time but for the hero in front and the monster.
+ */
+function signProblems(stretches: readonly Stretch[], found: Found, foeSheets: Set<string>): void {
+  for (const stretch of stretches) {
+    for (const at of moments(stretch)) {
+      const now = figuresAt(stretch.scene, at, foeSheets);
+      const draws = drawScene(stretch.scene, at);
+      const foe = now.find((one) => one.who === 'monster');
+      // A balloon held beside the monster's head for a sum is the monster's.
+      const held = draws
+        .filter((draw) => signSheets.has(draw.sheet) && (draw.grow !== undefined || true))
+        .map(edgesOf)
+        .filter((edges) => !now.some((one) => one.sign && overlapOf(one.sign, edges) > 0));
+      const owned = [
+        ...now.flatMap((one) => (one.sign ? [{ owner: one, sign: one.sign }] : [])),
+        ...(foe ? held.map((sign) => ({ owner: foe, sign })) : []),
+      ];
+      const others = owned.filter(
+        ({ owner }) => owner.figure.sheet !== stretch.party.front && owner !== foe,
+      );
+      if (others.length > 1) found.add(`${String(others.length)} balloons at once`, at);
+      for (const { owner, sign } of owned) {
+        const mine = distance(middleOf(sign), owner.body);
+        for (const other of now) {
+          if (other === owner || other.opacity < 0.6) continue;
+          const face = { ...other.body, bottom: (other.body.top + other.body.bottom) / 2 };
+          if (overlaps(sign, face, 1)) {
+            found.add(`${owner.figure.sheet}'s balloon over ${other.figure.sheet}'s face`, at);
+          } else if (distance(middleOf(sign), other.body) < mine - 1) {
+            found.add(`${owner.figure.sheet}'s balloon nearer ${other.figure.sheet}`, at);
+          }
+        }
+      }
+    }
+  }
+}
+
+/**
+ * What lies under the plates at the top of the view, or past its edge: nothing the story turns
+ * on, as a figure, a balloon, the flag, a coin, a bag or the dome; and at a victory, the heroes
+ * as large as at a sum.
+ */
+function plateProblems(
+  stretches: readonly Stretch[],
+  found: Found,
+  scale: number,
+  players: number,
+): void {
+  const duelZoom = frameAt((stretches[0] as Stretch).scene, start, scale).zoom;
+  const kept = new Set(['flag', 'coin', 'coinBag', 'gooDome', 'heart', 'bag']);
+  for (const stretch of stretches) {
+    const purses = stretch.victory === true;
+    for (const at of moments(stretch)) {
+      if (cameraMoving(stretch.scene, at)) continue;
+      const { zoom, edges } = frameAt(stretch.scene, at, scale);
+      if (stretch.victory === true && zoom < duelZoom - 0.01) {
+        found.add(`victory drawn smaller than a sum (${zoom.toFixed(2)} < ${duelZoom.toFixed(2)})`, at);
+      }
+      const band = framing.plates / zoom;
+      const purseBand = purses ? (purseTop(players - 1) + purseHeight) / zoom : 0;
+      const width = edges.right - edges.left;
+      const under = (box: Edges) =>
+        overlaps(box, { ...edges, bottom: edges.top + band }, 1) ||
+        (purseBand > 0 &&
+          overlaps(
+            box,
+            { ...edges, left: edges.right - width * 0.3, bottom: edges.top + purseBand },
+            1,
+          ));
+      const cut = (box: Edges) =>
+        box.left < edges.left - 1 ||
+        box.right > edges.right + 1 ||
+        box.bottom > edges.bottom + 1;
+      for (const one of figuresAt(stretch.scene, at)) {
+        if (one.opacity < 0.6) continue;
+        const name = one.figure.sheet;
+        if (under(one.body)) found.add(`${name} under the plates`, at);
+        if (cut(one.body) && overlaps(one.body, edges)) found.add(`${name} cut at the edge`, at);
+        if (one.sign && under(one.sign)) found.add(`${name}'s balloon under the plates`, at);
+        if (one.sign && cut(one.sign)) found.add(`${name}'s balloon cut`, at);
+      }
+      for (const draw of drawScene(stretch.scene, at)) {
+        if (!kept.has(draw.sheet) || (draw.opacity ?? 1) < 0.6) continue;
+        const box = edgesOf(draw);
+        if (under(box)) found.add(`${draw.sheet} under the plates`, at);
+        if (cut(box) && overlaps(box, edges)) found.add(`${draw.sheet} cut at the edge`, at);
+      }
+    }
+  }
+}
+
+/** A stretch of a phase where nothing on the stage changes for longer than `still` seconds. */
+const still = 2.5;
+function stillProblems(stretches: readonly Stretch[], found: Found): void {
+  for (const stretch of stretches) {
+    if (stretch.phase !== true) continue;
+    let last = '';
+    let since = stretch.from;
+    for (const at of moments(stretch)) {
+      const look = drawScene(stretch.scene, at)
+        .filter((draw) => draw.sheet !== stretch.scene.groundSheet)
+        .map(
+          (draw) =>
+            `${draw.sheet}@${String(Math.round(draw.x / 3))},${String(Math.round(draw.y / 3))}`,
+        )
+        .sort()
+        .join(' ');
+      if (look !== last) {
+        last = look;
+        since = at;
+      } else if (at - since > still) {
+        found.add(`${stretch.name}: nothing happens for over ${String(still)} s`, since);
+      }
+    }
+  }
+}
+
+const sizes = [1, 2, 3, 4] as const;
+
+describe('the fight, beat by beat', () => {
+  it.each(scenarios.map((one) => one.name))(
+    'shows whose turn it is, whose each balloon is, nothing under the plates or cut, in %s',
+    (name) => {
+      const scenario = scenarios.find((one) => one.name === name) as Scenario;
+      const monster = monsters[scenario.setup.foe];
+      const foeSheets = new Set([monster.look.calm, monster.look.enraged]);
+      const problems = sizes.flatMap((players) => {
+        const stretches = timeline(scenario, players);
+        const found = new Found();
+        turnProblems(stretches, found);
+        handOverProblems(stretches, found, foeSheets);
+        signProblems(stretches, found, foeSheets);
+        stillProblems(stretches, found);
+        for (const scale of scales) plateProblems(stretches, found, scale, players);
+        return found.list(`${String(players)}p`);
+      });
+      if (problems.length > 0) console.log(`## ${name}\n${problems.join("\n")}`);
+      expect(problems).toEqual([]);
+    },
+  );
+});
+
+// Keep the sign's size in use for the balloons' boxes.
+void signSize;

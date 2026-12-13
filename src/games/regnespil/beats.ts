@@ -58,7 +58,6 @@ import {
   berryGlint,
   heraldAt,
   heraldBalloon,
-  heralding,
   type Sign,
   type Stand,
   type Doing,
@@ -1788,7 +1787,7 @@ export function heraldOf(fight: Fight, at: number, foe: Herald): Staging {
           { kind: 'cheer', at: at + out + hold + back },
         ],
       },
-      effects: [heraldBalloon('alert', at, place, heralding.strike)],
+      effects: [heraldBalloon('alert', at, place, place.size)],
     };
   }
   if (fight.hungry) {
@@ -1875,16 +1874,17 @@ export const phasing = { gather: 0.9, apart: 0.08, after: 0.9 } as const;
 export const phases = {
   /**
    * Enraged: it spins round like a top, swells up trembling with a roar and a stamp, and back;
-   * a big one growing `grows` pixels towards the heroes, away from the stage's edge.
+   * a big one growing `grows` pixels towards the heroes, away from the stage's edge, and to
+   * `size` times its size (`swellSize`).
    */
-  rage: (at: number, grows = 0): Beat => {
+  rage: (at: number, grows = 0, _middle = 0, size: number = motionTokens.act.swell.size): Beat => {
     const swelling = at + motionTokens.act.spin.seconds;
     return {
       staging: {
         monster: {
           acts: [
             { kind: 'spin', at },
-            { kind: 'swell', at: swelling, reach: grows },
+            { kind: 'swell', at: swelling, reach: grows, size },
           ],
           sign: { sheet: 'angry', at: swelling },
         },
@@ -1901,12 +1901,17 @@ export const phases = {
    * A shield: sparks of energy fly in from all round the stage and gather in the monster, it
    * swells as they meet, and the shield forms in a flash of light, with a clang and a roar.
    */
-  shield: (at: number, grows: number, middle: number): Beat => {
+  shield: (
+    at: number,
+    grows: number,
+    middle: number,
+    size: number = motionTokens.act.swell.size,
+  ): Beat => {
     const formed = at + phasing.gather + phasing.apart * (energyFrom.length - 1);
     return {
       staging: {
         monster: {
-          acts: [{ kind: 'swell', at: formed - motionTokens.act.swell.up, reach: grows }],
+          acts: [{ kind: 'swell', at: formed - motionTokens.act.swell.up, reach: grows, size }],
           sign: { sheet: 'alert', at },
         },
         hero: { sign: { sheet: 'alert', at: formed } },

@@ -136,9 +136,10 @@ export const motionTokens = {
     spin: { seconds: 0.8, turns: 9 },
     /**
      * Swelling up with a roar, as a monster enters a new phase: growing to `size` times its
-     * size, trembling a while by `shake` pixels, and shrinking back.
+     * size (a big one in a fight `big` times, so its head stays clear of the plates over the
+     * stage), trembling a while by `shake` pixels, and shrinking back.
      */
-    swell: { up: 0.3, hold: 0.6, down: 0.3, size: 1.4, shake: 1 },
+    swell: { up: 0.3, hold: 0.6, down: 0.3, size: 1.4, shake: 1, big: 1.2 },
     /** Shivering for fear, as a dog afraid of the dark: `shake` pixels to and fro every `every`. */
     shiver: { seconds: 0.6, shake: 1, every: 0.07 },
     /** A high jump, clear of a stroke. */

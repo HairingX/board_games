@@ -136,7 +136,8 @@ export const giantSlime: Monster = {
   kind: 'giantSlime',
   look: { calm: 'giantSlime', enraged: 'giantSlime' },
   face: { calm: giantFace, enraged: giantFace },
-  big: { width: 62, height: 52, frames: 5, front: 11, back: 55 },
+  // Its back as far as its dome of goo reaches once it has one, so the camera keeps all of it.
+  big: { width: 62, height: 52, frames: 5, front: 11, back: 59 },
   voice: voices.giant,
   toughness: 2.5,
   least: 6,
