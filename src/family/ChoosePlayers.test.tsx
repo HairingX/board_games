@@ -32,7 +32,7 @@ const click = (name: string | RegExp) => {
 
 function renderWith(game: GameInfo, current: Profile) {
   const onChange = vi.fn<(family: Family) => void>();
-  const onStart = vi.fn<(players: Profile[]) => void>();
+  const onStart = vi.fn<(players: Profile[], ordered: boolean) => void>();
   render(
     <ChoosePlayers
       game={game}
@@ -48,14 +48,16 @@ function renderWith(game: GameInfo, current: Profile) {
 describe('ChoosePlayers', () => {
   it('offers only those who may play, starting with who is on the home screen', () => {
     const { onStart } = renderWith(together, far);
-    expect(screen.getByText('Vælg 2 spillere.')).toBeInTheDocument();
+    expect(
+      screen.getByText('Vælg 2 spillere. I skiftes i den rækkefølge, I vælger.'),
+    ).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Mille/ })).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Far/ })).toHaveAttribute('aria-pressed', 'true');
     expect(screen.getByRole('button', { name: 'Start' })).toBeDisabled();
 
     click(/Mor/);
     click('Start');
-    expect(onStart).toHaveBeenCalledWith([far, mor]);
+    expect(onStart).toHaveBeenCalledWith([far, mor], true);
   });
 
   it('lets no more join than the game takes, and lets players leave again', () => {
@@ -65,12 +67,34 @@ describe('ChoosePlayers', () => {
     expect(screen.getByRole('button', { name: /Far/ })).toHaveAttribute('aria-pressed', 'false');
     click(/Far/);
     renderWith(forAll, mille);
-    expect(screen.getByText('Vælg 1–3 spillere.')).toBeInTheDocument();
+    expect(
+      screen.getByText('Vælg 1–3 spillere. I skiftes i den rækkefølge, I vælger.'),
+    ).toBeInTheDocument();
+  });
+
+  it('numbers those chosen in the order they are tapped, which is the turn order', () => {
+    const { onStart } = renderWith(forAll, mille);
+    click(/^Far/);
+    click(/^Mor/);
+    // Each chosen tile shows its place, said after the name to screen readers.
+    expect(screen.getByRole('button', { name: 'Mille, nummer 1 i turen' })).toHaveTextContent('1');
+    expect(screen.getByRole('button', { name: 'Far, nummer 2 i turen' })).toHaveTextContent('2');
+    expect(screen.getByRole('button', { name: 'Mor, nummer 3 i turen' })).toHaveTextContent('3');
+    // One taken out, the rest close up; tapped again, they go last.
+    click(/^Mille/);
+    expect(screen.getByRole('button', { name: 'Mille' })).toHaveAttribute('aria-pressed', 'false');
+    expect(screen.getByRole('button', { name: 'Far, nummer 1 i turen' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Mor, nummer 2 i turen' })).toBeInTheDocument();
+    click(/^Mille/);
+    click('Start');
+    expect(onStart).toHaveBeenCalledWith([far, mor, mille], true);
   });
 
   it('greys out the others once the game is full', () => {
     renderWith({ ...forAll, players: { min: 1, max: 1, progress: 'hver' } }, far);
     expect(screen.getByRole('button', { name: /Mor/ })).toBeDisabled();
+    // A game for one has no turns to take.
+    expect(screen.getByText('Vælg 1 spiller.')).toBeInTheDocument();
   });
 
   it('lets a child add only children, and joins the new player', () => {
@@ -109,7 +133,7 @@ describe('ChoosePlayers', () => {
     fireEvent.change(screen.getByLabelText('Navn'), { target: { value: 'Gæst' } });
     click('Gem');
     click('Start');
-    expect(onStart).toHaveBeenCalledWith([far]);
+    expect(onStart).toHaveBeenCalledWith([far], false);
   });
 
   it('says whether the players chosen go on with their game or begin a new one', async () => {
@@ -132,7 +156,7 @@ describe('ChoosePlayers', () => {
       await screen.findByText('Far og Mille har et spil i gang. Det fortsætter, hvor det slap.'),
     ).toBeInTheDocument();
     click('Fortsæt spillet');
-    expect(onStart).toHaveBeenCalledWith([far, mille]);
+    expect(onStart).toHaveBeenCalledWith([far, mille], false);
     click(/^Mille/);
     expect(
       await screen.findByText('Far har ikke et spil i gang, så et nyt begynder.'),
@@ -216,15 +240,15 @@ describe('ChoosePlayers', () => {
       'false',
     );
     click('Start');
-    expect(onStart).toHaveBeenCalledWith([
-      far,
-      expect.objectContaining({ name: 'Mikkel', role: 'voksen' }),
-    ]);
+    expect(onStart).toHaveBeenCalledWith(
+      [far, expect.objectContaining({ name: 'Mikkel', role: 'voksen' })],
+      true,
+    );
   });
 
   it('keeps the guests who played chosen when others are to play', () => {
     const anders: Profile = { id: 'gaest-anders', name: 'Anders', role: 'voksen', color: 'olive' };
-    const onStart = vi.fn<(players: Profile[]) => void>();
+    const onStart = vi.fn<(players: Profile[], ordered: boolean) => void>();
     render(
       <ChoosePlayers
         game={{ ...forAll, guests: true }}
@@ -238,6 +262,24 @@ describe('ChoosePlayers', () => {
     );
     expect(screen.getByText('Gæster').closest('details')).toHaveAttribute('open');
     click('Start');
-    expect(onStart).toHaveBeenCalledWith([far, anders]);
+    expect(onStart).toHaveBeenCalledWith([far, anders], false);
+  });
+
+  it('begins with those who just played in their order, whatever the family’s', () => {
+    const onStart = vi.fn<(players: Profile[], ordered: boolean) => void>();
+    render(
+      <ChoosePlayers
+        game={forAll}
+        family={family}
+        current={far}
+        onChange={vi.fn()}
+        onStart={onStart}
+        chosen={[mille.id, far.id]}
+      />,
+    );
+    expect(screen.getByRole('button', { name: 'Mille, nummer 1 i turen' })).toBeInTheDocument();
+    click('Start');
+    // Left as it was given, so a game going or set up keeps its own order.
+    expect(onStart).toHaveBeenCalledWith([mille, far], false);
   });
 });

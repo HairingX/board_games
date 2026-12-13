@@ -44,9 +44,38 @@ interface Props<L extends number> {
   levelOf: (id: string) => LevelOf<L>;
   words: LevelWords;
   onLevel: (id: string, level: L) => void;
+  /** A player moved one place in the turn order, from the arrow on their row. */
   onMove: (id: string, by: -1 | 1) => void;
   /** A level's ticks taken off for a player, once asked. */
   onReset: (id: string, level: L) => void;
+}
+
+/**
+ * The turn order's arrow on a player's row, in sight without opening it: it moves them one
+ * place earlier, so any order is a few taps away. The first has none, its place kept empty so
+ * the rows line up.
+ */
+export function MoveEarlier({
+  name,
+  first,
+  onMove,
+}: {
+  name: string;
+  first: boolean;
+  onMove: () => void;
+}) {
+  const c = useMessages(common);
+  if (first) return null;
+  return (
+    <button
+      type="button"
+      className="level-row-earlier"
+      aria-label={c.moveUp(name)}
+      onClick={onMove}
+    >
+      <Icon name="up" />
+    </button>
+  );
 }
 
 /** "Alle … klaret" with the gold seal, the same in every game. */
@@ -72,10 +101,11 @@ function Through({ through, words }: { through: Progress; words: LevelWords }): 
 
 /**
  * Before a game played at levels, as Diktat and the quiz: who plays, in turn order, one compact
- * row each, numbered, with their face, name, level and how far they are through it, so every
- * player and what follows them fit the first screen. A row is a button; opened, one at a time,
- * it holds the level's stepper with whom it suits and an example, the order's arrows, and, once
- * anything of the level is ticked, "Nulstil", which asks first.
+ * row each, numbered, with their face, name, level and how far they are through it, and the
+ * order's arrow beside it (`MoveEarlier`), so every player and what follows them fit the first
+ * screen and the order can be changed at once. A row is a button; opened, one at a time, it
+ * holds the level's stepper with whom it suits and an example, and, once anything of the level
+ * is ticked, "Nulstil", which asks first.
  */
 export function PlayerLevelRows<L extends number>({
   seats,
@@ -124,7 +154,12 @@ export function PlayerLevelRows<L extends number>({
             >
               <Avatar profile={player} size="small" />
               <span className="level-row-text" aria-hidden="true">
-                <b>{player.name}</b>
+                <b>
+                  {player.name}
+                  <span className="level-row-chevron">
+                    <Icon name="chevron" />
+                  </span>
+                </b>
                 <span>
                   {c.level(level)} · {suits}
                 </span>
@@ -134,10 +169,14 @@ export function PlayerLevelRows<L extends number>({
                   </small>
                 )}
               </span>
-              <span className="level-row-chevron" aria-hidden="true">
-                <Icon name="chevron" />
-              </span>
             </button>
+            <MoveEarlier
+              name={player.name}
+              first={index === 0}
+              onMove={() => {
+                onMove(id, -1);
+              }}
+            />
             {opened && (
               <div className="level-row-open">
                 <Stepper
@@ -174,33 +213,8 @@ export function PlayerLevelRows<L extends number>({
                     </i>
                   </span>
                 </Stepper>
-                <div className="level-row-tools">
-                  <span className="level-row-move">
-                    <button
-                      type="button"
-                      className="stepper-button"
-                      aria-label={c.moveUp(player.name)}
-                      disabled={index === 0}
-                      onClick={() => {
-                        onMove(id, -1);
-                      }}
-                    >
-                      <Icon name="up" />
-                    </button>
-                    <button
-                      type="button"
-                      className="stepper-button"
-                      aria-label={c.moveDown(player.name)}
-                      disabled={index === seats.length - 1}
-                      onClick={() => {
-                        onMove(id, 1);
-                      }}
-                    >
-                      <Icon name="down" />
-                    </button>
-                    <span aria-hidden="true">{c.move}</span>
-                  </span>
-                  {through !== null && through.done > 0 && (
+                {through !== null && through.done > 0 && (
+                  <div className="level-row-tools">
                     <button
                       type="button"
                       className="level-row-reset"
@@ -212,8 +226,8 @@ export function PlayerLevelRows<L extends number>({
                       <Icon name="reroll" />
                       {c.reset}
                     </button>
-                  )}
-                </div>
+                  </div>
+                )}
                 {asking === id && through !== null && (
                   <div className="level-row-ask" role="alertdialog" aria-labelledby={`ask-${id}`}>
                     <p id={`ask-${id}`}>{words.resetQuestion(player.name, through.done, level)}</p>

@@ -2,15 +2,15 @@
 
 /*
  * Before the adventure: each player one compact row, as the quiz's and Diktat's
- * (PlayerLevelRow.css): their hero, name and purse, level and difficulty, the weapon in hand and
- * the pet along, and the chevron; opened, the rows to change them.
+ * (PlayerLevelRow.css): their hero, name and purse with the chevron, level and difficulty, the
+ * weapon in hand and the pet along, and the order's arrow; opened, the rows to change them.
  */
 .rs-players {
   margin: var(--space-4) 0 var(--space-5);
 }
 
 .rs-row-head {
-  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   gap: var(--space-2);
 }
 
