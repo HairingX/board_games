@@ -302,6 +302,12 @@
    */
   --pixel-counter-back: rgb(244 239 230 / 14%);
   --pixel-counter: 64px;
+  /*
+   * A ware too dear yet: its plate flat and dark, and its words and price in a quiet grey, so it
+   * is plainly out of reach, still to be read.
+   */
+  --pixel-dear: #24212a;
+  --pixel-quiet: #aaa39b;
   /* How far the foot of a list that scrolls fades while more lies below it. */
   --pixel-more-fade: 56px;
   --pixel-attack: #ef6b33;

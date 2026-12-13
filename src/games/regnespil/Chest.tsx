@@ -8,16 +8,17 @@ import { hud } from './art';
 import { ChooseOne, type PictureSize } from './ChooseOne';
 import { dogs } from './companions';
 import { beltHolds, crystalPicture, type Crystal } from './crystals';
-import { forestSheets } from './forest';
 import { lands, type Land } from './lands';
 import { Hand } from './Hand';
-import { crystalCuts } from './map';
+import { crystalArt } from './map';
 import { PixelIcon } from './PixelIcon';
 import { BarEnd, ArtView, type Book, type Now } from './RuleBook';
 import { chestArt, rockArt } from './rules';
 import { sounds } from './sounds';
 import { text } from './text';
 import { treasurePictures, type Treasure } from './treasures';
+import { monsters, type Foe } from './monsters';
+import { wards } from './wards';
 import { counterArt } from './shop';
 import type { Weapon } from './weapons';
 import './regnespil.css';
@@ -64,17 +65,21 @@ export function TreasureShows({ treasure, weapon }: { treasure: Treasure; weapon
         </>
       );
     case 'powerRing':
+      // Two right in a row, and the next stroke is a power stroke with their weapon.
       return (
         <>
-          <WeaponShown weapon={weapon} />
+          <PixelIcon icon="right" />
+          <PixelIcon icon="right" />
+          <PixelIcon icon="to" />
           <WeaponShown weapon={weapon} />
           <PixelIcon icon="bolt" />
         </>
       );
     case 'guardCharm':
+      // A blow held off by a shield: the heart kept.
       return (
         <>
-          <img src={treasurePictures.guardCharm} alt="" />
+          <img src={hud.guard} alt="" />
           <img src={hud.heartIcon} alt="" />
           <PixelIcon icon="right" />
         </>
@@ -90,10 +95,19 @@ export function TreasureShows({ treasure, weapon }: { treasure: Treasure; weapon
 }
 
 /**
- * What a crystal does, as pictures, with the weapon of whoever chooses: two hearts back, a
- * power stroke, the friend dog before a shield, a shield's piece gone.
+ * What a crystal does, as pictures, with the weapon of whoever chooses: two hearts back; the
+ * first right answer a power stroke; the friend dog before a shield; and the warded monster
+ * ahead (`boss`), its face and its ward, the ward a piece less.
  */
-export function CrystalShows({ crystal, weapon }: { crystal: Crystal; weapon: Weapon }) {
+export function CrystalShows({
+  crystal,
+  weapon,
+  boss,
+}: {
+  crystal: Crystal;
+  weapon: Weapon;
+  boss?: Foe | undefined;
+}) {
   const locale = useLocale();
   switch (crystal) {
     case 'rescue':
@@ -105,6 +119,8 @@ export function CrystalShows({ crystal, weapon }: { crystal: Crystal; weapon: We
     case 'power':
       return (
         <>
+          <PixelIcon icon="right" />
+          <PixelIcon icon="to" />
           <WeaponShown weapon={weapon} />
           <PixelIcon icon="bolt" />
         </>
@@ -116,12 +132,16 @@ export function CrystalShows({ crystal, weapon }: { crystal: Crystal; weapon: We
           <img src={hud.guard} alt="" />
         </>
       );
-    case 'breaker':
+    case 'breaker': {
+      // The monster's ward, not the heroes': its face first, so "a piece less" is the monster's.
+      const ward = wards[(boss !== undefined && monsters[boss].ward) || 'shield'];
       return (
         <>
-          <img src={hud.guard} alt="" />−{formatNumber(locale, 1)}
+          {boss !== undefined && <img src={monsters[boss].face.calm} alt="" />}
+          <ArtView art={ward.stake} />−{formatNumber(locale, 1)}
         </>
       );
+    }
   }
 }
 
@@ -133,6 +153,8 @@ export function CrystalShows({ crystal, weapon }: { crystal: Crystal; weapon: We
 export interface CrystalOffer {
   offers: readonly Crystal[];
   belt: readonly Crystal[];
+  /** The monster ahead with a ward, which the purple crystal would weaken, if any. */
+  boss?: Foe | undefined;
   onTake: (crystal: Crystal, swap?: number) => void;
 }
 
@@ -206,19 +228,15 @@ export function Chest({
   const crystalChoice = (crystal: Crystal, size: PictureSize = pictureSizes.crystal) => ({
     picture: crystalPicture(crystal),
     size,
-    shows: <CrystalShows crystal={crystal} weapon={chooser.weapon} />,
+    shows: <CrystalShows crystal={crystal} weapon={chooser.weapon} boss={crystals?.boss} />,
     name: t.crystals[crystal].name,
     line: t.crystals[crystal].does,
   });
 
-  /** The chest or the rock as the pack draws it, its sheet and where its picture is cut. */
-  const look: CSSProperties = rock
-    ? ({
-        backgroundImage: `url("${forestSheets.nature}")`,
-        '--rock-x': String(crystalCuts.rock.x),
-        '--rock-y': String(crystalCuts.rock.y),
-      } as CSSProperties)
-    : { backgroundImage: `url("${bigChest}")` };
+  /** The chest as the pack draws it, or the crystal rock, our own. */
+  const look: CSSProperties = {
+    backgroundImage: `url("${rock ? crystalArt.rock.picture : bigChest}")`,
+  };
   const ground = { '--ground': lands[land].ground } as CSSProperties;
   /** The chest open, or the rock cracked, beside the chooser's heading, what they come out of. */
   const opened = (

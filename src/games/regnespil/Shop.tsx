@@ -7,6 +7,7 @@ import { common } from '../../ui/text';
 import { useMoreBelow } from '../../ui/useMoreBelow';
 import { pedlarFace, shopPicture } from './art';
 import { petFaces } from './pets';
+import { wholeSide, type PictureSize } from './ChooseOne';
 import { lands, type Land } from './lands';
 import { clearingSheets } from './clearing';
 import { Hand } from './Hand';
@@ -95,6 +96,9 @@ function waresOf<Kept extends string>(
   }));
 }
 
+/** A pet's portrait on the counter: its 38 pixels as large as fits the weapons' square. */
+export const petOnCounter: PictureSize = { art: 38, room: 64 };
+
 /** A coin from the pack, beside a price or in a purse. */
 function Coin() {
   return (
@@ -182,7 +186,14 @@ export function Shop({
           using: t.shop.using(shopper.name, t.weapons[weapon]),
         }))
       : waresOf(own, ownOpened, catalogue.pets, (pet) => ({
-          picture: <img src={petFaces[pet]} alt="" />,
+          // Its portrait as large as the weapons' squares, at whole pixels, so it is known.
+          picture: (
+            <img
+              src={petFaces[pet]}
+              alt=""
+              style={{ width: wholeSide(petOnCounter), height: wholeSide(petOnCounter) }}
+            />
+          ),
           frame: 'pet-picture',
           name: t.pets.names[pet],
           useLabel: t.pets.take(t.pets.the[pet]),
@@ -409,6 +420,8 @@ export function Shop({
                           </>
                         ) : (
                           <>
+                            {/* Too dear yet: a lock before the price, so it is out of reach. */}
+                            {ware.standing === 'dear' && <PixelIcon icon="lock" />}
                             <Coin />
                             {formatNumber(locale, ware.price)}
                           </>

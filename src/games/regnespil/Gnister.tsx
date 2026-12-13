@@ -69,15 +69,23 @@ import './regnespil.css';
 
 /**
  * Where a player's run stands: before it, the fuse waiting to be lit; the flint struck; running,
- * a sum waiting or its answer showing; out, the rocket flying and then the sparks counted
- * (`shown`), with whether they beat the best and the best now; and, after everyone's run, the
- * end, with the jar.
+ * a sum waiting or its answer showing; out, the last answer no longer shown, the flame racing
+ * along what is left of the fuse (`from`, its share of the whole) to the rocket, which stands
+ * fizzing a moment and then flies (`flown`), and then the sparks counted (`shown`), with whether
+ * they beat the best and the best now; and, after everyone's run, the end, with the jar.
  */
 type Phase =
   | { kind: 'ready' }
   | { kind: 'lighting' }
   | { kind: 'running' }
-  | { kind: 'out'; shown: boolean; newBest: boolean; best: number | undefined }
+  | {
+      kind: 'out';
+      from: number;
+      flown: boolean;
+      shown: boolean;
+      newBest: boolean;
+      best: number | undefined;
+    }
   | { kind: 'end' };
 
 interface Props {
@@ -157,10 +165,15 @@ export function Gnister({
   const [phase, setPhase] = useState<Phase>({ kind: 'ready' });
   const [run, setRun] = useState<Run>(() => startRun(own(0).level, own(0).difficulty, random));
   /**
-   * The sum answered, the answer chosen and whether it was right, while it shows how it went;
-   * the run already holds the next sum.
+   * The sum answered, the answer chosen and whether it was right, while it shows how it went,
+   * and the share of the fuse left before it; the run already holds the next sum.
    */
-  const [answered, setAnswered] = useState<{ task: Task; choice: Value; right: boolean }>();
+  const [answered, setAnswered] = useState<{
+    task: Task;
+    choice: Value;
+    right: boolean;
+    left: number;
+  }>();
   const chosen = answered?.choice;
   /** How many stretches of the tunnel the hero has run through, and sparks caught along this. */
   const [stretch, setStretch] = useState(0);
@@ -219,10 +232,18 @@ export function Gnister({
     }
   }
 
-  /** The fuse burnt to the rocket, or the set sums answered: the rocket goes up. */
+  /**
+   * The fuse burnt to the rocket, or the set sums answered, and the last answer no longer shown:
+   * the flame races along what is left of the fuse to the rocket, which stands fizzing a moment,
+   * so it is plain the time is out, and then goes up.
+   */
   function finish(): void {
     const at = now();
     const done = paused(run, at);
+    // The fuse as it was last seen: before the last answer, if one showed, or burnt to the end.
+    const from = run.timed ? (answered?.left ?? fuseLeft(run, at) / fuseSeconds) : 0;
+    const { race, wait, launch } = motionTokens.sparks;
+    const delay = (from > 0 ? race : 0) + wait;
     const before = (records as readonly SparkRecord[])[active] as SparkRecord;
     const { record, newBest } = recordAfter(before, done.level, done.sparks);
     // Kept the moment the fuse is out, before the fireworks: a run left part-way counts nothing.
@@ -231,17 +252,23 @@ export function Gnister({
     setRun(done);
     setCaughtBy([...caughtBy.slice(0, active), done.sparks]);
     setBests([...bests.slice(0, active), newBest]);
-    setPhase({ kind: 'out', shown: false, newBest, best: record.best[done.level] });
-    const flight = launched(at);
+    setPhase({
+      kind: 'out',
+      from,
+      flown: false,
+      shown: false,
+      newBest,
+      best: record.best[done.level],
+    });
+    const flight = launched(at, delay);
     setStaging({
       hero: flight.hero,
       ...(dog ? { dog: flight.hero } : {}),
       effects: flight.effects,
     });
-    effect(sparkSounds.launch);
-    const { launch } = motionTokens.sparks;
+    effect(sparkSounds.launch, delay);
     [0, 0.4, 0.8].forEach((after) => {
-      effect(sparkSounds.pop, launch + after);
+      effect(sparkSounds.pop, delay + launch + after);
     });
   }
   const runOut = useEffectEvent(finish);
@@ -307,16 +334,23 @@ export function Gnister({
     };
   }, [answered, phase]);
 
-  // Once the rocket has burst, the sparks are counted; a new best with the victory's jingle.
+  // The flame reaches the rocket, which fizzes a moment and goes up; once it has burst, the
+  // sparks are counted, a new best with the victory's jingle.
   const counting = useEffectEvent((out: Extract<Phase, { kind: 'out' }>) => {
+    if (!out.flown) {
+      setPhase({ ...out, flown: true });
+      return;
+    }
     setPhase({ ...out, shown: true });
     if (out.newBest) effect(sounds.victory);
   });
   useEffect(() => {
     if (phase.kind !== 'out' || phase.shown) return;
+    const { race, wait, result } = motionTokens.sparks;
+    const after = phase.flown ? result : (phase.from > 0 ? race : 0) + wait;
     const timer = setTimeout(() => {
       counting(phase);
-    }, motionTokens.sparks.result * 1000);
+    }, after * 1000);
     return () => {
       clearTimeout(timer);
     };
@@ -383,7 +417,12 @@ export function Gnister({
     }
     const verdict = judge(choice, run.task.answer, run.task.near);
     setRun(answerRun(run, verdict, at, random));
-    setAnswered({ task: run.task, choice, right: verdict === 'right' });
+    setAnswered({
+      task: run.task,
+      choice,
+      right: verdict === 'right',
+      left: fuseLeft(run, at) / fuseSeconds,
+    });
     sound.chime(chimes[verdict], random);
     if (verdict === 'right') {
       const { dash: seconds } = motionTokens.sparks;
@@ -413,7 +452,20 @@ export function Gnister({
       : { moment: answered.right ? ('caught' as const) : ('fizzled' as const) }),
   });
   const at = now();
+  /**
+   * The fuse as it is drawn: what is left of it, and what was left a moment before, from which
+   * its flame races along the stretch a wrong answer burnt; the last answer's burning held back
+   * while it shows, so the rocket never goes as an answer is coloured; and, the run out, racing
+   * from where it was last seen to the rocket.
+   */
   const left = fuseLeft(run, at) / fuseSeconds;
+  const cord =
+    phase.kind === 'out'
+      ? { left: 0, from: phase.from }
+      : answered !== undefined && isOver(run, at)
+        ? { left: answered.left, from: answered.left }
+        : { left, from: answered?.left ?? left };
+  const flaming = phase.kind === 'running' || (phase.kind === 'out' && !phase.flown);
   const sum = together(caughtBy);
   /**
    * The jars the sparks fill, and how many of this game's fly into the one in front, each after
@@ -443,7 +495,7 @@ export function Gnister({
           </span>
         </span>
       )}
-      {run.timed && phase.kind !== 'out' && phase.kind !== 'end' && (
+      {run.timed && phase.kind !== 'end' && !(phase.kind === 'out' && phase.flown) && (
         <span
           className="rs-fuse"
           role="img"
@@ -451,18 +503,21 @@ export function Gnister({
           style={{ left: px(fuse.from), top: px(fuse.y), width: px(fuse.to - fuse.from) }}
         >
           <span
-            // Drawn anew each time it begins to burn, from where it was.
-            key={`${String(run.answered)}-${String(run.askedAt)}`}
+            // Drawn anew each time it begins to burn, from where it was, and as it races.
+            key={`${phase.kind}-${String(run.answered)}-${String(run.askedAt)}`}
             className="rs-fuse-cord"
             data-burning={burning}
+            data-racing={cord.from > cord.left}
             style={
               {
-                '--left': String(left),
+                '--left': String(cord.left),
+                '--from': String(cord.from),
                 '--burn': `${String(fuseLeft(run, at))}s`,
+                '--race': `${String(motionTokens.sparks.race)}s`,
               } as CSSProperties
             }
           >
-            {phase.kind === 'running' && (
+            {flaming && (
               <span
                 className="rs-fuse-flame"
                 style={{ backgroundImage: `url("${tunnelSheets.flame}")` }}
@@ -704,14 +759,16 @@ export function Gnister({
           : phase.kind === 'end'
             ? end
             : (counted ?? (
+                // Out, the last sum stays faded with no answer coloured, so the rocket going up is
+                // never taken for what an answer did.
                 <div
                   className="rs-spark-sum"
-                  data-faded={phase.kind === 'out' && chosen === undefined}
+                  data-faded={phase.kind === 'out'}
                   inert={phase.kind === 'out'}
                 >
                   <TaskAnswers
                     task={answered?.task ?? run.task}
-                    chosen={chosen}
+                    chosen={phase.kind === 'out' ? undefined : chosen}
                     revealed
                     onChoose={answer}
                   />

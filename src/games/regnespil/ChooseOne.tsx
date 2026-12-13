@@ -196,7 +196,7 @@ export function ChooseOne<Id extends string>({
                   void sound.effect(sounds.choose.url, sounds.choose.gain);
                 }}
               >
-                {/* The picture and, under it, what it does as pictures: what a child reads. */}
+                {/* The picture, and what it does as pictures, under its words: what a child reads. */}
                 <span className="rs-choice-look">
                   <img
                     ref={(picture) => {

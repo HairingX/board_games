@@ -115,6 +115,8 @@ describe('JourneyEnd', () => {
     fireEvent.click(screen.getByRole('button', { name: /^Skjoldamuletten/ }));
     fireEvent.click(screen.getByRole('button', { name: 'Tag Skjoldamuletten med' }));
     expect(effect).toHaveBeenCalled();
+    // The rule book waits while the chooser gives way.
+    expect(screen.getByRole('button', { name: 'Sådan spiller I' })).toBeDisabled();
     await act(async () => {
       await vi.advanceTimersByTimeAsync(chosenFor * 1000);
     });
@@ -122,6 +124,8 @@ describe('JourneyEnd', () => {
     expect(onHome).toHaveBeenCalledWith('guardCharm');
     rerender(<JourneyEnd {...props} home="guardCharm" />);
     expect(screen.getByRole('heading', { name: 'Med i næste kapitel' })).toBeInTheDocument();
+    // On the end, the rule book opens again, never left greyed.
+    expect(screen.getByRole('button', { name: 'Sådan spiller I' })).toBeEnabled();
     expect(screen.getByText('Skjoldamuletten')).toBeInTheDocument();
     expect(screen.queryByText('Hjertekrukken')).not.toBeInTheDocument();
   });

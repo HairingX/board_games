@@ -13,6 +13,9 @@ import tinderbox from './drawn/tinderbox-still.png';
 import jar from './drawn/jar.png';
 import jarFull from './drawn/jar-full.png';
 import spark from './drawn/spark.png';
+import burstGold from './drawn/burst-gold.png';
+import burstPink from './drawn/burst-pink.png';
+import burstBlue from './drawn/burst-blue.png';
 
 /*
  * Gnister's spark tunnel, under the hollow tree: drawn once from the cave land's places (its
@@ -25,8 +28,10 @@ import spark from './drawn/spark.png';
 
 /**
  * The tunnel's pictures: the places', the heroes', the copper dog, the spark to catch and its
- * burst, a puff, the flint's sparks, the flint, the flame, and our own rocket, drawn in the
- * pack's colours as the pack has none.
+ * burst, a puff, the flint's sparks, the flint, the flame, and our own rocket and fireworks, drawn
+ * in the pack's colours as the pack has none: each firework a bright core bursting into sixteen
+ * rays that spread, droop and fade, in gold, pink or blue, so it reads as a firework and never as
+ * a ring with a bar, which a child took for a target.
  */
 export const tunnelSheets = {
   ...placeSheets,
@@ -39,6 +44,9 @@ export const tunnelSheets = {
   flint,
   flame,
   rocket,
+  burstGold,
+  burstPink,
+  burstBlue,
 } as const;
 
 /**
@@ -339,37 +347,37 @@ export function lit(
 /**
  * Where the rocket flies to, its top at the top of the stage, rising nearly straight up from its
  * stick, so it is seen going up; where it bursts, round its middle there; and where the
- * fireworks after it burst, each twice its size, so they are large and plain: a ring of sparks
- * or a sparkle of stars, their middles in the stage's pixels, each wholly on the stage.
+ * fireworks after it burst, each twice its size, so they are large and plain, their middles in
+ * the stage's pixels, each wholly on the stage.
  */
 const flownTo = { x: 126, top: 2 } as const;
 const burstAt = { x: flownTo.x, y: 36 } as const;
 /** How many puffs of sparks the rocket leaves behind it as it rises. */
 const trail = 5;
-const bursts = [
-  { sheet: 'sparkle', x: 44, y: 46 },
-  { sheet: 'ring', x: 118, y: 40 },
-  { sheet: 'ring', x: 62, y: 34 },
-  { sheet: 'sparkle', x: 104, y: 48 },
-] as const;
+/** The fireworks, our own, in three colours. */
+export type Firework = 'burstGold' | 'burstPink' | 'burstBlue';
+const bursts: readonly { sheet: Firework; x: number; y: number }[] = [
+  { sheet: 'burstPink', x: 40, y: 38 },
+  { sheet: 'burstBlue', x: 110, y: 32 },
+  { sheet: 'burstGold', x: 76, y: 34 },
+  { sheet: 'burstPink', x: 100, y: 40 },
+];
 
-/** A burst twice its size, its middle at `x`, `y`, from `at`, over and over if `every` says. */
+/** A firework twice its size, its middle at `x`, `y`, from `at`, over and over if `every` says. */
 function burst(
-  sheet: 'ring' | 'sparkle',
+  sheet: Firework,
   middle: { x: number; y: number },
   at: number,
   more: Partial<Effect> = {},
 ): Effect {
   // Drawn twice its size about its foot, a burst's middle is where its top was.
-  const { width, height, frames } =
-    sheet === 'ring' ? { width: 32, height: 32, frames: 6 } : { width: 30, height: 35, frames: 9 };
   return {
     sheet,
-    width,
-    height,
-    frames,
+    width: 32,
+    height: 32,
+    frames: 8,
     size: 2,
-    x: middle.x - width / 2,
+    x: middle.x - 16,
     y: middle.y,
     at,
     ...more,
@@ -377,12 +385,15 @@ function burst(
 }
 
 /**
- * The rocket going up at `at` from its stick, in a puff of smoke, to the top of the tunnel,
- * leaving sparks behind it, and bursting there large in a ring and a sparkle at once, then
- * fireworks over the tunnel a while, each large; the hero cheering all the while.
+ * The rocket going up as the fuse's flame has reached it: from `at`, for `wait` seconds, it
+ * stands on its stick fizzing, sparks flying from its foot, so it is plain the fuse has burnt to
+ * it; then it goes up in a puff of smoke to the top of the tunnel, leaving sparks behind it,
+ * and bursts there, large, in gold, then fireworks over the tunnel a while, each large; the hero
+ * cheering all the while.
  */
-export function launched(at: number): { hero: Doing; effects: readonly Effect[] } {
-  const { launch, fireworks: lasts } = motionTokens.sparks;
+export function launched(start: number, wait = 0): { hero: Doing; effects: readonly Effect[] } {
+  const { launch, fireworks: lasts, fizz } = motionTokens.sparks;
+  const at = start + wait;
   const top = rocketAt.y + rocketAt.height * (1 - rocketAt.size);
   const foot = { x: rocketAt.x + rocketAt.width / 2, y: rocketAt.y + rocketAt.height };
   const rise = { dx: flownTo.x - foot.x, dy: flownTo.top - top };
@@ -390,6 +401,25 @@ export function launched(at: number): { hero: Doing; effects: readonly Effect[] 
   return {
     hero: { acts: [{ kind: 'cheer', at: at + launch, repeat: 1.2 }] },
     effects: [
+      // While it waits, it stands fizzing at its foot, where the flame has reached it.
+      ...(wait > 0
+        ? [
+            {
+              sheet: 'rocket',
+              width: rocketAt.width,
+              height: rocketAt.height,
+              frames: 1,
+              size: rocketAt.size,
+              x: rocketAt.x,
+              y: rocketAt.y,
+              at: start,
+              lasts: wait,
+            },
+            ...Array.from({ length: Math.max(1, Math.ceil(wait / fizz)) }, (_, index) =>
+              struck(start + index * fizz, fuse.to),
+            ),
+          ]
+        : []),
       struck(at, fuse.to),
       { sheet: 'smoke', width: 32, height: 32, frames: 6, x: foot.x - 16, y: foot.y - 28, at },
       // The sparks it leaves behind, twice their size, where its foot was a moment before.
@@ -418,8 +448,7 @@ export function launched(at: number): { hero: Doing; effects: readonly Effect[] 
         lasts: launch,
         arc: { dx: rise.dx, dy: rise.dy, height: 0, seconds: launch },
       },
-      burst('ring', burstAt, at + launch),
-      burst('sparkle', burstAt, at + launch),
+      burst('burstGold', burstAt, at + launch),
       ...bursts.map((one, index) =>
         burst(one.sheet, one, at + launch + every / 2 + (index * every) / bursts.length, {
           lasts: lasts - every / 2,

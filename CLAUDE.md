@@ -675,11 +675,13 @@ game builds on them, and everything must stay smooth on a phone.
   road's music, back to the map) and from the setup's row (place `butik/<player>`). Whoever
   shops is chosen by their hero with their purse; the weapons stand on the counter in two
   columns (F8), each laid on the diagonal in a pale square (our own copies of the pack's
-  weapons turned, `drawn/counter-*.png`, the bow the pack's own, `counterArt` in `shop.ts`), as
+  weapons turned, `drawn/counter-*.png`, the bow ours with an arrow on its string, as the pack's
+  lying flat read as a bowl, `counterArt` in `shop.ts`), as
   large as a whole number of times fits it, so a thin blade reads and a dark one stands out, beside its price
   over its name at the reading size on one line, so "Flammesværd" never breaks, those owned when the shelf was opened first
   (`ownedFirst`), then the rest from the cheapest, the order holding while they shop, those the
-  purse cannot pay for greyed, those owned marked "Din" and the one used "Valgt", all with the
+  purse cannot pay for plainly greyed (dashed and dim, the picture grey, a lock by the price,
+  `--pixel-dear` and `--pixel-quiet`), those owned marked "Din" and the one used "Valgt", all with the
   big button on a 375 × 667 phone, and on a lower one the counter scrolls inside with the
   big button kept at its foot (`.rs-counter`), its foot fading with an arrowhead pointing
   down while more lies below (`useMoreBelow` in `src/ui/`, as the chooser's rows); the shelves stand side by side, each its
@@ -703,7 +705,9 @@ game builds on them, and everything must stay smooth on a phone.
   `prices` in `shop.ts`, and the tests read them from there. A creature is either friend or foe,
   so no pet is one the game fights or the story plans as a foe (no cat, hen, parrot, owl, fox,
   pig, lizard, raccoon or dog), which `pets.test.ts` checks against the monsters' and the
-  fight's sheets. The shop has two shelves, "Våben" and "Kæledyr", tabs with a picture each;
+  fight's sheets. The shop has two shelves, "Våben" and "Kæledyr", tabs with a picture each,
+  each pet on the counter its portrait as large as a weapon's square (`petOnCounter` in
+  `Shop.tsx`), at whole pixels, as small they could not be told apart;
   the wares and what buying and using do are one catalogue (`catalogue` in `shop.ts`:
   `standingOf`, `buy`, `use`), so gear can come as one kind more. The setup has a row of the
   pets owned, beginning with "Intet" and ending at the shop's pets (place
@@ -1067,16 +1071,20 @@ game builds on them, and everything must stay smooth on a phone.
     standing on a patch of the land's ground (`ground` in `lands.ts`), as the crystal rock does:
     until it is tapped it has the whole screen, large and bouncing, never over an empty panel;
     tapped, it springs open with a jingle beside the chooser's heading, at four times the
-    pack's size on the land's ground, and its treasures rise out of it large one after another
-    and fly down into their rows (`from` on `ChooseOne`; the crystal rock's gems alike), so a
+    pack's size on the land's ground, and its treasures rise out of it large one after another,
+    hover just over it, never over the heading, and fly down into their rows (`from` on
+    `ChooseOne`; the crystal rock's gems alike), each row coming as its picture lands, so a
     child sees what came out of it; it offers the treasures the heroes do not have, the same from the
     journey's seed, on the game's one chooser (`ChooseOne.tsx`, which the crystal rock and the
     chapter's take-home are to use too, `docs/regnespil-whole.md` F9): the chooser's hero's face
     over a column of full-width rows, each told first in pictures for a child who cannot read:
     the pack's icon large (about 60 px, at a whole number of the phone's pixels to each of
-    its own, `wholeSide`), what it does as pictures under it (with the chooser's own weapon as
-    it lies on the counter),
-    then its name and what it does in words for the grown-ups (three rows fit a 360 × 668
+    its own, `wholeSide`), at the row's side, what it does as pictures (with the chooser's own
+    weapon as it lies on the counter: the power ring two ticks, an arrow and the weapon with a
+    bolt; the guard charm a shield, a heart and a tick; the purple crystal the warded monster
+    ahead, its face and its ward, a piece less, `wardedAhead` in `journey.ts`) under its name
+    and what it does in words for the grown-ups, so a long row of pictures never squeezes
+    them; the rows not picked a little quieter, still plainly there (three rows fit a 360 × 668
     phone in the browser and a 375 × 667 installed; on a lower phone the rows scroll inside the
     panel, their foot fading with an arrowhead pointing down while more lies below, and "Tag …"
     stays at its foot, on the chest, the crystal rock and the chapter's end alike); one is picked,
@@ -1086,7 +1094,8 @@ game builds on them, and everything must stay smooth on a phone.
     (`chooserOf` in `journey.ts`, by the choices made so far, `picks`: treasures, crystals and
     the treasure taken home), so each choice is the next player's. The treasures
     (`treasures.ts`): the heart jar (a heart more), the power ring (a power stroke after two
-    right in a row), the guard charm (the first blow in each fight that would cost hearts
+    right in a row; its picture our own gold ring with a red gem, `drawn/ring-power.png`, as the
+    pack's read as a padlock), the guard charm (the first blow in each fight that would cost hearts
     glances off a golden shield bubble round the hero where the blow meets them, at the
     monster if they ran at it, the hero never knocked over by a blow it takes (`blowLands`,
     `attacks.glanced` in `beats.ts`), our own `drawn/bubble.png`, as a block, never a burst; its icon by the hearts lighting up as it greys once used; its picture the
@@ -1118,8 +1127,9 @@ game builds on them, and everything must stay smooth on a phone.
     the hearts on the first line and, on a second, every treasure carried, then the belt's
     gems, small, still and never tapped. They come from the crystal rock: the main road's monster at each fork from
     chapter 2 (`crystal` on its step, `bæk` and `rede`, `buen` and `skakt`, marked on the map
-    with the small rock of blue crystals it leaves (the pack's, the same rock as the one
-    cracked open) in a balloon beside it, so it is never taken for a flower or for the crystals
+    with the small rock of blue crystals it leaves (our own, `crystalArt` in `map.ts`, pointed
+    pillars of crystal on a grey stone, as the pack's read as a heap of earth; the same rock as
+    the one cracked open) in a balloon beside it, so it is never taken for a flower or for the crystals
     on the floor, and named so, "der har en krystal") and a monster found behind a "?"
     leave one, cracked open with a clang (the journey's `crystal` scene, on `Chest.tsx`),
     offering three on the chooser; with the belt full, the one taken (its gem and name small
@@ -1130,7 +1140,8 @@ game builds on them, and everything must stay smooth on a phone.
     dog's pounce in front of the hero with a bark, the blow glancing off the golden bubble round
     it with a clang, and a heart over it as it lands, a piece
     of the ward knocked off as it forms), and the gem glows and fades in the HUD. The gems
-    are the pack's (`Items/Resource/Gem*`), their colours only on gems.
+    are our own cut gems (`drawn/gem-*.png`: a table, a crown and a pointed pavilion with a
+    glint), as the pack's round ones read as sweets, their colours only on gems.
   - A chapter lasts about fifteen minutes, as the owner decided when it was "alt for hurtigt
     done" at five fights: some nine steps on the main road and two forks, through several
     landscapes, each step fought on a stage of its own (`sceneries` in `lands.ts`: in the
@@ -1167,9 +1178,12 @@ game builds on them, and everything must stay smooth on a phone.
     their ends hops, under a gold marker pointing down at it (`markOver`), each marker clear of
     what stands at every other step; tapped, with a sound, the heroes walk there, and where a
     monster waits they meet it first (`motionTokens.meet`, `Meeting` and `meetingCamera` in
-    `map.ts`), so its fight never just cuts in: the camera closes in, twice enlarged, on the
-    leading hero and the monster, the pin fading; it hops up cross with an angry sign and its
-    voice, and the heroes turn to it and brace, each with a "!" and a hop; then all of it once
+    `map.ts`), so its fight never just cuts in: the camera closes in, at most twice enlarged
+    and at whole pixels of the phone, on the box round every hero, their pets, the dog and the
+    monster with the signs over their heads (`partyBox`), in the middle of the part of the map
+    in sight as it is scrolled (`Sight`), so all four players are seen whole, the pin fading;
+    it hops up cross with an angry sign and its voice, and the heroes turn to it and brace with
+    a hop, one "!" for the whole party, over the leader; then all of it once
     more, before the fight's screen, about two and a half seconds in all. No ring marks a step, which the owner took for where the
     heroes stood. At a fork the main road goes on to one fight, and a detour leads past a
     tougher monster (drawn twice its size) to a chest, seen on the map at its end, and
@@ -1354,8 +1368,11 @@ game builds on them, and everything must stay smooth on a phone.
   it is won (`dogAlong`); a wrong one shows how it went as in a fight, right, close or far with
   the right answer, kindly, the spark ahead fizzling, and burns a little of the fuse at once by
   difficulty (`fizzle`: Let 0 and 3 seconds, Mellem 2 and 4, Svær 3 and 6, close and far).
-  Out of sight, the fuse stops. When it reaches the rocket, the rocket goes up and bursts as
-  fireworks, and the sparks are counted ("Sikke et løb!"); no coins. Nothing of a run is
+  Out of sight, the fuse stops. Time running out is seen, never taken for a wrong answer: an
+  answer that burns the last of the fuse shows as any answer does, then, with the panel dimmed,
+  the flame races along what is left of the cord to the rocket (`race`, as along the stretch a
+  wrong answer burns), and the rocket stands fizzing a moment (`wait`, sparks every `fizz` in
+  `motionTokens.sparks`) before it goes up and bursts as fireworks; the sparks are counted ("Sikke et løb!"); no coins. Nothing of a run is
   saved while it goes on; the moment the fuse is out, each player's quiet best per level of
   sums and their sparks in all are kept on their profile (`<player>/gnister`, `recordAfter`),
   "Ny rekord!" with the victory's jingle when beaten, else "Din bedste: 12" quietly; and the
@@ -1369,8 +1386,9 @@ game builds on them, and everything must stay smooth on a phone.
   each, a new best stamped beside the name and the sparks as a star and a number, never
   ranked, and "Løb igen". The rocket leaves its stick in a puff and rises nearly straight up to
   the top of the tunnel, sparks twice their size behind it (`motionTokens.sparks.launch`), and
-  bursts there large, a ring and a sparkle twice their size at once, then fireworks, each
-  wholly on the stage (`launched` in `tunnel.ts`). The panel is violet
+  bursts there large in gold, then in pink, blue and gold about the tunnel's top, each our own
+  firework twice its size (`drawn/burst-*.png`: rays bursting from a core, drooping and
+  fading), each wholly on the stage (`launched` in `tunnel.ts`). The panel is violet
   (`--pixel-panel-spark`, `--pixel-spark*`), so yellow means only "close".
 - The stage is the forest clearing (`forest.ts`, `clearing.ts`), ten tiles by nine. A big
   monster stands with its front where the slime's is and its feet on the same ground, however

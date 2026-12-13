@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { useState } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -12,6 +13,7 @@ import { economy } from './weapons';
 
 afterEach(() => {
   vi.restoreAllMocks();
+  vi.unstubAllGlobals();
 });
 
 const fars: PlayerSettings = {
@@ -96,9 +98,35 @@ describe('Shop', () => {
     open();
     const club = ware('Kølle').querySelector('img');
     expect(club?.getAttribute('src')).toContain('counter-club');
-    expect(club).toHaveStyle({ width: '55px', height: '55px' });
+    expect(club).toHaveStyle({ width: '56px', height: '56px' });
     const spear = ware('Spyd').querySelector('img');
     expect(spear).toHaveStyle({ width: '54px', height: '57px' });
+    // The bow, our own, stands on the diagonal with its arrow, as the pack's lay flat as a bowl.
+    const bow = ware('Bue').querySelector('img');
+    expect(bow?.getAttribute('src')).toContain('counter-bow');
+    expect(bow).toHaveStyle({ width: '60px', height: '60px' });
+  });
+
+  it('shows a ware too dear plainly out of reach, a lock before its price', () => {
+    open();
+    // 44 coins: the sword (60) and the flame sword (100) are out of reach, the spear is not.
+    expect(ware('Sværd')).toHaveAttribute('data-standing', 'dear');
+    expect(ware('Sværd').querySelector('[data-icon="lock"]')).toBeInTheDocument();
+    expect(ware('Spyd').querySelector('[data-icon="lock"]')).not.toBeInTheDocument();
+    const css = readFileSync('src/games/regnespil/regnespil.css', 'utf8');
+    const dear = /\n\.rs-ware\[data-standing='dear'\] \{([^}]*)\}/.exec(css)?.[1] ?? '';
+    expect(dear).toContain('background: var(--pixel-dear)');
+    expect(dear).toContain('color: var(--pixel-quiet)');
+  });
+
+  it('shows each pet’s portrait as large as a weapon’s square, at whole pixels', () => {
+    // A phone of two pixels to the CSS px.
+    vi.stubGlobal('devicePixelRatio', 2);
+    open();
+    fireEvent.click(screen.getByRole('tab', { name: 'Kæledyr' }));
+    const horse = ware('Hest').querySelector('img');
+    // Its 38 pixels at three of the phone's two pixels each, 57 CSS px, never 38.
+    expect(horse).toHaveStyle({ width: '57px', height: '57px' });
   });
 
   it('fades the counter’s foot with an arrow while more lies below, gone at its end', () => {

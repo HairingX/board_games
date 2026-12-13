@@ -39,6 +39,7 @@ import {
   screenOf,
   startJourney,
   treasureChosen,
+  wardedAhead,
   walkTo,
   type Journey,
   type Screen,
@@ -397,6 +398,7 @@ export default function Regnespil({ players, saveKey, place, go }: GameProps) {
             crystals={{
               offers: screen.crystals,
               belt: current.crystals,
+              boss: wardedAhead(current, chapter),
               onTake: (crystal, swap) => {
                 saveJourney(crystalChosen(current, crystal, swap));
               },

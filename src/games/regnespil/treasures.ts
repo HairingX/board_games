@@ -1,5 +1,5 @@
 import heal from '../../../assets/ninja-adventure/Ui/Skill Icon/Spell/Heal.png';
-import ring from '../../../assets/ninja-adventure/Ui/Skill Icon/Items & Weapon/Ring.png';
+import ring from './drawn/ring-power.png';
 import counter from '../../../assets/ninja-adventure/Ui/Skill Icon/Spell/Counter.png';
 import amulet from '../../../assets/ninja-adventure/Ui/Skill Icon/Items & Weapon/Amulet.png';
 import { shuffle, type Random } from '../../lib/random';
@@ -25,7 +25,11 @@ export function isTreasure(value: unknown): value is Treasure {
 /** Treasures taken out of the game for good; a journey saved holding one is read without it. */
 export const retiredTreasures: readonly string[] = ['goldPouch'];
 
-/** Each treasure's picture, the pack's skill icons. */
+/**
+ * Each treasure's picture, the pack's skill icons, but for the power ring: our own on the pack's
+ * tile, a gold band lying wide with a red gem on it, as the pack's ring stood tall and read as a
+ * padlock.
+ */
 export const treasurePictures: Readonly<Record<Treasure, string>> = {
   heartJar: heal,
   powerRing: ring,

@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fakeSoundBrowser } from '../../../tests/audio';
@@ -8,6 +9,9 @@ import { dogs } from './companions';
 import { chosenFor, wholeSide } from './ChooseOne';
 import { sounds } from './sounds';
 import { treasurePictures } from './treasures';
+import { hud } from './art';
+import { clearingSheets } from './clearing';
+import { monsters } from './monsters';
 
 beforeEach(() => {
   vi.useFakeTimers();
@@ -271,6 +275,65 @@ describe('Chest', () => {
     expect(container).toHaveTextContent('+1+2');
     expect(container).toHaveTextContent('−1');
     expect(container.querySelector('img[src*="counter-club"]')).not.toBeNull();
+  });
+
+  it('shows the ring and the power crystal by the right answers that bring the power stroke', () => {
+    const { container } = render(
+      <>
+        <span data-testid="ring">
+          <TreasureShows treasure="powerRing" weapon="kølle" />
+        </span>
+        <span data-testid="power">
+          <CrystalShows crystal="power" weapon="kølle" />
+        </span>
+        <span data-testid="charm">
+          <TreasureShows treasure="guardCharm" weapon="kølle" />
+        </span>
+      </>,
+    );
+    // Two right in a row for the ring, one for the crystal, then the arrow to the stroke; never
+    // the weapon twice, which read as a pair of drumsticks.
+    const ring = screen.getByTestId('ring');
+    expect(ring.querySelectorAll('[data-icon="right"]')).toHaveLength(2);
+    expect(ring.querySelectorAll('[data-icon="to"]')).toHaveLength(1);
+    expect(ring.querySelectorAll('img[src*="counter-club"]')).toHaveLength(1);
+    const power = screen.getByTestId('power');
+    expect(power.querySelectorAll('[data-icon="right"]')).toHaveLength(1);
+    expect(power.querySelector('[data-icon="to"]')).not.toBeNull();
+    // The charm's blow is held off by a shield, not shown by the charm's own picture again.
+    expect(screen.getByTestId('charm').querySelector('img')).toHaveAttribute('src', hud.guard);
+    expect(container.querySelector(`img[src="${treasurePictures.guardCharm}"]`)).toBeNull();
+  });
+
+  it('lays what a choice does as pictures under its words, never squeezing them aside', () => {
+    const css = readFileSync('src/games/regnespil/regnespil.css', 'utf8');
+    const row = /\.rs-choice \{[^}]*\}/.exec(css)?.[0] ?? '';
+    expect(row).toContain("'picture shows'");
+    expect(row).not.toContain("'look");
+    expect(/\.rs-choice-look \{[^}]*\}/.exec(css)?.[0]).toContain('display: contents');
+  });
+
+  it('shows the purple crystal on the warded monster ahead, its face and its ward', () => {
+    render(
+      <>
+        <span data-testid="wheel">
+          <CrystalShows crystal="breaker" weapon="kølle" boss="silverDog" />
+        </span>
+        <span data-testid="none">
+          <CrystalShows crystal="breaker" weapon="kølle" />
+        </span>
+      </>,
+    );
+    // The silver dog's face, then its mill wheel a piece less: the monster's ward, not the
+    // heroes' shield.
+    const wheel = screen.getByTestId('wheel');
+    expect(wheel.querySelector('img')).toHaveAttribute('src', monsters.silverDog.face.calm);
+    expect(wheel.querySelector('.rs-art')?.getAttribute('style')).toContain(clearingSheets.wheel);
+    expect(wheel).toHaveTextContent('−1');
+    // With no monster known, the shield alone.
+    const none = screen.getByTestId('none');
+    expect(none.querySelector('img:not(.rs-art)')).toBeNull();
+    expect(none.querySelector('.rs-art')?.getAttribute('style')).toContain(hud.guard);
   });
 
   it('points a hand at the chest the first time, gone once it is tapped open', () => {
