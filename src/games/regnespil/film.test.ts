@@ -507,6 +507,9 @@ describe('the films', () => {
     // On the wheel's far side from where the bat wakes, facing the wheel and the heroes, and still
     // there as the bat comes, so the dog is never seen to turn into the bat.
     expect(shape?.flip).toBe(false);
+    // Its one eye lit, as it is seen from the side, never a pair of eyes over it, which made a
+    // face looking out at us.
+    expect(wheel.effects?.some((effect) => effect.sheet === 'eyes')).toBe(false);
     const kept = bat.effects?.find((effect) => effect.sheet === 'silverDim');
     expect(kept?.x).toBe(shape?.x);
     const flying = bat.figures.find((one) => one.sheet === 'bat');

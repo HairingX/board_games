@@ -2430,23 +2430,22 @@ const dimBox = (dog: Companion, spot: Spot, grown: number): Box => ({
 
 /**
  * The silver dog still to meet, dimmed, standing on the floor left of the wheel and facing it
- * and the heroes, clear of every rock, so it is seen whole as a dog in the dark; its eyes
- * blinking over its own. It stays there, in sight, as the bat wakes far from it, at the hall's
+ * and the heroes, clear of every rock, so it is seen whole as a dog in the dark, its one eye
+ * lit, never a pair of eyes over it, which made a face looking out at us. It stays there, in sight, as the bat wakes far from it, at the hall's
  * other side, so the bat is plainly another creature and never the dog turned into one.
  */
 const silverBeside = { x: millAt.x - 32, y: millAt.y + 19 };
 const silverShape = dimShape('silverDim', dogs.silver, silverBeside, 2, 'right');
 const silverShapeBox = dimBox(dogs.silver, silverBeside, 2);
-const silverEyes = (at: number) => blinking(plus(silverBeside, 7, -11), at);
 const millBox: Box = { ...filmWheelAt, width: wheelLook.width, height: wheelLook.height };
 
 /**
  * When the wheel shot looks where, in seconds into it: close on the wheel turning, its own chute
  * pouring water onto its paddles, so it is plainly a mill wheel, filling the frame; then the
- * heroes, and before them the wheel and, beside it in the dark, the dimmed dog (`seen`), whose
- * eyes open (`eyes`), and the heroes worried (`worried`).
+ * heroes, and before them the wheel and, beside it in the dark, the dimmed dog (`seen`), which
+ * growls low (`growls`), and the heroes worried (`worried`).
  */
-const wheelShot = { seen: 2, eyes: 2.4, worried: 4.4 } as const;
+const wheelShot = { seen: 2, growls: 2.4, worried: 4.4 } as const;
 /** Close on the wheel: it whole, filling the frame's height, the heroes below out of it. */
 const onTheWheel: View = closeOn(
   { x: millBox.x + millBox.width / 2, y: stagePixels.height / filmFraming.most / 2 },
@@ -2545,7 +2544,7 @@ export const cavePrologue: readonly Shot[] = [
     seconds: 6.2,
     tells: 'wheel',
     scene: (at, party) => {
-      const { seen, eyes, worried } = wheelShot;
+      const { seen, worried } = wheelShot;
       const cast = landed(
         party,
         (index) => hops(index, at + worried + 0.1),
@@ -2557,7 +2556,7 @@ export const cavePrologue: readonly Shot[] = [
       // plain what the heroes see. The shape is there from that cut, out of the close look.
       return inCave(
         cast,
-        [{ ...silverShape, at: at + seen }, silverEyes(at + eyes)],
+        [{ ...silverShape, at: at + seen }],
         shoot(onTheWheel, [{ at: at + seen, to: framed(cast, [silverShapeBox, millBox]) }]),
         { clear: silverShapeBox },
       );
@@ -2566,7 +2565,7 @@ export const cavePrologue: readonly Shot[] = [
     cues: [
       { sound: 'splash', after: 0.2 },
       { sound: 'splash', after: 1.5 },
-      { voice: 'silverDog', syllables: 3, after: wheelShot.eyes + 0.2 },
+      { voice: 'silverDog', syllables: 3, after: wheelShot.growls + 0.2 },
       { sound: 'splash', after: 2.8 },
       { voice: 'hero', syllables: 2, after: wheelShot.worried },
       { sound: 'bark', after: wheelShot.worried + 0.3 },

@@ -1535,8 +1535,8 @@ game builds on them, and everything must stay smooth on a phone.
     with its spokes, as the pack's read as a barrel, water pouring onto it from its own chute, never the pack's
     waterfall, which read as a barrel too, so it reads as a mill and never a ship's wheel),
     filling the frame first and then seen with them, and beside it, on its left facing it, the
-    silver dog dimmed in the dark, kept whole in the frame, coming into sight with its eyes
-    blinking, and still there as two small eyes open in the dark under the roof, right of it
+    silver dog dimmed in the dark, kept whole in the frame, coming into sight with its one
+    eye lit, never a pair of eyes over it, which made a face looking out, and still there as two small eyes open in the dark under the roof, right of it
     and well away from it, so the dog is never seen turning into the bat, and a bat (our own, `drawn/bat.png` and its face, as the pack's
     `BlueBat` read as a crab, the same bat in the fights; twice its size, facing us with its
     wings beating), woken, flies down from there and starts the first fight; a map past bats
