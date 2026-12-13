@@ -143,25 +143,33 @@ export const lampPuff = (at: number, lamp: Place): Effect => ({
   at,
 });
 
-/** A spark of fire flying from a flame (`from`) to a lamp over `seconds`, to light it. */
+/**
+ * A spark of fire flying from a flame (`from`, its middle) to a lamp's wick over `seconds`, to
+ * light it: drawn twice its size and shining through the dark, so it is followed all the way.
+ */
 export const lampSpark = (at: number, lamp: Place, seconds: number, from: Place): Effect => ({
   sheet: 'spark',
   width: 10,
   height: 8,
   frames: 7,
-  ...from,
+  size: 2,
+  x: from.x - 5,
+  y: from.y - 4,
   at,
   lasts: seconds,
-  arc: { dx: lamp.x + 3 - from.x, dy: lamp.y - 4 - from.y, height: 10, seconds },
+  arc: { dx: lamp.x + 3 - from.x, dy: lamp.y - 4 - from.y, height: 14, seconds },
+  glow: true,
 });
 
-/** A ring of light flashing round a lamp as it is lit, at `at`. */
+/** A ring of light flashing round a lamp as it is lit, at `at`, large and shining. */
 export const lampLit = (at: number, lamp: Place): Effect => ({
   sheet: 'ring',
   width: 32,
   height: 32,
   frames: 6,
+  size: 2,
   x: lamp.x - 8,
-  y: lamp.y - 10,
+  y: lamp.y + 2,
   at,
+  glow: true,
 });

@@ -10,10 +10,10 @@ import moneyBag from '../../../assets/ninja-adventure/Items/Object/MoneyBag.png'
 import oldMan from '../../../assets/ninja-adventure/Actor/Character/OldMan2/Faceset.png';
 import heart from '../../../assets/ninja-adventure/Ui/Receptacle/Heart.png';
 import heartIcon from '../../../assets/ninja-adventure/Ui/Receptacle/IconHeart.png';
-import treat from '../../../assets/ninja-adventure/Items/Weapons/Bone/Sprite.png';
 import guard from '../../../assets/ninja-adventure/Ui/Skill Icon/Spell/DefenseUpgrade.png';
 import slimeFace from '../../../assets/ninja-adventure/Actor/Monster/Slime/Faceset.png';
 import slimeRageFace from '../../../assets/ninja-adventure/Actor/Monster/Slime3/Faceset.png';
+import treat from './drawn/treat.png';
 import type { Difficulty } from './difficulty';
 import type { Weapon } from './weapons';
 
@@ -47,7 +47,7 @@ export const difficultyPictures: Readonly<Record<Difficulty, string>> = {
 
 /**
  * A heart in five frames, empty to full; a small heart; a shield, for defending; a treat, for a
- * monster won over.
+ * monster won over: the films' treat, a bone lying on its side as a dog's biscuit.
  */
 export const hud = { heart, heartIcon, guard, treat } as const;
 

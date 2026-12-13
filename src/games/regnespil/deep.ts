@@ -286,18 +286,20 @@ export const dousedAt = (from: number, index: number): number =>
  * burning or with an ember glinting in it; and the light over the hall, dark with all out,
  * warm in the lanterns' light with some lit, and by day with all. While the hall goes dark,
  * from `going` on, all burn until each goes out in turn, its flame gone and an ember left, in
- * the warm light of the flames still burning.
+ * the warm light of the flames still burning; where they stand in the hall, or at `places`, as
+ * the gold dog's fight stands them.
  */
 export function lamps(
   out = 0,
   going?: number,
+  places: readonly { x: number; y: number }[] = lampsAt,
 ): {
   things: readonly Thing[];
   effects: readonly Effect[];
   light?: Light;
 } {
-  const lit = lampsAt.length - out;
-  const each = lampsAt.map((lamp, index) =>
+  const lit = places.length - out;
+  const each = places.map((lamp, index) =>
     going !== undefined
       ? goingOut(lamp, index * 0.3, dousedAt(going, index))
       : index < lit

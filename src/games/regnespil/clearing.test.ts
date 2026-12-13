@@ -1,10 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { stageSize } from '../../lib/scene/scene';
+import { stageSize, viewCorner } from '../../lib/scene/scene';
+import { forest } from './forest';
 import {
   backdrop,
   benchAt,
   castBoxes,
   clearing,
+  clearingSheets,
   coinSpots,
   fightView,
   foeAt,
@@ -19,7 +21,15 @@ import {
   shadowLook,
   slimeAt,
   spotsClearOf,
-  wholeClearing,
+  victoryView,
+  purseTop,
+  purseHeight,
+  flagBox,
+  foeFocus,
+  signBeside,
+  bushBox,
+  fireworks,
+  framed,
   type Box,
   type Staging,
 } from './clearing';
@@ -27,9 +37,17 @@ import { games } from '../../lib/games';
 import { sceneries } from './lands';
 import { companionsAt, dogs } from './companions';
 import { petFigure } from './pets';
-import { giantSlime } from './monsters';
+import { copperDog, giantSlime, goldDog, monsters, silverDog } from './monsters';
+import { wards } from './wards';
+import { hud } from './art';
+import { filmSheets } from './film';
 
 describe('the clearing', () => {
+  it('throws the films’ treat, the one picture of a treat, as the battle panel shows it', () => {
+    expect(clearingSheets.treat).toBe(filmSheets.treat);
+    expect(hud.treat).toBe(filmSheets.treat);
+  });
+
   it('stands the heroes waiting behind the one whose turn it is, apart and on the stage', () => {
     const scene = clearing({}, { front: 'Knight', bench: [] }, { look: 'slime', bush: true });
     const { height } = stageSize(scene);
@@ -70,6 +88,24 @@ describe('the clearing', () => {
     expect(scene.figures[1]?.acts).toBeUndefined();
   });
 
+  it('draws the berry bush with as many berries as it has', () => {
+    const party = { front: 'Knight', bench: [] } as const;
+    const bushIn = (berries: number) =>
+      clearing({}, party, { look: 'slime', bush: true }, berries).things.find(
+        (thing) => thing.sheet === 'berries',
+      )?.cut;
+    // The sheet holds the bush with two berries, then one, then none.
+    expect(bushIn(2)?.x).toBe(0);
+    expect(bushIn(1)?.x).toBe(16);
+    expect(bushIn(0)?.x).toBe(32);
+    // A bush not told how many it has holds both.
+    expect(
+      clearing({}, party, { look: 'slime', bush: true }).things.find(
+        (thing) => thing.sheet === 'berries',
+      )?.cut.x,
+    ).toBe(0);
+  });
+
   it('draws the place as the monster’s ward has it now', () => {
     const scene = clearing(
       {},
@@ -108,6 +144,30 @@ describe('the clearing', () => {
       }
     }
     expect(spotsClearOf({})).toBe(coinSpots);
+    // Clear of the flag planted where a beaten monster stood, too.
+    const flag = flagBox(foeFocus({}));
+    const apart = spotsClearOf({}, 0, [flag]);
+    expect(apart.length).toBeLessThan(coinSpots.length);
+    for (const spot of apart) {
+      const clear =
+        spot.x + 14 <= flag.x - 4 + 4 ||
+        spot.x - 4 >= flag.x + flag.width ||
+        spot.y - 4 >= flag.y + flag.height ||
+        spot.y + 14 <= flag.y;
+      expect(clear).toBe(true);
+    }
+    // Nearest under the flag first, never on a pet's place.
+    expect(coinSpots[0]?.y).toBeGreaterThanOrEqual(slimeAt.y + 16);
+    for (const pet of companionsAt(heroAt).pets) {
+      for (const spot of coinSpots) {
+        const on =
+          spot.x - 4 < pet.x + 23 &&
+          pet.x < spot.x + 14 &&
+          spot.y - 4 < pet.y + 16 &&
+          pet.y < spot.y + 14;
+        expect(on).toBe(false);
+      }
+    }
   });
 
   it('stands the heroes’ friend the dog by the hero whose turn it is, as staged', () => {
@@ -199,15 +259,18 @@ describe('the fight’s camera', () => {
     }
   };
 
-  it('frames the duel close, everyone in it under the plates, wider for more', () => {
+  it('frames the duel close, everyone in it under the plates, for every boss and party', () => {
     // A child alone against a slime: drawn half again as large, at least.
     const close = fightView(slime, alone);
-    expect(close.zoom).toBeGreaterThanOrEqual(1.5);
+    expect(close.zoom).toBeGreaterThanOrEqual(framing.least);
     expect(close.zoom).toBeLessThanOrEqual(framing.most);
     inView(close, castBoxes(slime, alone));
-    // Alone, no one waits behind, so the camera keeps no room for them.
-    expect(castBoxes(slime, alone)).toHaveLength(3);
-    // Four players with pets and the friend dog, and a monster drawn big: wider, all in view.
+    // Alone, no one waits behind, so the camera keeps no room for them; the slime's swell on
+    // either side is kept where there is room.
+    expect(castBoxes(slime, alone)).toHaveLength(6);
+    expect(castBoxes(slime, alone).filter((box) => box.spare)).toHaveLength(2);
+    // Four players with pets and the friend dog against every boss, its berry bush and ward:
+    // still half again as large, everything kept in view but a big one's back.
     const party = {
       bench: [
         { id: 'a', hero: 'Monkey', pet: 'hamster' },
@@ -217,16 +280,88 @@ describe('the fight’s camera', () => {
       pet: 'hest',
       friend: dogs.copper,
     } as const;
-    const giant = { big: giantSlime.big, size: undefined };
-    const wide = fightView(giant, party);
-    expect(wide.zoom).toBeLessThan(close.zoom);
-    expect(wide.zoom).toBeGreaterThanOrEqual(1);
-    inView(wide, castBoxes(giant, party));
+    for (const boss of [giantSlime, copperDog, silverDog, goldDog, monsters.slime]) {
+      const foe = { big: boss.big, size: boss.size, bush: boss.plan.bush };
+      const keep = wards[boss.ward ?? 'shield'].keep ?? [];
+      for (const one of [alone, party]) {
+        const view = fightView(foe, one, keep);
+        expect(view.zoom).toBeGreaterThanOrEqual(framing.least);
+        inView(view, [...castBoxes(foe, one).filter((box) => box.spare !== true), ...keep]);
+      }
+    }
+    // The berry bush is in it whenever the monster has one.
+    expect(castBoxes({ ...slime, bush: true }, alone)).toContainEqual(bushBox);
+    expect(castBoxes(slime, alone)).not.toContainEqual(bushBox);
     // What a ward keeps in view, too.
     const corner = { x: 130, y: 110, width: 28, height: 30 };
     inView(fightView(slime, alone, [corner]), [corner]);
-    // The whole stage, as at a victory.
-    expect(wholeClearing).toEqual({ x: 80, y: 72, zoom: 1 });
+  });
+
+  it('leaves out a big monster’s back rather than draw the heroes small, framed from their side', () => {
+    const hero = { x: 20, y: 60, width: 16, height: 16 };
+    const back = { x: 40, y: 40, width: 120, height: 40, spare: true };
+    const view = framed([hero, back]);
+    expect(view.zoom).toBe(framing.least);
+    expect(view.x - 80 / view.zoom).toBeCloseTo(hero.x - framing.margin);
+    // With room for all, all is kept.
+    expect(framed([hero, { ...back, width: 40 }]).zoom).toBeGreaterThan(framing.least);
+    // A tall monster's sign shows beside its head, the slime's over it.
+    expect(signBeside({})).toBeUndefined();
+    const beside = signBeside({ big: silverDog.big, size: silverDog.size });
+    const at = foeAt({ big: silverDog.big, size: silverDog.size });
+    expect(at.x + (beside?.x ?? 0)).toBeLessThan(
+      foeFocus({ big: silverDog.big, size: silverDog.size }),
+    );
+    const scene = clearing(
+      {},
+      { front: 'Knight', bench: [] },
+      { look: 'silverDog', bush: false, big: silverDog.big, size: silverDog.size },
+    );
+    expect(scene.figures.find((one) => one.sheet === 'silverDog')?.signAt).toEqual(beside);
+  });
+
+  it('pulls back at a victory just enough for the dance, the flag and the coins', () => {
+    const party = {
+      bench: [
+        { id: 'a', hero: 'Monkey', pet: 'hamster' },
+        { id: 'b', hero: 'Samurai', pet: 'panda' },
+        { id: 'c', hero: 'Eskimo', pet: 'dino' },
+      ],
+      pet: 'hest',
+      friend: dogs.copper,
+    } as const;
+    const flag = foeFocus(slime);
+    const spots = spotsClearOf(slime, 0, [flagBox(flag)]).slice(0, 4);
+    const won = victoryView(slime, party, spots, flag);
+    expect(won.zoom).toBeLessThan(fightView(slime, party).zoom);
+    expect(won.zoom).toBeGreaterThanOrEqual(1.3);
+    const { pets } = companionsAt(heroAt);
+    inView(won, [
+      flagBox(flag),
+      ...pets.map((pet) => ({ ...pet, width: 23, height: 16 })),
+      ...spots.map((spot) => ({ x: spot.x - 4, y: spot.y - 4, width: 18, height: 18 })),
+    ]);
+    // Alone and with no pet, the camera keeps only the one pet's place it needs: none.
+    expect(victoryView(slime, alone, spots, flag).zoom).toBeGreaterThanOrEqual(won.zoom);
+    // The flag stands clear under every player's purse, which lie over the stage's corner.
+    for (const purses of [1, 2, 3, 4]) {
+      const view = victoryView(slime, party, spots, flag, purses);
+      const top = (flagBox(flag).y - viewCorner(forest, view).y) * view.zoom;
+      expect(top).toBeGreaterThanOrEqual(purseTop(purses - 1) + purseHeight);
+    }
+    // Its fireworks burst large in its sky, one after another.
+    const bursts = fireworks(5, 12, 2.4, won);
+    const area = shown(won);
+    for (const burst of bursts) {
+      expect(burst.size).toBe(2);
+      expect(burst.x + burst.width / 2).toBeGreaterThan(area.left);
+      expect(burst.x + burst.width / 2).toBeLessThan(area.right);
+      // In the sky, over the heads: its middle in the top third, partly under the plates.
+      expect(burst.y + burst.height).toBeGreaterThan(area.top);
+      expect(burst.y).toBeLessThan(area.top + (area.bottom - area.top) / 3);
+    }
+    // Without a view, over the trees at their own size, as Gnister's rocket bursts.
+    expect(fireworks(5, 12, 2.4).every((burst) => burst.size === undefined)).toBe(true);
   });
 
   it('keeps the hero in view as they step back from a blow out of the ground', () => {

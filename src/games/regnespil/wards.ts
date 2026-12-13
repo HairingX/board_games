@@ -5,13 +5,17 @@ import { millWheel } from './cave';
 import {
   clearingSheets,
   fightWheel,
-  jammedWheel,
+  lanternsAt,
   shieldHeld,
+  tinderboxAt,
+  tinderboxStands,
   wheelBox,
+  wheelLook,
   type Box,
 } from './clearing';
-import { lamps, lampsAt, litLamps } from './deep';
+import { dousedAt, lamps, litLamps } from './deep';
 import { lantern } from './lamp';
+import type { Effect } from '../../lib/scene/scene';
 import type { Setting } from './lands';
 
 /*
@@ -42,6 +46,11 @@ export interface WardState {
    * begun; otherwise none.
    */
   forming?: number | undefined;
+  /**
+   * When its pieces last went down, as the answer that did it showed, on the page's clock, so
+   * the stage can show the change happen (the mill wheel turning its notch); none if not seen.
+   */
+  changed?: number | undefined;
 }
 
 /** A picture cut from a sheet, drawn whole pixels larger. */
@@ -70,9 +79,9 @@ export interface WardSpec {
 
 /** The mill wheel with the stick in its spokes, and a lantern burning, as the stakes show them. */
 const mill: Picture = {
-  sheet: clearingSheets.mill,
-  size: { width: 102, height: 36 },
-  cut: { x: 0, y: 0, width: 34, height: 36 },
+  sheet: clearingSheets.wheel,
+  size: { width: wheelLook.width * wheelLook.frames, height: wheelLook.height },
+  cut: { x: 0, y: 0, width: wheelLook.width, height: wheelLook.height },
   scale: 1,
 };
 const lit: Picture = {
@@ -81,6 +90,53 @@ const lit: Picture = {
   cut: lantern.lit,
   scale: 2,
 };
+
+/** A warm glow pulsing round a lantern burning, or the tinderbox, shining through the dark. */
+const halo = (
+  place: { x: number; y: number },
+  start: number,
+  until = Number.POSITIVE_INFINITY,
+): Effect => ({
+  sheet: 'glow',
+  width: 32,
+  height: 32,
+  frames: 12,
+  x: place.x - 8,
+  y: place.y - 12,
+  at: -start,
+  lasts: until + start,
+  glow: true,
+});
+
+/**
+ * The gold hall in the gold dog's fight with `out` of its lanterns gone out, or going out from
+ * `going`: the lanterns where the fight stands them, their flames shining through the dark with
+ * a glow round each, and the tinderbox at the back, glowing, where the sparks come from.
+ */
+function goldHallLit(setting: Setting, out: number, going?: number): Setting {
+  const hall = lamps(out, going, lanternsAt);
+  const burning = going === undefined ? lanternsAt.length - out : lanternsAt.length;
+  return {
+    ...setting,
+    ...hall,
+    things: [...setting.things.filter((thing) => !litLamps.things.includes(thing)), ...hall.things],
+    effects: [
+      ...setting.effects.filter((effect) => !litLamps.effects.includes(effect)),
+      ...(hall.light === undefined
+        ? []
+        : lanternsAt
+            .slice(0, burning)
+            .map((lamp, index) =>
+              halo(lamp, index * 0.3, going === undefined ? undefined : dousedAt(going, index)),
+            )),
+      ...hall.effects.map((effect) =>
+        effect.sheet === 'fire' ? { ...effect, glow: true } : effect,
+      ),
+      ...(hall.light === undefined ? [] : [halo(tinderboxAt, 0.5)]),
+      tinderboxStands,
+    ],
+  };
+}
 
 /** Each ward by its name. */
 export const wards: Readonly<Record<Ward, WardSpec>> = {
@@ -108,18 +164,21 @@ export const wards: Readonly<Record<Ward, WardSpec>> = {
   },
   wheel: {
     answer: (moment, _, after) => attacks.wheel(moment, after === 0),
-    // The wheel stands beside the dog, still, with the stick in its spokes, until it has been
-    // turned free, and then turns there.
-    stage: (state, setting) => ({
-      ...setting,
-      effects: setting.effects.flatMap((effect) =>
-        effect !== millWheel
-          ? [effect]
-          : state.raised && state.left === 0
-            ? [fightWheel]
-            : jammedWheel,
-      ),
-    }),
+    // Our own wheel stands in its pool before the dog, still, with the stick in its spokes,
+    // turned a notch further for each piece gone, the last answer's notch turning as it shows,
+    // until the stick is out, and then it turns there for good.
+    stage: (state, setting) => {
+      const turned = state.raised ? shieldPieces - state.left : 0;
+      const free = state.raised && state.left === 0;
+      return {
+        ...setting,
+        effects: setting.effects.flatMap((effect) =>
+          effect !== millWheel
+            ? [effect]
+            : fightWheel(turned, turned > 0 ? state.changed : undefined, free),
+        ),
+      };
+    },
     keep: [wheelBox],
     piece: '--pixel-wood',
     stake: mill,
@@ -133,30 +192,18 @@ export const wards: Readonly<Record<Ward, WardSpec>> = {
         Array.from({ length: before - after }, (_, index) => shieldPieces - before + index),
         after === 0,
       ),
-    // The lanterns out, or going out while the dark comes, in the place of those burning.
-    stage: (state, setting) => {
-      if (state.left === 0) return setting;
-      const dark = lamps(state.left, state.forming);
-      return {
-        ...setting,
-        ...dark,
-        things: [
-          ...setting.things.filter((thing) => !litLamps.things.includes(thing)),
-          ...dark.things,
-        ],
-        effects: [
-          ...setting.effects.filter((effect) => !litLamps.effects.includes(effect)),
-          ...dark.effects,
-        ],
-      };
-    },
-    // The lanterns, flames and all, in view beside the duel.
-    keep: lampsAt.map((lamp) => ({
-      x: lamp.x,
-      y: lamp.y + lantern.flame.y,
-      width: lantern.lit.width,
-      height: lantern.lit.height - lantern.flame.y,
-    })),
+    // The lanterns where the fight stands them, out, or going out while the dark comes.
+    stage: (state, setting) => goldHallLit(setting, state.left, state.forming),
+    // The lanterns, flames and all, and the tinderbox, in view beside the duel.
+    keep: [
+      ...lanternsAt.map((lamp) => ({
+        x: lamp.x,
+        y: lamp.y + lantern.flame.y,
+        width: lantern.lit.width,
+        height: lantern.lit.height - lantern.flame.y,
+      })),
+      { ...tinderboxAt, width: 16, height: 16 },
+    ],
     piece: '--pixel-gloom',
     stake: lit,
     picture: lit,

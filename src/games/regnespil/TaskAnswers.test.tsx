@@ -224,6 +224,18 @@ describe('TaskAnswers', () => {
     expect(face).toHaveAttribute('src', 'dog.png');
   });
 
+  it('draws a new sum’s answers as new buttons, so none fades from the last sum’s colour', () => {
+    const { rerender } = render(<TaskAnswers task={task} chosen={4} revealed onChoose={vi.fn()} />);
+    const close = screen.getByRole('button', { name: '4' });
+    expect(close).toHaveAttribute('data-state', 'close');
+    // The next sum has a 4 among its answers too: a button of its own, never the one before.
+    const next: Task = { sum: [2, '+', 2], answer: 4, choices: [3, 4, 14], near: 2 };
+    rerender(<TaskAnswers task={next} chosen={undefined} revealed={false} onChoose={vi.fn()} />);
+    const fresh = screen.getByRole('button', { name: '4' });
+    expect(fresh).not.toBe(close);
+    expect(fresh).not.toHaveAttribute('data-state');
+  });
+
   it('points a hand under the answers the first time, until one is chosen', () => {
     const { container, rerender } = render(
       <TaskAnswers task={task} chosen={undefined} revealed={false} onChoose={vi.fn()} hand />,
