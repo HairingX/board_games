@@ -83,6 +83,32 @@ describe('SceneCanvas', () => {
     expect(context.imageSmoothingEnabled).toBe(false);
   });
 
+  it('says once its pictures are loaded, so a film can wait for them before its clock begins', async () => {
+    drawWith(null);
+    const onReady = vi.fn();
+    render(
+      <SceneCanvas
+        scene={scene}
+        sheets={sheets}
+        label="En skov"
+        load={() => new Promise(() => undefined)}
+        onReady={onReady}
+      />,
+    );
+    render(
+      <SceneCanvas
+        scene={scene}
+        sheets={sheets}
+        label="En skov"
+        load={loadAll}
+        onReady={onReady}
+      />,
+    );
+    await waitFor(() => {
+      expect(onReady).toHaveBeenCalledOnce();
+    });
+  });
+
   it('measures its box as it is first laid out, before the browser tells it the size', () => {
     // A browser that has not yet told it anything of the box.
     vi.stubGlobal(

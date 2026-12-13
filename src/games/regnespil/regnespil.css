@@ -1447,6 +1447,11 @@
   image-rendering: pixelated;
 }
 
+/* A part mirrored, as a dog facing the other way, apart from its popping up. */
+.rs-bubble-part[data-flip='true'] {
+  scale: -1 1;
+}
+
 .rs-bubble-picture[data-reveal='true'],
 .rs-bubble-arrow[data-reveal='true'],
 .rs-bubble-part[data-reveal='true'] {
@@ -1713,6 +1718,14 @@
   flex: 1 1 0;
   max-height: calc(min(100vw, var(--content-width)) * var(--pixel-film-tallest));
   margin-block: auto 0;
+}
+
+/*
+ * Until every picture is loaded and its clock begins, nothing of the stage shows, so the film
+ * opens on its title card or its first moment, never on a glimpse of the scene before it.
+ */
+.rs-film[data-ready='false'] .rs-stage canvas {
+  visibility: hidden;
 }
 
 /* The way to skip the film: quiet, at the top, among the header's buttons. */
