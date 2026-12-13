@@ -1,4 +1,4 @@
-import { tile, type Act, type Effect, type View } from '../../lib/scene/scene';
+import { signSize, tile, type Act, type Effect, type View } from '../../lib/scene/scene';
 import { shieldPieces, type Drop, type Fight } from './battle';
 import { dousedAt } from './deep';
 import { motionTokens } from '../../ui/motion';
@@ -56,6 +56,8 @@ import {
   foeShift,
   foeFront,
   atWheel,
+  toWheel,
+  walkAlong,
   bubbleSize,
   friendAt,
   slimeAt,
@@ -158,16 +160,10 @@ export const celebration = {
  * The flag and fireworks of a victory, from `at`: the flag falling where the monster stood
  * (its `middle`), and the fireworks for `lasts` seconds, left of the players' purses.
  */
-const celebrate = (
-  at: number,
-  lasts: number,
-  middle: number,
-  won?: View,
-  waiting = 0,
-): readonly Effect[] => [
+const celebrate = (at: number, lasts: number, middle: number, won?: View): readonly Effect[] => [
   flagPlanted(at, middle),
   flagLands(at + flagFall.seconds, middle),
-  ...fireworks(at, lasts, celebration.every, won, waiting),
+  ...fireworks(at, lasts, celebration.every, won),
 ];
 
 /** A hero's victory dance from `at`: a cheering hop again and again, the `index`th a little after. */
@@ -178,7 +174,7 @@ const dance = (at: number, index: number): Act => ({
 });
 
 /**
- * The victory dance of the `index`th hero waiting in the row at the back (from 0), from `at`:
+ * The victory dance of the `index`th hero waiting in the row in front (from 0), from `at`:
  * hopping where they stand, clear of the next beside them.
  */
 const benchDance = (at: number, index: number): readonly Act[] => [dance(at, index + 1)];
@@ -563,8 +559,9 @@ export const attacks = {
     const shown = moment.at + reveal;
     const freed = left === 0;
     const there = { x: atWheel.x - heroAt.x, y: atWheel.y - heroAt.y };
-    // Down past the friend dog first, then across to the wheel, so they never walk over it.
-    const below = { x: 0, y: there.y };
+    // Down to the right first, between the dog's paws and the row of heroes waiting, then on to
+    // the wheel, so they never walk over either.
+    const below = { x: toWheel.x - heroAt.x, y: toWheel.y - heroAt.y };
     const back = shown + motionTokens.act.attack.seconds + moments.glint;
     const { go } = motionTokens.act;
     return {
@@ -756,7 +753,6 @@ export const attacks = {
             celebration.fireworks,
             celebration.every,
             moment.won,
-            moment.others.length,
           ),
         ],
       },
@@ -798,13 +794,7 @@ export const attacks = {
           ...drops.map((drop, index) =>
             coinDrop(shown + coinAt(index), (moment.spots ?? coinSpots)[index] as Spot, drop.bag),
           ),
-          ...celebrate(
-            shown + celebration.flag,
-            celebration.fireworks,
-            moment.middle,
-            moment.won,
-            moment.others.length,
-          ),
+          ...celebrate(shown + celebration.flag, celebration.fireworks, moment.middle, moment.won),
         ],
       },
       cues: [
@@ -1523,6 +1513,27 @@ export function guarded(beat: Beat, at: number, after: number, out = 0): Beat {
  */
 export const firing = { glow: 0.5, run: 0.35, stays: 0.6 } as const;
 
+/** A place on the stage, in its pixels. */
+interface Place {
+  readonly x: number;
+  readonly y: number;
+}
+
+/**
+ * How the friend dog runs out in front of the hero to take a blow, from its place behind them
+ * to `spot` (from its place) as `out` comes, and home again as `home` comes: up over the hero's
+ * head, never through them or over the ring at their feet, across, and down to its spot; home
+ * the same way back.
+ */
+function guardRun(out: number, home: number, spot: Place): readonly Act[] {
+  const over = { x: 0, y: Math.min(0, heroAt.y - (friendAt.y + dogs.copper.big.height)) };
+  const across = { x: spot.x, y: over.y };
+  return [
+    ...walkAlong([{ x: 0, y: 0 }, over, across, spot], out, firing.run),
+    ...walkAlong([spot, across, over, { x: 0, y: 0 }], home, firing.run),
+  ];
+}
+
 /**
  * Where a crystal fires over a figure's head, from its top left corner, in pixels: small and
  * just over it, clear of the figure, so what it does is what is seen.
@@ -1601,12 +1612,7 @@ export const firings: Readonly<
         ...beat.staging,
         companions: {
           ...beat.staging.companions,
-          friend: {
-            acts: [
-              { kind: 'go', at: at + runs, to: spot, lasts: firing.run },
-              { kind: 'go', at: at + back, from: spot, to: { x: 0, y: 0 } },
-            ],
-          },
+          friend: { acts: guardRun(at + runs, at + back, spot) },
         },
         effects: [
           ...(beat.staging.effects ?? []),
@@ -1701,7 +1707,17 @@ export function rested(at: number, others: readonly string[] = []): Beat {
           { acts: [tired(Number.NEGATIVE_INFINITY), { kind: 'step', at: at + restedAgain.rise }] },
         ]),
       ),
-      companions: { friend: { acts: [cheer] } },
+      // The friend dog comes home from the hero's side the way it went, over their head, as
+      // they get up, and cheers with them.
+      companions: {
+        friend: {
+          acts: [
+            { kind: 'step', at, from: nuzzleAt },
+            ...walkAlong([...nuzzleWay].reverse(), at, nuzzling.back),
+            cheer,
+          ],
+        },
+      },
     },
     cues: [sound('powerUp', restedAgain.rise)],
   };
@@ -1712,32 +1728,57 @@ const tired = (at: number): Act => ({ kind: 'sit', at });
 
 /**
  * How the friend dog nuzzles a hero resting: it trots to their side over `walk` seconds,
- * worried, and nudges them with a gentle hop again and again, every `every`.
+ * worried, and nudges them with a gentle hop again and again, every `every`; tried again, it
+ * goes home over `back` seconds, before the hero is up.
  */
-export const nuzzling = { walk: 0.8, every: 2.4 } as const;
+export const nuzzling = { walk: 0.8, back: 0.45, every: 2.4 } as const;
 
 /**
- * Where the friend dog stands by a hero resting at home, from its own place: at their side,
- * towards the monster, a little apart, so it never touches them or the monster's life bar.
+ * Where the friend dog stands by a hero resting at home, from its own place behind them: at
+ * their side towards the monster, at their height as they lie, a little apart, so it never
+ * touches them, the monster or the hero's balloon over them, and its own balloon is plainly by
+ * it.
  */
-export const nuzzleAt = { x: 10, y: -8 } as const;
+export const nuzzleAt = { x: 38, y: 18 } as const;
+
+/**
+ * The way the friend dog goes from its place behind the hero to their side (`nuzzleAt`), from
+ * its place: up over their head and the balloon over it, across, and down to their side, never
+ * over them as they lie or over their balloon.
+ */
+const nuzzleWay: readonly Place[] = (() => {
+  const over = heroAt.y - signSize.height - 1 - (friendAt.y + dogs.copper.big.height);
+  return [{ x: 0, y: 0 }, { x: 0, y: over }, { x: nuzzleAt.x, y: over }, nuzzleAt];
+})();
 
 /**
  * The friend dog nuzzling the hero who rests at home, from `at`: worried, it trots to their
  * side, and nudges them with a gentle hop, worried for good, as a hopping dog with a heart
- * reads as glad.
+ * reads as glad; or, `there` already, as a fight lost is opened again, it is by them at once.
  */
-const nuzzle = (at: number): Doing => {
-  const there = at + nuzzling.walk;
+const nuzzle = (at: number, there = false): Doing => {
+  const by = there ? at : at + nuzzling.walk;
+  const home = { x: -nuzzleAt.x, y: -nuzzleAt.y };
   return {
     moved: nuzzleAt,
     acts: [
-      { kind: 'step', at, from: { x: -nuzzleAt.x, y: -nuzzleAt.y }, lasts: nuzzling.walk },
+      ...(there
+        ? []
+        : [
+            // Behind the hero, where it stands, until it sets out.
+            { kind: 'step', at, from: home } as const,
+            ...walkAlong(
+              nuzzleWay.map((one) => ({ x: one.x + home.x, y: one.y + home.y })),
+              at,
+              nuzzling.walk,
+            ),
+          ]),
       // There, it turns to the hero lying down, so it is plain whom it comforts.
-      { kind: 'turn', at: there, facing: 'left' },
-      { kind: 'cheer', at: there, repeat: nuzzling.every },
+      { kind: 'turn', at: by, facing: 'left' },
+      { kind: 'cheer', at: by, repeat: nuzzling.every },
     ],
-    sign: { sheet: 'worried', at },
+    // Worried once it is by them, so its balloon is plainly by it and the hero.
+    sign: { sheet: 'worried', at: by },
   };
 };
 
@@ -1907,7 +1948,7 @@ export function aftermath(
       bench: Object.fromEntries(
         others.map((id) => [id, { acts: [tired(Number.NEGATIVE_INFINITY)] }]),
       ),
-      companions: { friend: nuzzle(at) },
+      companions: { friend: nuzzle(at, true) },
     };
   }
   return {
@@ -1924,7 +1965,7 @@ export function aftermath(
     },
     effects: [
       ...(befriends ? [] : [flagPlanted(at - flagFall.seconds, middle)]),
-      ...fireworks(at, celebration.again, celebration.every, won, others.length),
+      ...fireworks(at, celebration.again, celebration.every, won),
     ],
   };
 }
