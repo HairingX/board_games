@@ -425,6 +425,16 @@ describe('the films', () => {
     );
   });
 
+  it('stay close on the heroes as the old woman leaves, never pulling back to an empty glade', () => {
+    // A judge saw a small party alone in a wide, empty glade for some five seconds.
+    const shot = prologue[5] as Shot;
+    for (const party of [['Knight'], ['Knight', 'Samurai', 'Monkey', 'Spirit']] as const) {
+      const scene = shot.scene(100, party);
+      const first = viewAt(scene, 100).zoom;
+      for (const at of through(shot)) expect(viewAt(scene, at).zoom).toBeGreaterThanOrEqual(first);
+    }
+  });
+
   it('let the copper dog burst out of the bush it peeked over, and lunge plainly', () => {
     // A judge saw the dog out on the road already as the shot began, and no lunge at all.
     const shot = prologue[7] as Shot;

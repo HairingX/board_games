@@ -1005,8 +1005,6 @@ const raccoonBehind = (facing: Figure['facing'], doing: Partial<Figure>): Figure
 
 /** How far the old woman hobbles, slowly, out of the stage, and how long she takes. */
 const hobble = { reach: 76, seconds: 4 } as const;
-/** Where she hobbles out of the stage, at its right edge. */
-const wayOut: Box = { x: 136, y: croneAt.y - 28, width: 24, height: 32 };
 
 /** The middle of the hollow tree's hole, where the tinderbox lies and its warm glow rises. */
 const inHole = plus(treePitAt, treePitLook.width / 2, treePitLook.height / 2);
@@ -1444,19 +1442,17 @@ export const prologue: readonly Shot[] = [
         // Her raccoon giggles, and then scampers after her, its sign gone before it leaves the
         // frame.
         raccoonBehind('right', {
-          acts: [{ kind: 'approach', at: at + 2.3, reach: hobble.reach + 16, lasts: 2.6 }],
+          acts: [{ kind: 'approach', at: at + 3.3, reach: hobble.reach + 16, lasts: 1.9 }],
           ...sign('giggle', at + 1.7),
         }),
       ];
       return forestStage(
         cast,
         [treatHeld(meetAt, at)],
-        // Back a little as she goes, so she is seen to the stage's edge and the heroes stay whole
-        // with the treat in hand.
-        // Panned, never cut, so nothing at the frame's edge comes from nowhere.
-        shoot(meeting(cast), [
-          { at: at + 1.4, to: framed(cast, [treatBox, wayOut, holeBox]), seconds: 1.2 },
-        ]),
+        // Close on the heroes with the treat in hand and on her, as she hobbles out of the
+        // frame's side, never pulling back to show a small party alone in an empty glade, as a
+        // judge saw for some five seconds.
+        shoot(meeting(cast)),
         { bush: true },
       );
     },
