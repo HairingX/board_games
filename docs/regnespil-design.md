@@ -530,6 +530,11 @@ objects, which the engine makes cheap to vary. More free art packs can be added 
    tapped open, offers three treasures to choose one, kept for the journey. The shop is still
    to be decided.
 8. When the game suggests a higher math level to a child, and how it says so kindly.
+9. Asked of the owner (December 2026), from the review of the screens between fights, mocked
+   up, not built: whether every one of the party's figures meeting a monster on the map stands
+   on a coloured ring, as the fight's ring of whose turn it is (built: the leader alone); and
+   whether a monster that leaves a crystal carries it, held at its front, rather than the
+   crystal lying at its feet once it is met (built: lying at its feet).
 
 ## 10a. From the review of chapter 1 (proposed, for the owner)
 

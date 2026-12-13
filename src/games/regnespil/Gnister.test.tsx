@@ -19,10 +19,8 @@ import { sounds, sparkMusic, sparkSounds } from './sounds';
 import {
   fuseAshPicture,
   fusePicture,
-  jarArt,
   jarFullPicture,
   lighterPictures,
-  shelfArt,
   tunnelSheets,
 } from './tunnel';
 import { heroFaces } from './heroes';
@@ -370,11 +368,15 @@ describe('Gnister', () => {
     expect(sparks.map((spark) => spark.getAttribute('data-fresh'))).toEqual(['true', 'true']);
     expect(document.querySelectorAll('.rs-jar-shelf')).toHaveLength(2);
     expect(document.querySelector('.rs-jar-more')).not.toBeInTheDocument();
-    // Over the party, right of the jar, never over its lip.
-    expect(screen.getByText('Sammen: 2').closest('p')?.getAttribute('style')).toContain(
-      `left: calc(var(--px) * ${String(shelfArt.x)})`,
+    // What they caught together heads the panel, never a plate laid over the scene.
+    const sum = screen.getByText('Sammen: 2');
+    expect(sum.closest('.rs-spark-result')).toBeInTheDocument();
+    expect(sum.closest('.rs-jar-place')).not.toBeInTheDocument();
+    // The jar and what stands by it placed in the stage's pixels, each where it is put, so the
+    // jar keeps its size beside the heroes, never stretched over the whole tunnel.
+    expect(readFileSync('src/games/regnespil/regnespil.css', 'utf8')).toMatch(
+      /\n\.rs-jar,\n\.rs-jar-shelf,\n\.rs-jar-more,\n\.rs-jar-spark \{\n {2}position: absolute;\n\}/,
     );
-    expect(shelfArt.x).toBeGreaterThanOrEqual(jarArt.x + jarArt.width * jarArt.size);
     expect(await saved(recordOf(mille))).toEqual({ best: { 1: 1 }, total: 1 });
     click('Løb igen');
     expect(screen.getByText('Nu er det Fars tur')).toBeInTheDocument();

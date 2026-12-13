@@ -465,8 +465,8 @@ export function RuleBook({
               onTabKey(event, index);
             }}
           >
+            {/* The one open ringed in white and pressed in, never ticked, which read as "done". */}
             <ArtView art={tabs[each]} />
-            {each === open && <PixelIcon icon="right" className="rs-book-tick" />}
           </button>
         ))}
       </div>

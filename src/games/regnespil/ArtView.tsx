@@ -23,20 +23,27 @@ function DrawnArt({ drawn }: { drawn: Drawn }) {
   );
   /**
    * Three answers, as the panel shows them, each in its colour if it has one: the same three on
-   * every card, 12 right, 11 close and 19 far off, as the game judges them.
+   * every card, 12 right, 11 close and 19 far off, as the game judges them; under their sum, on
+   * a little panel of the fight's own, so the whole reads as a picture of the fight's screen,
+   * never as answers lying loose on the page to be tapped.
    */
   const answers = (verdicts: readonly (string | undefined)[], picked?: number) => (
     <span className="rs-art-answers">
-      {[11, 12, 19].map((value, index) => (
-        <span
-          key={value}
-          className="rs-art-answer"
-          data-verdict={verdicts[index]}
-          data-picked={index === picked}
-        >
-          {formatNumber(locale, value)}
-        </span>
-      ))}
+      <span className="rs-art-sum">
+        {formatNumber(locale, 11)} + {formatNumber(locale, 1)} = ?
+      </span>
+      <span className="rs-art-tiles">
+        {[11, 12, 19].map((value, index) => (
+          <span
+            key={value}
+            className="rs-art-answer"
+            data-verdict={verdicts[index]}
+            data-picked={index === picked}
+          >
+            {formatNumber(locale, value)}
+          </span>
+        ))}
+      </span>
     </span>
   );
   /** A figure standing, as the stage draws it: the first frame of its sheet, facing us. */

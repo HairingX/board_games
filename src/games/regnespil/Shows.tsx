@@ -5,13 +5,11 @@ import { tile } from '../../lib/scene/scene';
 import { hud } from './art';
 import { ArtView } from './ArtView';
 import bubble from './drawn/bubble-small.png';
-import rush from './drawn/rush.png';
 import { clearingSheets } from './clearing';
 import { dogs } from './companions';
 import type { Crystal } from './crystals';
 import { heroSheets, type Hero } from './heroes';
 import { monsters, type Foe } from './monsters';
-import { PixelIcon } from './PixelIcon';
 import type { Art } from './rules';
 import { counterArt } from './shop';
 import type { Treasure } from './treasures';
@@ -86,10 +84,23 @@ const framed = (
 
 /**
  * A hero standing, as the pack draws them, facing left, towards a monster's blow coming from the
- * left of the story (the sheet's third column).
+ * left of the story (the sheet's third column), or right (its fourth).
  */
-function HeroStanding({ hero, scale }: { hero: Hero; scale?: number }) {
-  return <span className="rs-shows-hero" style={framed(heroSheets[hero], tile, tile, 2, scale)} />;
+function HeroStanding({
+  hero,
+  scale,
+  facing = 'left',
+}: {
+  hero: Hero;
+  scale?: number;
+  facing?: 'left' | 'right';
+}) {
+  return (
+    <span
+      className="rs-shows-hero"
+      style={framed(heroSheets[hero], tile, tile, facing === 'left' ? 2 : 3, scale)}
+    />
+  );
 }
 
 /** The friend dog standing, on its first frame, mirrored to face left, towards the blow. */
@@ -134,43 +145,25 @@ function HeartsShown({ fills }: { fills: readonly (0 | 1 | 2)[] }) {
 }
 
 /** One heart, large, and how many more: "♥ +1". */
-function HeartMore() {
+function HeartMore({ count = 1 }: { count?: number }) {
   const locale = useLocale();
   return (
     <span className="rs-shows-more">
       <HeartsShown fills={[2]} />
-      <span className="rs-shows-count">+{formatNumber(locale, 1)}</span>
+      <span className="rs-shows-count">+{formatNumber(locale, count)}</span>
     </span>
   );
 }
 
 /**
- * The speed lines trailing behind a monster charging, as a comic draws a rush: our own, pale
- * streaks three times their size, so the blow is the monster itself lunging, as the fight shows
- * it, never a thing flying, which read as a jewel thrown.
- */
-const rushSize = { width: 10, height: 9, scale: 3 } as const;
-
-/**
- * A monster's blow stopped before the hero (`guard`): the cross slime lunging, speed lines
- * behind it, and the white star where it meets what stands before the hero, the hero standing
- * whole behind it, facing the blow: in the pale bubble round them, or behind the friend dog,
- * which takes it.
+ * A monster's blow stopped before the hero (`guard`), in one picture: the cross slime, the white
+ * star where its blow meets what stands before the hero, and the hero standing whole behind it,
+ * facing the blow: in the pale bubble round them, or behind the friend dog, which takes it.
  */
 function Stopped({ hero, by }: { hero: Hero; by: 'bubble' | 'dog' }) {
   return (
     <>
-      <span className="rs-shows-rush">
-        <img
-          src={rush}
-          alt=""
-          style={{
-            width: rushSize.width * rushSize.scale,
-            height: rushSize.height * rushSize.scale,
-          }}
-        />
-        <Foe />
-      </span>
+      <Foe />
       <span className="rs-shows-stopped" data-by={by}>
         <ArtView art={landing} />
         {by === 'dog' ? (
@@ -189,9 +182,17 @@ function Stopped({ hero, by }: { hero: Hero; by: 'bubble' | 'dog' }) {
   );
 }
 
+/** The power stroke's two cuts crossing, as the fight draws them over a monster, at their fullest. */
+const crossed: Art = {
+  sheet: clearingSheets.cross,
+  size: { width: 32 * 3, height: 32 },
+  cut: { x: 32, y: 0, width: 32, height: 32 },
+};
+
 /**
- * A power stroke, as the fight shows it: the chooser's weapon striking the cross slime, and the
- * two lives it takes, in the power stroke's orange.
+ * A power stroke, in one picture, as the fight shows it: the chooser's weapon striking the cross
+ * slime, the two big cuts crossing over it, and the two lives it takes, in the power stroke's
+ * orange; never the right answers that bring it, which a child had to read as an equation.
  */
 function PowerStroke({ weapon }: { weapon: Weapon }) {
   const locale = useLocale();
@@ -199,6 +200,7 @@ function PowerStroke({ weapon }: { weapon: Weapon }) {
     <>
       <span className="rs-shows-struck">
         <Foe />
+        <ArtView art={crossed} />
         <WeaponShown weapon={weapon} />
       </span>
       <span className="rs-shows-lost">−{formatNumber(locale, 2)}</span>
@@ -234,15 +236,21 @@ function FoeShown({ foe }: { foe: Foe }) {
 
 /**
  * A ward as the fight draws it, as large as fits a story at whole pixels of the phone, with what
- * is stuck in it, as the stick in the mill wheel's spokes, turned with it.
+ * comes out of it, as the stick flying free of the mill wheel's spokes, and the white star where
+ * a piece of it breaks.
  */
 function WardShown({ picture, ratio }: { picture: Lessened; ratio: number }) {
   const pixels = Math.max(1, ratio);
   const scale = Math.max(pixels, Math.floor((storyRoom * pixels) / picture.cut.height)) / pixels;
-  const { stuck } = picture;
+  const { stuck, burst } = picture;
   return (
     <span className="rs-shows-ward">
       <ArtView art={{ ...picture, scale }} />
+      {burst && (
+        <span className="rs-shows-burst" style={{ left: burst.x * scale, top: burst.y * scale }}>
+          <ArtView art={landing} />
+        </span>
+      )}
       {stuck && (
         <img
           src={stuck.sheet}
@@ -262,8 +270,8 @@ function WardShown({ picture, ratio }: { picture: Lessened; ratio: number }) {
 }
 
 /**
- * A ward weakened by the purple crystal: as it rises, and, after an arrow, as it rises with a
- * piece fewer: the dome cracked, the stick coming loose from the wheel, a lantern burning.
+ * A ward weakened by the purple crystal, at the moment a piece of it breaks: the dome cracked,
+ * the stick flying free of the wheel, a lantern burning.
  */
 function WardLessened({
   ward,
@@ -272,14 +280,7 @@ function WardLessened({
   ward: WardSpec;
   ratio?: number | undefined;
 }) {
-  const { before, after } = ward.lessened;
-  return (
-    <>
-      <WardShown picture={before} ratio={ratio} />
-      <PixelIcon icon="to" />
-      <WardShown picture={after} ratio={ratio} />
-    </>
-  );
+  return <WardShown picture={ward.lessened} ratio={ratio} />;
 }
 
 /** A story's pictures, in a row on the ground they stand on. */
@@ -306,12 +307,9 @@ export function TreasureShows({
         </Story>
       );
     case 'powerRing':
-      // Two right in a row, and the next stroke is a power stroke with their weapon.
+      // A power stroke with their weapon, which the ring brings sooner.
       return (
         <Story>
-          <PixelIcon icon="right" />
-          <PixelIcon icon="right" />
-          <PixelIcon icon="to" />
           <PowerStroke weapon={weapon} />
         </Story>
       );
@@ -324,23 +322,25 @@ export function TreasureShows({
         </Story>
       );
     case 'mendingAmulet':
-      // A fight won, its flag planted, and a heart back.
+      // A fight won, its flag planted, and the chooser's hero beside it with a heart back.
       return (
         <Story>
           <span
             className="rs-shows-flag"
             style={{ backgroundImage: `url("${clearingSheets.flag}")` }}
           />
-          <PixelIcon icon="to" />
-          <HeartMore />
+          <span className="rs-shows-mended">
+            <HeroStanding hero={hero} facing="right" />
+            <HeartMore />
+          </span>
         </Story>
       );
   }
 }
 
 /**
- * What a crystal does, as a story, with the weapon and the hero of whoever chooses: one heart
- * left and then three; the first right answer a power stroke; the friend dog in front of the
+ * What a crystal does, as a story, with the weapon and the hero of whoever chooses: their hero
+ * given two hearts back; the first right answer a power stroke; the friend dog in front of the
  * hero, taking the blow; and the warded monster ahead (`boss`), its ward and the piece it
  * rises without.
  */
@@ -360,19 +360,19 @@ export function CrystalShows({
 }) {
   switch (crystal) {
     case 'rescue':
-      // Down to one heart, and then two more.
+      // The chooser's hero given two hearts back, in one picture, as the fight shows hearts
+      // rising over a hero: never one heart, an arrow and three, an equation to add up.
       return (
         <Story>
-          <HeartsShown fills={[2]} />
-          <PixelIcon icon="to" />
-          <HeartsShown fills={[2, 2, 2]} />
+          <span className="rs-shows-mended">
+            <HeroStanding hero={hero} facing="right" />
+            <HeartMore count={2} />
+          </span>
         </Story>
       );
     case 'power':
       return (
         <Story>
-          <PixelIcon icon="right" />
-          <PixelIcon icon="to" />
           <PowerStroke weapon={weapon} />
         </Story>
       );
@@ -384,8 +384,8 @@ export function CrystalShows({
         </Story>
       );
     case 'breaker': {
-      // The warded monster ahead, then its ward large as the fight draws it, and, after an
-      // arrow, as it rises with a piece fewer. Never pieces as bars, nor a count.
+      // The warded monster ahead, and its ward large as the fight draws it at the moment a piece
+      // of it breaks. Never pieces as bars, nor a count, nor a before and after.
       const foe = boss ?? 'giantSlime';
       const ward = wards[monsters[foe].ward ?? 'shield'];
       return (

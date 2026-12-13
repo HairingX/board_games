@@ -63,6 +63,19 @@ describe('JourneyEnd', () => {
     expect(screen.getByRole('heading', { name: 'Kapitel 1 er klaret!' })).toBeInTheDocument();
   });
 
+  it('fades what was done at its foot with an arrow while more lies below, never under the way on', () => {
+    vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockImplementation(() => 300);
+    vi.spyOn(HTMLElement.prototype, 'scrollHeight', 'get').mockImplementation(() => 340);
+    open(['heartJar'], copperChapter, vi.fn(), { from: epilogue.length });
+    const body = document.querySelector('.rs-scroll > .rs-end-body');
+    expect(body).toHaveAttribute('data-more', 'true');
+    expect(document.querySelector('.rs-end-body + .rs-more')).toBeInTheDocument();
+    const css = readFileSync('src/games/regnespil/regnespil.css', 'utf8');
+    expect(css).toContain(
+      ":is(.rs-counter, .rs-choices, .rs-book-page, .rs-end-body)[data-more='true'] {",
+    );
+  });
+
   it('plays the end’s film, then shows the chapter done, the treasures found, and to play again', async () => {
     const { onAgain } = open(['heartJar', 'guardCharm']);
     expect(screen.getByRole('img', { name: 'Eventyrets film' })).toBeInTheDocument();

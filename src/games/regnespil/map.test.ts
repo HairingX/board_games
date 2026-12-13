@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { drawScene, viewAt, wholeStage, type Draw, type Thing } from '../../lib/scene/scene';
 import type { Hero } from './heroes';
 import { motionTokens } from '../../ui/motion';
-import { petWidth, type Pet } from './pets';
+import { petHeight, petWidth, type Pet } from './pets';
 import { isPeaceful, isTough, startJourney, walkTo, type Journey, type Step } from './journey';
 import { chapters, copperChapter } from './chapters';
 import { mapRows, natureCuts } from './tiles';
@@ -25,8 +25,12 @@ import {
   bodyOf,
   crystalBalloon,
   crystalMarkAt,
+  crystalLyingAt,
+  crystalArt,
   type Box,
   leaderAt,
+  lineAt,
+  meetingLine,
   partyFile,
   bandMost,
   roads,
@@ -162,9 +166,10 @@ describe('the map', () => {
     // stand out from the band; the others on their shadows.
     expect(scene.figures.find((figure) => figure.sheet === 'Knight')?.shadow).toBe(turnRing.attack);
     expect(monkey?.shadow).toBe(mapShadow);
+    // The whole team braces at once, as one.
     expect(
       monkey?.acts?.filter((act) => act.kind === 'cheer').map((act) => tenths(act.at)),
-    ).toEqual([7.4, 8.6]);
+    ).toEqual([7.3, 8.5]);
     // The camera closes in from the whole map, twice enlarged on the box round the party and
     // the monster, in the middle of the map, or as near as the map's foot lets it be.
     const step = steps.blomster as Step;
@@ -542,6 +547,12 @@ describe('the map', () => {
     const edge = { ...(carriers[0] as Extract<Step, { foe: unknown }>), x: 0 };
     expect(leaderAt(edge).x).toBeGreaterThan(bodyOf(edge).x);
     expect(crystalMarkAt(edge).x + crystalBalloon.width).toBeLessThan(bodyOf(edge).x);
+    // Met there, it lies at the monster's feet on its left too, away from the heroes.
+    const met = bodyOf(edge, true);
+    expect(crystalLyingAt(edge)).toEqual({
+      x: met.x - crystalArt.mark.size,
+      y: met.y + met.height - crystalArt.mark.size,
+    });
   });
 
   it('never brings the map’s edge into sight', () => {
@@ -619,16 +630,12 @@ describe('the map', () => {
     const hamster = scene.figures.at(-5);
     const dino = scene.figures.at(-4);
     const samurai = scene.figures.at(-1);
-    // Meeting a monster from its left, the hamster at the leader's feet, in front of them, its
-    // feet just under theirs (15 pixels high, 19 below their place); the third hero a step
-    // behind and a row higher, the dino at their feet, as wide and high as it is drawn (22 by 18).
-    expect(hamster).toMatchObject({ x: lead.x, y: lead.y + 19 + 16 - 15, facing: 'right' });
-    expect(samurai).toMatchObject({ x: lead.x - 19, y: lead.y - 20 });
-    expect(dino).toMatchObject({
-      x: lead.x - 19 - 3,
-      y: lead.y - 20 + 19 + 16 - 18,
-      facing: 'right',
-    });
+    // Meeting a monster from its left, the hamster right behind the leader, its feet on their
+    // ground (15 pixels wide and high); the third hero two lines down the line, a little further
+    // back, the dino right behind them, as wide and high as it is drawn (22 by 18), all facing it.
+    expect(hamster).toMatchObject({ x: lead.x - 15, y: lead.y + 16 - 15, facing: 'right' });
+    expect(samurai).toMatchObject({ x: lead.x - 4, y: lead.y + 40 });
+    expect(dino).toMatchObject({ x: lead.x - 4 - 22, y: lead.y + 40 + 16 - 18, facing: 'right' });
     // Setting out from where they stood, with their heroes.
     const before = mapScene(atFork, ['Knight', 'Monkey', 'Samurai'], undefined, undefined, [
       'hamster',
@@ -667,6 +674,7 @@ describe('the map', () => {
     expect(bandMost).toBe(games.find((game) => game.id === 'regnespil')?.players.max);
     // The dog with them at the back, below the last.
     expect(four.dog).toEqual({ x: -40 - 1, y: 40 });
+    expect(meetingLine.row).toBeGreaterThanOrEqual(petHeight('æsel'));
     // With two, the dog a step behind and a row higher, where the third would stand.
     expect(partyFile(2).dog).toEqual({ x: -21 - 1, y: -20 });
     // Reaching right, the band is the same turned about the leader; with no room below, those
@@ -679,17 +687,42 @@ describe('the map', () => {
       pets: [{ pet: 'hamster', x: 0, y: 19 }],
       dog: { x: 40 - 1, y: 0 },
     });
-    // Beside a boss too wide for it, everyone a step behind, the dog at the leader's feet.
-    expect(partyFile(4, [], -1, 'narrow')).toEqual({
+  });
+
+  it('meets a monster as a team: the heroes in a line facing it, their pets and the dog behind', () => {
+    // A line down the map, the leader at its top under the one "!", each a little further back,
+    // so it reads as a team facing the monster together, never a crowd of creatures.
+    const four = lineAt(4, ['æsel', 'hamster', undefined, 'dino']);
+    expect(four.heroes).toEqual([
+      { x: 0, y: 0 },
+      { x: -2, y: 20 },
+      { x: -4, y: 40 },
+      { x: -6, y: 60 },
+    ]);
+    // Each pet right behind its own hero, on their ground, never before or among them.
+    expect(four.pets).toEqual([
+      { pet: 'æsel', x: -23, y: 0 },
+      { pet: 'hamster', x: -2 - 15, y: 20 },
+      { pet: 'dino', x: -6 - 22, y: 60 },
+    ]);
+    // The dog behind the leader, a line higher, its feet on that line's ground.
+    expect(four.dog).toEqual({ x: -18, y: 16 - 16 - 20 });
+    // Reaching right, the same turned about the leader.
+    expect(lineAt(2, ['hamster'], 1)).toEqual({
       heroes: [
         { x: 0, y: 0 },
-        { x: -19, y: 20 },
-        { x: -19, y: -20 },
-        { x: -19, y: 60 },
+        { x: 2, y: 20 },
       ],
-      pets: [],
-      dog: { x: -1, y: 40 },
+      pets: [{ pet: 'hamster', x: 16, y: 0 }],
+      dog: { x: 16, y: -20 },
     });
+    // Met beside the first monster, the line's middle at the monster's middle, clear ground of
+    // more than half a tile between them.
+    const step = steps.blomster as Extract<Step, { foe: unknown }>;
+    const party = meetingAt(step, 4, ['æsel', 'hamster', undefined, 'dino']);
+    const body = bodyOf(step, true);
+    expect(body.x - (party.lead.x + 16)).toBeGreaterThan(8);
+    expect(party.lead.y + 38).toBeCloseTo(body.y + body.height / 2, 0);
   });
 
   it('dots the roads on the ground, clear of the steps: open ones white, walked ones sand', () => {
