@@ -846,18 +846,18 @@ game builds on them, and everything must stay smooth on a phone.
   the owner chose over a gold cup that looked like a mug, and fireworks (our own rockets in red,
   green and blue, `drawn/firework-red.png`, `-green.png` and `-blue.png`, each rising on a trail
   and bursting into a ring of stars that spread and fall, never gold, which is coins) burst over
-  the trees for a while, under the plates, left of the purses and right of the heroes waiting
-  in their row, never over them (`celebration` in `beats.ts`, `fireworks`), at the pack's size, high in the sky the
-  victory's view keeps over everyone (`skyBursts`), never at the heroes' height; no flag in the hand, which looked stiff held still, and no gravestone, not for
+  the trees for a while, under the plates and left of the purses, never over them
+  (`celebration` in `beats.ts`, `fireworks`), at the pack's size, high in the sky the
+  victory's view keeps over everyone, the heroes waiting in their row below (`skyBursts`), never at the heroes' height; no flag in the hand, which looked stiff held still, and no gravestone, not for
   the youngest. The coins are picked up, as the owner asked, since children love
-  taking money: each lands twice the pack's size, so a child sees it, hopping and glinting
+  taking money: each, our own copy of the pack's coin with a square hole struck through its face (`drawn/coin.png`, the one coin everywhere), as the plain orange disc read as a sweet, lands twice the pack's size, so a child sees it and its hole, hopping and glinting
   again and again until it is picked up, so it is plainly to be tapped, a hand pointing at the
   first the first time (the lesson `coins`), lying face up, never turned to its edge, which
   read as a bar, face up in the air too as it springs out, as a button
-  (`coinSpots`, on a grid a coin's width and a little apart, `coinGrid`, so they lie in clear
+  (`coinSpots`, on a grid a coin's width apart, `coinGrid`, so they lie side by side in clear
   rows, never a heap, each whole on the stage, gathered under the flag, the row beside the
-  flag before the one under it, clear of the flag's pole and cloth, of the hero, the friend dog
-  and the heels, enough for four players' coins however near a dog won over runs; a beaten
+  flag before the one under it, clear of the flag's pole and cloth, of the hero, the friend dog,
+  the heels, and the row of heroes waiting and their pets' places, enough for four players' coins however near a dog won over runs; a beaten
   monster is gone in its puff before they land, so they may land where it stood), its hit area at least `--touch` and
   allowed to overlap its neighbours', as each coin is shared out whoever taps it, and,
   tapped, flashes and flies up into its player's purse with the pack's "Coin2", seen all the
@@ -887,21 +887,26 @@ game builds on them, and everything must stay smooth on a phone.
   `Master`, `OldMan3`, `OldWoman` or `NinjaMageBlack`, all named in
   `docs/regnespil-story.md`; `NinjaMageOrange` left the list once the old woman was `OldWoman`
   everywhere). The heroes stand together in the scene: whose turn it is in
-  front, facing the monster, the others waiting in a row across the back, side by side, a
-  little apart (`backRow`, `lineAt`), clear above where anyone is knocked back or lies, as the
-  blind judge found four in a tight column at the left edge read as a heap; the row is a queue
-  (`benchPlaces`), the next up at its end nearest the front, the one who just played at its far
-  end, and at a victory they dance where they stand. As the turn passes (`handing`), the next
-  steps down out of the row into the way between the row and the front (`corridor`) and waits
-  there beside the hero in front, who then walks up that way to the row's far end while the
-  others move up a place, and the next steps forward, their pet coming out from behind them;
-  so no hero ever walks through another (`handOver` in `clearing.ts`, checked frame by frame
-  for two to four players by `fightFrame.test.ts`, which plays every beat of the fight with one
-  to four players and checks whose turn shows and that nothing else stands on its ring, whose
-  each balloon is, that nothing lies under the plates or is cut, that nothing comes from
-  nowhere and no pet goes in a puff, that no hero or pet lies over another player's by more
-  than a small share, that no one knocked over or lying touches one waiting, that no prop sits
-  on a head like a hat, and that no phase stands still). A figure's shadow, the turn's ring too,
+  front, facing the monster, the others waiting in a row in front of the stage at its left
+  foot, side by side, a little apart (`waitingRow`, `lineAt`), below the hero in front and
+  their pet, so no sign over a head and no monster, however big, reaches them, as the blind
+  judge found four in a tight column at the left edge read as a heap and a row across the back
+  stood under the bosses' signs and reaches; the friend dog stands behind the hero in front
+  (`friendBehind` in `companions.ts`), so the duel's camera stays close. The row is a queue
+  (`benchPlaces`), the next up at its left end, nearest the hero in front's heels, the one who
+  just played at its right end, and at a victory they dance where they stand, each one's pet
+  at their feet (`petBefore`). As the turn passes (`handing`), the next steps up out of the row
+  to the heels of the hero in front (`readyAt`) and waits there, while the others move a place
+  along; the hero in front waits until they have, then goes round the corner to the row's
+  right end, never across anyone; and the next steps forward, their pet coming out from behind
+  them; so no hero ever walks through another (`handOver` in `clearing.ts`, checked frame by
+  frame for two to four players by `fightFrame.test.ts`, which plays every beat of the fight
+  with one to four players and every monster and checks whose turn shows and that nothing else
+  stands on its ring, whose each balloon is, that nothing lies under the plates or is cut, that
+  nothing comes from nowhere and no pet goes in a puff, that no hero or pet lies over another
+  player's by more than a small share, that no one knocked over or lying touches one waiting,
+  that no prop sits on a head like a hat, that no hero but the one striking ever stands on the
+  monster or its ward and that one only by its lunge, and that no phase stands still). A figure's shadow, the turn's ring too,
   goes along the ground with it as it walks or goes to strike (`groundOf` in `scene.ts`), so
   the ring is never left empty while the hero heaves at the mill wheel. At most four play (`players.max` 4 in `src/lib/games.tsx`), as
   the owner decided ("four players, four heroes"), as the stage has room for three waiting
@@ -978,8 +983,9 @@ game builds on them, and everything must stay smooth on a phone.
     `Party.friend` and `Staging.companions`). The copper dog, once won over, is the one that
     travels: it stands by the hero in every journey fight but its own, cheers and dances at a
     victory, and comes to a hero who rests, a little apart at their side towards the monster
-    (`nuzzleAt`), never touching them, turned to face them, nuzzling them with a gentle hop,
-    worried. Its balloons
+    (`nuzzleAt`), going up over their head and down to it, never across them (`nuzzleWay`),
+    never touching them, turned to face them, nuzzling them with a gentle hop, worried, its
+    balloon there by them. Its balloons
     show beside its head towards the monster (`friendSign`), never over the face of the hero it
     stands in front of. Each player may let it sniff
     once a fight, before answering a sum to attack, by its face at the right of the panel's
@@ -988,7 +994,8 @@ game builds on them, and everything must stay smooth on a phone.
     fight until they have attacked once): it barks, and the wrong answer furthest from the
     right one is greyed and struck through at once in the colour of far off (`--pixel-strike`),
     so it reads as taken away, never as the dog's pick, with the dog's face small on its top
-    corner, never over a digit, only a moment as it sniffs, then trotting off it and gone
+    corner, inside its side so the panel's edge never cuts it, never over a digit, only a
+    moment as it sniffs, then going up off it and gone
     (`--duration-gone-by`; with motion reduced the stroke alone says it) (`sniffAway`), so the near
     mistake stays to be told apart; nothing moves on the stage while the sum waits. The
     fight's helps are one `Aids` (`battle.ts`), given at the start with
@@ -1050,7 +1057,8 @@ game builds on them, and everything must stay smooth on a phone.
   own `drawn/pebble.png`, twice its size, so a child sees it fly and hit) that
   hits the hero's head and bounces off behind them, gone as it lands (`pebbleFlick`,
   `flicking`), as what costs the half heart;
-  the hearts a hero loses or wins rise beside them ("−" and hearts, `.rs-smart`), and the plate's
+  the hearts a hero loses or wins rise beside them ("−" and hearts, `.rs-smart`, as wide as it holds, three to a row, right of the balloon over their head,
+  so five given back rise in two short rows, never out of the stage's top), and the plate's
   hearts change only then, never before the blow lands; a monster won over is given treats,
   not wounds, so the treats it ate rise over it, never a "−1"; and a hero out
   of hearts after any answer lies down. What comes up out of the ground (the frog's pillar, the
@@ -1070,7 +1078,8 @@ game builds on them, and everything must stay smooth on a phone.
   wheel's dark wood, turned a quarter with each notch and glinting where it sits
   (`stickGlint`), and carried round with the wheel as it turns, the wheel's frames having no
   stick of their own, so only one is ever seen; each right answer
-  has the hero run round below the friend dog to the wheel's side, never over it, and heave at
+  has the hero run down past the dog's front paws, above the heroes waiting in their row
+  (`toWheel`), to the wheel's upper left side, and heave at
   it with their weapon (`atWheel`, the place's rocks left out there, `heaveBox`), and it
   turns a quarter round as the stroke meets it, the stick working out, until it is out and the wheel turns freely; the
   stick flies free; the gold hall's floor is dark cobbles
@@ -1351,8 +1360,8 @@ game builds on them, and everything must stay smooth on a phone.
     four, each used once and firing by itself, never tapped: red rescue (a blow that would
     leave the team at one heart or none gives two back), yellow power (the first right answer
     in the next fight is a power stroke), green dog's guard (the next blow that would cost
-    hearts, the copper dog runs out in front of the hero, on their ground between them and the
-    monster, never on their back, and it bounces off the bubble round the dog, after the guard
+    hearts, the copper dog runs out in front of the hero, up over their head and down onto
+    their ground between them and the monster (`guardRun`), never across them or on their back, and it bounces off the bubble round the dog, after the guard
     charm; the dog goes back to its place a moment after) and
     purple breaker (the next shield or trouble rises with a piece less, offered only while a
     boss with one is ahead). A belt of three at most (`beltHolds`), the same crystal more than
@@ -1576,9 +1585,10 @@ game builds on them, and everything must stay smooth on a phone.
     the gold hall's three lanterns burn low by themselves, one after another, flickering back
     twice before each goes out, each with a curl of smoke (our own `drawn/wisp.png`), and the
     hall grows dark; afraid of the dark, the dog shivers (the `shiver` act) with a scared
-    balloon (our own `drawn/scared.png`, worried brows, wide eyes, a small mouth and a tear) beside its head for every sum
+    balloon (our own `drawn/scared.png`, worried brows, wide eyes, a trembling wavy mouth, never a dark block a child takes for a skull's nose, and a tear) beside its head for every sum
     until the last lantern burns (`waits` on the ward, `heraldOf`); each right answer has the
-    hero strike the tinderbox standing in front of them with a clang, so the answer is plainly
+    hero strike the tinderbox standing just in front of them, its foot a little behind theirs
+    (`tinderboxAt`), so it is never a hat on a hero hopping in the row below, with a clang, so the answer is plainly
     what lights it, and a small warm spark (our own `drawn/ember.png`, at its own size) leaves its little flame, which
     glints, and floats slowly and low along the ground into one lantern's flame (`kindling`,
     1.3 seconds, `sparkRise` in `lamp.ts`), never across the dog over them, which catches with
@@ -1844,7 +1854,8 @@ game builds on them, and everything must stay smooth on a phone.
   (in pieces that shake and break off as it is struck) and, with more than one player, the
   name of the player whose turn it is over their hero lie in the scene. Below, the battle
   panel to the bottom of the screen: a tab saying what the player does ("Angreb", with their
-  own weapon), the stakes as pictures (✓ the weapon hitting the monster, ✗ the hearts it
+  own weapon, and with more than one player led by the face of their hero, so a child who
+  cannot read the name over the hero sees whose turn it is, `rs-tab-face`), the stakes as pictures (✓ the weapon hitting the monster, ✗ the hearts it
   costs; the tick, cross, arrow and bolt drawn once as pixel signs in the pack's style,
   `PixelIcon.tsx`, never text glyphs or emoji, as ⚡ is a colour emoji on an iPhone), the sum
   in the middle, and the answers low, where the thumbs are, as the pack's chunky buttons, their
@@ -2146,7 +2157,8 @@ game builds on them, and everything must stay smooth on a phone.
   four rows. Figures act one act after another (attack on the sheet's fifth row with a lunge,
   hurt as a blink, cheer as a jump, vanish, turn to face another way from a moment on,
   `facedAt`), show signs over their heads (the pack's `Ui/Emote` balloons, going along with
-  them as they move and gone with them once they dive or vanish for good; one after another,
+  them as they move, going down with one lying or sitting, so it stays just over their head
+  (`lowered`), and gone with them once they dive or vanish for good; one after another,
   `signs`), and effects such as a sword's
   sweep or a puff play over the stage.
   A figure can be drawn a whole number of times larger (`size`, about its feet), a big sheet

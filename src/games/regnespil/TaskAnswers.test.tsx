@@ -223,12 +223,15 @@ describe('TaskAnswers', () => {
     const face = screen.getByRole('button', { name: '15, snuset væk' }).querySelector('img');
     expect(face).toHaveClass('task-gone-by');
     expect(face).toHaveAttribute('src', 'dog.png');
-    // Only a moment as it sniffs: then it trots off the answer and is gone, so the answer never
-    // reads as the one the dog chose.
+    // Only a moment as it sniffs: then it goes up off the answer and is gone, so the answer
+    // never reads as the one the dog chose.
     const styles = readFileSync('src/games/regnespil/regnespil.css', 'utf8');
     const leaving = /@keyframes rs-gone-by \{[\s\S]*?100% \{([^}]*)\}/.exec(styles)?.[1] ?? '';
     expect(leaving).toContain('opacity: 0;');
-    expect(leaving).toContain('transform: translate(');
+    expect(leaving).toContain('transform: translate(0, ');
+    // Never off the answer's side, where the panel's edge would cut it on the last answer.
+    const badge = /\.task-gone-by \{([^}]*)\}/.exec(styles)?.[1] ?? '';
+    expect(badge).toContain('right: 0;');
   });
 
   it('draws a new sum’s answers as new buttons, so none fades from the last sum’s colour', () => {

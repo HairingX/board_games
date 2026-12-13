@@ -723,3 +723,26 @@ describe('what the fight shows of our own', () => {
     expect(seen(16)).toBeGreaterThan(100);
   });
 });
+
+describe('the scared balloon', () => {
+  it('has a trembling mouth, never a dark block that reads as a skull’s nose in the dark', () => {
+    const { width, height, data } = pixelsOf('src/games/regnespil/drawn/scared.png');
+    const dark = (x: number, y: number) =>
+      (data[(y * width + x) * 4 + 3] ?? 0) > 0 && (data[(y * width + x) * 4] ?? 0) < 60;
+    // Under the eyes, no two dark pixels side by side or one over another: a wavy line.
+    for (let y = Math.ceil(height * 0.65); y < height; y += 1) {
+      for (let x = 0; x < width; x += 1) {
+        expect(dark(x, y) && (dark(x + 1, y) || (y + 1 < height && dark(x, y + 1)))).toBe(false);
+      }
+    }
+  });
+});
+
+describe('the coin', () => {
+  it('has a square hole struck through its face, so it reads as a coin, never a plain disc', () => {
+    const { width, data } = pixelsOf('src/games/regnespil/drawn/coin.png');
+    const dark = (x: number, y: number) => (data[(y * width + x) * 4] ?? 255) < 60;
+    expect([dark(4, 4), dark(5, 4), dark(4, 5), dark(5, 5)]).toEqual([true, true, true, true]);
+    expect([dark(3, 3), dark(6, 6)]).toEqual([false, false]);
+  });
+});

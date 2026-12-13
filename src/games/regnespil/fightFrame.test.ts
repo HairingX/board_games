@@ -891,12 +891,18 @@ const props = new Set(['tinderbox', 'bag']);
 
 /**
  * A thing never sits on a figure's head like a hat: its foot never lies just over a figure's top
- * or in the top third of it, over it.
+ * or in the top third of it, over it, while the figure stands there; one walking past behind it
+ * on their way is not wearing it.
  */
 function hatProblems(stretches: readonly Stretch[], found: Found, foeSheets: Set<string>): void {
   for (const stretch of stretches) {
+    let was = new Map<Figure, number>();
     for (const at of moments(stretch)) {
-      const figures = figuresAt(stretch.scene, at, foeSheets).filter((one) => one.opacity >= 0.6);
+      const seen = figuresAt(stretch.scene, at, foeSheets);
+      const figures = seen.filter(
+        (one) => one.opacity >= 0.6 && (was.get(one.figure) ?? one.body.left) === one.body.left,
+      );
+      was = new Map(seen.map((one) => [one.figure, one.body.left]));
       for (const draw of drawScene(stretch.scene, at)) {
         if (!props.has(draw.sheet) || (draw.opacity ?? 1) < 0.6) continue;
         const box = edgesOf(draw);
@@ -906,6 +912,39 @@ function hatProblems(stretches: readonly Stretch[], found: Found, foeSheets: Set
             Math.min(box.right, one.body.right) - Math.max(box.left, one.body.left) > 3;
           if (across && box.bottom > one.body.top - 4 && box.bottom < one.body.top + third) {
             found.add(`${draw.sheet} like a hat on ${one.who}`, at);
+          }
+        }
+      }
+    }
+  }
+}
+
+/** What guards a monster's lives as it stands on the stage: the dome over it, the wheel, the lanterns. */
+const wardSheets: ReadonlySet<string> = new Set(['gooDome', 'wheel', 'lantern']);
+
+/**
+ * No hero waiting or walking stands on the monster or what guards it (the dome, the mill wheel,
+ * a lantern), and the one in front only meets the monster's front with a stroke, by no more
+ * than the stroke's lunge, never walking through it.
+ */
+function foeProblems(stretches: readonly Stretch[], found: Found, foeSheets: Set<string>): void {
+  for (const stretch of stretches) {
+    for (const at of moments(stretch)) {
+      const now = figuresAt(stretch.scene, at, foeSheets).filter((one) => one.opacity >= 0.6);
+      const foe = now.find((one) => one.who === 'monster');
+      const guards = drawScene(stretch.scene, at)
+        .filter((draw) => wardSheets.has(draw.sheet) && (draw.opacity ?? 1) >= 0.6)
+        .map((draw) => ({ sheet: draw.sheet, edges: edgesOf(draw) }));
+      for (const hero of now.filter((one) => one.figure.sheet in heroSheets)) {
+        const { body } = hero;
+        const front = hero.figure.sheet === stretch.party.front;
+        const most = front ? motionTokens.act.attack.lunge * (body.bottom - body.top) : 0;
+        if (foe && overlapOf(body, foe.body) > most) {
+          found.add(`${hero.figure.sheet} on the monster`, at);
+        }
+        for (const guard of front ? [] : guards) {
+          if (overlapOf(body, guard.edges) > 0) {
+            found.add(`${hero.figure.sheet} on the ${guard.sheet}`, at);
           }
         }
       }
@@ -1132,6 +1171,7 @@ describe('the fight, beat by beat', () => {
         strayProblems(stretches, found, foeSheets);
         crowdProblems(stretches, found, foeSheets);
         hatProblems(stretches, found, foeSheets);
+        foeProblems(stretches, found, foeSheets);
         for (const scale of scales) plateProblems(stretches, found, scale, players);
         return found.list(`${String(players)}p`);
       });
