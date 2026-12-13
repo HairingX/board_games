@@ -357,14 +357,9 @@ export function handOver(waiting: readonly string[], at: number): Staging {
     companions: {
       pet: { acts: [{ kind: 'step', at, from: { x: -tile - benchGap, y: 0 }, lasts: seconds }] },
     },
-    bench: Object.fromEntries([
-      [
-        was,
-        {
-          acts: back,
-        },
-      ],
-      ...waiting.slice(0, -1).map((id, index) => {
+    bench: Object.fromEntries<Doing>([
+      [was, { acts: back }],
+      ...waiting.slice(0, -1).map((id, index): [string, Doing] => {
         const seat = seats[index] as { x: number; y: number };
         const above = from(seats[index + 1] as { x: number; y: number }, seat);
         return [
