@@ -19,12 +19,7 @@ const parts: WholeParts = {
  * A page of two cards, each a picture over a line of words, laid out where each part says from
  * its top to its foot (`data-at`, "120 260"), in px from the page's top less what is scrolled.
  */
-function Page({
-  second = '200 330',
-  picture = '215 270',
-  line = '280 320',
-  tall = 'normal',
-}) {
+function Page({ second = '200 330', picture = '215 270', line = '280 320', tall = 'normal' }) {
   const [box, setBox] = useState<HTMLDivElement | null>(null);
   const cut = useWholeCut(box, parts);
   return (
