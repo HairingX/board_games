@@ -1529,8 +1529,10 @@ game builds on them, and everything must stay smooth on a phone.
     (a fairy's voice) and moles
     (`Mole`), a fork with a detour past a tougher mole to a chest and the "?" road (below), up
     to the silver hall, where the silver dog (the pack's running dog, `DogOrange`, recoloured
-    by us to a pale silver, nearly white with grey ears, `drawn/dog-silver.png` and its face, floppy-eared so it is
-    never taken for a big cat, and never with a dark back, which read as a shark, three times its size, a
+    by us to silver, a mid grey coat on white, as much darker than its white as the copper
+    dog's orange, its floppy ears darker still (`drawn/dog-silver.png` and its face), so it is
+    never taken for a big cat, nor, too pale, for a seal or a ghost, and never with so dark a
+    back as read as a shark, three times its size, a
     troll's voice, two and a half times as tough, at least seven treats) is won over by the mill wheel, as the copper dog was,
     its chest opening. Midway its stick is stuck in the mill wheel, as the owner chose, a phase
     of its own (`ward: 'wheel'` in `monsters.ts`, on the shield's rules): the wheel stands
@@ -1572,7 +1574,9 @@ game builds on them, and everything must stay smooth on a phone.
     and a gold bat), a campfire and a pedlar, the underground river (an axolotl), the old mine
     (miner moles) and the treasury (a tougher salamander); two forks with a detour to a chest,
     and two "?" roads. The gold dog (ours, `drawn/dog-gold.png`, the copper dog's sheet, the
-    pack's `DogOrange`, recoloured gold, as the silver dog is silver, so the three are plainly
+    pack's `DogOrange`, recoloured gold, a deep gold coat as much darker than its cream as the
+    copper dog's orange, its ears darker still, as yellow on cream read as a lion, as the
+    silver dog is silver, so the three are plainly
     one breed and never read as a fox, a goldfish or a lion; its face and dimmed shape made
     from it too; three times its size, so the
     camera keeps the heroes large beside it and its lanterns, toughness 3,
@@ -1621,7 +1625,7 @@ game builds on them, and everything must stay smooth on a phone.
     larger as it lands, on the ground beside the first hero, just past their dog (`chestSetDown`, `carried`'s `until`), glinting as they go on, so it is plainly
     found and kept. Each mishap is seen as it
     happens: in the forest an old tree on the hill (ours, `drawn/old-tree.png`, the pack's
-    round tree on a long trunk), seen with the heroes standing under it, creaks and shakes, the heroes look up, and it is seen tipping
+    round tree on a long trunk, its roots brown, as orange ones read as flames), seen with the heroes standing under it, creaks and shakes, the heroes look up, and it is seen tipping
     over onto its side, turning about its roots step by step (ours, `drawn/old-tree-tipping.png`,
     four frames, `fallingTree`), never floating down whole, as they roll clear down the slope
     with their dog, over the hill's grassy edge (ours,
@@ -1630,7 +1634,8 @@ game builds on them, and everything must stay smooth on a phone.
     lower rolling first, in sight (`rolledTo`); it lies on its side, a fallen tree (`drawn/fallen-tree.png`) (`tumbledBack`); in
     the cave a wave of our own (`drawn/wave.png`), curling over in foam, its back sloping down
     to the floor so it never shows a straight edge as a wall of water does, rolls in from the
-    right behind them, never over them, seen coming, whole, before it reaches them, the camera
+    right behind them, never over them, seen coming, whole, before it reaches them, slowly,
+    from just past the frame's edge (`sweep`), never sweeping in all at once, the camera
     taking in where it comes from, and as its front reaches each of them they tumble away
     out from under it and lie dizzy, in sight all the while, the way they came left one pool
     of water in the waterfalls' blue (`drawn/flood.png`), never long puddles, which read as
@@ -1647,15 +1652,20 @@ game builds on them, and everything must stay smooth on a phone.
     turned upright, the pool under its waterfall, a slab, one picture on both, `mapSheets`), and what stands at the fork on the map, the flag
     where they beat its monster or the pedlar by his crate; the camera holds it all at once
     (`backAgainAt`), the flag or the pedlar well inside it, never at its edge (`flagAt`,
-    `pedlarAt`): they stand across the road below what shuts it in two staggered rows of two,
-    the dog at the front row's end nearest the way shut and the treasure just past it
-    (`forkSpots`, `forkRows`, `forkDog`), so four are plainly four and the frame stays close; they roll back in from the right along that row, under what shuts the way,
+    `pedlarAt`), and the fork itself in every frame, one hero or four (`forkBox`): the road they
+    came along from the bottom left, where it splits and the road on going up, so what shuts the
+    way lies plainly across the branch they went, never something that followed them; they
+    stand at the split in two staggered rows of two, with road between them and what shuts the
+    way, further along it, the dog at the lower row's end nearer the way shut and the treasure
+    just past it (`forkSpots`, `forkRows`, `forkDog`), so four are plainly four and the frame
+    stays close; they roll back in from the right along that row, under what shuts the way,
     never over it, each a moment after the one before, so none rolls over another
     (`rollingIn`), or come up out of the slide's mouth, a pit in the road's branch itself, one
     after another, the head first, the one whose place is furthest first and the first hero,
     holding the treasure, last of the heroes, so none walks past another (`emerge`,
     `chuteOut`), clear of the pedlar's crate, two slabs side by side, as the map draws the way
-    shut, sliding across it behind them (`slabLook`, `slabAcross`), in the same frame; dizzy,
+    shut, lying beside its mouth from the first moment and then sliding across it behind them,
+    never appearing all at once (`slabLook`, `slabAcross`), in the same frame; dizzy,
     once the treasure is set down where its carrier came up (`settled`),
     they turn and look back at the way shut and shake their heads (`headShake`), never a sign a
     child must read; then they turn to the road on, glad, the others hopping, the treasure

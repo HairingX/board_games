@@ -1743,13 +1743,15 @@ const roadAt = (sheet: 'roadForest' | 'roadCave' | 'roadHalls'): Effect => ({
 /**
  * Where the heroes stand at the fork, back from the way they went: in two rows just below where
  * the road splits, the first hero at the front of the upper row nearest the way shut, each row
- * half a place aside from the other, so four stand as close as a party does and are framed close,
- * never a long thin line across the stage; none in front of another's face, as the lower row's
- * heads come under the upper row's feet. Their dog stands nearest the way shut, and the treasure
- * is set down just past it. They roll in from the right below what shuts the way, never over it.
+ * a little aside from the other, so four stand as close as a party does and are framed close,
+ * never a long thin line across the stage, with road between them and what shuts the way, which
+ * lies further along it; none in front of another's face, as the lower row's heads come under
+ * the upper row's feet. Their dog stands at the lower row's end, nearer the way shut, and the
+ * treasure is set down just past it. They roll in from the right below what shuts the way, never
+ * over it.
  */
-const atFork = { x: 70, y: 104 };
-const forkRows = { apart: 18, down: 18, aside: 9 } as const;
+const atFork = { x: 62, y: 104 };
+const forkRows = { apart: 18, down: 18, aside: 4 } as const;
 const forkSpots = (count: number): readonly Spot[] =>
   Array.from({ length: count }, (_, index) =>
     plus(
@@ -1758,7 +1760,14 @@ const forkSpots = (count: number): readonly Spot[] =>
       Math.floor(index / 2) * forkRows.down,
     ),
   );
-const forkDog = plus(atFork, 16, 12);
+const forkDog = plus(atFork, 14, 20);
+
+/**
+ * The fork itself, kept in every frame back at it, one hero or four: where the road the heroes
+ * came along from the bottom left splits, the road on going up and the way they went off to the
+ * right, so what shuts that way is plainly across it, never something that followed them.
+ */
+const forkBox: Box = { x: 40, y: 56, ...size(22, 70) };
 
 /**
  * Where the flag waves at the fork, as on the map, right beside what shuts the way the heroes
@@ -1783,7 +1792,7 @@ const forkFlag: Effect = {
  * pack's old man in a traveller's brown hat and coat (ours, `drawn/pedlar.png`), as his big red
  * hat read as an octopus.
  */
-const pedlarAt = { x: 62, y: 60 };
+const pedlarAt = { x: 64, y: 56 };
 // His crate a little apart from him, never touching his head as he waves.
 const crateAt = { x: pedlarAt.x + tile + hatRoom, y: pedlarAt.y + 4 };
 const forkPedlar = (onward: number): Figure =>
@@ -1879,7 +1888,7 @@ const backAtFork = (land: ForkLand, fork: Fork, tells: Telling): Shot => ({
     // One frame for the whole shot, never panned: the heroes where they come to stand, the
     // treasure set down beside them, the whole of what shuts the way they went, and what marks
     // the fork, all whole, so nothing they look at or turn to is ever out of sight or cut.
-    const more = [land.closed, chestDownBox, landmarkBox(fork)];
+    const more = [land.closed, chestDownBox, landmarkBox(fork), forkBox];
     const view = framed(arrivedBack(party, at, land, { x: 0, y: 0 }), more);
     const corner = {
       x: view.x + sightOf(view).width / 2,
@@ -2132,7 +2141,7 @@ function fallingTree(creak: number, tips: number, lands: number): Effect[] {
  * plainly shut, and it is the same fallen tree; turned a quarter, across the road, it stood
  * upright as a living tree.
  */
-const lyingAcross = { x: 88, y: 78 };
+const lyingAcross = { x: 90, y: 78 };
 const acrossBox: Box = { ...lyingAcross, ...lyingLook };
 
 /** The forest at the fork: its grass, the road, the trees at the back, at evening. */
@@ -2882,11 +2891,12 @@ const torrent = { x: 78, y: -8, length: 4 } as const;
 
 /**
  * The wave: ours (`drawn/wave.png`), a wall of water curling over in white foam, two frames
- * churning; rolling in from the stage's right edge to off its left at the heroes' height, from
- * `comes` seconds into the shot, after the treasure is seen, slowly enough to be seen coming.
+ * churning; rolling in from just past the frame's right edge to off the stage's left at the
+ * heroes' height, from `comes` seconds into the shot, after the treasure is seen, slowly enough
+ * to be seen coming whole, never sweeping in all at once.
  */
 export const waveLook = { width: 44, height: 44, frames: 2 } as const;
-export const sweep = { from: 160, to: -60, comes: 2.4, seconds: 2.6 } as const;
+export const sweep = { from: 132, to: -60, comes: 2.4, seconds: 3 } as const;
 const waveFoot = caveAt.y + tile + 4;
 const waveSpeed = (sweep.from - sweep.to) / sweep.seconds;
 
@@ -2940,7 +2950,7 @@ const inTheWay: readonly Spot[] = [
  * the road splits, wider than the road, so it is plainly flooded and shut, as the map shows it,
  * the very same picture lying the same way; the water pouring into it from the cave's roof.
  */
-const floodAcross = { x: 84, y: 86 };
+const floodAcross = { x: 82, y: 86 };
 const floodBox: Box = { ...floodAcross, ...pool };
 const fallAcross = { x: floodAcross.x + pool.width / 2 - tile / 2, y: -10, length: 6 } as const;
 
@@ -3634,7 +3644,7 @@ const leapOver = (spot: Spot): Box => ({
  * it plainly shut the road, those coming up walk only a step to their places, and it never lands
  * on the treasure.
  */
-const chuteMouth = { x: 104, y: 84 };
+const chuteMouth = { x: 98, y: 84 };
 
 /**
  * Two slabs of stone sliding side by side across the slide's mouth behind the heroes, from the
@@ -3644,20 +3654,31 @@ const chuteMouth = { x: 104, y: 84 };
  */
 const slabLook = { count: 2, slides: tile } as const;
 const slabAt = { x: chuteMouth.x - 8, y: chuteMouth.y + 8 };
-const slabAcross = (at: number): readonly Effect[] =>
-  Array.from({ length: slabLook.count }, (_, index) => ({
-    sheet: 'dungeon',
-    from: { x: slab.x, y: slab.y },
-    width: slab.width,
-    height: slab.height,
-    frames: 1,
-    x: slabAt.x + index * slab.width + slabLook.slides,
-    y: slabAt.y,
-    at,
-    lasts: Number.POSITIVE_INFINITY,
-    arc: { dx: -slabLook.slides, height: 0, seconds: motionTokens.film.least.slide },
-    foot: slabAt.y + slab.height,
-  }));
+const slabAcross = (from: number, at: number): readonly Effect[] =>
+  Array.from({ length: slabLook.count }, (_, index): readonly Effect[] => {
+    const lying: Effect = {
+      sheet: 'dungeon',
+      from: { x: slab.x, y: slab.y },
+      width: slab.width,
+      height: slab.height,
+      frames: 1,
+      x: slabAt.x + index * slab.width + slabLook.slides,
+      y: slabAt.y,
+      at: from,
+      lasts: at - from,
+      foot: slabAt.y + slab.height,
+    };
+    // Lying beside the mouth from the shot's start, then sliding across it.
+    return [
+      lying,
+      {
+        ...lying,
+        at,
+        lasts: Number.POSITIVE_INFINITY,
+        arc: { dx: -slabLook.slides, height: 0, seconds: motionTokens.film.least.slide },
+      },
+    ];
+  }).flat();
 /** Where the slabs lie once slid, and where they slide from, all of it kept in the frame. */
 const slabBox: Box = {
   ...slabAt,
@@ -3689,7 +3710,7 @@ const hallsFork: ForkLand = {
         ...things,
       ],
     }),
-  shut: (at) => [{ ...pitUnder(chuteMouth, 0), foot: 0 }, ...slabAcross(at + slabSlides)],
+  shut: (at) => [{ ...pitUnder(chuteMouth, 0), foot: 0 }, ...slabAcross(at, at + slabSlides)],
   closed: slabBox,
   arrive: (at, spot, index, _corner, count) => {
     const order = index === count ? count : count - 1 - index;

@@ -126,6 +126,30 @@ describe('the films', () => {
     for (const shot of every) expect(shot.seconds).toBeLessThanOrEqual(10);
   });
 
+  it('show the fork whole back at it, one hero or four, so what shuts the way lies across it', () => {
+    // The road the heroes came along from the bottom left, where it splits, and the road on going
+    // up, all in the frame with the heroes, never only the heroes and what shut the way beside
+    // them, which read as having followed them.
+    const fork = [
+      { x: 56, y: 96 },
+      { x: 52, y: 60 },
+      { x: 44, y: 118 },
+    ];
+    for (const back of [tumbledBack, washedAway, slidBack]) {
+      for (const kind of ['flag', 'pedlar'] as const) {
+        const shot = back(kind).at(-1) as Shot;
+        for (const party of [['Knight'], ['Knight', 'Samurai', 'Monkey', 'NinjaGreen']]) {
+          const view = shot.scene(100, party).camera?.start;
+          const seen = view?.seen ?? { width: 0, height: 0 };
+          for (const spot of fork) {
+            expect(Math.abs(spot.x - (view?.x ?? 0))).toBeLessThanOrEqual(seen.width / 2);
+            expect(Math.abs(spot.y - (view?.y ?? 0))).toBeLessThanOrEqual(seen.height / 2);
+          }
+        }
+      }
+    }
+  });
+
   it('draw every shot from their own sheets, for one hero or several', () => {
     for (const shot of every) {
       for (const party of [['Knight'], ['Knight', 'Samurai', 'Monkey']] as const) {
@@ -599,8 +623,10 @@ describe('the films', () => {
       drawScene(out, at)
         .filter((draw) => draw.sheet === 'dungeon' && draw.cut.x === 128 && draw.cut.y === 48)
         .map((draw) => draw.x);
-    // Two slabs side by side, as the map shows the road closed, seen coming in the frame.
-    expect(slabs(102.9)).toEqual([]);
+    // Two slabs side by side, as the map shows the road closed, seen coming in the frame: lying
+    // beside the mouth from the first moment, never appearing all at once as they slide.
+    expect(slabs(100)).toEqual(slabs(102.9));
+    expect(slabs(100)).toHaveLength(2);
     const sliding = slabs(103.6);
     const shut = slabs(104.5);
     expect(sliding).toHaveLength(2);
