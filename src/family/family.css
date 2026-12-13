@@ -462,6 +462,7 @@
  * while more lies past it, so the face cut there reads as more to come.
  */
 .picture-picker {
+  container-type: inline-size;
   display: grid;
   gap: var(--space-2);
   margin-top: var(--space-5);
@@ -471,7 +472,14 @@
   font-weight: 600;
 }
 
+/*
+ * Five choices and three quarters of the sixth in view on every phone, so the sixth shows clear
+ * of the fade before it fades, plainly more to come: each as wide as the row's room, less its
+ * padding at the start and five gaps, over five and three quarters, never under a finger's size.
+ */
 .picture-row {
+  --picture-option: max(var(--touch), (100cqi - 6px - 5 * var(--space-2)) / 5.75);
+
   display: flex;
   gap: var(--space-2);
   padding: 6px 6px var(--space-2);
@@ -489,8 +497,8 @@
   display: grid;
   flex: none;
   place-items: center;
-  width: var(--touch-lg);
-  height: var(--touch-lg);
+  width: var(--picture-option);
+  height: var(--picture-option);
   padding: 0;
   overflow: hidden;
   font-family: var(--font-display);

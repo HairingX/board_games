@@ -16,6 +16,7 @@ import {
   type Mode,
 } from './deck';
 import { text } from './text';
+import { PlayStart } from '../../ui/PlayStart';
 
 interface Props {
   deck: DeckState;
@@ -113,7 +114,7 @@ export function Setup({ deck, onChange, onStart }: Props) {
       </section>
 
       {/* The start stays in reach above the phone's home indicator as the setup scrolls. */}
-      <div className="play-start pk-start">
+      <PlayStart className="pk-start">
         <button
           type="button"
           className="btn btn-primary btn-block"
@@ -122,7 +123,7 @@ export function Setup({ deck, onChange, onStart }: Props) {
         >
           {started ? t.carryOn : start}
         </button>
-      </div>
+      </PlayStart>
       <div className="pk-footer">
         {deck.categories.length === 0 && <p className="pk-note">{t.chooseOne}</p>}
 

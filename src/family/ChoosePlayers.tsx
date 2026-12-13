@@ -21,6 +21,7 @@ import { ProfileForm } from './ProfileForm';
 import { familyText } from './text';
 import './family.css';
 import { breakable } from '../ui/Name';
+import { PlayStart } from '../ui/PlayStart';
 
 interface Props {
   game: GameInfo;
@@ -227,7 +228,7 @@ export function ChoosePlayers({
             </button>
           </div>
           {/* The start stays in reach as a long family and the guests scroll under it. */}
-          <div className="play-start family-start">
+          <PlayStart className="family-start">
             <button
               type="button"
               className="btn btn-primary btn-block"
@@ -238,7 +239,7 @@ export function ChoosePlayers({
             >
               {known === undefined ? start : known ? t.carryOn : t.startNew}
             </button>
-          </div>
+          </PlayStart>
         </>
       )}
     </section>

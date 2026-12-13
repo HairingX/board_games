@@ -51,6 +51,7 @@ import { Pad } from './Pad';
 import { boxes, counting, rollsPerTurn, score, total, type Box, type Card } from './scoring';
 import { text } from './text';
 import './Yatzy.css';
+import { PlayStart } from '../../ui/PlayStart';
 
 interface Props {
   about: Translations<GameAbout>;
@@ -168,7 +169,7 @@ export function YatzyTable({
             }}
           />
         </Fold>
-        <div className="play-actions play-start">
+        <PlayStart className="play-actions">
           <button
             type="button"
             className="btn btn-primary btn-block"
@@ -179,7 +180,7 @@ export function YatzyTable({
             <Icon name="play" />
             {t.begin}
           </button>
-        </div>
+        </PlayStart>
       </section>
     );
   }

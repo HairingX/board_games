@@ -98,15 +98,23 @@ body:has(.update-toast-room) .start[data-going='true'] {
 
 /*
  * The first time, the welcome form under the hand: the hand, the words over the form, its name
- * and its colours fill the screen over the pinned "Gem", the hand taking what they leave, so the
- * colours' upper half always stands clear over the fade, plainly more of the form to come, and
- * the fade never cuts through the name's field or a label, whatever the phone's height.
+ * and its colours fill the screen over the pinned "Gem" and its fade, the hand taking what they
+ * leave, so the colours stand whole over the fade, never faded, whatever the phone's height, and
+ * the picture's heading, the form's usual gap under them, begins a step over the fade, its
+ * letters fading into it, plainly more of the form to come, never under "Gem". The section has
+ * no room over it, as on the other start screens; the page's foot padding, which the play height
+ * leaves out, lies under "Gem" on the first screen.
  */
+.family:has(.profile-fold .start-fan) {
+  padding-top: 0;
+}
+
 .profile-fold:has(.start-fan) {
   display: flex;
   flex-direction: column;
   min-height: calc(
-    var(--play-height) - 2 * var(--space-3) - var(--touch-lg) - var(--more-fade) + var(--touch) / 2
+    var(--play-height) + var(--space-6) - 2 * var(--space-3) - var(--touch-lg) - var(--more-fade) -
+      var(--space-5) - var(--space-2)
   );
 }
 
@@ -114,7 +122,7 @@ body:has(.update-toast-room) .start[data-going='true'] {
 .profile-fold .start-hero {
   flex: 1 1 auto;
   justify-content: center;
-  margin-top: var(--space-2);
+  margin-top: 0;
 }
 
 .profile-fold .start-fan {
@@ -122,7 +130,7 @@ body:has(.update-toast-room) .start[data-going='true'] {
 }
 
 .profile-fold .family-question {
-  margin-top: var(--space-4);
+  margin-top: var(--space-3);
 }
 
 .profile-fold .family-intro {
@@ -142,6 +150,15 @@ body:has(.update-toast-room) .start[data-going='true'] {
   max-height: var(--start-fan-room);
 }
 
+/*
+ * Over the welcome form the hand may close up a little further, to two fifths, so on 375 × 667
+ * and in a browser's bars the colours still stand whole over the fade; it stays a hand of whole
+ * cards, each about 23 px across at the least, its emblem and frame drawn to its size.
+ */
+.profile-fold .start-fan {
+  min-height: calc(var(--start-fan-room) * 0.4);
+}
+
 .start-card {
   position: absolute;
   top: var(--space-3);
@@ -155,10 +172,10 @@ body:has(.update-toast-room) .start[data-going='true'] {
   font-size: 1.6rem;
   color: var(--game-accent);
   background: var(--game);
-  border-radius: var(--radius-sm);
+  border-radius: min(var(--radius-sm), var(--start-card-width) * 0.17);
   box-shadow: var(--shadow-card);
   outline: 1px solid var(--game-accent);
-  outline-offset: -6px;
+  outline-offset: calc(-1 * min(6px, var(--start-card-width) * 0.1));
 }
 
 .start-card-icon {
@@ -166,9 +183,13 @@ body:has(.update-toast-room) .start[data-going='true'] {
   place-items: center;
 }
 
+/*
+ * The emblem, its frame and its corners drawn to the card's size, so a small hand is a smaller
+ * picture of the same cards, never cards squashed round an emblem too large for them.
+ */
 .start-card-icon svg {
-  width: 32px;
-  height: 32px;
+  width: min(32px, var(--start-card-width) * 0.55);
+  height: min(32px, var(--start-card-width) * 0.55);
 }
 
 /* Whoever played last, ready to go on. */

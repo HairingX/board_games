@@ -310,20 +310,22 @@ describe('Meyer’s table', () => {
     // On a 264 px table (360 × 780 installed) they lay beside "Skjul", 84 px, against the left.
     const low = inside('@container (max-height: 360px)');
     const looking = low.slice(low.indexOf(".meyer-stage[data-mode='looking'] .meyer-roll {"));
-    expect(looking).toContain('margin-top: calc(var(--space-4) + var(--touch))');
+    expect(looking).toContain('margin-top: calc(var(--space-4) + var(--touch) + var(--space-2))');
     expect(looking).not.toContain('margin-right');
     expect(looking).toContain(
-      'calc(100cqh - var(--space-4) - var(--touch) - 38px - var(--space-4))',
+      'calc(100cqh - var(--space-4) - var(--touch) - var(--space-2) - 38px - var(--space-5))',
     );
     // So the dice keep 80 px at least wherever they lie under it.
-    const lower = inside('@container (max-height: 187px)');
+    const lower = inside('@container (max-height: 205px)');
     expect(lower).toContain('margin: 0 var(--peek-room) 0 0');
-    expect(187 + 1 - 16 - (tokens.get('--touch') as number) - 38 - 16).toBeGreaterThanOrEqual(74);
+    const touch = tokens.get('--touch') as number;
+    expect(205 + 1 - 16 - touch - 8 - 38 - 20).toBeGreaterThanOrEqual(80);
+    expect(205 - 16 - touch - 8 - 38 - 20).toBeLessThan(80);
   });
 
   it('centres the dice beside "Skjul" on the lowest table, "Skjul" at their middle', () => {
     // On 375 × 667 installed they lay 3 px from the frame at the top left, half the table empty.
-    const lower = inside('@container (max-height: 187px)');
+    const lower = inside('@container (max-height: 205px)');
     expect(lower).toContain('--peek-room: 98px');
     expect(lower).toContain('calc((100cqw - var(--peek-room) - 2 * var(--space-5) - 18px) / 2)');
     const gap = pixels(declared(rule(meyer, '.meyer-dice'), 'gap') as string);
@@ -338,29 +340,30 @@ describe('Meyer’s table', () => {
     const line = pixels(declared(called, 'line-height') as string);
     const roll = pixels(declared(rule(meyer, '.meyer-roll'), 'gap') as string);
     // Their own block, after the plain rule for "Skjul", so they win over it.
-    const query = '@container (max-height: 187px)';
+    const query = '@container (max-height: 205px)';
     const peek = css.slice(css.lastIndexOf(query), css.indexOf('\n}\n', css.lastIndexOf(query)));
     expect(css.lastIndexOf(query)).toBeGreaterThan(css.indexOf('.meyer-peek {'));
     expect(peek).toContain(`top: calc(50% - ${String((line + roll) / 2)}px)`);
     expect(peek).toMatch(/ {2}\.meyer-stage \.meyer-peek \{/);
   });
 
-  it('keeps the looking dice 85 px under "Skjul" on a 199 px table, their name under them', () => {
+  it('keeps the looking dice a step under "Skjul", or beside it, their name clear of the frame', () => {
     // With ten players in a 393 × 852 phone's browser they were 83 px, the name's line 44 px.
     const called = rule(meyer, ".meyer-stage[data-mode='looking'] .meyer-called");
     const line = pixels(declared(called, 'line-height') as string);
     expect(pixels(declared(called, 'height') as string)).toBe(line);
     const gap = pixels(declared(rule(meyer, '.meyer-roll'), 'gap') as string);
     expect(gap + line).toBe(38);
-    expect(199 - 16 - (tokens.get('--touch') as number) - 38 - 16).toBeGreaterThanOrEqual(85);
-    // A space kept under the name as a margin, so the dice and their name, centred on the
-    // table, keep the name's figures clear of its frame (they sat 6 px over it in a browser,
-    // with 8 px kept).
+    // On the 199 px table of an S24's and an iPhone 15's browser with ten players, the dice lay
+    // 85 px under "Skjul", 2–4 px from it and the right one under its end, and "Lille Meyer"
+    // against the frame: a step kept under "Skjul" and 20 px under the name leave them under
+    // 80 px there, so they lie beside it.
     const low = inside('@container (max-height: 360px)');
     expect(low.slice(low.indexOf(".meyer-stage[data-mode='looking'] .meyer-roll {"))).toContain(
-      'margin-bottom: var(--space-4)',
+      'margin-bottom: var(--space-5)',
     );
-    expect(pixels('var(--space-4)')).toBe(16);
+    expect(pixels('var(--space-5)')).toBe(20);
+    expect(199 - 16 - (tokens.get('--touch') as number) - 8 - 38 - 20).toBeLessThan(80);
   });
 
   it('shows a Meyer’s dice on the folded square, never an empty box', () => {
@@ -510,6 +513,50 @@ describe('the players’ strip', () => {
     expect(face / 2 + size / 2 + 1.5 - centre).toBeLessThanOrEqual(4);
   });
 
+  it('keeps the turn card’s face and marks inside its inner frame, Diktat’s stars large', () => {
+    // Six at Diktat's table on a 360 px phone: the active face's ring crossed the turn card's
+    // inner frame at the top and its star sat on the frame's corner, every star 6–7 px wide.
+    const table = 'src/ui/TurnTable.css';
+    const diktat = 'src/games/diktat/Diktat.css';
+    const out = pixels(declared(rule(table, '.turn-play-strip'), '--turn-card-out') as string);
+    expect(declared(rule(table, '.turn-play-strip .turn-card'), 'inset')).toBe(
+      'calc(var(--turn-card-out) * -1)',
+    );
+    // The inner frame's line, 3 px into the card and 1 px wide, from the seat's edge.
+    const frame = 3 + 1 - out;
+    const many = ".turn-play[data-many='true'] .turn-play-strip";
+    const seat = (file: string, selector: string) =>
+      (declared(rule(file, selector), 'padding') as string).split(' ').map(pixels);
+    // Six seats of 48 px on a 360 px phone, each with a 28 px face, its ring 1.5 px.
+    const [top = 0, side, bottom = top] = seat(table, `${many} .turn-seat`);
+    expect(top - 1.5 - frame).toBeGreaterThanOrEqual(1.5);
+    const face = 28;
+    const aside = pixels(
+      declared(rule(table, '.turn-play-strip .turn-face'), 'margin-right') as string,
+    );
+    expect((48 - face - aside) / 2 - 1.5 - frame).toBeGreaterThanOrEqual(1.5);
+    // The stars drawn 1.3 times their place, so they reach 15 % past it on each side.
+    const marksAt = (file: string, selector: string) => ({
+      height: pixels(declared(rule(file, selector), 'height') as string),
+      max: pixels((declared(rule(file, selector), '--mark-max') as string | undefined) ?? '8px'),
+    });
+    const quiz = marksAt(table, `${many} .marks-count`);
+    expect(bottom).toBeGreaterThanOrEqual(frame + 1);
+    expect(top + face + 2 * 14 + quiz.height + bottom).toBe(80);
+    expect(side).toBe(2);
+    // Diktat's taller strip: two rows of three, each star 10 px at least (11 at 360 px).
+    const tall = ".diktat.turn-play[data-many='true']";
+    expect(declared(rule(diktat, tall), 'grid-template-rows')).toBe(
+      'auto 102px minmax(0, 1fr) 96px',
+    );
+    const [dTop, , dBottom] = seat(diktat, `${tall} .turn-play-strip .turn-seat`);
+    const own = marksAt(diktat, `${tall} .turn-play-strip .marks[data-rows]`);
+    expect((dTop as number) + face + 2 * 14 + own.height + (dBottom as number)).toBe(102 - 10);
+    const place = Math.min(own.max, (48 - 2 * 2 - 2 * 4 - 2) / 3, (own.height - 1) / 2);
+    expect(place).toBeGreaterThanOrEqual(10);
+    expect((dBottom as number) - place * 0.15).toBeGreaterThanOrEqual(frame + 1);
+  });
+
   it('keeps two lines for a name on the whole car’s card too', () => {
     // "Sofie-Marie" was cut to "Sofie…" under her face, to be tapped when she was right.
     const name = rule('src/games/koretur/Quiz.css', '.quiz-nearest-name');
@@ -583,23 +630,84 @@ describe('a large family on the start screen', () => {
 });
 
 describe('the first form on the start screen', () => {
-  it('fills the screen over "Gem", so its colours always peek out over the fade', () => {
+  it('fills the screen over "Gem", its colours whole over the fade and "Billede" fading into it', () => {
     // On 375 × 667 installed only the name showed, the fade over its field's border, nothing
-    // of the colours, and on 375 × 812 the fade cut through "Billede".
+    // of the colours, and on 375 × 812 the fade cut through "Billede"; then the colours' lower
+    // half lay in the fade on every phone, each colour fading to the page's; then nothing under
+    // the colours said more of the form lay below, and the gap over "Billede" was twice the
+    // form's others.
     const fold = rule('src/routes/Start.css', '.profile-fold:has(.start-fan)');
     expect(declared(fold, 'display')).toBe('flex');
-    // The fold's foot, the colours' foot, lies half the colours over the fade on "Gem": the
-    // screen less "Gem" (its button and space round it) and the fade, and half a colour.
+    // The fold's foot, the colours' foot, lies the form's gap and a step over the fade on "Gem":
+    // the screen and the page's foot padding under "Gem", less "Gem" (its button and space
+    // round it), the fade, the gap and the step; so "Billede", the gap under the colours, begins
+    // a step over the fade, its letters fading into it, never under "Gem".
     const height = (declared(fold, 'min-height') as string).replace(/\s+/g, ' ');
     expect(height).toBe(
-      'calc( var(--play-height) - 2 * var(--space-3) - var(--touch-lg) - var(--more-fade) + var(--touch) / 2 )',
+      'calc( var(--play-height) + var(--space-6) - 2 * var(--space-3) - var(--touch-lg) - var(--more-fade) - var(--space-5) - var(--space-2) )',
+    );
+    expect(
+      declared(
+        rule('src/routes/Start.css', '.family:has(.profile-fold .start-fan)'),
+        'padding-top',
+      ),
+    ).toBe('0');
+    expect(declared(rule('src/family/family.css', '.picture-picker'), 'margin-top')).toBe(
+      'var(--space-5)',
+    );
+    expect(rule('src/routes/Start.css', '.profile-fold:has(.start-fan) + .picture-picker')).toBe(
+      '',
     );
     expect(declared(rule('src/app.css', '.play-start'), 'padding')).toBe(
       'var(--space-3) 0 calc(var(--safe-bottom) + var(--space-3))',
     );
-    expect(declared(rule('src/family/family.css', '.profile-color'), 'height')).toBe(
-      'var(--touch)',
+    expect(declared(rule('src/routes/Start.css', '.profile-fold .start-fan'), 'min-height')).toBe(
+      'calc(var(--start-fan-room) * 0.4)',
     );
+  });
+
+  it('draws a small hand as a smaller picture of the same cards, never squashed', () => {
+    // At three tenths of its room on 375 × 667 the cards were 14 px across round 32 px emblems,
+    // their frame turned inside out: pills with the emblems spilling past their edges.
+    const start = 'src/routes/Start.css';
+    const card = rule(start, '.start-card');
+    expect(declared(card, 'aspect-ratio')).toBe('7 / 12');
+    expect(declared(card, 'outline-offset')).toBe(
+      'calc(-1 * min(6px, var(--start-card-width) * 0.1))',
+    );
+    expect(declared(card, 'border-radius')).toBe(
+      'min(var(--radius-sm), var(--start-card-width) * 0.17)',
+    );
+    const emblem = rule(start, '.start-card-icon svg');
+    expect(declared(emblem, 'width')).toBe('min(32px, var(--start-card-width) * 0.55)');
+    expect(declared(emblem, 'height')).toBe('min(32px, var(--start-card-width) * 0.55)');
+    // A full-size card, 74 px across, keeps its 32 px emblem and 12 px corners.
+    expect(Math.min(32, 74 * 0.55)).toBe(32);
+    expect(Math.min(tokens.get('--radius-sm') as number, 74 * 0.17)).toBe(
+      tokens.get('--radius-sm'),
+    );
+    // The least hand over the form: its cards 23 px across, an emblem of 13 px inside a frame
+    // 2 px in.
+    const room = (74 * 12) / 7 + (tokens.get('--space-5') as number);
+    const width = ((room * 0.4 - (tokens.get('--space-5') as number)) * 7) / 12;
+    expect(width).toBeGreaterThan(22);
+    expect(width * 0.55 + 2 * width * 0.1).toBeLessThan(width);
+  });
+
+  it('shows five pictures and most of the sixth on every phone, so more plainly lie past it', () => {
+    // On a 360 px phone five whole faces showed and a sliver of the sixth, all of it in the fade.
+    const row = rule('src/family/family.css', '.picture-row');
+    expect(declared(row, '--picture-option')).toBe(
+      'max(var(--touch), (100cqi - 6px - 5 * var(--space-2)) / 5.75)',
+    );
+    expect(rule('src/family/family.css', '.picture-picker')).toContain(
+      'container-type: inline-size',
+    );
+    // 328 px wide on a 360 px phone: 49 px each, three quarters of the sixth in sight, 9 px of
+    // it before the fade.
+    const size = (328 - 6 - 5 * 8) / 5.75;
+    expect(size).toBeGreaterThanOrEqual(44);
+    expect(328 - 6 - 5 * (size + 8) - 28).toBeGreaterThan(8);
   });
 });
 
@@ -628,6 +736,19 @@ describe('Meyer’s crowded strip', () => {
       tokens.get('--text-least') as number,
     );
     expect(declared(count, 'color')).toBe('var(--bg)');
+    // The "6" spilled over the heart's lobes, the icon's heart a quarter smaller than its box.
+    expect(declared(rule(css, '.meyer-count .icon'), 'scale')).toBe('1.55');
+  });
+
+  it('paints the lives over the heart, never under it', () => {
+    // Scaled, the heart is painted in a layer of its own over whatever in its box is not placed,
+    // and the "6" vanished under it on every phone.
+    const heart = rule(css, '.meyer-count .icon');
+    const transformed = ['scale', 'transform', 'rotate', 'translate'].some(
+      (property) => declared(heart, property) !== null,
+    );
+    expect(transformed).toBe(true);
+    expect(declared(rule(css, '.meyer-count span'), 'position')).toBe('relative');
   });
 
   it('keeps the heart and the cup beside the face, over its rim only', () => {
@@ -757,6 +878,37 @@ describe('a setup’s pinned start', () => {
     expect(declared(fade, 'animation-range')).toBe('calc(100% - var(--more-fade)) 100%');
     expect(app).toMatch(
       /@keyframes more-below \{\s+from \{\s+opacity: 1;\s+\}\s+to \{\s+opacity: 0;/,
+    );
+  });
+
+  it('keeps a sliver cut at its edge out of sight, an arrowhead in the fade saying more lies below', () => {
+    // On 375 × 667 only the tops of the sixth player's name showed over the start, and where
+    // nothing showed in the fade, an empty band said nothing of the options below.
+    const supported = app.slice(app.indexOf('@supports (animation-timeline: scroll())'));
+    const block = supported.slice(0, supported.indexOf('\n}\n'));
+    const fade = block.slice(block.indexOf('.play-start::before {'));
+    expect(declared(fade, 'background')).toBe(
+      'linear-gradient(to bottom, transparent, var(--bg) 70%)',
+    );
+    const more = block.slice(block.indexOf('.play-start-more {'));
+    expect(declared(more, 'height')).toBe('calc(var(--more-fade) * 0.3)');
+    expect(declared(more, 'bottom')).toBe('100%');
+    expect(declared(more, 'animation-timeline')).toBe('scroll(root block)');
+    expect(declared(more, 'animation-range')).toBe('calc(100% - var(--more-fade)) 100%');
+    // A browser that cannot follow the scroll shows no arrowhead, as it shows no fade.
+    expect(declared(rule('src/app.css', '.play-start-more'), 'display')).toBe('none');
+  });
+
+  it('shows a setup’s heading only whole, its foot at most in the fade’s upper half', () => {
+    // Hidden while any of it lay in the fade, the next card's top showed headless on an iPhone
+    // 15 installed.
+    const heading = readFileSync('src/ui/TurnTable.css', 'utf8');
+    const at = heading.indexOf('@supports (animation-timeline: view())');
+    const timeline = (
+      declared(heading.slice(at, heading.indexOf('\n}\n', at)), 'animation-timeline') as string
+    ).replace(/\s+/g, ' ');
+    expect(timeline).toBe(
+      'view( block 0px calc(2 * var(--space-3) + var(--touch-lg) + var(--safe-bottom) + var(--more-fade) / 2) )',
     );
   });
 
