@@ -172,6 +172,12 @@ export const forestPlaces = {
 const tree = (part: Cut, x: number, y: number) => at('nature', part, x, y);
 
 /**
+ * A flower low in the grass, standing at its own top, so whoever stands on or just behind it is
+ * drawn over it, never half hidden behind a daisy.
+ */
+const low = (part: Cut, x: number, y: number) => ({ ...tree(part, x, y), foot: y });
+
+/**
  * The forest's map from the road to the hollow tree, from the bottom up, on grass, darker in
  * the thicket: the meadow at the forest's edge with its flowers, the pond with its reeds, the
  * dark thicket of pines, and the hollow tree at the top, with the dark hole at its foot; trees
@@ -208,11 +214,11 @@ export const forestMap: LandMap = {
     tree(natureCuts.lightTrees, -46, 300),
     tree(natureCuts.lightTrees, 136, 372),
     tree(natureCuts.sunflower, 8, 352),
-    tree(natureCuts.daisy, 30, 376),
-    tree(natureCuts.daisy, 106, 360),
+    low(natureCuts.daisy, 30, 376),
+    low(natureCuts.daisy, 106, 360),
     tree(natureCuts.tall, 146, 340),
-    tree(natureCuts.daisy, 116, 400),
-    tree(natureCuts.daisy, 18, 404),
+    low(natureCuts.daisy, 116, 400),
+    low(natureCuts.daisy, 18, 404),
     tree(natureCuts.sunflower, 100, 312),
     tree(natureCuts.tall, 38, 334),
   ],

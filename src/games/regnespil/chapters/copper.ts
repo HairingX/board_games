@@ -27,7 +27,7 @@ export const copperChapter: Chapter = {
   closing: 'fallen',
   teaser: dogTeaser(dogs.silver),
   // Down the hole at the hollow tree's roots.
-  deed: { image: treePit, scale: 3 },
+  deed: { image: treePit, scale: 4 },
   steps: {
     hund: {
       kind: 'boss',

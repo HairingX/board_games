@@ -21,6 +21,7 @@ import type { Verdict } from './tasks';
 import { jarPicture } from './tunnel';
 import { wards, type Ward } from './wards';
 import { weapons } from './weapons';
+import mapPaper from './drawn/map-paper.png';
 import rocket from './rocket.png';
 
 /*
@@ -66,7 +67,7 @@ export interface Cutting {
  * A picture the game itself draws, not one of the pack's, each saying its rule on its own: the
  * right one of three answers picked and the monster losing a life; the three answers in their
  * colours; a piece of the map, the leader's pin on a road of white dots to the gold marker over
- * a monster, and the same small for the tab; a monster beaten and its coins, large; the players
+ * a monster; a monster beaten and its coins, large; the players
  * numbered in turn; the pips over the map, the combo's weapons, coins piling up, the big button
  * with a coin; the fuse's cord with its flame burning towards the rocket; a level one easier,
  * an empty belt, and the spark the heroes catch.
@@ -75,7 +76,6 @@ export type Drawn =
   | 'solve'
   | 'verdicts'
   | 'road'
-  | 'marker'
   | 'coins'
   | 'turns'
   | 'pips'
@@ -338,7 +338,9 @@ export const cards: Readonly<Record<Section, readonly Card[]>> = {
 /** Each section's tab: its picture. */
 export const tabs: Readonly<Record<Section, Art>> = {
   fight: image(faces.slime),
-  map: { drawn: 'marker' },
+  // A folded paper map with a dotted road to a red cross, our own, as a child draws a treasure
+  // map: the leader under their pin read as the player, and a piece of the map as a green box.
+  map: image(mapPaper, 2),
   treasures: chestArt,
   crystals: rockArt,
   shop: image(shopPicture, 2),

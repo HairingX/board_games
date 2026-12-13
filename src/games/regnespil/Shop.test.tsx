@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs';
+import { inflateSync } from 'node:zlib';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { useState } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -130,9 +131,9 @@ describe('Shop', () => {
     expect(ware('Hest').querySelector('img')).toBeNull();
     expect(horse).toHaveStyle({ width: '57.5px', height: '45px', backgroundSize: '115px 45px' });
     expect(horse?.style.backgroundImage).toContain('pet-hest');
-    // The panda faces us: the first of its sheet's sixteen frames, black and white.
+    // The panda from the side, on all fours, as the horse: its first frame of two.
     const panda = ware('Panda').querySelector<HTMLElement>('.rs-pet-still');
-    expect(panda).toHaveStyle({ width: '56px', height: '56px', backgroundSize: '224px 224px' });
+    expect(panda).toHaveStyle({ width: '55px', height: '42.5px', backgroundSize: '110px 42.5px' });
     expect(panda?.style.backgroundImage).toContain('pet-panda');
     // On a phone of one pixel to the CSS px, as many whole ones as fit.
     const { container } = render(<PetStill pet="æsel" ratio={1} />);
@@ -472,5 +473,35 @@ describe('the pedlar’s shop on a phone of 375 by 667', () => {
     expect(Number(low?.[1])).toBeLessThanOrEqual(759);
     expect(low?.[2]).toContain('grid-template-columns: auto auto;');
     expect(low?.[2]).toContain('button.rs-shopper {');
+  });
+
+  it('gives the shoppers’ names room inside their cut for Andika’s descenders', () => {
+    // The low layout sets the shoppers' line at 1.1; Andika's glyphs' box, from its font file's
+    // metrics, reaches past it above and below, and a name cut there lost its g, j, p and y.
+    const font = readFileSync('node_modules/@fontsource/andika/files/andika-latin-700-normal.woff');
+    const tables = new Map<string, Buffer>();
+    for (let index = 0; index < font.readUInt16BE(12); index += 1) {
+      const at = 44 + index * 20;
+      const offset = font.readUInt32BE(at + 4);
+      const packed = font.readUInt32BE(at + 8);
+      const raw = font.subarray(offset, offset + packed);
+      tables.set(
+        font.toString('ascii', at, at + 4),
+        packed < font.readUInt32BE(at + 12) ? inflateSync(raw) : raw,
+      );
+    }
+    const em = (tables.get('head') as Buffer).readUInt16BE(18);
+    const hhea = tables.get('hhea') as Buffer;
+    const box = (hhea.readInt16BE(4) - hhea.readInt16BE(6)) / em;
+    const css = readFileSync('src/games/regnespil/regnespil.css', 'utf8');
+    const tight = Number(/button\.rs-shopper \{[^}]*line-height: ([\d.]+);/.exec(css)?.[1]);
+    const tokens = readFileSync('src/app.css', 'utf8');
+    const overhang = Number(/--pixel-line-overhang: ([\d.]+)em;/.exec(tokens)?.[1]);
+    expect(overhang).toBeGreaterThanOrEqual((box - tight) / 2);
+    // Inside the cut, and taken back outside it, so the shopper is no taller.
+    const name = /\.rs-shopper-name \{[^}]*\}/.exec(css)?.[0];
+    expect(name).toContain('padding-block: var(--pixel-line-overhang);');
+    expect(name).toContain('margin-block: calc(-1 * var(--pixel-line-overhang));');
+    expect(name).toContain('overflow: hidden;');
   });
 });

@@ -30,7 +30,7 @@ export const silverChapter: Chapter = {
   closing: 'flooded',
   teaser: dogTeaser(dogs.gold),
   // The silver dog's stick, out of the mill wheel.
-  deed: { image: twig, scale: 4 },
+  deed: { image: twig, scale: 5 },
   steps: {
     gang: { kind: 'fight', foe: 'bat', toughness: 1, x: 72, y: 388, next: ['rødder'] },
     rødder: {
