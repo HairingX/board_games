@@ -34,7 +34,7 @@ export const touch = 44;
 /**
  * The lane's head (shorter when compact), the rule above a lane, the advantage pills beside the
  * dice, side by side, each a finger's room high and as wide as its arrow's word, with the space
- * between and before them (Dice.css, `.dice-edges`), and the total after them. A compact head
+ * between and before them (Dice.css, `.dice-edges`), and the total in its column after them. A compact head
  * keeps half a finger's room above and below it, free of the dice, as its words and its "Slå"
  * reach `touch`.
  */
@@ -44,9 +44,10 @@ const headRoom = (touch - compactHead) / 2;
 const laneRule = 5;
 /** The space under a compact lane: with the rule, the next head's half a finger above it. */
 const laneFoot = headRoom - laneRule;
-export const pillWide = 54;
+export const pillWide = 58;
 const pillsWide = 2 * pillWide + 4 + 8;
-const totalWide = 72;
+/** The total's column, under the lane's "Slå" and as wide (Dice.css, `--lane-roll`). */
+export const totalWide = 68;
 /** The two pills in a row under one group's dice, and the space above them. */
 const pillsRow = touch + 12;
 /** One group's dice keep their usual largest size up to a tray this high, and grow above it. */
@@ -102,7 +103,7 @@ function lanes(
   height: number,
   compact: boolean,
 ): Layout & { fits: boolean } {
-  const available = width - 8 - (compact ? 76 : totalWide);
+  const available = width - 8 - (compact ? totalWide + 8 : totalWide);
   /** How many dice each lane's row holds at a size, by the width. */
   const rowsAt = (die: number, gap: number) =>
     groups.map((g) =>
@@ -198,20 +199,31 @@ export function layout(groups: readonly Group[], width: number, height: number):
 /** How far the row of sets' chips fades at an edge, where more chips lie past it. */
 export const chipsFade = 24;
 
+/** A chip by where it starts and ends in the row. */
+interface Span {
+  start: number;
+  end: number;
+}
+
 /**
  * Where the row of sets' chips, this wide, is scrolled to so the chosen one is in view: not at
- * all where it lies whole before the fade at the right; else as little as brings its end before
- * that fade, the chip before it in part under the fade at the left, never so far that its own
- * start goes under that fade, as where it is wider than the room between them. Each chip by
- * where it starts and ends in the row. Past the row's end, the browser keeps it at its end,
- * where nothing follows to fade under and the chosen one lies whole.
+ * all where it lies whole before the fade at the right; else with its start just past the fade
+ * at the left, where the row snaps a chip (Dice.css, `scroll-padding-inline`), so the chip before
+ * it shows only its end under that fade, never its words cut ("20" of "Én d20").
  */
-export function chipsFrom(
-  chips: readonly { start: number; end: number }[],
-  chosen: number,
-  width: number,
-): number {
-  const target = chips[chosen] as { start: number; end: number };
+export function chipsFrom(chips: readonly Span[], chosen: number, width: number): number {
+  const target = chips[chosen] as Span;
   if (target.end <= width - chipsFade) return 0;
-  return Math.max(0, Math.min(target.end - (width - chipsFade), target.start - chipsFade));
+  return Math.max(0, target.start - chipsFade);
+}
+
+/**
+ * The room kept after the last chip of a row that scrolls, so the last chip, too, can lie just
+ * past the fade at the left, and the chip before it is never cut through its words; none in a
+ * row whose chips all lie in sight.
+ */
+export function chipsRoom(chips: readonly Span[], width: number): number {
+  const last = chips[chips.length - 1] as Span;
+  if (last.end <= width) return 0;
+  return Math.max(0, width - chipsFade - (last.end - last.start));
 }

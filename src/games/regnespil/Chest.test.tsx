@@ -20,7 +20,8 @@ import { clearingSheets } from './clearing';
 import { monsters } from './monsters';
 import { crystalArt } from './map';
 import bubble from './drawn/bubble-small.png';
-import rush from './drawn/rush.png';
+import { handPixels } from './Hand';
+import { outlined, pixelIcons } from './PixelIcon';
 
 beforeEach(() => {
   vi.useFakeTimers();
@@ -403,6 +404,13 @@ describe('Chest', () => {
     );
     expect(container).toHaveTextContent('+1');
     expect(container.querySelector('img[src*="counter-club"]')).not.toBeNull();
+    // The amulet in one picture: the won fight's flag, and the hero beside it, facing it, with a
+    // heart back at their head; no arrow between.
+    const amulet = container.querySelector('.rs-story') as HTMLElement;
+    expect(amulet.querySelector('[data-icon="to"]')).toBeNull();
+    expect(amulet.querySelector('.rs-shows-flag + .rs-shows-mended .rs-shows-hero')).toHaveStyle({
+      backgroundPosition: `${String(-3 * 16 * storyScale.figure)}px 0`,
+    });
   });
 
   it('flies a picture with no place seen over the chest from the chest itself', () => {
@@ -465,25 +473,26 @@ describe('Chest', () => {
     expect(/\.rs-shows-foe \{[^}]*\}/.exec(css)?.[0]).toMatch(/width: (3[2-9]|[4-9]\d)px;/);
   });
 
-  it('shows the red crystal as when it comes: down to one heart, then the hearts filled', () => {
+  it('shows the red crystal as the chooser’s hero given two hearts back, in one picture', () => {
     const { container } = render(<CrystalShows crystal="rescue" weapon="kølle" hero="Knight" />);
-    // One heart left, the arrow, and three: never a heart and a heart alike, nor a row of hearts
-    // cut at both ends.
+    // Their hero, with one heart whole beside them and "+2": never one heart, an arrow and
+    // three, an equation a child must add up.
+    const mended = container.querySelector('.rs-shows-mended');
+    expect(mended?.querySelector('.rs-shows-hero')).not.toBeNull();
+    expect(mended?.querySelector('.rs-shows-count')).toHaveTextContent('+2');
+    expect(container.querySelector('[data-icon="to"]')).toBeNull();
     const rows = Array.from(container.querySelectorAll('.rs-shows-hearts'), (row) =>
       Array.from(row.querySelectorAll('.fight-heart'), (heart) => heart.getAttribute('data-fill')),
     );
-    expect(rows).toEqual([['2'], ['2', '2', '2']]);
+    expect(rows).toEqual([['2']]);
     // Each heart shown whole, at its own size and full, whatever the fight's hearts are drawn at.
     const css = readFileSync('src/games/regnespil/regnespil.css', 'utf8');
     expect(css).toMatch(
       /\.rs-shows-hearts \.fight-heart\[data-fill='2'\] \{\s*background-position: calc\(var\(--heart\) \* -4\) 0;/,
     );
-    expect(
-      container.querySelector('.rs-shows-hearts + [data-icon="to"] + .rs-shows-hearts'),
-    ).not.toBeNull();
   });
 
-  it('shows the purple crystal as the warded monster ahead, its ward large, then lessened', () => {
+  it('shows the purple crystal as the warded monster ahead, its ward breaking, in one picture', () => {
     const { container } = render(
       <>
         <span data-testid="wheel">
@@ -497,36 +506,39 @@ describe('Chest', () => {
         </span>
       </>,
     );
-    // The silver dog standing, three times its size, as a hooded face read; then its mill wheel
-    // with the stick in its spokes, large, an arrow, and the wheel a notch on, its stick coming
-    // loose, tilted out past its rim: never a small bare wheel, which read as a cobweb, nor a
-    // count, nor a stick only turned a notch, which looked the same.
+    // The silver dog standing, three times its size, as a hooded face read; then its mill wheel,
+    // large, a notch on, its stick flying free of it with the white star where it broke out:
+    // never the wheel before and after side by side, which looked the same, nor a count.
     const wheel = screen.getByTestId('wheel');
     expect(wheel.querySelector('.rs-shows-figure')?.getAttribute('style')).toContain(
       clearingSheets.silverDog,
     );
     expect(wheel.querySelector('.rs-shows-figure')).toHaveStyle({ width: '54px', height: '48px' });
-    const cuts = Array.from(wheel.querySelectorAll('.rs-art'), (art) => art.getAttribute('style'));
-    expect(cuts).toHaveLength(2);
-    expect(cuts[0]).toContain(clearingSheets.wheel);
+    expect(wheel.querySelectorAll('.rs-shows-ward')).toHaveLength(1);
+    expect(wheel.querySelector('[data-icon="to"]')).toBeNull();
+    expect(wheel.querySelector('.rs-shows-ward > .rs-art')?.getAttribute('style')).toContain(
+      clearingSheets.wheel,
+    );
     // At one and a half times its size on a phone of two pixels to the CSS px: three of them.
-    expect(wheel.querySelector('.rs-art')).toHaveStyle({ width: '60px', height: '45px' });
-    const sticks = Array.from(wheel.querySelectorAll<HTMLElement>('.rs-shows-stuck'));
-    expect(sticks.map((stick) => stick.getAttribute('src'))).toEqual([
-      clearingSheets.twigLit,
-      clearingSheets.twigLit,
-    ]);
-    expect(sticks.map((stick) => stick.style.rotate)).toEqual(['0deg', '-45deg']);
-    // Twice the wheel's own stick, so stuck and loose are seen at a glance.
-    expect(sticks[0]).toHaveStyle({ width: '48px', height: '36px' });
-    expect(
-      wheel.querySelector('.rs-shows-ward + [data-icon="to"] + .rs-shows-ward'),
-    ).not.toBeNull();
+    expect(wheel.querySelector('.rs-shows-ward > .rs-art')).toHaveStyle({
+      width: '60px',
+      height: '45px',
+    });
+    const stick = wheel.querySelector<HTMLElement>('.rs-shows-stuck');
+    expect(stick).toHaveAttribute('src', clearingSheets.twigLit);
+    expect(stick?.style.rotate).toBe('-45deg');
+    // Twice the wheel's own stick, wholly past the wheel's rim.
+    expect(stick).toHaveStyle({ width: '48px', height: '36px' });
+    expect(parseFloat(stick?.style.left ?? '0')).toBeGreaterThanOrEqual(60 - 9);
+    expect(wheel.querySelector('.rs-shows-burst .rs-art')?.getAttribute('style')).toContain(
+      clearingSheets.impact,
+    );
     expect(wheel).not.toHaveTextContent('−1');
-    // The gold dog's lanterns: one out, and then burning, twice their size, filling the story.
+    // The gold dog's lanterns: one burning, twice its size, filling the story.
     const lanterns = screen.getByTestId('lights').querySelectorAll('.rs-art');
-    expect(lanterns).toHaveLength(2);
+    expect(lanterns).toHaveLength(1);
     expect(lanterns[0]).toHaveStyle({ width: '32px', height: '48px' });
+    expect(screen.getByTestId('lights').querySelector('.rs-shows-burst')).toBeNull();
     // With no monster known, the giant slime's face and its dome of goo, never the heroes' shield.
     const none = screen.getByTestId('none');
     expect(none.querySelector('img')).toHaveAttribute('src', monsters.giantSlime.face.calm);
@@ -556,17 +568,16 @@ describe('Chest', () => {
     expect(stopped?.querySelector('.rs-shows-hero')).toHaveStyle({
       backgroundPosition: `${String(-2 * 16 * storyScale.figure)}px 0`,
     });
-    // The slime lunging at them, speed lines behind it, never a blob of goo flying, which read
-    // as the slime throwing a jewel at the dog.
-    const rushing = container.querySelector('.rs-shows-rush');
-    expect(
-      Array.from(rushing?.querySelectorAll('img') ?? [], (img) => img.getAttribute('src')),
-    ).toEqual([rush, monsters.slime.face.enraged]);
-    expect(container.querySelector('.rs-shows-rush + .rs-shows-stopped')).not.toBeNull();
+    // The cross slime whose blow it is, in one picture with them, never a blob of goo flying,
+    // which read as the slime throwing a jewel at the dog, nor speed lines to read.
+    expect(container.querySelector('.rs-shows-foe + .rs-shows-stopped')).toHaveAttribute(
+      'data-by',
+      'dog',
+    );
     expect(container.innerHTML).not.toContain(clearingSheets.goo);
   });
 
-  it('shows the ring and the power crystal by the right answers that bring the power stroke', () => {
+  it('shows the ring and the power crystal by the power stroke itself, in one picture', () => {
     const { container } = render(
       <>
         <span data-testid="ring">
@@ -580,15 +591,18 @@ describe('Chest', () => {
         </span>
       </>,
     );
-    // Two right in a row for the ring, one for the crystal, then the arrow to the stroke; never
-    // the weapon twice, which read as a pair of drumsticks.
-    const ring = screen.getByTestId('ring');
-    expect(ring.querySelectorAll('[data-icon="right"]')).toHaveLength(2);
-    expect(ring.querySelectorAll('[data-icon="to"]')).toHaveLength(1);
-    expect(ring.querySelectorAll('img[src*="counter-club"]')).toHaveLength(1);
-    const power = screen.getByTestId('power');
-    expect(power.querySelectorAll('[data-icon="right"]')).toHaveLength(1);
-    expect(power.querySelector('[data-icon="to"]')).not.toBeNull();
+    // The chooser's weapon striking the cross slime, the two big cuts crossing over it, and the
+    // two lives it takes: never the right answers and an arrow before it, an equation a child
+    // of five could not read, nor the weapon twice, which read as a pair of drumsticks.
+    for (const id of ['ring', 'power']) {
+      const story = screen.getByTestId(id);
+      expect(story.querySelector('[data-icon]')).toBeNull();
+      expect(story.querySelectorAll('img[src*="counter-club"]')).toHaveLength(1);
+      expect(story.querySelector('.rs-shows-struck .rs-art')?.getAttribute('style')).toContain(
+        clearingSheets.cross,
+      );
+      expect(story).toHaveTextContent('−2');
+    }
     // The charm: a monster's blow, the white star where it meets the pale bubble round the
     // chooser's own hero, standing whole in it facing the blow, as the green crystal shows the
     // dog in front of them; never the hero's face in a ring, which read as a coin, nor the
@@ -596,7 +610,7 @@ describe('Chest', () => {
     const charm = Array.from(screen.getByTestId('charm').querySelectorAll('img'), (img) =>
       img.getAttribute('src'),
     );
-    expect(charm).toEqual([rush, monsters.slime.face.enraged, bubble]);
+    expect(charm).toEqual([monsters.slime.face.enraged, bubble]);
     const stopped = screen.getByTestId('charm').querySelector('.rs-shows-stopped');
     expect(stopped).toHaveAttribute('data-by', 'bubble');
     expect(stopped?.querySelector('.rs-art')?.getAttribute('style')).toContain(
@@ -606,11 +620,10 @@ describe('Chest', () => {
     expect(standing).toHaveStyle({ width: '32px', height: '32px' });
     expect(standing?.getAttribute('style')).toContain(heroSheets.Knight);
     expect(stopped?.querySelector('.rs-shows-guarded > img')).toHaveAttribute('src', bubble);
-    // The slime itself lunges at them, speed lines behind it, never an arrow, which read as the
-    // slime turning into the hero, nor a blob of goo flying, which read as a jewel thrown.
+    // The slime itself, in one picture with them, never an arrow, which read as the slime
+    // turning into the hero, nor a blob of goo flying, which read as a jewel thrown.
     const charmStory = screen.getByTestId('charm');
     expect(charmStory.querySelector('[data-icon="to"]')).toBeNull();
-    expect(charmStory.querySelector('.rs-shows-rush > img')).toHaveAttribute('src', rush);
     expect(charmStory.innerHTML).not.toContain(clearingSheets.goo);
     expect(container.querySelector(`img[src="${treasurePictures.guardCharm}"]`)).toBeNull();
   });
@@ -652,6 +665,16 @@ describe('Chest', () => {
       lands.deep.frame,
     );
     expect(container.querySelector('.rs-chest-stage > .rs-chest-hand')).not.toBeNull();
+    // Its fingertip, the middle of the hand's top two pixels, at the chest's middle, never small
+    // at its corner.
+    const handCss = /\n\.rs-chest-hand \{[^}]*\}/.exec(
+      readFileSync('src/games/regnespil/regnespil.css', 'utf8'),
+    )?.[0];
+    expect(handCss).toContain('left: calc(50% - var(--hand-px) * 5);');
+    expect(handCss).toContain('top: 50%;');
+    expect(handCss).toContain('--hand-px: 4px;');
+    const [tip] = handPixels;
+    expect((tip.indexOf('o') + tip.lastIndexOf('o') + 1) / 2).toBe(5);
     await tapOpen('Åbn kisten');
     expect(onOpen).toHaveBeenCalledOnce();
     expect(container.querySelector('.rs-chest-hand')).toBeNull();
@@ -676,6 +699,12 @@ describe('Chest', () => {
     );
     // Its ground the same shape there as by the heading, so it glides there whole.
     expect(css).not.toContain('.rs-chest-source .rs-chest-ground {');
+    // A patch of the ground with stepped edges and the shadow cast on it, never a smooth ring
+    // outlined in ink, which read as a rug or a plate.
+    const ground = /\n\.rs-chest-ground \{[^}]*\}/.exec(css)?.[0] ?? '';
+    expect(ground).not.toContain('border');
+    expect(ground).toContain('clip-path: polygon(');
+    expect(ground).toContain('var(--pixel-shade)');
   });
 
   it('lets three treasures rise one by one, each seen, and hover only a moment', () => {
@@ -702,24 +731,35 @@ describe('Chest', () => {
     expect(container.querySelector('.rs-choose-hand')).toBeNull();
   });
 
-  it("points the hand up at each row's picture in turn, from its foot, never between two rows", () => {
+  it("points the hand at each row's picture's middle in turn, at its full size, never between two rows", () => {
     const css = readFileSync('src/games/regnespil/regnespil.css', 'utf8');
-    // Its fingertip at the foot of its own row's picture, under its middle, so it never covers
-    // the picture it points at, as on its middle it did; never sweeping over all the rows,
+    // Its fingertip on its own row's picture's middle, at the hand's own size, never small at
+    // the picture's foot, where it covered the row's name; never sweeping over all the rows,
     // which stood between two rows and over a picture on its way.
     const hand = /\.rs-choose-hand \{[^}]*\}/.exec(css)?.[0] ?? '';
-    expect(hand).toContain('left: calc(3px + var(--space-3) + var(--picture-side) / 2');
-    expect(hand.replace(/\s+/g, ' ')).toContain(
-      'max(var(--picture-side), var(--pixel-story)) / 2 + var(--picture-side) / 2',
+    expect(hand).not.toContain('--hand-px:');
+    expect(hand).toContain(
+      'left: calc(3px + var(--space-3) + var(--picture-side) / 2 - var(--hand-px) * 5);',
+    );
+    expect(hand).toContain(
+      'top: calc(3px + var(--space-1) + max(var(--picture-side), var(--pixel-story)) / 2);',
     );
     // The tick on the one picked inside its ring, never across its border.
     const tick = /\.rs-choice-tick \{[^}]*\}/.exec(css)?.[0] ?? '';
     expect(tick).toContain('top: var(--space-1);');
     expect(tick).not.toContain('* -1');
-    // A row's words and story come only once the pictures have landed, so none flies over a word.
+    // A row comes whole, picture, story and words at once, only as the pictures land, so none
+    // flies over a word and no row is ever seen empty or without its picture.
     expect(css).toContain(
-      ".rs-choose[data-rising='true'] :is(.rs-choice-words, .rs-choice-shows) {\n    animation: rs-fade calc(var(--chest-fly) * 0.3) ease var(--chest-fly) backwards;",
+      ".rs-choose[data-rising='true'] .rs-choices li {\n    animation: rs-fade calc(var(--chest-landed) - var(--chest-fly)) ease var(--chest-fly) backwards;",
     );
+    expect(css).not.toContain(':is(.rs-choice-words, .rs-choice-shows)');
+    expect(css).not.toMatch(/data-rising='true'\] \.rs-choice-picture \{/);
+    // Each picture flown stays where it landed until its row is whole under it.
+    expect(/\.rs-flight \{\n {4}animation:[^}]*\}/.exec(css)?.[0]).toContain(
+      'rs-gone 1ms var(--chest-landed) forwards',
+    );
+    expect(/@keyframes rs-flight \{[\s\S]*?\n\}/.exec(css)?.[0]).not.toContain('opacity');
     expect(css).not.toContain('rs-hand-rows');
     // Each row's hand shown in its turn, moving at once from one to the next, for each number of
     // rows the chooser offers.
@@ -733,10 +773,6 @@ describe('Chest', () => {
       expect(css).toContain(`@keyframes rs-hand-turn-${String(rows)} {`);
     expect(css).toContain(".rs-choices[data-picked='false'] .rs-choice-picture {");
     expect(/\.rs-choice \{[^}]*\}/.exec(css)?.[0]).toContain('inset 0 -4px 0 var(--pixel-shade)');
-    // Each row is whole as its picture lands, so a picture never vanishes on the way.
-    expect(css).toContain(
-      'animation: rs-fade calc(var(--chest-fly) * 0.4) ease calc(var(--chest-fly) * 0.6) backwards;',
-    );
     // The chest is at its place by the heading as the rows come, and the treasures fly over it,
     // so it never covers a treasure or a row's words.
     expect(/@keyframes rs-glide \{[\s\S]*?\n\}/.exec(css)?.[0]).toMatch(
@@ -925,6 +961,10 @@ describe('the chooser’s rows', () => {
       />,
     );
     await tapOpen('Åbn kisten');
+    // Its rows come whole as the pictures land, as long after they set out as the token says.
+    expect(
+      container.querySelector<HTMLElement>('.rs-chest')?.style.getPropertyValue('--chest-landed'),
+    ).toBe(`${String(motionTokens.chest.fly + motionTokens.chest.landed)}s`);
     expect(container.querySelector('.rs-choices')).toHaveAttribute('data-more', 'true');
     expect(container.querySelector('.rs-scroll .rs-more')).toBeInTheDocument();
     // The arrow stands in a strip of its own under the rows, never over a picture or a word.
@@ -932,6 +972,16 @@ describe('the chooser’s rows', () => {
     expect(/\.rs-scroll:has\(> \[data-more='true'\]\) \{[^}]*\}/.exec(css)?.[0]).toContain(
       'padding-bottom: var(--pixel-more-room);',
     );
+    // The strip as tall as the arrow, outline and all, and the room under and over it: never so
+    // low that the arrow reaches up over the rows' last pictures.
+    const arrow = /\n\.rs-more \{[^}]*\}/.exec(css)?.[0] ?? '';
+    const cell = Number(/--pixel-icon-cell: (\d+)px;/.exec(arrow)?.[1]);
+    expect(arrow).toContain('bottom: var(--space-1);');
+    const tokens = readFileSync('src/app.css', 'utf8');
+    const room = Number(/--pixel-more-room: (\d+)px;/.exec(tokens)?.[1]);
+    const under = Number(/--space-1: (\d+)px;/.exec(tokens)?.[1]);
+    const tall = outlined(pixelIcons.more).height * cell;
+    expect(under + tall + under).toBeLessThanOrEqual(room);
     // It comes once the rows have landed, never over an empty panel.
     expect(/\.rs-choose\[data-rising='true'\] \.rs-more \{[^}]*\}/.exec(css)?.[0]).toContain(
       'var(--chest-fly)',

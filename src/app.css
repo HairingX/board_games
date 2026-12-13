@@ -321,11 +321,12 @@
   --pixel-quiet: #aaa39b;
   /*
    * How far the foot of a list that scrolls fades while more lies below it, and the strip under
-   * it the arrowhead pointing down then stands in (its four cells of 4 px and a little room), so
-   * the arrow never lies over what is in the list.
+   * it the arrowhead pointing down then stands in: its four rows and their outline, six cells of
+   * 4 px, a cell's room under it and one over it, so the arrow never lies over what is in the
+   * list (checked in `Chest.test.tsx`).
    */
   --pixel-more-fade: 28px;
-  --pixel-more-room: 24px;
+  --pixel-more-room: 32px;
   /* How far a page cut between whole lines fades, in the gap under the last line in sight. */
   --pixel-cut-fade: 6px;
   --pixel-attack: #ef6b33;

@@ -96,7 +96,45 @@ body:has(.update-toast-room) .start[data-going='true'] {
   margin-top: 0;
 }
 
+/*
+ * The first time, the welcome form under the hand: the hand, the words over the form, its name
+ * and its colours fill the screen over the pinned "Gem", the hand taking what they leave, so the
+ * colours' upper half always stands clear over the fade, plainly more of the form to come, and
+ * the fade never cuts through the name's field or a label, whatever the phone's height.
+ */
+.profile-fold:has(.start-fan) {
+  display: flex;
+  flex-direction: column;
+  min-height: calc(
+    var(--play-height) - 2 * var(--space-3) - var(--touch-lg) - var(--more-fade) + var(--touch) / 2
+  );
+}
+
+/* Its spaces a step closer than on the other start screens, so a low phone keeps a fair hand. */
+.profile-fold .start-hero {
+  flex: 1 1 auto;
+  justify-content: center;
+  margin-top: var(--space-2);
+}
+
+.profile-fold .start-fan {
+  margin-bottom: var(--space-2);
+}
+
+.profile-fold .family-question {
+  margin-top: var(--space-4);
+}
+
+.profile-fold .family-intro {
+  margin-bottom: var(--space-4);
+}
+
+.profile-fold .profile-colors {
+  margin-top: var(--space-3);
+}
+
 .family:has(> .family-grid) .start-fan,
+.profile-fold .start-fan,
 .start[data-going='true'] .start-fan {
   flex: 1 1 0;
   height: auto;

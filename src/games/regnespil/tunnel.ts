@@ -96,7 +96,7 @@ export const jarSpark = {
   left: 2,
 } as const;
 export const shelfArt = {
-  x: jarArt.x + jarArt.width * jarArt.size + 2,
+  x: 146,
   width: 12,
   height: 16,
   shows: 3,
@@ -123,8 +123,9 @@ export function jarSparkAt(index: number, count: number): { x: number; y: number
 }
 
 /**
- * Where the `index`th jar filled before stands, stacked from the jar's foot up beside it, in
- * the stage's pixels; the place over the last drawn is where the rest are counted.
+ * Where the `index`th jar filled before stands, stacked from the jar's foot up at the tunnel's
+ * right edge, beyond the party, in the stage's pixels; the place over the last drawn is where the
+ * rest are counted.
  */
 export const shelfAt = (index: number): { x: number; y: number } => ({
   x: shelfArt.x,
@@ -133,28 +134,52 @@ export const shelfAt = (index: number): { x: number; y: number } => ({
 
 /**
  * Where the party stands at the end, beside the jar, in the stage's pixels: every player's hero
- * side by side on the run, as close as the room right of the jar allows, in the middle of it,
- * and the copper dog in front of them; and where this game's sparks fly into the jar from: over
- * the heroes' heads, so a spark drawn large as it sets out never covers a hero.
+ * drawn twice their size (`partySize`), as the jar is, so they are never small beside it; the
+ * first two side by side in front, the others a step behind, a little over, so each face is seen
+ * over the heads in front, all between the jar and the jars filled before; the copper dog in front
+ * of them, at their feet; and where this game's sparks fly into the jar from: over the heroes'
+ * heads, so a spark drawn large as it sets out never covers a hero. Each place is a hero's frame
+ * as the stage draws it before it is enlarged about its feet.
  */
-const partyRoom = { from: shelfArt.x, to: 158, apart: 18 } as const;
+export const partySize = 2;
+const partyRows = {
+  front: { y: 86, xs: [92, 122] },
+  back: { y: 64, xs: [98, 126] },
+  one: 108,
+  middle: 108,
+} as const;
+/** How far in front of the front row's feet the dog's feet are, before the near wall's rocks. */
+const dogBefore = 8;
 /**
  * How far over the heroes' heads the sparks set out, in pixels: a spark in the jar, seven
  * pixels drawn twice the jar's size as it sets out, is 28 across, so its foot is still over them.
  */
 export const overHeads = 22;
 export function partyAt(count: number): {
-  heroes: readonly number[];
+  heroes: readonly { x: number; y: number }[];
   dog: { x: number; y: number };
   over: { x: number; y: number };
 } {
-  const span = tile + partyRoom.apart * (count - 1);
-  const first = partyRoom.from + Math.floor((partyRoom.to - partyRoom.from - span) / 2);
-  const middle = first + Math.floor(span / 2);
+  const { front, back } = partyRows;
+  const heroes =
+    count === 1
+      ? [{ x: partyRows.one, y: front.y }]
+      : Array.from({ length: count }, (_, index) =>
+          index < 2
+            ? { x: front.xs[index] as number, y: front.y }
+            : { x: count === 3 ? partyRows.middle : (back.xs[index - 2] as number), y: back.y },
+        );
+  // The top of the highest head as drawn, enlarged about the feet.
+  const top = (count > 2 ? back.y : front.y) + tile - tile * partySize;
+  const middle =
+    count === 1 ? partyRows.one + tile / 2 : Math.round((front.xs[0] + front.xs[1] + tile) / 2);
   return {
-    heroes: Array.from({ length: count }, (_, index) => first + partyRoom.apart * index),
-    dog: { x: middle - Math.floor(dogs.copper.big.width / 2), y: runY + tile + 4 },
-    over: { x: middle - 4, y: runY - overHeads },
+    heroes,
+    dog: {
+      x: middle - Math.floor(dogs.copper.big.width / 2),
+      y: front.y + tile - dogs.copper.big.height + dogBefore,
+    },
+    over: { x: middle - 4, y: top - overHeads },
   };
 }
 
@@ -222,8 +247,52 @@ const bodyFoot = rocketAt.y + rocketAt.height - (rocketAt.height - rocketBody) *
  */
 export const fuse = { from: 12, to: rocketAt.x + 4, y: 92, thick: 5, flame: 24 };
 
+/**
+ * How high the fireworks' middles are: as high as a firework twice its size stays wholly in the
+ * camera's close view at the end, in its frames that show, with room over it; they burst over
+ * the rocket's end of the tunnel, never over the hero watching from further back.
+ */
+export const high = 34;
+
+/**
+ * Where the rocket flies to, its top at the top of the stage, rising nearly straight up from its
+ * stick, so it is seen going up; where it bursts, round its middle there; and where the
+ * fireworks after it burst, each twice its size, so they are large and plain, their middles in
+ * the stage's pixels, each wholly on the stage.
+ */
+const flownTo = { x: 128, top: high - 24 } as const;
+const burstAt = { x: flownTo.x, y: high } as const;
+/** How many puffs of sparks the rocket leaves behind it as it rises. */
+const trail = 5;
+/** The fireworks, our own, in three colours. */
+export type Firework = 'burstGold' | 'burstPink' | 'burstBlue';
+// About the rocket's burst over the tunnel's right end, clear of the hero watching, so none goes
+// on behind the jar that stands in front at the left at the end.
+const bursts: readonly { sheet: Firework; x: number; y: number }[] = [
+  { sheet: 'burstPink', x: 122, y: high },
+  { sheet: 'burstBlue', x: 128, y: high },
+  { sheet: 'burstGold', x: 120, y: high + 2 },
+  { sheet: 'burstPink', x: 126, y: high + 1 },
+];
+/**
+ * What every burst reaches, drawn twice its 32 pixels about its middle: its left edge and its
+ * foot, the floor under it kept bare (`underBursts`).
+ */
+export const burstsReach = {
+  left: Math.min(burstAt.x, ...bursts.map((one) => one.x)) - 32,
+  foot: Math.max(burstAt.y, ...bursts.map((one) => one.y)) + 32,
+} as const;
+
 /** Whether a thing leaves the run clear: wholly behind it, or wholly before it, under the fuse. */
 const clear = (thing: Thing) => thing.y + thing.cut.height <= runY - 8 || thing.y >= fuse.y + 4;
+
+/**
+ * Whether a thing would stand on the floor under where the fireworks burst at the rocket's end of
+ * the tunnel: a rock or a crystal there, under a burst, read as something exploding on the
+ * ground, so the fireworks burst over bare floor and the wall, high over the hero watching.
+ */
+const underBursts = (thing: Thing) =>
+  thing.y >= 0 && thing.y < burstsReach.foot && thing.x + thing.cut.width > burstsReach.left;
 
 /**
  * Rocks along the tunnel's near wall, from the place's own rocks and crystal rocks, moved to its
@@ -242,7 +311,7 @@ const nearWall = (things: readonly Thing[]): readonly Thing[] => {
 export const stretches: readonly (readonly Thing[])[] = (['crystals', 'lake', 'cave'] as const).map(
   (place) => {
     const things = sceneries[place].things;
-    return [...things.filter(clear), ...nearWall(things)];
+    return [...things.filter((thing) => clear(thing) && !underBursts(thing)), ...nearWall(things)];
   },
 );
 
@@ -385,8 +454,8 @@ export function tunnel(view: TunnelView): Scene {
       ...(view.party && together
         ? view.party.map((hero, index) => ({
             sheet: hero,
-            x: together.heroes[index] as number,
-            y: runY,
+            ...(together.heroes[index] as { x: number; y: number }),
+            size: partySize,
             facing: 'down' as const,
             doing: 'standing' as const,
             ...view.staging.hero,
@@ -507,34 +576,6 @@ export function lit(
   };
 }
 
-/**
- * How high the fireworks' middles are: as high as a firework twice its size stays wholly in the
- * camera's close view at the end, in its frames that show, with room over it; they burst over
- * the rocket's end of the tunnel, never over the hero watching from further back.
- */
-export const high = 38;
-
-/**
- * Where the rocket flies to, its top at the top of the stage, rising nearly straight up from its
- * stick, so it is seen going up; where it bursts, round its middle there; and where the
- * fireworks after it burst, each twice its size, so they are large and plain, their middles in
- * the stage's pixels, each wholly on the stage.
- */
-const flownTo = { x: 128, top: high - 24 } as const;
-const burstAt = { x: flownTo.x, y: high } as const;
-/** How many puffs of sparks the rocket leaves behind it as it rises. */
-const trail = 5;
-/** The fireworks, our own, in three colours. */
-export type Firework = 'burstGold' | 'burstPink' | 'burstBlue';
-// About the rocket's burst over the tunnel's right end, clear of the hero watching, so none goes
-// on behind the jar that stands in front at the left at the end.
-const bursts: readonly { sheet: Firework; x: number; y: number }[] = [
-  { sheet: 'burstPink', x: 122, y: high },
-  { sheet: 'burstBlue', x: 127, y: high - 4 },
-  { sheet: 'burstGold', x: 120, y: high + 2 },
-  { sheet: 'burstPink', x: 125, y: high - 2 },
-];
-
 /** A firework twice its size, its middle at `x`, `y`, from `at`, over and over if `every` says. */
 function burst(
   sheet: Firework,
@@ -594,8 +635,9 @@ export function launched(start: number, wait = 0): { hero: Doing; effects: reado
           ]
         : []),
       struck(at, fuse.to),
-      // A puff round its foot as it leaves the stick, never over its body, which it would hide.
-      { sheet: 'smoke', width: 32, height: 32, frames: 6, x: foot.x - 16, y: foot.y - 16, at },
+      // A puff round the stick as it leaves it, its middle under the body, which it would hide,
+      // and its foot no lower than the stick's, so the camera's close view holds it whole.
+      { sheet: 'smoke', width: 32, height: 32, frames: 6, x: foot.x - 16, y: foot.y - 32, at },
       // The sparks it leaves behind, twice their size, where its body's foot was a moment before.
       ...Array.from({ length: trail }, (_, index): Effect => {
         const share = (index + 1) / (trail + 1);

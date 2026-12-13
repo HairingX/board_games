@@ -94,13 +94,23 @@
 }
 
 /*
- * Many players: the lives as a number in a heart on the face's top corner, and the cup on its
- * foot, both on the face's rim and inside the turn card's inner frame, never over its edge.
+ * Many players: the lives as a number in a heart at the face's top corner, and the cup at its
+ * foot, one over the other beside the face, which steps aside for them, so they cover only its
+ * rim, never the face itself, and stay inside the turn card's inner frame, never over its edge.
  */
+.meyer-play[data-strip='compact'] .turn-face {
+  margin-right: var(--meyer-beside);
+}
+
+.meyer-play {
+  /* How far the heart and the cup reach out beside a face in the compact strip. */
+  --meyer-beside: 13px;
+}
+
 .meyer-count {
   position: absolute;
-  top: 1px;
-  right: -7px;
+  top: 0;
+  right: calc(-1 * var(--meyer-beside));
   display: grid;
   place-items: center;
   width: 20px;
@@ -109,7 +119,7 @@
 }
 
 .meyer-play[data-strip='compact'] .turn-badge {
-  right: -7px;
+  right: calc(-1 * var(--meyer-beside));
   bottom: -2px;
   left: auto;
   width: 16px;
@@ -132,10 +142,12 @@
   stroke: var(--bg);
 }
 
+/* A step over the least size, in the page's own colour, which keeps 4.5 : 1 on the heart. */
 .meyer-count span {
-  font-size: var(--text-least);
+  font-size: 13px;
   font-weight: 800;
-  color: var(--paper);
+  line-height: 1;
+  color: var(--bg);
   font-variant-numeric: tabular-nums;
 }
 
@@ -320,20 +332,21 @@
 
   /*
    * "Skjul" keeps its corner, and the dice lie centred across the table in the room under it,
-   * their name under them (its line and the gap over it, 38 px, and the table's frame under it,
-   * 8 px, kept as a margin, so the name never sits on the frame), at their size where the table
-   * allows (a 264 px table on a 360 × 780 phone installed, and 92 px on the 199 px table of a
-   * 393 × 852 phone's browser with ten players), a little smaller only on a lower one.
+   * their name under them (its line and the gap over it, 38 px, and a space over the table's
+   * frame, 16 px, kept as a margin, so the name's figures stand clear of the frame), at their
+   * size where the table allows (a 264 px table on a 360 × 780 phone installed, and 85 px on the
+   * 199 px table of a 393 × 852 phone's browser with ten players), a little smaller only on a
+   * lower one.
    */
   .meyer-stage[data-mode='looking'] .meyer-roll {
     --die-size: min(
       96px,
       calc((100cqw - 64px) / 2),
-      calc(100cqh - var(--space-4) - var(--touch) - 46px)
+      calc(100cqh - var(--space-4) - var(--touch) - 38px - var(--space-4))
     );
 
     margin-top: calc(var(--space-4) + var(--touch));
-    margin-bottom: var(--space-2);
+    margin-bottom: var(--space-4);
     translate: none;
   }
 }

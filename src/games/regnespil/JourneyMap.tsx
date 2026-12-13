@@ -36,6 +36,7 @@ import { image } from './rules';
 import {
   bracing,
   crystalArt,
+  crystalLyingAt,
   crystalMarkAt,
   hasFoe,
   heroesAt,
@@ -270,16 +271,19 @@ export function JourneyMap({
   const meets = walk !== undefined && hasFoe(stepAt(journey, walk.to));
   const carriers = Object.keys(chapter.steps).flatMap((id) => {
     const step = stepAt(journey, id);
+    const met = meeting !== undefined && walk?.to === id;
     return step.kind === 'fight' &&
       step.crystal === true &&
       !journey.done.includes(id) &&
       isSeen(journey, id)
       ? [
           {
-            ...crystalMarkAt(step, meeting !== undefined && walk?.to === id),
+            ...crystalMarkAt(step, met),
             away: meets && walk.to !== id,
-            // Met, its cross sign shows over its head in its place, one sign at a time.
-            met: meeting !== undefined && walk?.to === id,
+            // Met, its cross sign shows over its head in its place, one sign at a time, and the
+            // crystal lies at its feet, so it stays in sight with the monster.
+            met,
+            lying: crystalLyingAt(step),
           },
         ]
       : [];
@@ -314,6 +318,23 @@ export function JourneyMap({
           />
         </span>
       ))}
+      {carriers
+        .filter((mark) => mark.met)
+        .map((mark) => (
+          <img
+            key="lying"
+            src={crystalArt.mark.picture}
+            alt=""
+            aria-hidden="true"
+            className="rs-map-crystal-lying"
+            style={{
+              left: px(mark.lying.x),
+              top: px(mark.lying.y),
+              width: px(crystalArt.mark.size),
+              height: px(crystalArt.mark.size),
+            }}
+          />
+        ))}
       <span
         // Placed anew as the heroes set out, so it goes with them.
         key={walk?.to ?? journey.at}

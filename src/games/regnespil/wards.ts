@@ -7,7 +7,6 @@ import {
   fightWheel,
   gooDomeLook,
   lanternsAt,
-  stickIn,
   tinderboxAt,
   tinderboxStands,
   heaveBox,
@@ -72,9 +71,11 @@ export interface Picture {
  * A ward as the purple crystal's row shows it: its picture, and what is stuck in it, if anything,
  * as the stick in the mill wheel's spokes: its picture's size, where its middle is from the
  * ward's corner and how many quarters round it is turned, in the ward's pixels, and how many
- * times larger than the ward it is drawn (`grow`), so a child sees it at a glance.
+ * times larger than the ward it is drawn (`grow`), so a child sees it at a glance; and where a
+ * piece of it breaks, the white star a stroke lands with, if one does (`burst`).
  */
 export interface Lessened extends Picture {
+  burst?: { x: number; y: number };
   stuck?: {
     sheet: string;
     width: number;
@@ -98,11 +99,12 @@ export interface WardSpec {
   /** How it is shown in the rule book, still: what the heroes see in the scene. */
   picture: Picture;
   /**
-   * How the purple crystal's row shows it weakened, large, as the fight draws it: the ward as it
-   * rises (`before`), and, after an arrow, as it rises with a piece fewer (`after`): the dome
-   * with a crack in it, the wheel a notch on with its stick turned with it, a lantern burning.
+   * How the purple crystal's row shows it weakened, large, as the fight draws it, in one picture
+   * of the moment a piece of it breaks: the dome cracked with the white star on the crack, the
+   * stick flying free out of the wheel, a lantern burning; never before and after side by side,
+   * which a child could not tell apart.
    */
-  lessened: { before: Lessened; after: Lessened };
+  lessened: Lessened;
   /**
    * What the monster wears while it stands, going with it wherever it moves, for a monster of
    * frames `frame` big, if it is worn rather than set on the stage.
@@ -128,6 +130,9 @@ const dome: Picture = {
 /** The dome with a crack in it, a piece of it broken off. */
 const cracked: Picture = { ...dome, cut: { ...dome.cut, x: gooDomeLook.width } };
 
+/** Where on the dome its crack is, for the white star a piece breaks off with: its top. */
+const domeCrack = { x: gooDomeLook.width / 2, y: 4 } as const;
+
 /** The mill wheel with the stick in its spokes, and a lantern burning, as the stakes show them. */
 const mill: Picture = {
   sheet: clearingSheets.wheel,
@@ -144,22 +149,21 @@ const lit: Picture = {
 
 /**
  * How the purple crystal's row draws the stick: twice as large as the wheel's own picture of it,
- * so stuck fast and coming loose are told apart at a glance, and where it comes loose: its
- * middle out past the wheel's rim at its top right, a quarter less than across, as pulled half
- * out of the spokes.
+ * flying free: its middle wholly past the wheel's rim at its right, tipped as it tumbles, and the
+ * white star where it broke out of the spokes (`burst`).
  */
-export const stickShown = { grow: 2, loose: { x: 40, y: 10, turn: -0.5 } } as const;
+export const stickShown = {
+  grow: 2,
+  free: { x: 62, y: 14, turn: -0.5 },
+  burst: { x: 36, y: 12 },
+} as const;
 
 /**
- * The mill wheel with its stick, as the purple crystal's row shows it: the wheel without its
- * pool, and the stick ringed in light stuck in its spokes where the fight has it, at the notch
- * it is turned to; or, `loose`, the wheel a notch on and the stick half out of it, as a notch
- * less to turn before it is out.
+ * The mill wheel as the purple crystal's row shows it: the wheel without its pool, a notch on,
+ * and its stick, ringed in light, flying free of it, out of its spokes with the white star.
  */
-const stuckIn = (notch: number, loose = false): Lessened => {
-  const middle = loose
-    ? stickShown.loose
-    : { ...(stickIn[notch] as { x: number; y: number }), turn: notch };
+const stickFlying = (notch: number): Lessened => {
+  const middle = stickShown.free;
   return {
     ...mill,
     cut: {
@@ -175,11 +179,9 @@ const stuckIn = (notch: number, loose = false): Lessened => {
       ...middle,
       grow: stickShown.grow,
     },
+    burst: stickShown.burst,
   };
 };
-
-/** A lantern gone out, as the gold hall's are once the dark comes. */
-const out: Picture = { ...lit, cut: lantern.out };
 
 /**
  * A warm glow pulsing round a lantern burning, or the tinderbox, shining through the dark: its
@@ -268,8 +270,8 @@ export const wards: Readonly<Record<Ward, WardSpec>> = {
     piece: '--pixel-goo',
     stake: dome,
     picture: dome,
-    // A piece of the dome less: cracked.
-    lessened: { before: dome, after: cracked },
+    // A piece of the dome breaking off: cracked, the white star on the crack.
+    lessened: { ...cracked, burst: domeCrack },
   },
   wheel: {
     answer: (moment, _, after) => attacks.wheel(moment, after),
@@ -302,9 +304,8 @@ export const wards: Readonly<Record<Ward, WardSpec>> = {
     piece: '--pixel-wood',
     stake: mill,
     picture: mill,
-    // A notch less for the wheel to turn before the stick is out: stuck fast, and then a notch
-    // on with the stick half out, coming loose.
-    lessened: { before: stuckIn(0), after: stuckIn(1, true) },
+    // A notch less for the wheel to turn before the stick is out: the stick flying free.
+    lessened: stickFlying(1),
   },
   lights: {
     // The lanterns lit, by their places, as the pieces left go from `before` to `after`.
@@ -343,6 +344,6 @@ export const wards: Readonly<Record<Ward, WardSpec>> = {
     stake: lit,
     picture: lit,
     // A lantern more burning.
-    lessened: { before: out, after: lit },
+    lessened: lit,
   },
 };

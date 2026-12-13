@@ -52,6 +52,11 @@
   align-items: center;
 }
 
+/*
+ * The chips snap with their start just past the fade at the left, so the one before shows only
+ * its end there, never its words cut; the room after the last (`chipsRoom` in layout.ts) lets the
+ * last snap so too.
+ */
 .dice-set-chips {
   display: flex;
   gap: var(--space-2);
@@ -60,8 +65,15 @@
   padding: 0;
   overflow-x: auto;
   list-style: none;
+  scroll-padding-inline: var(--chips-fade);
   scroll-snap-type: x mandatory;
   scrollbar-width: none;
+}
+
+.dice-set-chips::after {
+  flex: none;
+  width: var(--chips-room, 0);
+  content: '';
 }
 
 /*
@@ -192,13 +204,15 @@
 .dice-lane {
   --lane-head: 32px;
   --above-dice: 6px;
+  /* "Slå" at the lane's head, and the total's column under it (`totalWide` in layout.ts). */
+  --lane-roll: 68px;
 
   position: relative;
   display: grid;
   flex: 1 0 auto;
   grid-template-columns: minmax(0, 1fr) auto;
   grid-template-rows: var(--lane-head) auto;
-  column-gap: var(--space-2);
+  column-gap: var(--space-3);
   align-content: center;
   padding: 0 4px 6px;
 }
@@ -291,7 +305,7 @@
   align-self: center;
   justify-self: end;
   height: 30px;
-  min-width: 68px;
+  min-width: var(--lane-roll);
   padding: 0 12px 0 9px;
   font: inherit;
   font-size: 14px;
@@ -415,10 +429,12 @@
 }
 
 /* The total, 24 px after the last die. */
+/* Every lane's total in one column, at the lane's end under its "Slå", however many its dice. */
 .dice-lane-total {
   flex: none;
-  min-width: 1.2ch;
-  margin-left: 24px;
+  min-width: var(--lane-roll);
+  margin-left: auto;
+  text-align: center;
   padding-bottom: var(--label);
   font-family: var(--font-display);
   font-size: 38px;
@@ -444,7 +460,7 @@
 .dice-edges {
   display: grid;
   flex: none;
-  grid-template-columns: repeat(2, 54px);
+  grid-template-columns: repeat(2, 58px);
   gap: 4px;
   margin: var(--above-dice) 0 0 8px;
 }
