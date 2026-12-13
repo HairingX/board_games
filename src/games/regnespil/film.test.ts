@@ -318,6 +318,14 @@ describe('the films', () => {
     expect(crone(leave.seconds)?.x).toBeGreaterThanOrEqual(width);
     const raccoon = drawScene(off, 100 + leave.seconds).find((draw) => draw.sheet === 'raccoon');
     expect(raccoon?.x).toBeGreaterThanOrEqual(width);
+    // Followed off with every hero still whole in the frame, the treat in the first one's hand.
+    for (const many of [['Knight'], party, [...party, 'Spirit']] as const) {
+      const going = leave.scene(100, many);
+      const cast: readonly string[] = many;
+      for (const hero of going.figures.filter((figure) => cast.includes(figure.sheet))) {
+        expect(inFrame(going, hero, 100 + leave.seconds)).toBe(true);
+      }
+    }
     for (const many of [['Knight'], party, [...party, 'Spirit']] as const) {
       const shot = epilogue[1] as Shot;
       const down = shot.scene(100, many);
