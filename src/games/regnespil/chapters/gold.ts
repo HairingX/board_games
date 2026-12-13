@@ -44,8 +44,8 @@ export const goldChapter: Chapter = {
     picture: tinderbox,
     width: 16,
     height: 16,
-    // Its little flame and the sparks over it, down to the lid it rises from.
-    lit: [{ x: 4, y: 1, width: 7, height: 9 }],
+    // Its little flame, a lighter's, over the blue at its foot.
+    lit: [{ x: 6, y: 3, width: 4, height: 5 }],
     zoom: 5,
   },
   steps: {
