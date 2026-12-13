@@ -107,6 +107,8 @@ const lives = (count: number, its = 'Slimets') =>
 const { right, wrong } = motionTokens.fightPause;
 /** How long after an answer is chosen it shows how it went. */
 const reveal = motionTokens.act.charge.out;
+/** How long after a close answer shows its pebble lands on the hero, home again. */
+const flicked = motionTokens.act.attack.seconds + motionTokens.act.return.seconds;
 
 /** Lets the pause after an answer pass, and the slime's teasing too if it teases, until the next sum shows. */
 async function next(seconds: number): Promise<void> {
@@ -159,9 +161,13 @@ describe('Fight', () => {
   });
 
   it('costs half a heart for a close answer with the iron sword', async () => {
-    const { played, chimed } = open();
+    const { played, chimed, container } = open();
     await choose('1');
+    // The half heart goes from the plate only as the pebble lands on the hero, home again.
+    expect(hearts('5')).toBeInTheDocument();
+    await pause(flicked);
     expect(hearts('4,5')).toBeInTheDocument();
+    expect(container.querySelector('.rs-smart')).toHaveAttribute('data-heal', 'false');
     expect(lives(3)).toBeInTheDocument();
     expect(chimed()).toEqual([chimes.close]);
     expect(played()).toContainEqual([sounds.slash.url, sounds.slash.gain, reveal]);
@@ -275,8 +281,11 @@ describe('Fight', () => {
       screen.getByRole('button', { name: 'Prøv igen' }).querySelector('[data-icon="heart"]'),
     ).toBeInTheDocument();
     click('Prøv igen');
-    expect(hearts('5')).toBeInTheDocument();
+    // The plate fills as the hearts rise over the hero getting up.
+    expect(hearts('0')).toBeInTheDocument();
     expect(container.querySelector('.rs-smart')).toHaveAttribute('data-heal', 'true');
+    await pause(restedAgain.rise);
+    expect(hearts('5')).toBeInTheDocument();
     expect(played()).toContainEqual([sounds.powerUp.url, sounds.powerUp.gain, restedAgain.rise]);
   });
 
@@ -454,6 +463,7 @@ describe('Fight', () => {
     await pause(wrong);
     expect(hearts('0')).toBeInTheDocument();
     click('Prøv igen');
+    await pause(restedAgain.rise);
     expect(hearts('5')).toBeInTheDocument();
     expect(lives(1)).toBeInTheDocument();
     expect(onSave.mock.lastCall?.[0]).toMatchObject({
@@ -746,6 +756,7 @@ describe('Fight', () => {
       foe: 'slime',
     });
     await choose('1');
+    await pause(flicked);
     expect(hearts('4,5')).toBeInTheDocument();
     expect(played()).toContainEqual([sounds.slash.url, sounds.slash.gain, reveal]);
   });
@@ -757,7 +768,12 @@ describe('Fight', () => {
   });
 
   it('wins the copper dog over with treats, and it becomes the heroes’ friend', async () => {
-    const { played } = open([{ level: 1, difficulty: 'mellem' }], [mille], null, 'copperDog');
+    const { played, container } = open(
+      [{ level: 1, difficulty: 'mellem' }],
+      [mille],
+      null,
+      'copperDog',
+    );
     const grumpy = (count: number) =>
       screen.getByRole('img', { name: `Kobberhunden er sur: ${String(count)}` });
     // Half again as tough as the slime, rounded up.
@@ -773,6 +789,10 @@ describe('Fight', () => {
     await choose('2');
     expect(played()).toContainEqual([sounds.treat.url, sounds.treat.gain, reveal]);
     expect(grumpy(4)).toBeInTheDocument();
+    // A treat eaten rises over the dog, never a wound's "−1".
+    const float = container.querySelector('.rs-damage');
+    expect(float).not.toHaveTextContent('−');
+    expect(float?.querySelectorAll('.rs-damage-treat')).toHaveLength(1);
     for (let turn = 0; turn < 6 && !screen.queryByText(/jeres ven/); turn++) {
       await next(right);
       await choose('2');
