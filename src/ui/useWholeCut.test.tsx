@@ -32,7 +32,11 @@ function Page({
     <div
       ref={setBox}
       data-testid="page"
-      data-cut={cut ?? 'none'}
+      data-cut={
+        cut === undefined
+          ? 'none'
+          : `${String(cut.at)}${cut.through === undefined ? '' : `+${String(cut.through)}`}`
+      }
       style={{ '--fade': '28px' } as CSSProperties}
     >
       <ul>
@@ -74,13 +78,13 @@ describe('useWholeCut', () => {
     expect(screen.getByTestId('page')).toHaveAttribute('data-cut', 'none');
   });
 
-  it('shows the next card coming, never slicing its picture through the middle', () => {
-    // The second card's picture reaches past the foot, its words below: cut just inside the
-    // picture's top, so the card shows as coming, never sliced mid-face, nor hidden whole over a
-    // dark gap under the first.
+  it('shows the next card coming, its picture fading away to the foot, never a strip', () => {
+    // The second card's picture reaches past the foot, its words below: it fades from its top all
+    // the way to the foot (215 to 250), so the card shows as coming, never an empty strip of its
+    // band, a hard slice through a face, nor hidden whole over a dark gap under the first.
     laidOut({ sight: 250, rows: 340, top: 0 });
     render(<Page />);
-    expect(screen.getByTestId('page')).toHaveAttribute('data-cut', '215');
+    expect(screen.getByTestId('page')).toHaveAttribute('data-cut', '215+35');
   });
 
   it('cuts nowhere while the next card begins below the foot, past the fade', () => {
@@ -96,10 +100,10 @@ describe('useWholeCut', () => {
     expect(screen.getByTestId('page')).toHaveAttribute('data-cut', '270');
   });
 
-  it('cuts inside a picture’s band by its padding, its edge showing', () => {
+  it('fades from inside a picture’s band by its padding, its edge showing whole', () => {
     laidOut({ sight: 250, rows: 340, top: 0 });
     render(<Page pad="4px" />);
-    expect(screen.getByTestId('page')).toHaveAttribute('data-cut', '219');
+    expect(screen.getByTestId('page')).toHaveAttribute('data-cut', '219+31');
   });
 
   it('cuts under the last whole part above a line of words reaching into the fade', () => {
@@ -142,7 +146,7 @@ describe('useWholeCut', () => {
       const [box, setBox] = useState<HTMLDivElement | null>(null);
       const cut = useWholeCut(box, { ...parts, fade: '--none' });
       return (
-        <div ref={setBox} data-testid="bare" data-cut={cut ?? 'none'}>
+        <div ref={setBox} data-testid="bare" data-cut={cut?.at ?? 'none'}>
           <ul>
             <li data-at="0 360">
               <p data-at="30 120">Ida</p>

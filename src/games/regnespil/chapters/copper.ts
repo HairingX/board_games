@@ -1,5 +1,5 @@
 import { dogs } from '../companions';
-import treePit from '../drawn/tree-pit.png';
+import deedPit from '../drawn/deed-pit.png';
 import { epilogue, prologue, tumbledBack } from '../film';
 import { music } from '../sounds';
 import { dogTeaser, type Chapter } from './chapter';
@@ -26,8 +26,10 @@ export const copperChapter: Chapter = {
   found: {},
   closing: 'fallen',
   teaser: dogTeaser(dogs.silver),
-  // Down the hole at the hollow tree's roots.
-  deed: { image: treePit, scale: 4 },
+  // Down the hole at the hollow tree's roots: ours, the hole on a patch of grass at the foot of
+  // the trunk, an arrow pointing down into it, as the hole alone, a ring of earth, read as a log
+  // or a tyre.
+  deed: { image: deedPit, scale: 3 },
   steps: {
     hund: {
       kind: 'boss',

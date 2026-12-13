@@ -19,6 +19,7 @@ import {
   lit,
   partyAt,
   rocketAt,
+  rocketBody,
   runY,
   shelfAt,
   sparkAt,
@@ -132,6 +133,24 @@ describe('the spark tunnel', () => {
     expect(scene.effects).toContainEqual(caught(at, 0));
   });
 
+  it('leaves the rocket’s stick standing where it stood once the rocket has gone up', () => {
+    const stick = (rocket: boolean, out?: number) =>
+      tunnel({ ...view, rocket, ...(out === undefined ? {} : { out }) }).things.filter(
+        (thing) => thing.sheet === 'rocket',
+      );
+    // On its stick, the whole picture; gone up, only the stick's rows, at the same foot.
+    expect(stick(true)).toMatchObject([{ cut: { y: 0, height: rocketAt.height } }]);
+    const [left] = stick(false, 3);
+    expect(left).toMatchObject({
+      cut: { x: 0, y: rocketBody, width: rocketAt.width, height: rocketAt.height - rocketBody },
+      x: rocketAt.x,
+      size: rocketAt.size,
+    });
+    expect((left?.y ?? 0) + (left?.cut.height ?? 0)).toBe(rocketAt.y + rocketAt.height);
+    // Before the run is out, a rocket not shown leaves nothing behind.
+    expect(stick(false)).toEqual([]);
+  });
+
   it('stages a dash, a stretch begun, a spark caught and one fizzling', () => {
     const { dash: seconds } = motionTokens.sparks;
     expect(dash(2).acts).toEqual([
@@ -190,6 +209,9 @@ describe('the spark tunnel', () => {
       top: top + (rocket?.arc?.dy ?? 0),
     };
     expect(flown).toEqual({ x: 128, top: high - 24 });
+    // Only its body goes up, its foot where it stood on the stick, the stick left below it.
+    const stickTop = rocketAt.y + rocketAt.height - (rocketAt.height - rocketBody) * 2;
+    expect(rocket).toMatchObject({ height: rocketBody, y: stickTop - rocketBody });
     expect(Math.abs(rocket?.arc?.dx ?? 0)).toBeLessThan(Math.abs(rocket?.arc?.dy ?? 0) / 3);
     // It leaves in a puff, and sparks behind it one after another as it rises, all on the way.
     expect(flight.effects.filter((effect) => effect.sheet === 'smoke')).toMatchObject([{ at: 10 }]);

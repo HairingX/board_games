@@ -2,7 +2,16 @@ import { readFileSync } from 'node:fs';
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { useState } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { BarEnd, noBook, reading, RuleBook, WordsSwitch, type Book, type Reader } from './RuleBook';
+import {
+  bandZoom,
+  BarEnd,
+  noBook,
+  reading,
+  RuleBook,
+  WordsSwitch,
+  type Book,
+  type Reader,
+} from './RuleBook';
 import { chapters } from './chapters';
 import { image, sections, type Reach } from './rules';
 import { clearingSheets } from './clearing';
@@ -67,6 +76,27 @@ describe('the rule book', () => {
     expect(within(book).queryByRole('button', { name: 'Tekst i spillet' })).toBeNull();
   });
 
+  it('fades a picture reaching past the foot away to the foot, never an empty strip of it', () => {
+    vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockImplementation(() => 300);
+    vi.spyOn(HTMLElement.prototype, 'scrollHeight', 'get').mockImplementation(() => 500);
+    vi.spyOn(HTMLElement.prototype, 'scrollTop', 'get').mockImplementation(() => 0);
+    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (
+      this: HTMLElement,
+    ) {
+      const band = this.matches('.rs-card-pictures');
+      return { top: band ? 250 : 0, bottom: band ? 400 : 0 } as DOMRect;
+    });
+    render(<Bar book={{ reach: everywhere }} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Sådan spiller I' }));
+    const page = screen.getByRole('tabpanel');
+    expect(page.style.getPropertyValue('--cut')).toBe('250px');
+    expect(page.style.getPropertyValue('--cut-fade')).toBe('50px');
+    const css = readFileSync('src/games/regnespil/regnespil.css', 'utf8');
+    expect(css).toContain(
+      'transparent calc(var(--cut, 100%) + var(--cut-fade, var(--pixel-cut-fade)))',
+    );
+  });
+
   it('fades the page’s foot with an arrow while more cards lie below, never a card cut to a strip', () => {
     let top = 0;
     vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockImplementation(() => 300);
@@ -84,6 +114,7 @@ describe('the rule book', () => {
     const page = screen.getByRole('tabpanel');
     expect(page).toHaveAttribute('data-more', 'true');
     expect(page.style.getPropertyValue('--cut')).toBe('290px');
+    expect(page.style.getPropertyValue('--cut-fade')).toBe('');
     expect(page.parentElement?.querySelector('.rs-more')).toBeInTheDocument();
     top = 200;
     fireEvent.scroll(page);
@@ -147,7 +178,8 @@ describe('the rule book', () => {
       expect(card.querySelector('.rs-card-pictures + .rs-card-words')).not.toBeNull();
     }
     const css = readFileSync('src/games/regnespil/regnespil.css', 'utf8');
-    expect(css).toMatch(/\.rs-card-art \{[^}]*zoom: var\(--pixel-card-zoom\)/);
+    // As many times as its band has room for, at least twice.
+    expect(css).toMatch(/\.rs-card-art \{[^}]*zoom: var\(--card-zoom, var\(--pixel-card-zoom\)\)/);
     // On a wrapper of its own, as a picture's own zoom would set aside one on it.
     for (const art of Array.from(book.querySelectorAll('.rs-card-pictures .rs-art'))) {
       expect(art.parentElement).toHaveClass('rs-card-art');
@@ -177,6 +209,12 @@ describe('the rule book', () => {
     ]);
     const values = (answers: Iterable<Element>) => Array.from(answers, (one) => one.textContent);
     expect(values(verdicts)).toEqual(values(solve.querySelectorAll('.rs-art-answer')));
+    // On both cards each answer in its own colour, never the others in a button's orange.
+    expect(
+      Array.from(solve.querySelectorAll('.rs-art-answer'), (one) =>
+        one.getAttribute('data-verdict'),
+      ),
+    ).toEqual(['close', 'right', 'far']);
     expect(solve.querySelector('[data-picked="true"]')).toHaveTextContent('12');
     expect(
       card('Tre svar at vælge imellem').querySelector('[data-verdict="right"]'),
@@ -219,12 +257,62 @@ describe('the rule book', () => {
       '2',
     ]);
     expect(turns.querySelector('[data-now="true"]')).not.toBeNull();
+    // The next as plainly there as the first, never faded, which read as a ghost.
+    const css = readFileSync('src/games/regnespil/regnespil.css', 'utf8');
+    expect(css).not.toMatch(/\.rs-art-turn\[data-now='false'\] \{[^}]*opacity/);
     fireEvent.click(within(book).getByRole('tab', { name: 'Gnister' }));
     // The fuse: its flame, the cord, and the rocket at its end, never a stick with a stone.
     expect(
       card('Lunten').querySelector('.rs-art-flame + .rs-art-cord + .rs-art-rocket'),
     ).not.toBeNull();
     expect(card('Lunten').querySelectorAll('img')).toHaveLength(1);
+  });
+
+  it('draws a band’s pictures as large as the band has room for, never small in an empty box', () => {
+    // A chest alone on a band 300 px across and 120 px high: four times, its most, filling it.
+    expect(bandZoom({ width: 26, height: 20 }, { width: 300, height: 120 }, 2, 4)).toBe(4);
+    // A row of answers too wide for more: three times, as many whole times as fit across.
+    expect(bandZoom({ width: 90, height: 20 }, { width: 300, height: 120 }, 2, 4)).toBe(3);
+    // Never under twice, however wide, and nothing measured keeps twice.
+    expect(bandZoom({ width: 200, height: 20 }, { width: 300, height: 120 }, 2, 4)).toBe(2);
+    expect(bandZoom({ width: 0, height: 0 }, { width: 300, height: 120 }, 2, 4)).toBe(2);
+    // Each band of pictures alone sets its own, as measured; one telling a story keeps twice.
+    // Measured as drawn: 20 of its own pixels square at the zoom its band has now.
+    const box = vi
+      .spyOn(HTMLElement.prototype, 'getBoundingClientRect')
+      .mockImplementation(function (this: HTMLElement) {
+        const band = this.closest<HTMLElement>('.rs-card-pictures');
+        const zoom = parseFloat(band?.style.getPropertyValue('--card-zoom') ?? '') || 2;
+        return { width: 20 * zoom, height: 20 * zoom } as DOMRect;
+      });
+    const wide = vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(300);
+    const style = document.createElement('style');
+    style.textContent =
+      '.rs-card-pictures { --pixel-card-zoom: 2; --pixel-card-zoom-most: 4; --pixel-card-art-most: 120px; }';
+    document.head.append(style);
+    const { rerender } = render(<Bar book={{ reach: everywhere }} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Sådan spiller I' }));
+    const book = screen.getByRole('dialog');
+    // The screen's own picture, drawn again with each change, keeps its zoom, measured afresh at
+    // the least each time, never swinging between two, each swing sizing the page again.
+    const now = () =>
+      within(book)
+        .getByRole('complementary', { name: 'Lige nu' })
+        .querySelector<HTMLElement>('.rs-card-pictures');
+    expect(now()?.style.getPropertyValue('--card-zoom')).toBe('4');
+    rerender(<Bar book={{ reach: everywhere }} />);
+    expect(now()?.style.getPropertyValue('--card-zoom')).toBe('4');
+    fireEvent.click(within(book).getByRole('tab', { name: 'Skatte' }));
+    const chest = within(book)
+      .getByRole('heading', { name: 'Kisten' })
+      .closest('.rs-card')
+      ?.querySelector<HTMLElement>('.rs-card-pictures');
+    expect(chest?.style.getPropertyValue('--card-zoom')).toBe('4');
+    const story = book.querySelector<HTMLElement>('.rs-card-shows')?.parentElement;
+    expect(story?.style.getPropertyValue('--card-zoom')).toBe('');
+    style.remove();
+    box.mockRestore();
+    wide.mockRestore();
   });
 
   it('moves between its tabs with the arrow keys, round from the last to the first', () => {
