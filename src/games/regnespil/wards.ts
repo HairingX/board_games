@@ -77,6 +77,11 @@ export interface WardSpec {
   /** How it is shown in the rule book, still: what the heroes see in the scene. */
   picture: Picture;
   /**
+   * How the purple crystal's row shows it weakened: the ward as it would rise, and as it rises
+   * with a piece fewer, each as the fight draws it.
+   */
+  lessened: readonly [Picture, Picture];
+  /**
    * What the monster wears while it stands, going with it wherever it moves, for a monster of
    * frames `frame` big, if it is worn rather than set on the stage.
    */
@@ -199,6 +204,8 @@ export const wards: Readonly<Record<Ward, WardSpec>> = {
     piece: '--pixel-goo',
     stake: dome,
     picture: dome,
+    // Whole, then with the crack of a piece broken off.
+    lessened: [dome, { ...dome, cut: { ...dome.cut, x: gooDomeLook.width } }],
   },
   wheel: {
     answer: (moment, _, after) => attacks.wheel(moment, after),
@@ -223,6 +230,8 @@ export const wards: Readonly<Record<Ward, WardSpec>> = {
     piece: '--pixel-wood',
     stake: mill,
     picture: mill,
+    // The stick wedged in, then the wheel turned a notch with it working out.
+    lessened: [mill, { ...mill, cut: { ...mill.cut, x: wheelLook.notch * wheelLook.width } }],
   },
   lights: {
     // The lanterns lit, by their places, as the pieces left go from `before` to `after`.
@@ -260,5 +269,7 @@ export const wards: Readonly<Record<Ward, WardSpec>> = {
     piece: '--pixel-gloom',
     stake: lit,
     picture: lit,
+    // A lantern gone out, then the one left burning.
+    lessened: [{ ...lit, cut: lantern.out }, lit],
   },
 };

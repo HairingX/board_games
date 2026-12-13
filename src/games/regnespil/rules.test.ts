@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { chapters } from './chapters';
-import { crystals, crystalsFrom } from './crystals';
+import { crystalPicture, crystals, crystalsFrom } from './crystals';
 import { difficulties, difficultyRules } from './difficulty';
 import { fizzle, untimedSums } from './gnister';
 import { startJourney } from './journey';
 import {
+  allGems,
   cards,
   cardsAt,
   firstReach,
@@ -178,5 +179,17 @@ describe('the words "Lige nu" is made of', () => {
     expect(text.en.rules.closeCosts(4)).toBe('Close: 2 hearts.');
     expect(text.en.rules.shopping('Ida', 1)).toBe('Ida is shopping and has 1 coin.');
     expect(text.en.rules.attacking('Ida')).toBe('Ida’s turn to attack');
+  });
+
+  it('never leads the gems with the yellow one, the colour that means "close"', () => {
+    const yellow = crystalPicture('power');
+    expect(allGems.map((gem) => ('image' in gem ? gem.image : '')).indexOf(yellow)).toBe(
+      crystals.length - 1,
+    );
+    for (const card of cards.crystals) {
+      if (card.pictures.length > 1 && card.pictures.length < crystals.length) {
+        expect(card.pictures.some((art) => 'image' in art && art.image === yellow)).toBe(false);
+      }
+    }
   });
 });

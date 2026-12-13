@@ -191,7 +191,10 @@ describe('JourneyEnd', () => {
     expect(flame[0]?.style.clipPath).toBe('inset(0% 50% 93.75% 43.75%)');
     const css = readFileSync('src/games/regnespil/regnespil.css', 'utf8');
     expect(css).not.toMatch(/\.rs-end-next\[data-open='false'\][^{]*\{[^}]*filter/);
-    expect(css).toMatch(/\.rs-end-next-dog \{\s*filter: brightness\(var\(--pixel-teaser-dim\)\)/);
+    // Its picture is drawn dimmed already, as the films show it, so it is never darkened again
+    // to a blot (a black cat, where the silver dog waits).
+    expect(css).not.toMatch(/\.rs-end-next-dog \{[^}]*filter/);
+    expect(/\.rs-end-lock \{[^}]*\}/.exec(css)?.[0]).toContain('--pixel-icon-cell: 6px');
     expect(css).not.toMatch(/\.rs-end-next-lit \{[^}]*filter/);
     expect(screen.queryByRole('button', { name: /Videre til kapitel/ })).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Til start' })).toHaveClass('rs-button');

@@ -10,6 +10,7 @@ import {
 import { useMessages } from '../../i18n/I18n';
 import { sound as defaultSound, type SoundEngine } from '../../lib/sound/engine';
 import { useMoreBelow } from '../../ui/useMoreBelow';
+import { Hand } from './Hand';
 import { PixelIcon } from './PixelIcon';
 import { sounds } from './sounds';
 import { text } from './text';
@@ -59,6 +60,8 @@ interface Props<Id extends string> {
    * flies from where it hovered down into its row, all at once, the rows showing as they land.
    */
   risen?: Risen | undefined;
+  /** Whether a hand goes up and down over the rows until one is picked, the first time. */
+  hand?: boolean;
   sound?: SoundEngine;
 }
 
@@ -142,6 +145,7 @@ export function ChooseOne<Id extends string>({
   lead,
   from,
   risen,
+  hand = false,
   sound = defaultSound,
 }: Props<Id>) {
   const t = useMessages(text);
@@ -231,7 +235,12 @@ export function ChooseOne<Id extends string>({
       {lead}
       {/* The rows, scrolling where the phone is low, with a sign while more lies below. */}
       <div className="rs-scroll">
-        <ul ref={setList} className="rs-choices" data-more={more}>
+        <ul
+          ref={setList}
+          className="rs-choices"
+          data-more={more}
+          data-picked={picked !== undefined}
+        >
           {choices.map((choice, index) => (
             <li key={choice.id} style={{ '--index': String(index) } as CSSProperties}>
               <button
@@ -268,6 +277,7 @@ export function ChooseOne<Id extends string>({
           ))}
         </ul>
         {more && <PixelIcon icon="more" className="rs-more" />}
+        {hand && picked === undefined && <Hand className="rs-choose-hand" />}
       </div>
       {/*
        * Each picture flying from where it hovered over what they came out of down into its row,

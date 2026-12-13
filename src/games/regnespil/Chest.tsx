@@ -16,12 +16,12 @@ import { Hand } from './Hand';
 import { crystalArt } from './map';
 import { PixelIcon } from './PixelIcon';
 import { BarEnd, ArtView, type Book, type Now } from './RuleBook';
-import { chestArt, rockArt } from './rules';
+import { chestArt, rockArt, type Art } from './rules';
+import { clearingSheets } from './clearing';
 import { sounds } from './sounds';
 import { text } from './text';
 import { treasurePictures, type Treasure } from './treasures';
 import { monsters, type Foe } from './monsters';
-import { shieldPieces } from './battle';
 import { wards } from './wards';
 import { counterArt } from './shop';
 import type { Weapon } from './weapons';
@@ -58,8 +58,23 @@ export function WeaponShown({ weapon }: { weapon: Weapon }) {
   );
 }
 
-/** What a treasure does, as pictures, with the weapon of whoever chooses. */
-export function TreasureShows({ treasure, weapon }: { treasure: Treasure; weapon: Weapon }) {
+/** The white star a stroke or a blow lands with in a fight (`impactAt`), still, at its fullest. */
+const landing: Art = {
+  sheet: clearingSheets.impact,
+  size: { width: 24 * 6, height: 24 },
+  cut: { x: 0, y: 0, width: 24, height: 24 },
+};
+
+/** What a treasure does, as pictures, with the weapon and the hero's face of whoever chooses. */
+export function TreasureShows({
+  treasure,
+  weapon,
+  face,
+}: {
+  treasure: Treasure;
+  weapon: Weapon;
+  face: string;
+}) {
   const locale = useLocale();
   switch (treasure) {
     case 'heartJar':
@@ -80,12 +95,17 @@ export function TreasureShows({ treasure, weapon }: { treasure: Treasure; weapon
         </>
       );
     case 'guardCharm':
-      // A monster's blow meeting the golden bubble the fight shows round the hero: the heart kept.
+      // A monster's blow bouncing off the golden bubble round the chooser's own hero, with the
+      // white star where they meet, as the fight shows it: the hero unhurt, the heart kept.
       return (
         <>
-          <img src={monsters.slime.face.calm} alt="" />
+          <img src={monsters.slime.face.enraged} alt="" />
           <PixelIcon icon="to" />
-          <img src={bubble} alt="" />
+          <span className="rs-shows-guarded">
+            <ArtView art={landing} />
+            <img src={face} alt="" />
+            <img src={bubble} alt="" />
+          </span>
           <img src={hud.heartIcon} alt="" />
           <PixelIcon icon="right" />
         </>
@@ -142,26 +162,17 @@ export function CrystalShows({
         </>
       );
     case 'breaker': {
-      // The monster's ward, not the heroes': its face first, so "a piece less" is the monster's.
-      const ward = wards[(boss !== undefined && monsters[boss].ward) || 'shield'];
-      // Its pieces as the fight shows them over its life, in its colour: one fewer.
-      const pieces = (left: number) => (
-        <span className="rs-shows-pieces" data-pieces={left}>
-          {Array.from({ length: shieldPieces }, (_, index) => (
-            <span key={index} data-left={index < left} />
-          ))}
-        </span>
-      );
+      // The monster's ward, not the heroes': its face first, so the ward weakened is the
+      // monster's; then the ward as the fight draws it, as it would rise and with a piece fewer
+      // (the dome cracked, the stick working out of the wheel, a lantern lit).
+      const [before, after] =
+        wards[(boss !== undefined && monsters[boss].ward) || 'shield'].lessened;
       return (
-        <span
-          className="rs-shows-ward"
-          style={{ '--piece': `var(${ward.piece})` } as CSSProperties}
-        >
+        <span className="rs-shows-ward">
           {boss !== undefined && <img src={monsters[boss].face.calm} alt="" />}
-          <ArtView art={ward.stake} />
-          {pieces(shieldPieces)}
+          <ArtView art={before} />
           <PixelIcon icon="to" />
-          {pieces(shieldPieces - 1)}
+          <ArtView art={after} />
         </span>
       );
     }
@@ -247,6 +258,11 @@ export function Chest({
    * chooser, with where it stood and each picture hovered, for them to go on from.
    */
   const [phase, setPhase] = useState<'shut' | 'rising' | 'open'>('shut');
+  /**
+   * Whether this is the first chest the child meets, kept as it was when it came, so the hand
+   * still shows over the rows once the chest's lesson is learnt by tapping it open.
+   */
+  const [firstTime] = useState(hand);
   const open = phase !== 'shut';
   const [risen, setRisen] = useState<Risen>();
   const still = useReducedMotionConfig() === true;
@@ -343,13 +359,16 @@ export function Chest({
             id: treasure,
             picture: treasurePictures[treasure],
             size: pictureSizes.treasure,
-            shows: <TreasureShows treasure={treasure} weapon={chooser.weapon} />,
+            shows: (
+              <TreasureShows treasure={treasure} weapon={chooser.weapon} face={chooser.face} />
+            ),
             name: t.treasures[treasure].name,
             line: t.treasures[treasure].does,
           }))}
           chooser={chooser}
           from={opened}
           risen={risen}
+          hand={firstTime}
           take={t.chest.take}
           took={t.chest.took}
           onChoose={onChoose}
@@ -405,6 +424,7 @@ export function Chest({
           chooser={chooser}
           from={opened}
           risen={risen}
+          hand={firstTime}
           take={t.chest.take}
           took={t.chest.took}
           onChoose={(crystal) => {
@@ -502,7 +522,7 @@ export function Chest({
               void sound.effect(opening.url, opening.gain);
             }}
           />
-          {hand && !open && <Hand className="rs-chest-hand" />}
+          {firstTime && !open && <Hand className="rs-chest-hand" />}
           {phase === 'rising' && (
             <span className="rs-chest-rising" aria-hidden="true">
               {coming.map(({ picture, size }, index) => (

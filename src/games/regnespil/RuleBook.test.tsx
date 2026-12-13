@@ -128,6 +128,50 @@ describe('the rule book', () => {
     }
   });
 
+  it('draws pictures that say their rule alone, never one a child would take for a button', () => {
+    render(<Bar book={{ reach: everywhere }} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Sådan spiller I' }));
+    const book = screen.getByRole('dialog');
+    const card = (title: string) =>
+      within(book).getByRole('heading', { name: title }).closest('.rs-card') as HTMLElement;
+    fireEvent.click(within(book).getByRole('tab', { name: 'Kampen' }));
+    // Three answers small, the right one picked, and the monster losing a life for it.
+    const solve = card('Regn og slå');
+    expect(solve.querySelectorAll('.rs-art-answer')).toHaveLength(3);
+    expect(solve.querySelector('[data-picked="true"]')).toHaveAttribute('data-verdict', 'right');
+    expect(solve.querySelector('.rs-art-answers + [data-icon="to"] + .rs-art-face')).not.toBeNull();
+    expect(solve.querySelector('.rs-art-lost')).toHaveTextContent('−1');
+    // The three answers in their colours.
+    expect(
+      Array.from(card('Tre svar at vælge imellem').querySelectorAll('.rs-art-answer'), (answer) =>
+        answer.getAttribute('data-verdict'),
+      ),
+    ).toEqual(['right', 'close', 'far']);
+    // A monster's coins, large, never a lone dot.
+    expect(card('Mønter').querySelectorAll('.rs-art-coins .rs-purse-coin')).toHaveLength(3);
+    fireEvent.click(within(book).getByRole('tab', { name: 'Kortet' }));
+    // A piece of the map: the pin, the white dots, and the gold marker over the monster.
+    const road = card('Vælg en vej');
+    expect(
+      road.querySelector('.rs-art-map > .rs-art-pin + .rs-art-dots + .rs-art-end > .rs-art-arrow'),
+    ).not.toBeNull();
+    expect(road.querySelector('.rs-art-end > .rs-art-face')).not.toBeNull();
+    fireEvent.click(within(book).getByRole('tab', { name: 'Skatte' }));
+    // Turns: the players numbered, the first now, never one face turning into another.
+    const turns = card('I skiftes');
+    expect(Array.from(turns.querySelectorAll('.rs-art-tag'), (tag) => tag.textContent)).toEqual([
+      '1',
+      '2',
+    ]);
+    expect(turns.querySelector('[data-now="true"]')).not.toBeNull();
+    fireEvent.click(within(book).getByRole('tab', { name: 'Gnister' }));
+    // The fuse: its flame, the cord, and the rocket at its end, never a stick with a stone.
+    expect(
+      card('Lunten').querySelector('.rs-art-flame + .rs-art-cord + .rs-art-rocket'),
+    ).not.toBeNull();
+    expect(card('Lunten').querySelectorAll('img')).toHaveLength(1);
+  });
+
   it('moves between its tabs with the arrow keys, round from the last to the first', () => {
     render(<Bar book={{ reach: everywhere }} />);
     fireEvent.click(screen.getByRole('button', { name: 'Sådan spiller I' }));
