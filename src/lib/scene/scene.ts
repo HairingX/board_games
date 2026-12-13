@@ -315,7 +315,7 @@ function drawFigure(figure: Figure, seconds: number, still: boolean): Draw | und
     sideways && figure.big?.faces !== undefined && figure.big.faces !== figure.facing;
   const flip = mirrored !== (draw.flip ?? false);
   const grow = (draw.grow ?? 1) * (figure.size ?? 1);
-  const { sheet, cut, x, y, turn } = draw;
+  const { sheet, cut, x, y, turn, opacity } = draw;
   return {
     sheet,
     cut,
@@ -324,6 +324,7 @@ function drawFigure(figure: Figure, seconds: number, still: boolean): Draw | und
     ...(turn === undefined ? {} : { turn }),
     ...(grow === 1 ? {} : { grow }),
     ...(flip ? { flip } : {}),
+    ...(opacity === undefined ? {} : { opacity }),
   };
 }
 
@@ -346,11 +347,17 @@ function pose(figure: Figure, seconds: number, still: boolean): Draw | undefined
   const sinceBegun = current ? since(seconds, current.at) : Infinity;
   const into = current?.repeat === undefined ? sinceBegun : sinceBegun % current.repeat;
   const kind = current?.kind;
-  const vanished = (figure.acts ?? []).some((one) => one.kind === 'vanish' || one.kind === 'dive');
+  const vanished = (figure.acts ?? []).some(
+    (one) => one.kind === 'vanish' || one.kind === 'dive' || one.kind === 'descend',
+  );
   if (vanished && still) return undefined;
   if (kind === 'vanish' && into >= act.vanish.seconds) return undefined;
   if (still) {
     return { sheet: figure.sheet, cut: cutOf(0), x: figure.x, y: figure.y };
+  }
+  // One yet to come up out of a hole is not there until it does.
+  if (current === undefined && (figure.acts ?? []).some((one) => one.kind === 'emerge')) {
+    return undefined;
   }
   let row =
     figure.doing === 'bouncing'
@@ -485,6 +492,41 @@ function pose(figure: Figure, seconds: number, still: boolean): Draw | undefined
     if (shown <= 0) return undefined;
     return { sheet: figure.sheet, cut: { ...cutOf(row), height: shown }, x, y: y + tall - shown };
   }
+  if (kind === 'emerge') {
+    // Rising out of the hole, the head first, then walking from it to its place.
+    const { up, walk } = act.emerge;
+    const from = current?.from ?? { x: 0, y: 0 };
+    if (into < up) {
+      const shown = Math.round(tall * (into / up));
+      if (shown <= 0) return undefined;
+      return {
+        sheet: figure.sheet,
+        cut: { ...cutOf(0), height: shown },
+        x: x + from.x,
+        y: y + from.y + tall - shown,
+      };
+    }
+    const left = Math.max(0, 1 - (into - up) / (current?.lasts ?? walk));
+    x += Math.round(from.x * left);
+    y += Math.round(from.y * left);
+    walking(left > 0);
+  }
+  if (kind === 'descend') {
+    // Down the steps, a pixel at a time from the feet up, into the dark, and gone.
+    const lasts = current?.lasts ?? act.descend.seconds;
+    const share = Math.min(1, into / lasts);
+    const to = current?.to ?? { x: 0, y: 0 };
+    const shown = Math.round(tall * (1 - share));
+    if (shown <= 0) return undefined;
+    walking(true);
+    return {
+      sheet: figure.sheet,
+      cut: { ...cutOf(row), height: shown },
+      x: x + Math.round(to.x * share),
+      y: y + Math.round(to.y * share) + tall - shown,
+      opacity: 1 - (1 - act.descend.faded) * share,
+    };
+  }
   if (kind === 'spin' && into < act.spin.seconds) {
     // Spinning round like a top: its other side and back, quicker and quicker.
     const turns = Math.floor((into / act.spin.seconds) ** 0.7 * act.spin.turns);
@@ -574,10 +616,11 @@ function rolling(figure: Figure, seconds: number): boolean {
  * only blinking.
  */
 function gone(figure: Figure, seconds: number): boolean {
-  const { dive, vanish } = motionTokens.act;
+  const { dive, vanish, descend } = motionTokens.act;
   return (figure.acts ?? []).some(
     (one) =>
       (one.kind === 'dive' && seconds >= one.at + dive.out + dive.down) ||
+      (one.kind === 'descend' && seconds >= one.at + (one.lasts ?? descend.seconds)) ||
       (one.kind === 'vanish' && seconds >= one.at + vanish.seconds),
   );
 }

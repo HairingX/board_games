@@ -135,6 +135,18 @@ export const motionTokens = {
      * hill: a quarter turn every `every` seconds, over the act's own `lasts`, or this long.
      */
     roll: { seconds: 0.8, every: 0.1 },
+    /**
+     * Climbing up out of a hole where the act says it was (`from`), from the head down, over
+     * `up` seconds, and then walking to its place, over the act's own `lasts` or `walk`, as a
+     * hero coming out of a slide.
+     */
+    emerge: { up: 0.5, walk: 0.8 },
+    /**
+     * Walking down steps into the dark: towards where the act says (`to`), over the act's own
+     * `lasts` or this long, going down from the feet up, a pixel at a time, and fading to
+     * `faded` as it goes into the dark, until it is gone for good.
+     */
+    descend: { seconds: 1.4, faded: 0.4 },
   },
   /** How long a sign over a figure's head shows, in seconds. */
   sign: { seconds: 1.6 },
