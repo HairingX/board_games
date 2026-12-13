@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import croneFace from './drawn/crone-face.png';
+import croneSadFace from './drawn/crone-sad-face.png';
 import {
   drawScene,
   facedAt,
@@ -74,6 +75,7 @@ const every = [
 /** Which figure on the stage speaks, by the portrait in its box. */
 const speakers: Readonly<Record<string, string>> = {
   [croneFace]: 'crone',
+  [croneSadFace]: 'crone',
   [dogs.copper.face]: dogs.copper.sheet,
   [dogs.silver.face]: dogs.silver.sheet,
   [dogs.gold.face]: dogs.gold.sheet,
@@ -245,7 +247,7 @@ describe('the films', () => {
           const at = 100 + bubble.at + shownAfter(bubble);
           const speaker = scene.figures.find((figure) => figure.sheet === speakers[bubble.speaks]);
           expect(speaker && inFrame(scene, speaker, at)).toBe(true);
-          if (bubble.speaks === croneFace) {
+          if (bubble.speaks === croneFace || bubble.speaks === croneSadFace) {
             expect(viewAt(scene, at).zoom).toBeGreaterThanOrEqual(1.5);
           }
         }
@@ -333,8 +335,8 @@ describe('the films', () => {
       });
     expect(bubbles.map((bubble) => urls(bubble))).toEqual([
       [filmSheets.nature, filmSheets.treePit, '→', filmSheets.tinderboxFlame],
-      [filmSheets.houseDark],
-      [filmSheets.tinderboxFlame, '→', filmSheets.houseLit],
+      // Why, in one box: the house cold, and warm with the tinderbox before it.
+      [filmSheets.houseDark, '→', filmSheets.houseLit, filmSheets.tinderboxFlame],
       ['hero', '→', filmSheets.tinderboxFlame],
       [
         filmSheets.tinderboxFlame,
@@ -350,7 +352,10 @@ describe('the films', () => {
     // The tinderbox in the middle, and the three dogs coming one after another to stand round it,
     // each facing out, guarding it, scowling: the copper dog, met at once, in its own colours,
     // the two still to come dimmed with their eyes lit. A heart means love, so none is there.
-    const guarded = bubbles[4]?.pictures[0];
+    // Sad as she shows why, never smiling, as a judge saw her smile while she is sad.
+    expect(bubbles[1]?.speaks).toBe(croneSadFace);
+    expect(bubbles.filter((bubble) => bubble.speaks === croneSadFace)).toHaveLength(1);
+    const guarded = bubbles[3]?.pictures[0];
     const parts = guarded && 'parts' in guarded ? guarded.parts : [];
     const { copper } = dogs;
     expect(parts.map((part) => part.url)).toEqual([
@@ -376,6 +381,27 @@ describe('the films', () => {
     ]);
     // Each bigger than the last, and none over another.
     expect([copperAt, silverAt, goldAt].map((part) => part?.zoom)).toEqual([2, 3, 4]);
+    // Apart, never touching, as touching they read as a heap; and every part clear of every
+    // other, the gold dog's scowl beside its face, so the picture is no taller than the silver
+    // dog with its scowl and is drawn as large as the box allows.
+    const spans = parts.map((part) => ({
+      left: part.x,
+      right: part.x + part.cut.width * (part.zoom ?? 1),
+      top: part.y,
+      bottom: part.y + part.cut.height * (part.zoom ?? 1),
+    }));
+    for (const [index, one] of spans.entries()) {
+      for (const other of spans.slice(index + 1)) {
+        const apart =
+          Math.max(other.left - one.right, one.left - other.right) >= guarding.gap ||
+          Math.max(other.top - one.bottom, one.top - other.bottom) >= 0;
+        expect(apart).toBe(true);
+      }
+    }
+    expect(guarding.gap).toBeGreaterThanOrEqual(3);
+    expect(guarded && 'parts' in guarded ? guarded.height : 0).toBeLessThan(
+      dogs.gold.big.height * 4 + 13 * guarding.scowl,
+    );
     // The box there first; the dogs coming one after another, the copper dog first, each with
     // its scowl.
     expect(box?.after).toBeUndefined();

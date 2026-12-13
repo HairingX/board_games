@@ -1031,3 +1031,35 @@ describe('the stairs down', () => {
     expect(data[3]).toBe(0);
   });
 });
+
+describe('the old woman’s sad face', () => {
+  it('is her own portrait with its smile turned down and a tear, nothing else changed', () => {
+    // Her portrait smiled while she showed why she was sad, as a judge saw.
+    const glad = pixelsOf('src/games/regnespil/drawn/crone-face.png');
+    const sad = pixelsOf('src/games/regnespil/drawn/crone-sad-face.png');
+    expect([sad.width, sad.height]).toEqual([glad.width, glad.height]);
+    const inkAt = (picture: typeof sad, x: number, y: number) =>
+      (picture.data[(y * picture.width + x) * 4] ?? 255) < 40;
+    // Changed only about her eyes and mouth.
+    for (let at = 0; at < sad.data.length; at += 4) {
+      const y = Math.floor(at / 4 / sad.width);
+      if (y >= 14 && y <= 25) continue;
+      expect(sad.data.subarray(at, at + 4)).toEqual(glad.data.subarray(at, at + 4));
+    }
+    // The mouth: its ends lower than its middle, where the glad one's were higher.
+    const mouth = (picture: typeof sad) =>
+      [23, 24, 25, 26].flatMap((y) =>
+        [11, 12, 13, 14, 15, 16, 17, 18].filter((x) => inkAt(picture, x, y)).map((x) => ({ x, y })),
+      );
+    const ends = (picture: typeof sad) => {
+      const ink = mouth(picture);
+      const left = Math.min(...ink.map(({ x }) => x));
+      const right = Math.max(...ink.map(({ x }) => x));
+      const middle = ink.filter(({ x }) => x > left && x < right).map(({ y }) => y);
+      const corners = ink.filter(({ x }) => x === left || x === right).map(({ y }) => y);
+      return Math.min(...corners) - Math.max(...middle);
+    };
+    expect(ends(glad)).toBeLessThan(0);
+    expect(ends(sad)).toBeGreaterThan(0);
+  });
+});

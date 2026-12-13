@@ -1241,8 +1241,12 @@ game builds on them, and everything must stay smooth on a phone.
     at its edge, never a fire spreading over the whole lid, which read as a burning chest), the
     same on the title card, at the
     gold dog's end, as the lighter Gnister shows from chapter 4, and as the next chapter's
-    teaser; she is sad, and shows why: a house of the town dark and cold, then the tinderbox
-    and the house lit and warm (`house-dark.png`, `house-lit.png`, ours from the pack's house,
+    teaser; she is sad, and shows why, in one box that stands whole once shown, her portrait
+    sad (our copy with its smile turned down, a brow raised and a tear,
+    `drawn/crone-sad-face.png`, as her smile read as glad), so the cause is seen whole, never two
+    boxes a judge read as two pictures: a house of the town dark and cold, an arrow, and the
+    house lit and warm with the tinderbox lit before it (`litByTinderbox`; `house-dark.png`,
+    `house-lit.png`, ours from the pack's house,
     with sky over it: the cold one blue, snow thick on its roof and falling round it, the warm
     one with glowing windows and smoke curling from a chimney, so the two are never alike);
     (a "?" from the hero, a hop for joy); who is to fetch it: the first hero as the stage draws them, facing right, whoever
@@ -1253,8 +1257,9 @@ game builds on them, and everything must stay smooth on a phone.
     scowl read as bored or sleepy), never a heart (a heart only for love): the copper dog lit in
     its own colours, as it bursts in at the film's end, the two still to come dimmed with their
     eyes lit (`guarding`, `guardsCome`), the box with her face, as every box has its speaker's,
-    the dogs cut to the columns they are drawn in (`dogDrawn`), so they are as large as the box
-    allows beside it; a dog's dimmed shape (`dimDogs`, `drawn/dog-*-dim.png`) is its own
+    the dogs cut to the columns they are drawn in (`dogDrawn`), a few pixels apart, as touching
+    they read as a heap, the gold dog's scowl beside its face, so the picture is low and they are
+    as large as the box allows beside it; a dog's dimmed shape (`dimDogs`, `drawn/dog-*-dim.png`) is its own
     sprite's first frame, outlined in ink as the copper dog is, dimmed only a little, to about
     four fifths of its light and a little cooler, so its ear, snout, tail and legs and its own
     colours still read (a darker shape read as a lion, a T. rex or a statue), and its one eye lit, as

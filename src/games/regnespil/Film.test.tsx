@@ -145,10 +145,10 @@ describe('Film', () => {
     expect(pictures()[2]?.querySelector('.rs-bubble-part')).toHaveAttribute('data-frames', '6');
     await at(1, 6.6);
     expect(dialog()).toHaveAttribute('data-showing', 'false');
-    // Why: the town dark and cold, and then the tinderbox making it lit and warm.
+    // Why, in one box that stands whole once shown: the town dark and cold, an arrow, and the
+    // house lit and warm with the tinderbox before it.
     await at(2, 0.5);
     expect(told()).toBe(text.da.film.shots.why);
-    expect(pictures()).toHaveLength(1);
     await at(2, 3.5);
     const shown = pictures();
     expect(shown.map((one) => one.className)).toEqual([
@@ -157,9 +157,9 @@ describe('Film', () => {
       'rs-bubble-picture',
     ]);
     expect(shown.map((one) => one.style.animationDelay)).toEqual(['0s', '0.9s', '1.8s']);
-    // Taking the place of the box before, its first picture is there at once, never the
-    // speaker's face alone for a moment between them.
-    expect(shown.map((one) => one.dataset.reveal)).toEqual(['false', 'true', 'true']);
+    expect(shown[2]?.querySelectorAll('.rs-bubble-part')).toHaveLength(2);
+    await at(2, 6);
+    expect(pictures()).toHaveLength(3);
     // The first hero, whoever plays, as the stage shows them, facing right, to the tinderbox: you
     // are to fetch it; never the pack's portrait, which for the knight is a helmet no one sees on
     // the stage.

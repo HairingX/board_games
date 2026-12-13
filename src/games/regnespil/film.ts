@@ -1,5 +1,6 @@
 import crone from './drawn/crone.png';
 import croneFace from './drawn/crone-face.png';
+import croneSadFace from './drawn/crone-sad-face.png';
 import fallenTree from './drawn/fallen-tree.png';
 import heldChest from './drawn/held-chest.png';
 import oldTree from './drawn/old-tree.png';
@@ -345,32 +346,39 @@ const dogZoom = { copper: 2, silver: 3, gold: 4 } as const;
  * (ours, `drawn/growl.png`), as a dog guarding growls: the copper dog, met at once, in its own
  * colours, and the silver and gold dogs, still to come, in the shadow with their eyes lit as the
  * films show them. The silver and copper dogs stand on its left, the gold dog on its right, each
- * cut to the columns it is drawn in and side by side with no gap, so the picture is as narrow as
- * it can be and the box beside the old woman's face draws it as large as it allows. No heart
+ * cut to the columns it is drawn in, `gap` pixels apart, as touching they read as a heap, and the
+ * gold dog's scowl beside its face, so the picture is as low as the silver dog with its scowl and
+ * the box beside the old woman's face draws it as large as it allows. No heart
  * anywhere, which means love, never a growling dog; and no part lies over another, so nothing
  * reads as a dog standing on the box.
  */
-export const guarding = { first: 0.3, apart: 0.8, scowl: 2 } as const;
+export const guarding = { first: 0.3, apart: 0.8, scowl: 2, gap: 4 } as const;
 const guardedBox = 2;
 /** The columns of a dog's frame it is drawn in: from its tail to its nose. */
 const dogDrawn = { from: 2, width: 16 } as const;
 /** When each dog comes to the box, in seconds into the picture: copper, silver, gold. */
 export const guardsCome = [0, 1, 2].map((index) => guarding.first + guarding.apart * index);
 const guarded = (): Picture => {
+  const scowlWidth = 14 * guarding.scowl;
   const scowlTall = 13 * guarding.scowl;
-  const tall = dogs.gold.big.height * dogZoom.gold + scowlTall;
+  const goldTall = dogs.gold.big.height * dogZoom.gold;
+  // As tall as the silver dog and its scowl: the gold dog's scowl beside its face, outward, so
+  // the picture is lower and the box draws all of it larger.
+  const tall = Math.max(goldTall, dogs.silver.big.height * dogZoom.silver + scowlTall);
   const boxWidth = tinderboxArt.width * guardedBox;
   const silverWidth = dogDrawn.width * dogZoom.silver;
   const copperWidth = dogDrawn.width * dogZoom.copper;
-  const copperAt = silverWidth;
-  const boxAt = copperAt + copperWidth;
-  const goldAt = boxAt + boxWidth;
-  const width = goldAt + dogDrawn.width * dogZoom.gold;
+  const copperAt = silverWidth + guarding.gap;
+  const boxAt = copperAt + copperWidth + guarding.gap;
+  const goldAt = boxAt + boxWidth + guarding.gap;
+  const goldRight = goldAt + dogDrawn.width * dogZoom.gold;
+  const width = goldRight + guarding.gap + scowlWidth;
   /** A dog at `x`, facing out, coming at `comes`, in its own colours or dimmed, scowling. */
   const dog = (look: Companion, zoom: number, x: number, out: boolean, comes: number): Part[] => {
     const at = { x, y: tall - look.big.height * zoom, zoom, ...(out ? { flip: true } : {}) };
     const frame = cut(dogDrawn.from, 0, dogDrawn.width, look.big.height);
     const dim = look.id !== dogs.copper.id;
+    const beside = look.id === dogs.gold.id;
     return [
       {
         url: dim ? (dimDogs[look.id] as string) : sheetOf(look.sheet),
@@ -383,8 +391,8 @@ const guarded = (): Picture => {
         url: filmSheets.growl,
         cut: cut(0, 0, 14, 13),
         image: size(14, 13),
-        x: x + (dogDrawn.width * zoom - 14 * guarding.scowl) / 2,
-        y: at.y - scowlTall,
+        x: beside ? goldRight + guarding.gap : x + (dogDrawn.width * zoom - scowlWidth) / 2,
+        y: beside ? at.y : at.y - scowlTall,
         zoom: guarding.scowl,
         after: comes,
       },
@@ -442,6 +450,22 @@ const pictures = {
   // it; warm, its windows glowing and smoke curling from its chimney, so the two are never alike.
   dark: single(houseDark, cut(0, 0, 48, 56), size(48, 56)),
   lit: single(houseLit, cut(0, 0, 48, 56), size(48, 56)),
+  // The warm house with the tinderbox standing lit before its corner: what made it warm.
+  litByTinderbox: {
+    parts: [
+      { url: houseLit, cut: cut(0, 0, 48, 56), image: size(48, 56), x: 0, y: 0 },
+      {
+        url: tinderbox,
+        cut: cut(0, 0, 16, 20),
+        image: size(96, 20),
+        x: 44,
+        y: 36,
+        frames: tinderboxArt.frames,
+      },
+    ],
+    width: 60,
+    height: 56,
+  },
   hero: heroPicture,
   guarded: guarded(),
   silverDim: dimPicture(dogs.silver),
@@ -1133,15 +1157,20 @@ const questBubble: Bubble = {
   pictures: [pictures.hollowTree, pictures.down, pictures.bigTinderbox],
 };
 
-/** Why it is needed: a house in the town dark and cold; with the tinderbox, lit and warm. */
+/**
+ * Why it is needed, in one box, so the cause is seen whole: a house in the town dark and cold,
+ * an arrow, and the house lit and warm with the tinderbox lit before it, both standing together
+ * once shown, as a judge saw two boxes as two pictures, not one cause. Her face sad as she shows
+ * it (our copy of her portrait with its smile turned down, a brow raised and a tear,
+ * `drawn/crone-sad-face.png`), as her smile read as glad.
+ */
 const whyBubbles: readonly Bubble[] = [
-  { at: 0.4, lasts: 3, speaks: croneFace, pictures: [pictures.dark] },
   {
-    at: 3.4,
-    lasts: 4.4,
-    speaks: croneFace,
+    at: 0.4,
+    lasts: 6.2,
+    speaks: croneSadFace,
     reveal: 0.9,
-    pictures: [pictures.bigTinderbox, pictures.on, pictures.lit],
+    pictures: [pictures.dark, pictures.on, pictures.litByTinderbox],
   },
 ];
 
@@ -1302,17 +1331,18 @@ export const prologue: readonly Shot[] = [
         ...heroes(
           party,
           meetAt,
-          (index) => [{ kind: 'cheer', at: at + 5.7 + index * 0.15 }],
+          (index) => [{ kind: 'cheer', at: at + 6.7 + index * 0.15 }],
           everyone(['question', at + 2]),
         ),
-        // Sad, and shivering as she shows the house dark and cold; glad with the tinderbox.
+        // Sad, and shivering as she shows the house dark and cold; glad, once her sad box has
+        // gone, with the tinderbox's promise.
         oldWoman('down', {
           acts: [
             { kind: 'shiver', at: at + 0.6 },
             { kind: 'shiver', at: at + 0.6 + motionTokens.act.shiver.seconds },
-            { kind: 'cheer', at: at + 5.6 },
+            { kind: 'cheer', at: at + 6.6 },
           ],
-          ...signsOf(['sad', at + 0.3], ['glad', at + 5.6]),
+          ...signsOf(['sad', at + 0.3], ['glad', at + 6.6]),
         }),
       ];
       return forestStage(cast, [], shoot(meeting(cast)), { bush: true });
@@ -1323,8 +1353,7 @@ export const prologue: readonly Shot[] = [
       ...pops(whyBubbles[0] as Bubble),
       { voice: 'hero', syllables: 2, after: 2 },
       { voice: 'crone', syllables: 4, after: 3.4 },
-      ...pops(whyBubbles[1] as Bubble),
-      { voice: 'hero', syllables: 3, after: 5.7 },
+      { voice: 'hero', syllables: 3, after: 6.7 },
     ],
   },
   {
