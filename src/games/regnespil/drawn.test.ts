@@ -851,15 +851,11 @@ describe('the coin', () => {
 });
 
 describe('the town’s house in the old woman’s boxes', () => {
-  const at = (file: string, x: number, y: number) => {
-    const { width, data } = pixelsOf(file);
-    return [...data.subarray((y * width + x) * 4, (y * width + x) * 4 + 4)];
-  };
   const counted = (file: string, rows: number, kept: (pixel: readonly number[]) => boolean) => {
-    const { width } = pixelsOf(file);
+    const { width, data } = pixelsOf(file);
     let count = 0;
-    for (let y = 0; y < rows; y += 1) {
-      for (let x = 0; x < width; x += 1) if (kept(at(file, x, y))) count += 1;
+    for (let at = 0; at < rows * width * 4; at += 4) {
+      if (kept([...data.subarray(at, at + 4)])) count += 1;
     }
     return count;
   };
