@@ -138,23 +138,35 @@ describe('the spark tunnel', () => {
     expect(lighterPictures.tinderbox).not.toBe(tunnelSheets.flame);
   });
 
-  it('sends the rocket up and bursts it over the tunnel, the hero cheering', () => {
+  it('sends the rocket up from its stick to the top of the tunnel, sparks behind it, and bursts it', () => {
     const { launch } = motionTokens.sparks;
     const flight = launched(10);
     expect(flight.hero.acts).toEqual([{ kind: 'cheer', at: 10 + launch, repeat: 1.2 }]);
     const rocket = flight.effects.find((effect) => effect.sheet === 'rocket');
     expect(rocket).toMatchObject({ at: 10, lasts: launch });
-    // Drawn twice its size, it rises from its stick to where it bursts, over the middle.
+    // Drawn twice its size, it rises from its stick nearly straight up, its top to the stage's.
     expect(rocket).toMatchObject({ size: 2 });
     const top = rocketAt.y - rocketAt.height;
-    const middle = { x: rocketAt.x + rocketAt.width / 2 + (rocket?.arc?.dx ?? 0), y: top };
-    middle.y += rocket?.arc?.dy ?? 0;
-    expect(middle).toEqual({ x: 96, y: 36 });
+    const flown = {
+      x: rocketAt.x + rocketAt.width / 2 + (rocket?.arc?.dx ?? 0),
+      top: top + (rocket?.arc?.dy ?? 0),
+    };
+    expect(flown).toEqual({ x: 126, top: 2 });
+    expect(Math.abs(rocket?.arc?.dx ?? 0)).toBeLessThan(Math.abs(rocket?.arc?.dy ?? 0) / 3);
+    // It leaves in a puff, and sparks behind it one after another as it rises, all on the way.
+    expect(flight.effects.filter((effect) => effect.sheet === 'smoke')).toMatchObject([{ at: 10 }]);
+    const trail = flight.effects.filter((effect) => effect.sheet === 'spark' && effect.at > 10);
+    expect(trail).toHaveLength(5);
+    for (const [index, spark] of trail.entries()) {
+      expect(spark.at).toBeLessThan(10 + launch);
+      if (index > 0) expect(spark.y).toBeLessThan((trail[index - 1] as typeof spark).y);
+    }
+    const burstAt = { x: 126, y: 36 };
     // It bursts there at once in a ring and a sparkle, large, and fireworks follow, over again.
     const bursts = flight.effects.filter((effect) => effect.at >= 10 + launch);
     expect(bursts.filter((effect) => effect.at === 10 + launch)).toMatchObject([
-      { sheet: 'ring', size: 2, x: 96 - 16, y: 36 },
-      { sheet: 'sparkle', size: 2, x: 96 - 15, y: 36 },
+      { sheet: 'ring', size: 2, x: burstAt.x - 16, y: burstAt.y },
+      { sheet: 'sparkle', size: 2, x: burstAt.x - 15, y: burstAt.y },
     ]);
     expect(bursts.filter((effect) => effect.repeat !== undefined)).toHaveLength(4);
     // Each drawn twice its size about its foot, wholly on the stage.
@@ -181,7 +193,15 @@ describe('the spark tunnel', () => {
       expect(spot.x + 5).toBeLessThanOrEqual(jarArt.width - 3);
       expect(spot.y).toBeGreaterThanOrEqual(10);
     }
-    expect(shelfAt(0)).toEqual({ x: jarArt.x - 14, y: jarArt.y + jarArt.height - 16 });
-    expect(shelfAt(2).x).toBe(jarArt.x - 42);
+    // The jar drawn twice its size, in front, wholly on the stage and clear of the hero.
+    const foot = jarArt.y + jarArt.height * jarArt.size;
+    expect(jarArt.size).toBe(2);
+    expect(jarArt.x).toBeGreaterThanOrEqual(0);
+    expect(foot).toBeLessThanOrEqual(144);
+    expect(jarArt.x + jarArt.width * jarArt.size).toBeLessThanOrEqual(heroAtSpark(sparksAlong - 1));
+    // The jars filled before stacked from its foot up, beside the hero.
+    expect(shelfAt(0)).toEqual({ x: 142, y: foot - 16 });
+    expect(shelfAt(2)).toEqual({ x: 142, y: foot - 48 });
+    expect(shelfAt(0).x).toBeGreaterThanOrEqual(heroAtSpark(sparksAlong - 1) + 16);
   });
 });

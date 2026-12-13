@@ -540,14 +540,14 @@ describe('Regnespil', () => {
     );
     fireEvent.click(step);
     expect(
-      await screen.findByRole('img', { name: /Slangens liv/ }, { timeout: 3000 }),
+      await screen.findByRole('img', { name: /Slangens liv/ }, { timeout: 6000 }),
     ).toBeInTheDocument();
     const saved = (await saves.read(journeyKey)) as Journey;
     expect(saved).toMatchObject({ at: 'eng', scene: 'fight' });
     expect(saved.treasures).toHaveLength(1);
     // The copper dog, won over, goes with them and may sniff.
     expect(screen.getByRole('button', { name: /^Snus/ })).toBeInTheDocument();
-  });
+  }, 15000);
 
   it('points a hand along the main road the first time a child leads, kept once they set out', async () => {
     await saves.write(journeyKey, {
@@ -594,7 +594,7 @@ describe('Regnespil', () => {
     expect(screen.getByRole('img', { name: `${mille.name} vælger` })).toBeInTheDocument();
     expect(
       screen.getByRole('button', { name: /Kraftringen/ }).querySelector('.rs-choice-shows img'),
-    ).toHaveAttribute('src', expect.stringContaining('Lance'));
+    ).toHaveAttribute('src', expect.stringContaining('counter-spear'));
   });
 
   it('goes on from a fight won on the journey, and ends the chapter at the hollow tree', async () => {

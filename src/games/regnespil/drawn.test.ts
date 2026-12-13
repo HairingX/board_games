@@ -1,6 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { inflateSync } from 'node:zlib';
 import { describe, expect, it } from 'vitest';
+import { counterArt, counterRoom } from './shop';
+import { weapons } from './weapons';
 
 /** The pixels of one of our own 8-bit RGBA pictures, row after row, four bytes each. */
 function pixelsOf(file: string): { width: number; height: number; data: Uint8Array } {
@@ -63,5 +65,41 @@ describe('the dogs still to come', () => {
       'src/games/regnespil/drawn/dog-copper-dim.png',
     );
     expect(copperRed).toBeGreaterThan(copperBlue);
+  });
+});
+
+describe('the weapons on the shop’s counter', () => {
+  it('lie as large as fits their square, so even the thinnest fills it, the files as said', () => {
+    for (const weapon of weapons) {
+      const art = counterArt[weapon];
+      const file = art.picture.startsWith('/src/')
+        ? art.picture.slice(1)
+        : `assets/ninja-adventure/Items/Weapons/Bow/Sprite.png`;
+      const { width, height } = pixelsOf(file);
+      expect([width, height]).toEqual([art.width, art.height]);
+      const longer = Math.max(width, height) * art.scale;
+      expect(longer).toBeLessThanOrEqual(counterRoom);
+      // As large as a whole scale allows: one more would not fit.
+      expect(Math.max(width, height) * (art.scale + 1)).toBeGreaterThan(counterRoom);
+      expect(longer).toBeGreaterThanOrEqual(52);
+    }
+  });
+});
+
+describe('the tinderbox still to come', () => {
+  it('is dimmed in its own colours with its flame lit, never a dark blot', () => {
+    const { width, height, data } = pixelsOf('src/games/regnespil/drawn/tinderbox-dim.png');
+    const light = (x: number, y: number) => {
+      const at = (y * width + x) * 4;
+      return (data[at] ?? 0) + (data[at + 1] ?? 0) + (data[at + 2] ?? 0);
+    };
+    // The flame's heart, as bright as in the films' tinderbox.
+    expect(light(7, 3)).toBeGreaterThan(600);
+    // The box's red, dimmed yet still red rather than black.
+    const at = (12 * width + 3) * 4;
+    expect(data[at]).toBeGreaterThan(70);
+    expect(data[at]).toBeLessThan(120);
+    expect(data[at] ?? 0).toBeGreaterThan(2 * (data[at + 2] ?? 0));
+    expect(height).toBe(16);
   });
 });

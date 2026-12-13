@@ -1,6 +1,6 @@
 import { chute } from '../deep';
 import { goldEpilogue, goldPrologue, slidBack } from '../film';
-import tinderbox from '../drawn/tinderbox-still.png';
+import tinderbox from '../drawn/tinderbox-dim.png';
 import { music } from '../sounds';
 import type { Chapter } from './chapter';
 
@@ -28,7 +28,7 @@ export const goldChapter: Chapter = {
   // The holes the heroes fall through at the ends of the stretches, which send them back.
   found: { port: [chute(146, 262)], dyb: [chute(146, 90)] },
   closing: 'slab',
-  // The tinderbox, the films' box with its flame, as it waits in the chapter after.
+  // The tinderbox, the films' box, dimmed with its flame lit, as it waits in the chapter after.
   teaser: { picture: tinderbox },
   steps: {
     trappe: { kind: 'fight', foe: 'mouse', toughness: 1, x: 72, y: 388, next: ['søjler'] },

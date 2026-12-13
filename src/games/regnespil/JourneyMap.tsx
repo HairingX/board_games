@@ -35,6 +35,7 @@ import { Hand } from './Hand';
 import { BarEnd, type Book, type Now } from './RuleBook';
 import { image } from './rules';
 import {
+  bracing,
   crystalCuts,
   heroesAt,
   mapScene,
@@ -177,8 +178,11 @@ export function JourneyMap({
       return;
     }
     setMeeting({ at: now() });
-    sound.babble(monsters[step.foe].voice, 2);
-    sound.babble(voices.hero, 1, undefined, motionTokens.meet / 3);
+    // The monster growls as it hops up cross, each time, and a hero cries out as they brace.
+    for (const after of [0, motionTokens.meet.again]) {
+      sound.babble(monsters[step.foe].voice, 2, undefined, after);
+      sound.babble(voices.hero, 1, undefined, after + bracing);
+    }
   });
   useEffect(() => {
     if (!walk) return;
@@ -196,7 +200,7 @@ export function JourneyMap({
     if (!meeting || !walk) return;
     const timer = setTimeout(() => {
       met(walk.to);
-    }, motionTokens.meet * 1000);
+    }, motionTokens.meet.seconds * 1000);
     return () => {
       clearTimeout(timer);
     };
@@ -289,6 +293,8 @@ export function JourneyMap({
         className="rs-party"
         aria-hidden="true"
         data-walking={walk !== undefined}
+        // Gone as the camera closes in on a meeting, so it never looms over the heroes.
+        data-meeting={meeting !== undefined}
         style={
           {
             left: px(pin.x),
