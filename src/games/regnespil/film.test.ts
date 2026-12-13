@@ -895,8 +895,10 @@ describe('the films', () => {
     for (const one of dive.figures) {
       const jump = one.acts?.find((act) => act.kind === 'dive');
       expect(one.y + (jump?.to?.y ?? 0) + tile).toBeGreaterThan(holeAt.y + 8);
-      // A low leap, never seen high against the trunk as climbing it.
+      // A low leap, never seen high against the trunk as climbing it: from about the pit's
+      // own height, never up from far below it.
       expect(jump?.height).toBeLessThan(motionTokens.act.dive.height / 2);
+      expect(jump?.to?.y).toBeGreaterThan(-24);
     }
     // In the cave the hole in the roof, the sky in it, behind them as they fall through it, and
     // where they land are in sight together from the first moment.

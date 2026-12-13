@@ -862,6 +862,21 @@ const glint = (middle: Spot, from: number): Effect => ({
   glow: true,
 });
 
+/**
+ * A small twinkle on the treasure held or set down, from `at`: the size of the chest's lid, never
+ * the big sparkle, which hid the face of the hero holding it; on the held chest's outer corner.
+ */
+const chestGlint = (middle: Spot, from: number): Effect => ({
+  sheet: 'twinkle',
+  width: 10,
+  height: 8,
+  frames: 7,
+  x: middle.x - 5,
+  y: middle.y - 4,
+  at: from,
+  glow: true,
+});
+
 /** A warm glow pulsing round a place in the dark, from `at`, for good or for `lasts`. */
 const warmGlow = (
   middle: Spot,
@@ -1471,6 +1486,19 @@ export const prologue: readonly Shot[] = [
  */
 const byHole = { x: 72, y: 64 };
 const friendAt = { x: 132, y: 66 };
+
+/**
+ * Where each of a party stands by the pit: in two short rows at about the pit's own height, the
+ * first nearest it, each a little aside from the others, so each leaps across into it, never
+ * up from far below, where a leap was seen high against the trunk as climbing into the tree.
+ */
+const pitSide: readonly Spot[] = [
+  { x: 78, y: 58 },
+  { x: 62, y: 50 },
+  { x: 64, y: 72 },
+  { x: 48, y: 64 },
+];
+const pitSpots = (count: number) => pitSide.slice(0, count);
 const friend = (doing: Partial<Figure>): Figure =>
   figure(dogs.copper.sheet, friendAt, 'left', {
     big: dogs.copper.big,
@@ -1545,7 +1573,7 @@ export const epilogue: readonly Shot[] = [
     seconds: 7.8,
     tells: 'tree',
     scene: (at, party) => {
-      const leftmost = Math.min(...spotsOf(party.length, byHole).map((spot) => spot.x));
+      const leftmost = Math.min(...pitSpots(party.length).map((spot) => spot.x));
       const walk = Math.min(walkUp, leftmost - setOutFrom);
       const barking = friend({
         acts: [
@@ -1558,9 +1586,14 @@ export const epilogue: readonly Shot[] = [
       });
       const cast = [
         // Already in sight as the shot begins, however many come, walking up to the hole.
-        ...heroes(party, byHole, () => [
-          { kind: 'step', at, from: { x: -walk, y: 0 }, lasts: walkSeconds },
-        ]),
+        ...heroes(
+          party,
+          byHole,
+          () => [{ kind: 'step', at, from: { x: -walk, y: 0 }, lasts: walkSeconds }],
+          () => ({}),
+          'right',
+          pitSpots(party.length),
+        ),
         barking,
       ];
       const setOut = cast.slice(0, -1).map((one) => ({ ...one, x: one.x - walk }));
@@ -1594,7 +1627,7 @@ export const epilogue: readonly Shot[] = [
       // The nearest the pit first, and of two as near the lower, so none leaps past the face of
       // another still waiting.
       const inTurn = (spot: Spot) =>
-        spotsOf(count, byHole).filter(
+        pitSpots(count).filter(
           (other) => other.x > spot.x || (other.x === spot.x && other.y > spot.y),
         ).length;
       const cast = [
@@ -1611,6 +1644,8 @@ export const epilogue: readonly Shot[] = [
             },
           ],
           everyone(['bold', at + braveOf(0, count)]),
+          'right',
+          pitSpots(count),
         ),
         friend({
           acts: [
@@ -1633,7 +1668,6 @@ export const epilogue: readonly Shot[] = [
         [
           { ...blinking(holeEyes, at), lasts: diveOf(0, count) - 0.2 },
           blinking(holeEyes, at + allDown),
-          glint(plus(holeEyes, 5, 2), at + allDown + 0.3),
         ],
         shoot(framed(cast, [treePitBox]), [{ at: at + gone - 0.2, to: framed([], [treePitBox]) }]),
       );
@@ -1903,7 +1937,7 @@ const backAtFork = (land: ForkLand, fork: Fork, tells: Telling): Shot => ({
         ...(fork === 'flag' ? [forkFlag] : []),
         ...land.shut(at),
         chestSetDown(at + setDownAt(land, party.length)),
-        glint(plus(chestDown, chestLook.width / 2, chestLook.height / 2), onward),
+        chestGlint(plus(chestDown, chestLook.width / 2, chestLook.height / 2), onward),
       ],
       fork === 'pedlar' ? [forkCrate] : [],
       shoot(view),
@@ -2201,7 +2235,7 @@ export const tumbledBack = (fork: Fork): readonly Shot[] => [
         cast,
         [
           bank,
-          glint(heldAt(onHill), at + found.glad),
+          chestGlint(plus(heldAt(onHill), 5, 2), at + found.glad),
           ...fallingTree(at + falling.creak, at + falling.tips, at + falling.falls),
         ],
         // Close on the heroes and their treasure; then, as it creaks, on the old tree shaking
@@ -2899,24 +2933,29 @@ const torrent = { x: 78, y: -8, length: 4 } as const;
  */
 export const waveLook = { width: 44, height: 44, frames: 2 } as const;
 export const sweep = { from: 132, to: -60, comes: 2.4, seconds: 3 } as const;
-const waveFoot = caveAt.y + tile + 4;
 const waveSpeed = (sweep.from - sweep.to) / sweep.seconds;
 
 /** When the wave's front reaches a place, in seconds into the shot. */
 const waveReaches = (x: number) => sweep.comes + (sweep.from - x) / waveSpeed;
 
-/** The wave rolling over the stage from the right to the left, from `at`. */
-const wave = (at: number): Effect => ({
+/**
+ * The wave rolling over the stage from the right to the left, from `at`, its foot at `foot`:
+ * along the floor just behind the heroes, behind all that stands, so it rolls past at their
+ * backs and never lies over one of them, as one drawn on its body read as riding inside it.
+ */
+const wave = (at: number, foot: number): Effect => ({
   sheet: 'wave',
   ...waveLook,
   x: sweep.from,
-  y: waveFoot - waveLook.height,
+  y: foot - waveLook.height,
   at,
   lasts: sweep.seconds,
   arc: { dx: sweep.to - sweep.from, height: 0, seconds: sweep.seconds },
-  // Behind all that stands, so it never hides a hero tumbling just ahead of it.
   foot: 0,
 });
+
+/** How far the wave's foot comes over the top of the heroes furthest back: only their hair. */
+const waveBehind = 4;
 
 /**
  * Water lying on the floor: a wide pool (ours, `drawn/flood.png`), from `at`; one pool, never
@@ -2935,10 +2974,25 @@ const flooded = (from: number, spot: Spot): Effect => ({
 });
 
 /**
+ * The pool the wave leaves on the floor at `spot`, from the shot's start `at`: in strips
+ * `poolStrip` wide, each laid down while the wave covers it, so the water is seen left behind
+ * as the wave rolls on, never there all at once; lying behind the wave and all that stands.
+ */
+const poolStrip = 8;
+const leftBehind = (at: number, spot: Spot): readonly Effect[] =>
+  Array.from({ length: pool.width / poolStrip }, (_, index) => ({
+    ...flooded(at + waveReaches(spot.x + index * poolStrip), spot),
+    x: spot.x + index * poolStrip,
+    width: poolStrip,
+    from: { x: index * poolStrip, y: 0 },
+    foot: 0,
+  }));
+
+/**
  * How far the heroes are tumbled ahead of the wave, down and out from under its curl, and
  * for how long: they stop there, dizzy, in sight, as it rolls on behind them.
  */
-const tumbled = { x: 0, y: 28, seconds: motionTokens.film.least.roll } as const;
+const tumbled = { x: 0, y: 20, seconds: motionTokens.film.least.roll } as const;
 
 /** The stones and crystals of the cave where the heroes come to lie, taken away for the shot. */
 const inTheWay: readonly Spot[] = [
@@ -3024,23 +3078,25 @@ export const washedAway = (fork: Fork): readonly Shot[] => [
         const box = boxOf(one);
         return { ...box, x: box.x + tumbled.x, y: box.y + tumbled.y };
       });
+      // The wave rolls along just behind the heroes furthest back, and leaves its pool there.
+      const foot = Math.min(...cast.map((one) => boxOf(one).y)) + waveBehind;
       // As they gasp, the frame holds the wave's whole height and the floor it rolls in over,
       // just beside them, so it is seen coming in from the side whole, never cut at its top or
       // suddenly over them; and the pool it leaves.
       const comingIn: Box = {
         x: Math.max(...cast.map((one) => boxOf(one).x + boxOf(one).width)),
-        y: waveFoot - waveLook.height,
+        y: foot - waveLook.height,
         ...size(waveLook.width, waveLook.height),
       };
-      const left = plus(caveAt, -20, -6);
+      const left = { x: caveAt.x - 20, y: foot - pool.height - 2 };
       const pooled: Box = { ...left, ...pool };
       return inCave(
         cast,
         [
-          glint(heldAt(caveAt), at + found.glad),
+          ...leftBehind(at, left),
+          chestGlint(plus(heldAt(caveAt), 5, 2), at + found.glad),
           ...waterfall(torrent.x, torrent.y, torrent.length),
-          wave(at + sweep.comes),
-          flooded(at + sweep.comes + sweep.seconds - 0.3, left),
+          wave(at + sweep.comes, foot),
         ],
         shoot(framed(cast), [
           { at: at + found.seconds - 0.1, to: framed(cast, [...lying, comingIn, pooled]) },
@@ -3807,7 +3863,7 @@ export const slidBack = (fork: Fork): readonly Shot[] => [
         'halls',
         cast,
         [
-          glint(heldAt(foundAt), at + found.glad),
+          chestGlint(plus(heldAt(foundAt), 5, 2), at + found.glad),
           ...leverPlate(at + lever.press),
           ...[...spots, onLever].flatMap((spot) => pitOpening(spot, at + lever.open)),
         ],

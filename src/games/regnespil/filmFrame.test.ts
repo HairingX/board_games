@@ -1221,3 +1221,26 @@ describe('every film shot', () => {
     },
   );
 });
+
+describe('the wave in the cave', () => {
+  it('rolls past at the heroes’ backs, never over one of them, with one to four players', () => {
+    // One drawn on the wave's body read as riding inside it.
+    const found = new Set<string>();
+    for (const party of parties) {
+      const shot = washedAway('flag')[0] as Shot;
+      const scene = shot.scene(100, party);
+      for (let step = 0; step <= Math.round(shot.seconds * 10); step += 1) {
+        const at = 100 + step / 10;
+        const wave = drawScene(scene, at).find((draw) => draw.sheet === 'wave');
+        if (!wave) continue;
+        for (const one of bodiesAt(scene, at)) {
+          const body = inked(one.edges);
+          if (shared(edgesOf(wave), body) > 0.15 * area(body)) {
+            found.add(`${String(party.length)}p ${one.figure.sheet}`);
+          }
+        }
+      }
+    }
+    expect([...found]).toEqual([]);
+  });
+});
