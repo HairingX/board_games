@@ -1,11 +1,14 @@
-import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
+import { useReducedMotionConfig } from 'motion/react';
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import bigChest from '../../../assets/ninja-adventure/Items/Treasure/BigTreasureChest.png';
 import { formatNumber } from '../../i18n/format';
+import bubble from './drawn/bubble.png';
 import { useLocale, useMessages } from '../../i18n/I18n';
 import { sound as defaultSound, type SoundEngine } from '../../lib/sound/engine';
+import { motionTokens } from '../../ui/motion';
 import { common } from '../../ui/text';
 import { hud } from './art';
-import { ChooseOne, type PictureSize } from './ChooseOne';
+import { ChooseOne, wholeSide, type Place, type PictureSize, type Risen } from './ChooseOne';
 import { dogs } from './companions';
 import { beltHolds, crystalPicture, type Crystal } from './crystals';
 import { lands, type Land } from './lands';
@@ -18,6 +21,7 @@ import { sounds } from './sounds';
 import { text } from './text';
 import { treasurePictures, type Treasure } from './treasures';
 import { monsters, type Foe } from './monsters';
+import { shieldPieces } from './battle';
 import { wards } from './wards';
 import { counterArt } from './shop';
 import type { Weapon } from './weapons';
@@ -76,10 +80,12 @@ export function TreasureShows({ treasure, weapon }: { treasure: Treasure; weapon
         </>
       );
     case 'guardCharm':
-      // A blow held off by a shield: the heart kept.
+      // A monster's blow meeting the golden bubble the fight shows round the hero: the heart kept.
       return (
         <>
-          <img src={hud.guard} alt="" />
+          <img src={monsters.slime.face.calm} alt="" />
+          <PixelIcon icon="to" />
+          <img src={bubble} alt="" />
           <img src={hud.heartIcon} alt="" />
           <PixelIcon icon="right" />
         </>
@@ -111,8 +117,11 @@ export function CrystalShows({
   const locale = useLocale();
   switch (crystal) {
     case 'rescue':
+      // Down to one heart, then two more.
       return (
         <>
+          <img src={hud.heartIcon} alt="" />
+          <PixelIcon icon="to" />
           <img src={hud.heartIcon} alt="" />+{formatNumber(locale, 2)}
         </>
       );
@@ -135,11 +144,25 @@ export function CrystalShows({
     case 'breaker': {
       // The monster's ward, not the heroes': its face first, so "a piece less" is the monster's.
       const ward = wards[(boss !== undefined && monsters[boss].ward) || 'shield'];
+      // Its pieces as the fight shows them over its life, in its colour: one fewer.
+      const pieces = (left: number) => (
+        <span className="rs-shows-pieces" data-pieces={left}>
+          {Array.from({ length: shieldPieces }, (_, index) => (
+            <span key={index} data-left={index < left} />
+          ))}
+        </span>
+      );
       return (
-        <>
+        <span
+          className="rs-shows-ward"
+          style={{ '--piece': `var(${ward.piece})` } as CSSProperties}
+        >
           {boss !== undefined && <img src={monsters[boss].face.calm} alt="" />}
-          <ArtView art={ward.stake} />−{formatNumber(locale, 1)}
-        </>
+          <ArtView art={ward.stake} />
+          {pieces(shieldPieces)}
+          <PixelIcon icon="to" />
+          {pieces(shieldPieces - 1)}
+        </span>
       );
     }
   }
@@ -185,11 +208,19 @@ interface Props {
 }
 
 /**
- * A chest, as the owner's design has it: tapped, it springs open with a jingle and three
- * treasures rise from it, large, one after another, and fly down into their rows, each with its
- * picture and, as pictures, what it does in a fight, on the game's one chooser (`ChooseOne`),
- * the open chest beside its heading: one is picked, and can be changed, until the tick takes
- * it, kept for the rest of the chapter, and the journey goes on. A chest with no treasure to
+ * How long what is in a chest or a rock takes to rise out of it, one after another, and hover
+ * over it, before the chooser comes, in seconds.
+ */
+export const risingSeconds = (count: number) =>
+  motionTokens.chest.rise + motionTokens.chest.apart * (count - 1) + motionTokens.chest.hover;
+
+/**
+ * A chest, as the owner's design has it: tapped, it springs open with a jingle where it stands,
+ * large, and three treasures rise out of it one after another and hover over it; then the chest
+ * glides to its place beside the chooser's heading while each treasure flies down into its row,
+ * with its picture and, as pictures, what it does in a fight, on the game's one chooser
+ * (`ChooseOne`): one is picked, and can be changed, until the tick takes it, kept for the rest
+ * of the chapter, and the journey goes on. A chest with no treasure to
  * offer, from the second chapter, offers three crystals instead; and the crystal rock a beaten
  * monster leaves is cracked open the same way. With the belt full, the crystal taken swaps with
  * one in it, or is left. The first time a child meets a chest, a hand points at it.
@@ -211,7 +242,16 @@ export function Chest({
 }: Props) {
   const t = useMessages(text);
   const c = useMessages(common);
-  const [open, setOpen] = useState(false);
+  /**
+   * Shut until tapped; then what is in it rising out of it, where it stands; then open, on the
+   * chooser, with where it stood and each picture hovered, for them to go on from.
+   */
+  const [phase, setPhase] = useState<'shut' | 'rising' | 'open'>('shut');
+  const open = phase !== 'shut';
+  const [risen, setRisen] = useState<Risen>();
+  const still = useReducedMotionConfig() === true;
+  const box = useRef<HTMLButtonElement>(null);
+  const hovering = useRef<(HTMLImageElement | null)[]>([]);
   /** The crystal taken while the belt is full, until it is swapped or left. */
   const [swapping, setSwapping] = useState<Crystal>();
   /** Whether the rule book is open, and whether one has been taken, so "?" then waits. */
@@ -233,9 +273,9 @@ export function Chest({
     line: t.crystals[crystal].does,
   });
 
-  /** The chest as the pack draws it, or the crystal rock, our own. */
+  /** The chest as the pack draws it, or the crystal rock, our own, cracked once it is open. */
   const look: CSSProperties = {
-    backgroundImage: `url("${rock ? crystalArt.rock.picture : bigChest}")`,
+    backgroundImage: `url("${rock ? (open ? crystalArt.cracked : crystalArt.rock).picture : bigChest}")`,
   };
   const ground = { '--ground': lands[land].ground } as CSSProperties;
   /** The chest open, or the rock cracked, beside the chooser's heading, what they come out of. */
@@ -249,8 +289,50 @@ export function Chest({
       />
     </span>
   );
-  /** Whether what is in it rises out of it, onto the chooser: treasures, or crystals. */
-  const rising = open && (offers.length > 0 || (crystals?.offers.length ?? 0) > 0);
+  /** What rises out of it onto the chooser, treasures or crystals, as pictures and their sizes. */
+  const coming: readonly { picture: string; size: PictureSize }[] =
+    offers.length > 0
+      ? offers.map((treasure) => ({
+          picture: treasurePictures[treasure],
+          size: pictureSizes.treasure,
+        }))
+      : (crystals?.offers ?? []).map((crystal) => ({
+          picture: crystalPicture(crystal),
+          size: pictureSizes.crystal,
+        }));
+  /** Whether the chooser shows, once what is in it has risen out of it, if anything does. */
+  const choosing = phase === 'open' && coming.length > 0;
+  const { rise, apart, fly } = motionTokens.chest;
+  /** The times rising and flying take, for the styles, each set once in `motionTokens.chest`. */
+  const timing = {
+    '--chest-rise': `${String(rise)}s`,
+    '--chest-apart': `${String(apart)}s`,
+    '--chest-fly': `${String(fly)}s`,
+  } as CSSProperties;
+
+  // Once all have risen and hovered a moment, the chooser comes, from where they were.
+  useEffect(() => {
+    if (phase !== 'rising') return;
+    const timer = setTimeout(
+      () => {
+        const placeOf = (element: Element): Place => {
+          const { left, top, width, height } = element.getBoundingClientRect();
+          return { left, top, width, height };
+        };
+        setRisen({
+          source: placeOf(box.current as HTMLButtonElement),
+          pictures: hovering.current
+            .slice(0, coming.length)
+            .map((picture) => placeOf(picture as HTMLImageElement)),
+        });
+        setPhase('open');
+      },
+      risingSeconds(coming.length) * 1000,
+    );
+    return () => {
+      clearTimeout(timer);
+    };
+  }, [phase, coming.length]);
 
   const choice = (): ReactNode => {
     if (offers.length > 0) {
@@ -267,6 +349,7 @@ export function Chest({
           }))}
           chooser={chooser}
           from={opened}
+          risen={risen}
           take={t.chest.take}
           took={t.chest.took}
           onChoose={onChoose}
@@ -321,6 +404,7 @@ export function Chest({
           choices={crystals.offers.map((crystal) => ({ id: crystal, ...crystalChoice(crystal) }))}
           chooser={chooser}
           from={opened}
+          risen={risen}
           take={t.chest.take}
           took={t.chest.took}
           onChoose={(crystal) => {
@@ -373,7 +457,7 @@ export function Chest({
   };
 
   return (
-    <section className="rs-fight rs-chest">
+    <section className="rs-fight rs-chest" style={timing}>
       <header className="rs-topbar" style={{ borderImageSource: `url("${lands[land].frame}")` }}>
         <button type="button" className="game-header-button" aria-label={c.back} onClick={onBack}>
           <span aria-hidden="true">‹</span>
@@ -397,12 +481,14 @@ export function Chest({
       </header>
       {/*
        * Until it is opened, the chest has the whole screen; opened, what is in it rises out of it
-       * on the chooser, the chest beside the heading, and only an empty one still stands here.
+       * there, large, and hovers over it, before the chooser comes, the chest beside the heading;
+       * only an empty one still stands here, open.
        */}
-      {!rising && (
+      {!choosing && (
         <div className="rs-chest-stage">
           <span className="rs-chest-ground" aria-hidden="true" style={ground} />
           <button
+            ref={box}
             type="button"
             className={rock ? 'rs-chest-box rs-rock-box' : 'rs-chest-box'}
             aria-label={rock ? t.rock.open : t.chest.open}
@@ -410,16 +496,39 @@ export function Chest({
             disabled={open}
             style={look}
             onClick={() => {
-              setOpen(true);
+              setPhase(still || coming.length === 0 ? 'open' : 'rising');
               onOpen?.();
               const opening = rock ? sounds.clang : sounds.chest;
               void sound.effect(opening.url, opening.gain);
             }}
           />
           {hand && !open && <Hand className="rs-chest-hand" />}
+          {phase === 'rising' && (
+            <span className="rs-chest-rising" aria-hidden="true">
+              {coming.map(({ picture, size }, index) => (
+                <img
+                  key={index}
+                  ref={(element) => {
+                    hovering.current[index] = element;
+                  }}
+                  src={picture}
+                  alt=""
+                  style={
+                    {
+                      width: wholeSide(size),
+                      height: wholeSide(size),
+                      '--index': String(index),
+                      // How far it is from the chest's middle, which it rises out of.
+                      '--out': String((coming.length - 1) / 2 - index),
+                    } as CSSProperties
+                  }
+                />
+              ))}
+            </span>
+          )}
         </div>
       )}
-      {open && <div className="rs-panel">{choice()}</div>}
+      {phase === 'open' && <div className="rs-panel">{choice()}</div>}
     </section>
   );
 }

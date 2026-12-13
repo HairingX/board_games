@@ -29,7 +29,18 @@ export const goldChapter: Chapter = {
   found: { port: [chute(146, 262)], dyb: [chute(146, 90)] },
   closing: 'slab',
   // The tinderbox, the films' box, dimmed with its flame lit, as it waits in the chapter after.
-  teaser: { picture: tinderbox },
+  // The tinderbox, small, its box dimmed and its flame lit, so it reads as a box with a flame.
+  teaser: {
+    picture: tinderbox,
+    width: 16,
+    height: 16,
+    lit: [
+      { x: 4, y: 0, width: 7, height: 7 },
+      { x: 5, y: 7, width: 5, height: 1 },
+      { x: 6, y: 8, width: 3, height: 1 },
+    ],
+    zoom: 3,
+  },
   steps: {
     trappe: { kind: 'fight', foe: 'mouse', toughness: 1, x: 72, y: 388, next: ['søjler'] },
     søjler: {

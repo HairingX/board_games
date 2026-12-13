@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { clearingSheets } from './clearing';
 import { faces as monsterFaces } from './art';
 import { monsters } from './monsters';
-import { isPet, petFaces, petFigure, pets, petSheets } from './pets';
+import { isPet, petFaces, petFigure, petHeight, pets, petSheets } from './pets';
 
 describe('pets', () => {
   it('are told apart from anything else saved', () => {
@@ -39,7 +39,11 @@ describe('pets', () => {
       doing: 'standing',
       big: { width: 15, height: 15, frames: 2, faces: 'right' },
     });
-    expect(petFigure('hest', { x: 10, y: 20 }, 'right').y).toBe(20);
+    // The horse with its mane two pixels taller, the donkey with its long ears four: their feet
+    // on the same ground all the same.
+    expect(petFigure('hest', { x: 10, y: 20 }, 'right').y).toBe(18);
+    expect(petFigure('æsel', { x: 10, y: 20 }, 'right').y).toBe(16);
+    expect([petHeight('æsel'), petHeight('hest'), petHeight('panda')]).toEqual([20, 18, 16]);
     // The dinosaur is one of the pack's 16-pixel figures, a column for each way it faces.
     const dino = petFigure('dino', { x: 10, y: 20 }, 'up', [{ kind: 'cheer', at: 2 }]);
     expect(dino).toEqual({

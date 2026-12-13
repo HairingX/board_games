@@ -243,12 +243,6 @@
   /* A step on the map bouncing under its arrow, and treasures rising from a chest. */
   --duration-beckon: 900ms;
   --duration-rise: 500ms;
-  /*
-   * Treasures and crystals rising out of a chest or a rock, each up over the heading and down
-   * into its row, and how long after one the next sets out.
-   */
-  --duration-treasure-flight: 1700ms;
-  --duration-treasure-apart: 280ms;
   /* Gnister: the fuse's flame flickering, and each of the game's sparks flying into the jar. */
   --duration-flicker: 300ms;
   --duration-spark-fly: 700ms;
@@ -309,8 +303,13 @@
    */
   --pixel-dear: #24212a;
   --pixel-quiet: #aaa39b;
-  /* How far the foot of a list that scrolls fades while more lies below it. */
-  --pixel-more-fade: 56px;
+  /*
+   * How far the foot of a list that scrolls fades while more lies below it, and the strip under
+   * it the arrowhead pointing down then stands in (its four cells of 4 px and a little room), so
+   * the arrow never lies over what is in the list.
+   */
+  --pixel-more-fade: 28px;
+  --pixel-more-room: 24px;
   --pixel-attack: #ef6b33;
   --pixel-attack-light: #ffa54f;
   --pixel-attack-dark: #9c4a2e;
@@ -378,6 +377,14 @@
    * and its height; and the room of the fight's one line at the stage's foot.
    */
   --pixel-tile: 52px;
+  /*
+   * A rule card's pictures: twice their size, on a band a little darker than the card's paper,
+   * so they lead the card.
+   */
+  --pixel-card-zoom: 2;
+  --pixel-card-band: rgb(19 27 27 / 10%);
+  /* How bright what waits in the next chapter is drawn in the dark, its eyes or flame lit. */
+  --pixel-teaser-dim: 0.45;
   --pixel-switch: 24px;
   --pixel-said: 32px;
   /* A film's dialog box under the stage: its height, kept for the whole film. */

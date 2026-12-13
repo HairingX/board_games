@@ -107,6 +107,17 @@ export function isOver(run: Run, now: number): boolean {
   return run.timed ? fuseLeft(run, now) <= 0 : run.answered >= untimedSums;
 }
 
+/**
+ * The least fuse left, in seconds, for another sum to come after an answer: with less, the run
+ * ends there, as no child could answer it in time, so a sum never shows as the rocket goes up.
+ */
+export const leastToAnswer = 2;
+
+/** Whether the run ends once an answer has shown: over, or too little fuse left for a sum. */
+export function endsAfter(run: Run, now: number): boolean {
+  return isOver(run, now) || (run.timed && fuseLeft(run, now) < leastToAnswer);
+}
+
 /** The fuse stopped, as the app leaves the screen: what burnt is kept, and nothing burns on. */
 export function paused(run: Run, now: number): Run {
   return { ...run, burnt: burntBy(run, now), askedAt: undefined };

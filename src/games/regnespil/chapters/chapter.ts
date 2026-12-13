@@ -24,16 +24,47 @@ export type ChapterId = (typeof chapterIds)[number];
  */
 export type Closing = 'fallen' | 'flooded' | 'slab';
 
+/** A part of a picture, in its own pixels. */
+export interface Spot {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
 /**
- * What waits in the chapter after one, shown large at its end: one still picture, as the films
- * show it, a story dog dimmed with its eyes lit, or the tinderbox.
+ * What waits in the chapter after one, shown at its end: one still picture, as the films show
+ * it, a story dog or the tinderbox, drawn in the dark: the picture dimmed there in its own
+ * colours, so it reads as something still to come, never a blot, and only what is `lit` (a
+ * dog's eyes, the tinderbox's flame) shining in its full colours. `zoom` is how many times its
+ * size it is drawn: a dog large, the tinderbox smaller, so it reads as a small box with a flame,
+ * never a chest.
  */
 export interface Teaser {
   picture: string;
+  width: number;
+  height: number;
+  lit: readonly Spot[];
+  zoom: number;
 }
 
+/**
+ * Where a story dog's eyes are in its dimmed picture, lit in the dark: the same for every dog,
+ * as each is drawn from one sprite (`dimDogs`).
+ */
+export const dogEyes: readonly Spot[] = [
+  { x: 10, y: 4, width: 1, height: 1 },
+  { x: 12, y: 4, width: 1, height: 1 },
+];
+
 /** A story dog as it waits at the end of the chapter before its own: dimmed, its eyes lit. */
-export const dogTeaser = (dog: Companion): Teaser => ({ picture: dimDogs[dog.id] as string });
+export const dogTeaser = (dog: Companion): Teaser => ({
+  picture: dimDogs[dog.id] as string,
+  width: dog.big.width,
+  height: dog.big.height,
+  lit: dogEyes,
+  zoom: 5,
+});
 
 /** A chapter of the story. */
 export interface Chapter {

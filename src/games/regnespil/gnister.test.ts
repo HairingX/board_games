@@ -8,6 +8,8 @@ import {
   fuseLeft,
   fuseSeconds,
   isOver,
+  endsAfter,
+  leastToAnswer,
   isTimed,
   jarHolds,
   jarsOf,
@@ -66,6 +68,19 @@ describe('the spark tunnel’s rules', () => {
     expect(fuseLeft(asked(away, 0), 1000)).toBe(0);
     expect(isOver(asked(away, 0), 1000)).toBe(true);
     expect(isOver(away, 1000)).toBe(false);
+  });
+
+  it('ends a run after an answer with too little fuse left for another sum', () => {
+    const run = startRun(8, 'mellem', () => 0.5);
+    const lit = asked(run, 0);
+    expect(endsAfter(lit, fuseSeconds - leastToAnswer - 0.1)).toBe(false);
+    expect(endsAfter(lit, fuseSeconds - leastToAnswer + 0.1)).toBe(true);
+    // A run with no fuse ends only once its sums are answered.
+    const plain = asked(
+      startRun(1, 'mellem', () => 0.5),
+      0,
+    );
+    expect(endsAfter(plain, 1e9)).toBe(false);
   });
 
   it('burns a stretch of the fuse at once for a wrong answer, by difficulty', () => {

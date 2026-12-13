@@ -180,8 +180,19 @@ describe('JourneyEnd', () => {
     expect(next?.querySelector('[data-icon="lock"]')).toBeInTheDocument();
     // The tinderbox dimmed in its own colours, its flame lit, never blacked out to a blot.
     expect(next?.querySelector('img')?.getAttribute('src')).toContain('tinderbox-dim');
+    // Small, so it reads as a box with a flame, never a chest, and dimmed in the dark, its flame
+    // drawn again over it undimmed, cut to the flame.
+    const [box, ...flame] = Array.from(next?.querySelectorAll('img') ?? []);
+    expect(box).toHaveClass('rs-end-next-dog');
+    expect(box?.style.zoom).toBe('3');
+    expect(flame).toHaveLength(3);
+    expect(flame[0]).toHaveClass('rs-end-next-lit');
+    expect(flame[0]).toHaveAttribute('alt', '');
+    expect(flame[0]?.style.clipPath).toBe('inset(0% 31.25% 56.25% 25%)');
     const css = readFileSync('src/games/regnespil/regnespil.css', 'utf8');
     expect(css).not.toMatch(/\.rs-end-next\[data-open='false'\][^{]*\{[^}]*filter/);
+    expect(css).toMatch(/\.rs-end-next-dog \{\s*filter: brightness\(var\(--pixel-teaser-dim\)\)/);
+    expect(css).not.toMatch(/\.rs-end-next-lit \{[^}]*filter/);
     expect(screen.queryByRole('button', { name: /Videre til kapitel/ })).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Til start' })).toHaveClass('rs-button');
     expect(screen.getByRole('button', { name: 'Spil kapitlet igen' })).toBeInTheDocument();

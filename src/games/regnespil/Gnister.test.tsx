@@ -216,10 +216,13 @@ describe('Gnister', () => {
       await pass(right);
     }
     expect(screen.getByRole('img', { name: 'Far: 5 gnister' })).toBeInTheDocument();
-    // The dog cheers with the hero as the rocket goes up.
+    // The dog cheers with the hero as the rocket goes up, the sparks not caught fizzling out.
     effect.mockClear();
     await pass(fuseSeconds);
-    expect(played()[0]).toEqual([sparkSounds.launch.url, wait]);
+    expect(played().slice(0, 2)).toEqual([
+      [sparkSounds.sputter.url, 0],
+      [sparkSounds.launch.url, wait],
+    ]);
   });
 
   it('sends the rocket up when the fuse is out, keeping the record at once, then counts', async () => {
@@ -232,8 +235,10 @@ describe('Gnister', () => {
     // A sum left waiting burns the fuse to the rocket.
     await pass(fuseSeconds);
     const { launch } = motionTokens.sparks;
-    // The flame at the rocket, it stands fizzing a moment, and only then goes up.
+    // The sparks not caught fizzle out; the flame at the rocket, it stands fizzing a moment,
+    // and only then goes up.
     expect(played()).toEqual([
+      [sparkSounds.sputter.url, 0],
       [sparkSounds.launch.url, wait],
       [sparkSounds.pop.url, wait + launch],
       [sparkSounds.pop.url, wait + launch + 0.4],
@@ -381,6 +386,46 @@ describe('Gnister', () => {
     expect(css).toMatch(/\[data-racing='true'\] \{\s*animation: rs-fuse-race var\(--race\)/);
   });
 
+  it('ends the run after an answer that leaves too little fuse for another sum', async () => {
+    const { played, effect } = await open();
+    await light();
+    // Seven seconds left; a wrong answer far off at Svær burns six of them.
+    await pass(fuseSeconds - 7);
+    click('36');
+    effect.mockClear();
+    await pass(wrong);
+    // No new sum comes to answer as the rocket goes up: the last one fades, and it goes.
+    expect(document.querySelector('.rs-spark-sum')).toHaveAttribute('data-faded', 'true');
+    expect(screen.getByRole('button', { name: '24' })).not.toHaveAttribute('data-state');
+    expect(played()).toContainEqual([sparkSounds.launch.url, race + wait]);
+    // The flame races from what was left to the rocket.
+    const cord = document.querySelector<HTMLElement>('.rs-fuse-cord');
+    expect(Number(cord?.style.getPropertyValue('--from'))).toBeCloseTo(1 / 60);
+    await pass(race + wait);
+    await pass(result);
+    expect(screen.getByText('Sikke et løb!')).toBeInTheDocument();
+  });
+
+  it('fizzles nothing more as the run ends when the last spark of a stretch went out already', async () => {
+    const { played, effect } = await open();
+    await light();
+    for (let caught = 1; caught <= 3; caught += 1) {
+      click('24');
+      await pass(right);
+    }
+    // The fourth spark fizzles at a wrong answer; wrong answers burn the fuse until it ends.
+    let launched = false;
+    for (let tries = 0; tries < 20 && !launched; tries += 1) {
+      effect.mockClear();
+      click('36');
+      await pass(wrong);
+      launched = played().some(([url]) => url === sparkSounds.launch.url);
+    }
+    expect(launched).toBe(true);
+    // Only the answer's own sputter: no spark was left to fizzle out.
+    expect(played().filter(([url]) => url === sparkSounds.sputter.url)).toHaveLength(1);
+  });
+
   it('counts nothing for an answer tapped once the fuse is out', async () => {
     const { played, effect } = await open();
     await light();
@@ -388,7 +433,7 @@ describe('Gnister', () => {
     // The clock has passed the fuse's end before its timer has run.
     vi.setSystemTime(Date.now() + (fuseSeconds + 1) * 1000);
     click('24');
-    expect(played()[0]).toEqual([sparkSounds.launch.url, wait]);
+    expect(played()[1]).toEqual([sparkSounds.launch.url, wait]);
     await counted();
     expect(screen.getByText('0 gnister')).toBeInTheDocument();
   });
