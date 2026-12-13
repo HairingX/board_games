@@ -177,6 +177,14 @@ describe('what is tapped in the game’s header', () => {
     expect(reach(header, ['.game-header-update'], after)).toBe(touch);
   });
 
+  it('reaches up only as far as the gap above it, never over the sound’s button', () => {
+    // Centred on the pill, the update's 44 px reached 1 px into the sound's, leaving it 43.
+    const header = 'src/ui/GameHeader.css';
+    const gap = (declared(rule(header, '.game-header'), 'gap') as string).split(' ')[0] as string;
+    const top = declared(rule(header, after), 'top') as string;
+    expect(-pixels(top)).toBe(pixels(gap) + 1);
+  });
+
   it('is measured as a browser lays it out, inside the pill’s border', () => {
     // As it was: the extension placed by its inset on a 34 px pill's padding box, 32 px inside
     // its 1 px border, reached 42 px, not 44.
@@ -206,6 +214,13 @@ describe('the dice table', () => {
     expect(rule(dice, ".dice-tray[data-single='true'] .dice-tray-in")).toContain(
       'align-items: center',
     );
+  });
+
+  it('draws the second d20’s waiting place, so the one die is not seen set off to one side', () => {
+    // Hidden whole, the place left the lone d20 standing left of the tray's middle.
+    expect(rule(dice, ".dice-slot[data-waiting='true']")).not.toContain('visibility: hidden');
+    expect(rule(dice, ".dice-slot[data-waiting='true'] .dice-die")).toContain('visibility: hidden');
+    expect(rule(dice, ".dice-slot[data-waiting='true']::before")).toContain('dashed');
   });
 
   it('gives a lane’s "Slå" the finger’s room, its border taking nothing off', () => {
@@ -317,10 +332,14 @@ describe('the app’s smallest words', () => {
     }
   });
 
-  it('keep Parkort’s category at 10 px at least, its spacing closing up where it is small', () => {
+  it('keep Parkort’s category and number at 10 px at least, its spacing closing up where it is small', () => {
     const category = rule('src/games/parkort/CardFaces.css', '.pk-front-category');
     expect(declared(category, 'font-size')).toBe('max(10px, 5cqw)');
     expect(declared(category, 'letter-spacing')).toBe('min(0.2em, 1cqw)');
+    // The number and level were 9.6 px on an S24 in Chrome.
+    expect(declared(rule('src/games/parkort/CardFaces.css', '.pk-front-number'), 'font-size')).toBe(
+      'max(10px, 4.6cqw)',
+    );
   });
 });
 

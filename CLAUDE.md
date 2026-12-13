@@ -205,7 +205,7 @@ game builds on them, and everything must stay smooth on a phone.
   see-through, the number always on a solid plate), a kind (d2 to d20 and d100, thrown as two
   ten-sided dice), how many, a plus or minus, and how it counts: the sum, the best or lowest
   few, or no sum (two d6 then read as Meyer reads them). One d20 may offer advantage and
-  disadvantage, two pills at the table; until one is lit, the second d20's place waits, empty.
+  disadvantage, two pills at the table; until one is lit, the second d20's place waits, empty, a faint dashed ring.
   One group's two d20s lie side by side, centred with the pills in a row under them; in a lane
   the pills lie one above the other beside the dice, each with a finger's room where the tray
   lets the lane grow for them, else sharing the dice's (a low tray in a browser). A natural highest is marked on any group keeping one
@@ -1771,7 +1771,8 @@ gradients, glow or glass.
   with the players shown in the scene.
 - Large touch targets, no hover-only behaviour, and room for the phone's safe areas.
 - The app's own words are never set under `--text-least` (12 px), checked in `src/layout.test.ts`;
-  a printed card's small caps, sized by the card, keep 10 px at least (Parkort's category).
+  a printed card's small words, sized by the card, keep 10 px at least (Parkort's category and
+  number; its star is an ornament).
 - Every screen works on the phones families have now, as the owner decided (December 2026):
   "de nye iPhones og de nye Samsung-enheder, der ikke er super små", from Samsung's 360 px
   wide Galaxy S models to the 440 px Pro Max, installed and in the browser; the smallest

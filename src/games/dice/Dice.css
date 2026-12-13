@@ -474,9 +474,20 @@
   width: calc(var(--d) * 2 + var(--gap));
 }
 
-/* Advantage offered but not chosen: the second d20's place waits, empty. */
-.dice-slot[data-waiting='true'] {
+/*
+ * Advantage offered but not chosen: the second d20's place waits, empty, drawn as a faint
+ * dashed ring, so the one die beside it does not look set off to one side.
+ */
+.dice-slot[data-waiting='true'] .dice-die {
   visibility: hidden;
+}
+
+.dice-slot[data-waiting='true']::before {
+  content: '';
+  position: absolute;
+  inset: 10%;
+  border: 1.5px dashed var(--tray-rule);
+  border-radius: 50%;
 }
 
 .dice-die {

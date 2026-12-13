@@ -135,10 +135,11 @@
   opacity: 0.6;
 }
 
+/* The card's number and level, never under 10 px, as the category. */
 .pk-front-number {
   margin: 2.4cqw 0 0;
   font-family: var(--font-display);
   font-style: italic;
-  font-size: 4.6cqw;
+  font-size: max(10px, 4.6cqw);
   color: var(--game-accent-ink);
 }
