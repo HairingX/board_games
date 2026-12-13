@@ -5,10 +5,8 @@ import { fakeSoundBrowser } from '../../../tests/audio';
 import { SoundEngine } from '../../lib/sound/engine';
 import { startJourney, stepAt, type Journey } from './journey';
 import {
-  bodyOf,
   bracing,
-  crystalArt,
-  crystalLyingAt,
+  crystalBalloon,
   crystalMarkAt,
   heroesAt,
   leaderAt,
@@ -357,7 +355,6 @@ describe('JourneyMap', () => {
     expect(top(true)).not.toBe(top(false));
     expect(mark()?.style.top).toBe(top(false));
     expect(mark()).toHaveAttribute('data-met', 'false');
-    expect(container.querySelector('.rs-map-crystal-lying')).toBeNull();
     fireEvent.click(
       screen.getByRole('button', { name: /^Gå videre og kæmp mod .+, der har en krystal$/ }),
     );
@@ -367,26 +364,19 @@ describe('JourneyMap', () => {
     });
     expect(document.querySelector('.rs-map-view')).toHaveAttribute('data-meeting', 'true');
     expect(mark()?.style.top).toBe(top(true));
-    // Met, its balloon goes while its cross sign shows over its head, one sign at a time.
+    // Met, its balloon stays beside its head, the one picture of what it will leave, on the map
+    // and in its fight, never a crystal lying on the ground that reads as loot or food.
     expect(mark()).toHaveAttribute('data-met', 'true');
     const css = readFileSync('src/games/regnespil/regnespil.css', 'utf8');
-    expect(css).toMatch(
-      /\.rs-map-crystal\[data-away='true'\],\s*\.rs-map-crystal\[data-met='true'\] \{\s*opacity: 0;/,
-    );
-    // In its place the crystal lies at the monster's feet, away from the heroes, so it stays in
-    // sight with it through the meeting, and the camera keeps it in view.
-    const lying = crystalLyingAt(step as Parameters<typeof crystalLyingAt>[0]);
-    const gem = container.querySelector<HTMLElement>('.rs-map-crystal-lying');
-    expect(gem).toHaveAttribute('src', crystalArt.mark.picture);
-    expect(gem?.style.left).toBe(`calc(var(--px) * ${String(lying.x)})`);
-    expect(gem?.style.top).toBe(`calc(var(--px) * ${String(lying.y)})`);
-    const body = bodyOf(step as Parameters<typeof bodyOf>[0], true);
-    expect(lying.x).toBe(body.x + body.width);
-    expect(lying.y + crystalArt.mark.size).toBe(body.y + body.height);
+    expect(css).not.toMatch(/data-met='true'/);
+    expect(container.querySelector('.rs-map-crystal-lying')).toBeNull();
+    // The camera keeps it in view.
+    const at = crystalMarkAt(step as Parameters<typeof crystalMarkAt>[0], true);
     const box = meetingBox(
       step as Parameters<typeof meetingBox>[0],
       meetingAt(step as Parameters<typeof meetingAt>[0], 1),
     );
-    expect(box.x + box.width).toBeGreaterThanOrEqual(lying.x + crystalArt.mark.size);
+    expect(box.x).toBeLessThanOrEqual(at.x);
+    expect(box.x + box.width).toBeGreaterThanOrEqual(at.x + crystalBalloon.width);
   });
 });

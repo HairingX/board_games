@@ -173,7 +173,12 @@ export interface Figure {
    * A shadow on the ground under it, from a sheet of its own, so it stands out from the ground
    * and is seen to leave it as it jumps.
    */
-  shadow?: { sheet: string; width: number; height: number; opacity?: number };
+  shadow?: Shadow;
+  /**
+   * A shadow in place of `shadow` from a moment on, as the ring of the hero whose turn it is,
+   * under them only once they stand in the place in front.
+   */
+  shadowFrom?: { at: number; shadow: Shadow };
   /**
    * What it carries wherever it goes, as the old woman's stick: drawn just after it, over it,
    * with its top left corner at `x`, `y` from the figure's own; cut from `from` in its sheet, if
@@ -189,6 +194,14 @@ export interface Figure {
     from?: { x: number; y: number };
     until?: number;
   };
+}
+
+/** A shadow on the ground under a figure, from a sheet of its own. */
+export interface Shadow {
+  sheet: string;
+  width: number;
+  height: number;
+  opacity?: number;
 }
 
 /** A sign shown over a figure's head: from which sheet, and from when. */
@@ -920,8 +933,14 @@ function drawHeld(figure: Figure, drawn: Draw | undefined): Draw | undefined {
  * at its feet: on the ground however high it jumps, the ground as far down as it went
  * (`ground`, `groundOf`), and gone while it is.
  */
-function drawShadow(figure: Figure, drawn: Draw | undefined, ground = 0): Draw | undefined {
-  const { shadow } = figure;
+function drawShadow(
+  figure: Figure,
+  drawn: Draw | undefined,
+  seconds: number,
+  ground = 0,
+): Draw | undefined {
+  const later = figure.shadowFrom;
+  const shadow = later && seconds >= later.at ? later.shadow : figure.shadow;
   if (!shadow || !drawn || drawn.turn !== undefined) return undefined;
   const width = figure.big?.width ?? tile;
   const height = figure.big?.height ?? tile;
@@ -1126,7 +1145,10 @@ export function drawScene(scene: Scene, seconds: number, still = false): Draw[] 
       const foot = figure.y + (figure.big?.height ?? tile);
       // Its shadow just before it, under it; what it holds or carries just after it, over it.
       return [
-        { draw: drawShadow(figure, draw, still ? 0 : groundOf(figure, seconds)), foot: foot - 0.5 },
+        {
+          draw: drawShadow(figure, draw, seconds, still ? 0 : groundOf(figure, seconds)),
+          foot: foot - 0.5,
+        },
         { draw, foot },
         { draw: drawHeld(figure, draw), foot },
         { draw: drawCarried(figure, draw, seconds), foot },

@@ -25,21 +25,30 @@ import './regnespil.css';
  */
 
 /**
- * How many times its size a figure is drawn in a story: a hero or the friend dog three times, so
- * it stands as tall as the row's picture (`pictureSizes` in `Chest.tsx`), a hero in the charm's
- * bubble twice, filling it, and a heart twice, as the team's plate draws it.
+ * How many times its size a figure is drawn in a story, at the least: a hero or the friend dog
+ * three times, so it stands as tall as the row's picture (`pictureSizes` in `Chest.tsx`), a hero
+ * in the charm's bubble twice, filling it, and a heart twice, as the team's plate draws it. Where
+ * the chooser has the room, every figure is drawn a whole time larger (`--story-scale`, set by
+ * the chooser), the one in the bubble and the hearts with it, so the story fills its row.
  */
 export const storyScale = { figure: 3, inBubble: 2, heart: 2 } as const;
 
-/** The room a weapon has in a story, in CSS px: as tall as a figure. */
-const weaponRoom = tile * storyScale.figure;
+/**
+ * A length in a story, `pixels` of a figure's art drawn at the story's scale (`--story-scale`,
+ * three where nothing sets it, as on the rule book's cards), or one less (`smaller`), as a hero in
+ * the bubble and the hearts are; in CSS.
+ */
+export const storyLength = (pixels: number, smaller = false): string =>
+  smaller
+    ? `calc((var(--story-scale, ${String(storyScale.figure)}) - 1) * ${String(pixels)}px)`
+    : `calc(var(--story-scale, ${String(storyScale.figure)}) * ${String(pixels)}px)`;
 
 /**
  * The charm's bubble round a hero in a story: our own, the fight's bubble drawn small (24 pixels,
- * its glass a little paler, so it reads as glass on a dark row), twice its size round the hero
- * drawn twice theirs, standing in front of its glass.
+ * its glass a little paler, so it reads as glass on a dark row), as large as the hero in it,
+ * drawn one time smaller than a figure, standing in front of its glass.
  */
-const bubbleSide = 24 * 2;
+const bubbleArt = 24;
 
 /**
  * The chooser's weapon as it lies on the shop's counter, on the diagonal, as large as a whole
@@ -47,13 +56,19 @@ const bubbleSide = 24 * 2;
  */
 export function WeaponShown({ weapon }: { weapon: Weapon }) {
   const art = counterArt[weapon];
-  const scale = Math.max(1, Math.floor(weaponRoom / Math.max(art.width, art.height)));
+  // As many whole times as fit a figure's height at the least scale, and as many more as the
+  // story is drawn larger, which for every weapon's art is as many as fit it then.
+  const more = Math.floor((tile * storyScale.figure) / Math.max(art.width, art.height));
+  const times = `(var(--story-scale, ${String(storyScale.figure)}) + ${String(more - storyScale.figure)})`;
   return (
     <img
       src={art.picture}
       alt=""
       className="rs-shows-weapon"
-      style={{ width: art.width * scale, height: art.height * scale }}
+      style={{
+        width: `calc(${times} * ${String(art.width)}px)`,
+        height: `calc(${times} * ${String(art.height)}px)`,
+      }}
     />
   );
 }
@@ -65,20 +80,20 @@ const landing: Art = {
   cut: { x: 0, y: 0, width: 24, height: 24 },
 };
 
-/** A figure's frame drawn `scale` times its size, as a box's style. */
+/** A figure's frame drawn at the story's scale, or one time smaller, as a box's style. */
 const framed = (
   sheet: string,
   width: number,
   height: number,
   column: number,
-  scale: number = storyScale.figure,
+  smaller = false,
 ): CSSProperties => {
   return {
-    width: width * scale,
-    height: height * scale,
+    width: storyLength(width, smaller),
+    height: storyLength(height, smaller),
     backgroundImage: `url("${sheet}")`,
-    backgroundPosition: `${String(-column * width * scale)}px 0`,
-    backgroundSize: `${String(width * 4 * scale)}px auto`,
+    backgroundPosition: `${storyLength(-column * width, smaller)} 0`,
+    backgroundSize: `${storyLength(width * 4, smaller)} auto`,
   };
 };
 
@@ -88,17 +103,17 @@ const framed = (
  */
 function HeroStanding({
   hero,
-  scale,
+  smaller = false,
   facing = 'left',
 }: {
   hero: Hero;
-  scale?: number;
+  smaller?: boolean;
   facing?: 'left' | 'right';
 }) {
   return (
     <span
       className="rs-shows-hero"
-      style={framed(heroSheets[hero], tile, tile, facing === 'left' ? 2 : 3, scale)}
+      style={framed(heroSheets[hero], tile, tile, facing === 'left' ? 2 : 3, smaller)}
     />
   );
 }
@@ -106,15 +121,14 @@ function HeroStanding({
 /** The friend dog standing, on its first frame, mirrored to face left, towards the blow. */
 function DogStanding() {
   const { sheet, big } = dogs.copper;
-  const scale = storyScale.figure;
   return (
     <span
       className="rs-shows-dog"
       style={{
-        width: big.width * scale,
-        height: big.height * scale,
+        width: storyLength(big.width),
+        height: storyLength(big.height),
         backgroundImage: `url("${clearingSheets[sheet as keyof typeof clearingSheets]}")`,
-        backgroundSize: `${String(big.width * big.frames * scale)}px auto`,
+        backgroundSize: `${storyLength(big.width * big.frames)} auto`,
       }}
     />
   );
@@ -173,8 +187,12 @@ function Stopped({ hero, by }: { hero: Hero; by: 'bubble' | 'dog' }) {
           </>
         ) : (
           <span className="rs-shows-guarded">
-            <img src={bubble} alt="" style={{ width: bubbleSide, height: bubbleSide }} />
-            <HeroStanding hero={hero} scale={storyScale.inBubble} />
+            <img
+              src={bubble}
+              alt=""
+              style={{ width: storyLength(bubbleArt, true), height: storyLength(bubbleArt, true) }}
+            />
+            <HeroStanding hero={hero} smaller />
           </span>
         )}
       </span>
@@ -208,31 +226,11 @@ function PowerStroke({ weapon }: { weapon: Weapon }) {
   );
 }
 
-/** The room a story's pictures have, their height, in CSS px (`--pixel-story`). */
-const storyRoom = 48;
-
 /**
- * A monster ahead as the fight draws it, standing on its first frame facing right, at least twice
- * its size and as large as a whole number of times its size fits a story (the story's dogs); or,
- * where that would not fit, as a giant slime, its portrait.
+ * The room the ward has in the purple crystal's story, its height, in CSS px: a story's whole
+ * height (`--pixel-story`), as it is the whole story, one moment drawn as large as the row holds.
  */
-function FoeShown({ foe }: { foe: Foe }) {
-  const { big, look, face } = monsters[foe];
-  const scale = Math.floor(storyRoom / (big?.height ?? storyRoom));
-  if (big === undefined || scale < 2)
-    return <img src={face.calm} alt="" className="rs-shows-foe" />;
-  return (
-    <span
-      className="rs-shows-figure"
-      style={{
-        width: big.width * scale,
-        height: big.height * scale,
-        backgroundImage: `url("${clearingSheets[look.calm as keyof typeof clearingSheets]}")`,
-        backgroundSize: `${String(big.width * big.frames * scale)}px auto`,
-      }}
-    />
-  );
-}
+const wardRoom = 48;
 
 /**
  * A ward as the fight draws it, as large as fits a story at whole pixels of the phone, with what
@@ -241,7 +239,7 @@ function FoeShown({ foe }: { foe: Foe }) {
  */
 function WardShown({ picture, ratio }: { picture: Lessened; ratio: number }) {
   const pixels = Math.max(1, ratio);
-  const scale = Math.max(pixels, Math.floor((storyRoom * pixels) / picture.cut.height)) / pixels;
+  const scale = Math.max(pixels, Math.floor((wardRoom * pixels) / picture.cut.height)) / pixels;
   const { stuck, burst } = picture;
   return (
     <span className="rs-shows-ward">
@@ -384,13 +382,13 @@ export function CrystalShows({
         </Story>
       );
     case 'breaker': {
-      // The warded monster ahead, and its ward large as the fight draws it at the moment a piece
-      // of it breaks. Never pieces as bars, nor a count, nor a before and after.
+      // The ward of the monster ahead (`boss`), alone and large as the fight draws it, at the
+      // moment a piece of it breaks off: one moment, never the monster beside it, pieces as bars,
+      // a count, or a before and after, which a child could not tie together.
       const foe = boss ?? 'giantSlime';
       const ward = wards[monsters[foe].ward ?? 'shield'];
       return (
         <Story>
-          <FoeShown foe={foe} />
           <WardLessened ward={ward} ratio={ratio} />
         </Story>
       );

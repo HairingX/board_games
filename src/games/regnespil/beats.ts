@@ -62,6 +62,7 @@ import {
   friendAt,
   slimeAt,
   berryFall,
+  wantAt,
   berryGlint,
   heraldAt,
   heraldBalloon,
@@ -208,6 +209,7 @@ function petsDance(
       others.map((id, index) => [
         id,
         {
+          dancing: true,
           ...(out === undefined ? {} : { comesOut: out + index * comingOut.apart }),
           acts: [dance(at, first + 1 + index)],
         },
@@ -222,7 +224,7 @@ function petsDance(
  * one further, as near as `near` pixels from the hero, so it stands clear of the purses that
  * come at the stage's top right.
  */
-export const befriending = { comes: 1.4, reach: 30, run: 1, near: 2 } as const;
+export const befriending = { comes: 1.4, reach: 30, run: 1, near: 0 } as const;
 
 /**
  * How far a monster won over runs to the heroes (`befriending`), standing `inward` pixels nearer
@@ -248,8 +250,15 @@ const byHeroes = (at: number, reach: number): Act => ({
   lasts: befriending.run,
 });
 
-/** When a victory's coin springs out, after the last stroke shows, in seconds. */
-export const coinAt = (index: number) => victory.coins.first + index * victory.coins.apart;
+/**
+ * When a victory's coin springs out, after the last stroke shows, in seconds: `after` that, as
+ * once a monster won over has run to the heroes, so they land where it stood.
+ */
+export const coinAt = (index: number, after = 0) =>
+  after + victory.coins.first + index * victory.coins.apart;
+
+/** When the coins spring out after a monster is won over: once it has run to the heroes. */
+export const befriendedCoins = befriending.comes + befriending.run;
 
 /** How long the monster's teasing between two sums lasts, in seconds, and its moments. */
 export const teasing = { seconds: 1.6, apart: 0.3, ducks: 0.35, away: 20 } as const;
@@ -596,7 +605,7 @@ export const attacks = {
         effects: [
           // The wheel turns its notch on the stage as the answer shows (`wards.ts`).
           stickGlint(shown + notch, shieldPieces - left),
-          ...(freed ? [stickFree(shown + moments.second, lengths(moment).front)] : []),
+          ...(freed ? [stickFree(shown + moments.second)] : []),
         ],
       },
       cues: [
@@ -746,7 +755,11 @@ export const attacks = {
         effects: [
           ...treats(moment, power),
           ...drops.map((drop, index) =>
-            coinDrop(shown + coinAt(index), (moment.spots ?? coinSpots)[index] as Spot, drop.bag),
+            coinDrop(
+              shown + coinAt(index, befriendedCoins),
+              (moment.spots ?? coinSpots)[index] as Spot,
+              drop.bag,
+            ),
           ),
           ...fireworks(
             shown + celebration.flag,
@@ -938,8 +951,8 @@ export const attacks = {
   fed: (moment: Moment): Beat => {
     const shown = moment.at + reveal;
     const { up, chew, down, bob } = eating;
-    const into = { x: 0, y: -eating.reach };
-    const chewing = { x: 0, y: -eating.reach - bob };
+    const into = { x: -eating.aside, y: -eating.reach };
+    const chewing = { x: -eating.aside, y: -eating.reach - bob };
     const there = shown - up;
     return {
       staging: {
@@ -967,7 +980,7 @@ export const attacks = {
             : [
                 moment.weapon === 'spyd' ? stab(shown, moment.inward) : sweep(shown, moment.inward),
               ]),
-          berryFall(shown, chew, eating.reach),
+          berryFall(shown, chew, into),
           berryGlint(shown + chew),
         ],
       },
@@ -983,11 +996,11 @@ export const attacks = {
 
 /**
  * How a monster eats a berry from the bush behind it, in seconds from the answer showing and in
- * pixels: it hops `reach` up to the bush over `up`, a bunch of berries falls into it over
- * `chew`, and it chews, bobbing `bob` up and down, until it hops down again at `down`, turns to
- * the heroes and cheers.
+ * pixels: it hops `reach` up and `aside` towards the bush beside it over `up`, a bunch of
+ * berries falls into it over `chew`, and it chews, bobbing `bob` up and down, until it hops
+ * down again at `down`, turns to the heroes and cheers.
  */
-export const eating = { reach: 10, up: 0.3, chew: 0.35, down: 0.9, bob: 2 } as const;
+export const eating = { reach: 18, aside: 6, up: 0.3, chew: 0.35, down: 0.9, bob: 2 } as const;
 
 /**
  * How a charm or the green crystal turns a blow aside, in seconds from the answer showing: the
@@ -1567,7 +1580,7 @@ export const firings: Readonly<
     return {
       staging: {
         ...beat.staging,
-        hero: { ...beat.staging.hero, sign: { sheet: 'heart', at: helped + firing.glow } },
+        hero: { ...beat.staging.hero, sign: { sheet: 'glad', at: helped + firing.glow } },
         effects: [
           ...(beat.staging.effects ?? []),
           ...gemBurst(gemOf.rescue, helped, firing.glow, gem.x, gem.y),
@@ -1697,7 +1710,7 @@ export function rested(at: number, others: readonly string[] = []): Beat {
           { kind: 'go', at: at + restedAgain.rise, from: { x: -push, y: 0 }, to: { x: 0, y: 0 } },
           cheer,
         ],
-        sign: { sheet: 'heart', at: at + restedAgain.rise },
+        sign: { sheet: 'glad', at: at + restedAgain.rise },
       },
       bench: Object.fromEntries(
         others.map((id) => [
@@ -1882,7 +1895,7 @@ export function heraldOf(fight: Fight, at: number, foe: Herald): Staging {
   if (fight.hungry) {
     return {
       monster: { facing: 'up', acts: [{ kind: 'leap', at }] },
-      effects: [heraldBalloon('wantBerry', at, place), berryGlint(at + moments.glint)],
+      effects: [heraldBalloon('wantBerry', at, wantAt), berryGlint(at + moments.glint)],
     };
   }
   if (foe.waits !== undefined && fight.shield > 0) {
@@ -2005,7 +2018,7 @@ export const phases = {
   /**
    * A shield: sparks of energy fly in from all round the stage and gather in the monster, at
    * its `middle`, it swells as they meet, `grows` pixels and `size` times as `rage` does, and
-   * the shield forms in a flash of light, with a clang and a roar.
+   * the shield forms in a flash of light, with a clang and a roar, the monster set on it.
    */
   shield: (at: number, grows: number, size: number, middle: number): Beat => {
     const formed = at + phasing.gather + phasing.apart * (energyFrom.length - 1);
@@ -2013,7 +2026,8 @@ export const phases = {
       staging: {
         monster: {
           acts: [{ kind: 'swell', at: formed - motionTokens.act.swell.up, reach: grows, size }],
-          sign: { sheet: 'alert', at },
+          // Set on it, never the "!", which means only that a blow is coming.
+          sign: { sheet: 'determined', at },
         },
         effects: [
           ...energyFrom.map((from, index) =>

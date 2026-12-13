@@ -882,17 +882,20 @@
   color: var(--pixel-attack-light);
 }
 
-/* The treats a monster won over ate, each twice its size, never a wound's number. */
+/*
+ * The treats a monster won over ate, each at its own size, over its head, never a wound's number
+ * nor a plate large enough to cover a hero.
+ */
 .rs-damage-treat {
   display: inline-block;
-  width: calc(var(--px) * 28);
-  height: calc(var(--px) * 16);
+  width: calc(var(--px) * 14);
+  height: calc(var(--px) * 8);
   image-rendering: pixelated;
 }
 
 /*
- * A life the monster got back, eating, in the colour of what is good for it, beside its life
- * bar once it is home from the bush (`--after`).
+ * A life the monster got back, eating, in the colour of what is good for it, over its head once
+ * it is home from the bush (`--after`).
  */
 .rs-damage[data-heal='true'] {
   color: var(--pixel-good);
@@ -1959,46 +1962,10 @@
   image-rendering: pixelated;
 }
 
-/*
- * Gone with its monster as the heroes set out to meet another; and, as they meet its own, gone
- * while its cross sign shows over its head, so it has one sign at a time, plainly its own.
- */
-.rs-map-crystal[data-away='true'],
-.rs-map-crystal[data-met='true'] {
+/* Gone with its monster as the heroes set out to meet another. */
+.rs-map-crystal[data-away='true'] {
   opacity: 0;
   transition: opacity var(--duration-press) ease;
-}
-
-/*
- * Met, the crystal it leaves lies at its feet, away from the heroes, coming as its balloon goes,
- * and glinting now and then, so it stays in sight with the monster through the meeting.
- */
-.rs-map-crystal-lying {
-  position: absolute;
-  pointer-events: none;
-  image-rendering: pixelated;
-  filter: drop-shadow(0 var(--px) 0 var(--pixel-ink));
-  animation: rs-fade var(--duration-press) ease both;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .rs-map-crystal-lying {
-    animation:
-      rs-fade var(--duration-press) ease both,
-      rs-glint var(--duration-invite) ease-in-out var(--duration-press) infinite;
-  }
-}
-
-@keyframes rs-glint {
-  0%,
-  80%,
-  100% {
-    filter: drop-shadow(0 var(--px) 0 var(--pixel-ink));
-  }
-
-  90% {
-    filter: drop-shadow(0 var(--px) 0 var(--pixel-ink)) brightness(1.6);
-  }
 }
 
 /* A step the heroes can go to: what stands there can be tapped, a marker over it. */
@@ -2345,6 +2312,8 @@
   flex-direction: column;
   gap: var(--space-3);
   min-height: 0;
+  /* Its height, as the panel leaves it, says how large its rows' stories are drawn. */
+  container: choose / size;
 }
 
 .rs-choose > .rs-button,
@@ -2680,7 +2649,40 @@
   grid-area: shows;
   align-items: center;
   min-width: 0;
-  height: var(--pixel-story);
+  height: max(var(--pixel-story), calc(var(--story-scale) * 16px));
+}
+
+/*
+ * Where the chooser has the room, as on a tall phone where three rows left half the screen empty,
+ * every row's picture and story are drawn a whole time larger, two times where there is more
+ * still; never the crystals already in the belt, which share the screen with the new one.
+ */
+.rs-choose > * {
+  --story-scale: 3;
+}
+
+.rs-choices li {
+  --picture-side: var(--picture-side-3);
+}
+
+@container choose (min-height: 600px) {
+  .rs-choose:not([data-compact='true']) > * {
+    --story-scale: 4;
+  }
+
+  .rs-choose:not([data-compact='true']) .rs-choices li {
+    --picture-side: var(--picture-side-4);
+  }
+}
+
+@container choose (min-height: 720px) {
+  .rs-choose:not([data-compact='true']) > * {
+    --story-scale: 5;
+  }
+
+  .rs-choose:not([data-compact='true']) .rs-choices li {
+    --picture-side: var(--picture-side-5);
+  }
 }
 
 /*
@@ -2783,8 +2785,7 @@
  * monster ahead facing right, towards its ward.
  */
 .rs-shows-hero,
-.rs-shows-dog,
-.rs-shows-figure {
+.rs-shows-dog {
   background-repeat: no-repeat;
   image-rendering: pixelated;
 }
@@ -2808,7 +2809,7 @@
 }
 
 .rs-shows-hearts .fight-heart {
-  --heart: 32px;
+  --heart: calc((var(--story-scale, 3) - 1) * 16px);
 
   width: var(--heart);
   height: var(--heart);

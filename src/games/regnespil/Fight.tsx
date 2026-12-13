@@ -47,6 +47,7 @@ import {
   firing,
   befriending,
   coinAt,
+  befriendedCoins,
   glare,
   reached as reachedBeats,
   reveal,
@@ -72,7 +73,7 @@ import {
   framing,
   handOver,
   afterHanding,
-  handingSeconds,
+  handingStands,
   clearingSheets,
   fightView,
   underPlates,
@@ -81,10 +82,11 @@ import {
   coinHand,
   purseTop,
   purseX,
-  flagBox,
   inwardFor,
   duel as lengthsOf,
-  spotsClearOf,
+  victorySpots,
+  handedCoin,
+  overFoe,
   foeFocus,
   lifeBar,
   smartAt,
@@ -160,20 +162,6 @@ const settle = 1;
 
 /** How far a coin's middle is from where it landed: a coin is ten pixels across, a bag fourteen. */
 const halfOf = (drop: Drop) => (drop.bag ? bagSize.width / 2 : 5);
-
-/**
- * How far left of the monster's life bar the middle of the treats a monster won over ate rise,
- * and a life it ate back, in the stage's pixels: on the side of the heroes, so they are never
- * cut at the stage's right edge nor over its face or the bar filling.
- */
-const healBeside = 12;
-
-/**
- * How far left of the monster's life bar the middle of a life it ate back rises, in the stage's
- * pixels: hard by the bar's end, level with it, so it is plainly the bar's and never drifts out
- * towards the hero.
- */
-const healed = 6;
 
 /**
  * The slime walking up to the hero while a sum is thought over: when the sum was asked, when
@@ -423,6 +411,7 @@ export function Fight({
    * its middle, or a big one's front, which the camera always keeps.
    */
   const middle = foeFocus(figure);
+  const over = overFoe(figure);
   /** Whether the monster is won over with treats rather than beaten. */
   const befriends = monster.befriends ?? false;
   /** How far it runs to the heroes once won over: less if it stands nearer them. */
@@ -432,10 +421,14 @@ export function Fight({
    * friend, as it stays; a beaten one is gone in its puff before they land, so they may land
    * where it stood, clear of the flag planted there; and clear of what its ward set on the stage.
    */
-  const spots = spotsClearOf(befriends ? figure : {}, befriends ? toHeroes : 0, [
-    ...(befriends ? [] : [flagBox(middle)]),
-    ...(guarding.keep ?? []),
-  ]);
+  const spots = victorySpots(
+    figure,
+    befriends,
+    toHeroes,
+    middle,
+    guarding.keep ?? [],
+    players.map((_, index) => own(index).pet),
+  );
   /**
    * Whether a child playing had still to be shown how to pick up a victory's coins as the fight
    * began, so the victory's camera keeps the hand in view; held for the fight, so picking one
@@ -459,6 +452,11 @@ export function Fight({
     befriends ? undefined : middle,
     players.length,
     coinHanded,
+  );
+  /** Which coin the hand points at the first time: one with room under it, off every head. */
+  const pointed = handedCoin(
+    spots.slice(0, coins),
+    players.map((_, index) => own(index).pet),
   );
   /**
    * Whether the team's plate has a second line, of what the heroes carry, as the fight began,
@@ -707,13 +705,19 @@ export function Fight({
             return { ...coinsThere, landed: Math.max(coinsThere.landed, index + 1) };
           });
         },
-        Math.max(0, lootAt + coinAt(index) + motionTokens.effect.flight - now()) * 1000,
+        Math.max(
+          0,
+          lootAt +
+            coinAt(index, befriends ? befriendedCoins : 0) +
+            motionTokens.effect.flight -
+            now(),
+        ) * 1000,
       ),
     );
     return () => {
       timers.forEach(clearTimeout);
     };
-  }, [lootAt, coins, now]);
+  }, [lootAt, coins, now, befriends]);
 
   function play({ url, gain }: Mixed): void {
     sound.music(url, gain);
@@ -1474,12 +1478,14 @@ export function Fight({
           );
         })}
       {coinLesson && shown.outcome === 'won' && loot.landed > 0 && (
-        // Under the first coin, pointing up at it, tapping, the first time.
+        // Under a coin with room for it, pointing up at it, tapping, the first time.
         <Hand
           className="rs-coin-hand"
           style={{
-            left: px((spots[0] as { x: number }).x + halfOf(drops[0] as Drop)),
-            top: px((spots[0] as { y: number }).y + halfOf(drops[0] as Drop) + coinHand.reach),
+            left: px((spots[pointed] as { x: number }).x + halfOf(drops[pointed] as Drop)),
+            top: px(
+              (spots[pointed] as { y: number }).y + halfOf(drops[pointed] as Drop) + coinHand.reach,
+            ),
           }}
         />
       )}
@@ -1490,20 +1496,13 @@ export function Fight({
           className="rs-damage"
           aria-hidden="true"
           style={
-            damage < 0
-              ? // A life eaten back rises beside the monster's own life bar, on the heroes'
-                // side, once it is home again, never over the bar filling, the bush it ate
-                // from, nor by the hero.
-                ({
-                  left: px(middle - lifeBar.width / 2 - healed),
-                  top: px(slimeAt.y + tile + lifeBar.below),
-                  '--after': `${String(eating.down + eating.up)}s`,
-                } as CSSProperties)
-              : befriends
-                ? // The treats a monster won over ate rise beside it on the heroes' side, by
-                  // its life bar, never over its face, however big it is drawn.
-                  { left: px(middle - lifeBar.width / 2 - healBeside), top: px(slimeAt.y) }
-                : { left: px(middle), top: px(slimeAt.y - 6) }
+            {
+              // Over its head, so a life lost, one eaten back or the treats eaten are plainly its
+              // own, never beside a hero; one eaten back once it is home from the bush.
+              left: px(over.x),
+              top: px(over.y),
+              '--after': `${String(damage < 0 ? eating.down + eating.up : 0)}s`,
+            } as CSSProperties
           }
           data-heal={damage < 0}
           data-power={damage > 1}
@@ -1614,7 +1613,7 @@ export function Fight({
       {/* Only while the sum waits: as the answer plays the hero leaves their place. */}
       {players.length > 1 && shown.outcome === 'fighting' && chosen === undefined && (
         <p
-          // Drawn anew as the turn passes, so it comes once the hero has stepped forward; as
+          // Drawn anew as the turn passes, so it comes as the hero stands in front; as
           // the fight opens, at once, as they stand there already.
           key={view.activeId}
           ref={(name) => {
@@ -1626,7 +1625,7 @@ export function Fight({
             {
               left: px(heroAt.x + tile / 2),
               top: px(heroAt.y + 1),
-              '--after': `${String(handed ? handingSeconds : 0)}s`,
+              '--after': `${String(handed ? handingStands : 0)}s`,
             } as CSSProperties
           }
         >

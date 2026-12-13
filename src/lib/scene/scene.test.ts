@@ -1278,6 +1278,17 @@ describe('what stands back and what stands out', () => {
     expect(lone({ figures: [{ ...hero, acts: [{ kind: 'vanish', at: -10 }] }] })).toEqual([]);
     const lying = lone({ figures: [{ ...hero, acts: [{ kind: 'lie', at: -10 }] }] });
     expect(lying.map((draw) => draw.sheet)).toEqual(['hero']);
+    // Another in its place from a moment on, as the ring of whose turn it is once they stand
+    // in front, and the first until then.
+    const ring = { sheet: 'ring', width: 14, height: 6 };
+    const later = {
+      ...scene,
+      ground: [],
+      things: [],
+      figures: [{ ...hero, shadowFrom: { at: 1, shadow: ring } }],
+    };
+    expect(drawScene(later, 0.5)[0]?.sheet).toBe('shadow');
+    expect(drawScene(later, 1)[0]?.sheet).toBe('ring');
   });
 
   it('draws a figure toned down, as a monster further off on the map, and one plain as it is', () => {
