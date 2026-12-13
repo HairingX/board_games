@@ -348,9 +348,14 @@ export function Film({
   const drawn = (bubble: Bubble) => {
     const k = pictureScale(bubble, room, density);
     const at = (pixels: number) => `${String(pixels * k)}px`;
+    // A box that takes the place of another shows its first picture at once, so the box never
+    // shows only the speaker's face for a moment between them, which looked like a flicker.
+    const follows = shot.bubbles.some(
+      (other) => other !== bubble && Math.abs(other.at + other.lasts - bubble.at) < 0.01,
+    );
     return bubble.pictures.map((picture, index) => {
       const delay = { animationDelay: `${String(index * (bubble.reveal ?? 0))}s` };
-      const reveals = bubble.reveal !== undefined;
+      const reveals = bubble.reveal !== undefined && !(follows && index === 0);
       if ('arrow' in picture) {
         return (
           <span
