@@ -56,6 +56,30 @@ function bodyOf(file: string): readonly number[] {
 }
 
 describe('the dogs still to come', () => {
+  it('are one breed with the copper dog, in sprite, portrait and dimmed shape, each its metal', () => {
+    // Where a picture is drawn, as a mask: the same shape, whatever its colours.
+    const shape = (file: string, width?: number) => {
+      const picture = pixelsOf(file);
+      const across = width ?? picture.width;
+      return Array.from({ length: across * picture.height }, (_, at) => {
+        const x = at % across;
+        const y = Math.floor(at / across);
+        return (picture.data[(y * picture.width + x) * 4 + 3] ?? 0) > 0;
+      });
+    };
+    const pack = 'assets/ninja-adventure/Actor/Animal/DogOrange/';
+    const drawn = 'src/games/regnespil/drawn/';
+    for (const sheet of ['dog-silver.png', 'dog-gold.png']) {
+      expect(shape(drawn + sheet)).toEqual(shape(`${pack}SpriteSheet.png`));
+    }
+    for (const face of ['face-silver.png', 'dog-gold-face.png']) {
+      expect(shape(drawn + face)).toEqual(shape(`${pack}Faceset.png`));
+    }
+    for (const dim of ['dog-copper-dim.png', 'dog-silver-dim.png', 'dog-gold-dim.png']) {
+      expect(shape(drawn + dim)).toEqual(shape(`${pack}SpriteSheet.png`, 18));
+    }
+  });
+
   it('are dimmed in their own colours, so the gold dog reads as gold, never brown', () => {
     const [red = 0, green = 0, blue = 0] = bodyOf('src/games/regnespil/drawn/dog-gold-dim.png');
     expect(red).toBeGreaterThanOrEqual(140);

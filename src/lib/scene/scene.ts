@@ -522,9 +522,16 @@ function frame(column: number, row: number): Cut {
 
 /**
  * A sign over the figure's head while it shows: its own size, centred above the figure, and
- * going along with it as it moves across the stage (`along`, how far it has moved sideways).
+ * going along with it as it moves across the stage (`along`, how far it has moved sideways), and
+ * up or down the stage where it rolled to (`down`).
  */
-function drawSign(figure: Figure, seconds: number, size: Cut, along: number): Draw | undefined {
+function drawSign(
+  figure: Figure,
+  seconds: number,
+  size: Cut,
+  along: number,
+  down = 0,
+): Draw | undefined {
   const shown = [...(figure.sign ? [figure.sign] : []), ...(figure.signs ?? [])].reduce<
     Shown | undefined
   >(
@@ -542,7 +549,7 @@ function drawSign(figure: Figure, seconds: number, size: Cut, along: number): Dr
       sheet: shown.sheet,
       cut: size,
       x: figure.x + along + figure.signAt.x,
-      y: figure.y + figure.signAt.y,
+      y: figure.y + down + figure.signAt.y,
     };
   }
   // Over the head of a figure drawn larger, which grows up from its feet.
@@ -551,8 +558,18 @@ function drawSign(figure: Figure, seconds: number, size: Cut, along: number): Dr
     sheet: shown.sheet,
     cut: size,
     x: figure.x + along + Math.round((width - size.width) / 2),
-    y: top - size.height - 1,
+    y: top + down - size.height - 1,
   };
+}
+
+/** Whether a figure's latest act by the moment is a roll, so it lies where it rolled to. */
+function rolling(figure: Figure, seconds: number): boolean {
+  const begun = (figure.acts ?? []).filter((one) => one.at <= seconds);
+  const latest = begun.reduce<Act | undefined>(
+    (found, one) => (found && found.at > one.at ? found : one),
+    undefined,
+  );
+  return latest?.kind === 'roll';
 }
 
 /**
@@ -839,11 +856,18 @@ export function drawScene(scene: Scene, seconds: number, still = false): Draw[] 
       ];
     }),
   ].sort((a, b) => a.foot - b.foot);
-  // A sign goes with its figure: none over where one has dived or vanished, gone for good.
+  // A sign goes with its figure: none over where one has dived or vanished, gone for good; up
+  // or down the stage only where it rolled to, never bobbing with a hop.
   const signs = figures.map(({ figure, draw }) =>
     gone(figure, seconds)
       ? undefined
-      : drawSign(figure, seconds, signSize, draw ? draw.x - figure.x : 0),
+      : drawSign(
+          figure,
+          seconds,
+          signSize,
+          draw ? draw.x - figure.x : 0,
+          draw && rolling(figure, seconds) ? draw.y - figure.y : 0,
+        ),
   );
   const over = effects
     .filter((effect) => effect.foot === undefined)

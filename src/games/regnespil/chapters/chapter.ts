@@ -48,22 +48,21 @@ export interface Teaser {
   zoom: number;
 }
 
-/** Where each story dog's eyes are in its dimmed picture, lit in the dark. */
-export const dogEyes: Readonly<Partial<Record<Foe, readonly Spot[]>>> = {
-  copperDog: [
-    { x: 10, y: 4, width: 1, height: 1 },
-    { x: 12, y: 4, width: 1, height: 1 },
-  ],
-  silverDog: [{ x: 10, y: 3, width: 2, height: 1 }],
-  goldDog: [{ x: 12, y: 6, width: 2, height: 2 }],
-};
+/**
+ * Where a story dog's eyes are in its dimmed picture, lit in the dark: the same for every dog,
+ * as each is drawn from one sprite (`dimDogs`).
+ */
+export const dogEyes: readonly Spot[] = [
+  { x: 10, y: 4, width: 1, height: 1 },
+  { x: 12, y: 4, width: 1, height: 1 },
+];
 
 /** A story dog as it waits at the end of the chapter before its own: dimmed, its eyes lit. */
 export const dogTeaser = (dog: Companion): Teaser => ({
   picture: dimDogs[dog.id] as string,
   width: dog.big.width,
   height: dog.big.height,
-  lit: dogEyes[dog.id] as readonly Spot[],
+  lit: dogEyes,
   zoom: 5,
 });
 

@@ -1,5 +1,4 @@
 import chest from '../../../assets/ninja-adventure/Items/Treasure/BigTreasureChest.png';
-import ripples from '../../../assets/ninja-adventure/Backgrounds/Animated/Water Ripples/SpriteSheet16x16.png';
 import pedlar from '../../../assets/ninja-adventure/Actor/Character/OldMan2/SpriteSheet.png';
 import crate from '../../../assets/ninja-adventure/Items/Object/CrateEmpty.png';
 import {
@@ -36,7 +35,7 @@ import logs from './logs.png';
 import crystalRock from './drawn/crystal-rock.png';
 import crystalRockCracked from './drawn/crystal-rock-cracked.png';
 import crystalMark from './drawn/crystal-mark.png';
-import { mapRows, natureCuts } from './tiles';
+import { mapRows } from './tiles';
 
 /*
  * The journey's map: the chapter's land seen from above (its map in `lands.ts`), from where the
@@ -51,7 +50,8 @@ import { mapRows, natureCuts } from './tiles';
 export const mapSheets = {
   ...clearingSheets,
   chest,
-  ripples,
+  fallenTree: filmSheets.fallenTree,
+  flood: filmSheets.flood,
   pedlar,
   crate,
   logs,
@@ -94,16 +94,23 @@ const dots = {
  */
 export type RoadState = keyof typeof dots | 'closed';
 
-/** How far apart the puddles of a flooded road are, in pixels. */
-const puddlesApart = 14;
+/**
+ * The old tree fallen across a road, as the forest's road closed behind the heroes: the very
+ * picture the film shows it falling and lying in (ours, `drawn/fallen-tree.png`), lying over the
+ * road's middle.
+ */
+const fallen = { width: 48, height: 32 } as const;
 
-/** A road closed by the old tree fallen across it, in the middle, its stump beside it. */
+/** A road closed by the old tree fallen across it, in the middle. */
 function fallenTree(from: Step, to: Step): Thing[] {
   const middle = { x: Math.round((from.x + to.x) / 2), y: Math.round((from.y + to.y) / 2) };
   return [
-    at('nature', natureCuts.log, middle.x, middle.y),
-    at('nature', natureCuts.log, middle.x + 12, middle.y - 2),
-    at('nature', natureCuts.smallBush, middle.x + 22, middle.y - 8),
+    at(
+      'fallenTree',
+      cut(0, 0, fallen.width, fallen.height),
+      middle.x - fallen.width / 2,
+      middle.y - fallen.height / 2,
+    ),
   ];
 }
 
@@ -117,23 +124,28 @@ function slabbed(from: Step, to: Step): Thing[] {
   ];
 }
 
-/** A flooded road: puddles rippling along it, from one step to the other. */
-function puddles(from: Step, to: Step): Effect[] {
-  const length = Math.hypot(to.x - from.x, to.y - from.y);
-  const count = Math.max(1, Math.round(length / puddlesApart) - 1);
-  return Array.from({ length: count }, (_, index) => {
-    const share = (index + 1) / (count + 1);
-    return {
-      sheet: 'ripples',
-      width: 16,
-      height: 16,
-      frames: 4,
-      x: Math.round(from.x + (to.x - from.x) * share),
-      y: Math.round(from.y + (to.y - from.y) * share),
-      at: index * 0.3,
+/**
+ * The pool the wave left across a flooded road, as the cave's road closed behind the heroes:
+ * the very picture the film shows it in (ours, `drawn/flood.png`), one pool over the road's
+ * middle, never long puddles.
+ */
+const pool = { width: 56, height: 22 } as const;
+
+/** A flooded road: the pool lying across its middle. */
+function flooded(from: Step, to: Step): Effect[] {
+  const middle = { x: Math.round((from.x + to.x) / 2), y: Math.round((from.y + to.y) / 2) };
+  return [
+    {
+      sheet: 'flood',
+      ...pool,
+      frames: 1,
+      x: middle.x - pool.width / 2,
+      y: middle.y - pool.height / 2,
+      at: 0,
       lasts: Number.POSITIVE_INFINITY,
-    };
-  });
+      foot: middle.y - pool.height / 2,
+    },
+  ];
 }
 
 /**
@@ -843,7 +855,7 @@ export function mapScene(
       ...land.effects,
       ...stretchFound,
       ...ways.flatMap((road) =>
-        road.state === 'closed' && chapter.closing === 'flooded' ? puddles(road.from, road.to) : [],
+        road.state === 'closed' && chapter.closing === 'flooded' ? flooded(road.from, road.to) : [],
       ),
       ...parts.flatMap((part) => part.effects),
     ],

@@ -398,7 +398,7 @@ describe('figures acting', () => {
     const diving = { acts: [{ kind: 'dive', at, to: { x: 18, y: -6 } }] } as const;
     const { out, height, down } = act.dive;
     expect(one(diving, at + out / 2)).toMatchObject({ x: 29, y: 17 - height });
-    expect(one(diving, at + out + down / 2)).toMatchObject({ x: 38, y: 22, cut: { height: 8 } });
+    expect(one(diving, at + out + down / 2)).toMatchObject({ x: 38, y: 21, cut: { height: 8 } });
     expect(one(diving, at + out + down + eps)).toBeUndefined();
     expect(one(diving, at + 10)).toBeUndefined();
     // A dive with nowhere to go drops where the figure stands; with motion stilled it is gone.
@@ -475,6 +475,32 @@ describe('figures acting', () => {
       at + eps,
     );
     expect(hidden.find((draw) => draw.sheet === 'giggle')?.x).toBe(21);
+  });
+
+  it('keeps its sign over its head where it rolled to, up or down the stage, never bobbing with a hop', () => {
+    const signed = (acts: NonNullable<Figure['acts']>) =>
+      drawScene(
+        {
+          ...scene,
+          ground: [],
+          things: [],
+          figures: [
+            {
+              sheet: 'hero',
+              x: 20,
+              y: 40,
+              facing: 'left',
+              doing: 'bouncing',
+              acts,
+              sign: { sheet: 'dizzy', at: at + 1.2 },
+            },
+          ],
+        },
+        at + 1.3,
+      ).find((draw) => draw.sheet === 'dizzy')?.y;
+    const over = signed([]) ?? 0;
+    expect(signed([{ kind: 'roll', at, to: { x: 0, y: 30 }, lasts: 1 }])).toBe(over + 30);
+    expect(signed([{ kind: 'cheer', at: at + 1.25 }])).toBe(over);
   });
 
   it('takes its sign with it when it dives into a hole or vanishes for good', () => {

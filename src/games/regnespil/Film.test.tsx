@@ -21,12 +21,13 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-function open(shots = prologue, more: Partial<Parameters<typeof Film>[0]> = {}) {
+async function open(shots = prologue, more: Partial<Parameters<typeof Film>[0]> = {}) {
   const engine = new SoundEngine(fakeSoundBrowser().browser);
   const babble = vi.spyOn(engine, 'babble');
   const effect = vi.spyOn(engine, 'effect');
   const onDone = vi.fn();
   const onBack = vi.fn();
+  const loads = () => Promise.resolve(document.createElement('canvas'));
   const view = render(
     <Film
       shots={shots}
@@ -35,10 +36,14 @@ function open(shots = prologue, more: Partial<Parameters<typeof Film>[0]> = {}) 
       onBack={onBack}
       sound={engine}
       now={() => Date.now() / 1000}
-      load={() => new Promise(() => undefined)}
+      load={loads}
       {...more}
     />,
   );
+  // The film's pictures load, and its clock begins.
+  await act(async () => {
+    await Promise.resolve();
+  });
   return { ...view, babble, effect, onDone, onBack };
 }
 
@@ -57,8 +62,45 @@ const pictures = () => [
 const stage = () => document.querySelector('.rs-stage') as HTMLElement;
 
 describe('Film', () => {
+  it('waits for its pictures before its clock begins, so it never plays unseen on a dark stage', async () => {
+    const { babble } = await open(prologue, {
+      chapter: copperChapter,
+      load: () => new Promise(() => undefined),
+    });
+    await pass(titleSeconds + 10);
+    expect(babble).not.toHaveBeenCalled();
+    expect(document.querySelector('.rs-film')).toHaveAttribute('data-ready', 'false');
+    expect(document.querySelector('.rs-title')).toBeNull();
+  });
+
+  it('fetches the pictures of what follows once it is drawn, so that screen opens drawn', async () => {
+    const asked: string[] = [];
+    const load = (url: string) => {
+      asked.push(url);
+      // What follows may fail to load: it is left for its own screen to try.
+      return url === 'later.png'
+        ? Promise.reject(new Error('gone'))
+        : Promise.resolve(document.createElement('canvas'));
+    };
+    await open(prologue, { load, then: ['next.png', 'later.png'] });
+    expect(asked).toEqual(expect.arrayContaining(['next.png', 'later.png']));
+    expect(asked.filter((url) => url === 'next.png')).toHaveLength(1);
+  });
+
+  it('fetches nothing of what follows before its own pictures are drawn', async () => {
+    const asked: string[] = [];
+    await open(prologue, {
+      load: (url) => {
+        asked.push(url);
+        return new Promise(() => undefined);
+      },
+      then: ['next.png'],
+    });
+    expect(asked).not.toContain('next.png');
+  });
+
   it('plays shot after shot, each told in words, with its voices and sounds, then ends', async () => {
-    const { babble, effect, onDone } = open();
+    const { babble, effect, onDone } = await open();
     // When each shot begins, and a moment into a shot, from the film's start.
     const begins = prologue.map((_, index) =>
       prologue.slice(0, index).reduce((sum, shot) => sum + shot.seconds, 0),
@@ -122,20 +164,46 @@ describe('Film', () => {
     const hero = pictures()[0]?.querySelector<HTMLElement>('.rs-bubble-hero');
     expect(hero?.style.backgroundImage).toContain(heroSheets.Knight);
     expect(hero?.style.backgroundPosition).toBe('');
-    // Then the three dogs and the box they keep, in one picture: the copper dog first, each
-    // dog popping up behind the last, each bigger, the two still to come dimmed, the box last.
+    // Then the three dogs round the box they keep, in one picture, dimmed from the start and each
+    // won over in turn, lit with its heart; those left of the box mirrored to face out.
     await at(3, 4.8);
     const parts = [...(pictures()[0]?.querySelectorAll<HTMLElement>('.rs-bubble-part') ?? [])];
-    expect(parts.map((part) => part.dataset.reveal)).toEqual(['true', 'true', 'false', 'true']);
-    expect(parts.map((part) => part.style.animationDelay)).toEqual(['1.4s', '0.7s', '', '2.1s']);
-    expect(parts[2]?.style.backgroundImage).not.toContain('dim');
-    expect(parts[1]?.style.backgroundImage).toContain(filmSheets.silverDim);
-    expect(parts[0]?.style.backgroundImage).toContain(filmSheets.goldDim);
-    expect(parts[3]).toHaveAttribute('data-frames', '6');
-    expect(parts[0]).toHaveAttribute('data-frames', '1');
-    const width = (part?: HTMLElement) => Number.parseFloat(part?.style.width ?? '');
-    expect(width(parts[0])).toBeGreaterThan(width(parts[1]));
-    expect(width(parts[1])).toBeGreaterThan(width(parts[2]));
+    expect(parts).toHaveLength(10);
+    expect(parts.map((part) => part.dataset.reveal)).toEqual([
+      'false',
+      'true',
+      'true',
+      'false',
+      'true',
+      'true',
+      'false',
+      'true',
+      'true',
+      'false',
+    ]);
+    expect(parts.map((part) => part.style.animationDelay).filter(Boolean)).toEqual([
+      '2s',
+      '2s',
+      '1.2s',
+      '1.2s',
+      '2.8s',
+      '2.8s',
+    ]);
+    expect(parts.map((part) => part.dataset.flip)).toEqual([
+      'true',
+      'true',
+      'false',
+      'true',
+      'true',
+      'false',
+      'false',
+      'false',
+      'false',
+      'false',
+    ]);
+    expect(parts[0]?.style.backgroundImage).toContain(filmSheets.silverDim);
+    expect(parts[6]?.style.backgroundImage).toContain(filmSheets.goldDim);
+    expect(parts[9]).toHaveAttribute('data-frames', '6');
     await at(4, 0.05);
     expect(told()).toBe(text.da.film.shots.treats);
     // She hobbles off, and her raccoon giggles after her.
@@ -152,22 +220,22 @@ describe('Film', () => {
     // The next shot begins still, and shakes at its own bark.
     await at(7, 0.05);
     expect(stage()).toHaveAttribute('data-shake', 'false');
-    expect(babble).toHaveBeenCalledWith(voices.dog, 6, undefined, 5.1);
+    expect(babble).toHaveBeenCalledWith(voices.dog, 6, undefined, 5.2);
     await at(7, (prologue[7]?.seconds ?? 0) - 0.1);
     expect(onDone).not.toHaveBeenCalled();
     await at(7, (prologue[7]?.seconds ?? 0) + 0.1);
     expect(onDone).toHaveBeenCalledOnce();
   });
 
-  it('keeps no dialog box for a film that has none', () => {
-    open(tumbledBack);
+  it('keeps no dialog box for a film that has none', async () => {
+    await open(tumbledBack);
     expect(dialog()).toBeNull();
     expect(document.querySelector('.rs-film-room')).toHaveAttribute('data-speaks', 'false');
   });
 
   it('opens a chapter’s film on its title card, with the flame and a sting, told in words', async () => {
     const onShot = vi.fn();
-    const { babble, effect } = open(prologue, { chapter: copperChapter, onShot });
+    const { babble, effect } = await open(prologue, { chapter: copperChapter, onShot });
     const card = document.querySelector('.rs-title');
     expect(card).toHaveTextContent('Kapitel 1Kobberhunden');
     expect(card?.querySelector('.rs-title-tinderbox')).toBeInTheDocument();
@@ -187,14 +255,14 @@ describe('Film', () => {
     expect(onShot).toHaveBeenLastCalledWith(1);
   });
 
-  it('names every chapter on its title card from the chapter’s own number and name', () => {
-    open(prologue, { chapter: silverChapter });
+  it('names every chapter on its title card from the chapter’s own number and name', async () => {
+    await open(prologue, { chapter: silverChapter });
     expect(document.querySelector('.rs-title')).toHaveTextContent('Kapitel 2Sølvhunden');
   });
 
   it('begins again at the shot it was left on, without the title card', async () => {
     const onShot = vi.fn();
-    const { effect, onDone } = open(prologue, { chapter: copperChapter, from: 6, onShot });
+    const { effect, onDone } = await open(prologue, { chapter: copperChapter, from: 6, onShot });
     expect(document.querySelector('.rs-title')).toBeNull();
     expect(effect).not.toHaveBeenCalledWith(sounds.sting.url, sounds.sting.gain);
     expect(told()).toBe(text.da.film.shots.bark);
@@ -206,7 +274,7 @@ describe('Film', () => {
   });
 
   it('can be skipped after its first moments, or left', async () => {
-    const { onDone, onBack } = open(tumbledBack);
+    const { onDone, onBack } = await open(tumbledBack);
     expect(screen.queryByRole('button', { name: /Spring over/ })).not.toBeInTheDocument();
     await pass(skipAfter);
     fireEvent.click(screen.getByRole('button', { name: /Spring over/ }));
@@ -265,7 +333,7 @@ describe('Film', () => {
 
     it('shows each shot’s line under the stage, holding the shot until it is read', async () => {
       const onRead = vi.fn();
-      open(prologue, { book: book(true, onRead) });
+      await open(prologue, { book: book(true, onRead) });
       expect(words()).toBe(road);
       expect(document.querySelector('.rs-film-words')).toHaveAttribute('aria-hidden', 'true');
       // "Aa" in the film's bar, lit.
@@ -282,7 +350,7 @@ describe('Film', () => {
     });
 
     it('goes on at a tap on the stage while a shot only holds for its words', async () => {
-      open(prologue, { book: book(true) });
+      await open(prologue, { book: book(true) });
       // A tap while the shot still plays does nothing.
       fireEvent.click(stage());
       expect(told()).toBe(text.da.film.shots.road);
@@ -292,7 +360,7 @@ describe('Film', () => {
     });
 
     it('times a shot from its start when the words are turned on part-way, and as today without', async () => {
-      const { rerender, onDone, onBack } = open(prologue, { book: book(false) });
+      const { rerender, onDone, onBack } = await open(prologue, { book: book(false) });
       expect(words()).toBeUndefined();
       await pass(5);
       const engine = new SoundEngine(fakeSoundBrowser().browser);
@@ -314,7 +382,7 @@ describe('Film', () => {
     });
 
     it('leaves the title card its own words, the line coming with the first shot', async () => {
-      open(prologue, { book: book(true), chapter: copperChapter });
+      await open(prologue, { book: book(true), chapter: copperChapter });
       // Its room is kept, hidden, under the card, so the stage never moves as the card goes.
       const line = document.querySelector('.rs-film-words');
       expect(line).toHaveAttribute('data-showing', 'false');

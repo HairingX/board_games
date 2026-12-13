@@ -147,11 +147,10 @@ describe('a dog waiting in the chapter after', () => {
         picture: dimDogs[dog.id],
         width: dog.big.width,
         height: dog.big.height,
-        lit: dogEyes[dog.id],
+        lit: dogEyes,
         zoom: 5,
       });
       expect(dimDogs[dog.id]).toBeTruthy();
-      expect(dogEyes[dog.id]?.length).toBeGreaterThan(0);
     }
   });
 });
