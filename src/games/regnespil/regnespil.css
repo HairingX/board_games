@@ -2960,8 +2960,9 @@ button.rs-shopper[aria-checked='true'] {
 }
 
 /*
- * An answer the dog sniffed away: greyed at once, not to be chosen, with the dog's face over
- * it; as it barks, the answer goes in a puff of smoke, unless motion is reduced.
+ * An answer the dog sniffed away: greyed at once, not to be chosen, and struck through, so it
+ * reads as taken away, never as the one the dog picks, the dog's face small on its corner; as
+ * it barks, the answer goes in a puff of smoke, unless motion is reduced.
  */
 .rs-panel .task-choice[data-state='gone'] {
   position: relative;
@@ -2971,14 +2972,27 @@ button.rs-shopper[aria-checked='true'] {
   box-shadow: none;
 }
 
-/* The dog's face on the answer's top corner, half off it, so it never covers a digit. */
+/* The stroke through it, from corner to corner, in the colour of an answer far off. */
+.rs-panel .task-choice[data-state='gone']::before {
+  position: absolute;
+  inset: 50% var(--space-2) auto;
+  height: var(--pixel-strike);
+  margin-top: calc(var(--pixel-strike) / -2);
+  content: '';
+  background: var(--pixel-bad);
+  transform: rotate(-18deg);
+  pointer-events: none;
+}
+
+/* The dog's face on the answer's top corner, twice its size and half off it, never over a digit. */
 .task-gone-by {
   position: absolute;
   top: calc(-1 * var(--space-3));
-  right: calc(-1 * var(--space-2));
-  width: 38px;
-  height: 38px;
+  right: calc(-1 * var(--space-3));
+  width: 32px;
+  height: 32px;
   image-rendering: pixelated;
+  opacity: 0.85;
 }
 
 @media (prefers-reduced-motion: no-preference) {

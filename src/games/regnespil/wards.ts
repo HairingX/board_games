@@ -1,12 +1,12 @@
-import { hud } from './art';
 import { shieldPieces } from './battle';
-import { attacks, type Warded } from './beats';
+import { attacks, kindling, reveal, type Waiting, type Warded } from './beats';
 import { millWheel } from './cave';
 import {
   clearingSheets,
+  domeWorn,
   fightWheel,
+  gooDomeLook,
   lanternsAt,
-  shieldHeld,
   tinderboxAt,
   tinderboxStands,
   wheelBox,
@@ -14,7 +14,7 @@ import {
   type Box,
 } from './clearing';
 import { dousedAt, lamps, litLamps } from './deep';
-import { lantern } from './lamp';
+import { kindled, lantern } from './lamp';
 import type { Effect } from '../../lib/scene/scene';
 import type { Setting } from './lands';
 
@@ -28,7 +28,8 @@ import type { Setting } from './lands';
  */
 
 /**
- * The wards there are: a shield before the monster; for the silver dog, the mill wheel its
+ * The wards there are: a dome of its own goo over the monster (named the shield, as the rules
+ * count it); for the silver dog, the mill wheel its
  * stick is stuck in, turned a notch by each right answer until the stick comes free; and for
  * the gold dog, the dark: the gold hall's lanterns burn low and go out, and each right answer
  * lights one again until the dog is no longer afraid.
@@ -51,6 +52,8 @@ export interface WardState {
    * the stage can show the change happen (the mill wheel turning its notch); none if not seen.
    */
   changed?: number | undefined;
+  /** How many pieces were left before they last went down, if that is seen (`changed`). */
+  before?: number | undefined;
 }
 
 /** A picture cut from a sheet, drawn whole pixels larger. */
@@ -73,14 +76,27 @@ export interface WardSpec {
   stake: Picture;
   /** How it is shown in the rule book, still: what the heroes see in the scene. */
   picture: Picture;
+  /**
+   * What the monster wears while it stands, going with it wherever it moves, for a monster of
+   * frames `frame` big, if it is worn rather than set on the stage.
+   */
+  worn?: (
+    state: WardState,
+    frame: { width: number; height: number },
+  ) => ReturnType<typeof domeWorn> | undefined;
+  /** What the monster shows for every sum while it stands, as fear or what it wants. */
+  waits?: Waiting;
   /** What of the stage the fight's camera keeps in view for it, beside the duel. */
   keep?: readonly Box[];
-  /**
-   * Whether it stands before the monster while any of it is left, so what the monster shows for
-   * a sum (`heraldOf`) goes over its head, clear of it.
-   */
-  before?: boolean;
 }
+
+/** The dome of goo whole, as the stakes and the rule book show it: never the hero's shield. */
+const dome: Picture = {
+  sheet: clearingSheets.gooDome,
+  size: { width: gooDomeLook.width * shieldPieces, height: gooDomeLook.height },
+  cut: { x: 0, y: 0, width: gooDomeLook.width, height: gooDomeLook.height },
+  scale: 1,
+};
 
 /** The mill wheel with the stick in its spokes, and a lantern burning, as the stakes show them. */
 const mill: Picture = {
@@ -111,23 +127,46 @@ const halo = (
   at: -start,
   lasts: until + start,
   glow: true,
+  steady: true,
 });
 
 /**
  * The gold hall in the gold dog's fight with `out` of its lanterns gone out, or going out from
  * `going`: the lanterns where the fight stands them, their flames shining through the dark with
- * a glow round each, and the tinderbox at the back, glowing, where the sparks come from.
+ * a glow round each, steady, so they are seen with motion reduced too, and the tinderbox at the
+ * end of their row, glowing, where the sparks come from. Lanterns just lit by a spark
+ * (`lighting`, how many, by the last of those burning) stand out until it lands, and catch then.
  */
-function goldHallLit(setting: Setting, out: number, going?: number): Setting {
-  const hall = lamps(out, going, lanternsAt);
-  const burning = going === undefined ? lanternsAt.length - out : lanternsAt.length;
+function goldHallLit(
+  setting: Setting,
+  out: number,
+  going?: number,
+  lighting?: { at: number; count: number },
+): Setting {
+  const lit = lighting?.count ?? 0;
+  // The hall as it was until the next sum, the lanterns being lit catching over it, so it never
+  // grows lighter before the spark has reached them.
+  const hall = lamps(out + lit, going, lanternsAt);
+  const { light } = hall;
+  const burning = going === undefined ? lanternsAt.length - out - lit : lanternsAt.length;
+  const catching =
+    lighting === undefined
+      ? []
+      : lanternsAt
+          .slice(burning, burning + lit)
+          .flatMap((lamp, index) => [
+            ...kindled(lamp, lighting.at, index * 0.3),
+            halo(lamp, -lighting.at),
+          ]);
   return {
-    ...setting,
-    ...hall,
+    land: setting.land,
+    ground: setting.ground,
+    ...(setting.groundSheet === undefined ? {} : { groundSheet: setting.groundSheet }),
+    ...(light === undefined ? {} : { light }),
     things: [...setting.things.filter((thing) => !litLamps.things.includes(thing)), ...hall.things],
     effects: [
       ...setting.effects.filter((effect) => !litLamps.effects.includes(effect)),
-      ...(hall.light === undefined
+      ...(light === undefined
         ? []
         : lanternsAt
             .slice(0, burning)
@@ -135,9 +174,10 @@ function goldHallLit(setting: Setting, out: number, going?: number): Setting {
               halo(lamp, index * 0.3, going === undefined ? undefined : dousedAt(going, index)),
             )),
       ...hall.effects.map((effect) =>
-        effect.sheet === 'fire' ? { ...effect, glow: true } : effect,
+        effect.sheet === 'fire' ? { ...effect, glow: true, steady: true } : effect,
       ),
-      ...(hall.light === undefined ? [] : [halo(tinderboxAt, 0.5)]),
+      ...catching.map((effect) => ({ ...effect, glow: true, steady: true })),
+      ...(light === undefined ? [] : [halo(tinderboxAt, 0.5)]),
       tinderboxStands,
     ],
   };
@@ -146,27 +186,15 @@ function goldHallLit(setting: Setting, out: number, going?: number): Setting {
 /** Each ward by its name. */
 export const wards: Readonly<Record<Ward, WardSpec>> = {
   shield: {
-    before: true,
     answer: (moment, _, after) => attacks.shielded(moment, after === 0),
-    // The shield held up before the monster, once it has formed, while any of it is left.
-    stage: (state, setting, front) =>
-      state.left > 0 && state.forming === undefined
-        ? { ...setting, effects: [...setting.effects, shieldHeld(state.left, front)] }
-        : setting,
-    piece: '--pixel-defend',
-    stake: {
-      sheet: hud.guard,
-      size: { width: 24, height: 24 },
-      cut: { x: 0, y: 0, width: 24, height: 24 },
-      scale: 2,
-    },
-    // The blue shield as it stands before the monster, whole.
-    picture: {
-      sheet: clearingSheets.wardShield,
-      size: { width: 80, height: 24 },
-      cut: { x: 0, y: 0, width: 20, height: 24 },
-      scale: 2,
-    },
+    // The place as it is: the dome is worn by the monster, so it goes with it.
+    stage: (_, setting) => setting,
+    // A dome of its own goo over the monster, once it has formed, while any of it is left.
+    worn: (state, frame) =>
+      state.left > 0 && state.forming === undefined ? domeWorn(state.left, frame) : undefined,
+    piece: '--pixel-goo',
+    stake: dome,
+    picture: dome,
   },
   wheel: {
     answer: (moment, _, after) => attacks.wheel(moment, after),
@@ -185,6 +213,8 @@ export const wards: Readonly<Record<Ward, WardSpec>> = {
         ),
       };
     },
+    // The dog wants its stick for every sum until it is out.
+    waits: { sign: 'wantStick' },
     keep: [wheelBox],
     piece: '--pixel-wood',
     stake: mill,
@@ -199,7 +229,17 @@ export const wards: Readonly<Record<Ward, WardSpec>> = {
         after === 0,
       ),
     // The lanterns where the fight stands them, out, or going out while the dark comes.
-    stage: (state, setting) => goldHallLit(setting, state.left, state.forming),
+    stage: (state, setting) =>
+      goldHallLit(
+        setting,
+        state.left,
+        state.forming,
+        state.changed === undefined || state.before === undefined
+          ? undefined
+          : { at: state.changed - reveal + kindling.seconds, count: state.before - state.left },
+      ),
+    // The dog is afraid of the dark for every sum until the last lantern burns again.
+    waits: { sign: 'scared', shivers: true },
     // The lanterns, flames and all, and the tinderbox, in view beside the duel.
     keep: [
       ...lanternsAt.map((lamp) => ({

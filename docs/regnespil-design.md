@@ -128,10 +128,10 @@ From `docs/regnespil-research.md` and the wider literature on games for learning
   lie across the road on the map. The gold dog, drawn four times its size and wholly on the
   stage (`foeShift` pushes a big monster in from the edge; its coins land clear of it,
   `spotsClearOf`), is afraid of the dark: midway the gold hall's three lanterns burn low by
-  themselves, and each right answer lifts a spark from the tinderbox's flame at the back of
-  the hall to one lantern. The silver dog stays home, waving them off by the stair; only the
+  themselves, and each right answer lifts a spark from the tinderbox's flame at the end of
+  the lanterns' row to one lantern, while the dog shivers, scared of the dark. The silver dog stays home, waving them off by the stair; only the
   copper dog travels. Chapter 2's end now shows only the gold dog, and chapter 3's end the
-  tinderbox's flame. A monster's ward (the giant slime's shield, the silver dog's mill wheel,
+  tinderbox's flame. A monster's ward (the giant slime's dome of goo, the silver dog's mill wheel,
   the gold dog's lanterns) is now data in `wards.ts`: how a right answer lands on it, how it
   changes the stage, the colour of its pieces and its picture in the stakes, so the fight's
   screen and beats name none of them. The gold dog's toughness is decided with the boss

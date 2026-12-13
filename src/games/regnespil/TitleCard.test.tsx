@@ -27,12 +27,12 @@ describe('TitleCard', () => {
     expect(tinderbox?.style.width).toBe('calc(var(--px) * 48)');
     expect(document.querySelector('.rs-title-flame')).toBeNull();
     expect(pips()).toEqual(['lit', 'now', ...Array<string>(storyChapters - 2).fill('dark')]);
-    // The silver dog's first frame, drawn three times its size, dimmed as the films show it, not black.
+    // The silver dog's first frame, drawn four times its size, dimmed as the films show it, not black.
     expect(shape()).toHaveAttribute('data-dim', 'true');
     expect(shape()?.style.backgroundImage).toContain(dimDogs.silverDog);
     expect(shape()?.style.maskImage).toBe('');
-    expect(shape()?.style.width).toBe('calc(var(--px) * 54)');
-    expect(shape()?.style.height).toBe('calc(var(--px) * 51)');
+    expect(shape()?.style.width).toBe('calc(var(--px) * 72)');
+    expect(shape()?.style.height).toBe('calc(var(--px) * 64)');
   });
 
   it('shows the card long enough to take in the boss and the tinderbox', () => {

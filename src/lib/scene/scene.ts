@@ -108,9 +108,17 @@ export interface Figure {
   shadow?: { sheet: string; width: number; height: number; opacity?: number };
   /**
    * What it carries wherever it goes, as the old woman's stick: drawn just after it, over it,
-   * with its top left corner at `x`, `y` from the figure's own.
+   * with its top left corner at `x`, `y` from the figure's own; cut from `from` in its sheet, if
+   * not its top left corner, as one of a picture's states side by side.
    */
-  carried?: { sheet: string; width: number; height: number; x: number; y: number };
+  carried?: {
+    sheet: string;
+    width: number;
+    height: number;
+    x: number;
+    y: number;
+    from?: { x: number; y: number };
+  };
 }
 
 /** A sign shown over a figure's head: from which sheet, and from when. */
@@ -480,6 +488,10 @@ function pose(figure: Figure, seconds: number, still: boolean): Draw | undefined
       grow: 1 + (size - 1) * share,
     };
   }
+  if (kind === 'shiver' && into < act.shiver.seconds) {
+    // Shivering where it stands, as one afraid: a pixel to and fro, quickly.
+    x += Math.floor(into / act.shiver.every) % 2 === 0 ? act.shiver.shake : -act.shiver.shake;
+  }
   if (kind === 'cheer' && into < act.cheer.seconds) {
     y -= Math.round(Math.sin((into / act.cheer.seconds) * Math.PI) * act.cheer.height);
   }
@@ -638,10 +650,10 @@ function drawShadow(figure: Figure, drawn: Draw | undefined): Draw | undefined {
 function drawCarried(figure: Figure, drawn: Draw | undefined): Draw | undefined {
   const { carried } = figure;
   if (!carried || !drawn) return undefined;
-  const { sheet, width, height } = carried;
+  const { sheet, width, height, from = { x: 0, y: 0 } } = carried;
   return {
     sheet,
-    cut: { x: 0, y: 0, width, height },
+    cut: { ...from, width, height },
     x: drawn.x + carried.x,
     y: drawn.y + carried.y,
   };

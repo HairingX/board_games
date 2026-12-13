@@ -725,9 +725,10 @@ game builds on them, and everything must stay smooth on a phone.
   `beats.ts`, also when the fight is opened again), the tab turns blue, "Forsvar" with the pack's shield, and a right answer dodges the
   blow, while any other lets it land, costing what far off does. The slime's blows are not all
   alike, as the owner asked: by the fight's seed it either charges, the hero jumping clear in a
-  flash of our blue shield (`shield.png`, the giant slime's) held up before them, or knocked over, or spits a ball of slime (the pack's
-  `EnergyBall`, with "Bubble2"), skimming the ground for the hero to jump over, or lobbed to
-  splash over them ("Water2"). The slime takes the strokes of every player's difficulty
+  flash of our blue shield (`shield.png`, the hero's own, as "Forsvar" shows it) held up before them, or knocked over, or spits a blob of its own goo (our own
+  `drawn/goo.png`, in the slime's blue, so it never reads as a gem; "Bubble2"), skimming the
+  ground for the hero to leap over just before it reaches them, or lobbed to splash over them
+  ("Water2"). The slime takes the strokes of every player's difficulty
   added together (2, 3 or 4 each), over the square root of how many play. Halfway, down to half its lives (`rageAt`), the
   monster grows enraged, as the owner asked for a change midway: a cross face (the pack's
   `Slime3`, in the scene and the portrait), an angry sign and a roar, and it strikes back at
@@ -738,7 +739,8 @@ game builds on them, and everything must stay smooth on a phone.
   bush the turn before, the more likely the more it is hurt, never twice in a row, hopping
   towards it with a balloon of a berry beside its head, never over the bush, and the berries
   glinting (`heraldOf`, also when the fight is opened again); a right
-  answer strikes it first, any other lets it eat a life back ("+1") but costs no hearts, and
+  answer strikes it first, any other lets it eat a life back ("+1", a heart by its mouth,
+  never on the bush) but costs no hearts, and
   the stakes show it. No death: out of hearts, the hero rests, and "Prøv igen" goes on with
   every heart, as the owner decided (December 2026): the monster keeps the lives it lost, its
   rage and its shield (`tryAgain`), the dog's sniff comes back and a charm's blow stays used;
@@ -747,7 +749,7 @@ game builds on them, and everything must stay smooth on a phone.
   `motion.ts`), "Prøv igen" with a heart; tried again, the hero gets up with a heart over them,
   every heart rising over them as by the campfire, and cheers (`rested` in `beats.ts`). Every
   outcome's button has its pixel sign, the arrow to go on. The players take turns (`src/lib/turns.ts`); whose turn it is shows as their
-  name, small, over their hero, said in full to screen readers ("Nu er det Idas tur"). The next sum comes by itself after a short pause (`fightPause`). The fight
+  name, small, over their hero and over any balloon they show, said in full to screen readers ("Nu er det Idas tur"). The next sum comes by itself after a short pause (`fightPause`). The fight
   has its music (the pack's "17 - Fight"); victory is a fanfare, a puff of smoke, coins
   springing out in arcs, and the heroes cheering, a heart over the head of the one who struck,
   and then happy music. So it is plain the fight was won, the heroes then do a victory dance,
@@ -757,7 +759,8 @@ game builds on them, and everything must stay smooth on a phone.
   the owner chose over a gold cup that looked like a mug, and fireworks (the pack's
   `Magic/Spark`, and its `Magic/Circle` in pink and in blue, our own tinted copies
   `drawn/firework-*.png`) burst over the trees for a while, under the plates and the purses,
-  never over them (`celebration` in `beats.ts`); no flag in the hand, which looked stiff held still, and no gravestone, not for
+  never over them (`celebration` in `beats.ts`), at the pack's size, high in the sky the
+  victory's view keeps over everyone (`skyBursts`), never at the heroes' height; no flag in the hand, which looked stiff held still, and no gravestone, not for
   the youngest. The coins are picked up, as the owner asked, since children love
   taking money: each lands twice the pack's size, so a child sees it, as a button
   (`coinSpots`, gathered under the flag, clear of it, of the hero, the friend dog and every
@@ -859,14 +862,17 @@ game builds on them, and everything must stay smooth on a phone.
     whose turn it is, clear of each other, the coins and the flag; on the stage
     `Party.friend` and `Staging.companions`). The copper dog, once won over, is the one that
     travels: it stands by the hero in every journey fight but its own, cheers and dances at a
-    victory, and comes to a hero who rests where they lie, nuzzling them with a gentle hop,
-    worried. Each player may let it sniff
+    victory, and comes to a hero who rests, a little apart at their side towards the monster
+    (`nuzzleAt`), never touching them, nuzzling them with a gentle hop, worried. Its balloons
+    show beside its head towards the monster (`friendSign`), never over the face of the hero it
+    stands in front of. Each player may let it sniff
     once a fight, before answering a sum to attack, by its face at the right of the panel's
     tab (`SniffButton.tsx`, the face alone, its word only for screen readers, smaller than an
     answer, never orange or blue, shown only while it may, and hidden in a child's very first
     fight until they have attacked once): it barks, and the wrong answer furthest from the
-    right one is greyed at once with the dog's face on its top corner, never over a digit
-    (`sniffAway`), so the near
+    right one is greyed and struck through at once in the colour of far off (`--pixel-strike`),
+    so it reads as taken away, never as the dog's pick, with the dog's face small on its top
+    corner, never over a digit (`sniffAway`), so the near
     mistake stays to be told apart; nothing moves on the stage while the sum waits. The
     fight's helps are one `Aids` (`battle.ts`), given at the start with
     `startFight(lives, plan, { gear, wounds, aids })`, and back after "Prøv igen"; the answer
@@ -911,7 +917,9 @@ game builds on them, and everything must stay smooth on a phone.
 - Every outcome is seen where it happens: a stroke lands with a white star (our own
   `impact.png`), the monster pushed back blinking (the `recoil` act), and the moment held a
   little before the next sum (`fightPause`); the "−1" is large; a close answer swishes through
-  the air, and the monster flicks a pebble that lands on the hero, as what costs the half heart;
+  the air, and the monster flicks a small grey pebble (our own `drawn/pebble.png`) that hits
+  the hero's head and bounces off onto the grass behind them (`pebbleFlick`, `flicking`), as
+  what costs the half heart;
   the hearts a hero loses or wins rise beside them ("−" and hearts, `.rs-smart`), and the plate's
   hearts change only then, never before the blow lands; a monster won over is given treats,
   not wounds, so the treats it ate rise over it, never a "−1"; and a hero out
@@ -921,8 +929,8 @@ game builds on them, and everything must stay smooth on a phone.
   dodged rock lands just in front of them (`rockShort`), never on them as they walk home. The
   berry bush is the pack's round bush with each berry a bunch of three small red ones (our own
   `berries.png`), never two round spots a fresh eye takes for a monster's eyes, drawn twice its
-  size; the giant slime's shield is our own blue shield with a crack for each piece broken off
-  (`shield.png`); in the silver dog's fight our own mill wheel (`drawn/wheel.png`, from the
+  size; the giant slime's dome is its own goo with a crack for each piece broken off
+  (`goo-dome.png`), never the hero's shield; in the silver dog's fight our own mill wheel (`drawn/wheel.png`, from the
   pack's mill) stands in its pool before the dog, clear of the hero and the friend dog
   (`wheelAt`), seen from the side so it reads as a wheel, water pouring onto it, the stick
   wedged in its spokes, light wood outlined in ink with a fleck of shine and glinting where it
@@ -945,9 +953,13 @@ game builds on them, and everything must stay smooth on a phone.
   and a half times the slime's lives (`toughness`), at least six (`least`), and its own plan (`Plan` in `battle.ts`): at two
   thirds of its lives enraged, striking back every other turn, now and then with a body slam
   (`slam`, a high jump that lands on the hero, warned like any blow and dodged by a right
-  answer); at a third a shield rises (`shieldAt`), drawn before it with its pieces in blue
-  over its life, and a right answer still always lands: on the shield, breaking a piece off
-  (`shieldPieces`, three), or shattering it at once with a power stroke. It has no berry
+  answer); at a third a dome of its own goo rises over it (`shieldAt`; our own
+  `drawn/goo-dome.png`, see-through in the slime's colour, `--pixel-goo`, worn as it moves,
+  `domeWorn` in `clearing.ts`), so the slime is always seen inside it and it is never taken
+  for the hero's blue shield, its pieces in the goo's colour over its life, and a right answer
+  still always lands: on the dome, cracking it once for each piece broken off
+  (`shieldPieces`, three), or shattering it at once with a power stroke. A ward never rises
+  as a blow comes (`answerFight`), so the panel never turns to "Forsvar" while it forms. It has no berry
   bush. A new phase never just appears, as the owner asked, so it feels like more is coming:
   it is a short scene between the sums, before the next comes (`phases`, `phaseSeconds` and
   `phaseEntered` in `beats.ts`). Enraged, the boss spins like a top (the `spin` act, mirrored
@@ -1081,7 +1093,9 @@ game builds on them, and everything must stay smooth on a phone.
     right in a row), the guard charm (the first blow in each fight that would cost hearts
     glances off a golden shield bubble round the hero where the blow meets them, at the
     monster if they ran at it, the hero never knocked over by a blow it takes (`blowLands`,
-    `attacks.glanced` in `beats.ts`), our own `drawn/bubble.png`, as a block, never a burst; its icon by the hearts lighting up as it greys once used; its picture the
+    `attacks.glanced` in `beats.ts`), our own `drawn/bubble.png`, as a block, never a burst;
+    the monster bounces off it with a white star where they meet, a bump and a dizzy balloon,
+    so the blow is seen stopped; its icon by the hearts lighting up as it greys once used; its picture the
     pack's `Counter.png`, its own) and, from chapter
     3, the mending amulet (a heart back after each fight won); which chapter each joins the
     chests is data (`foundFrom`, `poolIn`). The gold pouch (each coin worth two) is out of the
@@ -1194,7 +1208,9 @@ game builds on them, and everything must stay smooth on a phone.
     it the silver dog dimmed in the dark, its eyes blinking, and a bat (twice its size), woken,
     starts the first fight; a map past bats (`BlueBat`, a fairy's voice) and moles
     (`Mole`), a fork with a detour past a tougher mole to a chest and the "?" road (below), up
-    to the silver hall, where the silver dog (the pack's white dog, three times its size, a
+    to the silver hall, where the silver dog (the pack's running dog, `DogOrange`, recoloured
+    by us to silver, `drawn/dog-silver.png` and its face, floppy-eared so it is never taken for
+    a big cat, three times its size, a
     troll's voice, two and a half times as tough, at least seven treats) is won over by the mill wheel, as the copper dog was,
     its chest opening. Midway its stick is stuck in the mill wheel, as the owner chose, a phase
     of its own (`ward: 'wheel'` in `monsters.ts`, on the shield's rules): the wheel stands
@@ -1222,17 +1238,22 @@ game builds on them, and everything must stay smooth on a phone.
     camera keeps the heroes large beside it and its lanterns, toughness 3,
     at least eight treats) is afraid of the dark, a phase of its own (`ward: 'lights'`): midway
     the gold hall's three lanterns burn low by themselves, one after another, flickering back
-    twice before each goes out, and the hall grows dark; each right answer lifts a spark from
-    the tinderbox's little flame at the back of the hall, which glints, to one lantern, which
-    lights again, the light spreading (counted where a shield's pieces are, in gloom); no
+    twice before each goes out, each with a curl of smoke (our own `drawn/wisp.png`), and the
+    hall grows dark; afraid of the dark, the dog shivers (the `shiver` act) with a scared
+    balloon (our own `drawn/scared.png`, wide eyes and a tear) beside its head for every sum
+    until the last lantern burns (`waits` on the ward, `heraldOf`); each right answer lifts a
+    warm ember (our own `drawn/ember.png`) from the tinderbox's little flame, which glints,
+    and it floats slowly to one lantern (`kindling`, 1.3 seconds), which catches as it lands,
+    the hall growing lighter from the next sum (counted where a shield's pieces are, in gloom); no
     light comes from the hero's hand; with the last the dog barks for joy. Its end's film
     (`goldEpilogue`): every lantern burns, the dog hops with hearts, and barks at a dark doorway
     at the back of the hall, where the tinderbox glows, the films' one tinderbox, which it
     shows as the way on; "Kapitel 3 er klaret!" with chapter 4, a dark flame, locked. In the
     fight the lanterns stand in a row before the dog, low (`lanternsAt` in `clearing.ts`), each
-    burning with a warm glow round it, and the tinderbox stands lit at the back of the hall
-    (`tinderbox-still.png`), glowing in the dark; each spark flies from its flame to a lantern
-    twice its size, shining, with a trail, so a child follows it all the way.
+    burning with a warm glow round it, and the tinderbox stands lit at the end of their row
+    (`tinderbox-still.png`, `tinderboxAt`), glowing in the dark, clear of every balloon; each
+    ember flies from its flame along the row to a lantern, shining, with a trail, so a child
+    follows it all the way.
   - The "?" road, as the owner decided and asked ("husk nu der med sidevejen"), two in each
     chapter as the owner chose: a road at a fork whose end is a floating question mark, never
     saying what is behind it until taken; drawn once from the journey's seed and the road
@@ -1364,8 +1385,9 @@ game builds on them, and everything must stay smooth on a phone.
   stage's edge: then it is pushed in towards the heroes (`foeShift`), and, won over, runs that
   much less to them; its coins land clear of it (`spotsClearOf`).
 - A fight keeps the screen on while it goes on (`useWakeLock`), and lets it go dark once it is
-  won or the hero rests, as the owner chose. A hero out of hearts lies resting where they fell,
-  also when a lost fight is opened again.
+  won or the hero rests, as the owner chose. A hero out of hearts lies resting at home: knocked
+  over by the monster, they get up and go home first (`restsAfter`), so they never lie at its
+  feet; also when a lost fight is opened again.
 - The fight looks like a game, as the owner chose from a mock-up (`Fight.tsx`): always dark,
   in the pack's colours (the `--pixel-*` tokens). A top bar outside the scene, framed in the
   look of where the fight is (wood in the forest, the land's `frame` in `lands.ts`), holds the way

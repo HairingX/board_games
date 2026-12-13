@@ -4,8 +4,8 @@ import type { Cut, Effect, Thing } from '../../lib/scene/scene';
  * A lamp, the light the heroes kindle (`docs/regnespil-whole.md`, A1), as one prop kept in one
  * place, so every lamp in the story is drawn and lit alike: burning, its flame flickering; out,
  * an ember glinting in it now and then, so the dark always has a light in it; going out, its
- * flame guttering and flickering back before it is gone, with a puff of smoke; and lighting, a
- * spark flying to it from a flame and a ring of light as it catches. The gold hall's lanterns
+ * flame guttering and flickering back before it is gone, with a thin wisp of smoke; and
+ * lighting, a warm spark flying slowly to it from a flame, and a ring of light as it catches. The gold hall's lanterns
  * are lamps (`deep.ts`, on the map too); the town's street lamps and the attic's will be.
  */
 
@@ -132,44 +132,63 @@ export function goingOut(lamp: Place, start: number, gone: number, look = lanter
   };
 }
 
-/** A puff of smoke where a lamp goes out, at `at`. */
-export const lampPuff = (at: number, lamp: Place): Effect => ({
-  sheet: 'smoke',
-  width: 32,
-  height: 32,
+/**
+ * A lamp gone out lit again at `lit` by a spark: the lamp drawn burning over it from then, its
+ * flame flickering, out of step with others by `start`.
+ */
+export const kindled = (lamp: Place, lit: number, start = 0, look = lantern): Effect[] => [
+  {
+    sheet: look.sheet,
+    from: { x: look.lit.x, y: look.lit.y },
+    width: look.lit.width,
+    height: look.lit.height,
+    frames: 1,
+    ...lamp,
+    at: lit,
+    lasts: Number.POSITIVE_INFINITY,
+  },
+  { ...flame(lamp, start, look), at: lit },
+];
+
+/**
+ * A thin wisp of smoke curling up from a lamp's wick as it goes out, at `at`: our own, small
+ * and faint, so a lamp is seen to go out, never to burst.
+ */
+export const lampWisp = (at: number, lamp: Place, look = lantern): Effect => ({
+  sheet: 'wisp',
+  width: 8,
+  height: 14,
   frames: 6,
-  x: lamp.x - 8,
-  y: lamp.y - 14,
+  x: lamp.x + look.flame.x,
+  y: lamp.y + look.flame.y - 6,
   at,
 });
 
 /**
- * A spark of fire flying from a flame (`from`, its middle) to a lamp's wick over `seconds`, to
- * light it: drawn twice its size and shining through the dark, so it is followed all the way.
+ * A warm spark of fire flying from a flame (`from`, its middle) to a lamp's wick over `seconds`,
+ * to light it: our own ember, glowing through the dark, slow enough to follow all the way.
  */
 export const lampSpark = (at: number, lamp: Place, seconds: number, from: Place): Effect => ({
-  sheet: 'spark',
-  width: 10,
+  sheet: 'ember',
+  width: 8,
   height: 8,
-  frames: 7,
-  size: 2,
-  x: from.x - 5,
+  frames: 4,
+  x: from.x - 4,
   y: from.y - 4,
   at,
   lasts: seconds,
-  arc: { dx: lamp.x + 3 - from.x, dy: lamp.y - 4 - from.y, height: 14, seconds },
+  arc: { dx: lamp.x + 4 - from.x, dy: lamp.y - 2 - from.y, height: 18, seconds },
   glow: true,
 });
 
-/** A ring of light flashing round a lamp as it is lit, at `at`, large and shining. */
+/** A ring of light flashing round a lamp as it is lit, at `at`, about the lamp, shining. */
 export const lampLit = (at: number, lamp: Place): Effect => ({
   sheet: 'ring',
   width: 32,
   height: 32,
   frames: 6,
-  size: 2,
   x: lamp.x - 8,
-  y: lamp.y + 2,
+  y: lamp.y - 10,
   at,
   glow: true,
 });

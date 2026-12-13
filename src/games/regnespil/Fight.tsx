@@ -16,7 +16,7 @@ import { sound as defaultSound, type SoundEngine } from '../../lib/sound/engine'
 import { voices } from '../../lib/sound/voices';
 import { nextTurn } from '../../lib/turns';
 import { motionTokens } from '../../ui/motion';
-import { tile, viewCorner, type Scene } from '../../lib/scene/scene';
+import { signSize, tile, viewCorner, type Scene } from '../../lib/scene/scene';
 import { SceneCanvas, type LoadPicture } from '../../ui/SceneCanvas';
 import { useWakeLock } from '../../lib/wakeLock';
 import {
@@ -395,7 +395,7 @@ export function Fight({
   const inward = inwardFor({ ...drawn, bush: monster.plan.bush }, seen, guarding.keep);
   const figure = { ...drawn, inward };
   /** Where what the monster shows for a sum stands: over its head behind a shield it holds. */
-  const herald = { ...figure, screened: guarding.before };
+  const herald = { ...figure, waits: guarding.waits };
   /**
    * Where the fight aims at the monster, for its life bar, the strokes and what floats over it:
    * its middle, or a big one's front, which the camera always keeps.
@@ -443,7 +443,7 @@ export function Fight({
    * When the last answer that broke a piece of the ward shows, on the page's clock, and how many
    * pieces it left, so the stage shows the change happen then (the mill wheel turning its notch).
    */
-  const [broke, setBroke] = useState<{ at: number; left: number }>();
+  const [broke, setBroke] = useState<{ at: number; left: number; before: number }>();
   /**
    * Whether the battle panel says the heroes rest: at once for a fight opened lost, otherwise
    * only once the blow that took the last heart has landed and the hero lies down.
@@ -701,8 +701,10 @@ export function Fight({
       sound.babble(monster.voice, 3);
       setSaid(t.fightWords.bush);
     } else {
-      // The monster turns back to the heroes, if it had turned away.
-      setStaging((before) => ({ ...before, ...places, monster: {} }));
+      // The monster turns back to the heroes, if it had turned away, showing what its ward
+      // has it show for each sum while it stands, as the gold dog's fear of the dark.
+      const shows = heraldOf(save.fight, at, herald);
+      setStaging((before) => ({ ...before, ...places, monster: {}, ...shows }));
     }
   });
 
@@ -943,7 +945,9 @@ export function Fight({
       inward,
     };
     setPhase(phaseEntered(next, fight, ward));
-    if (next.shield < fight.shield) setBroke({ at: at + reveal, left: next.shield });
+    if (next.shield < fight.shield) {
+      setBroke({ at: at + reveal, left: next.shield, before: fight.shield });
+    }
     effect(sounds.choose);
     perform(answerBeat(next, fight, moment, ways, drops, befriends, guarding.answer));
     if (walk) {
@@ -1118,6 +1122,7 @@ export function Fight({
           : teaseEnds - phaseSeconds[ward]
         : undefined,
     changed: broke?.left === shown.shield ? broke.at : undefined,
+    before: broke?.left === shown.shield ? broke.before : undefined,
   };
   const setting = clearing(
     walk
@@ -1136,7 +1141,7 @@ export function Fight({
       size: sizeOf(monster, mega),
       stands: monster.stands,
       bush: monster.plan.bush,
-      ward: { state: wardState, stage: guarding.stage },
+      ward: { state: wardState, stage: guarding.stage, worn: guarding.worn },
       inward,
     },
     shown.berries,
@@ -1408,7 +1413,7 @@ export function Fight({
         <p
           className="rs-nameplate"
           role="status"
-          style={{ left: px(heroAt.x + 8), top: px(heroAt.y - 1) }}
+          style={{ left: px(heroAt.x + 8), top: px(heroAt.y - signSize.height - 1) }}
         >
           <span aria-hidden="true">{player.name}</span>
           <span className="visually-hidden">{c.turn(player.name)}</span>
