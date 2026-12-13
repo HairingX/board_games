@@ -79,6 +79,12 @@ interface Props {
   random?: Random;
 }
 
+/** From this many players the strip's seats are narrow, five or six on a 360 px phone. */
+const manyAt = 5;
+
+/** In a narrow seat, marks three to a row, so five words lie in two rows of larger stars. */
+const narrowRow = 3;
+
 /** A card's key: which list it is in, and where, so a new card is a new one on the table. */
 const keyOf = (game: Game, now: Current) => `${game.phase}-${String(now.place)}`;
 
@@ -356,6 +362,7 @@ export function DiktatTable({
   })();
 
   const order = game.seats;
+  const many = order.length >= manyAt;
   const seats = order.map((id) => {
     const player = person(id);
     const marks = marksOf(game, id);
@@ -364,14 +371,16 @@ export function DiktatTable({
       player,
       label: t.seat(player.name, right, marks.length - right, id === speller.id),
       resting: retry && doneTrying(game, id) && id !== speller.id,
-      under: <Marks marks={marks} of={dealtTo(game, id)} />,
+      under: (
+        <Marks marks={marks} of={dealtTo(game, id)} {...(many ? { perRow: narrowRow } : {})} />
+      ),
     };
   });
 
   return (
     <section
       className="diktat turn-play play-screen play-fit"
-      data-many={order.length >= 5}
+      data-many={many}
       data-alone={order.length === 1}
     >
       {header}

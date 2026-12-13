@@ -28,6 +28,7 @@ import {
 import { levelInfo, levels, type Level } from './levels';
 import { text } from './text';
 import { Topics } from './Topics';
+import { PlayStart } from '../../ui/PlayStart';
 
 /** Each mode's picture: a card each in turn, a bolt of lightning for the fastest, plus or minus a number. */
 const modeIcons: Readonly<Record<Mode, IconName>> = {
@@ -275,12 +276,12 @@ export function Setup({
         }}
       />
 
-      <div className="play-actions play-start">
+      <PlayStart className="play-actions">
         <button type="button" className="btn btn-primary btn-block" onClick={onStart}>
           <Icon name="play" />
           {t.start}
         </button>
-      </div>
+      </PlayStart>
     </section>
   );
 }

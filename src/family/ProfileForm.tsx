@@ -6,6 +6,7 @@ import { isBirthday } from './age';
 import { profileColors, type Picture, type ProfileValues, type Role } from './family';
 import { PicturePicker } from './PicturePicker';
 import { familyText } from './text';
+import { PlayStart } from '../ui/PlayStart';
 
 interface Props {
   /** What the form starts with: a new profile's suggestions, or the profile being changed. */
@@ -138,12 +139,12 @@ export function ProfileForm({ start, chooseRole, onSave, onCancel, pinned = fals
       </p>
 
       {pinned ? (
-        <div className="play-actions play-start">
+        <PlayStart className="play-actions">
           <button type="submit" className="btn btn-primary btn-block" disabled={trimmed === ''}>
             <Icon name="check" />
             {t.save}
           </button>
-        </div>
+        </PlayStart>
       ) : (
         <div className="family-actions">
           {onCancel && (

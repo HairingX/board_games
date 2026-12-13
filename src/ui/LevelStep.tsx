@@ -7,6 +7,7 @@ import { Icon } from './Icon';
 import { common } from './text';
 import './LevelStep.css';
 import './TurnTable.css';
+import { PlayStart } from './PlayStart';
 
 /** A level offered on the level step, with what guides the choice. */
 export interface LevelChoice<L extends number> {
@@ -150,7 +151,7 @@ export function LevelStep<L extends number>({ header, players, choices, more, on
           </section>
         );
       })}
-      <div className="play-actions play-start">
+      <PlayStart className="play-actions">
         <button
           type="button"
           className="btn btn-primary btn-block"
@@ -166,7 +167,7 @@ export function LevelStep<L extends number>({ header, players, choices, more, on
             </>
           )}
         </button>
-      </div>
+      </PlayStart>
     </section>
   );
 }
