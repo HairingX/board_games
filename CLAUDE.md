@@ -1432,10 +1432,9 @@ game builds on them, and everything must stay smooth on a phone.
     big for the band beside it, so no figure covers another and none is cut at
     the map's edge (`map.test.ts` draws every meeting of one to four players with pets and
     checks it); the monster met grows to the size its fight draws it, so the mouse on the map
-    is the mouse in the fight, and to twice its size at least (`metLeast`), so a slime met is
-    never smaller than a pet at a hero's heels (`grows` on a figure, `tokenOf` with `met`), its
-    cross sign as high over it as it hops and a pixel more (`signAt`, `hopRoom`), so the sign
-    never sits on its head, where a small one read as a face under a frown; the camera closes in, at most
+    is the mouse in the fight (`grows` on a figure, `tokenOf` with `met`), its cross sign as
+    high over it as it hops and a pixel more (`signAt`, `hopRoom`), so the sign never sits on
+    its head, where a small one read as a face under a frown; the camera closes in, at most
     twice enlarged and at whole pixels of the phone, on the box round them and the monster with
     the signs over their heads (`meetingBox`), in the middle of the part of the map in sight as
     it is scrolled (`Sight`), so all four players are seen whole, all that stands at every

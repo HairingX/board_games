@@ -222,9 +222,6 @@ export const hasFoe = (step: Step): step is FoeStep => !isPeaceful(step) && step
 /** The most times its size a boss is drawn on the map, so none crowds the roads. */
 const mapMost = 3;
 
-/** The least times its size a monster met is drawn, so it is never smaller than a pet. */
-const metLeast = 2;
-
 /**
  * How a monster waits on the map: the very picture its fight shows (its sheet, its frames and
  * the way it faces, `monsters.ts`), so a child knows it again when they meet it; its own size,
@@ -238,8 +235,7 @@ const metLeast = 2;
 function tokenOf(step: FoeStep, met = false): Token {
   const monster = monsters[step.foe];
   const tough = isTough(step);
-  // Met, never smaller than twice its size, so it is as large as a pet at a hero's heels.
-  const own = met ? Math.max(metLeast, monster.size ?? 1) : 1;
+  const own = met ? (monster.size ?? 1) : 1;
   const size =
     step.kind === 'boss'
       ? Math.min(mapMost, monster.size ?? 1)

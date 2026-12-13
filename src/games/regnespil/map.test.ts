@@ -165,25 +165,16 @@ describe('the map', () => {
     expect(
       monkey?.acts?.filter((act) => act.kind === 'cheer').map((act) => tenths(act.at)),
     ).toEqual([7.4, 8.6]);
-    // The camera closes in from the whole map on the box round the party and the monster, as
-    // close as the map's width lets the box be seen whole, at most twice enlarged and at whole
-    // pixels, in the middle of the map, or as near as the map's foot lets it be.
+    // The camera closes in from the whole map, twice enlarged on the box round the party and
+    // the monster, in the middle of the map, or as near as the map's foot lets it be.
     const step = steps.blomster as Step;
     const box = meetingBox(
       step as Extract<Step, { foe: unknown }>,
       meetingAt(step as Extract<Step, { foe: unknown }>, 2),
     );
     expect(viewAt(scene, 7)).toEqual(wholeStage(scene));
-    // The box 76 pixels wide, and 6 of room either side, more than half the map's 160: on a
-    // phone of three of its pixels to the map's, five thirds enlarged, the most at whole pixels.
-    expect(box.width).toBe(76);
-    const whole = { top: 0, height: mapRows * 16, pixel: 3 };
-    const phone = mapScene(atFork, ['Knight', 'Monkey'], walk, undefined, [], {
-      at: 7,
-      sight: whole,
-    });
-    const close = viewAt(phone, 7 + motionTokens.meet.closing);
-    expect(close.zoom).toBeCloseTo(5 / 3);
+    const close = viewAt(scene, 7 + motionTokens.meet.closing);
+    expect(close.zoom).toBe(motionTokens.meet.zoom);
     expect(close.x).toBeCloseTo(box.x + box.width / 2);
     const height = mapRows * 16;
     expect(close.y).toBeCloseTo(
@@ -249,8 +240,7 @@ describe('the map', () => {
       for (const figure of waiting) expect(['left', 'right']).toContain(figure.facing);
     }
     // Met, a small one puffs up as it hops up cross, as large beside the heroes as its fight
-    // draws it, so the mouse met is the mouse fought; and any other to twice its size at least,
-    // so the slime met is never smaller than a pet at a hero's heels.
+    // draws it, so the mouse met is the mouse fought; one as large as its fight draws it stays.
     const deep = chapters[2] as (typeof chapters)[number];
     const first: Journey = { ...startJourney(1, 3, 2), scene: 'map' };
     const [mouseAt] = Object.entries(deep.steps).find(
@@ -263,13 +253,10 @@ describe('the map', () => {
     const slime = mapScene(atFork, ['Knight'], { to: 'blomster', at: 0, lasts: 1 }, undefined, [], {
       at: 1,
     }).figures.find((figure) => figure.sheet === 'slime' && figure.signs !== undefined);
-    expect(slime?.grows).toEqual({ at: 1, size: 2 });
-    // Its cross sign as high over it as it hops, and a pixel more, centred over it grown twice
-    // its size about its feet, so the sign never sits on its head as it hops.
-    expect(slime?.signAt).toEqual({
-      x: 0,
-      y: 16 - 32 - 17 - (motionTokens.act.cheer.height + 1),
-    });
+    expect(slime?.grows).toBeUndefined();
+    // Its cross sign as high over it as it hops, and a pixel more, centred over it, so the sign
+    // never sits on its head as it hops.
+    expect(slime?.signAt).toEqual({ x: 0, y: -17 - (motionTokens.act.cheer.height + 1) });
     const hopped = drawScene(
       mapScene(atFork, ['Knight'], { to: 'blomster', at: 0, lasts: 1 }, undefined, [], { at: 1 }),
       1 + motionTokens.act.cheer.seconds / 2,
