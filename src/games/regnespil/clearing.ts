@@ -276,6 +276,24 @@ export const slimeAt = { x: 100, y: 76 };
 export const benchGap = 2;
 
 /**
+ * How many of the stage's pixels lie between four players' places in the line, one over the
+ * other: less than none, the feet of each a row behind the head of the one below, never their
+ * face, so the line of four reaches no higher than a big monster's hop and the camera keeps
+ * everyone as large as with three.
+ * At a victory every other one dances a step aside (`danceAside` in `beats.ts`), so their hops
+ * never run into each other.
+ */
+export const crowdedGap = -1;
+
+/**
+ * How a monster winds up as it announces a blow: it backs off `back` pixels for a run-up and
+ * hops, growling; a big one (drawn from a big sheet, as the dogs and the giant slime) only `big`,
+ * rearing where it stands, so it never backs off the stage's edge and the camera need not pull
+ * back for it.
+ */
+export const windUp = { back: 8, big: 2 } as const;
+
+/**
  * Where each player's hero has their own place in the line behind the hero in front, for
  * `count` players, in their seats' order round the table from the top: one over another
  * (`benchGap` apart), so no face is hidden by another, the line's foot clear of the pet at the
@@ -287,9 +305,10 @@ export function seatsAt(count: number): readonly { x: number; y: number }[] {
   if (count <= 1) return [];
   // The foot of the line stands just over the pet at the heels of the one in front.
   const foot = (companionsAt(heroAt).pets[0] as { y: number }).y - tile;
+  const apart = tile + (count >= 4 ? crowdedGap : benchGap);
   return Array.from({ length: count }, (_, index) => ({
     x: heroAt.x - 22,
-    y: foot - (count - 1 - index) * (tile + benchGap),
+    y: foot - (count - 1 - index) * apart,
   }));
 }
 
@@ -301,6 +320,14 @@ export function seatsAt(count: number): readonly { x: number; y: number }[] {
  * (`fade`).
  */
 export const handing = { back: 0.6, forth: 0.6, lag: 0.12, fade: 0.25 } as const;
+
+/**
+ * When what the monster shows for a sum begins, as the sum shows at `at`: once the heroes have
+ * changed places if the turn `passes` (`handing`), so no balloon of its stands by a hero walking
+ * past it on the way into the line.
+ */
+export const afterHanding = (at: number, passes: boolean): number =>
+  passes ? at + handing.back + handing.forth : at;
 
 /** A walk along `points`, from the first, each stretch as long in time as it is in pixels. */
 function walkAlong(
@@ -537,7 +564,7 @@ const coinsRow = 3;
  * room (`spotsClearOf`).
  */
 export const coinSpots: readonly { x: number; y: number }[] = Array.from(
-  { length: 20 },
+  { length: 25 },
   (_, index) => ({ x: 60 + (index % 5) * coinWidth, y: 60 + Math.floor(index / 5) * coinWidth }),
 )
   .filter((spot) =>
@@ -1669,7 +1696,7 @@ export const framing = {
   margin: 2,
   plates: 18,
   carrying: 30,
-  inward: 20,
+  inward: 25,
   tall: 40,
 } as const;
 
@@ -1794,6 +1821,15 @@ function foeSpan(foe: Stand): { body: number; back: number } {
 }
 
 /**
+ * How far a monster goes back from where it stands, in pixels: the push back of a stroke that
+ * lands or its run-up for a blow (`windUp`), whichever is further, a big one's both shorter.
+ */
+export function backsOff(foe: Pick<Stand, 'big'>): number {
+  const { recoil } = motionTokens.act;
+  return foe.big ? Math.max(recoil.big, windUp.big) : Math.max(recoil.push, windUp.back);
+}
+
+/**
  * Where the fight's figures stand and act, in boxes: the hero whose turn it is, as far as they
  * step back from a blow, with a sign over their head; the way between them and the monster,
  * which it walks and runs; the whole monster however big it is drawn, as it swells, a sign over
@@ -1828,11 +1864,11 @@ export function castBoxes(
     },
     { x: heroAt.x, y: heroAt.y, width: front - heroAt.x, height: tile },
     // The whole monster, with room for its sign over it or for a hop with one beside it, and
-    // behind it for the push back of a stroke that lands.
+    // behind it for the push back of a stroke that lands or its run-up for a blow.
     {
       x: body,
       y: feet - height - (beside ? motionTokens.act.cheer.height : overHead),
-      width: back - body + motionTokens.act.recoil.push,
+      width: back - body + backsOff(foe),
       height: height + (beside ? motionTokens.act.cheer.height : overHead),
     },
     // A big one as it swells, for a moment, towards the heroes and up, kept if there is room.
@@ -2043,8 +2079,16 @@ export const atWheel = { x: wheelAt.x - 16, y: wheelAt.y + 8 };
  * it a little each: `notch` of them turn it a quarter round, one a piece (`shieldPieces`), and
  * the last `spin` frames turn it freely round its paddles; `frames` in all. The stick wedged in
  * its spokes is the twig drawn over it (`stuckTwig`), never in its frames, so it is one stick.
+ * The lowest `pool` rows are the far rim of its pool, which may run on past the view's foot.
  */
-export const wheelLook = { width: 40, height: 33, notch: 12, spin: 6, frames: 43 } as const;
+export const wheelLook = {
+  width: 40,
+  height: 33,
+  pool: 3,
+  notch: 12,
+  spin: 6,
+  frames: 43,
+} as const;
 
 /** Where the hero heaves at the mill wheel, the wheel and all, kept clear of the place's things. */
 export const heaveBox: Box = {
@@ -2114,11 +2158,15 @@ export function fightWheel(turned: number, turning?: number, free = false): read
   ];
 }
 
-/** What of the stage the silver dog's fight keeps in view for the wheel. */
+/**
+ * What of the stage the silver dog's fight keeps in view for the wheel: all of it and the water
+ * round it, its pool's far rim allowed to run on past the view's foot (`pool`), so the camera
+ * need not pull back for it.
+ */
 export const wheelBox: Box = {
   ...wheelAt,
   width: wheelLook.width,
-  height: wheelLook.height,
+  height: wheelLook.height - wheelLook.pool,
 };
 
 /**

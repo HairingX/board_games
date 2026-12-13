@@ -77,10 +77,11 @@ export const motionTokens = {
     attack: { seconds: 0.35, lunge: 5 },
     hurt: { seconds: 0.6, blink: 0.08 },
     /**
-     * Knocked back by a stroke that lands, `push` pixels, and easing home over `seconds`,
-     * blinking for the first `blinks` of them.
+     * Knocked back by a stroke that lands, `push` pixels (a big one, as a boss, only `big`, so
+     * the camera need not leave room behind it), and easing home over `seconds`, blinking for
+     * the first `blinks` of them.
      */
-    recoil: { seconds: 0.5, push: 6, blinks: 0.4, faint: 0.4 },
+    recoil: { seconds: 0.5, push: 6, big: 2, blinks: 0.4, faint: 0.4 },
     cheer: { seconds: 0.7, height: 6 },
     vanish: { seconds: 0.5 },
     /**
@@ -140,7 +141,7 @@ export const motionTokens = {
      * size (a big one in a fight `big` times, so its head stays clear of the plates over the
      * stage), trembling a while by `shake` pixels, and shrinking back.
      */
-    swell: { up: 0.3, hold: 0.6, down: 0.3, size: 1.4, shake: 1, big: 1.2 },
+    swell: { up: 0.3, hold: 0.6, down: 0.3, size: 1.4, shake: 1, big: 1.15 },
     /** Shivering for fear, as a dog afraid of the dark: `shake` pixels to and fro every `every`. */
     shiver: { seconds: 0.6, shake: 1, every: 0.07 },
     /** A high jump, clear of a stroke. */

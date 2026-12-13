@@ -34,6 +34,7 @@ import {
   foeFocus,
   framing,
   handOver,
+  afterHanding,
   heldWeapons,
   inwardFor,
   purseHeight,
@@ -552,7 +553,7 @@ function timeline(scenario: Scenario, players: number): Stretch[] {
   const comes = (active + 1) % players;
   const nextParty = partyOf(setup, ready, comes, next.threat);
   const places = players === 1 ? {} : handOver(ready.seated, active, comes, at);
-  const shows = heraldOf(next, at, ready.herald);
+  const shows = heraldOf(next, afterHanding(at, players > 1), ready.herald);
   stretches.push({
     name: 'next turn',
     scene: sceneOf(

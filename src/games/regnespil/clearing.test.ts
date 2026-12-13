@@ -40,11 +40,16 @@ import {
   foeBack,
   inwardFor,
   benchGap,
+  crowdedGap,
+  afterHanding,
+  backsOff,
+  windUp,
   coinDrop,
   thornShot,
   shieldUp,
   wheelAt,
   wheelLook,
+  wheelBox,
   lifeBar,
   signBeside,
   bushBox,
@@ -67,6 +72,8 @@ import { copperDog, giantSlime, goldDog, monsters, silverDog } from './monsters'
 import { wards } from './wards';
 import { hud } from './art';
 import { filmSheets } from './film';
+import { dropsOf, rewards } from './battle';
+import { toHeroesOf } from './beats';
 
 describe('the clearing', () => {
   it('throws the films’ treat, the one picture of a treat, as the battle panel shows it', () => {
@@ -95,6 +102,15 @@ describe('the clearing', () => {
         expect(place.y + 16).toBeLessThan(height);
       }
     }
+    // Up to three apart; four closer, each one's feet a row behind the head of the one below,
+    // so their line reaches no higher than a big monster's hop and the heroes stay as large.
+    const rise = (count: number) => {
+      const [top, next] = seatsAt(count) as readonly { y: number }[];
+      return (next?.y ?? 0) - (top?.y ?? 0);
+    };
+    expect(rise(3)).toBe(tile + benchGap);
+    expect(rise(4)).toBe(tile + crowdedGap);
+    expect(crowdedGap).toBe(-1);
   });
 
   it('draws the party and the slime, each as staged', () => {
@@ -374,7 +390,8 @@ describe('the fight’s camera', () => {
     expect(castBoxes(slime, alone).filter((box) => box.spare)).toHaveLength(2);
     // Four players with pets and the friend dog against every boss, its berry bush and ward:
     // the whole monster kept in view, however big, a big one standing further in so the
-    // heroes stay large, the gold dog's party keeping the tinderbox at the lanterns' row's end.
+    // heroes stay large: half again as large against all but the biggest dogs, and never
+    // under 1.3 times, the gold dog's party keeping the tinderbox at the lanterns' row's end.
     const party = {
       bench: [
         { id: 'a', hero: 'Monkey', pet: 'hamster' },
@@ -390,16 +407,8 @@ describe('the fight’s camera', () => {
       for (const one of [alone, party]) {
         const foe = { ...drawn, inward: inwardFor(drawn, one, keep) };
         const view = fightView(foe, one, keep);
-        // Half again as large, unless even standing as far in as it may leaves too little room,
-        // as for the dogs drawn three times their size and the giant slime with its dome, or
-        // four players' line, each in their own place, is too tall; then never under 1.3
-        // times, or 1.25 for the biggest dogs, and 1.15 for the silver dog's four, whose mill
-        // wheel lies low under it.
-        const four = one.bench.length === 3;
-        const crowded = foe.inward === framing.inward || four;
-        const big = (boss.size ?? 1) >= 3;
         expect(view.zoom).toBeGreaterThanOrEqual(
-          big ? (four && boss === silverDog ? 1.15 : 1.25) : crowded ? 1.3 : framing.least - 0.01,
+          (boss.size ?? 1) >= 3 ? 1.3 : framing.least - 0.01,
         );
         const boxes = [...castBoxes(foe, one), ...keep];
         inView(
@@ -667,6 +676,10 @@ describe('what lands where it happens', () => {
     const wheel = { ...wheelAt, width: wheelLook.width, height: wheelLook.height };
     // Under the dog's life bar and its ward's pieces, two rows a little apart.
     expect(wheel.y).toBeGreaterThanOrEqual(slimeAt.y + 16 + lifeBar.below + 2 * lifeBar.height + 2);
+    // The camera keeps the wheel and the water round it, its pool's far rim allowed to run on
+    // past the view's foot, so it need not pull back for it.
+    expect(wheelBox).toEqual({ ...wheelAt, width: wheelLook.width, height: wheelLook.height - 3 });
+    expect(wheelLook.pool).toBe(3);
     const { friend } = companionsAt(heroAt);
     for (const one of [
       { ...heroAt, width: 16, height: 16 },
@@ -681,10 +694,47 @@ describe('what lands where it happens', () => {
     }
   });
 
+  it('keeps room behind a monster for as far as it goes back, a big one less', () => {
+    const { recoil } = motionTokens.act;
+    expect(backsOff({})).toBe(Math.max(recoil.push, windUp.back));
+    expect(backsOff({ big: giantSlime.big })).toBe(Math.max(recoil.big, windUp.big));
+    expect(backsOff({ big: giantSlime.big })).toBeLessThan(backsOff({}));
+  });
+
+  it('has a spot for every coin of four players won over by the copper dog', () => {
+    const four = {
+      bench: [
+        { id: 'a', hero: 'Monkey', pet: 'hamster' },
+        { id: 'b', hero: 'Samurai' },
+        { id: 'c', hero: 'Eskimo' },
+      ],
+      pet: 'hest',
+      friend: dogs.copper,
+    } as const;
+    const drawn = { big: copperDog.big, size: copperDog.size };
+    const inward = inwardFor(drawn, four);
+    const figure = { ...drawn, inward };
+    expect(spotsClearOf(figure, toHeroesOf(figure, inward)).length).toBeGreaterThanOrEqual(
+      dropsOf(4, rewards.boss).length,
+    );
+  });
+
   it('stands a big monster no more than a few steps further in, and a small one where it is', () => {
     const party = { bench: [] } as const;
+    const four = {
+      bench: [
+        { id: 'a', hero: 'Monkey', pet: 'hamster' },
+        { id: 'b', hero: 'Samurai' },
+        { id: 'c', hero: 'Eskimo' },
+      ],
+      pet: 'hest',
+      friend: dogs.copper,
+    } as const;
     expect(inwardFor({}, party)).toBe(0);
-    expect(inwardFor({ big: goldDog.big, size: goldDog.size }, party)).toBe(framing.inward);
+    // Only as far as it needs: the gold dog alone a little less than four players' need.
+    const gold = { big: goldDog.big, size: goldDog.size };
+    expect(inwardFor(gold, party)).toBeLessThan(framing.inward);
+    expect(inwardFor(gold, four)).toBe(framing.inward);
     expect(inwardFor({ big: copperDog.big, size: copperDog.size }, party)).toBeLessThan(
       framing.inward,
     );
@@ -703,6 +753,11 @@ describe('the turn passing', () => {
   const meet = (a: Box, b: Box) =>
     Math.max(0, Math.min(a.x + a.width, b.x + b.width) - Math.max(a.x, b.x)) *
     Math.max(0, Math.min(a.y + a.height, b.y + b.height) - Math.max(a.y, b.y));
+
+  it('shows what the monster does for the next sum once the heroes have changed places', () => {
+    expect(afterHanding(10, false)).toBe(10);
+    expect(afterHanding(10, true)).toBe(10 + handing.back + handing.forth);
+  });
 
   it('never walks one hero through another, however many play', () => {
     for (let players = 2; players <= 4; players++) {

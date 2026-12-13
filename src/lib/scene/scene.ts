@@ -586,7 +586,7 @@ function pose(figure: Figure, seconds: number, still: boolean): Draw | undefined
   if (kind === 'recoil' && into < act.recoil.seconds) {
     // Knocked back by a stroke, and easing home again, blinking as one hurt does.
     const share = 1 - into / act.recoil.seconds;
-    x -= toward * Math.round(act.recoil.push * share);
+    x -= toward * Math.round((big ? act.recoil.big : act.recoil.push) * share);
     // Blinking faint, never gone, so it is still seen where the stroke landed.
     if (Math.floor(into / act.hurt.blink) % 2 === 0 && into < act.recoil.blinks) {
       return { sheet: figure.sheet, cut: cutOf(row), x, y, opacity: act.recoil.faint };
@@ -683,6 +683,11 @@ function pose(figure: Figure, seconds: number, still: boolean): Draw | undefined
   if (kind === 'shiver' && into < act.shiver.seconds) {
     // Shivering where it stands, as one afraid: a pixel to and fro, quickly.
     x += Math.floor(into / act.shiver.every) % 2 === 0 ? act.shiver.shake : -act.shiver.shake;
+  }
+  if (kind === 'cheer') {
+    // Cheering where it went to, if it went somewhere first, as a dance a step aside.
+    x += acting?.to?.x ?? 0;
+    y += acting?.to?.y ?? 0;
   }
   if (kind === 'cheer' && into < act.cheer.seconds) {
     y -= Math.round(Math.sin((into / act.cheer.seconds) * Math.PI) * act.cheer.height);

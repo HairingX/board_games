@@ -4,6 +4,7 @@ import { dousedAt } from './deep';
 import { motionTokens } from '../../ui/motion';
 import {
   coinDrop,
+  windUp,
   coinSpots,
   dust,
   fireworks,
@@ -171,6 +172,27 @@ const dance = (at: number, index: number): Act => ({
   at: at + index * celebration.apart,
   repeat: celebration.every,
 });
+
+/**
+ * How every other hero waiting in the line dances at a victory: this many pixels aside, away
+ * from the monster, walked to over `step` seconds as the dance begins, so in four players' close
+ * line (`crowdedGap`) no hop runs into the hero above.
+ */
+export const danceAside = { x: 8, step: 0.3 } as const;
+
+/**
+ * The victory dance of the `index`th hero waiting in the line (from 0), from `at`: every other
+ * one a step aside first, and dancing there (`danceAside`).
+ */
+const benchDance = (at: number, index: number): readonly Act[] => {
+  const hop = dance(at, index + 1);
+  if (index % 2 === 0) return [hop];
+  const aside = { x: danceAside.x, y: 0 };
+  return [
+    { kind: 'go', at, from: { x: 0, y: 0 }, to: aside, lasts: danceAside.step },
+    { ...hop, to: aside },
+  ];
+};
 
 /**
  * The heroes' friend the dog, if it is with them, at a victory shown at `shown`: it hops with
@@ -713,7 +735,7 @@ export const attacks = {
         bench: Object.fromEntries(
           moment.others.map((id, index) => [
             id,
-            { acts: [...cheers, dance(shown + celebration.dance, index + 1)] },
+            { acts: [...cheers, ...benchDance(shown + celebration.dance, index)] },
           ]),
         ),
         hero: {
@@ -766,7 +788,7 @@ export const attacks = {
         bench: Object.fromEntries(
           moment.others.map((id, index) => [
             id,
-            { acts: [...cheers, dance(shown + celebration.dance, index + 1)] },
+            { acts: [...cheers, ...benchDance(shown + celebration.dance, index)] },
           ]),
         ),
         hero: {
@@ -1791,12 +1813,6 @@ export const reached = {
 } as const;
 
 /**
- * How a monster winds up as it announces a blow: it backs off `back` pixels for a run-up and
- * hops, growling.
- */
-export const windUp = { back: 8 } as const;
-
-/**
  * What a monster shows for every sum while its ward stands (`waits` in `wards.ts`): a balloon
  * held beside its head, and whether it shivers, as the gold dog afraid of the dark.
  */
@@ -1825,7 +1841,7 @@ export function heraldOf(fight: Fight, at: number, foe: Herald): Staging {
     return {
       monster: {
         acts: [
-          { kind: 'charge', at, reach: -windUp.back },
+          { kind: 'charge', at, reach: -(foe.big ? windUp.big : windUp.back) },
           { kind: 'cheer', at: at + out + hold + back },
         ],
       },
@@ -1905,7 +1921,7 @@ export function aftermath(
   }
   return {
     hero: { acts: [dance(at, 0)] },
-    bench: Object.fromEntries(others.map((id, index) => [id, { acts: [dance(at, index + 1)] }])),
+    bench: Object.fromEntries(others.map((id, index) => [id, { acts: benchDance(at, index) }])),
     companions: { ...petsDance(others, at), friend: { acts: [dance(at, others.length + 1)] } },
     // A monster won over stays by the heroes; one beaten is gone, the flag where it stood.
     monster: {

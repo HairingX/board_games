@@ -409,6 +409,21 @@ describe('figures acting', () => {
     expect(one(dancing, at + 20 + act.cheer.seconds / 2)?.y).toBe(high);
   });
 
+  it('cheers where it went to, as a dance a step aside', () => {
+    const aside = {
+      acts: [
+        { kind: 'go', at, from: { x: 0, y: 0 }, to: { x: 8, y: 0 }, lasts: 0.3 },
+        { kind: 'cheer', at: at + 0.3, repeat: 2, to: { x: 8, y: 0 } },
+      ],
+    } as const;
+    const x = (one({ acts: [] }, at)?.x ?? 0) + 8;
+    expect(one(aside, at + 0.3 + act.cheer.seconds / 2)).toMatchObject({
+      x,
+      y: 20 - act.cheer.height,
+    });
+    expect(one(aside, at + 1.5)).toMatchObject({ x, y: 20 });
+  });
+
   it('leaps high, and burrows into the ground and up again', () => {
     const leaping = { acts: [{ kind: 'leap', at }] } as const;
     expect(one(leaping, at + act.leap.seconds / 2)?.y).toBe(20 - act.leap.height);
@@ -1230,6 +1245,33 @@ describe('what stands back and what stands out', () => {
     expect(pushed?.x).toBeLessThanOrEqual(50 + recoil.push);
     expect(hit(recoil.blinks + hurt.blink * 2 + 0.001)?.x).toBeLessThan(pushed?.x ?? 0);
     expect(hit(recoil.seconds + 0.01)?.x).toBe(50);
+  });
+
+  it('pushes a big one back less, so the camera need not leave room behind it', () => {
+    const { recoil, hurt } = motionTokens.act;
+    const big = { width: 32, height: 32, frames: 1 };
+    const pushed = drawScene(
+      {
+        ...scene,
+        ground: [],
+        things: [],
+        figures: [
+          {
+            sheet: 'foe',
+            x: 50,
+            y: 20,
+            facing: 'left',
+            doing: 'standing',
+            big,
+            acts: [{ kind: 'recoil', at: 0 }],
+          },
+        ],
+      },
+      hurt.blink / 2,
+    ).find((draw) => draw.sheet === 'foe');
+    expect(recoil.big).toBeLessThan(recoil.push);
+    expect(pushed?.x).toBeGreaterThan(50);
+    expect(pushed?.x).toBeLessThanOrEqual(50 + recoil.big);
   });
 
   it('shivers where it stands, a pixel to and fro, and is still again', () => {

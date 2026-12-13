@@ -32,7 +32,7 @@ import {
   teases,
   teasing,
   heraldOf,
-  windUp,
+  danceAside,
   blowLands,
   type Beat,
   type Moment,
@@ -42,6 +42,7 @@ import { wards } from './wards';
 import {
   backdrop,
   clearing,
+  windUp,
   foeAt,
   foeMiddle,
   heldWeapons,
@@ -153,6 +154,18 @@ describe('the fight’s beats', () => {
     expect(atParty).not.toContain('smoke');
     // Two cheers, then the dance, again and again.
     expect(won.staging.bench?.far?.acts?.at(-1)).toMatchObject({ kind: 'cheer', repeat: 2.4 });
+    // Four players' line stands close, so every other one waiting dances a step aside, away
+    // from the line, and their hops never run into each other.
+    const four = attacks.victory({ ...moment, others: ['a', 'b', 'c'] }, false, dropsOf(4, 1));
+    expect(four.staging.bench?.a?.acts?.at(-1)).not.toHaveProperty('to');
+    const aside = { x: danceAside.x, y: 0 };
+    expect(four.staging.bench?.b?.acts?.at(-2)).toMatchObject({ kind: 'go', to: aside });
+    expect(four.staging.bench?.b?.acts?.at(-1)).toMatchObject({ kind: 'cheer', to: aside });
+    const over = { ...startFight(2), lives: 0, outcome: 'won' } as const;
+    expect(aftermath(over, 5, ['a', 'b'], 108).bench?.b?.acts).toEqual([
+      expect.objectContaining({ kind: 'go', to: aside, lasts: danceAside.step }),
+      expect.objectContaining({ kind: 'cheer', to: aside }),
+    ]);
     // The friend dog, if one is with them, cheers along and dances after the last hero.
     expect(won.staging.companions?.friend?.acts?.at(-1)).toMatchObject({
       kind: 'cheer',
@@ -913,6 +926,10 @@ describe('the fight’s beats', () => {
     const coming = heraldOf({ ...startFight(2), threat: true }, at, {});
     // The monster rears back and the "!" stands twice a sign's size, for the whole sum.
     expect(coming.monster?.acts?.[0]).toMatchObject({ kind: 'charge', at, reach: -windUp.back });
+    // A big one only rears where it stands, so it never backs off the stage's edge.
+    const big = heraldOf({ ...startFight(2), threat: true }, at, { big: giantSlime.big });
+    expect(big.monster?.acts?.[0]).toMatchObject({ kind: 'charge', at, reach: -windUp.big });
+    expect(windUp.big).toBeLessThan(windUp.back);
     expect(coming.effects?.[0]).toMatchObject({ sheet: 'alert', size: 2, at });
     expect(coming.effects?.[0]?.lasts).toBe(Number.POSITIVE_INFINITY);
     // Seen with motion reduced too, and over a dark hall's tinderbox, never behind it.

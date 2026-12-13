@@ -757,8 +757,10 @@ game builds on them, and everything must stay smooth on a phone.
   heart (nothing at Let); an answer far off lets the monster bump the hero for a heart (half
   at Let), so guessing never pays. Every third turn the monster
   strikes back (`strikeBackEvery`), a rhythm a child can learn: the turn before, it rears back
+  (a big one, as the dogs and the giant slime, only a little where it stands, `windUp`)
   and growls, a "!" twice a sign's size held beside its head for the whole sum (`heraldOf` in
-  `beats.ts`, also when the fight is opened again), the tab turns blue, "Forsvar" with the pack's shield, and a right answer dodges the
+  `beats.ts`, also when the fight is opened again), once the heroes have changed places as the
+  turn passes (`afterHanding`), so it never stands by a hero walking past, the tab turns blue, "Forsvar" with the pack's shield, and a right answer dodges the
   blow, while any other lets it land, costing what far off does. The slime's blows are not all
   alike, as the owner asked: by the fight's seed it either charges, the hero jumping clear in a
   flash of our blue shield (`shield.png`, the hero's own, as "Forsvar" shows it) held up before them, or knocked over, or spits a blob of its own goo (our own
@@ -819,7 +821,7 @@ game builds on them, and everything must stay smooth on a phone.
   first the first time (the lesson `coins`), lying face up, never turned to its edge, which
   read as a bar, as a button
   (`coinSpots`, gathered under the flag, clear of it, of the hero, the friend dog and every
-  pet's place), its hit area at least `--touch` and
+  pet's place, enough for four players' coins however near a dog won over runs), its hit area at least `--touch` and
   allowed to overlap its neighbours', as each coin is shared out whoever taps it, and,
   tapped, flashes and flies up into its player's purse with the pack's "Coin2", seen all the
   way there, the purse's count growing with a bounce only as it arrives (`pickUp` in
@@ -849,7 +851,9 @@ game builds on them, and everything must stay smooth on a phone.
   everywhere). The heroes stand together in the scene: whose turn it is in
   front, facing the monster, the others waiting behind, one over another, each in their own
   place in the line in seat order from the top, the place of the one in front waiting empty
-  (`seatsAt`); as the turn passes, the one who played walks back into their own place first,
+  (`seatsAt`; four players' places closer, each one's feet a row behind the head of the one
+  below, never their face, `crowdedGap`, and at a victory every other one dancing a step
+  aside, `danceAside`, so no hop runs into another); as the turn passes, the one who played walks back into their own place first,
   and only then the next walks out of theirs to the front (`handing`), each pet a step behind,
   so only those two move and no hero ever walks over another (`handOver` in `clearing.ts`,
   checked frame by frame for two to four players by `fightFrame.test.ts`, which plays every
@@ -974,7 +978,9 @@ game builds on them, and everything must stay smooth on a phone.
   further in towards the heroes (`inwardFor`, its reaches, shots and what it holds shortened
   by as much, `duel`), and only where even that is not enough, as for the silver and gold
   dogs, the camera pulls back under one and a half times, never under 1.3. So it can, those
-  waiting stand close behind (`seatsAt`), `benchGap` apart, and a tall one
+  waiting stand close behind (`seatsAt`), `benchGap` apart (four `crowdedGap`), the room kept
+  behind a big monster is only the little it goes back (`backsOff`), the mill wheel's pool may
+  run on past the view's foot (`wheelBox`), and a tall one
   shows its sign beside its head (`signBeside`); the strokes and the life bar aim at its
   body's middle (`foeFocus`). It stands still for the whole fight, so
   nothing moves while a sum waits but the monster walking up, always in view; at a victory it
@@ -990,7 +996,7 @@ game builds on them, and everything must stay smooth on a phone.
   spider, mouse, woodlouse, salamander, gold bat) are drawn twice their size (`smallSize`).
 - Every outcome is seen where it happens: a stroke lands with a white star (our own
   `impact.png`) on the monster's front, the monster pushed back blinking faint, never gone, so
-  it is still seen behind the star (the `recoil` act), and the moment held a
+  it is still seen behind the star (the `recoil` act; a big one only a little), and the moment held a
   little before the next sum (`fightPause`); the "−1" is large; a close answer swishes through
   the air where the monster stood, in front of the hero, the monster out of the way already as
   the stroke comes (`moments.duck`; stepping aside, it steps back into the stage, never past

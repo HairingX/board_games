@@ -71,6 +71,7 @@ import {
   clearing,
   framing,
   handOver,
+  afterHanding,
   handing,
   clearingSheets,
   fightView,
@@ -756,30 +757,32 @@ export function Fight({
     // The heroes change places, and the monster announces its blow, a sign over its head
     // and a growl, or that it goes to eat, turning to the bush with a hum.
     const comes = players.findIndex((one) => one.id === save.activeId);
-    if (save.activeId !== view.activeId) setHanded(true);
-    const places =
-      save.activeId === view.activeId
-        ? {}
-        : handOver(
-            players.map((one, index) => ({ id: one.id, pet: own(index).pet })),
-            active,
-            comes,
-            at,
-          );
+    const passes = save.activeId !== view.activeId;
+    if (passes) setHanded(true);
+    // What the monster shows for the sum comes once the heroes have changed places.
+    const shown = afterHanding(at, passes);
+    const places = !passes
+      ? {}
+      : handOver(
+          players.map((one, index) => ({ id: one.id, pet: own(index).pet })),
+          active,
+          comes,
+          at,
+        );
     if (save.fight.threat) {
       // It winds up for its blow, a large "!" beside its head for the whole sum.
-      setStaging({ ...places, ...heraldOf(save.fight, at, herald) });
+      setStaging({ ...places, ...heraldOf(save.fight, shown, herald) });
       sound.babble(monster.voice, 2);
       setSaid(t.fightWords.strike);
     } else if (save.fight.hungry) {
       // It turns to the berry bush behind it, which it eyes greedily, a berry in its balloon.
-      setStaging({ ...places, ...heraldOf(save.fight, at, herald) });
+      setStaging({ ...places, ...heraldOf(save.fight, shown, herald) });
       sound.babble(monster.voice, 3);
       setSaid(t.fightWords.bush);
     } else {
       // The monster turns back to the heroes, if it had turned away, showing what its ward
       // has it show for each sum while it stands, as the gold dog's fear of the dark.
-      const shows = heraldOf(save.fight, at, herald);
+      const shows = heraldOf(save.fight, shown, herald);
       setStaging((before) => ({ ...before, ...places, monster: {}, ...shows }));
     }
   });
