@@ -418,6 +418,9 @@ describe('figures acting', () => {
     const diving = { acts: [{ kind: 'dive', at, to: { x: 18, y: -6 } }] } as const;
     const { out, height, down } = act.dive;
     expect(one(diving, at + out / 2)).toMatchObject({ x: 29, y: 17 - height });
+    // A lower leap where it is told.
+    const hop = { acts: [{ kind: 'dive', at, to: { x: 18, y: -6 }, height: 6 }] } as const;
+    expect(one(hop, at + out / 2)).toMatchObject({ x: 29, y: 11 });
     expect(one(diving, at + out + down / 2)).toMatchObject({ x: 38, y: 21, cut: { height: 8 } });
     expect(one(diving, at + out + down + eps)).toBeUndefined();
     expect(one(diving, at + 10)).toBeUndefined();

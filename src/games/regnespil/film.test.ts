@@ -798,6 +798,16 @@ describe('the films', () => {
           expect(chest).toHaveLength(1);
           expect(chest[0]?.grow).toBe(2);
           expect(chest[0]?.x).toBeGreaterThanOrEqual(corner.x);
+          // Standing on the ground with the dog beside the first hero, never at head height
+          // over the dog.
+          const dog = drawScene(scene, down).find((draw) => draw.sheet === 'dog');
+          const [set] = chest;
+          // Grown about its foot: its whole picture's left edge and its foot.
+          const left = (set?.x ?? 0) + ((set?.cut.width ?? 0) * (1 - (set?.grow ?? 1))) / 2;
+          expect(
+            Math.abs((set?.y ?? 0) + (set?.cut.height ?? 0) - (dog?.y ?? 0) - 16),
+          ).toBeLessThan(2);
+          expect(left).toBeGreaterThan((dog?.x ?? 0) + (dog?.cut.width ?? 0) - 2);
           expect(
             drawScene(scene, 100 + backAgainAt.down - 0.1).filter(
               (draw) => draw.sheet === 'heldChest',
@@ -815,6 +825,8 @@ describe('the films', () => {
     for (const one of dive.figures) {
       const jump = one.acts?.find((act) => act.kind === 'dive');
       expect(one.y + (jump?.to?.y ?? 0)).toBeGreaterThan(holeAt.y + 8);
+      // A low leap, never seen high against the trunk as climbing it.
+      expect(jump?.height).toBeLessThan(motionTokens.act.dive.height / 2);
     }
     // In the cave the hole in the roof, the sky in it, behind them as they fall through it, and
     // where they land are in sight together from the first moment.

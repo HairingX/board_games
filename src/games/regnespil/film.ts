@@ -661,13 +661,14 @@ const clearBefore = (things: readonly Thing[], figures: readonly Figure[]) =>
         width: rest.width + Math.max(0, ...from.map(({ x }) => x)) - left,
         height: rest.height + Math.max(0, ...from.map(({ y }) => y)) - up,
       };
-      return (
-        foot > rest.y + rest.height &&
-        thing.x < body.x + body.width &&
-        thing.x + thing.cut.width * grown > body.x &&
-        thing.y < body.y + body.height &&
-        thing.y + thing.cut.height * grown > body.y
-      );
+      const over = (box: Box) =>
+        thing.x < box.x + box.width &&
+        thing.x + thing.cut.width * grown > box.x &&
+        thing.y < box.y + box.height &&
+        thing.y + thing.cut.height * grown > box.y;
+      // A small thing just behind a head, a crystal or a stone, reads as a hat: gone too.
+      const small = Math.max(thing.cut.width, thing.cut.height) * grown <= 2 * tile;
+      return (foot > rest.y + rest.height && over(body)) || (small && over(rest));
     });
   });
 
@@ -1351,6 +1352,11 @@ const holeHolds = 1;
 const braveOf = (index: number, count: number) => firstBrave + index * diveApartOf(count);
 const diveOf = (index: number, count: number) =>
   braveOf(index, count) + motionTokens.sign.seconds + 0.1;
+/**
+ * How high the heroes and the dog leap into the pit at the tree's foot, in pixels: lower than a
+ * dive's usual leap, so none is seen against the trunk behind as climbing into the tree.
+ */
+const pitLeap = 8;
 /** How long a dive takes, from the jump to gone. */
 const diveTakes = motionTokens.act.dive.out + motionTokens.act.dive.down;
 
@@ -1428,6 +1434,7 @@ export const epilogue: readonly Shot[] = [
               kind: 'dive',
               at: at + diveOf(index, count),
               to: { x: intoPit.x - spot.x, y: intoPit.y - spot.y },
+              height: pitLeap,
             },
           ],
           everyone(['bold', at + braveOf(0, count)]),
@@ -1438,6 +1445,7 @@ export const epilogue: readonly Shot[] = [
               kind: 'dive',
               at: at + dogDives,
               to: { x: intoPit.x - friendAt.x, y: intoPit.y - friendAt.y },
+              height: pitLeap,
             },
           ],
         }),
@@ -1701,12 +1709,13 @@ const backAtFork = (land: ForkLand, fork: Fork, tells: Telling): Shot => ({
 
 /**
  * The treasure kept, back at the fork: the open chest the first hero held, set down once they
- * are back (`backAgainAt.down`) and standing on the ground just beside them, over their dog,
- * twice its size so it is seen whole, as the story has it: the treasure safe, never flying off
- * to the frame's far edge.
+ * are back (`backAgainAt.down`) and standing on the ground beside them, just past their dog,
+ * its foot on the dog's, twice its size so it is seen whole, as the story has it: the treasure
+ * safe, never floating at head height or flying off to the frame's far edge.
  */
 const chestLook = { width: keptChest.width * 2, height: keptChest.height * 2 } as const;
-const chestDown = plus(atFork, tile, -10);
+/** Where the chest set down stands, as its whole picture drawn twice its size: its top left. */
+const chestDown = plus(palOf(atFork), dogs.copper.big.width + 1, tile - chestLook.height);
 const chestDownBox: Box = { ...chestDown, ...chestLook };
 const chestSetDown = (at: number): Effect => {
   const hand = plus(atFork, keptChest.x, keptChest.y);
@@ -1719,7 +1728,13 @@ const chestSetDown = (at: number): Effect => {
     size: 2,
     at,
     lasts: Number.POSITIVE_INFINITY,
-    arc: { dx: chestDown.x - hand.x, dy: chestDown.y - hand.y, height: 10, seconds: 0.5 },
+    // Grown about its foot, so it lands with its whole picture where `chestDown` says.
+    arc: {
+      dx: chestDown.x + keptChest.width / 2 - hand.x,
+      dy: chestDown.y + keptChest.height - hand.y,
+      height: 10,
+      seconds: 0.5,
+    },
     // Behind all that stands, so it never hides a face as it goes over those behind.
     foot: 0,
   };
@@ -2745,14 +2760,15 @@ const inPlace = (
     without,
   }: {
     light?: Light;
-    things?: (setting: readonly Thing[]) => readonly Thing[];
+    /** Which of the place's things stand in the shot, as all but those under the stairs. */
+    things: (setting: readonly Thing[]) => readonly Thing[];
     /** A part of the stage whose things and effects are left out, as a lantern at the edge. */
     without?: Box;
-  } = {},
+  },
 ): Scene => {
   const setting = sceneries[place];
   const shade = light ?? setting.light;
-  const placed = things ? things(setting.things) : setting.things;
+  const placed = things(setting.things);
   const outside = (effect: Effect) =>
     without === undefined ||
     !inBox({ x: effect.x + effect.width / 2, y: effect.y + effect.height / 2 }, without);

@@ -527,3 +527,38 @@ describe('every film', () => {
     },
   );
 });
+
+describe('every film shot', () => {
+  it.each(Object.keys(films))(
+    'puts no small thing, a crystal or a stone, just behind anyone in %s, where it reads as a hat',
+    (name) => {
+      const found = (films[name] ?? []).flatMap((shot, index) =>
+        parties.flatMap((party) => {
+          const scene = shot.scene(100, party);
+          return scene.things.flatMap((thing) => {
+            const grown = thing.size ?? 1;
+            const edges = {
+              left: thing.x,
+              top: thing.y,
+              right: thing.x + thing.cut.width * grown,
+              bottom: thing.y + thing.cut.height * grown,
+            };
+            if (Math.max(thing.cut.width, thing.cut.height) * grown > 2 * tile) return [];
+            return scene.figures
+              .filter((figure) => {
+                const body = drawScene(alone(scene, figure), 100, true).find(
+                  (draw) => draw.sheet === figure.sheet,
+                );
+                return body !== undefined && overlaps(edgesOf(body), edges);
+              })
+              .map(
+                (figure) =>
+                  `${name}[${String(index)}] ${String(party.length)}p ${thing.sheet} at ${figure.sheet}`,
+              );
+          });
+        }),
+      );
+      expect([...new Set(found)]).toEqual([]);
+    },
+  );
+});

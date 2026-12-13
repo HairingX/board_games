@@ -86,6 +86,11 @@ export interface Act {
   repeat?: number;
   /** Which way a figure turning faces from then on. */
   facing?: Facing;
+  /**
+   * How high a dive leaps, in pixels, if lower than its usual leap, as into a hole at a tree's
+   * foot, where a high leap would be seen against the trunk as climbing it.
+   */
+  height?: number;
 }
 
 /** A figure, drawn from a sprite sheet of 16-pixel frames, a column for each way it faces. */
@@ -586,7 +591,7 @@ function pose(figure: Figure, seconds: number, still: boolean): Draw | undefined
     const to = acting?.to ?? { x: 0, y: 0 };
     const flown = Math.min(1, into / out);
     x += Math.round(to.x * flown);
-    y += Math.round(to.y * flown - height * Math.sin(Math.PI * flown));
+    y += Math.round(to.y * flown - (acting?.height ?? height) * Math.sin(Math.PI * flown));
     // Landed, it drops into the hole from its feet up, and is gone.
     const left = into < out ? 1 : 1 - (into - out) / down;
     const shown = Math.round(tall * left);
