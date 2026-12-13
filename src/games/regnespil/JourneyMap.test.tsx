@@ -3,7 +3,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fakeSoundBrowser } from '../../../tests/audio';
 import { SoundEngine } from '../../lib/sound/engine';
 import { startJourney, stepAt, type Journey } from './journey';
-import { markOver } from './map';
+import { heroesAt, markOver, walkSeconds } from './map';
+import { monsters } from './monsters';
+import { voices } from '../../lib/sound/voices';
+import { motionTokens } from '../../ui/motion';
 import { heroFaces } from './heroes';
 import { sounds } from './sounds';
 import { JourneyMap } from './JourneyMap';
@@ -25,6 +28,7 @@ function open(journey: Journey, hand = false) {
   const onSetOut = vi.fn();
   const engine = new SoundEngine(fakeSoundBrowser().browser);
   const effect = vi.spyOn(engine, 'effect');
+  const babble = vi.spyOn(engine, 'babble');
   const view = render(
     <JourneyMap
       journey={journey}
@@ -39,7 +43,7 @@ function open(journey: Journey, hand = false) {
       load={() => new Promise(() => undefined)}
     />,
   );
-  return { ...view, onGo, onBack, onShop, onSetOut, effect };
+  return { ...view, onGo, onBack, onShop, onSetOut, effect, babble };
 }
 
 const atFork: Journey = {
@@ -96,14 +100,25 @@ describe('JourneyMap', () => {
     expect(onBack).toHaveBeenCalledOnce();
   });
 
-  it('walks the heroes to the step tapped, and only then goes on', async () => {
-    const { onGo, effect } = open(atFork);
+  it('walks the heroes to the step tapped, meets the monster there a moment, and only then goes on', async () => {
+    const { onGo, effect, babble } = open(atFork);
     fireEvent.click(screen.getByRole('button', { name: toDetour }));
     expect(effect).toHaveBeenCalledWith(sounds.choose.url, sounds.choose.gain);
     expect(screen.getByRole('button', { name: toDetour })).toBeDisabled();
+    const walk = walkSeconds(heroesAt(stepAt(atFork, 'bål')), heroesAt(stepAt(atFork, 'krat')));
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(walk * 1000);
+    });
+    // There: the wild boar hops up cross with its voice, and a hero cries out, bracing.
+    expect(onGo).not.toHaveBeenCalled();
+    expect(babble).toHaveBeenCalledWith(monsters.boar.voice, 2);
+    expect(babble).toHaveBeenCalledWith(voices.hero, 1, undefined, motionTokens.meet / 3);
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(motionTokens.meet * 1000 - 1);
+    });
     expect(onGo).not.toHaveBeenCalled();
     await act(async () => {
-      await vi.advanceTimersByTimeAsync(2000);
+      await vi.advanceTimersByTimeAsync(1);
     });
     expect(onGo).toHaveBeenCalledWith('krat');
   });
@@ -114,7 +129,22 @@ describe('JourneyMap', () => {
     await act(async () => {
       await vi.advanceTimersByTimeAsync(2000);
     });
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(motionTokens.meet * 1000);
+    });
     expect(onGo).toHaveBeenCalledWith('siv');
+  });
+
+  it('goes on at once where no monster waits', async () => {
+    const atChest: Journey = { ...atFork, at: 'krat', done: [...atFork.done, 'krat'] };
+    const { onGo, babble } = open(atChest);
+    fireEvent.click(screen.getByRole('button', { name: /kiste/i }));
+    const walk = walkSeconds(heroesAt(stepAt(atChest, 'krat')), heroesAt(stepAt(atChest, 'kiste')));
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(walk * 1000);
+    });
+    expect(onGo).toHaveBeenCalledWith('kiste');
+    expect(babble).not.toHaveBeenCalled();
   });
 
   it('points a hand at the main road’s end only, the first time a child leads', () => {
@@ -190,17 +220,25 @@ describe('JourneyMap', () => {
     const scrolled = vi.spyOn(Element.prototype, 'scrollTo');
     const observed: ResizeObserverCallback[] = [];
     const disconnect = vi.fn();
+    const observe = vi.fn<(element: Element) => void>();
     vi.stubGlobal(
       'ResizeObserver',
       class {
         constructor(callback: ResizeObserverCallback) {
           observed.push(callback);
         }
-        observe(): void {}
+        observe = observe;
         disconnect = disconnect;
       },
     );
-    const { unmount } = open(atFork);
+    const { unmount, container } = open(atFork);
+    // The map's stage, as it is drawn wider, and its scroller, as only its height changes.
+    expect(observe.mock.calls.map(([element]) => element)).toEqual(
+      expect.arrayContaining([
+        container.querySelector('.rs-map-stage'),
+        container.querySelector('.rs-map-scroll'),
+      ]),
+    );
     for (const callback of observed) callback([], {} as ResizeObserver);
     expect(scrolled.mock.lastCall?.[0]).toMatchObject({ behavior: 'instant' });
     fireEvent.click(screen.getByRole('button', { name: toMain }));

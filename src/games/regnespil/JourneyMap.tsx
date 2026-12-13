@@ -41,11 +41,14 @@ import {
   mapSheets,
   markOver,
   walkSeconds,
+  type Meeting,
   type Walk,
 } from './map';
 import { monsters } from './monsters';
 import { sounds } from './sounds';
 import { text } from './text';
+import { voices } from '../../lib/sound/voices';
+import { motionTokens } from '../../ui/motion';
 import './regnespil.css';
 
 interface Props {
@@ -111,6 +114,8 @@ export function JourneyMap({
   const t = useMessages(text);
   const c = useMessages(common);
   const [walk, setWalk] = useState<Walk>();
+  /** The heroes and a monster meeting where they walked to, a moment before its fight. */
+  const [meeting, setMeeting] = useState<Meeting>();
   /** Whether the rule book is open over the map. */
   const [bookOpen, setBookOpen] = useState(false);
   /** Whether the map has been tapped, which sends the hand away. */
@@ -120,8 +125,8 @@ export function JourneyMap({
   const chapter = chapterOf(journey);
   const goal = t.chapters[chapter.id].goal;
   const scene = useMemo(
-    () => mapScene(journey, heroes, walk, chapter, pets),
-    [journey, heroes, walk, chapter, pets],
+    () => mapScene(journey, heroes, walk, chapter, pets, meeting),
+    [journey, heroes, walk, chapter, pets, meeting],
   );
   const px = (pixels: number) => `calc(var(--px) * ${String(pixels)})`;
 
@@ -131,12 +136,12 @@ export function JourneyMap({
    * gliding with them.
    */
   const pinned = useRef<HTMLSpanElement>(null);
-  const scroller = useRef<HTMLDivElement>(null);
+  const [scroller, setScroller] = useState<HTMLDivElement | null>(null);
   const [stage, setStage] = useState<HTMLDivElement | null>(null);
   /** The map as drawn on the page: its width and one of its pixels. */
   const [frame, setFrame] = useState<{ width: number; pixel: number }>();
   const centre = useEffectEvent((behavior: ScrollBehavior) => {
-    const map = scroller.current;
+    const map = scroller;
     const pin = pinned.current;
     if (!map || !pin) return;
     // Only the map scrolls: the scene inside it clips what lies over it, and must stay put.
@@ -144,21 +149,36 @@ export function JourneyMap({
     map.scrollTo({ top: map.scrollTop + below - map.clientHeight / 2, behavior });
   });
   useEffect(() => {
-    if (!stage) return;
+    if (!stage || !scroller) return;
     const observer = new ResizeObserver(() => {
       centre('instant');
     });
+    // The map is laid out anew as it is drawn wider, and as only its height changes, as when a
+    // browser's bars show or hide: either way, the heroes are put back in the middle.
     observer.observe(stage);
+    observer.observe(scroller);
     return () => {
       observer.disconnect();
     };
-  }, [stage]);
+  }, [stage, scroller]);
   useEffect(() => {
     if (walk) centre('smooth');
   }, [walk]);
 
+  /**
+   * The heroes come to where they walked: to a monster, they meet it a moment first, so its
+   * fight never just cuts in, the monster hopping up cross with its voice and the heroes bracing;
+   * anywhere else, it begins at once.
+   */
   const arrived = useEffectEvent((to: string) => {
-    onGo(to);
+    const step = stepAt(journey, to);
+    if (isPeaceful(step) || step.kind === 'unknown') {
+      onGo(to);
+      return;
+    }
+    setMeeting({ at: now() });
+    sound.babble(monsters[step.foe].voice, 2);
+    sound.babble(voices.hero, 1, undefined, motionTokens.meet / 3);
   });
   useEffect(() => {
     if (!walk) return;
@@ -169,6 +189,18 @@ export function JourneyMap({
       clearTimeout(timer);
     };
   }, [walk]);
+  const met = useEffectEvent((to: string) => {
+    onGo(to);
+  });
+  useEffect(() => {
+    if (!meeting || !walk) return;
+    const timer = setTimeout(() => {
+      met(walk.to);
+    }, motionTokens.meet * 1000);
+    return () => {
+      clearTimeout(timer);
+    };
+  }, [meeting, walk]);
 
   const left = stepsLeft(journey, chapter);
   /** The chapter's last step, its boss. */
@@ -362,7 +394,7 @@ export function JourneyMap({
               } as CSSProperties)
         }
       >
-        <div ref={scroller} className="rs-map-scroll">
+        <div ref={setScroller} className="rs-map-scroll">
           <div ref={setStage} className="rs-stage rs-map-stage">
             <SceneCanvas
               scene={scene}

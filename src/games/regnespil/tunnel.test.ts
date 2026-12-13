@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { motionTokens } from '../../ui/motion';
+import { jarHolds } from './gnister';
 import {
   caught,
   dash,
@@ -7,11 +8,14 @@ import {
   fizzled,
   fuse,
   heroAtSpark,
+  jarArt,
+  jarSparkAt,
   launched,
   lighterPictures,
   lit,
   rocketAt,
   runY,
+  shelfAt,
   sparksAlong,
   startX,
   stretches,
@@ -140,9 +144,44 @@ describe('the spark tunnel', () => {
     expect(flight.hero.acts).toEqual([{ kind: 'cheer', at: 10 + launch, repeat: 1.2 }]);
     const rocket = flight.effects.find((effect) => effect.sheet === 'rocket');
     expect(rocket).toMatchObject({ at: 10, lasts: launch });
-    // Drawn twice its size, it rises to just under the tunnel's top.
+    // Drawn twice its size, it rises from its stick to where it bursts, over the middle.
     expect(rocket).toMatchObject({ size: 2 });
-    expect(rocket?.arc?.dy).toBe(-30);
-    expect(flight.effects.filter((effect) => effect.at >= 10 + launch).length).toBeGreaterThan(1);
+    const top = rocketAt.y - rocketAt.height;
+    const middle = { x: rocketAt.x + rocketAt.width / 2 + (rocket?.arc?.dx ?? 0), y: top };
+    middle.y += rocket?.arc?.dy ?? 0;
+    expect(middle).toEqual({ x: 96, y: 36 });
+    // It bursts there at once in a ring and a sparkle, large, and fireworks follow, over again.
+    const bursts = flight.effects.filter((effect) => effect.at >= 10 + launch);
+    expect(bursts.filter((effect) => effect.at === 10 + launch)).toMatchObject([
+      { sheet: 'ring', size: 2, x: 96 - 16, y: 36 },
+      { sheet: 'sparkle', size: 2, x: 96 - 15, y: 36 },
+    ]);
+    expect(bursts.filter((effect) => effect.repeat !== undefined)).toHaveLength(4);
+    // Each drawn twice its size about its foot, wholly on the stage.
+    const { width, height } = { width: 160, height: 144 };
+    for (const effect of bursts) {
+      expect(effect.size).toBe(2);
+      expect(effect.x - effect.width / 2).toBeGreaterThanOrEqual(0);
+      expect(effect.x + effect.width * 1.5).toBeLessThanOrEqual(width);
+      expect(effect.y - effect.height).toBeGreaterThanOrEqual(0);
+      expect(effect.y + effect.height).toBeLessThanOrEqual(height);
+    }
+  });
+
+  it("lays the jar's sparks as a heap from its floor, and the jars filled before beside it", () => {
+    // Eight on the bottom row, seven in the gaps over them, and so on up.
+    expect(jarSparkAt(0)).toEqual({ x: 4, y: 52 });
+    expect(jarSparkAt(7)).toEqual({ x: 39, y: 52 });
+    expect(jarSparkAt(8)).toEqual({ x: 7, y: 47 });
+    expect(jarSparkAt(15)).toEqual({ x: 4, y: 42 });
+    // Every spark of a full jar inside its glass.
+    for (let index = 0; index < jarHolds; index += 1) {
+      const spot = jarSparkAt(index);
+      expect(spot.x).toBeGreaterThanOrEqual(3);
+      expect(spot.x + 5).toBeLessThanOrEqual(jarArt.width - 3);
+      expect(spot.y).toBeGreaterThanOrEqual(10);
+    }
+    expect(shelfAt(0)).toEqual({ x: jarArt.x - 14, y: jarArt.y + jarArt.height - 16 });
+    expect(shelfAt(2).x).toBe(jarArt.x - 42);
   });
 });

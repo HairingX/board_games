@@ -9,8 +9,8 @@ import {
   fuseSeconds,
   isOver,
   isTimed,
-  jarFill,
   jarHolds,
+  jarsOf,
   jarKey,
   lighterOf,
   noRecord,
@@ -154,9 +154,12 @@ describe('the spark tunnel’s rules', () => {
     expect(reviveJar(undefined)).toBe(0);
     expect(reviveJar(-2)).toBe(0);
     expect(reviveJar(31)).toBe(31);
-    expect(jarFill(0)).toBe(0);
-    expect(jarFill(jarHolds / 2)).toBe(0.5);
-    expect(jarFill(jarHolds * 3)).toBe(1);
+    expect(jarsOf(0)).toEqual({ shelf: 0, inJar: 0 });
+    expect(jarsOf(31)).toEqual({ shelf: 0, inJar: 31 });
+    // A jar just filled stays in front, full; the next spark begins another.
+    expect(jarsOf(jarHolds)).toEqual({ shelf: 0, inJar: jarHolds });
+    expect(jarsOf(jarHolds + 1)).toEqual({ shelf: 1, inJar: 1 });
+    expect(jarsOf(jarHolds * 3 + 7)).toEqual({ shelf: 3, inJar: 7 });
     expect(together([4, 9, 0])).toBe(13);
   });
 

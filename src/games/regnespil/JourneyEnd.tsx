@@ -15,10 +15,12 @@ import { image } from './rules';
 import { pipOf, storyChapters } from './TitleCard';
 import { text } from './text';
 import { treasurePictures, type Treasure } from './treasures';
+import { hud } from './art';
+import { PixelIcon } from './PixelIcon';
 import './regnespil.css';
 
-/** How many times its size what waits in the next chapter is drawn. */
-const nextZoom = 4;
+/** How many times its size what waits in the next chapter is drawn: large, as the films show it. */
+const nextZoom = 5;
 
 interface Props {
   /** The chapter at its end. */
@@ -85,8 +87,8 @@ export function JourneyEnd({
   const [bookOpen, setBookOpen] = useState(false);
   const [taken, setTaken] = useState(false);
   const { land } = chapter;
-  // What waits in the next chapter: its dog, or after the gold dog the tinderbox's flame, open
-  // to go on to, or still to come, a dark shape with a lock.
+  // What waits in the next chapter: its dog, dimmed with its eyes lit, or after the gold dog the
+  // tinderbox, open to go on to, or still to come, a dark shape with a lock.
   const next = chapter.teaser;
   if (!filmed) {
     return (
@@ -174,13 +176,35 @@ export function JourneyEnd({
       </section>
     );
   }
+  /** Whether what waits next is still to come, with no chapter for it yet: a dark shape, locked. */
+  const locked = onOnward === undefined;
   return (
     <section className="rs-fight rs-end">
       {header}
       <div className="rs-panel rs-end-panel">
         {/* What was done scrolls on a low phone; the way on stays at the foot, at the thumb. */}
         <div className="rs-end-body">
-          <img src={monsters[chapter.boss].face.calm} alt="" className="rs-end-friend" />
+          {/*
+           * The chapter told in pictures: the dog won over, a heart by it, and an arrow to what
+           * waits in the next chapter, large, dimmed with its eyes lit as the films show it, or a
+           * dark shape with a lock while there is no chapter for it yet.
+           */}
+          <div className="rs-end-scene">
+            <span className="rs-end-won">
+              <img src={monsters[chapter.boss].face.calm} alt="" className="rs-end-friend" />
+              <img src={hud.heartIcon} alt="" className="rs-end-heart" />
+            </span>
+            <PixelIcon icon="to" className="rs-end-to" />
+            <figure className="rs-end-next" data-open={!locked}>
+              <img
+                src={next.picture}
+                alt={t.chapters[chapter.id].next}
+                className="rs-end-next-dog"
+                style={{ zoom: nextZoom }}
+              />
+              {locked && <PixelIcon icon="lock" className="rs-end-lock" />}
+            </figure>
+          </div>
           <h2 className="rs-end-title">{t.end.title(chapter.number)}</h2>
           <p>{t.chapters[chapter.id].done}</p>
           {home !== undefined ? (
@@ -208,39 +232,29 @@ export function JourneyEnd({
               </>
             )
           )}
-          <figure className="rs-end-next" data-open={onOnward !== undefined}>
-            <span
-              className="rs-end-next-dog"
-              role="img"
-              aria-label={t.chapters[chapter.id].next}
-              style={{
-                backgroundImage: `url("${next.picture}")`,
-                width: `${String(next.width * nextZoom)}px`,
-                height: `${String(next.height * nextZoom)}px`,
-                backgroundSize: `${String(next.width * next.frames * nextZoom)}px 100%`,
-                backgroundPosition: `${String(-next.frame * next.width * nextZoom)}px 0`,
-              }}
-            />
-            {onOnward === undefined && <figcaption aria-hidden="true">🔒</figcaption>}
-          </figure>
         </div>
-        {onOnward === undefined ? (
+        {/* Each way on with its picture: on to the next dog, home, or the chapter again. */}
+        {locked ? (
           <button type="button" className="rs-button" onClick={onBack}>
             {t.end.home}
           </button>
         ) : (
-          <>
-            <button type="button" className="rs-button" onClick={onOnward}>
-              {t.end.onward(chapter.number + 1)}
-            </button>
-            <button type="button" className="rs-skip rs-end-again" onClick={onBack}>
+          <button type="button" className="rs-button" onClick={onOnward}>
+            {t.end.onward(chapter.number + 1)}
+            <PixelIcon icon="to" />
+          </button>
+        )}
+        <div className="rs-end-more">
+          {!locked && (
+            <button type="button" className="rs-skip" onClick={onBack}>
               {t.end.home}
             </button>
-          </>
-        )}
-        <button type="button" className="rs-skip rs-end-again" onClick={onAgain}>
-          {t.end.again}
-        </button>
+          )}
+          <button type="button" className="rs-skip" onClick={onAgain}>
+            <PixelIcon icon="again" />
+            {t.end.again}
+          </button>
+        </div>
       </div>
     </section>
   );

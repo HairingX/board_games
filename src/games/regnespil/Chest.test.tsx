@@ -25,7 +25,7 @@ describe('Chest', () => {
     const effect = vi.spyOn(engine, 'effect');
     const onChoose = vi.fn();
     const onBack = vi.fn();
-    render(
+    const { container } = render(
       <Chest
         offers={['heartJar', 'powerRing', 'guardCharm']}
         onChoose={onChoose}
@@ -36,7 +36,10 @@ describe('Chest', () => {
       />,
     );
     expect(screen.queryByRole('button', { name: /Hjertekrukken/ })).not.toBeInTheDocument();
+    // Closed, the chest has the whole screen, never over an empty panel.
+    expect(container.querySelector('.rs-panel')).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Åbn kisten' }));
+    expect(container.querySelector('.rs-panel')).toBeInTheDocument();
     expect(effect).toHaveBeenCalledWith(sounds.chest.url, sounds.chest.gain);
     expect(screen.getByRole('button', { name: 'Åbn kisten' })).toBeDisabled();
     expect(screen.getByRole('heading', { name: 'Vælg én skat' })).toBeInTheDocument();

@@ -4,7 +4,8 @@ import { fakeSoundBrowser } from '../../../tests/audio';
 import { SoundEngine } from '../../lib/sound/engine';
 import { epilogue } from './film';
 import { chosenFor } from './ChooseOne';
-import { copperChapter, silverChapter, type Chapter } from './chapters';
+import { copperChapter, goldChapter, silverChapter, type Chapter } from './chapters';
+import { monsters } from './monsters';
 import { JourneyEnd } from './JourneyEnd';
 
 beforeEach(() => {
@@ -122,6 +123,57 @@ describe('JourneyEnd', () => {
     expect(screen.getByRole('heading', { name: 'Med i næste kapitel' })).toBeInTheDocument();
     expect(screen.getByText('Skjoldamuletten')).toBeInTheDocument();
     expect(screen.queryByText('Hjertekrukken')).not.toBeInTheDocument();
+  });
+
+  it("tells the chapter's end in pictures: the friend won, with a heart, and the way to the next", () => {
+    const { container } = render(
+      <JourneyEnd
+        chapter={copperChapter}
+        onOnward={vi.fn()}
+        heroes={['Knight']}
+        treasures={[]}
+        onAgain={vi.fn()}
+        onBack={vi.fn()}
+        sound={new SoundEngine(fakeSoundBrowser().browser)}
+        from={epilogue.length}
+        now={() => 0}
+        load={() => new Promise(() => undefined)}
+      />,
+    );
+    const scene = container.querySelector('.rs-end-scene');
+    expect(scene?.querySelector('.rs-end-friend')).toHaveAttribute(
+      'src',
+      monsters.copperDog.face.calm,
+    );
+    expect(scene?.querySelector('.rs-end-heart')).toBeInTheDocument();
+    expect(scene?.querySelector('[data-icon="to"]')).toBeInTheDocument();
+    expect(scene?.querySelector('[data-icon="lock"]')).not.toBeInTheDocument();
+    // Never the emoji lock, which looks different on every phone.
+    expect(container).not.toHaveTextContent('🔒');
+  });
+
+  it('shows the chapter after the last one built dark and locked, and only the way home', () => {
+    const { container } = render(
+      <JourneyEnd
+        chapter={goldChapter}
+
+        heroes={['Knight']}
+        treasures={[]}
+        onAgain={vi.fn()}
+        onBack={vi.fn()}
+        sound={new SoundEngine(fakeSoundBrowser().browser)}
+        from={goldChapter.films.epilogue.length}
+        now={() => 0}
+        load={() => new Promise(() => undefined)}
+      />,
+    );
+    const next = screen.getByRole('img', { name: /Kapitel 4: fyrtøjet venter/ }).closest('figure');
+    expect(next).toHaveAttribute('data-open', 'false');
+    expect(next?.querySelector('[data-icon="lock"]')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Videre til kapitel/ })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Til start' })).toHaveClass('rs-button');
+    expect(screen.getByRole('button', { name: 'Spil kapitlet igen' })).toBeInTheDocument();
+    expect(container.querySelectorAll('.rs-end-more button')).toHaveLength(1);
   });
 
   it('ends the second chapter with the silver dog as a friend and the gold dog still to come', async () => {

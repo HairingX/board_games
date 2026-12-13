@@ -101,7 +101,7 @@ export const copperChapter: Chapter = {
       y: 214,
       next: ['kiste'],
     },
-    kiste: { kind: 'chest', x: 22, y: 176, next: ['kræmmer'] },
+    kiste: { kind: 'chest', x: 22, y: 164, next: ['kræmmer'] },
     kræmmer: { kind: 'pedlar', x: 72, y: 172, next: ['svampe', 'hulvej'] },
     hulvej: {
       kind: 'unknown',

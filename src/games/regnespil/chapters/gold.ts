@@ -1,5 +1,6 @@
 import { chute } from '../deep';
-import { filmSheets, goldEpilogue, goldPrologue, slidBack, tinderboxArt } from '../film';
+import { goldEpilogue, goldPrologue, slidBack } from '../film';
+import tinderbox from '../drawn/tinderbox-still.png';
 import { music } from '../sounds';
 import type { Chapter } from './chapter';
 
@@ -28,7 +29,7 @@ export const goldChapter: Chapter = {
   found: { port: [chute(146, 262)], dyb: [chute(146, 90)] },
   closing: 'slab',
   // The tinderbox, the films' box with its flame, as it waits in the chapter after.
-  teaser: { picture: filmSheets.tinderbox, ...tinderboxArt, frame: 0 },
+  teaser: { picture: tinderbox },
   steps: {
     trappe: { kind: 'fight', foe: 'mouse', toughness: 1, x: 72, y: 388, next: ['søjler'] },
     søjler: {
@@ -40,7 +41,7 @@ export const goldChapter: Chapter = {
       next: ['buen', 'statuer', 'port'],
     },
     statuer: { kind: 'fight', foe: 'woodlouse', toughness: 2, x: 22, y: 330, next: ['kiste'] },
-    kiste: { kind: 'chest', x: 22, y: 292, next: ['gløder'] },
+    kiste: { kind: 'chest', x: 22, y: 280, next: ['gløder'] },
     port: {
       kind: 'unknown',
       foes: ['mouse', 'woodlouse'],
@@ -97,7 +98,7 @@ export const goldChapter: Chapter = {
       y: 154,
       next: ['flodkiste'],
     },
-    flodkiste: { kind: 'chest', x: 22, y: 116, next: ['mønter'] },
+    flodkiste: { kind: 'chest', x: 22, y: 104, next: ['mønter'] },
     dyb: {
       kind: 'unknown',
       foes: ['miner', 'axolot'],

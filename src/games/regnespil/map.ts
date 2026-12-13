@@ -49,12 +49,13 @@ const cut = (x: number, y: number, width: number, height: number): Cut => ({ x, 
 const at = (sheet: string, part: Cut, x: number, y: number): Thing => ({ sheet, cut: part, x, y });
 
 /**
- * The blue crystals of the nature tiles: a little one marking a monster that leaves a crystal,
- * and the rock it leaves; blue, as no gem is, so neither says which crystal it will be, and
- * only these, so the maps' crystals about the roads are orange and pink.
+ * The rock of blue crystals a monster leaves, from the nature tiles: large where it is cracked
+ * open, and small in the balloon marking the monster on the map, the same rock, so it reads as
+ * what the monster leaves and never as a plant; blue, as no gem is, so neither says which
+ * crystal it will be, and only these, so the maps' crystals about the roads are orange and pink.
  */
 export const crystalCuts = {
-  mark: natureCuts.crystalBlue,
+  mark: cut(64, 240, 16, 16),
   rock: natureCuts.blueCrystalRock,
 } as const;
 
@@ -271,7 +272,7 @@ const beckoning = 1.1;
  * there, in the middle, as large as it is drawn.
  */
 export function markOver(step: Step): { x: number; y: number } {
-  if (step.kind === 'rest') return { x: step.x + 8, y: step.y - 6 };
+  if (step.kind === 'rest') return { x: step.x + 8, y: step.y - 4 };
   if (isPeaceful(step) || step.kind === 'unknown') return { x: step.x + 8, y: step.y };
   const size = tokens[step.foe][isTough(step) ? 'tough' : 'calm'].size ?? 1;
   return { x: step.x + 8, y: step.y + 16 - 16 * size };
@@ -318,6 +319,7 @@ function atStep(
   step: Step,
   done: boolean,
   next: boolean,
+  met?: number,
 ): { things: Thing[]; figures: Figure[]; effects: Effect[] } {
   const place = { x: step.x, y: step.y };
   if (step.kind === 'unknown') return { things: [], figures: [], effects: [unknownSign(step)] };
@@ -403,11 +405,26 @@ function atStep(
         doing: 'bouncing',
         ...token,
         ...(next ? { acts: [{ kind: 'cheer', at: 0, repeat: beckoning }] } : {}),
+        // Met, it hops up cross at the heroes come to fight it.
+        ...(met === undefined
+          ? {}
+          : { acts: [{ kind: 'cheer', at: met }], sign: { sheet: 'angry', at: met } }),
       },
     ],
     effects: [],
   };
 }
+
+/**
+ * The heroes and a monster meeting where they walked to, from the moment `at`: the monster hops
+ * up cross and the heroes, a moment later, brace with a "!" and a hop, before its fight begins.
+ */
+export interface Meeting {
+  at: number;
+}
+
+/** How long after the monster hops up the heroes brace, in seconds. */
+const bracing = 0.3;
 
 /**
  * The map as it stands on the journey: each step as it is, and the heroes at their
@@ -421,6 +438,7 @@ export function mapScene(
   walk?: Walk,
   chapter: Chapter = chapterOf(journey),
   pets: readonly (Pet | undefined)[] = [],
+  meeting?: Meeting,
 ): Scene {
   const land = lands[chapter.land].map;
   const next = ahead(journey, chapter);
@@ -430,6 +448,7 @@ export function mapScene(
       stepAt(journey, id, chapter),
       journey.done.includes(id),
       walk === undefined && next.includes(id),
+      meeting && walk?.to === id ? meeting.at : undefined,
     ),
   );
   // What is seen at the end of each stretch found.
@@ -496,12 +515,17 @@ export function mapScene(
           const lead = heroesAt(step);
           return { x: lead.x + offset.x, y: lead.y + offset.y };
         };
+        const brace = meeting && meeting.at + bracing + index * 0.1;
         return {
           sheet: hero,
           ...place(there),
           facing: 'up',
           doing: 'standing',
-          acts: from(place),
+          acts: [
+            ...from(place),
+            ...(brace === undefined ? [] : [{ kind: 'cheer' as const, at: brace }]),
+          ],
+          ...(brace === undefined ? {} : { sign: { sheet: 'alert', at: brace } }),
         };
       }),
     ],

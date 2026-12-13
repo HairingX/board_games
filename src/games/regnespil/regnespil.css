@@ -1813,8 +1813,9 @@
 }
 
 /*
- * The chest: big, in the middle, bouncing until it is tapped open; open, it stands smaller, at
- * the pack's own size, so the choices and the button that takes one fit a low phone.
+ * The chest: big, in the middle of the whole screen, bouncing until it is tapped open; open, it
+ * stands small, at twice the pack's size, so the choices and the button that takes one fit a
+ * low phone.
  */
 .rs-chest-stage {
   position: relative;
@@ -1830,21 +1831,21 @@
  * chest or rock is drawn (--chest-w, --chest-h).
  */
 .rs-chest-stage {
-  --chest-w: 128px;
-  --chest-h: 112px;
+  --chest-w: 160px;
+  --chest-h: 140px;
 }
 
 .rs-chest-stage:has(.rs-rock-box) {
-  --chest-h: 100px;
+  --chest-h: 125px;
 }
 
 .rs-chest-stage:has([data-open='true']) {
-  --chest-w: 64px;
-  --chest-h: 56px;
+  --chest-w: 32px;
+  --chest-h: 28px;
 }
 
 .rs-chest-stage:has(.rs-rock-box[data-open='true']) {
-  --chest-h: 50px;
+  --chest-h: 25px;
 }
 
 .rs-chest-ground {
@@ -1869,33 +1870,33 @@
 
 .rs-chest-box {
   grid-area: 1 / 1;
-  width: 128px;
-  height: 112px;
+  width: 160px;
+  height: 140px;
   padding: 0;
   cursor: pointer;
   background-color: transparent;
   background-position: 0 0;
-  background-size: 256px 112px;
+  background-size: 320px 140px;
   border: 0;
   image-rendering: pixelated;
   animation: rs-beckon-chest var(--duration-beckon) ease-in-out infinite alternate;
 }
 
 .rs-chest-box[data-open='true'] {
-  width: 64px;
-  height: 56px;
+  width: 32px;
+  height: 28px;
   cursor: default;
-  background-position: -64px 0;
-  background-size: 128px 56px;
+  background-position: -32px 0;
+  background-size: 64px 28px;
   animation: none;
 }
 
 /*
  * The crystal rock a beaten monster leaves, cut from the nature tiles (384 by 336 pixels) where
- * --rock-x and --rock-y say, four times its size until it is cracked open, then twice.
+ * --rock-x and --rock-y say, five times its size until it is cracked open, then its own.
  */
 .rs-rock-box {
-  --rock-scale: 4;
+  --rock-scale: 5;
 
   width: calc(32px * var(--rock-scale));
   height: calc(32px * var(--rock-scale));
@@ -1905,7 +1906,7 @@
 }
 
 .rs-rock-box[data-open='true'] {
-  --rock-scale: 2;
+  --rock-scale: 1;
 
   width: calc(32px * var(--rock-scale));
   height: calc(32px * var(--rock-scale));
@@ -1948,10 +1949,11 @@
 
 /*
  * The one chooser (ChooseOne.tsx): the chooser's face and what is chosen on top, the choices a
- * column of full-width rows rising one after another (the picture, its name, what it does as
- * pictures, and one line), the one picked ringed in white with a tick, the others faded; the
- * rows scroll where the phone is low, and the big button's place is kept at the foot before one
- * is picked, so nothing moves as it comes.
+ * column of full-width rows rising one after another (the picture large, then what it does as
+ * large pictures, so a child reads it first, then its name and one line for a grown-up), the
+ * one picked ringed in white with a tick, the others faded; the rows scroll where the phone is
+ * low, and the big button's place is kept at the foot before one is picked, so nothing moves as
+ * it comes.
  */
 .rs-choose {
   display: flex;
@@ -2011,7 +2013,6 @@
 }
 
 .rs-choices {
-  container: choices / inline-size;
   display: grid;
   flex: 0 1 auto;
   gap: var(--space-2);
@@ -2038,11 +2039,12 @@
   position: relative;
   display: grid;
   grid-template-areas:
-    'picture name shows'
-    'picture line line';
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  gap: var(--space-1) var(--space-3);
-  align-items: center;
+    'look name'
+    'look line';
+  grid-template-rows: auto 1fr;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0 var(--space-3);
+  align-items: start;
   width: 100%;
   min-height: var(--touch-lg);
   padding: var(--space-2) var(--space-3);
@@ -2059,15 +2061,6 @@
     transform var(--duration-press) var(--ease-spring);
 }
 
-/* On a narrow phone the name has the row's whole width, what it does as pictures beside its line. */
-@container choices (width < 330px) {
-  .rs-choice {
-    grid-template-areas:
-      'picture name name'
-      'picture line shows';
-  }
-}
-
 .rs-choice:active:not(:disabled) {
   transform: scale(var(--press-scale));
 }
@@ -2080,10 +2073,21 @@
   opacity: 0.45;
 }
 
+/* The picture, large, with what it does as pictures under it. */
+.rs-choice-look {
+  display: flex;
+  flex-direction: column;
+  grid-area: look;
+  gap: var(--space-1);
+  align-items: center;
+  align-self: center;
+}
+
 .rs-choice-picture {
   grid-area: picture;
   width: 48px;
   height: 48px;
+  object-fit: contain;
   image-rendering: pixelated;
 }
 
@@ -2098,13 +2102,15 @@
   grid-area: shows;
   gap: 2px;
   align-items: center;
-  min-height: 32px;
-  font-weight: 700;
+  min-height: 28px;
+  font-size: var(--pixel-text-button);
+  font-weight: 800;
+  white-space: nowrap;
 }
 
 .rs-choice-shows img {
-  width: 24px;
-  height: 24px;
+  width: 28px;
+  height: 28px;
   object-fit: contain;
   image-rendering: pixelated;
 }
@@ -2117,9 +2123,23 @@
   grid-area: line;
 }
 
-/* Rows of crystals already in the belt: the picture, the name and the pictures alone. */
+/* Rows of crystals already in the belt: the picture, the name and the pictures under it alone. */
 .rs-choose[data-compact='true'] .rs-choice {
-  grid-template-areas: 'picture name shows';
+  grid-template-areas:
+    'picture name'
+    'picture shows';
+  grid-template-rows: auto auto;
+  align-items: center;
+  padding-block: var(--space-1);
+}
+
+.rs-choose[data-compact='true'] .rs-choice-look {
+  display: contents;
+}
+
+.rs-choose[data-compact='true'] .rs-choice-picture {
+  width: 40px;
+  height: 40px;
 }
 
 .rs-choose[data-compact='true'] .rs-choice-line {
@@ -2138,7 +2158,11 @@
   visibility: visible;
 }
 
-/* The chapter's end: their friend the dog, what was done, and the chapter to play again. */
+/*
+ * The chapter's end: told in pictures first, the dog won over with a heart, an arrow, and what
+ * waits in the next chapter, large; then what was done in words, the treasure carried, and the
+ * ways on, each with its picture.
+ */
 .rs-end-panel {
   gap: var(--space-3);
   align-items: center;
@@ -2157,12 +2181,40 @@
   overflow-y: auto;
 }
 
+/* Room above for the heart, as the panel scrolls and would cut it off. */
+.rs-end-scene {
+  display: flex;
+  gap: var(--space-3);
+  align-items: center;
+  justify-content: center;
+  padding-top: var(--space-3);
+}
+
+.rs-end-won {
+  position: relative;
+}
+
 .rs-end-friend {
+  display: block;
   width: 96px;
   height: 96px;
   image-rendering: pixelated;
   border: 3px solid var(--pixel-ink);
   border-radius: var(--radius-sm);
+}
+
+/* The heart of a friend won, at the portrait's top corner, three times its size. */
+.rs-end-heart {
+  position: absolute;
+  top: -12px;
+  right: -16px;
+  width: 42px;
+  height: 36px;
+  image-rendering: pixelated;
+}
+
+.rs-end-to {
+  --pixel-icon-cell: 4px;
 }
 
 .rs-end-title {
@@ -2176,23 +2228,20 @@
   font-size: var(--pixel-text-label);
 }
 
-.rs-end-found {
-  font-size: var(--pixel-text-label);
-}
-
 .rs-end-treasures {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-3);
   justify-content: center;
-  margin: 0 0 var(--space-3);
+  margin: 0;
   padding: 0;
   list-style: none;
 }
 
 .rs-end-treasures li {
-  display: grid;
-  justify-items: center;
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
   font-size: var(--pixel-text-label);
   font-weight: 700;
 }
@@ -2203,30 +2252,51 @@
   image-rendering: pixelated;
 }
 
-/* What waits in the next chapter, a dark shape with a lock until there is a chapter for it. */
+/*
+ * What waits in the next chapter, large, dimmed with its eyes lit; while there is no chapter for
+ * it yet, a dark shape with a lock on it.
+ */
 .rs-end-next {
-  display: flex;
-  gap: var(--space-2);
-  align-items: center;
-  margin: 0 0 var(--space-3);
+  position: relative;
+  display: grid;
+  place-items: center;
+  margin: 0;
 }
 
 .rs-end-next-dog {
+  grid-area: 1 / 1;
   image-rendering: pixelated;
+}
+
+.rs-end-next[data-open='false'] .rs-end-next-dog {
   filter: brightness(0.15);
 }
 
-/* The next chapter's dog, open to go on to: as it is, no dark shape. */
-.rs-end-next[data-open='true'] .rs-end-next-dog {
-  filter: none;
+/* Positioned, so it lies over the darkened picture, which its filter paints later. */
+.rs-end-lock {
+  --pixel-icon-cell: 4px;
+
+  position: relative;
+  grid-area: 1 / 1;
+  color: var(--pixel-text);
 }
 
-.rs-end-next figcaption {
-  font-size: 1.6rem;
+/* Home and the chapter again, side by side under the way on. */
+.rs-end-more {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  justify-content: center;
 }
 
-.rs-end-again {
-  margin-top: var(--space-2);
+.rs-end-more .rs-skip {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+}
+
+.rs-end-panel .rs-button .rs-icon {
+  --pixel-icon-cell: 3px;
 }
 
 /* The game's parts to try, folded away, for grown-ups. */
@@ -3140,6 +3210,14 @@ button.rs-shopper[aria-checked='true'] {
   container-type: size;
 }
 
+/*
+ * The players' lines at the end are as tall as they are, never cut by a room of no height of its
+ * own: the panel grows to hold them and the stage, fitted to its box, gives way.
+ */
+.rs-spark-room:has(> .rs-spark-lines) {
+  container-type: normal;
+}
+
 .rs-spark-who {
   display: flex;
   flex-direction: column;
@@ -3257,22 +3335,17 @@ button.rs-shopper[aria-checked='true'] {
   list-style: none;
 }
 
-/* A new best is stamped under the name, so the name keeps its room; without one it is centred. */
+/*
+ * One line a player, so four fit under the jar on a low phone: the face, the name (cut short
+ * before anything else), a new best stamped beside it, and the sparks as a star and a number.
+ */
 .rs-spark-line {
   display: grid;
-  grid-template-areas:
-    'face name count'
-    'face stamp count';
-  grid-template-columns: auto 1fr auto;
+  grid-template-areas: 'face name stamp count';
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
   column-gap: var(--space-3);
   align-items: center;
   min-height: var(--touch);
-}
-
-.rs-spark-line[data-stamped='false'] {
-  grid-template-areas:
-    'face name count'
-    'face name count';
 }
 
 .rs-spark-line .rs-spark-face {
@@ -3283,7 +3356,7 @@ button.rs-shopper[aria-checked='true'] {
 
 .rs-spark-line .rs-spark-stamp {
   grid-area: stamp;
-  justify-self: start;
+  justify-self: end;
   padding: 0 var(--space-2);
   border-width: 2px;
 }
@@ -3308,23 +3381,28 @@ button.rs-shopper[aria-checked='true'] {
   --unit: 1.5px;
 }
 
-/* The jar the players fill together, large in the tunnel, filling with this game's sparks. */
+/*
+ * The jar the players fill together, large in the tunnel, every spark in it seen: this game's
+ * fly in from the hero one after another; the jars filled before stand beside it, small. All in
+ * the stage's pixels, where `tunnel.ts` puts them.
+ */
 .rs-jar-place {
   position: absolute;
   inset: 0;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-  align-items: center;
-  justify-content: center;
 }
 
-.rs-jar {
-  --unit: calc(var(--px) * 4);
+.rs-jar,
+.rs-jar-shelf,
+.rs-jar-more,
+.rs-jar-spark,
+.rs-jar-together {
+  position: absolute;
+}
 
-  position: relative;
-  width: calc(var(--unit) * 9);
-  height: calc(var(--unit) * 11);
+.rs-jar-glass,
+.rs-jar-shelf,
+.rs-jar-spark {
+  image-rendering: pixelated;
 }
 
 .rs-jar-glass {
@@ -3332,38 +3410,47 @@ button.rs-shopper[aria-checked='true'] {
   inset: 0;
   width: 100%;
   height: 100%;
-  image-rendering: pixelated;
 }
 
-.rs-jar-fill {
-  position: absolute;
-  bottom: calc(var(--unit) * 2);
-  left: calc(var(--unit) * 2);
-  width: calc(var(--unit) * 5);
-  height: calc(var(--unit) * 5 * var(--after));
-  background: var(--pixel-gold);
+.rs-jar-spark {
+  width: calc(var(--px) * 5);
+  height: calc(var(--px) * 5);
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .rs-jar-fill {
-    animation: rs-jar-fill var(--duration-fill) ease-out both;
+  .rs-jar-spark[data-fresh='true'] {
+    animation: rs-spark-fly var(--duration-spark-fly) ease-in var(--delay) backwards;
   }
 }
 
-@keyframes rs-jar-fill {
+@keyframes rs-spark-fly {
   from {
-    height: calc(var(--unit) * 5 * var(--before));
+    translate: var(--from-x) var(--from-y);
+    scale: 2;
   }
+
+  55% {
+    translate: var(--mouth-x) var(--mouth-y);
+    scale: 1.5;
+  }
+}
+
+.rs-jar-more {
+  font-size: var(--pixel-text-label);
+  font-weight: 800;
 }
 
 .rs-jar-together {
+  left: 50%;
   display: flex;
+  translate: -50% 0;
   gap: var(--space-2);
   align-items: center;
   margin: 0;
   padding: var(--space-1) var(--space-3);
-  font-size: 1.6rem;
+  font-size: var(--pixel-text-button);
   font-weight: 800;
+  white-space: nowrap;
   background: var(--pixel-plate);
   border-radius: var(--radius-sm);
 }

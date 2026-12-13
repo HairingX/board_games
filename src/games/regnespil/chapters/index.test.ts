@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { dogs } from '../companions';
-import { filmLength } from '../film';
+import { dimDogs, filmLength } from '../film';
 import type { Step } from '../journey';
 import { lands, sceneries } from '../lands';
 import { monsters } from '../monsters';
@@ -135,19 +135,16 @@ describe('every chapter', () => {
 
       it('shows what waits in the chapter after it', () => {
         expect(chapter.teaser.picture).toBeTruthy();
-        expect(chapter.teaser.frame).toBeLessThan(chapter.teaser.frames);
       });
     });
   }
 });
 
 describe('a dog waiting in the chapter after', () => {
-  it('is its first frame, at its own size', () => {
-    const dog = dogs.silver;
-    expect(dogTeaser(dog)).toMatchObject({
-      width: dog.big.width,
-      frames: dog.big.frames,
-      frame: 0,
-    });
+  it('is dimmed with its eyes lit, as the films show the dogs still to come', () => {
+    for (const dog of Object.values(dogs)) {
+      expect(dogTeaser(dog)).toEqual({ picture: dimDogs[dog.id] });
+      expect(dimDogs[dog.id]).toBeTruthy();
+    }
   });
 });
