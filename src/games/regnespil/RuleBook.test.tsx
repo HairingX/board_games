@@ -71,10 +71,18 @@ describe('the rule book', () => {
     vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockImplementation(() => 300);
     vi.spyOn(HTMLElement.prototype, 'scrollHeight', 'get').mockImplementation(() => 500);
     vi.spyOn(HTMLElement.prototype, 'scrollTop', 'get').mockImplementation(() => top);
+    // The cards' lines of words reach past the foot: the page is cut above them, never through.
+    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (
+      this: HTMLElement,
+    ) {
+      const line = this.matches('.rs-card-words p');
+      return { top: line ? 290 : 0, bottom: line ? 320 : 0 } as DOMRect;
+    });
     render(<Bar book={{ reach: everywhere }} />);
     fireEvent.click(screen.getByRole('button', { name: 'Sådan spiller I' }));
     const page = screen.getByRole('tabpanel');
     expect(page).toHaveAttribute('data-more', 'true');
+    expect(page.style.getPropertyValue('--cut')).toBe('290px');
     expect(page.parentElement?.querySelector('.rs-more')).toBeInTheDocument();
     top = 200;
     fireEvent.scroll(page);

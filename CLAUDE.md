@@ -1594,9 +1594,11 @@ game builds on them, and everything must stay smooth on a phone.
     its pictures twice their size on a band across its top (`--pixel-card-zoom`), its words
     under them, saving up shown as coins piling, one, two and three, each with its count as
     the shop writes a price, the page's foot fading with an
-    arrowhead while more lies below, as the chooser's rows, the fade only ever between two
-    cards or two whole lines, never across a picture or a line of words (`useWholeCut` in
-    `src/ui/`), so a card cut there never shows as a strip, and the way back at the thumb with the screen's picture ("Tilbage til kampen"). It shows only what the party has reached
+    arrowhead while more lies below, as the chooser's rows, fading through the next card's
+    picture so it shows as coming, never leaving an empty gap where a card was left out, and
+    never across a line of words: a paragraph reaching into the fade is cut under its last whole
+    line, and a card beginning in the fade is left out (`useWholeCut` in `src/ui/`), so a card
+    cut there never shows as a strip, and the way back at the thumb with the screen's picture ("Tilbage til kampen"). It shows only what the party has reached
     (`reachOf` the journey: the chapter, and whether the copper dog is won), "Flere regler
     kommer, når I når længere" where more waits. The back gesture and Escape close it (it puts
     an entry in the history), a reload closes it, and focus goes back to "?".

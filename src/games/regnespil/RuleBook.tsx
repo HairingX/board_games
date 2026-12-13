@@ -11,7 +11,7 @@ import {
 import { useMessages } from '../../i18n/I18n';
 import { common } from '../../ui/text';
 import { useMoreBelow } from '../../ui/useMoreBelow';
-import { useWholeCut } from '../../ui/useWholeCut';
+import { useWholeCut, type WholeParts } from '../../ui/useWholeCut';
 import { difficultyPictures } from './art';
 import type { Difficulty } from './difficulty';
 import { ArtView } from './ArtView';
@@ -272,11 +272,17 @@ interface BookProps {
 }
 
 /**
- * The parts of the book's page it may be cut off below as it scrolls, each whole: a card, its
- * pictures, its heading and each of its lines' paragraphs, the page's heading and its last word.
+ * The parts of the book's page it may be cut off below as it scrolls, each whole (a card, its
+ * pictures, its heading and each of its lines' paragraphs, the page's heading and its last
+ * word); the lines never cut through; and the cards and pictures, which may fade at the foot.
  */
-const wholeParts =
-  '.rs-card, .rs-card-pictures, .rs-card-words h3, .rs-card-words p, .rs-book-heading, .rs-book-more';
+const wholeParts: WholeParts = {
+  breaks:
+    '.rs-card, .rs-card-pictures, .rs-card-words h3, .rs-card-words p, .rs-book-heading, .rs-book-more',
+  lines: '.rs-card-words h3, .rs-card-words p, .rs-book-heading, .rs-book-more',
+  fades: '.rs-card, .rs-card-pictures',
+  fade: '--pixel-more-fade',
+};
 
 /**
  * The rule book, opened by "?" over the game (`docs/regnespil-help-design.md`, section 4): its
@@ -309,7 +315,7 @@ export function RuleBook({
   /** The page as it scrolls, its foot fading with an arrowhead while more of it lies below. */
   const [pageBox, setPageBox] = useState<HTMLDivElement | null>(null);
   const below = useMoreBelow(pageBox);
-  /** Where the page's foot fades, between whole cards, pictures or lines, never through one. */
+  /** Where the page's foot is cut, never through a line of words, and never leaving a gap. */
   const cut = useWholeCut(pageBox, wholeParts);
 
   // Shown as a modal over the game, its focus on the section's heading; opening notes one step

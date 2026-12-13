@@ -3097,9 +3097,10 @@ button.rs-shopper[aria-checked='true'] {
 }
 
 /*
- * The rule book's page fades only below the last card, picture or paragraph wholly in sight
- * (`--cut`, `useWholeCut`), in the gap under it, so no line of words is ever cut through; what
- * lies under it comes into sight whole as the page scrolls.
+ * The rule book's page fades at its foot through a picture as any list does, so the next card
+ * shows as coming; where a line of words would be cut or faded, it is cut under the last whole
+ * part above it instead (`--cut`, `useWholeCut`), and what lies under it comes into sight whole
+ * as the page scrolls.
  */
 .rs-book-page[data-more='true'] {
   mask-image: linear-gradient(
