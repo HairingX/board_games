@@ -121,14 +121,23 @@ export function DiceTable({
     // The chosen set always has its chip.
     const row = chips.current as HTMLUListElement;
     const chip = row.querySelector('[aria-checked="true"]') as HTMLElement;
-    const items = [...row.children];
-    const left = row.getBoundingClientRect().left - row.scrollLeft;
-    const spans = items.map((item) => {
-      const box = item.getBoundingClientRect();
-      return { start: box.left - left, end: box.right - left };
-    });
-    const chosen = items.indexOf(chip.closest('li') as HTMLLIElement);
-    row.scrollLeft = chipsFrom(spans, chosen, row.clientWidth - chipsFade);
+    const place = () => {
+      const items = [...row.children];
+      const left = row.getBoundingClientRect().left - row.scrollLeft;
+      const spans = items.map((item) => {
+        const box = item.getBoundingClientRect();
+        return { start: box.left - left, end: box.right - left };
+      });
+      const chosen = items.indexOf(chip.closest('li') as HTMLLIElement);
+      row.scrollLeft = chipsFrom(spans, chosen, row.clientWidth - chipsFade);
+    };
+    place();
+    // The chips take their widths as the fonts come in: placed again as the chosen one does.
+    const observer = new ResizeObserver(place);
+    observer.observe(chip);
+    return () => {
+      observer.disconnect();
+    };
   }, [chosenId]);
   const closeSheet = useCallback(() => {
     setSheet(null);
