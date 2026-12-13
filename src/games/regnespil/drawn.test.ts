@@ -282,7 +282,7 @@ describe('what the fight shows of our own', () => {
     expect(
       Math.min(...ring) - lightOf('src/games/regnespil/drawn/wheel.png'),
     ).toBeGreaterThanOrEqual(50);
-    // The balloon's stick is the twig, its leaf and all, on the balloon's pale paper.
+    // The balloon's stick is the twig drawn small, in its own colours, on the balloon's pale paper.
     const wants = pixelsOf('src/games/regnespil/drawn/want-stick.png');
     const colours = (data: Uint8Array | Uint8ClampedArray) => {
       const seen = new Set<string>();

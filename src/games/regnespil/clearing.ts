@@ -1924,7 +1924,7 @@ export const stickGlint = (at: number, turned = 0): Effect => {
 };
 
 /**
- * The silver dog's stick, one picture wherever it is seen: our own twig with a leaf
+ * The silver dog's stick, one picture wherever it is seen: our own knobbly forked twig
  * (`drawn/twig.png`), in the dog's balloon (`drawn/want-stick.png`), stuck in the wheel, and
  * flying free; stuck in the wheel's dark wood it is ringed in pale light (`drawn/twig-lit.png`),
  * so a child sees it there.

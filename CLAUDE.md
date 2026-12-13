@@ -989,7 +989,7 @@ game builds on them, and everything must stay smooth on a phone.
   (`goo-dome.png`), never the hero's shield; in the silver dog's fight our own mill wheel (`drawn/wheel.png`, from the
   pack's mill) stands in its pool before the dog, clear of the hero and the friend dog
   (`wheelAt`), seen from the side so it reads as a wheel, water pouring onto it, the stick
-  wedged in its spokes. The stick is one picture wherever it is seen, our own twig with a leaf
+  wedged in its spokes. The stick is one picture wherever it is seen, our own knobbly forked twig
   (`drawn/twig.png`, `twigLook`), as a pale stick read as a pencil or a candle: in the dog's
   balloon (`drawn/want-stick.png`, as the berry's is `drawn/want-berry.png`), flying free, and
   stuck in the wheel ringed in pale light (`drawn/twig-lit.png`), so it stands out against the
