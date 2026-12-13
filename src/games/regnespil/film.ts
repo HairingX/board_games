@@ -1752,7 +1752,7 @@ const roadAt = (sheet: 'roadForest' | 'roadCave' | 'roadHalls'): Effect => ({
  * over it.
  */
 const atFork = { x: 62, y: 104 };
-const forkRows = { apart: 18, down: 18, aside: 4 } as const;
+const forkRows = { apart: 18, down: 22, aside: 4 } as const;
 const forkSpots = (count: number): readonly Spot[] =>
   Array.from({ length: count }, (_, index) =>
     plus(
@@ -1761,7 +1761,7 @@ const forkSpots = (count: number): readonly Spot[] =>
       Math.floor(index / 2) * forkRows.down,
     ),
   );
-const forkDog = plus(atFork, 14, 20);
+const forkDog = plus(atFork, 14, forkRows.down);
 
 /**
  * The fork itself, kept in every frame back at it, one hero or four: where the road the heroes
@@ -1921,14 +1921,14 @@ const backAtFork = (land: ForkLand, fork: Fork, tells: Telling): Shot => ({
 
 /**
  * The treasure kept, back at the fork: the open chest the first hero held, set down once they
- * are back (`backAgainAt.down`) and standing on the ground beside them, just past their dog, its
- * foot on the dog's, at the size it was carried, so it is plainly the same chest, never one that
- * jumps to twice its size as it lands: the treasure safe, never floating at head height or
- * flying off to the frame's far edge.
+ * are back (`backAgainAt.down`) on the ground at their side, right under where they held it, on
+ * the side of the way shut, at the size it was carried, so it is plainly the same chest lowered
+ * from their hands, never one that flies off by itself to beside the dog: the treasure safe,
+ * never floating at head height or jumping to the frame's far edge.
  */
 const chestLook = { width: keptChest.width, height: keptChest.height } as const;
 /** Where the chest set down stands: its top left. */
-const chestDown = plus(forkDog, dogs.copper.big.width + 1, tile - chestLook.height);
+const chestDown = plus(atFork, tile - 2, tile - chestLook.height);
 const chestDownBox: Box = { ...chestDown, ...chestLook };
 const chestSetDown = (at: number): Effect => {
   const hand = plus(atFork, keptChest.x, keptChest.y);
@@ -1940,7 +1940,7 @@ const chestSetDown = (at: number): Effect => {
     ...hand,
     at,
     lasts: Number.POSITIVE_INFINITY,
-    arc: { dx: chestDown.x - hand.x, dy: chestDown.y - hand.y, height: 10, seconds: 0.5 },
+    arc: { dx: chestDown.x - hand.x, dy: chestDown.y - hand.y, height: 2, seconds: 0.4 },
     // Behind all that stands, so it never hides a face as it goes over those behind.
     foot: 0,
   };
@@ -1994,8 +1994,8 @@ export const falling = {
   creak: 1.2,
   look: 2.7,
   roll: 3,
-  tips: 3.4,
-  falls: 3.4 + motionTokens.film.least.fall + 0.1,
+  tips: 3.7,
+  falls: 3.7 + motionTokens.film.least.fall + 0.1,
   dizzy: 5.5,
   seconds: 6.5,
 } as const;
@@ -2018,7 +2018,7 @@ const rolledRow = {
   apart: 15,
   down: 18,
   seconds: motionTokens.film.least.roll + 0.2,
-  after: 0.06,
+  after: 0.12,
 } as const;
 
 /**
@@ -2794,6 +2794,8 @@ export const caveEpilogue: readonly Shot[] = [
           ...hops(index, at + 5.4),
         ],
         everyone(['bold', at + 0.2]),
+        // A step lower than at the first hero's feet, so their throw never lunges into it.
+        { y: palOf(silverHallAt).y + 3 },
       );
       const dog = silver(
         {
@@ -3595,18 +3597,34 @@ export const lever = { sniff: 1.6, press: 3, open: 3.2, slide: 4.1, apart: 0.12 
  */
 const opening = { steps: 2, step: 0.22 } as const;
 
-/** Where the lever lies in the old halls' floor: a red plate, just in front of the dog. */
-/** Where the heroes stand in the old halls with the treasure they found, before the lever. */
-/** Near the hall's back wall, so its pillars and banners are in sight: an old hall, never a bare floor. */
+/**
+ * Where the heroes stand in the old halls with the treasure they found, before the lever: near
+ * the hall's back wall, so its pillars and banners are in sight, an old hall, never a bare floor.
+ */
 const foundAt = { x: 52, y: 56 };
+/** Where the lever lies in the old halls' floor: a red plate, a step aside from the heroes. */
 const leverAt = plus(palOf(foundAt), 18, 4);
+/**
+ * Where the dog comes to stand, its front paws plainly on the plate, the rest of the plate seen
+ * past them; aside from the heroes, so with four it never stands in a heap among them.
+ */
+const onLever = plus(leverAt, -8, -6);
 
 /** The lever's plate, raised until the dog steps on it at `at`, then pressed, for good. */
 const leverPlate = (at: number): readonly Effect[] =>
   [
     { from: { x: 0, y: 16 }, at: 0, lasts: at },
     { from: { x: 16, y: 16 }, at, lasts: Number.POSITIVE_INFINITY },
-  ].map((plate) => ({ sheet: 'dungeon', width: 16, height: 16, frames: 1, ...leverAt, ...plate }));
+  ].map((plate) => ({
+    sheet: 'dungeon',
+    width: 16,
+    height: 16,
+    frames: 1,
+    ...leverAt,
+    ...plate,
+    // Set in the floor: whoever steps on it is drawn over it.
+    foot: 0,
+  }));
 
 /**
  * A pit opening in the stone floor under a place, gently, from `at`, for good: ours
@@ -3691,7 +3709,7 @@ const slabBox: Box = {
 };
 
 /** When the slab slides across, once every hero is out of the slide and clear of its mouth. */
-const slabSlides = 3;
+const slabSlides = 3.2;
 
 /**
  * How they come up out of the slide: the hero whose place is furthest from it already rising as
@@ -3701,7 +3719,17 @@ const slabSlides = 3;
  * rising is hidden behind another; each walking to their place (`walk` seconds), and each a
  * little nearer than the one before (`nearer`).
  */
-const chuteOut = { first: -0.2, apart: 0.5, nearer: 3, walk: 0.6 } as const;
+const chuteOut = { first: -0.2, apart: 0.7, nearer: 3, walk: 0.6, pace: 70 } as const;
+
+/**
+ * Where the `order`th to come up rises at the slide's mouth, and how long they then walk to
+ * `spot`: at a walking pace (`pace` pixels a second), never in a jump across the fork.
+ */
+const risesAt = (order: number) => plus(chuteMouth, 0, order * chuteOut.nearer);
+const walkFrom = (spot: Spot, order: number) => {
+  const from = risesAt(order);
+  return Math.max(chuteOut.walk, Math.hypot(from.x - spot.x, from.y - spot.y) / chuteOut.pace);
+};
 
 /** The old halls at the fork: their flagstones, the road, in the halls' light. */
 const hallsFork: ForkLand = {
@@ -3718,21 +3746,23 @@ const hallsFork: ForkLand = {
   closed: slabBox,
   arrive: (at, spot, index, _corner, count) => {
     const order = index === count ? count : count - 1 - index;
+    const from = risesAt(order);
     return [
       {
         kind: 'emerge',
         at: at + chuteOut.first + order * chuteOut.apart,
-        from: {
-          x: chuteMouth.x - spot.x,
-          y: chuteMouth.y + order * chuteOut.nearer - spot.y,
-        },
-        lasts: chuteOut.walk,
+        from: { x: from.x - spot.x, y: from.y - spot.y },
+        lasts: walkFrom(spot, order),
       },
     ];
   },
   sound: { sound: 'bump', after: 0.3 },
+  // The first hero, holding the treasure, comes up last of the heroes and walks to the front.
   settled: (count) =>
-    chuteOut.first + (count - 1) * chuteOut.apart + motionTokens.act.emerge.up + chuteOut.walk,
+    chuteOut.first +
+    (count - 1) * chuteOut.apart +
+    motionTokens.act.emerge.up +
+    walkFrom(atFork, count - 1),
 };
 
 /**
@@ -3764,10 +3794,11 @@ export const slidBack = (fork: Fork): readonly Shot[] => [
           ],
           foundSigns(['giggle', at + lever.press]),
         ),
-        pal(foundAt, {
+        palAt(onLever, {
           acts: [
-            // Sniffing its slow way to the lever from the first moment, never seen at it first.
-            { kind: 'step', at, from: { x: -12, y: 0 }, lasts: lever.sniff + 1.2 },
+            // Sniffing its slow way to the lever from the first moment, never seen at it first,
+            // from beside the first hero, clear of the others.
+            { kind: 'step', at, from: { x: 4, y: -10 }, lasts: lever.sniff + 1.2 },
             { kind: 'dive', at: at + lever.slide + 0.4, to: { x: 0, y: 0 } },
           ],
         }),
@@ -3778,7 +3809,7 @@ export const slidBack = (fork: Fork): readonly Shot[] => [
         [
           glint(heldAt(foundAt), at + found.glad),
           ...leverPlate(at + lever.press),
-          ...[...spots, palOf(foundAt)].flatMap((spot) => pitOpening(spot, at + lever.open)),
+          ...[...spots, onLever].flatMap((spot) => pitOpening(spot, at + lever.open)),
         ],
         // With room over the heroes for their leap into the pits.
         // The lever, the leap, and every pit whole, so none is cut at the frame's foot.
@@ -3787,7 +3818,7 @@ export const slidBack = (fork: Fork): readonly Shot[] => [
             { ...hallWall, x: foundAt.x },
             { ...leverAt, ...size(tile, tile) },
             leapOver(foundAt),
-            ...[...spots, palOf(foundAt)].map((spot) => {
+            ...[...spots, onLever].map((spot) => {
               const { x, y } = pitUnder(spot, 0);
               return { x, y, ...pitLook };
             }),

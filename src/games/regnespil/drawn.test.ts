@@ -120,10 +120,11 @@ describe('the dogs still to come', () => {
     }
   });
 
-  it('wear their coat as plainly darker than their white as the copper dog does, ears darker still', () => {
-    // A pale grey coat on white read as a seal or a ghost, and yellow on cream as a lion: the
-    // coat, where the copper dog is orange, as much darker than the muzzle and chest as the
-    // copper dog's, so the ears, back and tail read as a dog's; the ears darker than the coat.
+  it('read as dogs in their own colours: gold on cream, silver white with a dark ear and a collar', () => {
+    // A grey coat over a white belly read as a seal or a shark, however light or dark the grey:
+    // the silver dog is white, as a dog a child knows, with a dark floppy ear, its back and tail
+    // grey, and a red collar; the gold dog's coat plainly darker than its cream, as the copper
+    // dog's orange is than its white, so it reads as a beagle, never a lion.
     const pack = pixelsOf('assets/ninja-adventure/Actor/Animal/DogOrange/SpriteSheet.png');
     const light = (data: Uint8Array | Uint8ClampedArray, at: number) =>
       0.299 * (data[at] ?? 0) + 0.587 * (data[at + 1] ?? 0) + 0.114 * (data[at + 2] ?? 0);
@@ -138,26 +139,81 @@ describe('the dogs still to come', () => {
     const white = where(242, 234, 241);
     const mean = (data: Uint8Array | Uint8ClampedArray, places: readonly number[]) =>
       places.reduce((sum, at) => sum + light(data, at), 0) / places.length;
-    for (const sheet of ['dog-silver.png', 'dog-gold.png']) {
-      const { data, width } = pixelsOf(`src/games/regnespil/drawn/${sheet}`);
-      expect(mean(data, coat) / mean(data, white)).toBeLessThan(0.76);
-      const ears = coat.filter((at) => {
-        const x = (at / 4) % width;
-        const y = Math.floor(at / 4 / width);
-        return x % 18 >= 8 && x % 18 <= 9 && y >= 4 && y <= 9;
-      });
-      expect(ears.length).toBeGreaterThan(0);
-      for (const at of ears) expect(light(data, at)).toBeLessThan(mean(data, coat));
+    const column = (at: number) => (at / 4) % pack.width;
+    const row = (at: number) => Math.floor(at / 4 / pack.width);
+    const ear = (at: number) => column(at) % 18 >= 8 && column(at) % 18 <= 10 && row(at) <= 9;
+    const gold = pixelsOf('src/games/regnespil/drawn/dog-gold.png');
+    expect(mean(gold.data, coat) / mean(gold.data, white)).toBeLessThan(0.76);
+    const silver = pixelsOf('src/games/regnespil/drawn/dog-silver.png');
+    const ears = coat.filter(ear);
+    const head = coat.filter((at) => !ear(at) && row(at) <= 9);
+    expect(ears.length).toBeGreaterThan(8);
+    expect(head.length).toBeGreaterThan(4);
+    // The head white, the ear dark against it.
+    expect(mean(silver.data, head) / mean(silver.data, white)).toBeGreaterThan(0.9);
+    expect(mean(silver.data, ears) / mean(silver.data, head)).toBeLessThan(0.6);
+    // A red collar at the neck, in both frames.
+    const red = [...Array(silver.data.length / 4).keys()].filter((at) => {
+      const [r = 0, g = 0, b = 0] = silver.data.subarray(at * 4, at * 4 + 3);
+      return r > 150 && g < 80 && b < 80;
+    });
+    expect(red.length).toBeGreaterThanOrEqual(6);
+    expect(new Set(red.map((at) => Math.floor(at / silver.width)))).toEqual(new Set([10]));
+  });
+
+  it('are dimmed only a little from their own sprites, so ear, snout, tail and legs still read', () => {
+    // A dimmed dog is its own first frame, every pixel a little darker and cooler, the ink kept:
+    // dimmed far, the gold dog read as a lion or a T. rex and the silver as a shark. Each pair of
+    // neighbours that differ in the lit sprite, as an ear against the head or a leg against the
+    // belly, still differ in the shadow, so every feature that makes it a dog is kept.
+    const lit: Readonly<Record<string, string>> = {
+      'dog-copper-dim.png': 'assets/ninja-adventure/Actor/Animal/DogOrange/SpriteSheet.png',
+      'dog-silver-dim.png': 'src/games/regnespil/drawn/dog-silver.png',
+      'dog-gold-dim.png': 'src/games/regnespil/drawn/dog-gold.png',
+    };
+    const light = (data: Uint8Array, at: number) =>
+      0.299 * (data[at] ?? 0) + 0.587 * (data[at + 1] ?? 0) + 0.114 * (data[at + 2] ?? 0);
+    for (const [dim, from] of Object.entries(lit)) {
+      const shadow = pixelsOf(`src/games/regnespil/drawn/${dim}`);
+      const sprite = pixelsOf(from);
+      const at = (picture: typeof shadow, x: number, y: number) => (y * picture.width + x) * 4;
+      let kept = 0;
+      let features = 0;
+      for (let y = 0; y < shadow.height; y += 1) {
+        for (let x = 0; x < shadow.width; x += 1) {
+          const here = at(shadow, x, y);
+          const there = at(sprite, x, y);
+          // The same outline as the lit sprite, pixel for pixel.
+          expect((shadow.data[here + 3] ?? 0) > 0).toBe((sprite.data[there + 3] ?? 0) > 0);
+          if ((shadow.data[here + 3] ?? 0) === 0) continue;
+          const eye = shadow.data[here] === 255 && shadow.data[here + 1] === 225;
+          const ink = light(sprite.data, there) < 30;
+          if (eye || ink) continue;
+          // A little darker, never a dark shape: between 0.73 and 0.95 of its light.
+          const share = light(shadow.data, here) / light(sprite.data, there);
+          expect(share).toBeGreaterThan(0.73);
+          expect(share).toBeLessThan(0.95);
+          if (x + 1 < shadow.width && (shadow.data[here + 7] ?? 0) > 0) {
+            const step = Math.abs(light(sprite.data, there) - light(sprite.data, there + 4));
+            if (step > 12) {
+              features += 1;
+              if (Math.abs(light(shadow.data, here) - light(shadow.data, here + 4)) > 8) kept += 1;
+            }
+          }
+        }
+      }
+      expect(features).toBeGreaterThan(10);
+      expect(kept).toBe(features);
     }
   });
 
-  it('are dogs in the shadow, inked as the copper dog is, their coat dimmed towards their metal', () => {
+  it('are dogs in the shadow, inked as the copper dog is, each in its own hue', () => {
     // The outline stays ink, as on every dog, so the breed's ears, legs and tail read.
     for (const dim of ['dog-copper-dim.png', 'dog-silver-dim.png', 'dog-gold-dim.png']) {
       expect(Math.max(...rimOf(dim))).toBeLessThan(60);
     }
-    // The coat dimmed, each in its own hue: the gold dog's warm and yellow, never brown or grey,
-    // the silver dog's cool, the copper dog's warm.
+    // Each in its own hue: the gold dog's warm and yellow, never brown or grey, the silver dog's
+    // cool, the copper dog's warm.
     const coat = (file: string) => {
       const inside = pixelsIn(file, false);
       return [0, 1, 2].map(
@@ -165,21 +221,12 @@ describe('the dogs still to come', () => {
       );
     };
     const [red = 0, green = 0, blue = 0] = coat('dog-gold-dim.png');
-    expect(green).toBeGreaterThan(red * 0.8);
-    expect(blue).toBeLessThan(red * 0.7);
+    expect(green).toBeGreaterThan(red * 0.75);
+    expect(blue).toBeLessThan(red * 0.75);
     const [silverRed = 0, , silverBlue = 0] = coat('dog-silver-dim.png');
     expect(silverBlue).toBeGreaterThan(silverRed);
     const [copperRed = 0, , copperBlue = 0] = coat('dog-copper-dim.png');
     expect(copperRed).toBeGreaterThan(copperBlue);
-    // In the shadow: a dog not yet met, never a bright dog read as a ghost, nor a black blot
-    // read as a cat or a bear, its pale muzzle and chest still lighter than its back.
-    for (const dim of ['dog-copper-dim.png', 'dog-silver-dim.png', 'dog-gold-dim.png']) {
-      const inside = pixelsIn(dim, false).map(([r = 0, g = 0, b = 0]) => (r + g + b) / 3);
-      const light = inside.reduce((sum, one) => sum + one, 0) / inside.length;
-      expect(light).toBeGreaterThan(64);
-      expect(light).toBeLessThan(130);
-      expect(Math.max(...inside)).toBeGreaterThan(3 * Math.min(...inside));
-    }
     // One eye lit, as the dog is seen from the side: two side by side made a face looking at us,
     // which a blind review read as a cat's.
     for (const dim of ['dog-copper-dim.png', 'dog-silver-dim.png', 'dog-gold-dim.png']) {

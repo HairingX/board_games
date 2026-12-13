@@ -870,16 +870,14 @@ describe('the films', () => {
           );
           expect(chest[0]?.grow ?? 1).toBe(held?.grow ?? 1);
           expect(chest[0]?.x).toBeGreaterThanOrEqual(corner.x);
-          // Standing on the ground with the dog beside the first hero, never at head height
-          // over the dog.
-          const dog = drawScene(scene, down).find((draw) => draw.sheet === 'dog');
+          // Lowered from the first hero's hands to the ground at their side, a step at most, so it
+          // is plainly put down by them, never a chest that flies off by itself to beside the dog.
           const [set] = chest;
-          // Grown about its foot: its whole picture's left edge and its foot.
-          const left = (set?.x ?? 0) + ((set?.cut.width ?? 0) * (1 - (set?.grow ?? 1))) / 2;
-          expect(
-            Math.abs((set?.y ?? 0) + (set?.cut.height ?? 0) - (dog?.y ?? 0) - 16),
-          ).toBeLessThan(2);
-          expect(left).toBeGreaterThan((dog?.x ?? 0) + (dog?.cut.width ?? 0) - 2);
+          const first = drawScene(scene, down).find((draw) => draw.sheet === party[0]);
+          expect(Math.abs((set?.x ?? 0) - (held?.x ?? 0))).toBeLessThanOrEqual(tile / 2);
+          expect(Math.abs((set?.y ?? 0) - (held?.y ?? 0))).toBeLessThanOrEqual(4);
+          // On the ground: its foot on the first hero's.
+          expect((set?.y ?? 0) + (set?.cut.height ?? 0)).toBe((first?.y ?? 0) + tile);
           expect(
             drawScene(scene, 100 + backAgainAt.down - 0.1).filter(
               (draw) => draw.sheet === 'heldChest',
