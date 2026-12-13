@@ -1307,6 +1307,9 @@ export const heraldBalloon = (
   ...(size === 1 ? {} : { size }),
   at,
   lasts: Number.POSITIVE_INFINITY,
+  // Shown with motion reduced too, and in its own colours over a dark hall and what shines there.
+  steady: true,
+  glow: true,
 });
 
 /** A part of the stage, in its pixels: its top left corner and its size. */

@@ -703,6 +703,8 @@ describe('the fight’s beats', () => {
     expect(coming.monster?.acts?.[0]).toMatchObject({ kind: 'charge', at, reach: -windUp.back });
     expect(coming.effects?.[0]).toMatchObject({ sheet: 'alert', size: 2, at });
     expect(coming.effects?.[0]?.lasts).toBe(Number.POSITIVE_INFINITY);
+    // Seen with motion reduced too, and over a dark hall's tinderbox, never behind it.
+    expect(coming.effects?.[0]).toMatchObject({ steady: true, glow: true });
     // Hungry, it hops toward its bush with a balloon of a berry, which never covers the bush.
     const hungry = heraldOf({ ...startFight(2), hungry: true }, at, {});
     expect(hungry.monster?.acts?.[0]).toMatchObject({ kind: 'leap', at });

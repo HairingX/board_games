@@ -1668,7 +1668,8 @@ game builds on them, and everything must stay smooth on a phone.
   campfire's flames), or shine through the light in their own colours (`glow`, as eyes in the
   dark, drawn on a canvas of their own over the light).
   Times are on the page's clock, so a screen starts an act the moment it happens; with
-  reduced motion nothing moves, but what vanished stays gone.
+  reduced motion nothing moves, but what vanished stays gone, and an effect held `steady`, as
+  the fight's "!" warning of a blow, is still shown.
 
 ## Saving
 
