@@ -40,7 +40,7 @@ import { holeAt } from './forest';
 import { natureCuts } from './tiles';
 import { motionTokens } from '../../ui/motion';
 import { fullHealth } from './battle';
-import { sheetOf, wheelLook } from './clearing';
+import { clearingSheets, sheetOf, wheelLook } from './clearing';
 import { chapters, copperChapter, silverChapter } from './chapters';
 import { lands } from './lands';
 import { sounds } from './sounds';
@@ -99,6 +99,14 @@ function inFrame(scene: Scene, figure: Figure, at: number): boolean {
 }
 
 describe('the films', () => {
+  it('load every picture of a fight under the name the fight draws it by', () => {
+    // So the fight a film cuts into finds each of its pictures loaded and is drawn at once,
+    // never a dark stage for a moment: the film's tinderbox once took the name of the fight's.
+    for (const [name, url] of Object.entries(clearingSheets)) {
+      expect([name, (filmSheets as Readonly<Record<string, string>>)[name]]).toEqual([name, url]);
+    }
+  });
+
   it('are short: under a minute before the chapter, and less at its end', () => {
     expect(filmLength(prologue)).toBeGreaterThan(20);
     expect(filmLength(prologue)).toBeLessThan(55);
@@ -230,7 +238,7 @@ describe('the films', () => {
     }
     for (const shot of prologue) {
       const scene = shot.scene(100, ['Knight']);
-      for (const sheet of ['tinderbox', 'fire']) {
+      for (const sheet of ['tinderboxFlame', 'fire']) {
         expect(scene.effects?.some((effect) => effect.sheet === sheet)).toBe(false);
       }
     }
@@ -517,9 +525,9 @@ describe('the films', () => {
     ).toEqual([3]);
     // The tinderbox glows in the far doorway from the first, so it never comes from nowhere when
     // the dog turns to it in the next shot.
-    expect(calm.effects?.some((effect) => effect.sheet === 'tinderbox')).toBe(true);
+    expect(calm.effects?.some((effect) => effect.sheet === 'tinderboxFlame')).toBe(true);
     expect((goldEpilogue[1] as Shot).scene(100, ['Knight']).effects).toContainEqual(
-      calm.effects?.find((effect) => effect.sheet === 'tinderbox'),
+      calm.effects?.find((effect) => effect.sheet === 'tinderboxFlame'),
     );
     // Its heart is its own, just over its head, never off beside it over a lantern.
     const gold = calm.figures.find((figure) => figure.sheet === dogs.gold.sheet);
@@ -840,7 +848,7 @@ describe('the films', () => {
     const shot = goldEpilogue[1] as Shot;
     const scene = shot.scene(100, ['Knight']);
     const box = drawScene(scene, 100 + shot.seconds - 0.1).find(
-      (draw) => draw.sheet === 'tinderbox',
+      (draw) => draw.sheet === 'tinderboxFlame',
     );
     expect(box?.grow).toBeUndefined();
     expect(box?.y).toBeGreaterThanOrEqual(0);

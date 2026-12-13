@@ -100,7 +100,7 @@ export function TitleCard({ chapter, cleared, leaving = false }: Props) {
           style={{
             width: px(tinderboxArt.width * tinderboxZoom),
             height: px(tinderboxArt.height * tinderboxZoom),
-            backgroundImage: `url("${filmSheets.tinderbox}")`,
+            backgroundImage: `url("${filmSheets.tinderboxFlame}")`,
           }}
         />
       </div>

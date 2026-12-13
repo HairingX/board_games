@@ -100,7 +100,7 @@ export const filmSheets = {
   glad,
   sad,
   bold,
-  tinderbox,
+  tinderboxFlame: tinderbox,
   eyes,
   copperDim,
   silverDim,
@@ -2939,7 +2939,7 @@ const goldLeads = 6;
  * dark, small, as far off, its flame on top.
  */
 const farTinderbox = (from: number): Effect => ({
-  sheet: 'tinderbox',
+  sheet: 'tinderboxFlame',
   ...tinderboxArt,
   ...plus(farDoor, 16, 12),
   at: from,

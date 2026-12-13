@@ -389,7 +389,7 @@ const keyObjects: Readonly<
     ['the gold dog in the dark', (draw) => draw.sheet === 'goldDim'],
     ['the mouse', (draw) => draw.sheet === 'mouse'],
   ],
-  goldEpilogue: [['the tinderbox', (draw) => draw.sheet === 'tinderbox']],
+  goldEpilogue: [['the tinderbox', (draw) => draw.sheet === 'tinderboxFlame']],
   slidBack: [['the slab', (draw) => draw.sheet === 'dungeon' && draw.cut.height === slab.height]],
 };
 
