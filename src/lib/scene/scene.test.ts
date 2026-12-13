@@ -1217,5 +1217,12 @@ describe('fading away', () => {
     expect(half[1]?.[1]).toBeCloseTo(0.4);
     expect(at(1.5)).toEqual([]);
     expect(at(0, true)).toEqual([]);
+    // A thing of no faintness of its own fades from whole.
+    const plain: Scene = {
+      ...fading,
+      things: [{ sheet: 'nature', cut, x: 0, y: 0, fades }],
+      figures: [],
+    };
+    expect(drawScene(plain, 1.25)[0]?.opacity).toBeCloseTo(0.5);
   });
 });
