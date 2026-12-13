@@ -678,6 +678,31 @@ child knows what is going on." The films were restaged so every shot reads (`CLA
 7. Signs mean one thing: "!" and a hop for courage, a smile for gladness, a heart only for
    love, never at a growling dog.
 
+## 10e. From the third review of every film (December 2026, built, awaiting the owner)
+
+A blind review of every film on an iPhone 15 and a Galaxy S24, with one player and four, found
+four players a jumble (heroes rolling or falling over each other), the "?" roads' returns not
+showing the way shut, and several pictures read as something else. Built (`CLAUDE.md`):
+
+1. Rules over every shot's timeline (`filmFrame.test.ts`): no face under another figure; those
+   lying down side by side, never head to feet; rolls at least 1.6 s and falls, dives and
+   slides at least 1.2 s, so they are seen happening; what the story turns on kept whole,
+   never vanishing in sight; no figure alone and small in the frame for more than a second.
+2. Pictures redrawn by us: the silver dog a pale silver, nearly white with grey ears (a dark back read as a
+   shark); the tinderbox a small box with its lid shut and a little low flame (it read as a
+   chest on fire); the treasure carried home a wooden chest (pink read as a cake); the roof
+   hole's sky pale (blue read as a pond); our own bat, in the films and the fights (the pack's
+   read as a crab); the copper dog dimmed only a little, so it is the dog met in play.
+3. The copper dog peeks over the rustling bush before it bursts out (eyes in the bush read as
+   a frog's); the mill wheel pours its own water, filling the frame first; the bat flies down
+   from over the heroes; the silver hall's stairs stand in its back wall beside the wheel.
+4. The "?" roads come back in one frame: the band rolls in from the right keeping its shape,
+   the fallen tree lying on the road it shut, the cave's pool across it, the halls' slab twice its size at the slide's mouth.
+5. The map's hearts no longer jump in size as the map opens after a film.
+
+Still for the owner: whether the three dogs round the tinderbox in the old woman's box stay
+"each bigger than the last", which keeps the copper dog a quarter of the box's height.
+
 ## 10c. Gnister, the spark tunnel (decided by the owner, built)
 
 The lightning mode on time, from the owner's first design ("a mission, and a lightning mode on

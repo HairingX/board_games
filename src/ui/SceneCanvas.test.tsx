@@ -166,6 +166,26 @@ describe('SceneCanvas', () => {
     expect(Number.parseFloat(frame?.style.getPropertyValue('--px') ?? '')).toBeCloseTo(2.2857, 4);
   });
 
+  it('tells its pixel only once measured, never the guess before, so the map’s hearts never jump', () => {
+    drawWith(null);
+    vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(412);
+    vi.stubGlobal('devicePixelRatio', 2.625);
+    const told: number[] = [];
+    const wide: Scene = { ...scene, columns: 10, ground: [Array(10).fill([0, 0])] };
+    render(
+      <SceneCanvas
+        scene={wide}
+        sheets={sheets}
+        label="En skov"
+        load={loadAll}
+        onFrame={({ pixel }) => told.push(pixel)}
+      />,
+    );
+    // A Pixel 8's 6 of its own pixels for each of the stage's, never the 3 guessed at first.
+    expect(told.length).toBeGreaterThan(0);
+    expect(told.every((pixel) => Math.abs(pixel - 6 / 2.625) < 0.001)).toBe(true);
+  });
+
   it('takes the box’s size as the browser lays it out, to a fraction of a pixel', () => {
     drawWith(null);
     // The rounded width the page gives is not asked, once the browser has told the box's own.
