@@ -62,6 +62,8 @@ describe('the rule book', () => {
       'true',
     );
     expect(within(book).getByRole('heading', { level: 2, name: 'Kampen' })).toHaveFocus();
+    // The section open is ringed and pressed in, never ticked, which a child read as "done".
+    expect(within(book).getByRole('tablist').querySelector('[data-icon="right"]')).toBeNull();
     const now = within(book).getByRole('complementary', { name: 'Lige nu' });
     expect(now).toHaveTextContent('Idas tur til at angribe');
     // Everything reached, nothing more to come.
@@ -199,6 +201,16 @@ describe('the rule book', () => {
     expect(solve.querySelector('[data-picked="true"]')).toHaveAttribute('data-verdict', 'right');
     expect(solve.querySelector('.rs-art-answers + [data-icon="to"] + .rs-art-face')).not.toBeNull();
     expect(solve.querySelector('.rs-art-lost')).toHaveTextContent('−1');
+    // The answers under their sum, on a little panel of the fight's own, a picture of its screen
+    // rather than three tiles lying loose on the page, which a child took for buttons to tap.
+    expect(solve.querySelector('.rs-art-answers > .rs-art-sum')).toHaveTextContent('11 + 1 = ?');
+    expect(solve.querySelectorAll('.rs-art-answers > .rs-art-tiles > .rs-art-answer')).toHaveLength(
+      3,
+    );
+    const css = readFileSync('src/games/regnespil/regnespil.css', 'utf8');
+    expect(/\n\.rs-art-answers \{[^}]*\}/.exec(css)?.[0]).toContain(
+      'background: var(--pixel-panel-attack);',
+    );
     // The three answers in their colours, the same three as on the first card, 12 right on
     // both: never 12 right on one and 11 on the next.
     const verdicts = card('Tre svar at vælge imellem').querySelectorAll('.rs-art-answer');
@@ -258,7 +270,6 @@ describe('the rule book', () => {
     ]);
     expect(turns.querySelector('[data-now="true"]')).not.toBeNull();
     // The next as plainly there as the first, never faded, which read as a ghost.
-    const css = readFileSync('src/games/regnespil/regnespil.css', 'utf8');
     expect(css).not.toMatch(/\.rs-art-turn\[data-now='false'\] \{[^}]*opacity/);
     fireEvent.click(within(book).getByRole('tab', { name: 'Gnister' }));
     // The fuse: its flame, the cord, and the rocket at its end, never a stick with a stone.

@@ -26,10 +26,11 @@ export const copperChapter: Chapter = {
   found: {},
   closing: 'fallen',
   teaser: dogTeaser(dogs.silver),
-  // Down the hole at the hollow tree's roots: ours, the hole on a patch of grass at the foot of
-  // the trunk, an arrow pointing down into it, as the hole alone, a ring of earth, read as a log
-  // or a tyre.
-  deed: { image: deedPit, scale: 3 },
+  // Down the hole at the hollow tree's roots: the films' own hollow tree, its crown and trunk
+  // from the pack, with our hole in front of its roots (`drawn/tree-pit.png`), as the films show
+  // it, so it reads as the tree; never a hole alone in a ring of grass with an arrow, which read
+  // as a drain or a toilet.
+  deed: { image: deedPit, scale: 2 },
   steps: {
     hund: {
       kind: 'boss',

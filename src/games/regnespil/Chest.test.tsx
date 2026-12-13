@@ -20,6 +20,7 @@ import { clearingSheets } from './clearing';
 import { monsters } from './monsters';
 import { crystalArt } from './map';
 import bubble from './drawn/bubble-small.png';
+import { handPixels } from './Hand';
 import { outlined, pixelIcons } from './PixelIcon';
 
 beforeEach(() => {
@@ -663,6 +664,16 @@ describe('Chest', () => {
       lands.deep.frame,
     );
     expect(container.querySelector('.rs-chest-stage > .rs-chest-hand')).not.toBeNull();
+    // Its fingertip, the middle of the hand's top two pixels, at the chest's middle, never small
+    // at its corner.
+    const handCss = /\n\.rs-chest-hand \{[^}]*\}/.exec(
+      readFileSync('src/games/regnespil/regnespil.css', 'utf8'),
+    )?.[0];
+    expect(handCss).toContain('left: calc(50% - var(--hand-px) * 5);');
+    expect(handCss).toContain('top: 50%;');
+    expect(handCss).toContain('--hand-px: 4px;');
+    const [tip] = handPixels;
+    expect((tip.indexOf('o') + tip.lastIndexOf('o') + 1) / 2).toBe(5);
     await tapOpen('Åbn kisten');
     expect(onOpen).toHaveBeenCalledOnce();
     expect(container.querySelector('.rs-chest-hand')).toBeNull();
@@ -687,6 +698,12 @@ describe('Chest', () => {
     );
     // Its ground the same shape there as by the heading, so it glides there whole.
     expect(css).not.toContain('.rs-chest-source .rs-chest-ground {');
+    // A patch of the ground with stepped edges and the shadow cast on it, never a smooth ring
+    // outlined in ink, which read as a rug or a plate.
+    const ground = /\n\.rs-chest-ground \{[^}]*\}/.exec(css)?.[0] ?? '';
+    expect(ground).not.toContain('border');
+    expect(ground).toContain('clip-path: polygon(');
+    expect(ground).toContain('var(--pixel-shade)');
   });
 
   it('lets three treasures rise one by one, each seen, and hover only a moment', () => {
@@ -721,7 +738,7 @@ describe('Chest', () => {
     const hand = /\.rs-choose-hand \{[^}]*\}/.exec(css)?.[0] ?? '';
     expect(hand).not.toContain('--hand-px:');
     expect(hand).toContain(
-      'left: calc(3px + var(--space-3) + var(--picture-side) / 2 - var(--hand-px) * 5.5);',
+      'left: calc(3px + var(--space-3) + var(--picture-side) / 2 - var(--hand-px) * 5);',
     );
     expect(hand).toContain(
       'top: calc(3px + var(--space-1) + max(var(--picture-side), var(--pixel-story)) / 2);',
@@ -738,7 +755,7 @@ describe('Chest', () => {
     expect(css).not.toContain(':is(.rs-choice-words, .rs-choice-shows)');
     expect(css).not.toMatch(/data-rising='true'\] \.rs-choice-picture \{/);
     // Each picture flown stays where it landed until its row is whole under it.
-    expect(/\.rs-flight \{\n    animation:[^}]*\}/.exec(css)?.[0]).toContain(
+    expect(/\.rs-flight \{\n {4}animation:[^}]*\}/.exec(css)?.[0]).toContain(
       'rs-gone 1ms var(--chest-landed) forwards',
     );
     expect(/@keyframes rs-flight \{[\s\S]*?\n\}/.exec(css)?.[0]).not.toContain('opacity');

@@ -6,7 +6,7 @@ import { clearingSheets } from './clearing';
 import { crystalArt } from './map';
 import { counterArt, counterRoom } from './shop';
 import { pedlarFace } from './art';
-import { jarArt } from './tunnel';
+import { jarArt, jarSpark } from './tunnel';
 import { treasurePictures } from './treasures';
 import { weapons } from './weapons';
 import { chapters } from './chapters';
@@ -635,6 +635,87 @@ describe('what the fight shows of our own', () => {
     }
     // Its pale body and gold edge only: never the pink twinkle in the pack's same box.
     expect([...seen].sort()).toEqual(['241,196,113', '242,234,241']);
+  });
+
+  it('puts the very star caught in the jar, four-pointed in its colours, never a second star', () => {
+    const { width, height, data } = pixelsOf('src/games/regnespil/drawn/jar-spark.png');
+    expect([width, height]).toEqual([jarSpark.size, jarSpark.size]);
+    const seen = new Set<string>();
+    for (let at = 0; at < data.length; at += 4) {
+      if ((data[at + 3] ?? 0) > 0) seen.add(Array.from(data.subarray(at, at + 3)).join());
+    }
+    expect([...seen].sort()).toEqual(['241,196,113', '242,234,241']);
+    // Four points, one at the middle of each side, and nothing in the corners, as the caught
+    // star's: never the five points of a star that is drawn, which made it a second kind.
+    const shown = (x: number, y: number) => (data[(y * width + x) * 4 + 3] ?? 0) > 0;
+    const middle = Math.floor(width / 2);
+    expect([
+      shown(middle, 0),
+      shown(middle, height - 1),
+      shown(0, middle),
+      shown(width - 1, middle),
+    ]).toEqual([true, true, true, true]);
+    expect([
+      shown(0, 0),
+      shown(width - 1, 0),
+      shown(0, height - 1),
+      shown(width - 1, height - 1),
+    ]).toEqual([false, false, false, false]);
+    expect(shown(1, height - 2)).toBe(false);
+  });
+
+  it('tells the first chapter’s deed by the films’ hollow tree with the hole at its roots', () => {
+    const { width, height, data } = pixelsOf('src/games/regnespil/drawn/deed-pit.png');
+    // The pack's big tree, 48 square, and the films' hole, 24 by 12, in front of its roots.
+    expect([width, height]).toEqual([48, 54]);
+    const at = (x: number, y: number) => [
+      ...data.subarray((y * width + x) * 4, (y * width + x) * 4 + 4),
+    ];
+    // A green crown at the top, never a ring of grass round a hole.
+    const [red = 0, green = 0, blue = 0] = at(24, 12);
+    expect(green).toBeGreaterThan(red);
+    expect(green).toBeGreaterThan(blue + 80);
+    // The hole dark at the foot, under the trunk, with no arrow in it.
+    for (const x of [20, 24, 28]) {
+      const [r = 0, g = 0, b = 0, alpha = 0] = at(x, 48);
+      expect(alpha).toBe(255);
+      expect(r + g + b).toBeLessThan(120);
+    }
+  });
+
+  it('cracks the crystal rock into two grey halves with pale crystal inside, as a geode', () => {
+    const { width, height, data } = pixelsOf('src/games/regnespil/drawn/crystal-rock-cracked.png');
+    expect([width, height]).toEqual([32, 32]);
+    let stone = 0;
+    let quartz = 0;
+    let colour = 0;
+    for (let index = 0; index < data.length; index += 4) {
+      if ((data[index + 3] ?? 0) === 0) continue;
+      const [red = 0, green = 0, blue = 0] = data.subarray(index, index + 3);
+      const spread = Math.max(red, green, blue) - Math.min(red, green, blue);
+      // Grey stone, about as red as it is blue.
+      if (spread < 16 && red > 80 && red < 200) stone += 1;
+      // The crystal inside: pale, a touch lilac, never a gem's strong colour.
+      else if (red + green + blue > 500 && blue >= red) quartz += 1;
+      if (spread > 60) colour += 1;
+    }
+    expect(stone).toBeGreaterThan(150);
+    expect(quartz).toBeGreaterThan(30);
+    expect(colour).toBe(0);
+    // Split in two: a column down its middle, under the chips over it, with nothing grey in it.
+    const grey = (x: number, y: number) => {
+      const [red = 0, green = 0, blue = 0, alpha = 0] = data.subarray(
+        (y * width + x) * 4,
+        (y * width + x) * 4 + 4,
+      );
+      return (
+        alpha > 0 &&
+        Math.max(red, green, blue) - Math.min(red, green, blue) < 16 &&
+        red > 80 &&
+        red < 200
+      );
+    };
+    expect(Array.from({ length: 10 }, (_, row) => grey(15, 16 + row)).some(Boolean)).toBe(false);
   });
 
   it('shows the crystal a monster leaves as one cut gem, never pillars in a pot', () => {

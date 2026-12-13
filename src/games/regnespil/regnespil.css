@@ -2169,13 +2169,41 @@
   place-items: center;
 }
 
+/*
+ * The patch of the land's ground it stands on: its edge stepped as the pixel art's are and never
+ * outlined, a smooth ring in ink having read as a rug or a plate, with the shadow it casts under
+ * it, so it plainly stands on the ground there.
+ */
 .rs-chest-ground {
   grid-area: 1 / 1;
   width: calc(var(--chest-w) * 1.3);
   height: calc(var(--chest-h) * 0.45);
-  background: var(--ground);
-  border: 3px solid var(--pixel-ink);
-  border-radius: 50%;
+  background:
+    radial-gradient(closest-side, var(--pixel-shade) 99%, transparent 100%) center / 62% 56%
+      no-repeat,
+    var(--ground);
+  clip-path: polygon(
+    22% 0,
+    78% 0,
+    78% 14%,
+    90% 14%,
+    90% 32%,
+    100% 32%,
+    100% 68%,
+    90% 68%,
+    90% 86%,
+    78% 86%,
+    78% 100%,
+    22% 100%,
+    22% 86%,
+    10% 86%,
+    10% 68%,
+    0 68%,
+    0 32%,
+    10% 32%,
+    10% 14%,
+    22% 14%
+  );
   translate: 0 calc(var(--chest-h) * 0.4);
 }
 
@@ -3733,7 +3761,7 @@ button.rs-shopper[aria-checked='true'] {
    * less the fingertip's place in the hand.
    */
   top: calc(3px + var(--space-1) + max(var(--picture-side), var(--pixel-story)) / 2);
-  left: calc(3px + var(--space-3) + var(--picture-side) / 2 - var(--hand-px) * 5.5);
+  left: calc(3px + var(--space-3) + var(--picture-side) / 2 - var(--hand-px) * 5);
 }
 
 .rs-choose[data-rising='true'] .rs-choose-hand {
@@ -3816,10 +3844,15 @@ button.rs-shopper[aria-checked='true'] {
   }
 }
 
-/* Under the chest, pointing up at it, tapping. */
+/*
+ * At the chest's middle, its fingertip there, pointing up at it and tapping, larger than the
+ * hand elsewhere, as the chest it points at fills the screen; never small at its corner.
+ */
 .rs-chest-hand {
-  top: calc(50% + 40px);
-  left: calc(50% + 24px);
+  --hand-px: 4px;
+
+  top: 50%;
+  left: calc(50% - var(--hand-px) * 5);
 }
 
 @keyframes rs-hand-tap {
@@ -4562,8 +4595,7 @@ button.rs-shopper[aria-checked='true'] {
 .rs-jar,
 .rs-jar-shelf,
 .rs-jar-more,
-.rs-jar-spark,
-.rs-jar-together {
+.rs-jar-spark {
   position: absolute;
 }
 
@@ -4609,25 +4641,15 @@ button.rs-shopper[aria-checked='true'] {
   font-weight: 800;
 }
 
-/*
- * Over the party, in the room right of the jar (its left edge where the jars filled before
- * stand), never over the jar's lip; its words on two lines where a small stage leaves no room.
- */
-.rs-jar-together {
+/* What the party caught together, heading the end's panel, never over the scene. */
+.rs-spark-together {
   display: flex;
-  flex-wrap: wrap;
-  gap: 0 var(--space-2);
+  gap: var(--space-2);
   align-items: center;
   justify-content: center;
-  width: fit-content;
-  margin: 0 auto;
-  padding: var(--space-1) var(--space-2);
+  margin: 0;
   font-size: var(--pixel-text-label);
   font-weight: 800;
-  text-align: center;
-  text-wrap: balance;
-  background: var(--pixel-plate);
-  border-radius: var(--radius-sm);
 }
 
 /* The setup's way into the tunnel: the bolt and its name. */
@@ -4842,16 +4864,11 @@ button.rs-shopper[aria-checked='true'] {
   box-shadow: inset 0 -4px 0 var(--pixel-shade);
 }
 
+/* The section open ringed in white and pressed in, never ticked, which read as "done". */
 .rs-book-tab[aria-selected='true'] {
   outline: 3px solid var(--pixel-pick);
   outline-offset: 0;
-}
-
-.rs-book-tick {
-  position: absolute;
-  right: -6px;
-  bottom: -6px;
-  --pixel-icon-cell: 2px;
+  box-shadow: inset 0 4px 0 var(--pixel-shade);
 }
 
 /* The page scrolls between the tabs and the way back, filling what is between them. */
@@ -5075,8 +5092,29 @@ img.rs-art {
   image-rendering: pixelated;
 }
 
-/* Three answers as the panel shows them, small, so they read as a picture, never a button. */
+/*
+ * Three answers under their sum on a little panel of the fight's own, flat and small, so the whole
+ * reads as a picture of the fight's screen, never as answers on the page to be tapped.
+ */
 .rs-art-answers {
+  display: grid;
+  gap: 2px;
+  justify-items: center;
+  padding: 2px 3px 3px;
+  background: var(--pixel-panel-attack);
+  border: 1px solid var(--pixel-ink);
+  border-radius: 2px;
+}
+
+.rs-art-sum {
+  font-size: var(--text-least);
+  font-weight: 800;
+  line-height: 1;
+  color: var(--pixel-text);
+  white-space: nowrap;
+}
+
+.rs-art-tiles {
   display: flex;
   gap: 2px;
 }
