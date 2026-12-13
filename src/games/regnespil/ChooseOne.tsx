@@ -110,15 +110,62 @@ export function wholeSide(
 /** The scales a story is drawn at, as the chooser's room allows (`--story-scale`). */
 export const storyScales = [3, 4, 5] as const;
 
+/** How many pixels a story's figure is tall, so how much a row grows with each scale. */
+const tile = 16;
+
 /**
- * Whether a list's rows, as laid out, reach past what it shows: measured from where its last row
- * is laid out, never where it is drawn while it rises, which reaches lower for a moment.
+ * How much room a list's rows leave under them in the box they scroll in, which takes all the
+ * chooser leaves them, in CSS px, below none where they reach past it: measured from where its
+ * last row is laid out, never where it is drawn while it rises, which reaches lower for a moment.
  */
-function overflows(rows: HTMLElement): boolean {
+function roomUnder(rows: HTMLElement): number {
+  const box = rows.parentElement as HTMLElement;
   const last = rows.lastElementChild as HTMLElement | null;
-  if (last === null) return false;
-  const reach = last.offsetTop + last.offsetHeight - rows.offsetTop;
-  return reach > rows.clientHeight + 1;
+  const reach = last === null ? 0 : last.offsetTop + last.offsetHeight;
+  return box.clientHeight - (Number.parseFloat(getComputedStyle(box).paddingBottom) || 0) - reach;
+}
+
+/**
+ * Whether every row's story would still fit across its row drawn a whole time larger than at
+ * `scale`, its picture beside it growing by as much: how wide each is drawn now, from the left
+ * of its leftmost part to the right of its rightmost.
+ */
+function widerFits(rows: HTMLElement, scale: number): boolean {
+  return Array.from(rows.querySelectorAll<HTMLElement>('.rs-choice-shows')).every((shows) => {
+    const parts = Array.from(shows.querySelectorAll('*'), (part) => part.getBoundingClientRect());
+    const left = Math.min(...parts.map((part) => part.left));
+    const right = Math.max(...parts.map((part) => part.right));
+    const wide = parts.length === 0 ? 0 : right - left;
+    return (wide * (scale + 1)) / scale + tile <= shows.clientWidth;
+  });
+}
+
+/**
+ * How large the rows' stories are drawn (`--story-scale`) and whether they leave out their line
+ * (`terse`): as large as the room under the rows allows, a story's figures a whole time larger
+ * each step, so a phone with the room shows them large; and where even the least does not fit
+ * with their lines, the lines left out, so a row is never cut through its words at the foot.
+ * Never larger again once a size was found too large, so it settles.
+ */
+interface Fit {
+  scale: (typeof storyScales)[number];
+  terse: boolean;
+  most: number;
+}
+
+/** The next fit, as the rows are laid out at the one before. */
+export function nextFit(fit: Fit, room: number, rows: number, wider: boolean): Fit {
+  const least = storyScales[0];
+  if (room < -1) {
+    if (fit.scale > least) {
+      const scale = (fit.scale - 1) as Fit['scale'];
+      return { ...fit, scale, most: scale };
+    }
+    return fit.terse ? fit : { ...fit, terse: true };
+  }
+  const step = tile * Math.max(1, rows);
+  const up = Math.min(fit.most, fit.scale + Math.floor(room / step));
+  return up > fit.scale && wider ? { ...fit, scale: (fit.scale + 1) as Fit['scale'] } : fit;
 }
 
 /** How long the one chosen is shown, before the game goes on, in seconds. */
@@ -181,20 +228,20 @@ export function ChooseOne<Id extends string>({
   const pictures = useRef<(HTMLImageElement | null)[]>([]);
   const [list, setList] = useState<HTMLUListElement | null>(null);
   const more = useMoreBelow(list);
-  /**
-   * Whether the rows leave out their line, as with it they would not all fit, so a row is never
-   * cut through its words at the foot (a chapter's take-home on a Galaxy S24, under its strip of
-   * where the one taken goes): once left out, kept so, as the rows then fit.
-   */
-  const [terse, setTerse] = useState(false);
+  /** How large the rows' stories are drawn, and whether they leave out their line (`nextFit`). */
+  const [fit, setFit] = useState<Fit>({
+    scale: storyScales[0],
+    terse: false,
+    most: storyScales.at(-1) as number,
+  });
   useLayoutEffect(() => {
     if (list === null || compact) return;
     const check = () => {
-      if (overflows(list)) setTerse(true);
+      setFit((now) => nextFit(now, roomUnder(list), choices.length, widerFits(list, now.scale)));
     };
     check();
     return watchBox(list, check);
-  }, [list, compact]);
+  }, [list, compact, choices.length]);
   /** The pictures flying from where they hovered to their rows, measured as it is laid out. */
   const [flights, setFlights] = useState<readonly Flight[]>([]);
   const [glide, setGlide] = useState<Glide>();
@@ -250,7 +297,14 @@ export function ChooseOne<Id extends string>({
   }, [chosen]);
 
   return (
-    <div ref={root} className="rs-choose" data-compact={compact} data-rising={risen !== undefined}>
+    <div
+      ref={root}
+      className="rs-choose"
+      data-compact={compact}
+      data-rising={risen !== undefined}
+      data-hand={hand}
+      data-scale={fit.scale}
+    >
       <div className="rs-choose-head">
         {from !== undefined && (
           <span
@@ -294,7 +348,7 @@ export function ChooseOne<Id extends string>({
           data-more={more}
           data-picked={picked !== undefined}
           data-rows={choices.length}
-          data-terse={terse}
+          data-terse={fit.terse}
         >
           {choices.map((choice, index) => (
             <li
@@ -343,14 +397,14 @@ export function ChooseOne<Id extends string>({
                   <span className="rs-choice-name">{choice.name}</span>{' '}
                   <span className="rs-choice-line">{choice.line}</span>
                 </span>
+                {/*
+                 * The first time, until one is picked, a hand beside each row's picture in turn,
+                 * pointing at it, so it shows where to tap, not which; still on the first, with
+                 * motion reduced.
+                 */}
+                {hand && picked === undefined && <Hand className="rs-choose-hand" />}
                 <PixelIcon icon="right" className="rs-choice-tick" />
               </button>
-              {/*
-               * The first time, until one is picked, a hand on each row's picture in turn, at its
-               * middle, so it shows where to tap, not which; still on the first, with motion
-               * reduced.
-               */}
-              {hand && picked === undefined && <Hand className="rs-choose-hand" />}
             </li>
           ))}
         </ul>

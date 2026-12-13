@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs';
+import type { ReactNode } from 'react';
 import { MotionConfig } from 'motion/react';
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -7,9 +8,9 @@ import { SoundEngine } from '../../lib/sound/engine';
 import { lands } from './lands';
 import { motionTokens } from '../../ui/motion';
 import { Chest, pictureSizes, risingSeconds } from './Chest';
-import { CrystalShows, storyLength, TreasureShows } from './Shows';
+import { CrystalShows, storyLength, TreasureShows, wardRoom } from './Shows';
 import { dogs } from './companions';
-import { ChooseOne, chosenFor, wholeSide } from './ChooseOne';
+import { ChooseOne, chosenFor, nextFit, wholeSide } from './ChooseOne';
 import { sounds } from './sounds';
 import { treasurePictures, treasures } from './treasures';
 import { crystals } from './crystals';
@@ -503,19 +504,25 @@ describe('Chest', () => {
   });
 
   it('draws a story a whole time larger where the chooser has the room', () => {
-    // The chooser is a container (`choose`), and its height sets the story's scale: three on a
-    // low phone, four and five on taller ones, never on a compact chooser.
+    // The room under the rows sets the story's scale (`data-scale`): three on a low phone,
+    // four and five where it is left under the rows, never on a compact chooser.
     const css = readFileSync('src/games/regnespil/regnespil.css', 'utf8');
-    expect(/\.rs-choose \{[^}]*\}/.exec(css)?.[0]).toContain('container: choose / size;');
-    for (const [height, scale] of [
-      [600, 4],
-      [720, 5],
-    ] as const) {
-      const rule = new RegExp(
-        `@container choose \\(min-height: ${String(height)}px\\) \\{[^@]*--story-scale: ${String(scale)};[^@]*--picture-side: var\\(--picture-side-${String(scale)}\\);`,
+    expect(css).not.toContain('@container choose (min-height');
+    for (const scale of [4, 5]) {
+      expect(css).toContain(
+        `.rs-choose[data-scale='${String(scale)}'] > * {\n  --story-scale: ${String(scale)};`,
       );
-      expect(css).toMatch(rule);
+      expect(css).toContain(
+        `.rs-choose[data-scale='${String(scale)}'] .rs-choices li {\n  --picture-side: var(--picture-side-${String(scale)});`,
+      );
     }
+    // In a low chooser, as a Galaxy S24's browser leaves the take-home, where the one taken goes
+    // is a little smaller and the rows closer under it, so three fit whole.
+    const low = /@container choose \(height < 600px\) \{[\s\S]*?\n\}/.exec(css)?.[0] ?? '';
+    expect(low).toContain('--into-side: 56px;');
+    expect(low).toContain('padding-top: var(--space-1);');
+    // The rows take all the chooser leaves them, so the room under them is measured there.
+    expect(/\.rs-choose > \.rs-scroll \{[^}]*\}/.exec(css)?.[0]).toContain('flex-grow: 1;');
     const { container } = render(<CrystalShows crystal="guard" weapon="kølle" hero="Knight" />);
     // Every figure follows the scale: a hero three times its 16 pixels at the least, its frame
     // a whole number of figures along its sheet.
@@ -523,6 +530,92 @@ describe('Chest', () => {
       'width: calc(var(--story-scale, 3) * 16px);',
     );
     expect(storyLength(24, true)).toBe('calc((var(--story-scale, 3) - 1) * 24px)');
+  });
+
+  it('steps the story up a whole time where the room under the rows allows, and settles', () => {
+    const least = { scale: 3, terse: false, most: 5 } as const;
+    // Three rows grow by three figures' height (48 px) a step: less room, no step.
+    expect(nextFit(least, 47, 3, true)).toEqual(least);
+    expect(nextFit(least, 48, 3, true)).toEqual({ ...least, scale: 4 });
+    // One step at a time, however much room, and only where every story still fits across.
+    expect(nextFit(least, 500, 3, true)).toEqual({ ...least, scale: 4 });
+    expect(nextFit(least, 500, 3, false)).toEqual(least);
+    // Found too large, it steps back down and never grows past that again.
+    const back = nextFit({ ...least, scale: 4 }, -10, 3, true);
+    expect(back).toEqual({ scale: 3, terse: false, most: 3 });
+    expect(nextFit(back, 500, 3, true)).toEqual(back);
+    // A pixel's rounding is no reason to step down.
+    expect(nextFit({ ...least, scale: 4 }, -1, 3, true)).toEqual({ ...least, scale: 4 });
+    // Too large at the least, the rows leave their line out, so none is cut through its words.
+    expect(nextFit(least, -20, 3, true)).toEqual({ ...least, terse: true });
+    const terse = { ...least, terse: true };
+    expect(nextFit(terse, -20, 3, true)).toBe(terse);
+  });
+
+  it('measures the room under the rows, leaving the lines out on a phone too low for them', () => {
+    const sizes = { box: 300, reach: 340, shows: 300 };
+    vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockImplementation(function (
+      this: HTMLElement,
+    ) {
+      return this.classList.contains('rs-scroll') ? sizes.box : 0;
+    });
+    vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockImplementation(function (
+      this: HTMLElement,
+    ) {
+      return this.classList.contains('rs-choice-shows') ? sizes.shows : 0;
+    });
+    vi.spyOn(HTMLElement.prototype, 'offsetTop', 'get').mockReturnValue(0);
+    vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockImplementation(function (
+      this: HTMLElement,
+    ) {
+      return this.tagName === 'LI' ? sizes.reach : 0;
+    });
+    const padding = document.createElement('style');
+    padding.textContent = '.rs-scroll { padding-bottom: 8px; }';
+    document.head.append(padding);
+    const choose = (shows: ReactNode) => (
+      <ChooseOne
+        title="Vælg én skat"
+        choices={[
+          {
+            id: 'heartJar',
+            picture: treasurePictures.heartJar,
+            size: { art: 16, room: 64 },
+            shows,
+            name: 'Hjertekrukken',
+            line: 'Et hjerte mere',
+          },
+        ]}
+        chooser={ida}
+        take={(name) => `Tag ${name}`}
+        took={(name) => `Tog ${name}`}
+        onChoose={vi.fn()}
+      />
+    );
+    // Reaching 48 px past the room left (300 less its 8 px padding), the line is left out.
+    const { container, unmount } = render(choose(null));
+    expect(container.querySelector('.rs-choices')).toHaveAttribute('data-terse', 'true');
+    expect(container.querySelector('.rs-choose')).toHaveAttribute('data-scale', '3');
+    unmount();
+    // With room under the row, and a story narrow enough to be drawn a time larger, it grows.
+    sizes.reach = 200;
+    padding.remove();
+    const grown = render(choose(<span className="rs-story" />));
+    expect(grown.container.querySelector('.rs-choose')).toHaveAttribute('data-scale', '4');
+    expect(grown.container.querySelector('.rs-choices')).toHaveAttribute('data-terse', 'false');
+    grown.unmount();
+    // With no rows at all, nothing reaches into the room.
+    const none = render(
+      <ChooseOne
+        title="Vælg én skat"
+        choices={[]}
+        chooser={ida}
+        take={(name) => `Tag ${name}`}
+        took={(name) => `Tog ${name}`}
+        onChoose={vi.fn()}
+      />,
+    );
+    expect(none.container.querySelector('.rs-choices')).toHaveAttribute('data-terse', 'false');
   });
 
   it('shows the red crystal as the chooser’s hero given two hearts back, in one picture', () => {
@@ -568,27 +661,28 @@ describe('Chest', () => {
     expect(wheel.querySelector('.rs-shows-ward > .rs-art')?.getAttribute('style')).toContain(
       clearingSheets.wheel,
     );
-    // At one and a half times its size on a phone of two pixels to the CSS px: three of them,
-    // the story's whole height.
+    // Twice its size on a phone of two pixels to the CSS px, four of them to each of its own,
+    // taller than a story, as at its height it was a small brown blot a child could not read.
+    expect(wardRoom).toBeGreaterThan(48);
     expect(wheel.querySelector('.rs-shows-ward > .rs-art')).toHaveStyle({
-      width: '60px',
-      height: '45px',
+      width: '80px',
+      height: '60px',
     });
     const stick = wheel.querySelector<HTMLElement>('.rs-shows-stuck');
     expect(stick).toHaveAttribute('src', clearingSheets.twigLit);
     expect(stick?.style.rotate).toBe('-45deg');
     // Twice the wheel's own stick, wholly past the wheel's rim.
-    expect(stick).toHaveStyle({ width: '48px', height: '36px' });
-    expect(parseFloat(stick?.style.left ?? '0')).toBeGreaterThanOrEqual(60 - 9);
+    expect(stick).toHaveStyle({ width: '64px', height: '48px' });
+    expect(parseFloat(stick?.style.left ?? '0')).toBeGreaterThanOrEqual(80 - 12);
     // The star where it broke out.
     const star = wheel.querySelector<HTMLElement>('.rs-shows-burst .rs-art');
     expect(star?.getAttribute('style')).toContain(clearingSheets.impact);
     expect(star).toHaveStyle({ width: '24px', height: '24px' });
     expect(wheel).not.toHaveTextContent('−1');
-    // The gold dog's lanterns: one burning, twice its size, filling the story.
+    // The gold dog's lanterns: one burning, eight of the phone's pixels to each of its own.
     const lanterns = screen.getByTestId('lights').querySelectorAll('.rs-art');
     expect(lanterns).toHaveLength(1);
-    expect(lanterns[0]).toHaveStyle({ width: '32px', height: '48px' });
+    expect(parseFloat((lanterns[0] as HTMLElement).style.height) * 3).toBe(8 * 24);
     expect(screen.getByTestId('lights').querySelector('.rs-shows-burst')).toBeNull();
     // With no monster known, the giant slime's dome of goo, never the heroes' shield.
     const none = screen.getByTestId('none');
@@ -646,6 +740,11 @@ describe('Chest', () => {
       expect(story.querySelector('.rs-shows-struck .rs-art')?.getAttribute('style')).toContain(
         clearingSheets.cross,
       );
+      // The cuts' first frame, two broad white strokes crossing, never the sparks they fade to,
+      // which at a row's size showed no cuts at all.
+      expect(
+        story.querySelector<HTMLElement>('.rs-shows-struck .rs-art')?.style.backgroundPosition,
+      ).toBe('0px 0px');
       expect(story).toHaveTextContent('−2');
     }
     // The charm: a monster's blow, the white star where it meets the pale bubble round the
@@ -726,7 +825,7 @@ describe('Chest', () => {
     // The lesson is learnt as the chest is tapped open, yet the hand stays for the rows, one to
     // each row, at its picture, shown in turn, until one is picked.
     rerender(chest(false));
-    expect(container.querySelectorAll('.rs-choices > li > .rs-choose-hand')).toHaveLength(1);
+    expect(container.querySelectorAll('.rs-choices > li .rs-choose-hand')).toHaveLength(1);
     expect(container.querySelector('.rs-choices')).toHaveAttribute('data-picked', 'false');
     fireEvent.click(screen.getByRole('button', { name: /Hjertekrukken/ }));
     expect(container.querySelector('.rs-choose-hand')).toBeNull();
@@ -778,17 +877,18 @@ describe('Chest', () => {
 
   it("points the hand at each row's picture's middle in turn, at its full size, never between two rows", () => {
     const css = readFileSync('src/games/regnespil/regnespil.css', 'utf8');
-    // Its fingertip on its own row's picture's middle, at the hand's own size, never small at
-    // the picture's foot, where it covered the row's name; never sweeping over all the rows,
-    // which stood between two rows and over a picture on its way.
+    // Beside its own row's picture, pointing at it from its left, in room kept for it while it
+    // may show (`data-hand`), never over the picture, the row's name or its story, which it
+    // covered standing on the picture; never sweeping over all the rows, which stood between two
+    // rows and over a picture on its way.
     const hand = /\.rs-choose-hand \{[^}]*\}/.exec(css)?.[0] ?? '';
-    expect(hand).not.toContain('--hand-px:');
-    expect(hand).toContain(
-      'left: calc(3px + var(--space-3) + var(--picture-side) / 2 - var(--hand-px) * 5);',
+    expect(hand).toContain('grid-area: picture;');
+    expect(hand).toContain('rotate: 90deg;');
+    expect(hand).not.toMatch(/\n {2}(top|left):/);
+    expect(css).toContain(
+      ".rs-choose[data-hand='true'] .rs-choice-picture {\n  margin-left: calc(var(--pixel-hand-px) * 15 + var(--space-1));",
     );
-    expect(hand).toContain(
-      'top: calc(3px + var(--space-1) + max(var(--picture-side), var(--pixel-story)) / 2);',
-    );
+    expect(/\n\.rs-hand \{[^}]*\}/.exec(css)?.[0]).toContain('--hand-px: var(--pixel-hand-px);');
     // The tick on the one picked inside its ring, never across its border.
     const tick = /\.rs-choice-tick \{[^}]*\}/.exec(css)?.[0] ?? '';
     expect(tick).toContain('top: var(--space-1);');

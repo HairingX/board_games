@@ -1341,7 +1341,7 @@ game builds on them, and everything must stay smooth on a phone.
     reduced motion it opens straight to the choice; the crystal rock alike, its crystals in the
     colours of the gems it holds (`rockLook` in `Chest.tsx`, the stone and a gem's crystals from
     `drawn/crystal-stone.png` and `drawn/crystal-gems.png`), cracked open for
-    good once it is struck (our own `drawn/crystal-rock-cracked.png`: the grey stone broken in two angular, jagged pieces leaning apart, chips flown up and one fallen in the gap, their broken faces lined with pale crystal, a point of it standing in the gap, as a geode, so it reads as a rock broken open with crystal inside, never ice or water, nor two round loaves on a hole, nor an empty broken stone), and that cracked rock the heading's picture; it offers the treasures the heroes do not have, the same from the
+    good once it is struck (our own `drawn/crystal-rock-cracked.png`: a geode, its near half facing us, a grey rind round a pale band and purple crystal points round a dark hollow, glinting, the other half lying on its back beside it with crystal along its broken edge, and chips flown up over them, never two halves alike, which read as eyes or a butterfly's wings, nor ice or water, nor an empty broken stone), and that cracked rock the heading's picture; it offers the treasures the heroes do not have, the same from the
     journey's seed, on the game's one chooser (`ChooseOne.tsx`, which the crystal rock and the
     chapter's take-home are to use too, `docs/regnespil-whole.md` F9): the chooser's hero's face
     over a column of full-width rows, each told first in pictures for a child who cannot read:
@@ -1350,7 +1350,8 @@ game builds on them, and everything must stay smooth on a phone.
     equation of pictures a child must add up, as a judge found ticks, arrows and bolts too hard
     to read: the power ring and the yellow crystal the power stroke itself, the monster with two
     cuts crossing over it and the chooser's own weapon as it lies on the counter beside it, and
-    "−2"; the guard charm the cross monster, and the chooser's own hero standing in the
+    "−2", the two cuts the white cross itself, never the sparks fading round it, which vanished
+    at a row's size; the guard charm the cross monster, and the chooser's own hero standing in the
     pale bubble the fight shows (our own `drawn/bubble-small.png`), the white star at its side
     where the blow bounces off; the mending amulet the flag of a fight won beside the chooser's
     hero with a heart more over them; the red crystal the chooser's hero with a heart and "+2",
@@ -1360,21 +1361,27 @@ game builds on them, and everything must stay smooth on a phone.
     whole height, at the moment a piece of it breaks, never a before and
     after that looked the same, a number or pieces as bars: the dome cracked with the white star
     on its crack, the stick flying free of the mill wheel, drawn twice as large and tipped, with
-    the star where it broke out (`stickShown`), a lantern lit (`lessened` in `wards.ts`, one
+    the star where it broke out (`stickShown`), the wheel itself in room of its own
+    (`wardRoom`, 66 px), so wheel and stick read at a row's size, a lantern lit (`lessened` in `wards.ts`, one
     picture with its `burst`, its `stuck` the twig; `wardedAhead` in
     `journey.ts`;
     `Shows.tsx`, which the rule book's cards use too), every figure, heart and ward in a story
     at least 48 px (`--pixel-story`, `storyScale`), beside the picture, as large as a row
-    allows, and where the chooser is tall (a size container, `choose`), as on a tall phone
-    where three rows left half the screen empty, the row's picture and every figure a whole
-    time larger, from 600 px twice (`--story-scale`, `--picture-side-3` to `-5`, `storyLength`,
-    `storyScales`), never in a compact chooser, and under both its name and what it does in words for the grown-ups, one run of
+    allows, and where room is left under the rows, as on a tall phone where three rows left
+    half the screen empty, the row's picture and every figure a whole time larger, a step at a
+    time while every story still fits across its row, up to twice (`data-scale`, `nextFit`,
+    measured from the rows as laid out; `--story-scale`, `--picture-side-3` to `-5`,
+    `storyLength`, `storyScales`), never in a compact chooser; where even the least is too tall,
+    the rows leave their line out (`data-terse`), so a row is never cut through its words, and
+    under both its name and what it does in words for the grown-ups, one run of
     text across the row, so a long row of pictures never squeezes them; each row with the bevel of the pack's chunky buttons, and until one is picked their
     pictures hop in turn (`--duration-invite`), as whatever can be tapped shows itself; the
     first time a child meets a chest or a rock, the hand that pointed at it, its fingertip at the
     chest's middle and as large as the chest is, then points at
-    each row's picture in turn, its fingertip at the picture's middle, never on the row's name
-    or between two rows, a moment on each
+    each row's picture in turn, turned to point at it from its left, its fingertip at the
+    middle of the picture's edge, in room kept for it beside the picture while it may show
+    (`data-hand`, `--pixel-hand-px`), never over the picture, the row's name or its story, nor
+    between two rows, a moment on each
     (`--duration-hand-row`), until one is picked (`hand` on `ChooseOne`, a hand in each row,
     shown in turn); the rows not picked a
     little quieter, still plainly there (three rows fit a 360 × 668 phone in the browser, the
@@ -1588,7 +1595,11 @@ game builds on them, and everything must stay smooth on a phone.
     with the arrow, and, quieter, side by side, "Til start" with a house (`home` in
     `PixelIcon.tsx`) and the chapter again with a turning arrow. While no chapter follows, the
     end says so under its title with the same lock ("Kapitel 4 kommer senere"), and "Til start"
-    with its house is the big button, so it is never a dead end. A journey saved at its chapter's
+    with its house is the big button, so it is never a dead end. On a low end (under 640 px, the
+    end a size container, `end`, as a Galaxy S24's browser leaves 579 px), the dog won, its heart
+    and the title are a little smaller and the parts closer (`--pixel-end-friend-low`), so the
+    plate taken home is whole over the buttons; and in a low chooser (under 600 px) the strip of
+    where the one taken goes is a little smaller, so three rows fit whole. A journey saved at its chapter's
     end has cleared that chapter however it was saved (`reviveJourney`), so the way on is there.
   - Chapters, as the owner asked ("Lav kapitel 2 med
     sølvhunden"): each a journey of its own, begun with only the treasure taken home, the journey keeping its
@@ -1826,10 +1837,10 @@ game builds on them, and everything must stay smooth on a phone.
     paragraph reaching into the fade is cut under its last whole line (a line holding a
     colour's chip, as "Grøn", set taller, so the chip's border keeps inside its line and is
     never cut with the line under it), a card's band of pictures
-    is whole with the fade under it, or, reaching past the foot, fades away from just inside its
-    top all the way to the foot (`through`, `--cut-fade`), so the next card shows as coming, as
-    cut just inside its top it showed only as an empty white strip and cut hard it sliced a face
-    (`wholes`), and a card beginning in the fade
+    is whole with the fade under it, or, reaching past the foot, shown plain down to the page's
+    own fade at its foot, so the next card shows as coming, as faded from just inside its top it
+    read as a dark smudge on a Galaxy S24, cut just inside its top it showed only as an empty
+    white strip and cut hard it sliced a face (`wholes`), and a card beginning in the fade
     is left out (`useWholeCut` in `src/ui/`), so a card cut there never shows as a strip, and the way back at the thumb with the screen's picture ("Tilbage til kampen"). It shows only what the party has reached
     (`reachOf` the journey: the chapter, and whether the copper dog is won), "Flere regler
     kommer, når I når længere" where more waits. The back gesture and Escape close it (it puts

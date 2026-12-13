@@ -2322,6 +2322,11 @@
   margin-top: auto;
 }
 
+/* The rows' box takes all the chooser leaves them, so the room under the rows can be measured. */
+.rs-choose > .rs-scroll {
+  flex-grow: 1;
+}
+
 .rs-choose:not(:has(> .rs-button))::after {
   content: '';
   min-height: var(--touch-lg);
@@ -2653,9 +2658,10 @@
 }
 
 /*
- * Where the chooser has the room, as on a tall phone where three rows left half the screen empty,
- * every row's picture and story are drawn a whole time larger, two times where there is more
- * still; never the crystals already in the belt, which share the screen with the new one.
+ * Where the chooser has the room under its rows, as on a tall phone where three rows left half
+ * the screen empty, every row's picture and story are drawn a whole time larger, two times where
+ * there is more still (`data-scale`, `nextFit` in `ChooseOne.tsx`); never the crystals already
+ * in the belt, which share the screen with the new one.
  */
 .rs-choose > * {
   --story-scale: 3;
@@ -2663,6 +2669,22 @@
 
 .rs-choices li {
   --picture-side: var(--picture-side-3);
+}
+
+.rs-choose[data-scale='4'] > * {
+  --story-scale: 4;
+}
+
+.rs-choose[data-scale='4'] .rs-choices li {
+  --picture-side: var(--picture-side-4);
+}
+
+.rs-choose[data-scale='5'] > * {
+  --story-scale: 5;
+}
+
+.rs-choose[data-scale='5'] .rs-choices li {
+  --picture-side: var(--picture-side-5);
 }
 
 /*
@@ -2676,26 +2698,6 @@
 
   .rs-choices {
     padding-top: var(--space-1);
-  }
-}
-
-@container choose (min-height: 600px) {
-  .rs-choose:not([data-compact='true']) > * {
-    --story-scale: 4;
-  }
-
-  .rs-choose:not([data-compact='true']) .rs-choices li {
-    --picture-side: var(--picture-side-4);
-  }
-}
-
-@container choose (min-height: 720px) {
-  .rs-choose:not([data-compact='true']) > * {
-    --story-scale: 5;
-  }
-
-  .rs-choose:not([data-compact='true']) .rs-choices li {
-    --picture-side: var(--picture-side-5);
   }
 }
 
@@ -2748,6 +2750,11 @@
 
 .rs-shows-lost {
   color: var(--pixel-attack-light);
+}
+
+/* The purple crystal's ward, drawn larger than a story's height: its row as tall as it needs. */
+.rs-choice-shows:has(.rs-shows-ward) {
+  height: auto;
 }
 
 /*
@@ -3702,7 +3709,7 @@ button.rs-shopper[aria-checked='true'] {
  * seconds without one, so a child who knows what to do is never interrupted.
  */
 .rs-hand {
-  --hand-px: 3px;
+  --hand-px: var(--pixel-hand-px);
 
   position: absolute;
   z-index: 1;
@@ -3809,26 +3816,31 @@ button.rs-shopper[aria-checked='true'] {
 
 /*
  * The first time a child chooses, a hand at each row's picture in turn, at the hand's full size,
- * its fingertip on the picture's middle, a while on each (`--duration-hand-row`), until one is
- * picked, as a phone's games point at what to tap; inside its own row, never between two rows,
- * and never on the row's name only, where a small one at the picture's foot was taken for a mark
- * in the words. Still on the first row, with motion reduced. It waits, as every hand does,
- * before it comes, and comes after the pictures have flown into their rows.
+ * a while on each (`--duration-hand-row`), until one is picked, as a phone's games point at what
+ * to tap: beside the picture, pointing at its middle from its left, its fingertip at its edge, in
+ * room kept for it there for the whole of that chooser (`data-hand`), so it never covers the
+ * picture it points at, the row's name under it, nor its story, and nothing moves as it goes.
+ * Inside its own row, never between two rows. Still on the first row, with motion reduced. It
+ * waits, as every hand does, before it comes, and comes after the pictures have flown into their
+ * rows.
  */
-.rs-choices li {
-  position: relative;
+.rs-choose[data-hand='true'] .rs-choice-picture {
+  margin-left: calc(var(--pixel-hand-px) * 15 + var(--space-1));
 }
 
+/*
+ * In the picture's place in the row, at its start, the hand turned a quarter to point right: its
+ * fingertip, two pixels above its middle as it stood, then lies at the middle of its right side.
+ */
 .rs-choose-hand {
   --hand-wait: var(--duration-hand-wait);
 
-  /*
-   * The row's border and padding, then the picture's middle (the picture centred in the row's
-   * first line, as tall as the larger of it and the story); across, the middle of the picture,
-   * less the fingertip's place in the hand.
-   */
-  top: calc(3px + var(--space-1) + max(var(--picture-side), var(--pixel-story)) / 2);
-  left: calc(3px + var(--space-3) + var(--picture-side) / 2 - var(--hand-px) * 5);
+  position: relative;
+  grid-area: picture;
+  align-self: center;
+  justify-self: start;
+  margin-left: calc(var(--hand-px) * 2);
+  rotate: 90deg;
 }
 
 .rs-choose[data-rising='true'] .rs-choose-hand {

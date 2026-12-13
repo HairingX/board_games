@@ -204,7 +204,7 @@ function Stopped({ hero, by }: { hero: Hero; by: 'bubble' | 'dog' }) {
 const crossed: Art = {
   sheet: clearingSheets.cross,
   size: { width: 32 * 3, height: 32 },
-  cut: { x: 32, y: 0, width: 32, height: 32 },
+  cut: { x: 0, y: 0, width: 32, height: 32 },
 };
 
 /**
@@ -227,10 +227,12 @@ function PowerStroke({ weapon }: { weapon: Weapon }) {
 }
 
 /**
- * The room the ward has in the purple crystal's story, its height, in CSS px: a story's whole
- * height (`--pixel-story`), as it is the whole story, one moment drawn as large as the row holds.
+ * The room the ward has in the purple crystal's story, its height, in CSS px: more than a
+ * story's height (`--pixel-story`), as it is the whole story, one moment, and the mill wheel
+ * drawn at a story's height was a small brown blot beside a bone a child could not read: twice
+ * the wheel's own size on every phone, its row a little taller for it.
  */
-const wardRoom = 48;
+export const wardRoom = 66;
 
 /**
  * A ward as the fight draws it, as large as fits a story at whole pixels of the phone, with what

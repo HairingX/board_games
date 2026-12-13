@@ -730,39 +730,48 @@ describe('what the fight shows of our own', () => {
     }
   });
 
-  it('cracks the crystal rock into two grey halves with pale crystal inside, as a geode', () => {
+  it('cracks the crystal rock open as a geode: crystal inside one half, the other on its back', () => {
     const { width, height, data } = pixelsOf('src/games/regnespil/drawn/crystal-rock-cracked.png');
     expect([width, height]).toEqual([32, 32]);
-    let stone = 0;
-    let quartz = 0;
-    let colour = 0;
-    for (let index = 0; index < data.length; index += 4) {
-      if ((data[index + 3] ?? 0) === 0) continue;
-      const [red = 0, green = 0, blue = 0] = data.subarray(index, index + 3);
+    const at = (x: number, y: number) => [
+      ...data.subarray((y * width + x) * 4, (y * width + x) * 4 + 4),
+    ];
+    const kind = (x: number, y: number) => {
+      const [red = 0, green = 0, blue = 0, alpha = 0] = at(x, y);
+      if (alpha === 0) return 'none';
       const spread = Math.max(red, green, blue) - Math.min(red, green, blue);
-      // Grey stone, about as red as it is blue.
-      if (spread < 16 && red > 80 && red < 200) stone += 1;
-      // The crystal inside: pale, a touch lilac, never a gem's strong colour.
-      else if (red + green + blue > 500 && blue >= red) quartz += 1;
-      if (spread > 60) colour += 1;
-    }
-    expect(stone).toBeGreaterThan(150);
-    expect(quartz).toBeGreaterThan(30);
-    expect(colour).toBe(0);
-    // Split in two: a column down its middle, under the chips over it, with nothing grey in it.
-    const grey = (x: number, y: number) => {
-      const [red = 0, green = 0, blue = 0, alpha = 0] = data.subarray(
-        (y * width + x) * 4,
-        (y * width + x) * 4 + 4,
-      );
-      return (
-        alpha > 0 &&
-        Math.max(red, green, blue) - Math.min(red, green, blue) < 16 &&
-        red > 80 &&
-        red < 200
-      );
+      if (spread < 16 && red > 80 && red < 200) return 'stone';
+      if (red + green + blue > 690) return 'band';
+      if (blue > red && red > green + 40) return 'crystal';
+      if (red + green + blue < 140 && blue > green) return 'hollow';
+      return 'other';
     };
-    expect(Array.from({ length: 10 }, (_, row) => grey(15, 16 + row)).some(Boolean)).toBe(false);
+    const count = (wanted: string, xs: readonly number[]) =>
+      xs
+        .flatMap((x) => Array.from({ length: height }, (_, y) => kind(x, y)))
+        .filter((each) => each === wanted).length;
+    const left = Array.from({ length: 16 }, (_, x) => x + 2);
+    const right = Array.from({ length: 10 }, (_, x) => x + 21);
+    // The near half faces us: its broken face crystal points round a dark hollow, inside a pale
+    // band and the grey rind, as a geode, never a white zip or a row of teeth down a loaf.
+    expect(count('crystal', left)).toBeGreaterThan(60);
+    expect(count('hollow', left)).toBeGreaterThan(4);
+    expect(count('band', left)).toBeGreaterThan(20);
+    expect(count('stone', left)).toBeGreaterThan(40);
+    // Its hollow in the middle of its face, crystal all round it.
+    expect(kind(12, 17)).toBe('hollow');
+    for (const [x, y] of [
+      [8, 17],
+      [16, 17],
+      [12, 11],
+      [12, 23],
+    ] as const) {
+      expect(kind(x, y)).toBe('crystal');
+    }
+    // The other half lies beside it on its back: grey stone outside, crystal only on its edge.
+    expect(count('stone', right)).toBeGreaterThan(50);
+    expect(count('crystal', right)).toBeLessThan(count('stone', right) / 2);
+    expect(kind(25, 27)).toBe('stone');
   });
 
   it('shows the crystal a monster leaves as one cut gem, never pillars in a pot', () => {

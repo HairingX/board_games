@@ -402,6 +402,8 @@
   --pixel-icon-cell: 3px;
   /* The shade on the hand that points the way, the first time, and the shadow it casts. */
   --pixel-hand-shade: #c4ae96;
+  /* The teaching hand's pixel, in CSS px, at its full size. */
+  --pixel-hand-px: 3px;
   --pixel-hand-drop: rgb(0 0 0 / 35%);
   /*
    * The rule book's tiles: a tab's and a card's picture column, the width of a switch for "Aa"

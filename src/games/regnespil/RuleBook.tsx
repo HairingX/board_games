@@ -478,7 +478,9 @@ export function RuleBook({
           role="tabpanel"
           aria-label={r.sections[open]}
           data-more={below}
-          style={cut === undefined ? undefined : ({ '--cut': `${String(cut.at)}px` } as CSSProperties)}
+          style={
+            cut === undefined ? undefined : ({ '--cut': `${String(cut.at)}px` } as CSSProperties)
+          }
         >
           <h2 className="rs-book-heading" ref={heading} tabIndex={-1}>
             {r.sections[open]}
