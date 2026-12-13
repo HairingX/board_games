@@ -50,6 +50,10 @@
   background: var(--scene-night);
 }
 
+.scene-light[data-light='midnight'] {
+  background: var(--scene-midnight);
+}
+
 .scene canvas {
   display: block;
   width: 100%;

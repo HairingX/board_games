@@ -1019,7 +1019,7 @@ game builds on them, and everything must stay smooth on a phone.
     gold dog's end, as the lighter Gnister shows from chapter 4, and as the next chapter's
     teaser; she is sad, and shows why: a house of the town dark and cold, then the tinderbox
     and the house lit and warm (`house-dark.png`, `house-lit.png`, ours from the pack's house);
-    (a "?" from the hero, a hop for joy); who is to fetch it: the first hero's own face, whoever
+    (a "?" from the hero, a hop for joy); who is to fetch it: the first hero as the stage draws them, whoever
     plays, and the tinderbox (the hero nods, brave); then the three dogs gathered round the
     tinderbox in one picture (`guarded`), popping up one after another, each bigger, the box
     last, the two still to come dimmed with their eyes lit (`dimDogs`, the pack's dogs dimmed by
@@ -1143,7 +1143,8 @@ game builds on them, and everything must stay smooth on a phone.
     moles, snails spitting slime, stone trolls stamping up rock spikes, and spiders that drop
     on the hero. The hearts are carried from fight to fight through a chapter (the journey's
     `wounds`, shown on the map), so a campfire on the main road (`rest` steps, `restFilm`:
-    the heroes and their dog lie down by it at night, its flames twice their size and shining
+    the heroes and their dog lie down by it at night, deep night's light (`--scene-midnight`),
+    a sleepy sign over each but where it would cover a face, its flames twice their size and shining
     through the dark, the moon over them where the land has sky (`sky` on the land's camp),
     the dog clear of the fire, and wake in the morning in the land's own light, the fire burnt
     low, with every heart, a row of the team's hearts over them filling one by one, as a heart
@@ -1184,8 +1185,8 @@ game builds on them, and everything must stay smooth on a phone.
     the hole and barking into it ("!" and hops), the camera going close as eyes glint in the
     dark, and the dog's box showing what they are (down, the silver dog dimmed), so the eyes are
     the next dog to win and down is the way on; then the heroes take heart,
-    diving down it one by one (the `dive` act) and the dog after them, the hole left
-    glinting, and "Kapitel 1 er klaret!" (`JourneyEnd.tsx`) is told in pictures: the dog won,
+    diving down it one by one (the `dive` act) and the dog after them, the eyes shut while they
+    go, so none lie over a hero, and the hole left glinting, and "Kapitel 1 er klaret!" (`JourneyEnd.tsx`) is told in pictures: the dog won,
     its portrait with a heart, an arrow to what waits in the next chapter, dimmed with its eyes
     lit as the films show it (the chapter's `teaser`; after the gold dog, the films' tinderbox
     dimmed with its flame lit, `drawn/tinderbox-dim.png`), a small pixel lock at its corner
@@ -1200,9 +1201,11 @@ game builds on them, and everything must stay smooth on a phone.
     the hollow tree (`cave.ts`: a floor of the pack's dungeon tiles, walls of rock, crystals, a
     stream with a turning mill wheel and waterfalls; its top frame stone, its music "2 - The
     Cave"): a film of about sixteen seconds (`cavePrologue`) where the heroes and the copper
-    dog land with a bump in the light from the hole above, see the mill wheel turning (the
-    fight's own wheel, side on with its spokes, as the pack's read as a barrel), and beside
-    it the silver dog dimmed in the dark, its eyes blinking, and a bat (twice its size), woken,
+    dog land with a bump in the light from the hole above, the hole drawn in the cave's roof
+    (ours, `drawn/roof-hole.png`), see the mill wheel turning (the fight's own wheel, side on
+    with its spokes, as the pack's read as a barrel, a waterfall pouring onto it, so it reads
+    as a mill and never a ship's wheel), and beside it the silver dog dimmed in the dark, its
+    eyes blinking, and a bat (twice its size, facing us with its wings beating), woken,
     starts the first fight; a map past bats (`BlueBat`, a fairy's voice) and moles
     (`Mole`), a fork with a detour past a tougher mole to a chest and the "?" road (below), up
     to the silver hall, where the silver dog (the pack's white dog, three times its size, a
@@ -1212,24 +1215,30 @@ game builds on them, and everything must stay smooth on a phone.
     still with the stick in its spokes, the dog spins worried, and each right answer turns the
     wheel a notch with a clang, the stick glinting (three notches, counted where a shield's
     pieces are, in wood), until the stick flies free and the dog cheers. Its end's film
-    (`caveEpilogue`): the hero throws the stick, which tumbles through the air, the dog runs
+    (`caveEpilogue`), in the won hall's own light: the hero throws the stick, which tumbles end
+    over end through the air, so it is never taken for a spear, the dog runs
     for it and trots back with it in its mouth, a heart over its head; then it barks at the
-    stairs down, their steps going into the dark (ours, `drawn/stairs-down.png`, each step
-    darker, as the pack's stairs seen from above read as a statue), where a faint golden glow and two small eyes
+    stairs down, their steps going into the dark between stone walls (ours,
+    `drawn/stairs-down.png`, each step narrower and darker, as the pack's stairs seen from
+    above read as a statue, and a flat dark opening as a door or a box), where a faint golden glow and two small eyes
     blink deep below, never a glow over the steps, and, in sight with the heroes, shows the gold dog
     further down, dimmed with its eyes lit, and only that, so each chapter shows the next step; "Kapitel 2 er klaret!" with the gold dog locked.
   - Chapter 3, "Guldhunden", as the owner asked ("Vi skal have flere kapitler. Bare gå i gang
     med at lave det hele."), as rich as the others: the deep halls below the silver hall
     (`deep.ts`; its top frame metal, its music "30 - Ruins"). A film (`goldPrologue`): the
     silver dog wags goodbye, a heart over its head, as a won dog stays at its own hall and only
-    the copper dog, the first friend, travels with the heroes, who wave back, turn and walk off
-    to the stairs while it stays; down the stairs in great halls
-    of stone a golden glow in an empty dark doorway (the pack's arch over its dark pit), two
-    great eyes blinking in it; a mouse squeaks and the first fight begins. The
+    the copper dog, the first friend, travels with the heroes, who wave back, turn and go down
+    the stairs one after another, the copper dog last, while it stays wagging; down the stairs
+    in great halls of stone a golden glow in an empty dark doorway (the pack's arch over its
+    dark pit, in the back wall, so the gold dog's dimmed shape stands before its dark, never
+    behind it), two great eyes blinking in it; a mouse squeaks, seen close first, and the
+    first fight begins. The
     lands and who lives there: the old halls (mice, woodlice), the ember cavern (a salamander
     and a gold bat), a campfire and a pedlar, the underground river (an axolotl), the old mine
     (miner moles) and the treasury (a tougher salamander); two forks with a detour to a chest,
-    and two "?" roads. The gold dog (the pack's `DogYellow`, three times its size, so the
+    and two "?" roads. The gold dog (ours, `drawn/dog-gold.png`, the pack's husky in gold with
+    a red collar and its eyes open, as the pack's yellow dog read as a goldfish or a lion
+    asleep; its face and dimmed shape made from it too; three times its size, so the
     camera keeps the heroes large beside it and its lanterns, toughness 3,
     at least eight treats) is afraid of the dark, a phase of its own (`ward: 'lights'`): midway
     the gold hall's three lanterns burn low by themselves, one after another, flickering back
@@ -1237,7 +1246,8 @@ game builds on them, and everything must stay smooth on a phone.
     the tinderbox's little flame at the back of the hall, which glints, to one lantern, which
     lights again, the light spreading (counted where a shield's pieces are, in gloom); no
     light comes from the hero's hand; with the last the dog barks for joy. Its end's film
-    (`goldEpilogue`): every lantern burns, the dog hops with hearts, and barks at a dark doorway
+    (`goldEpilogue`): every lantern burns, the dog hops with hearts just over its own head,
+    never beside it over a lantern, and barks at a dark doorway
     at the back of the hall, where the tinderbox glows, the films' one tinderbox, which it
     shows as the way on; "Kapitel 3 er klaret!" with chapter 4, a dark flame, locked. In the
     fight the lanterns stand in a row before the dog, low (`lanternsAt` in `clearing.ts`), each
@@ -1252,20 +1262,25 @@ game builds on them, and everything must stay smooth on a phone.
     as likely, a stretch of its own (steps `behind` the road, not on the map until found)
     ending at a chest, where a film sends the heroes back (the journey's `back` scene,
     the chapter's `films.back`, `sentBack`, to the step's `back`), the treasure safe, and closes
-    the road behind them: in the forest an old tree on the hill creaks and falls, the heroes
-    rolling away down the slope to the left with their dog (the scene's `roll` act), and it
-    lies across the road as logs and a bush, where they roll back in from the side they went
-    (`tumbledBack`; the tree falls in a cloud of dust, never drawn halfway over); in the cave a
-    band of falling water at the heroes' height, two fifths of the stage wide, sweeps in from
-    the right and they roll away with it, the floor left flooded in rounded puddles in the
-    waterfalls' blue (`drawn/flood.png`, the cave's pink pool recoloured, which read as logs), and they roll back in past the flooded way (`washedAway`); in the deep halls the
-    copper dog sniffs about and
-    steps on a lever, stone pits open under the heroes, laughing, down a slide back to the
+    the road behind them, each mishap seen as it happens: in the forest an old tree on the hill
+    creaks and shakes, the heroes look up, and as it tips over onto its side they roll clear
+    down the slope with their dog (the scene's `roll` act), slowly enough to be seen, and lie
+    dizzy in a row below it, in sight; it lies across the way on its side, a fallen tree, and
+    back at the fork it lies behind them as they roll back in from the side they went
+    (`tumbledBack`); in the cave a wave of our own (`drawn/wave.png`), curling over in foam,
+    rolls in from the right, and as its front reaches each of them they tumble away just ahead
+    of it to the left, in sight all the while, the way they came left one pool of water in the
+    waterfalls' blue (`drawn/flood.png`), never long puddles, which read as bones, and they
+    roll back in past it (`washedAway`); in the deep halls the copper dog sniffs about and
+    steps on a lever, stone pits open under the heroes (ours, `drawn/pit.png`), laughing, down
+    a slide back to the
     fork in the same light, and a slab of stone slides quietly across behind them (`slidBack`;
     no click, rumble or shake),
-    slabs then lying across the road on the map. Each ends as plainly at the fork: the first
-    hero holds the open chest up over their head in a sparkle, with its jingle (`keptTreasure`),
-    the others hopping, the closed way in sight, and the map follows. Nothing bought or earned is lost. A journey saved on
+    slabs then lying across the road on the map. Each ends as plainly at the fork: the open
+    chest stands on the ground beside the first hero, past their dog, in a sparkle, with its
+    jingle (`keptTreasure`), as held over a head it read as a hat, the first hero dizzy and
+    then glad, the others hopping, the closed way in sight, and the map follows; no smoke or
+    splash hides them coming back. Nothing bought or earned is lost. A journey saved on
     the shorter chapters' map begins its chapter again (`reviveJourney`).
   - Chapters and lands are data, as the owner accepted (`docs/regnespil-whole.md`, J1), so a
     new chapter is one file and, where it goes somewhere new, one land. A chapter
@@ -1684,8 +1699,12 @@ game builds on them, and everything must stay smooth on a phone.
   middle and how many times enlarged, eased in and out, or a cut), so a film shows close-ups;
   what lies over the scene moves with it, and what lies in front (`front`, as a dialog box)
   stays put. While the camera moves between whole enlargements the pixels are briefly uneven;
-  at rest they are whole. A scene may have a light (`light`: evening or night, one colour
-  multiplied over it, `--scene-evening` and `--scene-night`), and effects may be faint
+  at rest they are whole. A scene may have a light (`light`: evening, night or deep night, one
+  colour multiplied over it, `--scene-evening`, `--scene-night` and `--scene-midnight`). A
+  thing or an effect may stand at a line of its own (`foot`), as a doorway in the back wall, a
+  tree lying where it fell, a pool or a pit in the floor, so whoever stands before it is drawn
+  over it; no face in any film is ever covered by what stands in front of it
+  (`filmFrame.test.ts`). Effects may be faint
   (`opacity`, as rays of light), begin again every cycle while their frames turn (`cycle`,
   as drifting leaves), be drawn a whole number of times larger about their foot (`size`, as a
   campfire's flames), or shine through the light in their own colours (`glow`, as eyes in the
