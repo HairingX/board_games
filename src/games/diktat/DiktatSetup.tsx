@@ -11,6 +11,7 @@ import { Switch } from '../../ui/Switch';
 import { moveSeat, withContest, withEach, wordsEach, type Game } from './game';
 import { levelInfo, levels, type Level } from './levels';
 import { text } from './text';
+import { PlayStart } from '../../ui/PlayStart';
 
 /** Whom a level suits, as guidance, its name, and its two example words. */
 function choiceOf(t: (typeof text)['da'], level: Level) {
@@ -160,12 +161,12 @@ export function DiktatSetup({
         />
       )}
 
-      <div className="play-actions play-start">
+      <PlayStart className="play-actions">
         <button type="button" className="btn btn-primary btn-block" onClick={onStart}>
           <Icon name="play" />
           {t.start}
         </button>
-      </div>
+      </PlayStart>
     </section>
   );
 }

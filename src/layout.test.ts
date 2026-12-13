@@ -630,33 +630,68 @@ describe('a large family on the start screen', () => {
 });
 
 describe('the first form on the start screen', () => {
-  it('fills the screen over "Gem", its colours whole a step over the fade', () => {
+  it('fills the screen over "Gem", its colours whole over the fade and "Billede" fading into it', () => {
     // On 375 × 667 installed only the name showed, the fade over its field's border, nothing
     // of the colours, and on 375 × 812 the fade cut through "Billede"; then the colours' lower
-    // half lay in the fade on every phone, each colour fading to the page's.
+    // half lay in the fade on every phone, each colour fading to the page's; then nothing under
+    // the colours said more of the form lay below, and the gap over "Billede" was twice the
+    // form's others.
     const fold = rule('src/routes/Start.css', '.profile-fold:has(.start-fan)');
     expect(declared(fold, 'display')).toBe('flex');
-    // The fold's foot, the colours' foot, lies a step over the fade on "Gem": the screen less
-    // "Gem" (its button and space round it), the fade and the step.
+    // The fold's foot, the colours' foot, lies the form's gap and a step over the fade on "Gem":
+    // the screen and the page's foot padding under "Gem", less "Gem" (its button and space
+    // round it), the fade, the gap and the step; so "Billede", the gap under the colours, begins
+    // a step over the fade, its letters fading into it, never under "Gem".
     const height = (declared(fold, 'min-height') as string).replace(/\s+/g, ' ');
     expect(height).toBe(
-      'calc( var(--play-height) - 2 * var(--space-3) - var(--touch-lg) - var(--more-fade) - var(--space-2) )',
+      'calc( var(--play-height) + var(--space-6) - 2 * var(--space-3) - var(--touch-lg) - var(--more-fade) - var(--space-5) - var(--space-2) )',
+    );
+    expect(
+      declared(
+        rule('src/routes/Start.css', '.family:has(.profile-fold .start-fan)'),
+        'padding-top',
+      ),
+    ).toBe('0');
+    expect(declared(rule('src/family/family.css', '.picture-picker'), 'margin-top')).toBe(
+      'var(--space-5)',
+    );
+    expect(rule('src/routes/Start.css', '.profile-fold:has(.start-fan) + .picture-picker')).toBe(
+      '',
     );
     expect(declared(rule('src/app.css', '.play-start'), 'padding')).toBe(
       'var(--space-3) 0 calc(var(--safe-bottom) + var(--space-3))',
     );
-    // On 375 × 667 installed the hand kept half its room and the colours lay 21 px in the fade.
     expect(declared(rule('src/routes/Start.css', '.profile-fold .start-fan'), 'min-height')).toBe(
-      'calc(var(--start-fan-room) * 0.3)',
+      'calc(var(--start-fan-room) * 0.4)',
     );
-    // "Billede" a fade and a step under the colours, so on the first screen it lies wholly
-    // behind "Gem", never in the fade.
-    expect(
-      declared(
-        rule('src/routes/Start.css', '.profile-fold:has(.start-fan) + .picture-picker'),
-        'margin-top',
-      ),
-    ).toBe('calc(var(--more-fade) + var(--space-2))');
+  });
+
+  it('draws a small hand as a smaller picture of the same cards, never squashed', () => {
+    // At three tenths of its room on 375 × 667 the cards were 14 px across round 32 px emblems,
+    // their frame turned inside out: pills with the emblems spilling past their edges.
+    const start = 'src/routes/Start.css';
+    const card = rule(start, '.start-card');
+    expect(declared(card, 'aspect-ratio')).toBe('7 / 12');
+    expect(declared(card, 'outline-offset')).toBe(
+      'calc(-1 * min(6px, var(--start-card-width) * 0.1))',
+    );
+    expect(declared(card, 'border-radius')).toBe(
+      'min(var(--radius-sm), var(--start-card-width) * 0.17)',
+    );
+    const emblem = rule(start, '.start-card-icon svg');
+    expect(declared(emblem, 'width')).toBe('min(32px, var(--start-card-width) * 0.55)');
+    expect(declared(emblem, 'height')).toBe('min(32px, var(--start-card-width) * 0.55)');
+    // A full-size card, 74 px across, keeps its 32 px emblem and 12 px corners.
+    expect(Math.min(32, 74 * 0.55)).toBe(32);
+    expect(Math.min(tokens.get('--radius-sm') as number, 74 * 0.17)).toBe(
+      tokens.get('--radius-sm'),
+    );
+    // The least hand over the form: its cards 23 px across, an emblem of 13 px inside a frame
+    // 2 px in.
+    const room = (74 * 12) / 7 + (tokens.get('--space-5') as number);
+    const width = ((room * 0.4 - (tokens.get('--space-5') as number)) * 7) / 12;
+    expect(width).toBeGreaterThan(22);
+    expect(width * 0.55 + 2 * width * 0.1).toBeLessThan(width);
   });
 
   it('shows five pictures and most of the sixth on every phone, so more plainly lie past it', () => {
@@ -702,7 +737,18 @@ describe('Meyer’s crowded strip', () => {
     );
     expect(declared(count, 'color')).toBe('var(--bg)');
     // The "6" spilled over the heart's lobes, the icon's heart a quarter smaller than its box.
-    expect(declared(rule(css, '.meyer-count .icon'), 'scale')).toBe('1.3');
+    expect(declared(rule(css, '.meyer-count .icon'), 'scale')).toBe('1.55');
+  });
+
+  it('paints the lives over the heart, never under it', () => {
+    // Scaled, the heart is painted in a layer of its own over whatever in its box is not placed,
+    // and the "6" vanished under it on every phone.
+    const heart = rule(css, '.meyer-count .icon');
+    const transformed = ['scale', 'transform', 'rotate', 'translate'].some(
+      (property) => declared(heart, property) !== null,
+    );
+    expect(transformed).toBe(true);
+    expect(declared(rule(css, '.meyer-count span'), 'position')).toBe('relative');
   });
 
   it('keeps the heart and the cup beside the face, over its rim only', () => {
@@ -832,6 +878,37 @@ describe('a setup’s pinned start', () => {
     expect(declared(fade, 'animation-range')).toBe('calc(100% - var(--more-fade)) 100%');
     expect(app).toMatch(
       /@keyframes more-below \{\s+from \{\s+opacity: 1;\s+\}\s+to \{\s+opacity: 0;/,
+    );
+  });
+
+  it('keeps a sliver cut at its edge out of sight, an arrowhead in the fade saying more lies below', () => {
+    // On 375 × 667 only the tops of the sixth player's name showed over the start, and where
+    // nothing showed in the fade, an empty band said nothing of the options below.
+    const supported = app.slice(app.indexOf('@supports (animation-timeline: scroll())'));
+    const block = supported.slice(0, supported.indexOf('\n}\n'));
+    const fade = block.slice(block.indexOf('.play-start::before {'));
+    expect(declared(fade, 'background')).toBe(
+      'linear-gradient(to bottom, transparent, var(--bg) 70%)',
+    );
+    const more = block.slice(block.indexOf('.play-start-more {'));
+    expect(declared(more, 'height')).toBe('calc(var(--more-fade) * 0.3)');
+    expect(declared(more, 'bottom')).toBe('100%');
+    expect(declared(more, 'animation-timeline')).toBe('scroll(root block)');
+    expect(declared(more, 'animation-range')).toBe('calc(100% - var(--more-fade)) 100%');
+    // A browser that cannot follow the scroll shows no arrowhead, as it shows no fade.
+    expect(declared(rule('src/app.css', '.play-start-more'), 'display')).toBe('none');
+  });
+
+  it('shows a setup’s heading only whole, its foot at most in the fade’s upper half', () => {
+    // Hidden while any of it lay in the fade, the next card's top showed headless on an iPhone
+    // 15 installed.
+    const heading = readFileSync('src/ui/TurnTable.css', 'utf8');
+    const at = heading.indexOf('@supports (animation-timeline: view())');
+    const timeline = (
+      declared(heading.slice(at, heading.indexOf('\n}\n', at)), 'animation-timeline') as string
+    ).replace(/\s+/g, ' ');
+    expect(timeline).toBe(
+      'view( block 0px calc(2 * var(--space-3) + var(--touch-lg) + var(--safe-bottom) + var(--more-fade) / 2) )',
     );
   });
 

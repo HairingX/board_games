@@ -36,6 +36,7 @@ import {
 } from './table';
 import { text } from './text';
 import { nameOf, notation } from './words';
+import { PlayStart } from '../../ui/PlayStart';
 
 interface Props {
   about: Translations<GameAbout>;
@@ -208,12 +209,12 @@ export function SetSetup({
           </button>
         ))}
 
-      <div className="play-actions play-start">
+      <PlayStart className="play-actions">
         <button type="button" className="btn btn-primary btn-block" onClick={onDone}>
           <Icon name="check" />
           {t.done}
         </button>
-      </div>
+      </PlayStart>
     </section>
   );
 }
@@ -555,12 +556,12 @@ export function GroupSetup({
         </button>
       )}
 
-      <div className="play-actions play-start">
+      <PlayStart className="play-actions">
         <button type="button" className="btn btn-primary btn-block" onClick={onDone}>
           <Icon name="check" />
           {t.done}
         </button>
-      </div>
+      </PlayStart>
     </section>
   );
 }

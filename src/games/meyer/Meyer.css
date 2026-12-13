@@ -109,7 +109,7 @@
 
 .meyer-count {
   position: absolute;
-  top: 0;
+  top: 2px;
   right: calc(-1 * var(--meyer-beside));
   display: grid;
   place-items: center;
@@ -136,8 +136,9 @@
 }
 
 /*
- * The heart drawn across its whole box, as the icon's heart fills only three quarters of it, so
- * the count sits inside the heart, never over its edge.
+ * The heart drawn a little past its box, as the icon's heart fills only two thirds of it, so the
+ * count sits wholly inside the heart, clear of its lobes and its tip; the box is set 2 px down,
+ * so the heart keeps inside the turn card's inner frame.
  */
 .meyer-count .icon {
   width: 20px;
@@ -145,11 +146,16 @@
   fill: currentColor;
   stroke: var(--bg);
   stroke-width: 1.5;
-  scale: 1.3;
+  scale: 1.55;
 }
 
-/* A step over the least size, in the page's own colour, which keeps 4.5 : 1 on the heart. */
+/*
+ * A step over the least size, in the page's own colour, which keeps 4.5 : 1 on the heart; placed
+ * (`position`), so it is painted over the heart, which its scale lifts into a layer of its own
+ * that would otherwise cover it.
+ */
 .meyer-count span {
+  position: relative;
   font-size: 13px;
   font-weight: 800;
   line-height: 1;

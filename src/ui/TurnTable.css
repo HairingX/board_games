@@ -29,16 +29,18 @@
 
 /*
  * A heading never shows cut by the start pinned at the foot of a setup: it stays out of sight
- * while any of it lies in the start's fade or under it, and comes in as it rises whole over the
- * fade, so the fade falls only on rows and cards, which read as going on. A browser that cannot
- * follow the scroll shows it as it lies.
+ * while any of it lies in the lower half of the start's fade or under it, and comes in as it
+ * rises over that, so a heading seen is whole, at most its foot a little faded, with its card
+ * starting under it, plainly more to come; where it is out of sight, the fade's arrowhead says
+ * so. A browser that cannot follow the scroll shows it as it lies.
  */
 @supports (animation-timeline: view()) {
   .setup-section {
     animation: heading-whole linear both;
     animation-range: entry 100% entry calc(100% + var(--space-2));
     animation-timeline: view(
-      block 0px calc(2 * var(--space-3) + var(--touch-lg) + var(--safe-bottom) + var(--more-fade))
+      block 0px
+        calc(2 * var(--space-3) + var(--touch-lg) + var(--safe-bottom) + var(--more-fade) / 2)
     );
   }
 }

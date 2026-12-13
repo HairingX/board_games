@@ -288,7 +288,9 @@ game builds on them, and everything must stay smooth on a phone.
   whose names one line cannot hold, go compact: two rows of faces, lives a number in a heart
   beside the face's top corner and the cup under it, the face stepping a little aside for them
   so they cover only its rim, the number a step over the least size in the page's own colour,
-  which keeps 4.5 : 1 on the heart in both themes (a "–" for those out) (`stripMode`),
+  which keeps 4.5 : 1 on the heart in both themes (a "–" for those out), painted over the heart,
+  which is drawn half again its box so the number sits wholly inside it, clear of the turn
+  card's inner frame (`stripMode`),
   whether the app counts lives
   or not, each name at the least size (`--text-least`, 12 px). The winner's face wears a crown
   in place of the cup. In every game's strip (`src/ui/TurnStrip.css`) a name keeps two
@@ -2083,9 +2085,12 @@ game builds on them, and everything must stay smooth on a phone.
   of the screen across its width, as every setup's start (`play-start`, `pinned` on
   `ProfileForm`). The hand, the welcome, the name and the colours fill the screen over "Gem"
   (`profile-fold`, its `lead` the hand and the welcome), the hand taking what they leave, so on
-  every phone the colours stand whole a step over the fade, never fading into the page, and
-  "Billede" lies a fade and a step under them, wholly behind "Gem" on the first screen: the fade
-  falls on the room between, never on a colour, the name's field or a label.
+  every phone the colours stand whole over the fade, never fading into the page, and "Billede",
+  the form's usual gap under them, begins a step over the fade, its letters fading into it, so
+  more of the form plainly lies below, never under "Gem". The hand there may close up to two
+  fifths of its room, and stays a true hand: a smaller picture of the same cards, their emblems,
+  frames and corners drawn to the card's size, never cards squashed round emblems too large for
+  them.
 - The app remembers who is playing and where (`src/family/remembered.ts`, saved under `sted`).
   A reload or an update stays on the screen it was on; opened from its start address, the app
   shows the start screen, and "Fortsæt" goes back. The owner decided this: being asked again
@@ -2146,11 +2151,15 @@ game builds on them, and everything must stay smooth on a phone.
   stays at the foot of the screen while the list above it scrolls (`play-start`), so a large
   family never has to look for it. While more lies below, what scrolls under every such start
   fades into it over `--more-fade`, so a row or a colour cut at its edge reads as going on,
-  never as cut off; tied to the page's scroll in CSS, it is gone at the page's end, and a
-  browser that cannot follow the scroll shows the plain edge. A setup's heading never shows
-  cut there: it stays out of sight while any of it lies in the fade or under the start, and
-  comes in as it rises whole over the fade (`heading-whole` in `src/ui/TurnTable.css`), as half
-  of "Antal spørgsmål" over the start read as a glitch.
+  never as cut off; its last three tenths the page's own colour, so a sliver cut at the start's
+  edge (the tops of a name's letters) never shows, with an arrowhead pointing down there
+  (`PlayStart` in `src/ui/`), so more plainly lies below even where nothing of it shows; tied to
+  the page's scroll in CSS, both are gone at the page's end, and a browser that cannot follow the
+  scroll shows the plain edge. A setup's heading never shows cut there: it stays out of sight
+  while any of it lies in the fade's lower half or under the start, and comes in as it rises
+  over that (`heading-whole` in `src/ui/TurnTable.css`), so a heading seen is whole with its
+  card starting under it, as half of "Antal spørgsmål" over the start read as a glitch, and a
+  card's top without its heading as an orphan.
 - Guests, as the owner asked, for friends who play now and then without a profile on the
   phone: where a game takes them (`guests` in `src/lib/games.tsx`, Meyer so far; never where
   progress belongs to a profile, as Regnespil's levels and coins), "Hvem er med?" has a folded
