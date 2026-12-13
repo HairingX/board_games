@@ -273,11 +273,17 @@ export interface Effect {
   foot?: number;
 }
 
-/** What the camera shows: the stage's point at its middle, and how many times enlarged. */
+/**
+ * What the camera shows: the stage's point at its middle, and how many times enlarged; and, where
+ * it is given, the part of the stage it keeps in sight (`seen`, in the stage's pixels), so a frame
+ * taller or wider than the stage's own shape comes as close as that part allows, not only as
+ * close as the stage's shape over the enlargement does.
+ */
 export interface View {
   x: number;
   y: number;
   zoom: number;
+  seen?: { width: number; height: number };
 }
 
 /**
@@ -900,12 +906,26 @@ export function viewAt(scene: Scene, seconds: number, still = false): View {
     const into = seconds - move.at;
     if (into < 0) return view;
     const share = move.seconds <= 0 ? 1 : ease(Math.min(1, into / move.seconds));
+    const between = (from: number, to: number) => from + (to - from) * share;
+    const moved = {
+      x: between(view.x, move.to.x),
+      y: between(view.y, move.to.y),
+      zoom: between(view.zoom, move.to.zoom),
+    };
+    if (view.seen === undefined && move.to.seen === undefined) return moved;
+    const from = seenOf(scene, view);
+    const to = seenOf(scene, move.to);
     return {
-      x: view.x + (move.to.x - view.x) * share,
-      y: view.y + (move.to.y - view.y) * share,
-      zoom: view.zoom + (move.to.zoom - view.zoom) * share,
+      ...moved,
+      seen: { width: between(from.width, to.width), height: between(from.height, to.height) },
     };
   }, camera.start);
+}
+
+/** The part of the stage a view keeps in sight: as it says, or the stage over its enlargement. */
+function seenOf(scene: Scene, view: View): { width: number; height: number } {
+  const { width, height } = stageSize(scene);
+  return view.seen ?? { width: width / view.zoom, height: height / view.zoom };
 }
 
 /**
@@ -940,16 +960,13 @@ export function cameraMoving(scene: Scene, seconds: number, still = false): bool
 }
 
 /**
- * How many times a frame of `frame` of the stage's pixels is enlarged to show all a view frames
- * (the stage's size over the view's enlargement), whole in both ways, and never less than once:
- * the view's own enlargement where the frame is the stage's size.
+ * How many times a frame of `frame` of the stage's pixels is enlarged to show all a view keeps in
+ * sight (`seenOf`), whole in both ways, and never less than once: the view's own enlargement
+ * where the frame is the stage's size and the view keeps the stage's shape.
  */
 function enlargedFor(scene: Scene, view: View, frame: { width: number; height: number }): number {
-  const { width, height } = stageSize(scene);
-  return Math.max(
-    1,
-    Math.min((view.zoom * frame.width) / width, (view.zoom * frame.height) / height),
-  );
+  const seen = seenOf(scene, view);
+  return Math.max(1, Math.min(frame.width / seen.width, frame.height / seen.height));
 }
 
 /**

@@ -75,9 +75,17 @@ const standing = (lamp: Place, lit: boolean, look: LampLook): Thing => ({
   y: lamp.y,
 });
 
+/**
+ * How many of the fire sheet's frames a lamp's flame burns through: the first, where it burns
+ * full, never the last four, where it dies down, so a lamp lit never looks to be going out.
+ */
+export const steadyFrames = 8;
+
 /** The flame burning in a lamp, for good, out of step with the others by `start`. */
-const flame = (lamp: Place, start: number, look: LampLook): Effect =>
-  flicker(lamp.x + look.flame.x, lamp.y + look.flame.y, start);
+const flame = (lamp: Place, start: number, look: LampLook): Effect => ({
+  ...flicker(lamp.x + look.flame.x, lamp.y + look.flame.y, start),
+  frames: steadyFrames,
+});
 
 /** An ember glinting in a lamp gone out, now and then, from `start`. */
 const ember = (lamp: Place, start: number, look: LampLook): Effect => ({

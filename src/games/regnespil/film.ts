@@ -9,7 +9,7 @@ import roadForest from './drawn/road-forest.png';
 import roadCave from './drawn/road-cave.png';
 import roadHalls from './drawn/road-halls.png';
 import treePitArt from './drawn/tree-pit.png';
-import pedlar from '../../../assets/ninja-adventure/Actor/Character/OldMan2/SpriteSheet.png';
+import pedlar from './drawn/pedlar.png';
 import crate from '../../../assets/ninja-adventure/Items/Object/CrateEmpty.png';
 import rays from '../../../assets/ninja-adventure/FX/Environment/Raylight.png';
 import fire from '../../../assets/ninja-adventure/FX/Particle/Fire.png';
@@ -176,7 +176,7 @@ export type Picture =
  * stage with the portrait of who `speaks`, as games tell it: a picture, or two with an arrow
  * between them, one after another `reveal` seconds apart if it says. `span` is how many of the
  * pictures' pixels the box's height stands for, if not the tallest's, so pictures shown one
- * box after another keep their sizes, as the three dogs.
+ * box after another keep their sizes; `faceless`, the box without the speaker's portrait.
  */
 export interface Bubble {
   at: number;
@@ -185,6 +185,11 @@ export interface Bubble {
   speaks: string;
   reveal?: number;
   span?: number;
+  /**
+   * Whether the speaker's portrait is left out, as who speaks is plain by then, so a picture as
+   * wide as the three dogs round the tinderbox has the whole box and is drawn large.
+   */
+  faceless?: boolean;
 }
 
 /** A sound or a voice, `after` seconds into the shot. */
@@ -305,7 +310,7 @@ const dogZoom = { copper: 2, silver: 3, gold: 4 } as const;
  * left, the gold dog on its right. No heart anywhere, which means love, never a growling dog;
  * and no part lies over another, so nothing reads as a dog standing on the box.
  */
-export const guarding = { first: 0.3, apart: 0.8, gap: 4, scowl: 2 } as const;
+export const guarding = { first: 0.3, apart: 0.8, gap: 2, scowl: 2 } as const;
 const guardedBox = 2;
 /** When each dog comes to the box, in seconds into the picture: copper, silver, gold. */
 export const guardsCome = [0, 1, 2].map((index) => guarding.first + guarding.apart * index);
@@ -428,9 +433,10 @@ const sign = (sheet: FilmSign, at: number) => ({ sign: { sheet, at } });
 /**
  * How far apart the heroes stand, in the stage's pixels: a column behind the first `across`, and
  * those side by side in it `apart` above and below, so no figure overlaps another and a party of
- * four can be counted at a glance.
+ * four can be counted at a glance; and the most there are, as many as play at most
+ * (`players.max` in `games.tsx`, as `bandMost` on the map, which reads the films).
  */
-export const partyRoom = { across: 18, apart: 12 } as const;
+export const partyRoom = { across: 18, apart: 12, most: 4 } as const;
 
 /**
  * Where the heroes stand behind the first: one, two or three of them, from the first's place,
@@ -479,8 +485,8 @@ function heroes(
   acts: (index: number, spot: Spot) => readonly Act[],
   signs: (index: number) => Partial<Figure> = () => ({}),
   facing: Figure['facing'] = 'right',
+  spots: readonly Spot[] = spotsOf(party.length, place),
 ): Figure[] {
-  const spots = spotsOf(party.length, place);
   return party.map((hero, index) => {
     const spot = spots[index] as Spot;
     const shown = signs(index);
@@ -513,11 +519,23 @@ const hops = (index: number, at: number): readonly Act[] =>
 /** The stage's size, in its pixels: every film's stage is the clearing's. */
 const stagePixels = { width: forest.columns * tile, height: forest.rows * tile };
 
+/** A view the films frame, saying how much of the stage it keeps in sight. */
+export type Framing = View & { seen: { width: number; height: number } };
+
 /**
  * How the films frame what they show, as the fight does (`framing` in `clearing.ts`): room over
- * every head for a sign, a little to either side and below, and at most `most` times enlarged.
+ * every head for a sign, a little to either side and below, at most `most` times enlarged, and
+ * never more of the stage in sight than `widest` across and `tallest` down, which every film's
+ * canvas shows whole at its least enlargement, so a shot keeps whole what it frames on every
+ * phone, the tall ones framing closer where what is framed stands upright.
  */
-export const filmFraming = { overHead: 16, margin: 3, most: 3, least: 1.35 } as const;
+export const filmFraming = {
+  overHead: 16,
+  margin: 3,
+  most: 3,
+  widest: 117,
+  tallest: 134,
+} as const;
 
 /** Where a figure stands on the stage at rest, as large as it is drawn (`grown`), about its feet. */
 export function boxOf(figure: Figure, grown = figure.size ?? 1): Box {
@@ -532,16 +550,18 @@ export function boxOf(figure: Figure, grown = figure.size ?? 1): Box {
 }
 
 /**
- * The camera framing every figure and part of the stage given whole, as close as the stage
+ * The camera framing every figure and part of the stage given whole, as close as the phone
  * allows and never closer than `most`, with room over every head for a sign: so no hero, dog
- * or old woman is cut at the frame's edge, however many play.
+ * or old woman is cut at the frame's edge, however many play. What it keeps in sight is the
+ * part they stand in (`seen`), so a phone whose stage is taller than the stage's own shape comes
+ * closer to a cast standing upright.
  */
 export function framed(
   figures: readonly Figure[],
   more: readonly Box[] = [],
   most: number = filmFraming.most,
-): View {
-  const { overHead, margin, least } = filmFraming;
+): Framing {
+  const { overHead, margin, widest, tallest } = filmFraming;
   // Room over each figure for a sign over its head; a thing only its margin.
   const bounds = (boxes: readonly Box[], over: number = overHead) => ({
     left: Math.min(...boxes.map((box) => box.x)) - margin,
@@ -555,34 +575,68 @@ export function framed(
     const things = bounds(more, margin);
     all.top = cast.length > 0 ? Math.min(bounds(cast).top, things.top) : things.top;
   }
-  const zoom = Math.max(
-    least,
-    Math.min(
-      most,
-      stagePixels.width / (all.right - all.left),
-      stagePixels.height / (all.bottom - all.top),
-    ),
-  );
-  // Where all cannot be seen at the least enlargement, the figures are kept whole and the rest
-  // is seen as far as it goes.
+  const between = (value: number, low: number, high: number) =>
+    Math.min(Math.max(value, low), high);
+  const seen = {
+    width: between(all.right - all.left, stagePixels.width / most, widest),
+    height: between(all.bottom - all.top, stagePixels.height / most, tallest),
+  };
+  // Where all cannot be seen, the figures are kept whole and the rest is seen as far as it goes.
   const kept = figures.length > 0 ? bounds(figures.map((one) => boxOf(one))) : all;
-  const keep = (middle: number, low: number, high: number, seen: number) =>
-    Math.min(Math.max(middle, high - seen / 2), low + seen / 2);
+  const keep = (middle: number, low: number, high: number, shown: number) =>
+    Math.min(Math.max(middle, high - shown / 2), low + shown / 2);
   return {
-    x: keep((all.left + all.right) / 2, kept.left, kept.right, stagePixels.width / zoom),
-    y: keep((all.top + all.bottom) / 2, kept.top, kept.bottom, stagePixels.height / zoom),
-    zoom,
+    x: keep((all.left + all.right) / 2, kept.left, kept.right, seen.width),
+    y: keep((all.top + all.bottom) / 2, kept.top, kept.bottom, seen.height),
+    zoom: Math.min(stagePixels.width / seen.width, stagePixels.height / seen.height),
+    seen,
   };
 }
 
+/** The part of the stage a framed view keeps in sight, as the camera draws it. */
+const sightOf = (view: Framing) => view.seen;
+
+/** A view no closer than `than` over `by`, so a shot that pushes in has somewhere to push. */
+const noCloser = (view: Framing, than: Framing, by: number): Framing => {
+  const seen = sightOf(view);
+  const near = sightOf(than);
+  const wide = {
+    width: Math.max(seen.width, near.width / by),
+    height: Math.max(seen.height, near.height / by),
+  };
+  return {
+    ...view,
+    zoom: Math.min(stagePixels.width / wide.width, stagePixels.height / wide.height),
+    seen: wide,
+  };
+};
+
+/**
+ * A close-up on a part of the stage `height` high, its middle at `middle`: so narrow (`width`)
+ * that every film's canvas, however tall, shows that height and no more, so what lies above or
+ * below the close-up, as heads at its foot, stays out of it on a tall phone too.
+ */
+const closeOn = (
+  middle: Spot,
+  width = 40,
+  height = stagePixels.height / filmFraming.most,
+): Framing => ({
+  ...middle,
+  zoom: Math.min(stagePixels.width / width, stagePixels.height / height),
+  seen: { width, height },
+});
+
 /** Where the copper dog, the heroes' friend, stands by them: at the first one's feet. */
 const palOf = (place: Spot): Spot => plus(place, 13, 12);
-const pal = (place: Spot, doing: Partial<Figure> = {}, facing: Figure['facing'] = 'right') =>
-  figure(dogs.copper.sheet, palOf(place), facing, {
+/** The copper dog standing at `spot` itself. */
+const palAt = (spot: Spot, doing: Partial<Figure> = {}, facing: Figure['facing'] = 'right') =>
+  figure(dogs.copper.sheet, spot, facing, {
     big: dogs.copper.big,
     doing: 'standing',
     ...doing,
   });
+const pal = (place: Spot, doing: Partial<Figure> = {}, facing: Figure['facing'] = 'right') =>
+  palAt(palOf(place), doing, facing);
 
 /**
  * A camera starting on one view, and moving or cutting to others: when, where, and how long
@@ -826,11 +880,17 @@ const wayOut: Box = { x: 136, y: croneAt.y - 28, width: 24, height: 32 };
 /** The middle of the hollow tree's hole, where the tinderbox lies and its warm glow rises. */
 const inHole = plus(holeAt, 8, 9);
 
-/** The warm light in the hole once it has risen, faint, from `at`, for good. */
-const holeLight = (at: number): Effect => ({ ...warmGlow(inHole, at), opacity: 0.6 });
+/**
+ * The warm light rising in the hole as she points, faint and only a moment, so the hole is seen
+ * glowing and then dark again, a hole in every shot, never a pale patch on the trunk.
+ */
+const holeLight = (at: number): Effect => ({ ...warmGlow(inHole, at, 1.4), opacity: 0.45 });
 
-/** Where the first hero holds the treat out, before them at their chest, clear of their signs. */
-const treatOut = (place: Spot): Spot => plus(place, 14, 2);
+/**
+ * Where the first hero holds the treat out: low and forward, in front of their waist, as one
+ * offers a dog something, never up at the chest as a club; clear of their signs.
+ */
+const treatOut = (place: Spot): Spot => plus(place, 15, 8);
 const treatBox: Box = { ...treatOut(meetAt), width: treatCut.width, height: treatCut.height };
 
 /** The treat held out by the first hero, from `at`, for good. */
@@ -844,8 +904,14 @@ const treatHeld = (place: Spot, at: number): Effect => ({
   lasts: Number.POSITIVE_INFINITY,
 });
 
-/** The treat tossed by the old woman to the first hero, from `at`, landing as they catch it. */
-const toss = { seconds: 0.6, height: 14 } as const;
+/**
+ * The treat tossed by the old woman to the first hero, from `at`, landing as they catch it: a
+ * high, slow arc, so the bone is seen flying from her hand to theirs; once her box has gone
+ * (`tossAt`, in seconds into the shot), so all eyes are on the stage.
+ */
+const toss = { seconds: 1.2, height: 26 } as const;
+const tossAt = 4.8;
+const caught = tossAt + toss.seconds;
 const treatTossed = (at: number): Effect => {
   const from = plus(croneAt, -2, 0);
   const to = treatOut(meetAt);
@@ -984,6 +1050,7 @@ const dogBubbles: readonly Bubble[] = [
     lasts: (guardsCome[2] as number) + takeIn,
     speaks: croneFace,
     pictures: [pictures.guarded],
+    faceless: true,
   },
 ];
 /** When each dog comes to the box in the dialog box, in seconds into the shot: copper, silver, gold. */
@@ -1019,7 +1086,7 @@ const marchOf = (count: number) =>
 /** How much closer than on the meeting the camera is on the heroes as they march in. */
 const marchCloser = 1.25;
 
-const meeting = (cast: readonly Figure[], hole = false): View =>
+const meeting = (cast: readonly Figure[], hole = false): Framing =>
   framed(cast, hole ? [holeBox] : []);
 
 /**
@@ -1073,9 +1140,7 @@ export const prologue: readonly Shot[] = [
       return forestStage(
         cast,
         [],
-        shoot({ ...setOut, zoom: Math.min(setOut.zoom, met.zoom * marchCloser) }, [
-          { at, to: met, seconds: marchSeconds },
-        ]),
+        shoot(noCloser(setOut, met, marchCloser), [{ at, to: met, seconds: marchSeconds }]),
       );
     },
     bubbles: [],
@@ -1102,7 +1167,7 @@ export const prologue: readonly Shot[] = [
       const cast = [...heroes(party, meetAt, () => []), crone];
       return forestStage(
         cast,
-        [pointing(at + 0.5, 2.3), warmGlow(inHole, at + 0.9), glint(inHole, at + 1.3)],
+        [pointing(at + 0.5, 2.3), holeLight(at + 0.9), glint(inHole, at + 1.3)],
         // Cut close on her and the hole as she points, rather than panning past the heroes.
         shoot(meeting(cast, true), [{ at: at + 1, to: framed([crone], [holeBox]) }]),
       );
@@ -1136,7 +1201,7 @@ export const prologue: readonly Shot[] = [
           ...signsOf(['sad', at + 0.3], ['glad', at + 5.6]),
         }),
       ];
-      return forestStage(cast, [holeLight(0)], shoot(meeting(cast, true)));
+      return forestStage(cast, [], shoot(meeting(cast, true)));
     },
     bubbles: whyBubbles,
     cues: [
@@ -1167,7 +1232,7 @@ export const prologue: readonly Shot[] = [
         ),
         oldWoman('down', { acts: [{ kind: 'cheer', at: at + 1.4 }] }),
       ];
-      return forestStage(cast, [holeLight(0)], shoot(meeting(cast, true)));
+      return forestStage(cast, [], shoot(meeting(cast, true)));
     },
     bubbles: dogBubbles,
     cues: [
@@ -1191,20 +1256,20 @@ export const prologue: readonly Shot[] = [
         ...heroes(
           party,
           meetAt,
-          (index) => [{ kind: 'cheer', at: at + 5.4 + index * 0.15 }],
-          everyone(['bold', at + 5.3]),
+          (index) => [{ kind: 'cheer', at: at + caught + 0.2 + index * 0.15 }],
+          everyone(['bold', at + caught + 0.1]),
         ),
         oldWoman('down', {
           // A nod, and a hop as she tosses the treat: her sheet has no throwing row.
           acts: [
             { kind: 'cheer', at: at + 1.4 },
-            { kind: 'cheer', at: at + 4.8 },
+            { kind: 'cheer', at: at + tossAt },
           ],
         }),
       ];
       return forestStage(
         cast,
-        [holeLight(0), treatTossed(at + 4.8), treatHeld(meetAt, at + 4.8 + toss.seconds)],
+        [treatTossed(at + tossAt), treatHeld(meetAt, at + tossAt + toss.seconds)],
         shoot(meeting(cast, true)),
       );
     },
@@ -1213,9 +1278,9 @@ export const prologue: readonly Shot[] = [
       { voice: 'crone', syllables: 5, after: 0.2 },
       ...pops(treatBubble),
       { sound: 'treat', after: 2.1 },
-      { sound: 'whoosh', after: 4.8 },
-      { voice: 'hero', syllables: 3, after: 5.4 },
-      { voice: 'crone', syllables: 3, after: 5.5 },
+      { sound: 'whoosh', after: tossAt },
+      { voice: 'hero', syllables: 3, after: caught + 0.2 },
+      { voice: 'crone', syllables: 3, after: caught + 0.3 },
     ],
   },
   {
@@ -1240,7 +1305,7 @@ export const prologue: readonly Shot[] = [
       ];
       return forestStage(
         cast,
-        [holeLight(0), treatHeld(meetAt, at)],
+        [treatHeld(meetAt, at)],
         // Back a little as she goes, so she is seen to the stage's edge and the heroes stay whole
         // with the treat in hand.
         // Panned, never cut, so nothing at the frame's edge comes from nowhere.
@@ -1532,8 +1597,9 @@ function holding(
   signs: (index: number) => Partial<Figure>,
   facing: Figure['facing'] = 'right',
   until = Number.POSITIVE_INFINITY,
+  spots: readonly Spot[] = spotsOf(party.length, place),
 ): Figure[] {
-  return heroes(party, place, acts, signs, facing).map((one, index) =>
+  return heroes(party, place, acts, signs, facing, spots).map((one, index) =>
     index === 0 ? { ...one, carried: { ...keptChest, until } } : one,
   );
 }
@@ -1603,8 +1669,21 @@ const roadAt = (sheet: 'roadForest' | 'roadCave' | 'roadHalls'): Effect => ({
   foot: -roadLook.height,
 });
 
-/** Where the heroes stand at the fork, the first just past it on the way they went. */
-const atFork = { x: 64, y: 82 };
+/**
+ * Where the heroes stand at the fork, back from the way they went: side by side across the road
+ * below what shuts it, the first nearest it, each in a column of their own and every other one
+ * a little further back (`back`), so four read at a glance as four, never a heap, and those
+ * coming up out of a slide on the right pass behind the first to their places, never over a
+ * face; their dog at the row's end nearest the way shut, and the treasure set down just past
+ * it. They roll in along that row from the right, under what shuts the way, never over it.
+ */
+const atFork = { x: 72, y: 122 };
+const forkRow = { apart: 15, back: 10 } as const;
+const forkSpots = (count: number): readonly Spot[] =>
+  Array.from({ length: count }, (_, index) =>
+    plus(atFork, -index * forkRow.apart, index % 2 === 0 ? 0 : -forkRow.back),
+  );
+const forkDog = plus(atFork, 18, 4);
 
 /**
  * Where the flag waves at the fork, beside the road on: the pack's, as the map's; near enough
@@ -1624,7 +1703,9 @@ const forkFlag: Effect = {
 /**
  * Where the pedlar stands at the fork, with his crate, as the map's, waving as they go on: up the
  * road on, well apart from the treasure set down by the heroes, so the crate is never taken for
- * it, and near enough to be seen whole with them and the way shut.
+ * it, and near enough to be seen whole with them and the way shut. The pack's old man in a
+ * traveller's brown hat and coat (ours, `drawn/pedlar.png`), as his big red hat read as an
+ * octopus.
  */
 const pedlarAt = { x: 28, y: 44 };
 const crateAt = { x: pedlarAt.x + tile, y: pedlarAt.y + 4 };
@@ -1660,9 +1741,9 @@ interface ForkLand {
   /**
    * How each comes back to their place, from the shot's start `at`, by where they stand and
    * their place in the party (the dog last), in sight from the first moment, from within the
-   * frame's bottom right corner (`corner`), below the way shut.
+   * frame's bottom right corner (`corner`), below the way shut; `count` heroes in all.
    */
-  arrive: (at: number, spot: Spot, index: number, corner: Spot) => readonly Act[];
+  arrive: (at: number, spot: Spot, index: number, corner: Spot, count: number) => readonly Act[];
   /** The sound as they arrive. */
   sound: FilmCue;
 }
@@ -1676,7 +1757,7 @@ function arrivedBack(party: readonly Hero[], at: number, land: ForkLand, corner:
       party,
       atFork,
       (index, spot) => [
-        ...land.arrive(at, spot, index, corner),
+        ...land.arrive(at, spot, index, corner, count),
         { kind: 'turn', at: at + look + index * 0.1, facing: 'right' },
         ...shaking(at + shake + index * 0.1, 'right'),
         { kind: 'turn', at: at + onward + index * 0.1, facing: 'up' },
@@ -1685,12 +1766,13 @@ function arrivedBack(party: readonly Hero[], at: number, land: ForkLand, corner:
       everyone(['dizzy', at + dizzy], ['glad', at + onward]),
       'left',
       at + backAgainAt.down,
+      forkSpots(count),
     ),
-    pal(
-      atFork,
+    palAt(
+      forkDog,
       {
         acts: [
-          ...land.arrive(at, palOf(atFork), count, corner),
+          ...land.arrive(at, forkDog, count, corner, count),
           // Looking back after the last hero, as it comes last.
           { kind: 'turn', at: at + look + count * 0.1, facing: 'right' },
           { kind: 'turn', at: at + onward, facing: 'left' },
@@ -1713,8 +1795,8 @@ const backAtFork = (land: ForkLand, fork: Fork, tells: Telling): Shot => ({
     const more = [land.closed, chestDownBox, landmarkBox(fork)];
     const view = framed(arrivedBack(party, at, land, { x: 0, y: 0 }), more);
     const corner = {
-      x: view.x + stagePixels.width / 2 / view.zoom,
-      y: view.y + stagePixels.height / 2 / view.zoom,
+      x: view.x + sightOf(view).width / 2,
+      y: view.y + sightOf(view).height / 2,
     };
     const cast = arrivedBack(party, at, land, corner);
     const onward = at + backAgainAt.onward;
@@ -1742,13 +1824,14 @@ const backAtFork = (land: ForkLand, fork: Fork, tells: Telling): Shot => ({
 
 /**
  * The treasure kept, back at the fork: the open chest the first hero held, set down once they
- * are back (`backAgainAt.down`) and standing on the ground beside them, just past their dog,
- * its foot on the dog's, twice its size so it is seen whole, as the story has it: the treasure
- * safe, never floating at head height or flying off to the frame's far edge.
+ * are back (`backAgainAt.down`) and standing on the ground beside them, just past their dog, its
+ * foot on the dog's, at the size it was carried, so it is plainly the same chest, never one that
+ * jumps to twice its size as it lands: the treasure safe, never floating at head height or
+ * flying off to the frame's far edge.
  */
-const chestLook = { width: keptChest.width * 2, height: keptChest.height * 2 } as const;
-/** Where the chest set down stands, as its whole picture drawn twice its size: its top left. */
-const chestDown = plus(palOf(atFork), dogs.copper.big.width + 1, tile - chestLook.height);
+const chestLook = { width: keptChest.width, height: keptChest.height } as const;
+/** Where the chest set down stands: its top left. */
+const chestDown = plus(forkDog, dogs.copper.big.width + 1, tile - chestLook.height);
 const chestDownBox: Box = { ...chestDown, ...chestLook };
 const chestSetDown = (at: number): Effect => {
   const hand = plus(atFork, keptChest.x, keptChest.y);
@@ -1758,16 +1841,9 @@ const chestSetDown = (at: number): Effect => {
     height: keptChest.height,
     frames: 1,
     ...hand,
-    size: 2,
     at,
     lasts: Number.POSITIVE_INFINITY,
-    // Grown about its foot, so it lands with its whole picture where `chestDown` says.
-    arc: {
-      dx: chestDown.x + keptChest.width / 2 - hand.x,
-      dy: chestDown.y + keptChest.height - hand.y,
-      height: 10,
-      seconds: 0.5,
-    },
+    arc: { dx: chestDown.x - hand.x, dy: chestDown.y - hand.y, height: 10, seconds: 0.5 },
     // Behind all that stands, so it never hides a face as it goes over those behind.
     foot: 0,
   };
@@ -1786,7 +1862,7 @@ const rollingIn = (at: number, _spot: Spot, index: number, corner: Spot): readon
   {
     kind: 'roll',
     at,
-    from: { x: corner.x - tile - 2 - palOf(atFork).x, y: 0 },
+    from: { x: corner.x - tile - 2 - forkDog.x, y: 0 },
     lasts: rollIn.seconds + index * rollIn.apart,
   },
 ];
@@ -2225,11 +2301,10 @@ const millBox: Box = { ...filmWheelAt, width: wheelLook.width, height: wheelLook
  */
 const wheelShot = { seen: 2, eyes: 2.4, worried: 4.4 } as const;
 /** Close on the wheel: it whole, filling the frame's height, the heroes below out of it. */
-const onTheWheel: View = {
-  x: millBox.x + millBox.width / 2,
-  y: stagePixels.height / filmFraming.most / 2,
-  zoom: filmFraming.most,
-};
+const onTheWheel: View = closeOn(
+  { x: millBox.x + millBox.width / 2, y: stagePixels.height / filmFraming.most / 2 },
+  millBox.width + 2,
+);
 
 /**
  * Where the bat hangs asleep under the cave's roof, over the heroes, woken by their bump, and
@@ -2423,8 +2498,8 @@ const silverMouth = plus(silverAt, -16, -1);
  */
 const fetchAt = plus(silverAt, 10, 0);
 const fetchMouth = plus(silverMouth, 10, 0);
-/** Close on the dog home with the stick in its mouth, glad. */
-const onFetched: View = { x: fetchMouth.x + 22, y: fetchAt.y - 6, zoom: filmFraming.most };
+/** Close on the dog home with the stick in its mouth, glad, the heart over its head in sight. */
+const onFetched: View = framed([silver({}, fetchAt)], [{ ...fetchMouth, ...size(14, 10) }]);
 
 /**
  * The dog's run for the stick, in seconds into the shot: turning as it flies over, dashing after
@@ -2534,14 +2609,10 @@ const goldBelow = (at: number): readonly Effect[] => [
  * Close on the stairs alone, three times the stage, no head at the frame's foot, and the mill
  * wheel beside them out of the frame, never cut at its edge.
  */
-const onStairs: View = {
-  x: Math.min(
-    stairsDown.x + stairsLook.width / 2,
-    filmWheelAt.x - stagePixels.width / filmFraming.most / 2 - 1,
-  ),
+const onStairs: View = closeOn({
+  x: Math.min(stairsDown.x + stairsLook.width / 2, filmWheelAt.x - 20 - 1),
   y: stairsDown.y + stairsLook.height / 2 - 8,
-  zoom: filmFraming.most,
-};
+});
 
 /** What the silver dog shows at the last: down below waits the gold dog, the biggest. */
 const goldBubble: Bubble = {
@@ -2946,15 +3017,15 @@ const mouseSign = { x: 1, y: -9 } as const;
 const mouseClose = 2.5;
 const mouseView = (mouse: Figure): View => {
   const close = framed([mouse], [], mouseClose);
-  return { ...close, x: close.x + mouseSide };
+  return closeOn({ x: close.x + mouseSide, y: close.y }, 48, 56);
 };
 /**
  * How far to the mouse's right its close-up is, in the stage's pixels, so the copper dog by the
  * heroes is out of it.
  */
 const mouseSide = 12;
-/** Where the mouse scurries in from: half in at its close-up's right edge. */
-const mouseIn = 30;
+/** Where the mouse scurries in from: whole at its close-up's right edge. */
+const mouseIn = 26;
 
 /**
  * The gold dog still to meet, dimmed and twice its size, filling the doorway's dark, its great
@@ -2984,7 +3055,7 @@ const goldGlow = (at: number): Effect => ({
  */
 export const goldPrologue: readonly Shot[] = [
   {
-    seconds: 4.2 + 4 * goingDown.apart + motionTokens.act.descend.seconds + 0.4,
+    seconds: 4.2 + partyRoom.most * goingDown.apart + motionTokens.act.descend.seconds + 0.4,
     tells: 'farewell',
     scene: (at, party) => {
       // The heroes wave back, turn and walk off to the stairs down, and go down them one after
@@ -2992,6 +3063,9 @@ export const goldPrologue: readonly Shot[] = [
       // The heroes nearest the stairs go first, so none walks up behind another going down;
       // the dog last.
       const spots = spotsOf(party.length, silverHallAt);
+      // A smaller party sets off later, waving a little longer, so the shot ends as the dog,
+      // last, goes down, never on the silver dog alone.
+      const late = (partyRoom.most - party.length) * goingDown.apart;
       const far = (spot: Spot) => Math.hypot(stairsFoot.x - spot.x, stairsFoot.y - spot.y);
       const dogAt = palOf(silverHallAt);
       const turnOf = (spot: Spot) =>
@@ -3000,10 +3074,10 @@ export const goldPrologue: readonly Shot[] = [
           : spots.filter((other) => far(other) < far(spot)).length;
       const leave = (index: number, spot: Spot): readonly Act[] => [
         ...[2.8, 3.4].map((after) => ({ kind: 'cheer' as const, at: at + after + index * 0.15 })),
-        { kind: 'turn', at: at + 4, facing: 'up' },
+        { kind: 'turn', at: at + 4 + late, facing: 'up' },
         {
           kind: 'descend',
-          at: at + 4.2 + turnOf(spot) * goingDown.apart,
+          at: at + 4.2 + late + turnOf(spot) * goingDown.apart,
           to: { x: stairsFoot.x - spot.x, y: stairsFoot.y - spot.y },
         },
       ];
@@ -3119,7 +3193,9 @@ export const goldPrologue: readonly Shot[] = [
       return inPlace(
         'halls',
         [...cast, mouse],
-        [stairs(stairsAt)],
+        // The gold dog's shape still in its doorway, glowing and blinking, as it was a moment
+        // before: it never vanishes as the mouse comes.
+        [stairs(stairsAt), goldGlow(at - 1), goldShape, goldEyes(at - 1)],
         // Close on the mouse as it scurries out, so its ears, nose and long tail show, a little
         // to its right so the copper dog by the heroes is out of the picture, and then on the
         // heroes facing it.
@@ -3157,9 +3233,10 @@ const gold = (doing: Partial<Figure>): Figure =>
 
 /**
  * Where the tinderbox glows, far down beyond the gold hall: in a dark doorway at its back, as the
- * old halls' gold glow was, and close on it.
+ * old halls' gold glow was, and close on it; a little in from the hall's right wall, so four
+ * heroes, the dog and the whole doorway are seen together on every phone.
  */
-const farDoor = { x: tinderAt.x - 28, y: 0 };
+const farDoor = { x: tinderAt.x - 32, y: 0 };
 const farDoorway: readonly Thing[] = [
   { sheet: 'pit', cut: cut(8, 16, 32, 24), x: farDoor.x + 8, y: farDoor.y + 14 },
   { sheet: 'house', cut: cut(464, 320, 48, 48), x: farDoor.x, y: farDoor.y + 1 },
@@ -3171,7 +3248,7 @@ const withFarDoor = (things: readonly Thing[]) => [
 ];
 const inFarDoor = plus(farDoor, 24, 34);
 /** Close on the far doorway's dark and the tinderbox glowing in it. */
-const onFarTinderbox: View = { x: farDoor.x + 24, y: farDoor.y + 22, zoom: filmFraming.most };
+const onFarTinderbox: View = closeOn({ x: farDoor.x + 24, y: farDoor.y + 22 }, 40, 44);
 const farDoorBox: Box = { ...farDoor, ...size(48, 48) };
 
 /**
@@ -3196,7 +3273,7 @@ const tinderBubble: Bubble = {
  * Where the heroes stand in the gold hall, a little nearer the dog than in the old halls, so
  * four of them, the dog and the far doorway fit the narrowest film's frame together.
  */
-const goldHallAt = { x: 58, y: 70 };
+const goldHallAt = { x: 62, y: 70 };
 
 /**
  * The gold hall's lanterns in the films: the two nearer the heroes, kept whole in the frame with
@@ -3383,10 +3460,11 @@ const leapOver = (spot: Spot): Box => ({
 });
 
 /**
- * Where the slide comes out at the fork, on the way the heroes went: a pit in the floor, past
- * the treasure they set down, so the slab that shuts it never lands on the treasure.
+ * Where the slide comes out at the fork, on the way the heroes went: a pit in the road's branch
+ * itself, just over the heroes' row, so the slab that shuts it plainly shuts the road, those
+ * coming up walk only a step to their places, and it never lands on the treasure.
  */
-const chuteMouth = { x: 110, y: 66 };
+const chuteMouth = { x: 110, y: 90 };
 
 /**
  * A slab of stone sliding across the slide's mouth behind the heroes, from the right, closing
@@ -3421,8 +3499,9 @@ const slabBox: Box = {
 const slabSlides = 2.4;
 
 /**
- * How they come up out of the slide: the first hero already rising as the shot begins (`first`),
- * so the fork is never seen empty; then the others in turn and the dog last, one after another
+ * How they come up out of the slide: the hero whose place is furthest from it already rising as
+ * the shot begins (`first`), so the fork is never seen empty and none walks past another to
+ * their place, the first hero, holding the treasure, last of them; the dog last, one after another
  * (`apart` seconds), each only once the one before has walked clear of the mouth, so no one
  * rising is hidden behind another; each walking to their place (`walk` seconds), and each a
  * little nearer than the one before (`nearer`).
@@ -3442,17 +3521,20 @@ const hallsFork: ForkLand = {
     }),
   shut: (at) => [{ ...pitUnder(chuteMouth, 0), foot: 0 }, slabAcross(at + slabSlides)],
   closed: slabBox,
-  arrive: (at, spot, index) => [
-    {
-      kind: 'emerge',
-      at: at + chuteOut.first + index * chuteOut.apart,
-      from: {
-        x: chuteMouth.x - spot.x,
-        y: chuteMouth.y + index * chuteOut.nearer - spot.y,
+  arrive: (at, spot, index, _corner, count) => {
+    const order = index === count ? count : count - 1 - index;
+    return [
+      {
+        kind: 'emerge',
+        at: at + chuteOut.first + order * chuteOut.apart,
+        from: {
+          x: chuteMouth.x - spot.x,
+          y: chuteMouth.y + order * chuteOut.nearer - spot.y,
+        },
+        lasts: chuteOut.walk,
       },
-      lasts: chuteOut.walk,
-    },
-  ],
+    ];
+  },
   sound: { sound: 'bump', after: 0.3 },
 };
 
@@ -3502,7 +3584,17 @@ export const slidBack = (fork: Fork): readonly Shot[] => [
           ...[...spots, palOf(foundAt)].map((spot) => pitUnder(spot, at + lever.open)),
         ],
         // With room over the heroes for their leap into the pits.
-        shoot(framed(cast, [{ ...leverAt, ...size(tile, tile) }, leapOver(foundAt)])),
+        // The lever, the leap, and every pit whole, so none is cut at the frame's foot.
+        shoot(
+          framed(cast, [
+            { ...leverAt, ...size(tile, tile) },
+            leapOver(foundAt),
+            ...[...spots, palOf(foundAt)].map((spot) => {
+              const { x, y } = pitUnder(spot, 0);
+              return { x, y, ...pitLook };
+            }),
+          ]),
+        ),
         { light: hallLight, things: withDoorway },
       );
     },
@@ -3551,33 +3643,33 @@ export function campfire(at: Spot): { thing: Thing; flames: Effect[] } {
 }
 
 /**
- * Where the campfire burns while the heroes rest, and where they lie down beside it: side by side
- * as people sleep by a fire, one above another, their heads to the fire and `apart` from one
- * another with a gap between, never head to foot in a chain, the party's middle level with the
- * fire, their faces to us, so each is plainly someone asleep, never a rock; and their dog lying
- * in front of the fire, clear of its stones and flames.
+ * Where the campfire burns while the heroes rest, and where they lie down round it: as people
+ * sleep round a fire, one on each side of it, and with three or four the others a little lower
+ * on each side, a half ring round its front, each clear of the others and of its stones, so a
+ * party of four reads at a glance as four people asleep round a fire, never a pile; their faces
+ * to us, so each is plainly someone asleep, never a rock; and their dog lying in front of the
+ * fire, between them, clear of its stones and flames.
  */
 const restAt = { x: 96, y: 84 };
-const restPlace = { x: 62, y: 74 };
-/**
- * A tile apart, every other one a little further from the fire (`restAside`), so those standing
- * up again in the morning never stand stacked as a totem, and four with the row of hearts over
- * them fit the frame.
- */
-const restApart = tile;
-const restAside = 6;
+/** Where each lies, from the fire's middle: the first left of it, the second right, and so on. */
+const restRing: readonly Spot[] = [
+  { x: -38, y: -14 },
+  { x: 22, y: -14 },
+  { x: -36, y: 10 },
+  { x: 20, y: 10 },
+];
 const restSpots = (count: number): readonly Spot[] =>
-  Array.from({ length: count }, (_, index) =>
-    plus(
-      restPlace,
-      index % 2 === 0 ? 0 : -restAside,
-      Math.round((index - (count - 1) / 2) * restApart),
-    ),
-  );
-const restDog = plus(restAt, -9, 17);
+  restRing.slice(0, count).map(({ x, y }) => plus(restAt, x, y));
+const restDog = plus(restAt, -9, 19);
 
 /** How long the heroes rest, and how long they stand rested, in seconds. */
-export const resting = { sleep: 4, wake: 4.4 } as const;
+export const resting = { sleep: 4, wake: 5 } as const;
+
+/**
+ * Waking in the morning, in seconds into the shot: lying while the hearts fill, getting up one
+ * after another (`apart`), and glad once all stand.
+ */
+const waking = { up: 1.5, apart: 0.25, glad: 2.8 } as const;
 
 /** The fire's ring and its tall flames, as the camera must keep them in sight. */
 const fireBox: Box = { x: restAt.x - 16, y: restAt.y - 30, ...size(32, 46) };
@@ -3597,8 +3689,8 @@ const rowHearts = fullHealth / 2;
 const heartRowBox = (count: number): Box => {
   const spots = restSpots(count);
   // Over the party and their fire, as one, so a party of four keeps the row on the stage.
-  const left = Math.min(...spots.map(({ x }) => x));
-  const right = fireBox.x + fireBox.width;
+  const left = Math.min(fireBox.x, ...spots.map(({ x }) => x));
+  const right = Math.max(fireBox.x + fireBox.width, ...spots.map(({ x }) => x + tile));
   const width = rowHearts * heartRow.size + (rowHearts - 1) * heartRow.gap;
   return {
     x: Math.round((left + right - width) / 2),
@@ -3640,7 +3732,7 @@ const restFire = (at: Spot, night: boolean): { thing: Thing; flames: Effect[] } 
  * Close on the heroes, their dog and the fire, all of them in sight, and room over the heroes
  * for the row of hearts filling as they wake, the same by night and by day, so nothing jumps.
  */
-const byTheFire = (cast: readonly Figure[], heroes: number): View =>
+const byTheFire = (cast: readonly Figure[], heroes: number): Framing =>
   framed(cast, [fireBox, heartRowBox(heroes)]);
 
 /** The fire's warm light on the ground round it at night, under those lying in it. */
@@ -3682,13 +3774,13 @@ const atRest = (
 };
 
 /** The moon, high in the camera's view over a camp under the sky, shining through the night. */
-const moonOver = (view: View): Effect => ({
+const moonOver = (view: Framing): Effect => ({
   sheet: 'moon',
   width: 12,
   height: 12,
   frames: 1,
-  x: Math.round(view.x - stagePixels.width / view.zoom / 2) + 6,
-  y: Math.round(view.y - stagePixels.height / view.zoom / 2) + 4,
+  x: Math.round(view.x - sightOf(view).width / 2) + 6,
+  y: Math.round(view.y - sightOf(view).height / 2) + 4,
   at: 0,
   lasts: Number.POSITIVE_INFINITY,
   glow: true,
@@ -3788,9 +3880,19 @@ export const restFilm = (camp: Camp): readonly Shot[] => [
         camp,
         atRest(
           party,
-          (index) => hops(index, at + 1.9),
-          everyone(['glad', at + 1.8]),
-          [{ kind: 'cheer', at: at + 2.1 }],
+          // Still lying in the morning light as the hearts fill, then sitting up and standing,
+          // one after another, so they are seen waking, never standing at once.
+          (index) => [
+            { kind: 'lie', at },
+            { kind: 'getUp', at: at + waking.up + index * waking.apart },
+            ...hops(index, at + waking.glad + 0.2),
+          ],
+          everyone(['glad', at + waking.glad]),
+          [
+            { kind: 'lie', at },
+            { kind: 'getUp', at: at + waking.up + party.length * waking.apart },
+            { kind: 'cheer', at: at + waking.glad + 0.3 },
+          ],
           false,
         ),
         fillingHearts(party.length, at),
@@ -3800,8 +3902,8 @@ export const restFilm = (camp: Camp): readonly Shot[] => [
     bubbles: [],
     cues: [
       { sound: 'powerUp', after: 0.2 },
-      { voice: 'hero', syllables: 3, after: 1.8 },
-      { sound: 'bark', after: 2.1 },
+      { voice: 'hero', syllables: 3, after: waking.glad },
+      { sound: 'bark', after: waking.glad + 0.3 },
     ],
   },
 ];
