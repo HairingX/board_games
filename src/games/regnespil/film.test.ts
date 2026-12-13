@@ -138,7 +138,7 @@ describe('the films', () => {
     for (const back of [tumbledBack, washedAway, slidBack]) {
       for (const kind of ['flag', 'pedlar'] as const) {
         const shot = back(kind).at(-1) as Shot;
-        for (const party of [['Knight'], ['Knight', 'Samurai', 'Monkey', 'NinjaGreen']]) {
+        for (const party of [['Knight'], ['Knight', 'Samurai', 'Monkey', 'NinjaGreen']] as const) {
           const view = shot.scene(100, party).camera?.start;
           const seen = view?.seen ?? { width: 0, height: 0 };
           for (const spot of fork) {

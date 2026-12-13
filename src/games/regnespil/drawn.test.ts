@@ -131,7 +131,8 @@ describe('the dogs still to come', () => {
       [...Array(pack.data.length / 4).keys()]
         .map((at) => at * 4)
         .filter(
-          (at) => pack.data[at] === red && pack.data[at + 1] === green && pack.data[at + 2] === blue,
+          (at) =>
+            pack.data[at] === red && pack.data[at + 1] === green && pack.data[at + 2] === blue,
         );
     const coat = where(239, 145, 79);
     const white = where(242, 234, 241);

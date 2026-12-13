@@ -1158,15 +1158,14 @@ const marchEdge = 12;
 const marchOf = (count: number) =>
   Math.min(marchIn, Math.min(...spotsOf(count, meetAt).map((spot) => spot.x)) - marchEdge);
 
-/**
- * The meeting: the heroes and the old woman together, and the hollow tree's hole if `hole`,
- * framed whole, as close as the stage allows, however many play.
- */
 /** How much closer than on the meeting the camera is on the heroes as they march in. */
 const marchCloser = 1.25;
 
-const meeting = (cast: readonly Figure[], hole = false): Framing =>
-  framed(cast, hole ? [holeBox] : []);
+/**
+ * The meeting: the heroes and the old woman together, and the hollow tree's hole at its roots,
+ * framed whole, as close as the stage allows, however many play.
+ */
+const meeting = (cast: readonly Figure[]): Framing => framed(cast, [holeBox]);
 
 /**
  * The film before the first chapter, about fifty seconds. "One, two! One, two!" the heroes march
@@ -1210,7 +1209,7 @@ export const prologue: readonly Shot[] = [
       // Close on the heroes as they set out, a little closer than on the meeting, so she is
       // wholly out of sight until it finds her, the camera going along with them to her; never
       // so close that the last of four is cut at the frame's left as they set out.
-      const met = meeting(cast, true);
+      const met = meeting(cast);
       const setOut = framed(
         cast
           .slice(0, party.length)
@@ -1248,7 +1247,7 @@ export const prologue: readonly Shot[] = [
         cast,
         [pointing(at + 0.5, 2.3), holeLight(at + 0.9), glint(inHole, at + 1.3)],
         // Cut close on her and the hole as she points, rather than panning past the heroes.
-        shoot(meeting(cast, true), [{ at: at + 1, to: framed([crone], [holeBox]) }]),
+        shoot(meeting(cast), [{ at: at + 1, to: framed([crone], [holeBox]) }]),
       );
     },
     bubbles: [questBubble],
@@ -1280,7 +1279,7 @@ export const prologue: readonly Shot[] = [
           ...signsOf(['sad', at + 0.3], ['glad', at + 5.6]),
         }),
       ];
-      return forestStage(cast, [], shoot(meeting(cast, true)));
+      return forestStage(cast, [], shoot(meeting(cast)));
     },
     bubbles: whyBubbles,
     cues: [
@@ -1311,7 +1310,7 @@ export const prologue: readonly Shot[] = [
         ),
         oldWoman('down', { acts: [{ kind: 'cheer', at: at + 1.4 }] }),
       ];
-      return forestStage(cast, [], shoot(meeting(cast, true)));
+      return forestStage(cast, [], shoot(meeting(cast)));
     },
     bubbles: dogBubbles,
     cues: [
@@ -1349,7 +1348,7 @@ export const prologue: readonly Shot[] = [
       return forestStage(
         cast,
         [treatTossed(at + tossAt), treatHeld(meetAt, at + tossAt + toss.seconds)],
-        shoot(meeting(cast, true)),
+        shoot(meeting(cast)),
       );
     },
     bubbles: [treatBubble],
@@ -1389,7 +1388,7 @@ export const prologue: readonly Shot[] = [
         // Back a little as she goes, so she is seen to the stage's edge and the heroes stay whole
         // with the treat in hand.
         // Panned, never cut, so nothing at the frame's edge comes from nowhere.
-        shoot(meeting(cast, true), [
+        shoot(meeting(cast), [
           { at: at + 1.4, to: framed(cast, [treatBox, wayOut, holeBox]), seconds: 1.2 },
         ]),
       );
