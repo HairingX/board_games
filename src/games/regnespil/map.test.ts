@@ -5,6 +5,8 @@ import { petWidth, type Pet } from './pets';
 import { isPeaceful, isTough, startJourney, walkTo, type Journey, type Step } from './journey';
 import { chapters, copperChapter } from './chapters';
 import { mapRows } from './tiles';
+import { monsters } from './monsters';
+import { dogs } from './companions';
 import {
   emptied,
   heroesAt,
@@ -13,7 +15,14 @@ import {
   mapShadow,
   markOver,
   meetingCamera,
-  partyBox,
+  meetingAt,
+  meetingBox,
+  bodyOf,
+  crystalBalloon,
+  crystalMarkAt,
+  type Box,
+  farOff,
+  leaderAt,
   partyFile,
   roads,
   walkSeconds,
@@ -37,11 +46,11 @@ describe('the map', () => {
     expect(scene.ground).toHaveLength(mapRows);
     for (const draw of drawScene(scene, 3)) expect(mapSheets).toHaveProperty(draw.sheet);
     const sheets = scene.figures.map((figure) => figure.sheet);
-    // Slimes and the giant slime, bigger still; snakes in the meadow, a frog by the pond, the
-    // wild boar down the detour, bigger, a mushroom in the thicket, and the pedlar.
-    expect(sheets.filter((sheet) => sheet === 'slime')).toHaveLength(3);
+    // Slimes and the giant slime, its fight's own picture; snakes in the meadow, a frog by the
+    // pond, the wild boar down the detour, bigger, a mushroom in the thicket, and the pedlar.
+    expect(sheets.filter((sheet) => sheet === 'slime')).toHaveLength(2);
+    expect(sheets.filter((sheet) => sheet === monsters.giantSlime.look.calm)).toHaveLength(1);
     expect(sheets.filter((sheet) => sheet === 'snake')).toHaveLength(2);
-    expect(scene.figures.filter((figure) => figure.size === 3)).toHaveLength(1);
     expect(scene.figures.find((figure) => figure.sheet === 'boar')).toMatchObject({ size: 2 });
     for (const one of ['frog', 'mushroom', 'pedlar']) expect(sheets).toContain(one);
     expect(sheets.slice(-4)).toEqual(['dog', 'Knight', 'Monkey', 'Samurai']);
@@ -84,13 +93,17 @@ describe('the map', () => {
 
   it('walks the heroes and the dog from their step to the next, as long as the way is', () => {
     const from = steps.eng ?? { x: 0, y: 0 };
-    const to = steps.blomster ?? { x: 0, y: 0 };
-    const lasts = walkSeconds(heroesAt(from), heroesAt(to));
-    expect(lasts).toBeCloseTo(Math.hypot(8, 36) / walking.speed);
+    const to = steps.blomster as Step;
+    // To a monster, the leader walks to where they meet it, beside it.
+    const lead = leaderAt(to);
+    const lasts = walkSeconds(heroesAt(from), lead);
+    expect(lasts).toBeCloseTo(
+      Math.hypot(lead.x - heroesAt(from).x, lead.y - heroesAt(from).y) / walking.speed,
+    );
     expect(walkSeconds({ x: 0, y: 0 }, { x: 1, y: 0 })).toBe(walking.least);
     const scene = mapScene(atFork, ['Knight'], { to: 'blomster', at: 5, lasts });
     expect(scene.figures.at(-1)).toMatchObject({
-      ...heroesAt(to),
+      ...lead,
       acts: [{ kind: 'step', lasts }],
     });
     expect(drawScene(scene, 5).find((draw) => draw.sheet === 'Knight')).toMatchObject(
@@ -116,7 +129,7 @@ describe('the map', () => {
     ).toEqual([
       [
         'slime',
-        'down',
+        'left',
         [
           ['angry', 7],
           ['angry', 8.2],
@@ -142,7 +155,10 @@ describe('the map', () => {
     // The camera closes in from the whole map, twice enlarged on the box round the party and
     // the monster, in the middle of the map, or as near as the map's foot lets it be.
     const step = steps.blomster as Step;
-    const box = partyBox(step, partyFile(2));
+    const box = meetingBox(
+      step as Extract<Step, { foe: unknown }>,
+      meetingAt(step as Extract<Step, { foe: unknown }>, 2),
+    );
     expect(viewAt(scene, 7)).toEqual(wholeStage(scene));
     const close = viewAt(scene, 7 + motionTokens.meet.closing);
     expect(close.zoom).toBe(motionTokens.meet.zoom);
@@ -159,14 +175,15 @@ describe('the map', () => {
     const party = ['Knight', 'Monkey', 'Samurai', 'NinjaRed'] as const;
     const pets: readonly Pet[] = ['hamster', 'dino', 'panda', 'hest'];
     const step = steps.blomster as Step;
-    const box = partyBox(step, partyFile(4, pets));
-    // Every one of them within the box: the last hero's pet at the foot, the "!" at the top.
+    const formation = meetingAt(step as Extract<Step, { foe: unknown }>, 4, pets);
+    const box = meetingBox(step as Extract<Step, { foe: unknown }>, formation);
+    // Every one of them within the box: the dog at the foot, the "!" at the top.
     const scene = mapScene(atFork, [...party], walk, undefined, pets, { at: 7 });
     for (const figure of scene.figures.slice(-9)) {
       expect(figure.x).toBeGreaterThanOrEqual(box.x);
       expect(figure.y + 16).toBeLessThanOrEqual(box.y + box.height);
     }
-    expect(box.y).toBeLessThanOrEqual(heroesAt(step).y - 16);
+    expect(box.y).toBeLessThanOrEqual((formation.heroes[0]?.y ?? 0) - 17);
     // A low window on the map, scrolled so the party is at its foot, on a phone of three of
     // its pixels to the map's: the party drawn whole in it, at whole pixels of the phone.
     const sight = { top: box.y - 20, height: 120, pixel: 3 };
@@ -189,7 +206,131 @@ describe('the map', () => {
     );
   });
 
-  it('never brings the map’s edge into sight, and holds a step with no monster as small', () => {
+  it('shows each monster on the map as its fight does, turned to where the heroes meet it', () => {
+    const looks = new Set(
+      Object.values(monsters).flatMap((monster) => [monster.look.calm, monster.look.enraged]),
+    );
+    for (const [chapter, foe] of [
+      [1, 'slime'],
+      [2, 'snail'],
+      [3, 'mouse'],
+    ] as const) {
+      const journey: Journey = { ...startJourney(1, chapter, chapter - 1), scene: 'map' };
+      const waiting = mapScene(journey, ['Knight'])
+        .figures.slice(0, -2)
+        .filter((figure) => looks.has(figure.sheet));
+      // The snail with its face, the mouse the rat its fight shows, never a blob seen from above.
+      const monster = monsters[foe];
+      expect(waiting.find((figure) => figure.sheet === monster.look.calm)).toMatchObject(
+        monster.big ? { big: monster.big } : {},
+      );
+      for (const figure of waiting) expect(['left', 'right']).toContain(figure.facing);
+    }
+  });
+
+  it('gives the monster met clear room, the heroes in a line behind, none cut off and no sign on another', () => {
+    const pets: readonly Pet[] = ['æsel', 'hest', 'dino', 'panda'];
+    const touching = (a: Box, b: Box) =>
+      a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
+    const wrong: string[] = [];
+    for (const chapter of chapters) {
+      for (const [id, step] of Object.entries(chapter.steps)) {
+        if (isPeaceful(step) || step.kind === 'unknown') continue;
+        const body = bodyOf(step);
+        const party = meetingAt(step, 4, pets);
+        const lead = party.heroes[0] as { x: number; y: number };
+        const left = lead.x < body.x;
+        const gap = left ? body.x - (lead.x + 16) : lead.x - (body.x + body.width);
+        if (gap < 4) wrong.push(`${chapter.id} ${id}: the leader is ${String(gap)} from it`);
+        party.heroes.forEach((hero, index) => {
+          if (hero.y !== lead.y + 18 * index || Math.abs(hero.x - lead.x) > 6) {
+            wrong.push(`${chapter.id} ${id}: hero ${String(index)} is out of the line`);
+          }
+        });
+        const everyone: Box[] = [
+          ...party.heroes.map((hero) => ({ ...hero, width: 16, height: 16 })),
+          ...party.pets.map((one) => ({
+            x: one.x,
+            y: one.y,
+            width: petWidth(one.pet),
+            height: 16,
+          })),
+          { ...party.dog, width: dogs.copper.big.width, height: dogs.copper.big.height },
+        ];
+        for (const one of everyone) {
+          if (one.x < 0 || one.x + one.width > 160) wrong.push(`${chapter.id} ${id}: cut off`);
+          if (touching(one, body)) wrong.push(`${chapter.id} ${id}: one stands on it`);
+        }
+        const signs: Box[] = [
+          { x: body.x + body.width / 2 - 8, y: body.y - 17, width: 16, height: 16 },
+          { x: lead.x, y: lead.y - 17, width: 16, height: 16 },
+          ...(step.kind === 'fight' && step.crystal === true
+            ? [{ ...crystalMarkAt(step), ...crystalBalloon }]
+            : []),
+        ];
+        signs.forEach((sign, index) => {
+          for (const other of signs.slice(index + 1)) {
+            if (touching(sign, other)) wrong.push(`${chapter.id} ${id}: two signs touch`);
+          }
+        });
+        if (party.facing !== (left ? 'right' : 'left'))
+          wrong.push(`${chapter.id} ${id}: turned away`);
+      }
+    }
+    expect(wrong).toEqual([]);
+  });
+
+  it('tones down every other monster and what of the land stands where they meet', () => {
+    const walk = { to: 'blomster', at: 5, lasts: 1 };
+    const quiet = mapScene(atFork, ['Knight'], walk);
+    expect(quiet.figures.some((figure) => figure.opacity !== undefined)).toBe(false);
+    const scene = mapScene(atFork, ['Knight'], walk, undefined, [], { at: 7 });
+    const step = steps.blomster as Extract<Step, { foe: unknown }>;
+    const body = bodyOf(step);
+    const met = scene.figures.find((figure) => figure.x === body.x && figure.y === body.y);
+    expect(met).toMatchObject({ sheet: 'slime', shadow: mapShadow });
+    expect(met?.opacity).toBeUndefined();
+    const others = scene.figures.filter(
+      (figure) => figure !== met && ['slime', 'snake', 'frog', 'boar'].includes(figure.sheet),
+    );
+    expect(others.length).toBeGreaterThan(2);
+    for (const figure of others) expect(figure.opacity).toBe(farOff);
+    const box = meetingBox(step, meetingAt(step, 1));
+    const within = scene.things.filter(
+      (thing) =>
+        thing.x < box.x + box.width &&
+        thing.x + thing.cut.width > box.x &&
+        thing.y < box.y + box.height &&
+        thing.y + thing.cut.height > box.y,
+    );
+    expect(within.length).toBeGreaterThan(0);
+    for (const thing of within.filter((one) => quiet.things.some((was) => was === one))) {
+      expect(thing.opacity).toBe(farOff);
+    }
+  });
+
+  it('marks the crystal a monster leaves beside its head, away from the heroes', () => {
+    const silver = chapters[1] as (typeof chapters)[number];
+    const carriers = Object.values(silver.steps).filter(
+      (step): step is Extract<Step, { foe: unknown }> =>
+        step.kind === 'fight' && step.crystal === true,
+    );
+    expect(carriers.length).toBeGreaterThan(0);
+    for (const step of carriers) {
+      const body = bodyOf(step);
+      const mark = crystalMarkAt(step);
+      const lead = leaderAt(step);
+      if (lead.x < body.x) expect(mark.x).toBeGreaterThan(body.x + body.width);
+      else expect(mark.x + crystalBalloon.width).toBeLessThan(body.x);
+      expect(mark.y).toBe(body.y - 2);
+    }
+    // A monster at the map's left edge is met from its right: the crystal on its left.
+    const edge = { ...(carriers[0] as Extract<Step, { foe: unknown }>), x: 0 };
+    expect(leaderAt(edge).x).toBeGreaterThan(bodyOf(edge).x);
+    expect(crystalMarkAt(edge).x + crystalBalloon.width).toBeLessThan(bodyOf(edge).x);
+  });
+
+  it('never brings the map’s edge into sight', () => {
     // At the map's top, the view stays on the map, even with the party drawn off the middle.
     const camera = meetingCamera({ x: 0, y: 0, width: 20, height: 20 }, 1, 10, {
       top: 0,
@@ -200,8 +341,6 @@ describe('the map', () => {
     expect(to?.zoom).toBe(motionTokens.meet.zoom);
     expect(to?.x).toBe(160 / 4);
     expect(to?.y).toBeCloseTo((mapRows * 16) / 2 / 2);
-    const chest = Object.values(copperChapter.steps).find((one) => one.kind === 'chest') as Step;
-    expect(partyBox(chest, partyFile(1)).width).toBeGreaterThan(16);
   });
 
   it('puts a shadow under every one on the map, darker than in a fight', () => {
@@ -214,7 +353,7 @@ describe('the map', () => {
 
   it('walks each player’s pet right behind their own hero, those with none alone', () => {
     const from = steps.eng ?? { x: 0, y: 0 };
-    const to = steps.blomster ?? { x: 0, y: 0 };
+    const to = steps.blomster as Step;
     const walk = { to: 'blomster', at: 5, lasts: 1 };
     const scene = mapScene(atFork, ['Knight', 'Monkey', 'Samurai'], walk, undefined, [
       'hamster',
@@ -231,15 +370,15 @@ describe('the map', () => {
       'Monkey',
       'Samurai',
     ]);
-    const lead = heroesAt(to);
+    const lead = leaderAt(to, 3, ['hamster', undefined, 'dino']);
     const hamster = scene.figures.at(-5);
     const dino = scene.figures.at(-4);
     const samurai = scene.figures.at(-1);
-    // The hamster at the leader's heels, tucked in under their side, a pixel short on the same
-    // ground; the dino at the third hero's.
+    // Meeting a monster, the hamster beside the leader, tucked in under their side away from the
+    // monster, a pixel short on the same ground; the dino beside the third hero, in the line.
     expect(hamster).toMatchObject({ x: lead.x - 15 + 4, y: lead.y + 5 + 1, facing: 'right' });
-    expect(samurai).toMatchObject({ x: lead.x, y: lead.y + 24 });
-    expect(dino).toMatchObject({ x: lead.x - 16 + 4, y: lead.y + 24 + 5, facing: 'right' });
+    expect(samurai).toMatchObject({ x: lead.x, y: lead.y + 36 });
+    expect(dino).toMatchObject({ x: lead.x - 16 + 4, y: lead.y + 36 + 5, facing: 'right' });
     // Setting out from where they stood, with their heroes.
     const back = { x: heroesAt(from).x - lead.x, y: heroesAt(from).y - lead.y };
     expect(hamster?.acts).toEqual([{ kind: 'step', at: 5, from: back, lasts: 1 }]);
@@ -319,7 +458,8 @@ describe('the map', () => {
       [steps.bål, 246 - 4],
       [steps.kræmmer, 172],
       [steps.bakke, 330],
-      [steps.træet, 58 - 32],
+      // The giant slime, its fight's own frames, about its feet.
+      [steps.træet, 22],
     ] as const) {
       expect(step && markOver(step).y).toBe(top);
     }
@@ -332,13 +472,11 @@ describe('the map', () => {
   });
 
   it('points each marker at its own step, clear of what stands at every other', () => {
-    // What a step shows, in the map's pixels: a chest a little lower, a tougher monster twice its
-    // size about its feet, anything else its sixteen pixels.
+    // What a step shows, in the map's pixels: a chest a little lower, a monster as large as it
+    // is drawn about its feet, anything else its sixteen pixels.
     const box = (step: Step) => {
       if (step.kind === 'chest') return { x: step.x, y: step.y + 2, width: 16, height: 14 };
-      if (!isPeaceful(step) && step.kind !== 'unknown' && isTough(step)) {
-        return { x: step.x - 8, y: step.y - 16, width: 32, height: 32 };
-      }
+      if (!isPeaceful(step) && step.kind !== 'unknown') return bodyOf(step);
       return { x: step.x, y: step.y, width: 16, height: 16 };
     };
     const lying: string[] = [];

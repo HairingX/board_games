@@ -7,7 +7,7 @@ import { monsters } from '../monsters';
 import { text } from '../text';
 import { wards } from '../wards';
 import { chapterIds, chapters } from '.';
-import { dogTeaser } from './chapter';
+import { dogEyes, dogTeaser } from './chapter';
 
 /*
  * The checklist a chapter must pass to be whole (`docs/regnespil-whole.md`, J1): a new id in
@@ -143,8 +143,15 @@ describe('every chapter', () => {
 describe('a dog waiting in the chapter after', () => {
   it('is dimmed with its eyes lit, as the films show the dogs still to come', () => {
     for (const dog of Object.values(dogs)) {
-      expect(dogTeaser(dog)).toEqual({ picture: dimDogs[dog.id] });
+      expect(dogTeaser(dog)).toEqual({
+        picture: dimDogs[dog.id],
+        width: dog.big.width,
+        height: dog.big.height,
+        lit: dogEyes[dog.id],
+        zoom: 5,
+      });
       expect(dimDogs[dog.id]).toBeTruthy();
+      expect(dogEyes[dog.id]?.length).toBeGreaterThan(0);
     }
   });
 });

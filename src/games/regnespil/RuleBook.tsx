@@ -112,11 +112,17 @@ function DrawnArt({ drawn }: { drawn: Drawn }) {
           ))}
         </span>
       );
-    case 'purse':
+    case 'savings':
+      // Coins piling up, one, then two, then three, as a purse fills fight by fight.
       return (
-        <span className="rs-art-purse">
-          {coin}
-          {formatNumber(locale, 23)}
+        <span className="rs-art-savings">
+          {[1, 2, 3].map((count) => (
+            <span key={count} className="rs-art-pile">
+              {Array.from({ length: count }, (_, index) => (
+                <span key={index}>{coin}</span>
+              ))}
+            </span>
+          ))}
         </span>
       );
     case 'buy':

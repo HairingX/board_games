@@ -3,9 +3,11 @@ import ripples from '../../../assets/ninja-adventure/Backgrounds/Animated/Water 
 import pedlar from '../../../assets/ninja-adventure/Actor/Character/OldMan2/SpriteSheet.png';
 import crate from '../../../assets/ninja-adventure/Items/Object/CrateEmpty.png';
 import {
+  tile,
   type Camera,
   type Cut,
   type Effect,
+  type Facing,
   type Figure,
   type Scene,
   type Thing,
@@ -28,10 +30,11 @@ import {
   type Step,
 } from './journey';
 import { lands } from './lands';
-import { boarFrames, frogFrames, type Foe } from './monsters';
-import { petFigure, petWidth, type Pet } from './pets';
+import { monsters } from './monsters';
+import { petFigure, petHeight, pets as allPets, petWidth, type Pet } from './pets';
 import logs from './logs.png';
 import crystalRock from './drawn/crystal-rock.png';
+import crystalRockCracked from './drawn/crystal-rock-cracked.png';
 import crystalMark from './drawn/crystal-mark.png';
 import { mapRows, natureCuts } from './tiles';
 
@@ -67,6 +70,11 @@ const at = (sheet: string, part: Cut, x: number, y: number): Thing => ({ sheet, 
  */
 export const crystalArt = {
   rock: { picture: crystalRock, size: 32 },
+  /**
+   * Cracked open, our own: the stone split in two, its crystals broken to stumps and shards on
+   * the ground, so it stays plain that what was in it came out.
+   */
+  cracked: { picture: crystalRockCracked, size: 32 },
   mark: { picture: crystalMark, size: 16 },
 } as const;
 
@@ -170,49 +178,52 @@ const fireLogs = { burning: cut(0, 0, 16, 12), out: cut(16, 0, 16, 12) } as cons
 /** The pedlar's crate of wares beside him, so he reads as one who sells. */
 const crateCut = cut(0, 0, 16, 15);
 
-type Token = Pick<Figure, 'sheet' | 'big' | 'size'> & Partial<Pick<Figure, 'doing'>>;
+type Token = Pick<Figure, 'sheet' | 'big' | 'size' | 'doing'>;
+
+/** A step where a monster waits. */
+type FoeStep = Extract<Step, { foe: unknown }>;
+
+/** Whether a monster waits at a step: a fight or a boss, never a chest, a fire, the pedlar or a "?". */
+const hasFoe = (step: Step): step is FoeStep => !isPeaceful(step) && step.kind !== 'unknown';
+
+/** The most times its size a boss is drawn on the map, so none crowds the roads. */
+const mapMost = 3;
 
 /**
- * How each monster waits on the map, small enough for it, a boss twice its size; and a tougher
- * one, cross, so the players see what a detour costs.
+ * How a monster waits on the map: the very picture its fight shows (its sheet, its frames and
+ * the way it faces, `monsters.ts`), so a child knows it again when they meet it; its own size,
+ * as the heroes are drawn theirs, and a tougher one, or a mega monster, cross and twice its size,
+ * so the players see what a detour costs; a boss as large as its fight draws it, up to three
+ * times, so the steps' markers stay clear of each other.
  */
-const tokens: Readonly<Record<Foe, { calm: Token; tough: Token }>> = {
-  slime: { calm: { sheet: 'slime' }, tough: { sheet: 'slimeRage', size: 2 } },
-  giantSlime: { calm: { sheet: 'slime', size: 3 }, tough: { sheet: 'slimeRage', size: 3 } },
-  copperDog: {
-    calm: { sheet: dogs.copper.sheet, big: dogs.copper.big, doing: 'standing' },
-    tough: { sheet: dogs.copper.sheet, big: dogs.copper.big, doing: 'standing' },
-  },
-  bat: { calm: { sheet: 'bat' }, tough: { sheet: 'bat', size: 2 } },
-  mole: { calm: { sheet: 'mole' }, tough: { sheet: 'mole', size: 2 } },
-  silverDog: {
-    calm: { sheet: dogs.silver.sheet, big: dogs.silver.big, doing: 'standing' },
-    tough: { sheet: dogs.silver.sheet, big: dogs.silver.big, doing: 'standing' },
-  },
-  snake: { calm: { sheet: 'snake' }, tough: { sheet: 'snake', size: 2 } },
-  frog: {
-    calm: { sheet: 'frog', big: frogFrames, doing: 'standing' },
-    tough: { sheet: 'frog', big: frogFrames, doing: 'standing', size: 2 },
-  },
-  mushroom: { calm: { sheet: 'mushroom' }, tough: { sheet: 'mushroom', size: 2 } },
-  boar: {
-    calm: { sheet: 'boar', big: boarFrames, doing: 'standing' },
-    tough: { sheet: 'boar', big: boarFrames, doing: 'standing', size: 2 },
-  },
-  troll: { calm: { sheet: 'troll' }, tough: { sheet: 'troll', size: 2 } },
-  snail: { calm: { sheet: 'snail' }, tough: { sheet: 'snail', size: 2 } },
-  spider: { calm: { sheet: 'spider' }, tough: { sheet: 'spider', size: 2 } },
-  mouse: { calm: { sheet: 'mouse' }, tough: { sheet: 'mouse', size: 2 } },
-  woodlouse: { calm: { sheet: 'woodlouse' }, tough: { sheet: 'woodlouse', size: 2 } },
-  salamander: { calm: { sheet: 'salamander' }, tough: { sheet: 'salamander', size: 2 } },
-  miner: { calm: { sheet: 'miner' }, tough: { sheet: 'miner', size: 2 } },
-  axolot: { calm: { sheet: 'axolot' }, tough: { sheet: 'axolot', size: 2 } },
-  goldBat: { calm: { sheet: 'goldBat' }, tough: { sheet: 'goldBat', size: 2 } },
-  goldDog: {
-    calm: { sheet: dogs.gold.sheet, big: dogs.gold.big, doing: 'standing', size: 2 },
-    tough: { sheet: dogs.gold.sheet, big: dogs.gold.big, doing: 'standing', size: 2 },
-  },
-};
+function tokenOf(step: FoeStep): Token {
+  const monster = monsters[step.foe];
+  const tough = isTough(step);
+  const size =
+    step.kind === 'boss' ? Math.min(mapMost, monster.size ?? 1) : tough || step.mega ? 2 : 1;
+  return {
+    sheet: tough ? monster.look.enraged : monster.look.calm,
+    ...(monster.big ? { big: monster.big } : {}),
+    ...(size > 1 ? { size } : {}),
+    doing: monster.stands === true ? 'standing' : 'bouncing',
+  };
+}
+
+/**
+ * Where a monster is drawn on the map, in its pixels: in the middle of its step, its feet on
+ * the step's ground however large it is drawn, as a 16-pixel figure's are.
+ */
+export function bodyOf(step: FoeStep): Box {
+  const { big, size = 1 } = tokenOf(step);
+  const width = big?.width ?? tile;
+  const height = big?.height ?? tile;
+  return {
+    x: step.x + tile / 2 - (width * size) / 2,
+    y: step.y + tile - height * size,
+    width: width * size,
+    height: height * size,
+  };
+}
 
 /**
  * Where the heroes stand at a step, beside where its monster was, and their friend the dog at
@@ -284,9 +295,23 @@ const beckoning = 1.1;
  */
 export function markOver(step: Step): { x: number; y: number } {
   if (step.kind === 'rest') return { x: step.x + 8, y: step.y - 4 };
-  if (isPeaceful(step) || step.kind === 'unknown') return { x: step.x + 8, y: step.y };
-  const size = tokens[step.foe][isTough(step) ? 'tough' : 'calm'].size ?? 1;
-  return { x: step.x + 8, y: step.y + 16 - 16 * size };
+  if (!hasFoe(step)) return { x: step.x + 8, y: step.y };
+  return { x: step.x + 8, y: bodyOf(step).y };
+}
+
+/** The balloon with the crystal a monster leaves, with its tail, in the map's pixels. */
+export const crystalBalloon = { width: 20, height: 24 } as const;
+
+/**
+ * Where the balloon with the crystal a monster leaves stands: beside its head, on the side away
+ * from where the heroes meet it, so it never touches their "!" or its own cross sign over it.
+ */
+export function crystalMarkAt(step: FoeStep): { x: number; y: number } {
+  const body = bodyOf(step);
+  return {
+    x: sideOf(step) === 'left' ? body.x + body.width + 1 : body.x - crystalBalloon.width - 1,
+    y: body.y - 2,
+  };
 }
 
 /** The "?" at the end of an unknown road, bobbing, so whoever likes a gamble can take it. */
@@ -331,6 +356,7 @@ function atStep(
   done: boolean,
   next: boolean,
   met?: number,
+  faded = false,
 ): { things: Thing[]; figures: Figure[]; effects: Effect[] } {
   const place = { x: step.x, y: step.y };
   if (step.kind === 'unknown') return { things: [], figures: [], effects: [unknownSign(step)] };
@@ -406,16 +432,18 @@ function atStep(
           ],
         };
   }
-  const token = tokens[step.foe][isTough(step) ? 'tough' : 'calm'];
+  const token = tokenOf(step);
   return {
     things: [],
     figures: [
       {
-        ...place,
-        facing: 'down',
-        doing: 'bouncing',
-        shadow: mapShadow,
         ...token,
+        x: step.x + tile / 2 - (token.big?.width ?? tile) / 2,
+        y: step.y + tile - (token.big?.height ?? tile),
+        // As in its fight, it faces the heroes: left, or wherever they meet it from.
+        facing: sideOf(step),
+        // Toned down while the heroes meet another, so the one they meet is the one seen.
+        ...(faded ? { opacity: farOff } : { shadow: mapShadow }),
         ...(next ? { acts: [{ kind: 'cheer', at: 0, repeat: beckoning }] } : {}),
         // Met, it hops up cross at the heroes come to fight it, and again, growling.
         ...(met === undefined
@@ -524,30 +552,179 @@ export function meetingCamera(party: Box, at: number, columns: number, sight?: S
 }
 
 /**
- * The box round a party at a step met (`step`): every hero in their file, their pets, the dog
- * at the leader's side and the monster, however large it is drawn, with the signs over the
- * leader's and the monster's heads.
+ * Where the party stands: each hero, each pet along and the friend dog, and the way the pets and
+ * the dog face, and the heroes as they meet a monster.
  */
-export function partyBox(step: Step, file: ReturnType<typeof partyFile>): Box {
-  const lead = heroesAt(step);
-  const dog = friendAt(step);
-  const top = markOver(step);
-  const size =
-    isPeaceful(step) || step.kind === 'unknown'
-      ? 1
-      : (tokens[step.foe][isTough(step) ? 'tough' : 'calm'].size ?? 1);
-  const sign = 16;
-  const spots = [
-    ...file.heroes.map((spot) => ({ x: lead.x + spot.x, y: lead.y + spot.y })),
-    ...file.pets.map((spot) => ({ x: lead.x + spot.x, y: lead.y + spot.y })),
-    dog,
-  ];
-  const left = Math.min(...spots.map((spot) => spot.x), top.x - 8 * size);
-  const right = Math.max(...spots.map((spot) => spot.x + 16), top.x + 8 * size, dog.x + 24);
-  const over = Math.min(lead.y - sign, top.y - sign);
-  const under = Math.max(...spots.map((spot) => spot.y + 16), step.y + 16);
-  return { x: left, y: over, width: right - left, height: under - over };
+export interface Formation {
+  /** Where the leading hero stands, first of `heroes`. */
+  lead: { x: number; y: number };
+  heroes: readonly { x: number; y: number }[];
+  /** Each pet along, with the place of the hero it walks with. */
+  pets: readonly { pet: Pet; hero: number; x: number; y: number }[];
+  dog: { x: number; y: number };
+  facing: Facing;
 }
+
+/** How the party stands at a step: in single file behind the leader, the dog at their side. */
+function standingAt(step: Step, count: number, pets: readonly (Pet | undefined)[]): Formation {
+  const lead = heroesAt(step);
+  const file = partyFile(count, pets);
+  // The heroes with a pet along, in order, as the file has their pets.
+  const owners = pets.slice(0, count).flatMap((pet, index) => (pet === undefined ? [] : [index]));
+  return {
+    // The file begins at the leader, so the leader stands where the step's heroes do.
+    lead,
+    heroes: file.heroes.map((spot) => ({ x: lead.x + spot.x, y: lead.y + spot.y })),
+    pets: file.pets.map((spot, index) => ({
+      ...spot,
+      hero: owners[index] as number,
+      x: lead.x + spot.x,
+      y: lead.y + spot.y,
+    })),
+    dog: friendAt(step),
+    facing: 'right',
+  };
+}
+
+/**
+ * How the heroes meet a monster, in pixels: the room left clear between the leader and the
+ * monster, at the least where the map's edge is near; how much lower the leader's feet are than
+ * the monster's, so its "!" stands beside the monster's cross sign, never touching it; and how
+ * far apart the heroes stand in line behind the leader, so none hides another or a pet.
+ */
+const meetingGap = { most: 10, least: 4 } as const;
+const meetingDrop = 8;
+const meetingStep = 18;
+
+/**
+ * How far the party may reach behind its leader's side, in pixels: the file's weave and the
+ * widest pet beside its hero, so every party, however large, has room on the side it meets from.
+ */
+const reach = fileWeave + Math.max(...allPets.map(petWidth)) - petTucked;
+
+/**
+ * Which side of a monster the heroes meet it on, and how far from it: its left, facing it as
+ * its fight shows them, unless the map's edge leaves the party no room there; then its right,
+ * where there is more.
+ */
+function meetingSide(step: FoeStep): { side: 'left' | 'right'; gap: number } {
+  const body = bodyOf(step);
+  const needs = tile + reach;
+  const leftRoom = body.x - needs;
+  const rightRoom = 10 * tile - (body.x + body.width) - needs;
+  const left = leftRoom >= meetingGap.least || leftRoom >= rightRoom;
+  const room = left ? leftRoom : rightRoom;
+  return {
+    side: left ? 'left' : 'right',
+    gap: Math.max(meetingGap.least, Math.min(meetingGap.most, room)),
+  };
+}
+
+/** The way a monster faces on the map: towards where the heroes meet it. */
+const sideOf = (step: FoeStep): 'left' | 'right' => meetingSide(step).side;
+
+/**
+ * How the party stands meeting a monster (`step`), so the monster has clear room before them:
+ * the leader beside it, facing it, their feet a little lower than its own; the other heroes in
+ * a line behind the leader, each a step further back; each pet beside its own hero on the side
+ * away from the monster; and the friend dog last in the line.
+ */
+export function meetingAt(
+  step: FoeStep,
+  count: number,
+  pets: readonly (Pet | undefined)[] = [],
+): Formation {
+  const body = bodyOf(step);
+  const { side, gap } = meetingSide(step);
+  const left = side === 'left';
+  const away = left ? -1 : 1;
+  const lead = {
+    x: left ? body.x - gap - tile : body.x + body.width + gap,
+    y: step.y + meetingDrop,
+  };
+  const heroes = Array.from({ length: count }, (_, index) => ({
+    x: lead.x + away * (index % 2) * fileWeave,
+    y: lead.y + meetingStep * index,
+  }));
+  return {
+    lead,
+    heroes,
+    pets: heroes.flatMap((hero, index) => {
+      const pet = pets[index];
+      if (pet === undefined) return [];
+      return [
+        {
+          pet,
+          hero: index,
+          x: left ? hero.x - petWidth(pet) + petTucked : hero.x + tile - petTucked,
+          y: hero.y + petBehind,
+        },
+      ];
+    }),
+    dog: {
+      x: left ? lead.x - 2 : lead.x + tile - dogs.copper.big.width + 2,
+      y: lead.y + meetingStep * count,
+    },
+    facing: left ? 'right' : 'left',
+  };
+}
+
+/** Where the party walks to at a step: to meet its monster, or to stand there. */
+function arrivingAt(step: Step, count: number, pets: readonly (Pet | undefined)[]): Formation {
+  return hasFoe(step) ? meetingAt(step, count, pets) : standingAt(step, count, pets);
+}
+
+/** Where the leader stands, come to a step: by its monster, or beside it. */
+export const leaderAt = (
+  step: Step,
+  count = 1,
+  pets: readonly (Pet | undefined)[] = [],
+): { x: number; y: number } => arrivingAt(step, count, pets).lead;
+
+/** The height of a sign over a head, with the pixel between it and the head. */
+const signRoom = tile + 1;
+
+/**
+ * The box round a party meeting a monster (`step`): every hero in their line, their pets, the
+ * dog and the monster, however large it is drawn, with the signs over the leader's and the
+ * monster's heads and the balloon of the crystal it leaves.
+ */
+export function meetingBox(step: FoeStep, party: Formation): Box {
+  const body = bodyOf(step);
+  const { lead } = party;
+  const boxes: Box[] = [
+    body,
+    { x: body.x + body.width / 2 - tile / 2, y: body.y - signRoom, width: tile, height: tile },
+    { x: lead.x, y: lead.y - signRoom, width: tile, height: signRoom },
+    ...party.heroes.map((hero) => ({ ...hero, width: tile, height: tile })),
+    ...party.pets.map((one) => {
+      const height = petHeight(one.pet);
+      return { x: one.x, y: one.y + tile - height, width: petWidth(one.pet), height };
+    }),
+    { ...party.dog, width: dogs.copper.big.width, height: dogs.copper.big.height },
+    ...(step.kind === 'fight' && step.crystal === true
+      ? [{ ...crystalMarkAt(step), ...crystalBalloon }]
+      : []),
+  ];
+  const left = Math.min(...boxes.map((box) => box.x));
+  const right = Math.max(...boxes.map((box) => box.x + box.width));
+  const top = Math.min(...boxes.map((box) => box.y));
+  const bottom = Math.max(...boxes.map((box) => box.y + box.height));
+  return { x: left, y: top, width: right - left, height: bottom - top };
+}
+
+/** How much a monster further off shows while the heroes meet another, so theirs is the one seen. */
+export const farOff = 0.4;
+
+/** Whether a thing on the map stands within a box. */
+const overlaps = (thing: Thing, box: Box): boolean =>
+  thing.x < box.x + box.width &&
+  thing.x + thing.cut.width > box.x &&
+  thing.y < box.y + box.height &&
+  thing.y + thing.cut.height > box.y;
+
+/** A thing toned down, as one further off. */
+const backdrop = (thing: Thing): Thing => ({ ...thing, opacity: farOff });
 
 /**
  * The map as it stands on the journey: each step as it is, and the heroes at their
@@ -572,6 +749,7 @@ export function mapScene(
       journey.done.includes(id),
       walk === undefined && next.includes(id),
       meeting && walk?.to === id ? meeting.at : undefined,
+      meeting !== undefined && walk?.to !== id,
     ),
   );
   // What is seen at the end of each stretch found.
@@ -583,29 +761,34 @@ export function mapScene(
   const here = stepAt(journey, journey.at, chapter);
   const there = walk ? stepAt(journey, walk.to, chapter) : here;
   const ways = roads(journey, chapter, walk);
-  const file = partyFile(heroes.length, pets);
+  // Where they stood, and where they stand now: walking to a monster, they meet it there.
+  const before = standingAt(here, heroes.length, pets);
+  const party = walk ? arrivingAt(there, heroes.length, pets) : before;
   // Walking, they set out from where they stood, and step by step come to the next.
-  const from = (place: (step: Step) => { x: number; y: number }) =>
+  const from = (start: { x: number; y: number }, end: { x: number; y: number }) =>
     walk
       ? [
           {
             kind: 'step' as const,
             at: walk.at,
-            from: { x: place(here).x - place(there).x, y: place(here).y - place(there).y },
+            from: { x: start.x - end.x, y: start.y - end.y },
             lasts: walk.lasts,
           },
         ]
       : [];
+  const met = meeting && hasFoe(there) ? meetingBox(there, party) : undefined;
   return {
     columns: 10,
     rows: mapRows,
-    ...(meeting
-      ? { camera: meetingCamera(partyBox(there, file), meeting.at, 10, meeting.sight) }
-      : {}),
+    ...(met && meeting ? { camera: meetingCamera(met, meeting.at, 10, meeting.sight) } : {}),
     groundSheet: land.groundSheet ?? 'floor',
     ground: land.ground,
     things: [
-      ...land.things,
+      // Meeting a monster, what of the land stands where they meet is toned down, as a fight's
+      // backdrop is, so the heroes and the monster stand out from it.
+      ...(met
+        ? land.things.map((thing) => (overlaps(thing, met) ? backdrop(thing) : thing))
+        : land.things),
       ...ways.flatMap((road) =>
         road.state !== 'closed'
           ? roadDots(road.from, road.to, road.state)
@@ -621,37 +804,34 @@ export function mapScene(
       ...parts.flatMap((part) => part.figures),
       {
         sheet: dogs.copper.sheet,
-        ...friendAt(there),
-        facing: 'right',
+        ...party.dog,
+        facing: party.facing,
         doing: 'standing',
         big: dogs.copper.big,
         shadow: mapShadow,
-        acts: from(friendAt),
+        acts: from(before.dog, party.dog),
       },
-      // Each player's pet along, right behind their hero.
-      ...file.pets.map((spot) => {
-        const place = (step: Step) => {
-          const lead = heroesAt(step);
-          return { x: lead.x + spot.x, y: lead.y + spot.y };
+      // Each player's pet along, right beside their hero.
+      ...party.pets.map((spot) => {
+        const start = before.pets.find((one) => one.hero === spot.hero) as typeof spot;
+        return {
+          ...petFigure(spot.pet, spot, party.facing, from(start, spot)),
+          shadow: mapShadow,
         };
-        return { ...petFigure(spot.pet, place(there), 'right', from(place)), shadow: mapShadow };
       }),
       ...heroes.map((hero, index): Figure => {
-        const offset = file.heroes[index] as { x: number; y: number };
-        const place = (step: Step) => {
-          const lead = heroesAt(step);
-          return { x: lead.x + offset.x, y: lead.y + offset.y };
-        };
+        const place = party.heroes[index] as { x: number; y: number };
+        const start = before.heroes[index] as { x: number; y: number };
         const brace = meeting && meeting.at + bracing + index * 0.1;
         const braces = brace === undefined ? [] : [brace, brace + motionTokens.meet.again];
         return {
           sheet: hero,
-          ...place(there),
+          ...place,
           shadow: mapShadow,
           // Meeting a monster, they turn to it.
-          facing: brace === undefined ? 'up' : 'right',
+          facing: brace === undefined ? 'up' : party.facing,
           doing: 'standing',
-          acts: [...from(place), ...braces.map((at) => ({ kind: 'cheer' as const, at }))],
+          acts: [...from(start, place), ...braces.map((at) => ({ kind: 'cheer' as const, at }))],
           // One "!" for the whole party, over the leader, so it never stacks up over each.
           ...(brace === undefined || index > 0
             ? {}

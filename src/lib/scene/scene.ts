@@ -90,6 +90,8 @@ export interface Figure {
   };
   /** How many times its size it is drawn, a whole number, so every pixel stays sharp. */
   size?: number;
+  /** How much it shows, from 0 to 1, if toned down, as the monsters further off on the map. */
+  opacity?: number;
   /** A sign over its head, from a sheet of its own, shown for a while from `at`. */
   sign?: Shown;
   /**
@@ -324,6 +326,7 @@ function drawFigure(figure: Figure, seconds: number, still: boolean): Draw | und
     ...(turn === undefined ? {} : { turn }),
     ...(grow === 1 ? {} : { grow }),
     ...(flip ? { flip } : {}),
+    ...(figure.opacity === undefined ? {} : { opacity: figure.opacity }),
   };
 }
 

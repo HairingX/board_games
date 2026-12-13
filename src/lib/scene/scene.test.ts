@@ -992,6 +992,12 @@ describe('what stands back and what stands out', () => {
     expect(lying.map((draw) => draw.sheet)).toEqual(['hero']);
   });
 
+  it('draws a figure toned down, as a monster further off on the map, and one plain as it is', () => {
+    const slime: Figure = { sheet: 'slime', x: 0, y: 0, facing: 'left', doing: 'standing' };
+    expect(lone({ figures: [{ ...slime, opacity: 0.4 }] })[0]).toMatchObject({ opacity: 0.4 });
+    expect(lone({ figures: [slime] })[0]).not.toHaveProperty('opacity');
+  });
+
   it('is pushed back by a stroke, blinking, and eases home again', () => {
     const { recoil, hurt } = motionTokens.act;
     const hit = (seconds: number) =>

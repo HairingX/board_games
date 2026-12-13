@@ -8,11 +8,14 @@ import {
   fizzled,
   fuse,
   heroAtSpark,
+  high,
   jarArt,
+  jarSpark,
   jarSparkAt,
   launched,
   lighterPictures,
   lit,
+  partyAt,
   rocketAt,
   runY,
   shelfAt,
@@ -182,7 +185,7 @@ describe('the spark tunnel', () => {
       expect(spark.at).toBeLessThan(10 + launch);
       if (index > 0) expect(spark.y).toBeLessThan((trail[index - 1] as typeof spark).y);
     }
-    const burstAt = { x: 126, y: 36 };
+    const burstAt = { x: 126, y: high };
     // It bursts there at once, large, and fireworks follow, over again: our own, rays spreading
     // from a bright core, never the pack's ring with a bar, which reads as a target.
     const bursts = flight.effects.filter((effect) => effect.at >= 10 + launch);
@@ -194,43 +197,94 @@ describe('the spark tunnel', () => {
       new Set(['burstGold', 'burstPink', 'burstBlue']),
     );
     expect(bursts.filter((effect) => effect.repeat !== undefined)).toHaveLength(4);
-    // Each drawn twice its size about its foot, wholly on the stage.
-    const { width, height } = { width: 160, height: 144 };
+    // Each drawn twice its size about its foot, all that shows of it on the stage (its rays
+    // never nearer its frame's top than three of its pixels), and high over the heroes' heads,
+    // even as they hop for joy.
+    const width = 160;
+    const headTop = runY - motionTokens.act.cheer.height;
     for (const effect of bursts) {
       expect(effect.size).toBe(2);
       expect(effect.x - effect.width / 2).toBeGreaterThanOrEqual(0);
       expect(effect.x + effect.width * 1.5).toBeLessThanOrEqual(width);
-      expect(effect.y - effect.height).toBeGreaterThanOrEqual(0);
-      expect(effect.y + effect.height).toBeLessThanOrEqual(height);
+      expect(effect.y - effect.height + 3 * 2).toBeGreaterThanOrEqual(0);
+      expect(effect.y + effect.height).toBeLessThanOrEqual(headTop);
     }
   });
 
   it("lays the jar's sparks as a heap from its floor, and the jars filled before beside it", () => {
-    // Eight on the bottom row, seven in the gaps over them, and so on up.
-    expect(jarSparkAt(0)).toEqual({ x: 4, y: 40 });
-    expect(jarSparkAt(7)).toEqual({ x: 39, y: 40 });
-    expect(jarSparkAt(8)).toEqual({ x: 7, y: 35 });
-    expect(jarSparkAt(15)).toEqual({ x: 4, y: 30 });
-    // Every spark of a full jar inside its glass.
+    // Seven to a row, every other row shifted, each lying over half the one under it.
+    expect(jarSparkAt(0)).toEqual({ x: 3, y: 34 });
+    expect(jarSparkAt(6)).toEqual({ x: 27, y: 34 });
+    expect(jarSparkAt(7)).toEqual({ x: 5, y: 31 });
+    expect(jarSparkAt(14)).toEqual({ x: 3, y: 28 });
+    // Every spark of a full jar inside its glass, under its shoulders, each larger than the
+    // tunnel's, so a few in the jar are plain.
+    expect(jarSpark.size).toBeGreaterThan(5);
     for (let index = 0; index < jarHolds; index += 1) {
       const spot = jarSparkAt(index);
-      expect(spot.x).toBeGreaterThanOrEqual(3);
-      expect(spot.x + 5).toBeLessThanOrEqual(jarArt.width - 3);
-      expect(spot.y).toBeGreaterThanOrEqual(10);
+      expect(spot.x).toBeGreaterThanOrEqual(2);
+      expect(spot.x + jarSpark.size).toBeLessThanOrEqual(jarArt.width - 2);
+      expect(spot.y).toBeGreaterThanOrEqual(12);
+      expect(spot.y + jarSpark.size).toBeLessThanOrEqual(jarArt.height - 2);
     }
     // The jar drawn twice its size, in front, wholly on the stage and clear of the hero.
     const foot = jarArt.y + jarArt.height * jarArt.size;
     expect(jarArt.size).toBe(2);
-    // As low as a full jar fills, its top sparks just under its shoulder, and its lid well
-    // under "Sammen" at the tunnel's top.
-    expect(jarSparkAt(jarHolds - 1).y).toBeLessThanOrEqual(12);
+    // Its lid well under "Sammen" at the tunnel's top.
     expect(jarArt.y).toBeGreaterThanOrEqual(40);
     expect(jarArt.x).toBeGreaterThanOrEqual(0);
     expect(foot).toBeLessThanOrEqual(144);
-    expect(jarArt.x + jarArt.width * jarArt.size).toBeLessThanOrEqual(heroAtSpark(sparksAlong - 1));
-    // The jars filled before stacked from its foot up, beside the hero.
-    expect(shelfAt(0)).toEqual({ x: 142, y: foot - 16 });
-    expect(shelfAt(2)).toEqual({ x: 142, y: foot - 48 });
-    expect(shelfAt(0).x).toBeGreaterThanOrEqual(heroAtSpark(sparksAlong - 1) + 16);
+    // The jars filled before stacked from its foot up, beside it.
+    const right = jarArt.x + jarArt.width * jarArt.size;
+    expect(shelfAt(0)).toEqual({ x: right + 2, y: foot - 16 });
+    expect(shelfAt(2)).toEqual({ x: right + 2, y: foot - 48 });
+  });
+
+  it('stands every player beside the jar at the end, the dog before them, none on another', () => {
+    const right = jarArt.x + jarArt.width * jarArt.size;
+    for (const count of [1, 2, 3, 4]) {
+      const party = partyAt(count);
+      expect(party.heroes).toHaveLength(count);
+      // Clear of the jar and the jars beside it, and of each other, wholly on the stage.
+      expect(party.heroes[0]).toBeGreaterThanOrEqual(right + 2);
+      party.heroes.forEach((x, index) => {
+        if (index > 0) expect(x - (party.heroes[index - 1] as number)).toBeGreaterThanOrEqual(16);
+        expect(x + 16).toBeLessThanOrEqual(160);
+      });
+      // The dog in front of them, under their feet, and wholly on the stage.
+      expect(party.dog.y).toBeGreaterThanOrEqual(runY + 16);
+      expect(party.dog.x).toBeGreaterThanOrEqual(right + 14);
+    }
+    const scene = tunnel({
+      ...view,
+      dog: true,
+      along: sparksAlong,
+      rocket: false,
+      spent: true,
+      party: ['Knight', 'Monkey', 'Samurai', 'NinjaRed'],
+    });
+    expect(scene.figures.map((figure) => figure.sheet)).toEqual([
+      'dog',
+      'Knight',
+      'Monkey',
+      'Samurai',
+      'NinjaRed',
+    ]);
+    expect(scene.figures.slice(1).map((figure) => figure.x)).toEqual([...partyAt(4).heroes]);
+    expect(scene.figures.slice(1).every((figure) => figure.facing === 'down')).toBe(true);
+  });
+
+  it('leaves no spark hanging once the run is out', () => {
+    const hanging = (spent: boolean, still = false) =>
+      tunnel({ ...view, along: 3, spent, still }).effects?.filter(
+        (effect) => effect.sheet === 'sparkle',
+      ).length ?? 0;
+    expect(hanging(false)).toBe(1);
+    expect(hanging(true)).toBe(0);
+    expect(
+      tunnel({ ...view, along: 3, spent: true, still: true }).things.filter(
+        (thing) => thing.sheet === 'sparkle',
+      ),
+    ).toEqual([]);
   });
 });

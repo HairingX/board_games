@@ -1,17 +1,21 @@
 import { readFileSync } from 'node:fs';
+import { MotionConfig } from 'motion/react';
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fakeSoundBrowser } from '../../../tests/audio';
 import { SoundEngine } from '../../lib/sound/engine';
 import { lands } from './lands';
-import { Chest, CrystalShows, TreasureShows } from './Chest';
+import { Chest, CrystalShows, risingSeconds, TreasureShows } from './Chest';
 import { dogs } from './companions';
-import { chosenFor, wholeSide } from './ChooseOne';
+import { ChooseOne, chosenFor, wholeSide } from './ChooseOne';
 import { sounds } from './sounds';
 import { treasurePictures } from './treasures';
 import { hud } from './art';
 import { clearingSheets } from './clearing';
 import { monsters } from './monsters';
+import { crystalArt } from './map';
+import bubble from './drawn/bubble.png';
+import { wards } from './wards';
 
 beforeEach(() => {
   vi.useFakeTimers();
@@ -24,6 +28,14 @@ afterEach(() => {
 });
 
 const ida = { name: 'Ida', face: 'ida.png', weapon: 'kølle' as const };
+
+/** Taps the chest or the rock open, and waits while what is in it rises out of it. */
+async function tapOpen(name: string) {
+  fireEvent.click(screen.getByRole('button', { name }));
+  await act(async () => {
+    await vi.advanceTimersByTimeAsync(risingSeconds(3) * 1000);
+  });
+}
 
 describe('Chest', () => {
   it('springs open when tapped, offers its treasures, and keeps the one chosen', async () => {
@@ -46,12 +58,59 @@ describe('Chest', () => {
     expect(screen.queryByRole('button', { name: /Hjertekrukken/ })).not.toBeInTheDocument();
     // Closed, the chest has the whole screen, never over an empty panel.
     expect(container.querySelector('.rs-panel')).not.toBeInTheDocument();
+    // Where things stand on the page: the chest large in the middle, each treasure hovering
+    // over it, and the chest by the heading, so the chooser goes on from where they were.
+    vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (
+      this: Element,
+    ) {
+      const index = [...(this.parentElement?.children ?? [])].indexOf(this);
+      if (this.matches('.rs-chest-stage .rs-chest-box')) return new DOMRect(100, 300, 160, 140);
+      if (this.matches('.rs-chest-rising img')) return new DOMRect(40 + index * 76, 220, 64, 64);
+      if (this.matches('.rs-choose-from')) return new DOMRect(20, 60, 80, 56);
+      const row = this.closest('li');
+      if (row && this.matches('.rs-choice-picture')) {
+        return new DOMRect(
+          30,
+          200 + [...(row.parentElement?.children ?? [])].indexOf(row) * 90,
+          64,
+          64,
+        );
+      }
+      return new DOMRect(0, 0, 0, 0);
+    });
     fireEvent.click(screen.getByRole('button', { name: 'Åbn kisten' }));
-    expect(container.querySelector('.rs-panel')).toBeInTheDocument();
     expect(effect).toHaveBeenCalledWith(sounds.chest.url, sounds.chest.gain);
-    // Opened, the chest stands beside the heading, and its treasures rise out of it, each
-    // flying down into its row, the row's own picture large: three times the icon's size.
+    // Opened, the chest stays where it stood, large and open, and its treasures rise out of it
+    // one after another, at their rows' size, and hover over it, before anything else comes.
+    const box = container.querySelector('.rs-chest-stage .rs-chest-box');
+    expect(box).toHaveAttribute('data-open', 'true');
+    expect(box).toBeDisabled();
+    expect(container.querySelector('.rs-panel')).not.toBeInTheDocument();
+    const rising = container.querySelectorAll('.rs-chest-rising img');
+    expect([...rising].map((picture) => picture.getAttribute('src'))).toEqual([
+      treasurePictures.heartJar,
+      treasurePictures.powerRing,
+      treasurePictures.guardCharm,
+    ]);
+    expect(rising[0]).toHaveStyle({ width: '64px', '--index': '0', '--out': '1' });
+    expect(rising[2]).toHaveStyle({ '--out': '-1' });
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(risingSeconds(3) * 1000 - 1);
+    });
+    expect(container.querySelector('.rs-panel')).not.toBeInTheDocument();
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(1);
+    });
+    expect(container.querySelector('.rs-panel')).toBeInTheDocument();
+    // Then the chest stands beside the heading, gliding there from where it stood, as each
+    // treasure flies from where it hovered down into its row, its picture as large as there.
     expect(screen.queryByRole('button', { name: 'Åbn kisten' })).not.toBeInTheDocument();
+    expect(container.querySelector('.rs-choose')).toHaveAttribute('data-rising', 'true');
+    expect(container.querySelector('.rs-choose-from')).toHaveStyle({
+      '--glide-x': '120px',
+      '--glide-y': '282px',
+      '--glide-scale': '2',
+    });
     expect(container.querySelector('.rs-choose-head .rs-chest-box')).toHaveAttribute(
       'data-open',
       'true',
@@ -62,7 +121,13 @@ describe('Chest', () => {
       treasurePictures.powerRing,
       treasurePictures.guardCharm,
     ]);
-    expect(flights[1]).toHaveStyle({ width: '64px', height: '64px' });
+    expect(flights[1]).toHaveStyle({
+      width: '64px',
+      height: '64px',
+      '--from-x': '86px',
+      '--from-y': '-70px',
+      '--from-scale': '1',
+    });
     expect(container.querySelector('.rs-choice-picture')).toHaveStyle({ width: '64px' });
     expect(screen.getByRole('heading', { name: 'Vælg én skat' })).toBeInTheDocument();
     // Whose turn it is to choose, by their hero's face.
@@ -106,7 +171,7 @@ describe('Chest', () => {
     expect(onBack).toHaveBeenCalledOnce();
   });
 
-  it('shows the guard charm as a shield before a heart, with a tick, in the land’s frame', () => {
+  it('shows the guard charm as a shield before a heart, with a tick, in the land’s frame', async () => {
     const engine = new SoundEngine(fakeSoundBrowser().browser);
     render(
       <Chest
@@ -120,12 +185,32 @@ describe('Chest', () => {
     );
     // In the cave its top bar is the cave's stone, as the map's and the shop's are.
     expect(screen.getByRole('banner').getAttribute('style')).toContain(lands.cave.frame);
-    fireEvent.click(screen.getByRole('button', { name: 'Åbn kisten' }));
+    await tapOpen('Åbn kisten');
     const charm = screen.getByRole('button', { name: /Skjoldamuletten/ });
     expect(charm.querySelector('.rs-choice-shows [data-icon="right"]')).toBeInTheDocument();
   });
 
-  it('goes on when it holds nothing new to choose', () => {
+  it('offers its treasures at once with reduced motion, nothing rising or flying', () => {
+    const { container } = render(
+      <MotionConfig reducedMotion="always">
+        <Chest
+          offers={['heartJar', 'powerRing']}
+          onChoose={vi.fn()}
+          onBack={vi.fn()}
+          chooser={ida}
+          land="forest"
+          sound={new SoundEngine(fakeSoundBrowser().browser)}
+        />
+      </MotionConfig>,
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Åbn kisten' }));
+    expect(screen.getByRole('button', { name: /^Hjertekrukken/ })).toBeInTheDocument();
+    expect(container.querySelector('.rs-chest-rising')).toBeNull();
+    expect(container.querySelector('.rs-flight')).toBeNull();
+    expect(container.querySelector('.rs-choose')).toHaveAttribute('data-rising', 'false');
+  });
+
+  it('goes on when it holds nothing new to choose', async () => {
     const onChoose = vi.fn();
     const engine = new SoundEngine(fakeSoundBrowser().browser);
     render(
@@ -138,7 +223,7 @@ describe('Chest', () => {
         sound={engine}
       />,
     );
-    fireEvent.click(screen.getByRole('button', { name: 'Åbn kisten' }));
+    await tapOpen('Åbn kisten');
     fireEvent.click(screen.getByRole('button', { name: 'Videre' }));
     expect(onChoose).toHaveBeenCalledWith();
   });
@@ -158,7 +243,7 @@ describe('Chest', () => {
         sound={engine}
       />,
     );
-    fireEvent.click(screen.getByRole('button', { name: 'Åbn kisten' }));
+    await tapOpen('Åbn kisten');
     expect(screen.getByRole('heading', { name: 'Vælg én krystal' })).toBeInTheDocument();
     // What the dog crystal does, as pictures: the friend dog before a shield.
     const dog = screen.getByRole('button', { name: /^Hundekrystallen/ });
@@ -176,7 +261,7 @@ describe('Chest', () => {
     const engine = new SoundEngine(fakeSoundBrowser().browser);
     const effect = vi.spyOn(engine, 'effect');
     const onTake = vi.fn();
-    render(
+    const { container } = render(
       <Chest
         offers={[]}
         crystals={{
@@ -192,8 +277,13 @@ describe('Chest', () => {
         sound={engine}
       />,
     );
-    fireEvent.click(screen.getByRole('button', { name: 'Slå stenen op' }));
+    const rockLook = () =>
+      (container.querySelector('.rs-rock-box') as HTMLElement).style.backgroundImage;
+    expect(rockLook()).toContain(crystalArt.rock.picture);
+    await tapOpen('Slå stenen op');
     expect(effect).toHaveBeenCalledWith(sounds.clang.url, sounds.clang.gain);
+    // Cracked open, it stays cracked by the heading, its crystals out of it.
+    expect(rockLook()).toContain(crystalArt.cracked.picture);
     fireEvent.click(screen.getByRole('button', { name: /^Kraftkrystallen/ }));
     fireEvent.click(screen.getByRole('button', { name: 'Tag Kraftkrystallen' }));
     await act(async () => {
@@ -235,7 +325,7 @@ describe('Chest', () => {
         sound={engine}
       />,
     );
-    fireEvent.click(screen.getByRole('button', { name: 'Slå stenen op' }));
+    await tapOpen('Slå stenen op');
     fireEvent.click(screen.getByRole('button', { name: /^Redningskrystallen/ }));
     fireEvent.click(screen.getByRole('button', { name: 'Tag Redningskrystallen' }));
     await act(async () => {
@@ -245,7 +335,7 @@ describe('Chest', () => {
     expect(onTake).toHaveBeenCalledWith('rescue');
   });
 
-  it('goes on with no crystals to offer either', () => {
+  it('goes on with no crystals to offer either', async () => {
     const onChoose = vi.fn();
     render(
       <Chest
@@ -258,7 +348,7 @@ describe('Chest', () => {
         sound={new SoundEngine(fakeSoundBrowser().browser)}
       />,
     );
-    fireEvent.click(screen.getByRole('button', { name: 'Åbn kisten' }));
+    await tapOpen('Åbn kisten');
     fireEvent.click(screen.getByRole('button', { name: 'Videre' }));
     expect(onChoose).toHaveBeenCalledWith();
   });
@@ -273,8 +363,42 @@ describe('Chest', () => {
       </>,
     );
     expect(container).toHaveTextContent('+1+2');
-    expect(container).toHaveTextContent('−1');
     expect(container.querySelector('img[src*="counter-club"]')).not.toBeNull();
+  });
+
+  it('flies a picture with no place seen over the chest from the chest itself', () => {
+    const { container } = render(
+      <ChooseOne
+        title="Vælg én skat"
+        choices={[
+          {
+            id: 'heartJar',
+            picture: treasurePictures.heartJar,
+            size: { art: 16, room: 64 },
+            shows: null,
+            name: 'Hjertekrukken',
+            line: 'Et hjerte mere',
+          },
+        ]}
+        chooser={ida}
+        take={(name) => `Tag ${name}`}
+        took={(name) => `Tog ${name}`}
+        onChoose={vi.fn()}
+        from={<img src="chest.png" alt="" />}
+        risen={{ source: { left: 0, top: 0, width: 128, height: 128 }, pictures: [] }}
+      />,
+    );
+    const flight = container.querySelector<HTMLElement>('.rs-flight');
+    expect(flight?.style.getPropertyValue('--from-scale')).toBe(
+      String(128 / wholeSide({ art: 16, room: 64 })),
+    );
+  });
+
+  it('shows the red crystal as when it comes: down to one heart, then two more', () => {
+    const { container } = render(<CrystalShows crystal="rescue" weapon="kølle" />);
+    expect(container.querySelectorAll('img')).toHaveLength(2);
+    expect(container.querySelector('img + [data-icon="to"] + img')).not.toBeNull();
+    expect(container).toHaveTextContent('+2');
   });
 
   it('shows the ring and the power crystal by the right answers that bring the power stroke', () => {
@@ -300,8 +424,13 @@ describe('Chest', () => {
     const power = screen.getByTestId('power');
     expect(power.querySelectorAll('[data-icon="right"]')).toHaveLength(1);
     expect(power.querySelector('[data-icon="to"]')).not.toBeNull();
-    // The charm's blow is held off by a shield, not shown by the charm's own picture again.
-    expect(screen.getByTestId('charm').querySelector('img')).toHaveAttribute('src', hud.guard);
+    // The charm: a monster's blow meeting the golden bubble the fight shows round the hero, the
+    // heart kept; never the charm's own picture again, nor the HUD's small shield.
+    const charm = Array.from(screen.getByTestId('charm').querySelectorAll('img'), (img) =>
+      img.getAttribute('src'),
+    );
+    expect(charm).toEqual([monsters.slime.face.calm, bubble, hud.heartIcon]);
+    expect(screen.getByTestId('charm').querySelector('[data-icon="to"]')).not.toBeNull();
     expect(container.querySelector(`img[src="${treasurePictures.guardCharm}"]`)).toBeNull();
   });
 
@@ -311,11 +440,14 @@ describe('Chest', () => {
     expect(row).toContain("'picture shows'");
     expect(row).not.toContain("'look");
     expect(/\.rs-choice-look \{[^}]*\}/.exec(css)?.[0]).toContain('display: contents');
-    // Each picture hovers over what it came out of only a little larger, so it never covers the
-    // heading beside it.
+    // Each picture flies straight from where it hovered to its row, never up over the heading
+    // first, and the chest glides from where it stood.
     const flight = /@keyframes rs-flight \{[\s\S]*?\n\}/.exec(css)?.[0] ?? '';
-    expect(flight).toContain('scale: 1.2;');
-    expect(flight).not.toContain('scale: 1.5;');
+    expect(flight).toContain('scale: var(--from-scale);');
+    expect(flight).not.toContain('scale: 1.2;');
+    expect(/@keyframes rs-glide \{[\s\S]*?\n\}/.exec(css)?.[0]).toContain(
+      'translate: var(--glide-x) var(--glide-y);',
+    );
   });
 
   it('shows the purple crystal on the warded monster ahead, its face and its ward', () => {
@@ -334,7 +466,18 @@ describe('Chest', () => {
     const wheel = screen.getByTestId('wheel');
     expect(wheel.querySelector('img')).toHaveAttribute('src', monsters.silverDog.face.calm);
     expect(wheel.querySelector('.rs-art')?.getAttribute('style')).toContain(clearingSheets.wheel);
-    expect(wheel).toHaveTextContent('−1');
+    // A piece fewer as pictures, never a number: its pieces as the fight shows them, three, an
+    // arrow, two, in the ward's own colour.
+    expect(wheel).not.toHaveTextContent(/\d/);
+    expect(
+      Array.from(
+        wheel.querySelectorAll('.rs-shows-pieces'),
+        (pieces) => pieces.querySelectorAll('[data-left="true"]').length,
+      ),
+    ).toEqual([3, 2]);
+    expect(wheel.querySelector('.rs-shows-ward')?.getAttribute('style')).toContain(
+      wards.wheel.piece,
+    );
     // With no monster known, a monster's ward alone: the dome of goo, never the heroes' shield.
     const none = screen.getByTestId('none');
     expect(none.querySelector('img:not(.rs-art)')).toBeNull();
@@ -343,7 +486,7 @@ describe('Chest', () => {
     expect(dome).not.toContain(hud.guard);
   });
 
-  it('points a hand at the chest the first time, gone once it is tapped open', () => {
+  it('points a hand at the chest the first time, gone once it is tapped open', async () => {
     const onOpen = vi.fn();
     const engine = new SoundEngine(fakeSoundBrowser().browser);
     const { container } = render(
@@ -363,7 +506,7 @@ describe('Chest', () => {
       lands.deep.frame,
     );
     expect(container.querySelector('.rs-chest-stage > .rs-chest-hand')).not.toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: 'Åbn kisten' }));
+    await tapOpen('Åbn kisten');
     expect(onOpen).toHaveBeenCalledOnce();
     expect(container.querySelector('.rs-chest-hand')).toBeNull();
   });
@@ -397,7 +540,7 @@ describe('Chest', () => {
       expect(screen.getByRole('tab', { name: 'Skatte' })).toHaveAttribute('aria-selected', 'true');
       expect(now()).toHaveTextContent('Tryk på kisten for at åbne den.');
       fireEvent.click(screen.getByRole('button', { name: 'Tilbage til kisten' }));
-      fireEvent.click(screen.getByRole('button', { name: 'Åbn kisten' }));
+      await tapOpen('Åbn kisten');
       fireEvent.click(ask);
       expect(now()).toHaveTextContent('Ida vælger en skat.1 af 3 pladser er fyldt.');
       fireEvent.click(screen.getByRole('button', { name: 'Tilbage til kisten' }));
@@ -410,7 +553,7 @@ describe('Chest', () => {
       });
     });
 
-    it('says only who chooses where the places are not told, and nothing at an empty chest', () => {
+    it('says only who chooses where the places are not told, and nothing at an empty chest', async () => {
       render(
         <Chest
           offers={['heartJar']}
@@ -421,12 +564,12 @@ describe('Chest', () => {
           sound={new SoundEngine(fakeSoundBrowser().browser)}
         />,
       );
-      fireEvent.click(screen.getByRole('button', { name: 'Åbn kisten' }));
+      await tapOpen('Åbn kisten');
       fireEvent.click(screen.getByRole('button', { name: 'Sådan spiller I' }));
       expect(now()).toHaveTextContent(/^Lige nu.*Ida vælger en skat\.$/);
     });
 
-    it('has no lines to give at a chest with nothing new', () => {
+    it('has no lines to give at a chest with nothing new', async () => {
       render(
         <Chest
           offers={[]}
@@ -437,13 +580,13 @@ describe('Chest', () => {
           sound={new SoundEngine(fakeSoundBrowser().browser)}
         />,
       );
-      fireEvent.click(screen.getByRole('button', { name: 'Åbn kisten' }));
+      await tapOpen('Åbn kisten');
       fireEvent.click(screen.getByRole('button', { name: 'Sådan spiller I' }));
       expect(screen.getByRole('tab', { name: 'Skatte' })).toHaveAttribute('aria-selected', 'true');
       expect(now()).not.toHaveTextContent('vælger');
     });
 
-    it('opens at the crystals at a chest that offers them, saying how full the belt is', () => {
+    it('opens at the crystals at a chest that offers them, saying how full the belt is', async () => {
       render(
         <Chest
           offers={[]}
@@ -455,7 +598,7 @@ describe('Chest', () => {
           sound={new SoundEngine(fakeSoundBrowser().browser)}
         />,
       );
-      fireEvent.click(screen.getByRole('button', { name: 'Åbn kisten' }));
+      await tapOpen('Åbn kisten');
       fireEvent.click(screen.getByRole('button', { name: 'Sådan spiller I' }));
       expect(screen.getByRole('tab', { name: 'Krystaller' })).toHaveAttribute(
         'aria-selected',
@@ -485,7 +628,7 @@ describe('Chest', () => {
       fireEvent.click(ask);
       expect(now()).toHaveTextContent('Tryk på stenen for at slå den op.');
       fireEvent.click(screen.getByRole('button', { name: 'Tilbage til stenen' }));
-      fireEvent.click(screen.getByRole('button', { name: 'Slå stenen op' }));
+      await tapOpen('Slå stenen op');
       fireEvent.click(screen.getByRole('button', { name: /^Kraftkrystallen/ }));
       fireEvent.click(screen.getByRole('button', { name: 'Tag Kraftkrystallen' }));
       await act(async () => {
@@ -497,7 +640,7 @@ describe('Chest', () => {
       );
     });
 
-    it('counts an empty belt at a rock given no crystals', () => {
+    it('counts an empty belt at a rock given no crystals', async () => {
       render(
         <Chest
           offers={[]}
@@ -509,7 +652,7 @@ describe('Chest', () => {
           sound={new SoundEngine(fakeSoundBrowser().browser)}
         />,
       );
-      fireEvent.click(screen.getByRole('button', { name: 'Slå stenen op' }));
+      await tapOpen('Slå stenen op');
       fireEvent.click(screen.getByRole('button', { name: 'Sådan spiller I' }));
       expect(now()).toHaveTextContent('Bæltet har 0 af 3.');
     });
@@ -531,7 +674,7 @@ describe('wholeSide', () => {
 });
 
 describe('the chooser’s rows', () => {
-  it('fade at their foot with an arrow while more lies below, as on a low phone', () => {
+  it('fade at their foot with an arrow while more lies below, as on a low phone', async () => {
     vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockImplementation(() => 296);
     vi.spyOn(HTMLElement.prototype, 'scrollHeight', 'get').mockImplementation(() => 386);
     const { container } = render(
@@ -544,8 +687,17 @@ describe('the chooser’s rows', () => {
         sound={new SoundEngine(fakeSoundBrowser().browser)}
       />,
     );
-    fireEvent.click(screen.getByRole('button', { name: 'Åbn kisten' }));
+    await tapOpen('Åbn kisten');
     expect(container.querySelector('.rs-choices')).toHaveAttribute('data-more', 'true');
     expect(container.querySelector('.rs-scroll .rs-more')).toBeInTheDocument();
+    // The arrow stands in a strip of its own under the rows, never over a picture or a word.
+    const css = readFileSync('src/games/regnespil/regnespil.css', 'utf8');
+    expect(/\.rs-scroll:has\(> \[data-more='true'\]\) \{[^}]*\}/.exec(css)?.[0]).toContain(
+      'padding-bottom: var(--pixel-more-room);',
+    );
+    // It comes once the rows have landed, never over an empty panel.
+    expect(/\.rs-choose\[data-rising='true'\] \.rs-more \{[^}]*\}/.exec(css)?.[0]).toContain(
+      'var(--chest-fly)',
+    );
   });
 });

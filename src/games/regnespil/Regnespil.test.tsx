@@ -527,7 +527,10 @@ describe('Regnespil', () => {
     });
     expect(await saves.read('regnespil/far')).not.toHaveProperty('taught');
     // No treasure taken yet on the journey, so the first player chooses.
-    expect(screen.getByRole('img', { name: `${far.name} vælger` })).toBeInTheDocument();
+    // The treasures rise out of the chest first, then the choice is offered.
+    expect(
+      await screen.findByRole('img', { name: `${far.name} vælger` }, { timeout: 4000 }),
+    ).toBeInTheDocument();
     const [first] = screen
       .getAllByRole('button')
       .filter((one) => one.classList.contains('rs-choice'));
@@ -591,7 +594,10 @@ describe('Regnespil', () => {
     });
     open([adventurePlace]);
     fireEvent.click(await screen.findByRole('button', { name: 'Åbn kisten' }));
-    expect(screen.getByRole('img', { name: `${mille.name} vælger` })).toBeInTheDocument();
+    // The treasures rise out of the chest first, then the choice is offered.
+    expect(
+      await screen.findByRole('img', { name: `${mille.name} vælger` }, { timeout: 4000 }),
+    ).toBeInTheDocument();
     expect(
       screen.getByRole('button', { name: /Kraftringen/ }).querySelector('.rs-choice-shows img'),
     ).toHaveAttribute('src', expect.stringContaining('counter-spear'));
@@ -720,7 +726,9 @@ describe('Regnespil', () => {
     });
     open([adventurePlace]);
     fireEvent.click(await screen.findByRole('button', { name: 'Slå stenen op' }));
-    expect(screen.getByRole('heading', { name: 'Vælg én krystal' })).toBeInTheDocument();
+    expect(
+      await screen.findByRole('heading', { name: 'Vælg én krystal' }, { timeout: 4000 }),
+    ).toBeInTheDocument();
     const [first] = screen.getAllByRole('button', { name: /^\S+krystallen/ });
     fireEvent.click(first as HTMLElement);
     fireEvent.click(screen.getByRole('button', { name: /^Tag \S+krystallen$/ }));

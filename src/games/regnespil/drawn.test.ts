@@ -7,6 +7,7 @@ import { counterArt, counterRoom } from './shop';
 import { jarArt } from './tunnel';
 import { treasurePictures } from './treasures';
 import { weapons } from './weapons';
+import { chapters } from './chapters';
 
 /** The pixels of one of our own 8-bit RGBA pictures, row after row, four bytes each. */
 function pixelsOf(file: string): { width: number; height: number; data: Uint8Array } {
@@ -148,14 +149,58 @@ describe('the power ring', () => {
 });
 
 describe('the spark jar', () => {
-  it('is light glass the tunnel shows through, tinted so pale sparks stand out, never a dark box', () => {
+  it('is a rounded jar, a lid on a neck over shoulders, its glass deep blue that no rock shows through', () => {
     const { width, height, data } = pixelsOf('src/games/regnespil/drawn/jar.png');
     expect([width, height]).toEqual([jarArt.width, jarArt.height]);
-    const middle = (24 * width + 24) * 4;
-    const [red = 0, green = 0, blue = 0, alpha = 0] = data.slice(middle, middle + 4);
-    expect(alpha).toBeLessThanOrEqual(120);
-    expect(red + green + blue).toBeGreaterThan(420);
-    expect(red + green + blue).toBeLessThan(600);
-    expect(blue).toBeGreaterThan(red);
+    const at = (x: number, y: number) => [
+      ...data.slice((y * width + x) * 4, (y * width + x) * 4 + 4),
+    ];
+    const across = (y: number) =>
+      Array.from({ length: width }, (_, x) => at(x, y)[3] ?? 0).filter((alpha) => alpha > 0).length;
+    // Its glass opaque and deep blue, so the tunnel never shows through it and pale sparks
+    // stand out in it.
+    const [red = 0, green = 0, blue = 0, alpha = 0] = at(width / 2, 30);
+    expect(alpha).toBe(255);
+    expect(blue).toBeGreaterThan(red + 30);
+    expect(red + green + blue).toBeLessThan(300);
+    // A wooden lid on top, brown, never glass.
+    const [lidRed = 0, , lidBlue = 0] = at(width / 2, 2);
+    expect(lidRed).toBeGreaterThan(lidBlue + 50);
+    // A neck narrower than its body, and its foot rounded, never a box's square corners.
+    expect(across(8)).toBeLessThan(across(30) * 0.7);
+    expect(at(0, height - 1)[3]).toBe(0);
+    expect(at(width - 1, height - 1)[3]).toBe(0);
+    // A shine down its side, so it reads as glass.
+    expect(
+      Array.from({ length: width }, (_, x) => at(x, 24)).some(
+        ([r = 0, g = 0, b = 0]) => r + g + b > 650,
+      ),
+    ).toBe(true);
+  });
+});
+
+describe('what waits in the next chapter', () => {
+  it('lights exactly the parts of its picture that shine in the dark, its eyes or its flame', () => {
+    for (const { teaser } of chapters) {
+      const { width, height, data } = pixelsOf(teaser.picture.slice(1));
+      expect([width, height]).toEqual([teaser.width, teaser.height]);
+      const lit = (x: number, y: number) =>
+        teaser.lit.some(
+          (spot) =>
+            x >= spot.x && x < spot.x + spot.width && y >= spot.y && y < spot.y + spot.height,
+        );
+      for (let y = 0; y < height; y += 1) {
+        for (let x = 0; x < width; x += 1) {
+          const [red = 0, green = 0, blue = 0, alpha = 0] = data.subarray(
+            (y * width + x) * 4,
+            (y * width + x) * 4 + 4,
+          );
+          // The films' glowing tones: a pale gold and an ember orange.
+          const glows = alpha > 0 && red === 255 && green > 140 && blue < 160;
+          // What glows is lit, and nothing else is: the dimmed body never shines through.
+          if (alpha > 0) expect([x, y, lit(x, y)]).toEqual([x, y, glows]);
+        }
+      }
+    }
   });
 });
