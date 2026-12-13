@@ -1701,6 +1701,21 @@ export function Fight({
           </>
         ) : shown.outcome === 'lost' && !resting ? null : (
           <div className="fight-over">
+            {shown.outcome === 'lost' && (
+              // Told in pictures for a child who cannot read: the hero asleep, and up again
+              // with a heart, as the button does.
+              <div className="rs-rest" aria-hidden="true">
+                <span className="rs-rest-hero">
+                  <img src={clearingSheets.sleepy} alt="" className="rs-rest-sign" />
+                  <img src={heroFaces[own(active).hero]} alt="" className="rs-rest-face" />
+                </span>
+                <PixelIcon icon="to" />
+                <span className="rs-rest-hero">
+                  <img src={clearingSheets.heart} alt="" className="rs-rest-sign" />
+                  <img src={heroFaces[own(active).hero]} alt="" className="rs-rest-face" />
+                </span>
+              </div>
+            )}
             <p role="status">
               {shown.outcome === 'lost'
                 ? players.length > 1

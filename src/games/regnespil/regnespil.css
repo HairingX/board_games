@@ -1461,6 +1461,32 @@
 }
 
 .rs-panel .task-verdict,
+/* The heroes resting, told in pictures: the hero asleep, an arrow, the hero up with a heart. */
+.rs-rest {
+  display: flex;
+  gap: var(--space-3);
+  align-items: end;
+  justify-content: center;
+  color: var(--pixel-text);
+}
+
+.rs-rest-hero {
+  display: grid;
+  justify-items: center;
+}
+
+.rs-rest-face {
+  width: 38px;
+  height: 38px;
+  image-rendering: pixelated;
+  border-radius: var(--radius-sm);
+}
+
+.rs-rest-sign {
+  zoom: 2;
+  image-rendering: pixelated;
+}
+
 .rs-panel .fight-over p {
   color: var(--pixel-text);
 }

@@ -11,7 +11,7 @@ import { voices } from '../../lib/sound/voices';
 import { motionTokens } from '../../ui/motion';
 import { faces, weaponPictures } from './art';
 import { eating, kindling, moments, phaseSeconds, restedAgain, shooting } from './beats';
-import { handing, heroAt, slimeAt } from './clearing';
+import { clearingSheets, handing, heroAt, slimeAt } from './clearing';
 import { dogs } from './companions';
 import { giantSlime, goldDog, silverDog, type Foe } from './monsters';
 import { Fight } from './Fight';
@@ -334,6 +334,10 @@ describe('Fight', () => {
     expect(screen.queryByText('Helten er træt og hviler sig.')).toBeNull();
     await pause(motionTokens.fightRests);
     expect(screen.getByRole('status')).toHaveTextContent('Helten er træt og hviler sig.');
+    // Told in pictures too: the hero asleep, and up again with a heart.
+    const rest = container.querySelector('.rs-rest');
+    expect(rest?.querySelectorAll('.rs-rest-face')).toHaveLength(2);
+    expect(rest?.querySelector('.rs-rest-sign')).toHaveAttribute('src', clearingSheets.sleepy);
     expect(played()).toContainEqual([sounds.bump.url, sounds.bump.gain, reveal]);
     expect(chimed()).toContainEqual(chimes.far);
     // Trying again, every heart comes back, rising over the hero as they get up and cheer.
