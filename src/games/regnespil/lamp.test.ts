@@ -39,7 +39,9 @@ describe('a lamp', () => {
   it('gone out, has an ember glinting in it now and then', () => {
     expect(outLamp(at, 1, street)).toEqual({
       thing: { sheet: 'town', cut: street.out, x: 40, y: 20 },
-      effects: [expect.objectContaining({ sheet: 'twinkle', x: 44, y: 26, at: 1, repeat: glinting })],
+      effects: [
+        expect.objectContaining({ sheet: 'twinkle', x: 44, y: 26, at: 1, repeat: glinting }),
+      ],
     });
     expect(outLamp(at).thing.cut).toBe(lantern.out);
   });

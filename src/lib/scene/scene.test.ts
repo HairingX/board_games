@@ -713,10 +713,12 @@ describe('figures acting', () => {
     expect(sat).toMatchObject({ x: 20 - push, y: 20 + act.sit.tuck });
     expect(sat?.cut.height).toBe(16 - act.sit.tuck);
     expect(sat?.turn).toBeUndefined();
-    const rising = one(knocked, at + fall + down + act.sit.seconds + (rise - act.sit.seconds) / 2);
+    // Home over what is left of `rise`, or longer at its walking pace.
+    const home = Math.max(rise - act.sit.seconds, push / act.knocked.walk);
+    const rising = one(knocked, at + fall + down + act.sit.seconds + home / 2);
     expect(rising?.x).toBe(20 - push / 2);
     expect(rising?.turn).toBeUndefined();
-    expect(one(knocked, at + fall + down + rise + eps)?.x).toBe(20);
+    expect(one(knocked, at + fall + down + act.sit.seconds + home + eps)?.x).toBe(20);
   });
 
   it('sits down, and gets up after a rest: lying, sitting up, then standing', () => {
@@ -765,10 +767,12 @@ describe('figures acting', () => {
     const { push, fall, down, rise } = act.knocked;
     expect(one(tripped, at)?.x).toBe(50);
     expect(one(tripped, at + fall + eps)?.x).toBe(50 - push);
-    expect(one(tripped, at + fall + down + act.sit.seconds + (rise - act.sit.seconds) / 2)?.x).toBe(
-      20 + (30 - push) / 2,
-    );
-    expect(one(tripped, at + fall + down + rise + eps)?.x).toBe(20);
+    // From far out it walks home at its walking pace, never hurrying over the ground.
+    const home = Math.max(rise - act.sit.seconds, (30 - push) / act.knocked.walk);
+    expect(home).toBeGreaterThan(rise - act.sit.seconds);
+    const sat = fall + down + act.sit.seconds;
+    expect(one(tripped, at + sat + home / 2)?.x).toBe(20 + (30 - push) / 2);
+    expect(one(tripped, at + sat + home + eps)?.x).toBe(20);
   });
 
   it('does the latest act begun, and none not yet begun', () => {

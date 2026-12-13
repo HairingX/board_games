@@ -824,9 +824,7 @@ export const attacks = {
           ...(shotOf(moment)
             ? flying(moment, false, shooting.onward)
             : [
-                moment.weapon === 'spyd'
-                  ? stab(shown, moment.inward)
-                  : sweep(shown, moment.inward),
+                moment.weapon === 'spyd' ? stab(shown, moment.inward) : sweep(shown, moment.inward),
               ]),
           ...(nicked || glancing ? pebbleFlick(home, moment.inward) : []),
         ],
@@ -964,9 +962,7 @@ export const attacks = {
           ...(shotOf(moment)
             ? []
             : [
-                moment.weapon === 'spyd'
-                  ? stab(shown, moment.inward)
-                  : sweep(shown, moment.inward),
+                moment.weapon === 'spyd' ? stab(shown, moment.inward) : sweep(shown, moment.inward),
               ]),
           berryFall(shown, chew, eating.reach),
           berryGlint(shown + chew),

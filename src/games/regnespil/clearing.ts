@@ -303,14 +303,18 @@ function walkAlong(
   at: number,
   seconds: number,
 ): readonly Act[] {
-  const stretches = points.slice(1).map((to, index) => {
-    const from = points[index] as { x: number; y: number };
-    return { from, to, length: Math.hypot(to.x - from.x, to.y - from.y) };
-  });
+  // A stretch of no length takes no time, and is left out.
+  const stretches = points
+    .slice(1)
+    .map((to, index) => {
+      const from = points[index] as { x: number; y: number };
+      return { from, to, length: Math.hypot(to.x - from.x, to.y - from.y) };
+    })
+    .filter((one) => one.length > 0);
   const whole = stretches.reduce((sum, one) => sum + one.length, 0);
   let begins = at;
   return stretches.map(({ from, to, length }) => {
-    const lasts = whole === 0 ? seconds / stretches.length : (seconds * length) / whole;
+    const lasts = (seconds * length) / whole;
     const act: Act = { kind: 'go', at: begins, from, to, lasts };
     begins += lasts;
     return act;
@@ -1993,7 +1997,6 @@ export const wheelAt = { x: 78, y: 104 };
  * The place's own things there are left out (`heaveBox`), so no rock hides them.
  */
 export const atWheel = { x: wheelAt.x - 16, y: wheelAt.y + 8 };
-
 
 /**
  * Our own mill wheel, seen from the side so it reads as a wheel: wooden, with spokes and eight

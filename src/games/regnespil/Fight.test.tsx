@@ -383,7 +383,9 @@ describe('Fight', () => {
     const name = screen.getByText('Nu er det Fars tur').closest('p');
     expect(name?.style.top).toBe(`calc(var(--px) * ${String(heroAt.y + 1)})`);
     expect(name?.style.left).toBe(`calc(var(--px) * ${String(heroAt.x + tile / 2)})`);
-    expect(name?.style.getPropertyValue('--after')).toBe(`${String(handing.back + handing.forth)}s`);
+    expect(name?.style.getPropertyValue('--after')).toBe(
+      `${String(handing.back + handing.forth)}s`,
+    );
     expect(screen.getByRole('img', { name: '12 gange 2' })).toBeInTheDocument();
     await choose('12');
     expect(hearts('4')).toBeInTheDocument();

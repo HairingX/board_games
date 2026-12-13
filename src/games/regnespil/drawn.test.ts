@@ -484,7 +484,7 @@ describe('what the fight shows of our own', () => {
       const at = drawnAt(ember, frame, 8);
       const drawn = Array.from({ length: 64 }, (_, one) => at(one % 8, Math.floor(one / 8)));
       expect(drawn.filter(Boolean).length).toBeLessThanOrEqual(14);
-      const middle = ((3 * ember.width + frame * 8 + 3) * 4) as number;
+      const middle = (3 * ember.width + frame * 8 + 3) * 4;
       expect(Array.from(ember.data.subarray(middle, middle + 3)).join()).toBe('255,251,224');
     }
   });

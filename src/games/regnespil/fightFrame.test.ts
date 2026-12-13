@@ -3,7 +3,6 @@ import {
   cameraMoving,
   drawScene,
   drawnView,
-  signSize,
   stageSize,
   tile,
   type Draw,
@@ -421,7 +420,7 @@ function timeline(scenario: Scenario, players: number): Stretch[] {
   };
   const ways = {
     strike: (before.enraged ? monster.enragedStrikes : monster.strikes)[0] as never,
-    evasion: scenario.evasion ?? (monster.evasions[0] as Evasion),
+    evasion: scenario.evasion ?? monster.evasions[0] ?? 'leap',
   };
   const beat = answerBeat(
     next,
@@ -940,7 +939,10 @@ function strayProblems(stretches: readonly Stretch[], found: Found, foeSheets: S
       const friend = seen.find(
         (one) => one.who !== 'monster' && one.figure.sheet === stretch.party.friend?.sheet,
       );
-      const heroes = new Set([stretch.party.front, ...stretch.party.bench.map((one) => one.hero)]);
+      const heroes = new Set<string>([
+        stretch.party.front,
+        ...stretch.party.bench.map((one) => one.hero),
+      ]);
       for (const hero of seen.filter((one) => heroes.has(one.figure.sheet))) {
         if (!friend || friend.opacity < 0.6 || hero.opacity < 0.6) continue;
         const area = (box: Edges) => (box.right - box.left) * (box.bottom - box.top);
@@ -1022,6 +1024,3 @@ describe('the fight, beat by beat', () => {
     },
   );
 });
-
-// Keep the sign's size in use for the balloons' boxes.
-void signSize;

@@ -126,9 +126,7 @@ describe('the clearing', () => {
     // Towards the monster, so it is plainly theirs, never one of those waiting behind.
     expect(nameSign(9)).toEqual({ x: 1 + signToward, y: -signSize.height - 1 - 9 });
     // With no name over their head, their signs stand just over it, towards the monster.
-    expect(front(clearing({}, party, { look: 'slime', bush: false }))?.signAt).toEqual(
-      nameSign(0),
-    );
+    expect(front(clearing({}, party, { look: 'slime', bush: false }))?.signAt).toEqual(nameSign(0));
     // In the gold hall gone dark, the hero whose turn it is, the monster and the friend dog
     // stay in their own colours, so the gold dog is never taken for one of stone.
     const dark = clearing(
@@ -524,6 +522,23 @@ describe('the fight’s camera', () => {
     ]);
     // Without a view, over the trees at their own size, as Gnister's rocket bursts.
     expect(fireworks(5, 12, 2.4).every((burst) => burst.size === undefined)).toBe(true);
+  });
+
+  it('brings a pet out from behind its hero, whatever else it is told', () => {
+    const scene = clearing(
+      { companions: { pet: { comesOut: 1 }, b: { comesOut: 1 } } },
+      { front: 'Knight', pet: 'hest', bench: [{ id: 'b', hero: 'Samurai', pet: 'panda' }] },
+      { look: 'slime', bush: false },
+    );
+    const out = scene.figures.filter((one) => one.appears !== undefined);
+    expect(out).toHaveLength(2);
+    // It fades into sight and walks to its place, never a step of no length.
+    for (const pet of out) {
+      expect(pet.appears?.at).toBe(1);
+      const walks = (pet.acts ?? []).filter((act) => act.kind === 'go');
+      expect(walks.length).toBeGreaterThan(0);
+      for (const walk of walks) expect(walk.lasts).toBeGreaterThan(0);
+    }
   });
 
   it('keeps the hero in view as they step back from a blow out of the ground', () => {
