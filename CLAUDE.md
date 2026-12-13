@@ -1121,7 +1121,7 @@ game builds on them, and everything must stay smooth on a phone.
     stream with a turning mill wheel and waterfalls; its top frame stone, its music "2 - The
     Cave"): a film of about sixteen seconds (`cavePrologue`) where the heroes and the copper
     dog land with a bump in the light from the hole above, see the mill wheel turning in its
-    pool, splashing, ripples shining on the water, so it reads as a wheel in water, and beside
+    pool, splashing at its foot and its far side, so it reads as a wheel in water, and beside
     it the silver dog dimmed in the dark, its eyes blinking, and a bat (twice its size), woken,
     starts the first fight; a map past bats (`BlueBat`, a fairy's voice) and moles
     (`Mole`), a fork with a detour past a tougher mole to a chest and the "?" road (below), up

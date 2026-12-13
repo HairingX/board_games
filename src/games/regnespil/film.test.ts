@@ -266,7 +266,8 @@ describe('the films', () => {
     expect(afters[1]).toBeGreaterThan(afters[2] ?? 0);
     expect(afters[2]).toBeGreaterThan(0);
     // Narrow enough to be drawn large: no wider than twice its height.
-    expect(guarded?.width).toBeLessThanOrEqual((guarded?.height ?? 0) * 2);
+    const size = guarded && 'parts' in guarded ? guarded : { width: 0, height: 0 };
+    expect(size.width).toBeLessThanOrEqual(size.height * 2);
     // The same tinderbox at the end of the third chapter, where it waits next.
     expect(goldEpilogue.flatMap((shot) => shot.bubbles).flatMap(urls)).toContain(
       filmSheets.tinderbox,
@@ -340,6 +341,9 @@ describe('the films', () => {
     const wheel = (cavePrologue[1] as Shot).scene(100, ['Knight']);
     expect(wheel.effects?.some((effect) => effect.sheet === 'mill')).toBe(true);
     expect(wheel.things.some((thing) => thing.sheet === 'water')).toBe(true);
+    // Churning its water in splashes, never the map's ripples, whose tiles are opaque squares.
+    expect(wheel.effects?.filter((effect) => effect.sheet === 'splash')).toHaveLength(2);
+    expect(wheel.effects?.some((effect) => effect.sheet === 'ripples')).toBe(false);
     const shape = wheel.figures.find((figure) => figure.sheet === 'silverDim');
     expect(shape).toBeTruthy();
     expect(wheel.effects?.some((effect) => effect.sheet === 'eyes' && effect.glow)).toBe(true);

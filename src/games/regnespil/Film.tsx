@@ -75,7 +75,7 @@ const faceSize = 38;
 type Drawn = Exclude<Picture, { arrow: unknown }>;
 
 /** How many times larger a picture is drawn: as it says, or its own size, as a hero's face. */
-const zoomOf = (picture: Drawn) => ('zoom' in picture ? (picture.zoom ?? 1) : 1);
+const zoomOf = (picture: Drawn) => ('zoom' in picture ? picture.zoom : undefined) ?? 1;
 
 /**
  * How large a dialog box draws its pictures, in CSS px for each of the pictures' pixels: as large

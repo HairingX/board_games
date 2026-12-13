@@ -5,7 +5,6 @@ import rays from '../../../assets/ninja-adventure/FX/Environment/Raylight.png';
 import fire from '../../../assets/ninja-adventure/FX/Particle/Fire.png';
 import camp from '../../../assets/ninja-adventure/Backgrounds/Tilesets/tileset_camp.png';
 import pit from '../../../assets/ninja-adventure/Backgrounds/Tilesets/TilesetHole.png';
-import ripples from '../../../assets/ninja-adventure/Backgrounds/Animated/Water Ripples/SpriteSheet16x16.png';
 import raccoon from '../../../assets/ninja-adventure/Actor/Animal/Racoon/SpriteSheet.png';
 import stick from '../../../assets/ninja-adventure/Items/Weapons/Stick/SpriteInHand.png';
 import giggle from '../../../assets/ninja-adventure/Ui/Emote/emote6.png';
@@ -80,7 +79,6 @@ export const filmSheets = {
   camp,
   fire,
   pit,
-  ripples,
   raccoon,
   cane: stick,
   giggle,
@@ -241,16 +239,10 @@ export const dimDogs: Readonly<Partial<Record<Foe, string>>> = {
   goldDog: goldDim,
 };
 
-/** A story dog's first frame as a picture, in its colours or dimmed, `zoom` times its size. */
-const dogPicture = (dog: Companion, look: { zoom?: number; dim?: boolean } = {}): Picture => {
-  const { width, height, frames } = dog.big;
-  const dimmed = look.dim === true;
-  return single(
-    dimmed ? (dimDogs[dog.id] as string) : sheetOf(dog.sheet),
-    cut(0, 0, width, height),
-    size(width * (dimmed ? 1 : frames), height),
-    look.zoom === undefined ? {} : { zoom: look.zoom },
-  );
+/** A story dog still to come as a picture: its first frame dimmed, its eyes lit. */
+const dimPicture = (dog: Companion): Picture => {
+  const { width, height } = dog.big;
+  return single(dimDogs[dog.id] as string, cut(0, 0, width, height), size(width, height));
 };
 
 /** The treat the heroes win a dog over with: a bone lying on its side, as a dog's biscuit. */
@@ -325,8 +317,8 @@ const pictures = {
   lit: single(houseLit, cut(0, 0, 48, 48), size(48, 48)),
   hero: { hero: 'face', width: portrait, height: portrait },
   guarded: guarded(),
-  silverDim: dogPicture(dogs.silver, { dim: true }),
-  goldDim: dogPicture(dogs.gold, { dim: true }),
+  silverDim: dimPicture(dogs.silver),
+  goldDim: dimPicture(dogs.gold),
   treat: single(treat, treatCut, size(14, 8), { zoom: 2 }),
   loved: {
     parts: [
@@ -641,16 +633,18 @@ const meetAt = { x: 64, y: 66 };
 /** The hollow tree's hole, with the tinderbox in it, its flame rising out of it. */
 const holeBox: Box = { x: holeAt.x, y: holeAt.y - 6, width: tile, height: tile + 6 };
 
-/** Her stick, in her hand: before her as she faces the tree or the heroes, behind her otherwise. */
-const caneIn = (facing: Figure['facing']) =>
-  ({ sheet: 'cane', width: 3, height: 12, x: facing === 'left' ? 0 : 13, y: 4 }) as const;
+/**
+ * Her stick, in her right hand: she faces the tree or walks off to the right, or turns her face
+ * to the heroes and the camera, never to the left, so it is always at her right side.
+ */
+const cane = { sheet: 'cane', width: 3, height: 12, x: 13, y: 4 } as const;
 
 /**
  * The old woman, facing `facing` (her kind face to the heroes and the camera, `down`, as she
  * shows them something), doing what she is given, her stick in her hand.
  */
-const oldWoman = (facing: Figure['facing'], doing: Partial<Figure> = {}): Figure =>
-  figure('crone', croneAt, facing, { walkRows: 2, carried: caneIn(facing), ...doing });
+const oldWoman = (facing: Exclude<Figure['facing'], 'left'>, doing: Partial<Figure> = {}): Figure =>
+  figure('crone', croneAt, facing, { walkRows: 2, carried: cane, ...doing });
 
 /** Her turning to the heroes, and the camera, at `at`. */
 const toHeroes = (at: number): Act => ({ kind: 'turn', at, facing: 'down' });
@@ -1475,33 +1469,23 @@ const millPool: readonly Thing[] = [
 const millStream: readonly Effect[] = waterfall(millAt.x - 16, millAt.y - 4, 3);
 
 /**
- * The water the wheel churns: a splash at its foot, again and again, and ripples on the pool,
- * shining through the cave's dark in their own colours, so the wheel reads as turning in water,
- * not a barrel standing in a puddle.
+ * The water the wheel churns: a splash at its foot, again and again, and another at its far
+ * side half a beat later, shining through the cave's dark in their own colours, so the wheel
+ * reads as turning in water, not a barrel standing in a puddle. Never the map's ripples, whose
+ * tiles are opaque squares of the forest's water.
  */
-const churning: readonly Effect[] = [
-  {
+const churning: readonly Effect[] = [plus(millAt, -5, 14), plus(millAt, 14, 18)].map(
+  (spot, index) => ({
     sheet: 'splash',
     width: 44,
     height: 33,
     frames: 10,
-    x: millAt.x - 5,
-    y: millAt.y + 14,
-    at: 0,
+    ...spot,
+    at: index * 0.65,
     repeat: 1.3,
     glow: true,
-  },
-  ...[plus(millAt, -2, 30), plus(millAt, 24, 34)].map((spot, index) => ({
-    sheet: 'ripples',
-    width: 16,
-    height: 16,
-    frames: 4,
-    ...spot,
-    at: index * 0.4,
-    lasts: Number.POSITIVE_INFINITY,
-    glow: true,
-  })),
-];
+  }),
+);
 
 /**
  * The silver dog still to meet, dimmed, beside the wheel and standing where it does (its feet
