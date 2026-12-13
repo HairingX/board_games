@@ -938,6 +938,8 @@ game builds on them, and everything must stay smooth on a phone.
   `regnespil/eventyr/rejse/…` after every step, its fights under `regnespil/eventyr/kamp/…`
   with the step they are at), and the setup then offers "Fortsæt eventyret" and "Start
   kapitlet forfra", which asks first; "En hurtig kamp" and the giant slime stay there to try.
+  "Start eventyret" or "Fortsæt eventyret" stays at the foot as the rows scroll, as every
+  setup's start (`play-start`), "Start kapitlet forfra" just above it.
   The adventure's steps share one address (`#/spil/regnespil/<players>/eventyr`): a story goes
   one way, so the back gesture leaves it for the setup, and it opens again where it stands.
   - First a film of about fifty seconds (`film.ts`, `Film.tsx`), told in shots on the puppet
