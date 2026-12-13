@@ -489,8 +489,8 @@ export function Gnister({
   const flying = Math.min(sum, jars.inJar);
   const { fly } = motionTokens.sparks;
   const flyApart = Math.min(fly.apart, fly.within / Math.max(1, flying));
-  /** Where the sparks fly from: the party's hands, beside the jar. */
-  const fromHero = partyAt(players.length).hands;
+  /** Where the sparks fly from: over the party's heads, beside the jar. */
+  const fromHero = partyAt(players.length).over;
   const face = (index: number) => heroFaces[own(index).hero];
 
   const overlay = (
@@ -658,8 +658,13 @@ export function Gnister({
     </div>
   );
 
+  /**
+   * The run counted, the moment its fuse is out: the sum and its answers gone at once, so nothing
+   * waits dimmed to be tapped while the rocket goes up; the best, and the way on, once it has
+   * burst, the button's room kept until then, so nothing moves.
+   */
   const counted =
-    phase.kind === 'out' && phase.shown ? (
+    phase.kind === 'out' ? (
       <div className="rs-spark-result">
         <div className="rs-spark-room">
           <p className="rs-spark-done" role="status">
@@ -669,15 +674,18 @@ export function Gnister({
             <Star />
             {s.count(run.sparks)}
           </p>
-          {phase.newBest ? (
-            <p className="rs-spark-stamp">{s.newBest}</p>
-          ) : (
-            phase.best !== undefined && <p className="rs-spark-quiet">{s.yourBest(phase.best)}</p>
-          )}
+          {phase.shown &&
+            (phase.newBest ? (
+              <p className="rs-spark-stamp">{s.newBest}</p>
+            ) : (
+              phase.best !== undefined && <p className="rs-spark-quiet">{s.yourBest(phase.best)}</p>
+            ))}
         </div>
         <button
           type="button"
           className="rs-button"
+          data-waiting={!phase.shown}
+          inert={!phase.shown}
           onClick={() => {
             if (active + 1 < players.length) begin(active + 1);
             else setPhase({ kind: 'end' });
@@ -774,16 +782,10 @@ export function Gnister({
           : phase.kind === 'end'
             ? end
             : (counted ?? (
-                // Out, the last sum stays faded with no answer coloured, so the rocket going up is
-                // never taken for what an answer did.
-                <div
-                  className="rs-spark-sum"
-                  data-faded={phase.kind === 'out'}
-                  inert={phase.kind === 'out'}
-                >
+                <div className="rs-spark-sum">
                   <TaskAnswers
                     task={answered?.task ?? run.task}
-                    chosen={phase.kind === 'out' ? undefined : chosen}
+                    chosen={chosen}
                     revealed
                     onChoose={answer}
                   />

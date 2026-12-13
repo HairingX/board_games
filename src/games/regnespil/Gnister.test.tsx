@@ -246,8 +246,14 @@ describe('Gnister', () => {
     ]);
     expect(await saved(recordOf(far))).toEqual({ best: { 7: 1 }, total: 1 });
     expect(await saved(jarOf)).toBe(101);
-    // The sum fades and can no longer be answered.
-    expect(document.querySelector('.rs-spark-sum')).toHaveAttribute('data-faded', 'true');
+    // The sum and its answers are gone at once, the run counted, and the way on waits unseen.
+    expect(document.querySelector('.rs-spark-sum')).not.toBeInTheDocument();
+    expect(screen.getByText('Sikke et løb!')).toBeInTheDocument();
+    expect(screen.getByRole('button', { hidden: true, name: 'Videre' })).toHaveAttribute(
+      'data-waiting',
+      'true',
+    );
+    expect(screen.queryByText('Ny rekord!')).not.toBeInTheDocument();
     // The fuse burnt to the rocket, its flame there, until the rocket goes up.
     expect(document.querySelector('.rs-fuse-cord')).toHaveAttribute('data-racing', 'false');
     expect(document.querySelector('.rs-fuse-flame')).toBeInTheDocument();
@@ -338,12 +344,18 @@ describe('Gnister', () => {
     // Far plays at Svær: an answer far off burns six seconds more.
     await pass(fuseSeconds - fizzle.svær.far - 1);
     click('12');
-    await pass(wrong);
-    // One second left, and the fuse burns out with the next sum.
+    // While it shows, the run goes on; one second left after it, too little for another sum.
     expect(screen.queryByText('Sikke et løb!')).not.toBeInTheDocument();
-    await pass(1);
-    await counted();
+    await pass(wrong);
     expect(screen.getByText('Sikke et løb!')).toBeInTheDocument();
+    expect(screen.getByRole('button', { hidden: true, name: 'Videre' })).toHaveAttribute(
+      'data-waiting',
+      'true',
+    );
+    // The flame races along the last second to the rocket, which goes up and bursts.
+    await pass(race);
+    await counted();
+    expect(screen.getByRole('button', { name: 'Videre' })).toHaveAttribute('data-waiting', 'false');
   });
 
   it('sends the rocket up after the answer that burnt the last of the fuse, never while it shows', async () => {
@@ -361,8 +373,7 @@ describe('Gnister', () => {
     await pass(wrong);
     // Then no answer is coloured any more, and the flame races along the rest to the rocket,
     // which fizzes a moment and goes up.
-    expect(screen.getByRole('button', { name: '36' })).not.toHaveAttribute('data-state');
-    expect(document.querySelector('.rs-spark-sum')).toHaveAttribute('data-faded', 'true');
+    expect(screen.queryByRole('button', { name: '36' })).not.toBeInTheDocument();
     expect(cord()).toHaveAttribute('data-racing', 'true');
     expect(Number(cord()?.style.getPropertyValue('--from'))).toBeCloseTo(2 / 60);
     expect(cord()?.style.getPropertyValue('--left')).toBe('0');
@@ -395,8 +406,7 @@ describe('Gnister', () => {
     effect.mockClear();
     await pass(wrong);
     // No new sum comes to answer as the rocket goes up: the last one fades, and it goes.
-    expect(document.querySelector('.rs-spark-sum')).toHaveAttribute('data-faded', 'true');
-    expect(screen.getByRole('button', { name: '24' })).not.toHaveAttribute('data-state');
+    expect(document.querySelector('.rs-spark-sum')).not.toBeInTheDocument();
     expect(played()).toContainEqual([sparkSounds.launch.url, race + wait]);
     // The flame races from what was left to the rocket.
     const cord = document.querySelector<HTMLElement>('.rs-fuse-cord');

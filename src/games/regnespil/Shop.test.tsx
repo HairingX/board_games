@@ -160,6 +160,14 @@ describe('Shop', () => {
     expect(ware('Bue')).toHaveAttribute('aria-pressed', 'true');
     expect(effect).toHaveBeenLastCalledWith(sounds.choose.url, sounds.choose.gain);
     const buying = screen.getByRole('button', { name: 'Køb bue 30 mønter' });
+    // The price on a dark plate, so the coin is filled orange as every price's, never a ring
+    // on the button's own orange.
+    expect(buying.querySelector('.rs-shop-price > .rs-purse-coin')).not.toBeNull();
+    expect(
+      /\.rs-shop-action \.rs-shop-price \{[^}]*\}/.exec(
+        readFileSync('src/games/regnespil/regnespil.css', 'utf8'),
+      )?.[0],
+    ).toContain('background: var(--pixel-ink)');
     fireEvent.click(buying);
     expect(changed).toHaveBeenLastCalledWith(0, {
       ...fars,

@@ -54,7 +54,8 @@ export const tunnelSheets = {
  * jar, rounded, with shoulders, a neck and a wooden lid, its glass a deep blue no rock shows
  * through, with a shine down its side, so it reads as a jar and the pale sparks stand out in it;
  * a small full jar for each one filled before, beside it; and the spark as it lies in the jar,
- * our own four-pointed star of seven pixels, larger than the tunnel's.
+ * our own five-pointed star of seven pixels, pale with a warm shade on its lower edges, so stars
+ * lying side by side are each seen, never a fence of points.
  */
 export const jarPicture = jar;
 export const jarFullPicture = jarFull;
@@ -64,12 +65,19 @@ export const jarSparkPicture = spark;
  * Where the jar stands in the tunnel at the end, in the stage's pixels, in front, left of the
  * heroes, on the floor, drawn twice its size (`size`), so each spark in it is plain; its art's
  * size, its lid well under "Sammen" at the tunnel's top; where its sparks lie in the art: a
- * spark's size, the lowest row's top, the first one's left, how far apart across and up, and
- * how many to a row, so fifty heap up in it; and the jars filled before, their size, stacked at
+ * spark's size, the lowest row's top, how far apart across and up, and how many lie in each row
+ * from the floor up, each row in the middle of the glass, so fifty heap up in it, the rows
+ * narrowing with the jar's shoulders and neck; and the jars filled before, their size, stacked at
  * the jar's foot, and how many are drawn, the rest counted.
  */
 export const jarArt = { x: 4, y: 44, width: 40, height: 44, size: 2 } as const;
-export const jarSpark = { size: 7, floor: 34, left: 3, across: 4, up: 3, row: 7 } as const;
+export const jarSpark = {
+  size: 7,
+  floor: 35,
+  across: 6,
+  up: 3,
+  rows: [6, 5, 6, 5, 6, 5, 6, 5, 4, 3],
+} as const;
 export const shelfArt = {
   x: jarArt.x + jarArt.width * jarArt.size + 2,
   width: 12,
@@ -79,14 +87,20 @@ export const shelfArt = {
 
 /**
  * Where the `index`th spark lies in the jar, from its top left corner, in its pixels: from the
- * bottom up, seven to a row, every other row shifted a little, each lying over half the one
- * under it, so the jar fills as a heap of stars, each large.
+ * bottom up, row by row, each row in the middle of the glass, so a row of five lies in the gaps
+ * of the six under it and the jar fills as a heap of stars, each seen whole.
  */
 export function jarSparkAt(index: number): { x: number; y: number } {
-  const row = Math.floor(index / jarSpark.row);
-  const column = index % jarSpark.row;
+  let row = 0;
+  let first = 0;
+  while (row < jarSpark.rows.length - 1 && index >= first + (jarSpark.rows[row] as number)) {
+    first += jarSpark.rows[row] as number;
+    row += 1;
+  }
+  const count = jarSpark.rows[row] as number;
+  const span = (count - 1) * jarSpark.across + jarSpark.size;
   return {
-    x: jarSpark.left + column * jarSpark.across + (row % 2) * Math.floor(jarSpark.across / 2),
+    x: Math.floor((jarArt.width - span) / 2) + (index - first) * jarSpark.across,
     y: jarSpark.floor - row * jarSpark.up,
   };
 }
@@ -103,13 +117,19 @@ export const shelfAt = (index: number): { x: number; y: number } => ({
 /**
  * Where the party stands at the end, beside the jar, in the stage's pixels: every player's hero
  * side by side on the run, as close as the room right of the jar allows, in the middle of it,
- * and the copper dog in front of them; and where this game's sparks fly into the jar from.
+ * and the copper dog in front of them; and where this game's sparks fly into the jar from: over
+ * the heroes' heads, so a spark drawn large as it sets out never covers a hero.
  */
 const partyRoom = { from: shelfArt.x, to: 158, apart: 18 } as const;
+/**
+ * How far over the heroes' heads the sparks set out, in pixels: a spark in the jar, seven
+ * pixels drawn twice the jar's size as it sets out, is 28 across, so its foot is still over them.
+ */
+export const overHeads = 22;
 export function partyAt(count: number): {
   heroes: readonly number[];
   dog: { x: number; y: number };
-  hands: { x: number; y: number };
+  over: { x: number; y: number };
 } {
   const span = tile + partyRoom.apart * (count - 1);
   const first = partyRoom.from + Math.floor((partyRoom.to - partyRoom.from - span) / 2);
@@ -117,7 +137,7 @@ export function partyAt(count: number): {
   return {
     heroes: Array.from({ length: count }, (_, index) => first + partyRoom.apart * index),
     dog: { x: middle - Math.floor(dogs.copper.big.width / 2), y: runY + tile + 4 },
-    hands: { x: middle - 4, y: runY + 4 },
+    over: { x: middle - 4, y: runY - overHeads },
   };
 }
 
@@ -142,20 +162,29 @@ export const heroAtSpark = (index: number): number => startX + apart * (index + 
 const star = { x: 63, y: 0, width: 15, height: 20 };
 const starCut = { x: star.x, y: star.y, width: star.width, height: star.height };
 
-/** Where a spark hangs: over the place the hero stands to catch it, at the height of their head. */
-const sparkAt = (index: number) => ({
+/**
+ * Where a spark hangs: over the place the hero stands to catch it, just over their head, its foot
+ * clear above the top of the fuse's flame wherever it burns, so the two never overlap.
+ */
+export const sparkAt = (index: number) => ({
   x: heroAtSpark(index) + 8 - Math.ceil(star.width / 2),
-  y: runY - 8,
+  y: runY - 14,
 });
 
-/** The rocket at the tunnel's end, on its stick, where the fuse leads, drawn twice its size. */
-export const rocketAt = { x: 134, y: 68, width: 9, height: 22, size: 2 };
+/** The spark's size as it hangs, in pixels. */
+export const sparkSize = { width: star.width, height: star.height } as const;
 
-/** The fuse along the floor: from where it is lit to the rocket's stick, at this height. */
-export const fuse = { from: 12, to: rocketAt.x + 4, y: 88 };
+/** The rocket at the tunnel's end, on its stick, where the fuse leads, drawn twice its size. */
+export const rocketAt = { x: 134, y: 72, width: 9, height: 22, size: 2 };
+
+/**
+ * The fuse along the floor: from where it is lit to the rocket's stick, at this height; how
+ * thick it is, and how tall its flame (twice its size), so the flame's top stays under the sparks.
+ */
+export const fuse = { from: 12, to: rocketAt.x + 4, y: 92, thick: 5, flame: 24 };
 
 /** Whether a thing leaves the run clear: wholly behind it, or wholly before it, under the fuse. */
-const clear = (thing: Thing) => thing.y + thing.cut.height <= runY - 8 || thing.y >= fuse.y + 8;
+const clear = (thing: Thing) => thing.y + thing.cut.height <= runY - 8 || thing.y >= fuse.y + 4;
 
 /**
  * Rocks along the tunnel's near wall, from the place's own rocks and crystal rocks, moved to its

@@ -191,8 +191,8 @@ export const motionTokens = {
     dash: 0.25,
     right: 0.7,
     wrong: 1.8,
-    race: 0.9,
-    wait: 0.6,
+    race: 0.6,
+    wait: 0.4,
     fizz: 0.3,
     launch: 1,
     fireworks: 3.6,
@@ -203,16 +203,18 @@ export const motionTokens = {
    * Regnespil's map: the heroes and a monster meeting where they have walked to, the monster
    * hopping up cross and the heroes bracing, twice, before its fight begins: how long, in
    * seconds; the camera closing in on them, how many times enlarged and over how many seconds;
-   * and how long after the first the monster hops up again, the heroes bracing again.
+   * how long after the first the monster hops up again, the heroes bracing again; and how quickly
+   * every other monster, and what stands over a figure, fades away as the camera sets out, so
+   * none is ever seen see-through over the heroes.
    */
-  meet: { seconds: 2.6, zoom: 2, closing: 0.7, again: 1.2 },
+  meet: { seconds: 2.6, zoom: 2, closing: 0.7, again: 1.2, away: 0.2 },
   /**
    * Regnespil's chest and crystal rock, opened where they stand, in seconds: each choice rising
    * out of it to hover over it, and how long after one the next sets out; how long they hover,
    * all out, before the chooser comes; and how long the chest or rock then glides to its place
    * by the heading while every choice flies down into its row.
    */
-  chest: { rise: 0.5, apart: 0.35, hover: 0.7, fly: 0.7 },
+  chest: { rise: 0.5, apart: 0.35, hover: 0.35, fly: 0.7 },
   /**
    * Regnespil's films with words on: a shot lasts at least as long as its line takes to read,
    * `base` seconds and `word` seconds a word, about what a reader of eight manages; and how tall

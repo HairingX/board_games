@@ -731,9 +731,9 @@ game builds on them, and everything must stay smooth on a phone.
   `standingOf`, `buy`, `use`), so gear can come as one kind more. The setup has a row of the
   pets owned, beginning with "Intet" and ending at the shop's pets (place
   `butik/<player>/kaeledyr`), as the weapons' row does (`OwnedPicker.tsx`). The pet along walks
-  with the heroes on the map, the party in single file and each pet right behind its own
-  hero, tucked in at their heels on the side away from the friend dog at the leader's side
-  (`partyFile` in `map.ts`). In a fight only the pet of the player whose turn it is is out, at
+  with the heroes on the map, the party a band along the road, two heroes to a row, each row
+  a little aside so no face hides another, each pet at its own hero's feet and the dog last
+  (`partyFile` in `map.ts`, `band`). In a fight only the pet of the player whose turn it is is out, at
   their heels behind and below them, the friend dog at their feet, stepping forward with them
   as the turn passes; at a
   victory every pet comes out from the stage's side and joins the dance (`petsDance` in
@@ -1133,26 +1133,32 @@ game builds on them, and everything must stay smooth on a phone.
     standing on a patch of the land's ground (`ground` in `lands.ts`), as the crystal rock does:
     until it is tapped it has the whole screen, large and bouncing, never over an empty panel;
     tapped, it springs open with a jingle where it stands, large, and its treasures rise out of
-    it one after another and hover over it (`motionTokens.chest`, `risingSeconds` in
+    it one after another and hover over it only a moment (`motionTokens.chest`, `risingSeconds` in
     `Chest.tsx`); only then does the chest glide, shrinking, to its place beside the chooser's
     heading while the treasures fly down into their rows (`risen` on `ChooseOne`, measured from
     where each was seen), each row coming as its picture lands, so a child sees what came out of
     it, never a jump to a corner, and nothing flies over the heading or a row's words; with
     reduced motion it opens straight to the choice; the crystal rock alike, cracked open for
-    good once it is struck (our own `drawn/crystal-rock-cracked.png`); it offers the treasures the heroes do not have, the same from the
+    good once it is struck (our own `drawn/crystal-rock-cracked.png`: the grey stone split in two halves leaning apart, its crystals gone, so it reads as a rock broken open, never ice or water); it offers the treasures the heroes do not have, the same from the
     journey's seed, on the game's one chooser (`ChooseOne.tsx`, which the crystal rock and the
     chapter's take-home are to use too, `docs/regnespil-whole.md` F9): the chooser's hero's face
     over a column of full-width rows, each told first in pictures for a child who cannot read:
     the pack's icon large (about 60 px, at a whole number of the phone's pixels to each of
     its own, `wholeSide`), at the row's side, what it does as pictures (with the chooser's own
     weapon as it lies on the counter: the power ring two ticks, an arrow and the weapon with a
-    bolt; the guard charm a monster, an arrow, the golden bubble the fight shows, a heart and a
-    tick; the red crystal one heart, an arrow and a heart +2; the purple crystal the warded
-    monster ahead, its face and its ward, and its pieces as the fight shows them over its life,
-    three, an arrow, two, in the ward's colour, never a number, `wardedAhead` in `journey.ts`) under its name
+    bolt; the guard charm a cross monster, an arrow, and the chooser's own hero's face in the
+    golden bubble the fight shows, the white star at its side where the blow bounces off, then
+    a heart and a tick; the red crystal one heart, an arrow and a heart +2; the purple crystal
+    the warded monster ahead, its face, then its ward as the fight draws it, an arrow, and the
+    ward with a piece fewer (`lessened` in `wards.ts`: the dome cracked, the wheel turned a
+    notch, a lantern lit), never a number nor bars, `wardedAhead` in `journey.ts`) under its name
     and what it does in words for the grown-ups, so a long row of pictures never squeezes
-    them; the rows not picked a little quieter, still plainly there (three rows fit a 360 × 668
-    phone in the browser and a 375 × 667 installed; on a lower phone the rows scroll inside the
+    them; each row with the bevel of the pack's chunky buttons, and until one is picked their
+    pictures hop in turn (`--duration-invite`), as whatever can be tapped shows itself; the
+    first time a child meets a chest or a rock, the hand that pointed at it then goes slowly up
+    and down over the rows until one is picked (`hand` on `ChooseOne`); the rows not picked a
+    little quieter, still plainly there (three rows fit a 360 × 668 phone in the browser, the
+    purple crystal's three lines too, and a 375 × 667 installed; on a lower phone the rows scroll inside the
     panel, their foot fading with an arrowhead pointing down while more lies below, the arrow in
     a strip of its own under the last row (`--pixel-more-room`), never over a picture, and "Tag …"
     stays at its foot, on the chest, the crystal rock and the chapter's end alike); one is picked,
@@ -1255,12 +1261,15 @@ game builds on them, and everything must stay smooth on a phone.
     what stands at every other step; tapped, with a sound, the heroes walk there, and where a
     monster waits they meet it first (`motionTokens.meet`, `Meeting` and `meetingCamera` in
     `map.ts`), so its fight never just cuts in: the heroes stand to meet it as they will fight
-    it (`meetingAt`), the leader beside it with clear room between, the others in a line behind
-    the leader, each pet beside its own hero and the dog last; the camera closes in, at most
+    it (`meetingAt`), the leader beside it with clear room between, the others in the band behind
+    the leader, two to a row, each pet at its own hero's feet and the dog last, on the side the
+    widest band of four has room for (`bandMost`, `meetingSide`); the camera closes in, at most
     twice enlarged and at whole pixels of the phone, on the box round them and the monster with
     the signs over their heads (`meetingBox`), in the middle of the part of the map in sight as
-    it is scrolled (`Sight`), so all four players are seen whole, every other monster and what
-    stands in the box toned down (`farOff`, a figure's `opacity` in the scene), the pin fading;
+    it is scrolled (`Sight`), so all four players are seen whole, every other monster fading
+    away at once as it sets out (`away`) and what stands where a figure or sign is fading too (`fades` on a
+    figure or thing in the scene, `meetingSpots`), never left see-through over the heroes, the
+    pin fading;
     it hops up cross with an angry sign and its voice, and the heroes turn to it and brace with
     a hop, one "!" for the whole party, over the leader; then all of it once
     more, before the fight's screen, about two and a half seconds in all. No ring marks a step, which the owner took for where the
@@ -1271,7 +1280,7 @@ game builds on them, and everything must stay smooth on a phone.
     Monsters further on have more lives (`toughness` per step). A chest opened stands open and
     faded (`emptied`); a campfire is our own logs with flames over them (`logs.png`), burnt
     out once the heroes have rested; the pedlar has his crate of wares beside him; and the
-    heroes stand in a loose file beside the step, so none hides another.
+    heroes stand in their band beside the step, so none hides another.
   - At the hollow tree the giant slime, fought in its clearing (the `tree` scenery in
     `forest.ts`, the tree itself left out of the fight where it would stand over the slime); beaten, a film shows the heroes and the dog at the tree, in the evening's light as the first film, the dog running to
     the hole where the hollow goes down at the tree's roots (ours, `drawn/tree-pit.png`, earth
@@ -1281,13 +1290,14 @@ game builds on them, and everything must stay smooth on a phone.
     the next dog to win and down is the way on; then the heroes take heart,
     diving down it one by one from its rim (the `dive` act, a leap slow enough to be seen) and the dog after
     them, the eyes shut while they go, so none lie over a hero, and the hole left glinting, and "Kapitel 1 er klaret!" (`JourneyEnd.tsx`) is told in pictures: the dog won,
-    its portrait with a heart, an arrow to what waits in the next chapter, drawn in the dark
-    in its own colours (`--pixel-teaser-dim`), never a blot, and over it the same picture cut to
+    its portrait with a heart, an arrow to what waits in the next chapter, drawn as the films
+    draw it, its picture already dimmed in its own colours and never darkened again to a blot
+    (which made the silver dog a black cat), and over it the same picture cut to
     what shines, undimmed, so a dog's eyes and the tinderbox's flame are lit (the chapter's
     `teaser`: its picture, size, `lit` parts and `zoom`; a dog's eyes in `dogEyes`, checked
     against its picture by `drawn.test.ts`; after the gold dog, the films' tinderbox, smaller
     than a dog, so it reads as a small box with a flame, never a chest), a pixel lock at its
-    corner (never the emoji) while no chapter for it is built; then the treasure taken home, "Videre til kapitel 2"
+    corner (never the emoji, six pixels a cell so it is seen) while no chapter for it is built; then the treasure taken home, "Videre til kapitel 2"
     with the arrow, and, quieter, side by side, "Til start" and the chapter again with a
     turning arrow.
   - Chapters, as the owner asked ("Lav kapitel 2 med
@@ -1458,7 +1468,12 @@ game builds on them, and everything must stay smooth on a phone.
     wait; Gnister's fuse stops; on the map "?" waits while the heroes walk, and at a chest or the
     chapter's end once a choice is taken.
   - The book is data (`rules.ts`): the sections, each card a picture (an image, a cut of a
-    sheet, a pixel sign or one the game draws) and its words in `text.ts`, a card shown from a
+    sheet, a pixel sign or one the game draws, `Drawn`, each saying its rule on its own and never
+    taken for a button: three small answers, the right one picked, and the monster's "−1"; the
+    answers in their colours; a piece of the map, the pin on white dots to the gold marker over a
+    monster, and the road and marker alone on the tab; a monster and its coins, large; the
+    players numbered 1 and 2 in turn; the fuse's flame, its cord and the rocket; the gems never
+    led by the yellow one) and its words in `text.ts`, a card shown from a
     chapter or once the dog is won; treasures, crystals and the wards come from their own
     tables, so a new chapter, crystal or ward adds its card without touching the book's screen.
     The numbers in the cards (what an answer costs at each difficulty, the fuse's fizzle) are
@@ -1488,9 +1503,11 @@ game builds on them, and everything must stay smooth on a phone.
   with the cave's stone frame and the pack's "35 - Adventure" (`sparkMusic`, chosen by its
   title, for the owner to hear). The players run in turn, in seat order: each lights a fuse
   of 60 seconds (`fuseSeconds`), a thick cord, five pixels, twisted as a rope and outlined in
-  ink, gone once it is burnt to the rocket, with a flame twice its size at
-  its burning end, that burns along the floor to a rocket, drawn twice its size, in sight at
-  its end from the start, only while a sum waits; with flint before chapter 4 and with the
+  ink, in sight to the very end, gone once it is burnt to the rocket, with a flame twice its
+  size on the burnt side of its burning end, so all the cord left shows (`fuse` in
+  `tunnel.ts`), that burns along the floor to a rocket, drawn twice its size, in sight at
+  its end from the start; the sparks hang clear above the flame's top (`sparkAt`), never
+  touching it; with flint before chapter 4 and with the
   tinderbox after it (`lighterOf`; its picture the films' tinderbox, still,
   `tinderbox-still.png`). Sums
   are one level below the player's own (`sparkLevel`), level 1 staying level 1, and a player
@@ -1503,8 +1520,10 @@ game builds on them, and everything must stay smooth on a phone.
   Out of sight, the fuse stops. Time running out is seen, never taken for a wrong answer: an
   answer that burns the last of the fuse, or leaves less than `leastToAnswer` (two seconds),
   ends the run (`endsAfter`), so no new sum comes that the fuse would not let be answered; it
-  shows as any answer does, the sparks still hanging fizzle out, so none is left to catch, then,
-  with the panel dimmed and nothing to tap,
+  shows as any answer does, the sparks still hanging fizzle out, so none is left to catch, then
+  the sum and its answers go at once and the panel says the run is over ("Sikke et løb!" and
+  the sparks), its button kept hidden and untouchable until the rocket has burst, so nothing
+  dimmed waits to be tapped, while
   the flame races along what is left of the cord to the rocket (`race`, as along the stretch a
   wrong answer burns), and the rocket stands fizzing a moment (`wait`, sparks every `fizz` in
   `motionTokens.sparks`) before it goes up and bursts as fireworks; the sparks are counted ("Sikke et løb!"); no coins. Nothing of a run is
@@ -1516,8 +1535,9 @@ game builds on them, and everything must stay smooth on a phone.
   heroes, its lid well under "Sammen" (our own glass jar, `drawn/jar.png`: rounded, a wooden
   lid on a neck over shoulders, its glass deep blue and opaque with a shine down its side, so
   no rock shows through and it never reads as a box or a screen) with every spark in it seen,
-  each our own four-pointed star (`drawn/jar-spark.png`, `jarSpark`), a heap of them from its
-  floor, this game's flying in one after another from the hero through its mouth; at the end
+  each our own five-pointed star, pale with yellow tips and a shade (`drawn/jar-spark.png`,
+  `jarSpark`), in rows from its floor each centred in the glass (`jarSparkAt`), this game's
+  flying in one after another from over the heroes' heads (`overHeads`) through its mouth; at the end
   every player's hero stands in the tunnel beside the jar, facing us, the dog in front
   (`partyAt`); it holds fifty (`jarHolds`,
   `jarsOf`), and the jars filled before stand small, stacked beside the hero, three drawn and

@@ -243,6 +243,8 @@
   /* A step on the map bouncing under its arrow, and treasures rising from a chest. */
   --duration-beckon: 900ms;
   --duration-rise: 500ms;
+  /* What can be chosen hopping in turn, one after another, until one is picked. */
+  --duration-invite: 2400ms;
   /* Gnister: the fuse's flame flickering, and each of the game's sparks flying into the jar. */
   --duration-flicker: 300ms;
   --duration-spark-fly: 700ms;
@@ -383,8 +385,6 @@
    */
   --pixel-card-zoom: 2;
   --pixel-card-band: rgb(19 27 27 / 10%);
-  /* How bright what waits in the next chapter is drawn in the dark, its eyes or flame lit. */
-  --pixel-teaser-dim: 0.45;
   --pixel-switch: 24px;
   --pixel-said: 32px;
   /* A film's dialog box under the stage: its height, kept for the whole film. */

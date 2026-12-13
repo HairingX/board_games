@@ -6,6 +6,7 @@ import {
   drawnView,
   filling,
   drawScene,
+  fadedBy,
   signSize,
   stageSize,
   viewAt,
@@ -1187,5 +1188,41 @@ describe('what stands back and what stands out', () => {
     expect(draws.find((draw) => draw.sheet === 'dome')).toMatchObject({
       cut: { x: 16, y: 0, width: 8, height: 6 },
     });
+  });
+});
+
+describe('fading away', () => {
+  it('shows a figure and a thing whole until they fade, fainter as they do, then never again', () => {
+    const fades = { at: 1, seconds: 0.5 };
+    expect(fadedBy(undefined, 9)).toBe(1);
+    expect(fadedBy(fades, 0.5)).toBe(1);
+    expect(fadedBy(fades, 1.25)).toBeCloseTo(0.5);
+    expect(fadedBy(fades, 2)).toBe(0);
+    // With motion reduced, gone from the start, as what vanished stays gone.
+    expect(fadedBy(fades, 0, true)).toBe(0);
+    const fading: Scene = {
+      ...scene,
+      ground: [],
+      things: [{ sheet: 'nature', cut, x: 0, y: 0, opacity: 0.8, fades }],
+      figures: [{ sheet: 'hero', x: 4, y: 4, facing: 'left', doing: 'standing', fades }],
+    };
+    const at = (seconds: number, still = false) =>
+      drawScene(fading, seconds, still).map((draw) => [draw.sheet, draw.opacity]);
+    expect(at(0)).toEqual([
+      ['hero', undefined],
+      ['nature', 0.8],
+    ]);
+    const half = at(1.25);
+    expect(half[0]?.[1]).toBeCloseTo(0.5);
+    expect(half[1]?.[1]).toBeCloseTo(0.4);
+    expect(at(1.5)).toEqual([]);
+    expect(at(0, true)).toEqual([]);
+    // A thing of no faintness of its own fades from whole.
+    const plain: Scene = {
+      ...fading,
+      things: [{ sheet: 'nature', cut, x: 0, y: 0, fades }],
+      figures: [],
+    };
+    expect(drawScene(plain, 1.25)[0]?.opacity).toBeCloseTo(0.5);
   });
 });
