@@ -312,7 +312,7 @@ describe('the map', () => {
       (figure) => figure !== met && ['slime', 'snake', 'frog', 'boar'].includes(figure.sheet),
     );
     expect(others.length).toBeGreaterThan(2);
-    const fading = { at: 7, seconds: motionTokens.meet.closing };
+    const fading = { at: 7, seconds: motionTokens.meet.away };
     for (const figure of others) {
       // Never a see-through ghost: whole until the camera closes in, then gone.
       expect(figure.fades).toEqual(fading);
@@ -322,7 +322,9 @@ describe('the map', () => {
     const shown = (at: number) =>
       drawScene(scene, at).filter((draw) => draw.sheet === 'snake' || draw.sheet === 'boar');
     expect(shown(7).length).toBeGreaterThan(0);
-    expect(shown(7 + motionTokens.meet.closing)).toEqual([]);
+    // Gone quickly as the camera sets out, long before it has closed in.
+    expect(motionTokens.meet.away).toBeLessThanOrEqual(motionTokens.meet.closing / 3);
+    expect(shown(7 + motionTokens.meet.away)).toEqual([]);
     // What of the land stands on the leader, the dog or the monster fades away with them; the
     // rest stands whole.
     const party = meetingAt(step, 1);

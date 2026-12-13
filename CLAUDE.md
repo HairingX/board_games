@@ -1267,7 +1267,7 @@ game builds on them, and everything must stay smooth on a phone.
     twice enlarged and at whole pixels of the phone, on the box round them and the monster with
     the signs over their heads (`meetingBox`), in the middle of the part of the map in sight as
     it is scrolled (`Sight`), so all four players are seen whole, every other monster fading
-    away as it closes in and what stands where a figure or sign is fading too (`fades` on a
+    away at once as it sets out (`away`) and what stands where a figure or sign is fading too (`fades` on a
     figure or thing in the scene, `meetingSpots`), never left see-through over the heroes, the
     pin fading;
     it hops up cross with an angry sign and its voice, and the heroes turn to it and brace with

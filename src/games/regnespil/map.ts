@@ -473,7 +473,7 @@ function atStep(
         // is the only one seen, never a see-through ghost by them.
         ...(fades === undefined
           ? { shadow: mapShadow }
-          : { fades: { at: fades, seconds: motionTokens.meet.closing } }),
+          : { fades: { at: fades, seconds: motionTokens.meet.away } }),
         ...(next ? { acts: [{ kind: 'cheer', at: 0, repeat: beckoning }] } : {}),
         // Met, it hops up cross at the heroes come to fight it, and again, growling.
         ...(met === undefined
@@ -819,7 +819,7 @@ export function mapScene(
                 height: thing.cut.height,
               }),
             )
-              ? { ...thing, fades: { at: meeting.at, seconds: motionTokens.meet.closing } }
+              ? { ...thing, fades: { at: meeting.at, seconds: motionTokens.meet.away } }
               : thing,
           )
         : land.things),
