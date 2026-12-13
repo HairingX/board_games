@@ -10,7 +10,7 @@ import './Marks.css';
 export type Mark = 'right' | 'missed';
 
 /** The most marks in one row: more go in two even rows, as ten in two rows of five. */
-const perRow = 5;
+const fullRow = 5;
 
 /**
  * A player's marks for this game, as the owner decided for Diktat ("Stjerner for hvert korrekt
@@ -20,16 +20,20 @@ const perRow = 5;
  * and two even rows above, so nothing moves or grows as marks come; filled or open, never
  * colour alone. A new mark grows into its place; with reduced motion it is simply there. Where
  * there are too many to be seen as stars, `count` shows the stars right as a number ("★ 7").
+ * A narrow seat takes fewer to a row (`perRow`), so its marks are larger in two rows, as five
+ * in three and two.
  * Only a picture: what holds it says the counts to screen readers.
  */
 export function Marks({
   marks,
   of,
   count = false,
+  perRow = fullRow,
 }: {
   marks: readonly Mark[];
   of: number;
   count?: boolean;
+  perRow?: number;
 }) {
   const still = useReducedMotionConfig() === true;
   const locale = useLocale();

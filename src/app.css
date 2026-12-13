@@ -684,9 +684,17 @@ a {
 
 /*
  * While more of the page lies below, what scrolls under the start fades into it, so a row or a
- * colour cut at its edge never looks cut off; it is gone at the page's end, and where nothing
- * scrolls. A browser that cannot follow the page's scroll shows the plain edge.
+ * colour cut at its edge never looks cut off: over the fade's upper seven tenths, its foot the
+ * page's own colour, so a sliver cut at the start's edge (the tops of a name's letters, a card's
+ * top border) never shows. An arrowhead pointing down stands in that foot (`PlayStart`), so it is
+ * plain that more lies below even where nothing of it shows over the start. Both are gone at the
+ * page's end, and where nothing scrolls. A browser that cannot follow the page's scroll shows the
+ * plain edge.
  */
+.play-start-more {
+  display: none;
+}
+
 @supports (animation-timeline: scroll()) {
   .play-start::before {
     position: absolute;
@@ -696,11 +704,33 @@ a {
     height: var(--more-fade);
     pointer-events: none;
     content: '';
-    background: linear-gradient(to bottom, transparent, var(--bg));
+    background: linear-gradient(to bottom, transparent, var(--bg) 70%);
     opacity: 0;
     animation: more-below linear both;
     animation-range: calc(100% - var(--more-fade)) 100%;
     animation-timeline: scroll(root block);
+  }
+
+  .play-start-more {
+    position: absolute;
+    bottom: 100%;
+    left: calc(50% - var(--icon-sm) / 2);
+    display: grid;
+    place-items: center;
+    width: var(--icon-sm);
+    height: calc(var(--more-fade) * 0.3);
+    color: var(--text-muted);
+    pointer-events: none;
+    opacity: 0;
+    animation: more-below linear both;
+    animation-range: calc(100% - var(--more-fade)) 100%;
+    animation-timeline: scroll(root block);
+  }
+
+  .play-start-more .icon {
+    width: var(--icon-sm);
+    height: var(--icon-sm);
+    rotate: 90deg;
   }
 }
 

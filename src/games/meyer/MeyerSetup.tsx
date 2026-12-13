@@ -21,6 +21,7 @@ import {
   type Rules,
 } from './game';
 import { text } from './text';
+import { PlayStart } from '../../ui/PlayStart';
 
 interface Props {
   game: Game;
@@ -120,7 +121,7 @@ export function MeyerSetup({ game, players, onChange }: Props) {
         ))}
       </Fold>
 
-      <div className="play-actions play-start">
+      <PlayStart className="play-actions">
         <button
           type="button"
           className="btn btn-primary btn-block"
@@ -131,7 +132,7 @@ export function MeyerSetup({ game, players, onChange }: Props) {
           <Icon name="play" />
           {t.begin}
         </button>
-      </div>
+      </PlayStart>
     </>
   );
 }

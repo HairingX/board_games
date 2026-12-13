@@ -33,6 +33,7 @@ import { text } from './text';
 import '../../ui/SeatOrder.css';
 import '../../ui/PlayerLevelRow.css';
 import './regnespil.css';
+import { PlayStart } from '../../ui/PlayStart';
 
 /**
  * The math game's level step, for the players new to it: the fifteen levels, each with whom it
@@ -436,11 +437,11 @@ export function Setup({
             {t.adventure.restart}
           </button>
         ))}
-      <div className="play-actions play-start">
+      <PlayStart className="play-actions">
         <button type="button" className="btn btn-primary btn-block" onClick={onAdventure}>
           {adventure ? t.adventure.resume : t.adventure.start(chapter)}
         </button>
-      </div>
+      </PlayStart>
     </section>
   );
 }
