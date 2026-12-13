@@ -245,6 +245,24 @@ describe('figures acting', () => {
     ).toEqual(['tree']);
   });
 
+  it('carries a thing until it is set down, and no longer', () => {
+    const chest = { sheet: 'chest', width: 12, height: 8, x: 9, y: 7, until: at + 1 };
+    const carrying = (seconds: number) =>
+      drawScene(
+        {
+          ...scene,
+          ground: [],
+          things: [],
+          figures: [
+            { sheet: 'hero', x: 20, y: 20, facing: 'right', doing: 'standing', carried: chest },
+          ],
+        },
+        seconds,
+      ).map((draw) => draw.sheet);
+    expect(carrying(at + 0.9)).toEqual(['hero', 'chest']);
+    expect(carrying(at + 1)).toEqual(['hero']);
+  });
+
   it('blinks while hurt, and jumps while cheering', () => {
     const hurt = { acts: [{ kind: 'hurt', at }] } as const;
     expect(one(hurt, at)).toBeUndefined();

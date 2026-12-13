@@ -6,6 +6,7 @@ import {
   filling,
   signSize,
   stageSize,
+  tile,
   type Draw,
   type Figure,
   type Scene,
@@ -25,6 +26,8 @@ import {
 } from './film';
 import type { Hero } from './heroes';
 import { lands } from './lands';
+import { dogs } from './companions';
+import { slab } from './deep';
 
 /** Every film, by name. */
 const films: Readonly<Record<string, readonly Shot[]>> = {
@@ -85,13 +88,20 @@ const alone = (scene: Scene, figure: Figure): Scene => ({
  * for its width (`--pixel-film-tallest`, square) on an iPhone 15, a Galaxy S24, an iPhone SE and
  * a Pro Max, and a lower one, as where the dialog box leaves a low phone less.
  */
-const canvases: readonly (readonly [number, number])[] = [
-  [1179, 1061],
-  [1080, 972],
-  [750, 675],
-  [1320, 1188],
-  [1125, 1050],
+const canvases: readonly (readonly [number, number, number])[] = [
+  [1179, 1061, 3],
+  [1080, 972, 3],
+  [750, 675, 2],
+  [1320, 1188, 3],
+  [1125, 1050, 3],
 ];
+
+/**
+ * How tall a figure's tile, sixteen of the stage's pixels, is drawn at the least, in CSS px: so
+ * its body, about thirteen of them, is at least 40 px on every phone, never a speck in a wide
+ * shot.
+ */
+const leastTile = 48;
 
 /** How far past the frame's edge a figure may reach, in the stage's pixels: part of one. */
 const edge = 0.5;
@@ -104,7 +114,7 @@ const edge = 0.5;
 function framingProblems(
   shot: Shot,
   party: readonly Hero[],
-  [across, down]: readonly [number, number],
+  [across, down, density]: readonly [number, number, number],
 ): string[] {
   const scene = shot.scene(100, party);
   const { scale, shown } = filling(stageSize(scene), across, down);
@@ -114,23 +124,32 @@ function framingProblems(
     const seen = problems.get(problem);
     problems.set(problem, [seen?.[0] ?? at, at]);
   };
+  /** Who was drawn in the frame a tenth of a second before, by their place in the cast. */
+  let before = new Set<number>();
+  /** Where each sheet was drawn then, so one look swapped for the next is no newcomer. */
+  let drawnBefore: readonly { sheet: string; x: number; y: number }[] = [];
   for (let step = 0; step <= Math.round(shot.seconds * 10); step += 1) {
     const at = 100 + step / 10;
-    if (cameraMoving(scene, at)) continue;
+    const moving = cameraMoving(scene, at);
+    // A cut shows another place: what is in it is not come from nowhere.
+    const cutTo = (scene.camera?.moves ?? []).some(
+      (move) => move.seconds === 0 && move.at > at - 0.1 && move.at <= at,
+    );
     const { zoom, corner } = drawnView(scene, at, scale, false, shown);
+    if ((tile * scale * zoom) / density < leastTile - 0.01) add('figures drawn too small', at);
     const frame = {
       left: corner.x,
       top: corner.y,
       right: corner.x + shown.width / zoom,
       bottom: corner.y + shown.height / zoom,
     };
-    const cast = scene.figures.flatMap((figure) => {
+    const cast = scene.figures.flatMap((figure, index) => {
       const now = drawScene(alone(scene, figure), at);
-      const before = drawScene(alone(scene, figure), at - 0.15);
-      const after = drawScene(alone(scene, figure), at + 0.15);
+      const was = drawScene(alone(scene, figure), at - 0.15);
+      const will = drawScene(alone(scene, figure), at + 0.15);
       const body = now.find((draw) => draw.sheet === figure.sheet);
-      const was = before.find((draw) => draw.sheet === figure.sheet);
-      const will = after.find((draw) => draw.sheet === figure.sheet);
+      const bodyWas = was.find((draw) => draw.sheet === figure.sheet);
+      const bodyWill = will.find((draw) => draw.sheet === figure.sheet);
       const signs = new Set(
         [figure.sign, ...(figure.signs ?? [])].flatMap((shown) => (shown ? [shown.sheet] : [])),
       );
@@ -138,34 +157,77 @@ function framingProblems(
       if (!body) return [];
       // Still, as neither come nor about to go: one waiting at the edge to walk in is not.
       const still =
-        [was, will].every(
+        [bodyWas, bodyWill].every(
           (then) =>
             then !== undefined && Math.abs(then.x - body.x) < 2 && Math.abs(then.y - body.y) < 2,
         ) &&
         body.turn === undefined &&
         (body.grow ?? 1) === (figure.size ?? 1);
-      return [{ figure, body: edgesOf(body), sign: sign && edgesOf(sign), still }];
+      // Coming up out of the ground, the head first: seen arriving, not come from nowhere.
+      const rising = body.cut.height < (figure.big?.height ?? tile);
+      const edges = edgesOf(body);
+      const swapped = drawnBefore.some(
+        (then) =>
+          then.sheet === figure.sheet &&
+          Math.abs(then.x - edges.left) < 4 &&
+          Math.abs(then.y - edges.top) < 4,
+      );
+      return [
+        {
+          figure,
+          index,
+          body: edgesOf(body),
+          sign: sign && edgesOf(sign),
+          still,
+          arriving: rising || swapped,
+        },
+      ];
     });
+    const seen = new Set<number>();
+    const signsShown = cast.filter((one) => one.sign && overlaps(one.sign, frame));
+    if (signsShown.length > 1) {
+      add(
+        `${String(signsShown.length)} signs at once (${signsShown.map((one) => one.figure.sheet).join(', ')})`,
+        at,
+      );
+    }
     for (const one of cast) {
       const { sheet } = one.figure;
+      const inFrame = overlaps(one.body, frame);
+      if (inFrame) seen.add(one.index);
+      const whole = inside(one.body, frame, edge);
       // Within the canvas's last pixel, which a phone's width shows only part of.
-      if (one.still && overlaps(one.body, frame) && !inside(one.body, frame, edge)) {
+      if (!moving && (one.still || step === 0) && inFrame && !whole) {
         add(`${sheet} cut at the frame's edge`, at);
       }
-      if (one.sign && overlaps(one.body, frame)) {
+      // Come into the frame from nowhere: neither in it a moment before, nor coming in at its edge.
+      if (
+        step > 0 &&
+        !moving &&
+        !cutTo &&
+        inFrame &&
+        whole &&
+        !one.arriving &&
+        !before.has(one.index)
+      ) {
+        add(`${sheet} appears from nowhere`, at);
+      }
+      if (one.sign && inFrame) {
         if (!inside(one.sign, frame, edge)) add(`${sheet}'s sign cut`, at);
         for (const other of cast) {
           if (other === one) continue;
-          const face = { ...other.body, bottom: (other.body.top + other.body.bottom) / 2 };
-          if (overlaps(one.sign, face, 2)) {
-            add(`${sheet}'s sign over ${other.figure.sheet}'s face`, at);
-          }
-          if (other.sign && overlaps(one.sign, other.sign, 2)) {
-            add(`${sheet}'s sign over ${other.figure.sheet}'s sign`, at);
+          if (overlaps(one.sign, other.body, 2)) {
+            add(`${sheet}'s sign over ${other.figure.sheet}`, at);
           }
         }
       }
     }
+    before = seen;
+    drawnBefore = cast.map((one) => ({
+      sheet: one.figure.sheet,
+      x: one.body.left,
+      y: one.body.top,
+    }));
     for (const draw of drawScene(scene, at)) {
       if (draw.sheet === 'heart' && draw.cut.width === signSize.width) {
         if (edgesOf(draw).top < frame.top) add('a heart cut at the top', at);
@@ -287,4 +349,97 @@ describe('every film shot', () => {
       expect(found).toEqual([]);
     },
   );
+});
+
+/**
+ * The things each film's story turns on, by their sheet (and, among a sheet's many pictures, by
+ * where on the stage or how tall), which must each be seen close at least once, filling a good
+ * part of the frame, so a child sees what it is and never takes it for something else: each one
+ * a child once took for another thing (the hollow tree for a boulder, the tinderbox for a candle,
+ * the silver dog for a seal, the bat for a crab, the stick for a carrot, the wave for a tent).
+ */
+const keyObjects: Readonly<
+  Record<string, readonly (readonly [string, (draw: Draw) => boolean])[]>
+> = {
+  prologue: [
+    ['the hollow tree', (draw) => draw.sheet === 'nature' && draw.x === 96 && draw.y === 16],
+  ],
+  epilogue: [['the hole under the tree', (draw) => draw.sheet === 'treePit']],
+  tumbledBack: [
+    ['the old tree', (draw) => draw.sheet === 'oldTree'],
+    ['the fallen tree', (draw) => draw.sheet === 'fallenTree'],
+  ],
+  cavePrologue: [
+    ['the hole in the roof', (draw) => draw.sheet === 'roofHole'],
+    ['the mill wheel', (draw) => draw.sheet === 'wheel'],
+    ['the silver dog in the dark', (draw) => draw.sheet === 'silverDim'],
+    ['the bat', (draw) => draw.sheet === 'bat'],
+  ],
+  washedAway: [
+    ['the wave', (draw) => draw.sheet === 'wave'],
+    ['the flood', (draw) => draw.sheet === 'flood'],
+  ],
+  caveEpilogue: [
+    ['the stick', (draw) => draw.sheet === 'twig'],
+    ['the silver dog', (draw) => draw.sheet === dogs.silver.sheet],
+    ['the stairs down', (draw) => draw.sheet === 'stairsDown'],
+  ],
+  goldPrologue: [
+    ['the stairs down', (draw) => draw.sheet === 'stairsDown'],
+    ['the gold dog in the dark', (draw) => draw.sheet === 'goldDim'],
+    ['the mouse', (draw) => draw.sheet === 'mouse'],
+  ],
+  goldEpilogue: [['the tinderbox', (draw) => draw.sheet === 'tinderbox']],
+  slidBack: [['the slab', (draw) => draw.sheet === 'dungeon' && draw.cut.height === slab.height]],
+};
+
+/**
+ * How much of the frame a key object fills at the least, once, as a close insert: of its height,
+ * or of its width for a thing lying long, as a stick or a fallen tree.
+ */
+const insertShare = 0.25;
+
+/** The most of the frame each key object fills in a film, at rest, with one player or four. */
+function closest(shots: readonly Shot[], key: (draw: Draw) => boolean, party: readonly Hero[]) {
+  const [across, down] = canvases[0] as readonly [number, number, number];
+  let most = 0;
+  for (const shot of shots) {
+    const scene = shot.scene(100, party);
+    const { scale, shown } = filling(stageSize(scene), across, down);
+    for (let step = 0; step <= Math.round(shot.seconds * 10); step += 1) {
+      const at = 100 + step / 10;
+      if (cameraMoving(scene, at)) continue;
+      const { zoom, corner } = drawnView(scene, at, scale, false, shown);
+      const frame = {
+        left: corner.x,
+        top: corner.y,
+        right: corner.x + shown.width / zoom,
+        bottom: corner.y + shown.height / zoom,
+      };
+      for (const draw of drawScene(scene, at).filter(key)) {
+        const edges = edgesOf(draw);
+        if (!overlaps(edges, frame)) continue;
+        most = Math.max(
+          most,
+          (edges.bottom - edges.top) / (frame.bottom - frame.top),
+          (edges.right - edges.left) / (frame.right - frame.left),
+        );
+      }
+    }
+  }
+  return most;
+}
+
+describe('every film', () => {
+  it.each(Object.keys(keyObjects))('shows each thing its story turns on in %s close', (name) => {
+    const short = (keyObjects[name] ?? []).flatMap(([what, key]) =>
+      [parties[0], parties[3]].flatMap((party) => {
+        const share = closest(films[name] ?? [], key, party as readonly Hero[]);
+        return share < insertShare
+          ? [`${what} with ${String(party?.length)}: ${(share * 100).toFixed(0)} %`]
+          : [];
+      }),
+    );
+    expect(short).toEqual([]);
+  });
 });
