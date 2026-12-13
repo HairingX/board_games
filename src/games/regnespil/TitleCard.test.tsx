@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { render } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { copperChapter, silverChapter } from './chapters';
@@ -33,6 +34,13 @@ describe('TitleCard', () => {
     expect(shape()?.style.maskImage).toBe('');
     expect(shape()?.style.width).toBe('calc(var(--px) * 72)');
     expect(shape()?.style.height).toBe('calc(var(--px) * 64)');
+  });
+
+  it('shows the boss and the tinderbox from its first moment, never a black frame', () => {
+    const css = readFileSync('src/games/regnespil/regnespil.css', 'utf8');
+    // Only the words come up out of the dark; the pictures and the pips are there at once.
+    expect(css).not.toMatch(/\.rs-title > \* \{\s*animation/);
+    expect(css).toMatch(/\.rs-title > p \{\s*animation: rs-title-show/);
   });
 
   it('shows the card long enough to take in the boss and the tinderbox', () => {

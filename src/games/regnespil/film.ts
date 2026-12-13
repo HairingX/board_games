@@ -166,7 +166,7 @@ export type Picture =
       zoom?: number;
       frames?: number;
     }
-  | { hero: 'figure'; width: number; height: number; zoom: number }
+  | { hero: 'figure'; width: number; height: number; zoom: number; column: number }
   | { arrow: 'down' | 'on' };
 
 /**
@@ -285,11 +285,11 @@ const natureSize = size(384, 336);
 const treatCut = cut(0, 0, 14, 8);
 
 /**
- * The first hero as a picture in a box: the figure the stage shows, facing the camera, twice its
- * size, never the pack's portrait, which for some heroes (the knight's helmet) looks like no one
- * on the stage.
+ * The first hero as a picture in a box: the figure the stage shows, facing right as the heroes
+ * face whoever they meet there (its sheet's fourth column), twice its size, never the pack's
+ * portrait, which for some heroes (the knight's helmet) looks like no one on the stage.
  */
-const heroPicture = { hero: 'figure', width: tile, height: tile, zoom: 2 } as const;
+const heroPicture = { hero: 'figure', width: tile, height: tile, zoom: 2, column: 3 } as const;
 
 /** How many of its pixels each story dog is drawn in a dialog box, each bigger than the last. */
 const dogZoom = { copper: 2, silver: 3, gold: 4 } as const;
@@ -303,7 +303,7 @@ const dogZoom = { copper: 2, silver: 3, gold: 4 } as const;
  * left, the gold dog on its right. No heart anywhere, which means love, never a growling dog;
  * and no part lies over another, so nothing reads as a dog standing on the box.
  */
-export const guarding = { first: 0.9, apart: 0.8, gap: 4, scowl: 2 } as const;
+export const guarding = { first: 0.3, apart: 0.8, gap: 4, scowl: 2 } as const;
 const guardedBox = 2;
 /** When each dog comes to the box, in seconds into the picture: copper, silver, gold. */
 export const guardsCome = [0, 1, 2].map((index) => guarding.first + guarding.apart * index);
@@ -1163,7 +1163,10 @@ export const prologue: readonly Shot[] = [
         [holeLight(0), treatHeld(meetAt, at)],
         // Back a little as she goes, so she is seen to the stage's edge and the heroes stay whole
         // with the treat in hand.
-        shoot(meeting(cast, true), [{ at: at + 1.4, to: framed(cast, [treatBox, wayOut]) }]),
+        // Panned, never cut, so nothing at the frame's edge comes from nowhere.
+        shoot(meeting(cast, true), [
+          { at: at + 1.4, to: framed(cast, [treatBox, wayOut]), seconds: 1.2 },
+        ]),
       );
     },
     bubbles: [],

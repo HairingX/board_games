@@ -381,6 +381,7 @@ export function Film({
               style={{
                 backgroundImage: `url("${heroSheets[heroes[0] as Hero]}")`,
                 backgroundSize: `${at(heroSheet.width * picture.zoom)} ${at(heroSheet.height * picture.zoom)}`,
+                backgroundPosition: `-${at(picture.width * picture.column * picture.zoom)} 0`,
               }}
             />
           </span>
