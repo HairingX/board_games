@@ -23,6 +23,8 @@ import {
   withRule,
   write,
   type Game,
+  isGoing,
+  seatedAnew,
 } from './game';
 import { boxes, type Card } from './scoring';
 
@@ -215,5 +217,16 @@ describe('Yatzy', () => {
     const fullCard = Object.fromEntries(boxes.map((box) => [box, 1])) as Card;
     const over = { ...begun, cards: { far: fullCard, mor: fullCard, mille: fullCard } };
     expect(await gameGoing(read(over), 'key', players)).toBe(false);
+  });
+
+  it('begins a game not going in the order the players were just chosen', () => {
+    expect(isGoing(rolled)).toBe(true);
+    expect(seatedAnew(rolled, ['mille', 'far', 'mor'])).toBe(rolled);
+    // Being set up, it is set up in that order with its rules, the first beginning.
+    const setUp = withRule(newGame(seats), 'yatzyCounts', true);
+    expect(isGoing(setUp)).toBe(false);
+    expect(seatedAnew(setUp, ['mille', 'far', 'mor'])).toEqual(
+      newGame(['mille', 'far', 'mor'], { yatzyCounts: true }),
+    );
   });
 });

@@ -29,6 +29,8 @@ import {
   withLevel,
   type Game,
   type Verdict,
+  isGoing,
+  seatedAnew,
 } from './game';
 
 const dealt = {
@@ -449,5 +451,24 @@ describe('saving', () => {
     expect(await gameGoing(read, 'diktat/a', players)).toBe(true);
     expect(await gameGoing(read, 'diktat/b', players)).toBe(false);
     expect(await gameGoing(read, 'diktat/c', players)).toBe(false);
+  });
+
+  it('begins a game not going in the order the players were just chosen', () => {
+    const going = family();
+    expect(isGoing(going)).toBe(true);
+    expect(seatedAnew(going, ['far', 'bo', 'ida'])).toBe(going);
+    // One being set up is set up in that order, as it was set up.
+    const setUp = withContest(withEach(newGame(['ida', 'bo', 'far']), 7), true);
+    expect(seatedAnew(setUp, ['far', 'ida', 'bo'])).toEqual({
+      ...setUp,
+      seats: ['far', 'ida', 'bo'],
+    });
+    // One over is set up again in that order, its levels and words each kept.
+    const over: Game = { ...going, phase: 'over' };
+    expect(isGoing(over)).toBe(false);
+    expect(seatedAnew(over, ['far', 'ida', 'bo'])).toEqual({
+      ...setUpAgain(going),
+      seats: ['far', 'ida', 'bo'],
+    });
   });
 });

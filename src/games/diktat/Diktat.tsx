@@ -1,12 +1,12 @@
-import { useCallback } from 'react';
 import { isGuest } from '../../family/guests';
 import type { GameProps } from '../../lib/games';
-import { useSaved, useSavedEach } from '../../lib/useSaved';
+import { useSeatedGame } from '../../lib/useSeated';
+import { useSavedEach } from '../../lib/useSaved';
 import { GameHeader } from '../../ui/GameHeader';
 import { GameName } from '../../ui/GameName';
 import { useLevelStep } from '../../ui/useLevelStep';
 import { about } from './about';
-import { reviveGame, withLevel } from './game';
+import { reviveGame, seatedAnew, withLevel } from './game';
 import { playerKey, reviveSettings, startAt, type PlayerSettings } from './players';
 import { DiktatLevelStep } from './DiktatSetup';
 import { DiktatTable } from './DiktatTable';
@@ -17,10 +17,14 @@ import { DiktatTable } from './DiktatTable';
  * are kept on their profile, whichever group they play with. A player new to Diktat, or a guest new to this group's game, has no level
  * until it is chosen by hand on the level step, as the owner decided; never from their age.
  */
-export default function Diktat({ players, saveKey, place, go }: GameProps) {
-  const ids = players.map((player) => player.id).join('+');
-  const revive = useCallback((saved: unknown) => reviveGame(saved, ids.split('+')), [ids]);
-  const [game, setGame] = useSaved(saveKey, revive);
+export default function Diktat({ players, saveKey, justChosen, place, go }: GameProps) {
+  const [game, setGame] = useSeatedGame(
+    saveKey,
+    players,
+    justChosen === true,
+    reviveGame,
+    seatedAnew,
+  );
   const [kept, change] = useSavedEach(
     players.map((player) => playerKey(player.id)),
     reviveSettings,

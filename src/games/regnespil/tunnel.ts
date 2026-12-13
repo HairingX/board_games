@@ -11,6 +11,7 @@ import type { Lighter } from './gnister';
 import rocket from './rocket.png';
 import tinderbox from './drawn/tinderbox-still.png';
 import fuseTile from './drawn/fuse.png';
+import fuseAsh from './drawn/fuse-ash.png';
 import sparkStar from './drawn/spark-star.png';
 import jar from './drawn/jar.png';
 import jarFull from './drawn/jar-full.png';
@@ -68,6 +69,12 @@ export const jarPicture = jar;
  * shaded below, so it reads as a cord at any length, never as a dotted path.
  */
 export const fusePicture = fuseTile;
+
+/**
+ * Where the cord has burnt, our own tile of its ash: the same twist charred grey, flecked pale,
+ * thinner than the cord, so it reads as a rope burnt, never as a crack in the floor.
+ */
+export const fuseAshPicture = fuseAsh;
 export const jarFullPicture = jarFull;
 export const jarSparkPicture = spark;
 
@@ -190,6 +197,24 @@ export const sparkSize = { width: star.width, height: star.height } as const;
 
 /** The rocket at the tunnel's end, on its stick, where the fuse leads, drawn twice its size. */
 export const rocketAt = { x: 134, y: 72, width: 9, height: 22, size: 2 };
+
+/**
+ * The rows of the rocket's picture above its stick: what flies up, the stick left standing where
+ * it stood, in its puff.
+ */
+export const rocketBody = 12;
+
+/** The stick the rocket stood on, left behind as it goes up: its picture's rows under the body. */
+const rocketStick: Thing = {
+  sheet: 'rocket',
+  cut: { x: 0, y: rocketBody, width: rocketAt.width, height: rocketAt.height - rocketBody },
+  x: rocketAt.x,
+  y: rocketAt.y + rocketBody,
+  size: rocketAt.size,
+};
+
+/** Where the rocket's body stands on its stick, the line it leaves from, drawn as large. */
+const bodyFoot = rocketAt.y + rocketAt.height - (rocketAt.height - rocketBody) * rocketAt.size;
 
 /**
  * The fuse along the floor: from where it is lit to the rocket's stick, at this height; how
@@ -327,7 +352,9 @@ export function tunnel(view: TunnelView): Scene {
               size: rocketAt.size,
             },
           ]
-        : []),
+        : out === undefined
+          ? []
+          : [rocketStick]),
       ...(view.still === true
         ? hanging.map((index): Thing => ({
             sheet: 'star',
@@ -542,6 +569,7 @@ export function launched(start: number, wait = 0): { hero: Doing; effects: reado
   const top = rocketAt.y + rocketAt.height * (1 - rocketAt.size);
   const foot = { x: rocketAt.x + rocketAt.width / 2, y: rocketAt.y + rocketAt.height };
   const rise = { dx: flownTo.x - foot.x, dy: flownTo.top - top };
+  const leaves = { x: foot.x, y: bodyFoot };
   const every = lasts / 3;
   return {
     hero: { acts: [{ kind: 'cheer', at: at + launch, repeat: 1.2 }] },
@@ -568,7 +596,7 @@ export function launched(start: number, wait = 0): { hero: Doing; effects: reado
       struck(at, fuse.to),
       // A puff round its foot as it leaves the stick, never over its body, which it would hide.
       { sheet: 'smoke', width: 32, height: 32, frames: 6, x: foot.x - 16, y: foot.y - 16, at },
-      // The sparks it leaves behind, twice their size, where its foot was a moment before.
+      // The sparks it leaves behind, twice their size, where its body's foot was a moment before.
       ...Array.from({ length: trail }, (_, index): Effect => {
         const share = (index + 1) / (trail + 1);
         return {
@@ -577,19 +605,20 @@ export function launched(start: number, wait = 0): { hero: Doing; effects: reado
           height: 8,
           frames: 7,
           size: 2,
-          x: Math.round(foot.x - 5 + rise.dx * share),
-          y: Math.round(foot.y - 8 + rise.dy * share),
+          x: Math.round(leaves.x - 5 + rise.dx * share),
+          y: Math.round(leaves.y - 8 + rise.dy * share),
           at: at + launch * share,
         };
       }),
+      // The rocket itself goes up, its stick left standing where it stood.
       {
         sheet: 'rocket',
         width: rocketAt.width,
-        height: rocketAt.height,
+        height: rocketBody,
         frames: 1,
         size: rocketAt.size,
         x: rocketAt.x,
-        y: rocketAt.y,
+        y: bodyFoot - rocketBody,
         at,
         lasts: launch,
         arc: { dx: rise.dx, dy: rise.dy, height: 0, seconds: launch },

@@ -46,6 +46,8 @@ import {
   type Card,
   type Dealing,
   type Game,
+  isGoing,
+  seatedAnew,
 } from './game';
 import { isTogetherQuestion, questionOf, questionsAt } from './questions';
 import { topics } from './topics';
@@ -791,5 +793,16 @@ describe('a saved quiz', () => {
     expect(await gameGoing(() => Promise.resolve(undefined), 'koretur', players)).toBe(false);
     expect(await gameGoing(() => Promise.resolve(table), 'koretur', players)).toBe(true);
     expect(await gameGoing(() => Promise.resolve(newGame(seats)), 'koretur', players)).toBe(false);
+  });
+
+  it('begins a game not going in the order the players were just chosen', () => {
+    expect(isGoing(table)).toBe(true);
+    expect(seatedAnew(table, ['bo', 'ida'])).toBe(table);
+    const over: Game = { ...table, phase: 'over' };
+    expect(isGoing(over)).toBe(false);
+    expect(seatedAnew(over, ['bo', 'ida'])).toEqual({
+      ...setUpAgain(table),
+      seats: ['bo', 'ida'],
+    });
   });
 });

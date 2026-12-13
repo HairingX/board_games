@@ -60,7 +60,10 @@
   background: color-mix(in oklab, var(--game-chosen) 14%, var(--surface));
 }
 
-/* The tick on a chosen player, so who is chosen shows at a glance, whatever the colours. */
+/*
+ * A chosen player's place in the turn order, in place of a tick, so who is chosen, and in what
+ * order, shows at a glance, whatever the colours.
+ */
 .family-pick-check {
   position: absolute;
   top: var(--space-3);
@@ -71,6 +74,7 @@
   height: 28px;
   font-size: 1rem;
   font-weight: 700;
+  font-variant-numeric: lining-nums tabular-nums;
   color: var(--bg);
   background: var(--game-chosen);
   border-radius: 50%;

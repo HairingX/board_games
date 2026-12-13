@@ -2,15 +2,15 @@
 
 /*
  * Before the adventure: each player one compact row, as the quiz's and Diktat's
- * (PlayerLevelRow.css): their hero, name and purse, level and difficulty, the weapon in hand and
- * the pet along, and the chevron; opened, the rows to change them.
+ * (PlayerLevelRow.css): their hero, name and purse with the chevron, level and difficulty, the
+ * weapon in hand and the pet along, and the order's arrow; opened, the rows to change them.
  */
 .rs-players {
   margin: var(--space-4) 0 var(--space-5);
 }
 
 .rs-row-head {
-  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   gap: var(--space-2);
 }
 
@@ -1959,8 +1959,12 @@
   image-rendering: pixelated;
 }
 
-/* Gone with its monster as the heroes set out to meet another. */
-.rs-map-crystal[data-away='true'] {
+/*
+ * Gone with its monster as the heroes set out to meet another; and, as they meet its own, gone
+ * while its cross sign shows over its head, so it has one sign at a time, plainly its own.
+ */
+.rs-map-crystal[data-away='true'],
+.rs-map-crystal[data-met='true'] {
   opacity: 0;
   transition: opacity var(--duration-press) ease;
 }
@@ -2303,10 +2307,11 @@
 /*
  * Where the one taken goes, under the heading (the chapter's take-home): the one picked in a
  * dashed slot, an arrow, and what waits in the next chapter, the picked one flying into it once
- * taken, so it is told in pictures that it goes along.
+ * taken, so it is told in pictures that it goes along; larger than a row's picture, as a blind
+ * judge found it too small to tell what it said.
  */
 .rs-choose-into {
-  --into-side: 48px;
+  --into-side: 64px;
   --pixel-icon-cell: 3px;
 
   display: flex;
@@ -2406,6 +2411,14 @@
   /* Each row full by the time its picture lands, so the picture never vanishes in between. */
   .rs-choose[data-rising='true'] .rs-choices li {
     animation: rs-fade calc(var(--chest-fly) * 0.4) ease calc(var(--chest-fly) * 0.6) backwards;
+  }
+
+  /*
+   * A row's words and story come once every picture has landed, so a picture on its way down
+   * to a lower row only ever crosses the rows' empty plates, never a word.
+   */
+  .rs-choose[data-rising='true'] :is(.rs-choice-words, .rs-choice-shows) {
+    animation: rs-fade calc(var(--chest-fly) * 0.3) ease var(--chest-fly) backwards;
   }
 
   .rs-choose[data-rising='true'] .rs-choice-picture {
@@ -2763,11 +2776,14 @@
   display: none;
 }
 
-/* The tick on the one picked, at the ring's corner by its picture. */
+/*
+ * The tick on the one picked, inside the ring at its top right corner, where the row's story
+ * leaves room, never across the ring's border.
+ */
 .rs-choice-tick {
   position: absolute;
-  top: calc(var(--space-3) * -1);
-  left: calc(var(--space-2) * -1);
+  top: var(--space-1);
+  right: var(--space-1);
   visibility: hidden;
 }
 
@@ -3207,13 +3223,14 @@ button.rs-shopper[aria-checked='true'] {
  * The rule book's page fades at its foot through a picture as any list does, so the next card
  * shows as coming; where a line of words would be cut or faded, it is cut under the last whole
  * part above it instead (`--cut`, `useWholeCut`), and what lies under it comes into sight whole
- * as the page scrolls.
+ * as the page scrolls; a picture reaching past the foot fades away from just inside its band's
+ * top all the way to the foot (`--cut-fade`), never an empty strip or a hard slice.
  */
 .rs-book-page[data-more='true'] {
   mask-image: linear-gradient(
     to bottom,
     var(--pixel-ink) var(--cut, calc(100% - var(--pixel-more-fade))),
-    transparent calc(var(--cut, 100%) + var(--pixel-cut-fade))
+    transparent calc(var(--cut, 100%) + var(--cut-fade, var(--pixel-cut-fade)))
   );
 }
 
@@ -3664,11 +3681,11 @@ button.rs-shopper[aria-checked='true'] {
 }
 
 /*
- * The first time a child chooses, a hand on each row's picture in turn, its fingertip at the
- * picture's middle, a while on each (`--duration-hand-row`), until one is picked, so it shows
- * where to tap, not what, never between two rows and never on a word; still on the first row,
- * with motion reduced. It waits, as every hand does, before it comes, and comes after the
- * pictures have flown into their rows.
+ * The first time a child chooses, a hand at each row's picture in turn, pointing up at it from
+ * under it, its fingertip at the picture's foot, a while on each (`--duration-hand-row`), until
+ * one is picked, so it shows where to tap, not what, never covering the picture it points at and
+ * never between two rows; still on the first row, with motion reduced. It waits, as every hand
+ * does, before it comes, and comes after the pictures have flown into their rows.
  */
 .rs-choices li {
   position: relative;
@@ -3676,11 +3693,18 @@ button.rs-shopper[aria-checked='true'] {
 
 .rs-choose-hand {
   --hand-wait: var(--duration-hand-wait);
-  /* A little smaller than elsewhere, so it stays on the picture and off the words under it. */
+  /* A little smaller than elsewhere, so it stays inside its own row. */
   --hand-px: 2px;
 
-  /* The row's border and padding, then half its picture, less the fingertip's place. */
-  top: calc(3px + var(--space-1) + var(--pixel-story) / 2 - var(--hand-px) * 2);
+  /*
+   * The row's border and padding, then the picture's foot (the picture centred in the row's
+   * first line, as tall as the larger of it and the story), less a fingertip; across, the middle
+   * of the picture.
+   */
+  top: calc(
+    3px + var(--space-1) + max(var(--picture-side), var(--pixel-story)) / 2 + var(--picture-side) /
+      2 - var(--hand-px) * 2
+  );
   left: calc(3px + var(--space-3) + var(--picture-side) / 2 - var(--hand-px) * 5);
 }
 
@@ -4148,16 +4172,18 @@ button.rs-shopper[aria-checked='true'] {
 }
 
 /*
- * The ash where the cord has burnt, a thin dark line along the floor from where it was lit, so
- * the whole way from the start to the rocket is seen, and how far the flame has come along it;
- * whole, never dashed, which read as a dotted path.
+ * The ash where the cord has burnt, along the floor from where it was lit, so the whole way from
+ * the start to the rocket is seen, and how far the flame has come along it: our own tile of the
+ * twist charred grey and flecked pale (`fuseAshPicture`, as `--ash`), a pixel thinner than the
+ * cord each side, as a thin dark line read as a crack in the floor; whole, never dashed, which
+ * read as a dotted path.
  */
 .rs-fuse::before {
   position: absolute;
-  inset: auto 0 calc(var(--px) * 1);
-  height: calc(var(--px) * 2);
+  inset: calc(var(--px) * 1) 0;
   content: '';
-  background: var(--pixel-fuse-ash);
+  background: var(--pixel-fuse-ash) var(--ash) repeat-x left / calc(var(--px) * 4) 100%;
+  image-rendering: pixelated;
 }
 
 /*
@@ -4225,9 +4251,17 @@ button.rs-shopper[aria-checked='true'] {
   }
 }
 
+/*
+ * The flame burns through the fire's full frames only, the third to the sixth, never its first,
+ * a tall pale bar as it catches, which read as a candle, nor the last, where it dies down.
+ */
 @keyframes rs-fuse-flicker {
+  from {
+    background-position-x: calc(var(--px) * -32);
+  }
+
   to {
-    background-position-x: calc(var(--px) * -64);
+    background-position-x: calc(var(--px) * -96);
   }
 }
 
@@ -4392,6 +4426,14 @@ button.rs-shopper[aria-checked='true'] {
   .rs-spark-caught .rs-spark-star {
     animation: rs-spark-pop var(--duration-spark-pop) var(--ease-spring)
       calc(var(--i) * var(--duration-spark-apart)) backwards;
+  }
+}
+
+/* The number of sparks comes as the last star pops in, never before, so the two agree. */
+@media (prefers-reduced-motion: no-preference) {
+  .rs-spark-sum {
+    animation: rs-spark-pop var(--duration-spark-pop) var(--ease-spring)
+      calc(var(--count) * var(--duration-spark-apart)) backwards;
   }
 }
 
@@ -4868,12 +4910,13 @@ button.rs-shopper[aria-checked='true'] {
 }
 
 /*
- * Its pictures twice the size each is drawn at, whole pixels still: on a wrapper of its own, as
+ * Its pictures twice the size each is drawn at, or as many times as the band has room for
+ * (`--card-zoom`, `bandZoom` in `RuleBook.tsx`), whole pixels still: on a wrapper of its own, as
  * a picture's own zoom (its `scale`) would set aside one on the picture itself.
  */
 .rs-card-art {
   display: flex;
-  zoom: var(--pixel-card-zoom);
+  zoom: var(--card-zoom, var(--pixel-card-zoom));
 }
 
 /* Coins piling up: three piles, one coin, two and three, side by side on the band. */
@@ -4930,7 +4973,15 @@ img.rs-art {
   margin-top: var(--space-1);
 }
 
-/* A line led by an answer's colour: the word on a chip in that colour, in ink. */
+/*
+ * A line led by an answer's colour: the word on a chip in that colour, in ink, its lines tall
+ * enough to hold the chip's border, so a page cut under a whole line never shows a sliver of
+ * the next line's chip.
+ */
+.rs-card-words p:has(.rs-chip) {
+  line-height: 1.5;
+}
+
 .rs-chip {
   padding: 0 var(--space-1);
   font-weight: 700;
@@ -5156,12 +5207,9 @@ img.rs-art {
   justify-items: center;
 }
 
-.rs-art-turn[data-now='false'] {
-  opacity: 0.6;
-}
-
+/* The one whose turn it is ringed in ink; the next as plainly there, never faded to a ghost. */
 .rs-art-turn[data-now='true'] .rs-art-face {
-  outline: 1px solid var(--pixel-ink);
+  outline: 2px solid var(--pixel-ink);
 }
 
 .rs-art-tag {

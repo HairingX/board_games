@@ -64,10 +64,11 @@ function DrawnArt({ drawn }: { drawn: Drawn }) {
   );
   switch (drawn) {
     case 'solve':
-      // The right one of three picked, and the monster losing a life for it.
+      // The right one of three picked, and the monster losing a life for it: the three in their
+      // colours, as the next card shows them, never the others in a button's orange.
       return (
         <span className="rs-art-row">
-          {answers([undefined, 'right', undefined], 1)}
+          {answers(['close', 'right', 'far'], 1)}
           <PixelIcon icon="to" />
           <img src={faces.slime} alt="" className="rs-art-face" />
           <span className="rs-art-lost">−{formatNumber(locale, 1)}</span>

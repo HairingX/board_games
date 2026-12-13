@@ -100,6 +100,19 @@ function Shell({ games }: { games: readonly GameInfo[] }) {
   }, [games]);
   /** The players who last asked to change, so "Hvem er med?" begins with them chosen. */
   const [lastPlayers, setLastPlayers] = useState<{ game: string; ids: readonly string[] }>();
+  /**
+   * The game and players just chosen on "Hvem er med?", in the order tapped, until they have
+   * arrived in the game and left it again: the game then begins in that order, unless one is
+   * going. Kept in memory only, so after a reload an order changed on the setup holds.
+   */
+  const [chosenNow, setChosenNow] = useState<{ game: string; arrived: boolean }>();
+  const here =
+    route.name === 'game' && route.players ? `${route.id}/${route.players.join('+')}` : undefined;
+  if (chosenNow && here === chosenNow.game && !chosenNow.arrived) {
+    setChosenNow({ game: chosenNow.game, arrived: true });
+  } else if (chosenNow && here !== chosenNow.game && chosenNow.arrived) {
+    setChosenNow(undefined);
+  }
   /** The games offered: those still being built only while beta is on. */
   const shown = games.filter((game) => game.beta !== true || beta === true);
   /** Whether the app opened on someone remembered, who stays on the address it opened on. */
@@ -226,7 +239,11 @@ function Shell({ games }: { games: readonly GameInfo[] }) {
         const known = game.guests === true ? guests : [];
         const players = playersFor(game, route.players, [...family.profiles, ...known]);
         /** Starts the game with these players, once a save from before they were chosen is theirs. */
-        const start = (chosen: readonly Profile[], replace = false) => {
+        /**
+         * Starts the game with these players; `ordered` when the order was chosen on "Hvem er
+         * med?", so a game not going begins in it.
+         */
+        const start = (chosen: readonly Profile[], replace = false, ordered = true) => {
           if (chosen.some((player) => isGuest(player.id))) {
             setGuests(rememberGuests(known, chosen));
           }
@@ -236,6 +253,12 @@ function Shell({ games }: { games: readonly GameInfo[] }) {
           void moved
             .catch(() => undefined)
             .then(() => {
+              if (ordered) {
+                setChosenNow({
+                  game: `${game.id}/${chosen.map((player) => player.id).join('+')}`,
+                  arrived: false,
+                });
+              }
               navigate(
                 {
                   name: 'game',
@@ -282,6 +305,7 @@ function Shell({ games }: { games: readonly GameInfo[] }) {
                       players={players}
                       saveKey={gameSaveKey(game, players)}
                       place={route.place}
+                      justChosen={chosenNow !== undefined && here === chosenNow.game}
                       go={(next, options) => {
                         navigate({ ...route, place: next }, options);
                       }}
@@ -292,8 +316,8 @@ function Shell({ games }: { games: readonly GameInfo[] }) {
                       family={family}
                       current={current}
                       onChange={save}
-                      onStart={(chosen) => {
-                        start(chosen);
+                      onStart={(chosen, ordered) => {
+                        start(chosen, false, ordered);
                       }}
                       {...(lastPlayers?.game === game.id
                         ? {
