@@ -1309,8 +1309,16 @@ const lyingBehind = { x: 4, y: 20 };
 /** How the old tree shakes before it falls: a pixel either way, so often, in seconds. */
 const wobbleEvery = 0.12;
 
-/** How the heroes roll away, slowly enough to be seen rolling, and where to: out at the left. */
-const rollAway = { seconds: 2.2, to: -34 } as const;
+/** How the heroes roll away, slowly enough to be seen rolling. */
+const rollAway = { seconds: 2.2 } as const;
+
+/**
+ * Where each rolls to, clear of the fallen tree, down the hill below it at the stage's left, in a
+ * row and in sight, so no child thinks they were lost under it: the first hero at the row's
+ * right, the dog after the others.
+ */
+const rolledTo = (index: number): Spot => ({ x: 68 - index * 16, y: 88 });
+const rolledBox: Box = { x: 68 - 4 * 16, y: 88, width: 5 * 16, height: 16 };
 
 /** The old tree lying across the way, at `spot`, from `at`, for good. */
 const lyingTree = (at: number, spot: Spot = lyingAt): Effect => ({
@@ -1322,8 +1330,8 @@ const lyingTree = (at: number, spot: Spot = lyingAt): Effect => ({
   turn: -1,
   at,
   lasts: Number.POSITIVE_INFINITY,
-  // Its trunk lies across its middle, so whoever rolls past below it is in front of it.
-  foot: spot.y + treeSize.height / 2,
+  // Lying behind where the heroes stood, so they tumble over it and down past it, in sight.
+  foot: spot.y,
 });
 
 /**
@@ -1354,7 +1362,7 @@ function fallingTree(creak: number, tips: number, lands: number): Effect[] {
         height: 6,
         seconds: lands - tips,
       },
-      foot: lyingAt.y + treeSize.height / 2,
+      foot: lyingAt.y,
     },
     lyingTree(lands),
     ...[plus(lyingAt, -10, 24), plus(lyingAt, 26, 26)].map((spot, index) => ({
@@ -1427,18 +1435,21 @@ export const tumbledBack: readonly Shot[] = [
             {
               kind: 'roll',
               at: at + falling.roll + index * 0.12,
-              to: { x: rollAway.to - spot.x, y: 10 },
+              to: { x: rolledTo(index).x - spot.x, y: rolledTo(index).y - spot.y },
               lasts: rollAway.seconds,
             },
           ],
-          lead(['alert', at + falling.creak]),
+          lead(['alert', at + falling.creak], ['dizzy', at + falling.roll + rollAway.seconds]),
         ),
         pal(onHill, {
           acts: [
             {
               kind: 'roll',
               at: at + falling.roll + 0.3,
-              to: { x: rollAway.to - palOf(onHill).x, y: 10 },
+              to: {
+                x: rolledTo(party.length).x - palOf(onHill).x,
+                y: rolledTo(party.length).y - palOf(onHill).y,
+              },
               lasts: rollAway.seconds,
             },
           ],
@@ -1447,7 +1458,7 @@ export const tumbledBack: readonly Shot[] = [
       return forestStage(
         cast,
         fallingTree(at + falling.creak, at + falling.tips, at + falling.falls),
-        shoot(framed(cast, [oldTreeBox, lyingBox])),
+        shoot(framed(cast, [oldTreeBox, lyingBox, rolledBox])),
         { tree: false },
       );
     },
@@ -2313,8 +2324,11 @@ const withFarDoor = (things: readonly Thing[]) => [
 const inFarDoor = plus(farDoor, 24, 34);
 const farDoorBox: Box = { ...farDoor, ...size(48, 48) };
 
-/** Where a sign over the gold dog shows: beside its head, as it faces the heroes. */
-const besideGoldHead = { x: -48, y: -44 };
+/**
+ * Where a sign over the gold dog shows: just over its head, as it faces the heroes, so a heart
+ * there is plainly its own and never read as a lantern's.
+ */
+const overGoldHead = { x: -22, y: -60 };
 
 /** What the gold dog shows at the last: on beyond the gold hall, the tinderbox. */
 const tinderBubble: Bubble = {
@@ -2354,8 +2368,7 @@ export const goldEpilogue: readonly Shot[] = [
           { kind: 'cheer', at: at + 3 },
         ],
         ...sign('heart', at + 1.4),
-        // Beside its head, clear of the doorway over it, where a heart would read as the box's.
-        signAt: besideGoldHead,
+        signAt: overGoldHead,
       });
       return inPlace(
         'goldHall',

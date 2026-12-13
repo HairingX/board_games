@@ -440,6 +440,21 @@ describe('the films', () => {
       goldEpilogue.flatMap((shot) => shot.bubbles.map((bubble) => bubble.pictures.length)),
     ).toEqual([2]);
     expect(calm.effects?.some((effect) => effect.sheet === 'tinderbox')).toBe(true);
+    // Its heart is its own, just over its head, never off beside it over a lantern.
+    const gold = calm.figures.find((figure) => figure.sheet === dogs.gold.sheet);
+    const heart = gold?.signs?.find((shown) => shown.sheet === 'heart') ?? gold?.sign;
+    const at = (heart?.at ?? 0) + 0.1;
+    const drawn = drawScene(calm, at);
+    const dog = drawn.find((draw) => draw.sheet === dogs.gold.sheet);
+    const sign = drawn.find((draw) => draw.sheet === 'heart' && draw.cut.width < 16);
+    const grow = dog?.grow ?? 1;
+    const left = (dog?.x ?? 0) + ((dog?.cut.width ?? 0) * (1 - grow)) / 2;
+    const top = (dog?.y ?? 0) + (dog?.cut.height ?? 0) * (1 - grow);
+    const middle = (sign?.x ?? 0) + (sign?.cut.width ?? 0) / 2;
+    expect(middle).toBeGreaterThan(left);
+    expect(middle).toBeLessThan(left + ((dog?.cut.width ?? 0) * grow) / 2);
+    expect(top - ((sign?.y ?? 0) + (sign?.cut.height ?? 0))).toBeLessThanOrEqual(8);
+    expect(top - ((sign?.y ?? 0) + (sign?.cut.height ?? 0))).toBeGreaterThanOrEqual(-4);
   });
 
   it('send the heroes back down a slide, the copper dog stepping on a lever, with nothing sudden', () => {
@@ -494,7 +509,8 @@ describe('the films', () => {
     for (let at = 100; at <= 100 + shot.seconds; at += 0.1) {
       const front = drawScene(swept, at).find((one) => one.sheet === 'wave');
       if (!front) continue;
-      for (const body of bodies(at)) expect(body.x + body.cut.width).toBeLessThanOrEqual(front.x + 4);
+      for (const body of bodies(at))
+        expect(body.x + body.cut.width).toBeLessThanOrEqual(front.x + 4);
     }
     // Rolling, they are seen to roll: turned while the wave carries them.
     const rolled = through(shot).some((at) => bodies(at).some((one) => one.turn !== undefined));
@@ -529,17 +545,22 @@ describe('the films', () => {
     expect(
       drawScene(scene, 100 + shot.seconds).filter((draw) => draw.cut === natureCuts.log),
     ).toEqual([]);
-    // The heroes are seen rolling away down the hill for more than a moment, then are gone.
+    // The heroes are seen rolling away down the hill for more than a moment, and lie there in
+    // sight at the end, every one on the stage below the fallen tree, never lost under it.
     const rolling = through(shot).filter((at) =>
       drawScene(scene, at).some(
         (one) => [...party, 'dog'].includes(one.sheet) && one.turn !== undefined && one.x > -8,
       ),
     );
     expect(rolling.length).toBeGreaterThanOrEqual(10);
-    for (const draw of drawScene(scene, 100 + shot.seconds).filter((one) =>
+    const lying = trees(100 + shot.seconds)[0];
+    const end = drawScene(scene, 100 + shot.seconds).filter((one) =>
       [...party, 'dog'].includes(one.sheet),
-    )) {
-      expect(draw.x + draw.cut.width).toBeLessThanOrEqual(0);
+    );
+    expect(end).toHaveLength(party.length + 1);
+    for (const draw of end) {
+      expect(draw.x).toBeGreaterThanOrEqual(0);
+      expect(draw.y).toBeGreaterThanOrEqual((lying?.y ?? 0) + natureCuts.bigTree.height / 2);
     }
     const landed = tumbledBack[1] as Shot;
     const back = landed.scene(100, party);
