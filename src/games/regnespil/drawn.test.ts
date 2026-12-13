@@ -393,6 +393,148 @@ describe('what the fight shows of our own', () => {
     expect(lightOf('src/games/regnespil/drawn/want-stick.png')).toBeGreaterThanOrEqual(150);
   });
 
+  /** Whether a frame of a sheet has a pixel drawn at a place in it. */
+  const drawnAt =
+    (sheet: { width: number; data: Uint8Array }, frame: number, side: number) =>
+    (x: number, y: number) =>
+      (sheet.data[(y * sheet.width + frame * side + x) * 4 + 3] ?? 0) > 0;
+
+  it('flicks a small round pebble, outlined in ink, never a square block', () => {
+    const pebble = pixelsOf('src/games/regnespil/drawn/pebble.png');
+    expect([pebble.width, pebble.height]).toEqual([24, 6]);
+    for (let frame = 0; frame < 4; frame++) {
+      const at = drawnAt(pebble, frame, 6);
+      // Its corners clear, so it is round; its middle drawn.
+      for (const [x, y] of [
+        [0, 0],
+        [5, 0],
+        [0, 5],
+        [5, 5],
+      ] as const) {
+        expect(at(x, y)).toBe(false);
+      }
+      expect(at(2, 2) && at(3, 3)).toBe(true);
+    }
+  });
+
+  it('drops a bunch of the bush’s own red berries, never another fruit', () => {
+    const berry = pixelsOf('src/games/regnespil/drawn/berry.png');
+    const bush = pixelsOf('src/games/regnespil/berries.png');
+    const colours = (data: Uint8Array) => {
+      const seen = new Set<string>();
+      for (let at = 0; at < data.length; at += 4) {
+        if ((data[at + 3] ?? 0) > 0) seen.add(Array.from(data.subarray(at, at + 3)).join());
+      }
+      return seen;
+    };
+    const its = colours(bush.data);
+    for (const colour of colours(berry.data)) expect(its).toContain(colour);
+    expect(colours(berry.data)).toContain('228,59,68');
+  });
+
+  it('crosses two cuts in every frame, never two dashes lying at the frame’s foot', () => {
+    const cuts = pixelsOf('src/games/regnespil/drawn/cut-x.png');
+    expect([cuts.width, cuts.height]).toEqual([96, 32]);
+    for (let frame = 0; frame < 3; frame++) {
+      const at = drawnAt(cuts, frame, 32);
+      const rows = Array.from({ length: 32 }, (_, y) =>
+        Array.from({ length: 32 }, (_, x) => at(x, y)).some(Boolean),
+      );
+      // From near its top to near its foot.
+      expect(rows.indexOf(true)).toBeLessThanOrEqual(4);
+      expect(rows.lastIndexOf(true)).toBeGreaterThanOrEqual(24);
+    }
+  });
+
+  it('shows the crystal a monster leaves in a balloon, in the map’s crystal rock’s colours', () => {
+    const colours = (path: string) => {
+      const { data } = pixelsOf(path);
+      const seen = new Set<string>();
+      for (let at = 0; at < data.length; at += 4) {
+        if ((data[at + 3] ?? 0) > 0) seen.add(Array.from(data.subarray(at, at + 3)).join());
+      }
+      return seen;
+    };
+    const balloon = colours('src/games/regnespil/drawn/want-crystal.png');
+    // Its red, purple and green crystals and grey stone are the map's own, on the berry's paper.
+    for (const colour of ['240,96,80', '184,120,240', '104,214,84', '170,168,160']) {
+      expect(colours('src/games/regnespil/drawn/crystal-mark.png')).toContain(colour);
+      expect(balloon).toContain(colour);
+    }
+    expect(balloon).toContain('252,226,202');
+    const shape = pixelsOf('src/games/regnespil/drawn/want-crystal.png');
+    const berry = pixelsOf('src/games/regnespil/drawn/want-berry.png');
+    expect([shape.width, shape.height]).toEqual([berry.width, berry.height]);
+  });
+
+  it('shows the stick wanted as a long thin stick, never a short thick carrot', () => {
+    const { width, height, data } = pixelsOf('src/games/regnespil/drawn/want-stick.png');
+    const paper = '252,226,202';
+    const stick = (x: number, y: number) =>
+      (data[(y * width + x) * 4 + 3] ?? 0) > 0 &&
+      Array.from(data.subarray((y * width + x) * 4, (y * width + x) * 4 + 3)).join() !== paper;
+    const columns = Array.from({ length: width }, (_, x) =>
+      Array.from({ length: height }, (_, y) => stick(x, y)).filter(Boolean),
+    );
+    // Across most of the balloon, and thin: two pixels down anywhere, or four where it forks.
+    expect(columns.filter((one) => one.length > 0).length).toBeGreaterThanOrEqual(9);
+    expect(columns.filter((one) => one.length > 2).length).toBeLessThanOrEqual(2);
+    expect(Math.max(...columns.map((one) => one.length))).toBeLessThanOrEqual(4);
+  });
+
+  it('shows the gold dog scared with wide white eyes and a tear, never a row of teeth', () => {
+    const { width, data } = pixelsOf('src/games/regnespil/drawn/scared.png');
+    const colour = (x: number, y: number) =>
+      Array.from(data.subarray((y * width + x) * 4, (y * width + x) * 4 + 3)).join();
+    const all = Array.from({ length: 13 * width }, (_, at) =>
+      colour(at % width, Math.floor(at / width)),
+    );
+    // Two wide eyes, each white round a small pupil, and a blue tear.
+    expect(all.filter((one) => one === '255,255,255')).toHaveLength(6);
+    expect(all.filter((one) => one === '79,164,232').length).toBeGreaterThan(0);
+    // No grey of teeth, and the mouth a small dark one: under the eyes, at most four of ink.
+    expect(all).not.toContain('78,72,74');
+    const mouth = all.slice(9 * width).filter((one) => one === '20,27,27');
+    expect(mouth.length).toBeLessThanOrEqual(4);
+  });
+
+  it('lights a lantern with a small spark, white-hot in its middle, never a ball of fire', () => {
+    const ember = pixelsOf('src/games/regnespil/drawn/ember.png');
+    expect([ember.width, ember.height]).toEqual([32, 8]);
+    for (let frame = 0; frame < 4; frame++) {
+      const at = drawnAt(ember, frame, 8);
+      const drawn = Array.from({ length: 64 }, (_, one) => at(one % 8, Math.floor(one / 8)));
+      expect(drawn.filter(Boolean).length).toBeLessThanOrEqual(14);
+      const middle = (3 * ember.width + frame * 8 + 3) * 4;
+      expect(Array.from(ember.data.subarray(middle, middle + 3)).join()).toBe('255,251,224');
+    }
+  });
+
+  it('twinkles in thin points of light, never a white square', () => {
+    // A thin four-pointed star: no frame has a block of two by two outside its middle row and
+    // column, where its points cross.
+    const twinkle = pixelsOf('src/games/regnespil/drawn/twinkle.png');
+    expect([twinkle.width, twinkle.height]).toEqual([70, 8]);
+    for (let frame = 0; frame < 7; frame++) {
+      const at = drawnAt(twinkle, frame, 10);
+      for (let y = 0; y < 7; y++) {
+        for (let x = 0; x < 9; x++) {
+          const block = at(x, y) && at(x + 1, y) && at(x, y + 1) && at(x + 1, y + 1);
+          // The points cross at the frame's middle, at (4, 4).
+          const crossing = x >= 3 && x <= 4 && y >= 3 && y <= 4;
+          if (!crossing) expect(block).toBe(false);
+        }
+      }
+    }
+  });
+
+  it('rings the feet of the one whose turn it is, orange to attack and blue to defend', () => {
+    const attack = bodyOf('src/games/regnespil/drawn/turn-ring-attack.png');
+    const defend = bodyOf('src/games/regnespil/drawn/turn-ring-defend.png');
+    expect(Math.max(...attack)).toBe(attack[0]);
+    expect(Math.max(...defend)).toBe(defend[2]);
+  });
+
   it('has fireworks of red, green and blue, rising and bursting, never gold, which is coins', () => {
     for (const [colour, strongest] of [
       ['red', 0],

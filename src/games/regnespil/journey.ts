@@ -650,6 +650,8 @@ export type Screen =
       scenery: Scenery;
       reward: number;
       mega: boolean;
+      /** Whether the monster leaves a crystal rock, as the map shows it in a balloon. */
+      crystal: boolean;
     }
   | { kind: 'chest'; offers: readonly Treasure[]; crystals: readonly Crystal[] };
 
@@ -679,6 +681,7 @@ export function screenOf(journey: Journey, chapter: Chapter = chapterOf(journey)
             scenery: step.scenery ?? chapter.scenery,
             reward: rewardOf(step),
             mega: step.mega === true,
+            crystal: step.kind === 'fight' && step.crystal === true,
           }
         : chest;
     default:
