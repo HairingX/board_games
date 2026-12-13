@@ -6,8 +6,7 @@ import { sound as defaultSound, type SoundEngine } from '../../lib/sound/engine'
 import { common } from '../../ui/text';
 import { useMoreBelow } from '../../ui/useMoreBelow';
 import { pedlarFace, shopPicture } from './art';
-import { petFaces } from './pets';
-import { wholeSide, type PictureSize } from './ChooseOne';
+import { petFaces, petStill, type Pet } from './pets';
 import { lands, type Land } from './lands';
 import { clearingSheets } from './clearing';
 import { Hand } from './Hand';
@@ -96,8 +95,31 @@ function waresOf<Kept extends string>(
   }));
 }
 
-/** A pet's portrait on the counter: its 38 pixels as large as fits the weapons' square. */
-export const petOnCounter: PictureSize = { art: 38, room: 64 };
+/** The room a pet has on the counter, in CSS px: the weapons' square, less a little margin. */
+export const petOnCounter = 58;
+
+/**
+ * A pet on the counter, its whole body standing, so a child knows the animal: as many of the
+ * phone's own pixels to each of its own as fit the square, so every pixel is sharp.
+ */
+export function PetStill({ pet, ratio = window.devicePixelRatio }: { pet: Pet; ratio?: number }) {
+  const still = petStill(pet);
+  const pixels = Math.max(1, ratio);
+  const scale =
+    Math.max(1, Math.floor((petOnCounter * pixels) / Math.max(still.width, still.height))) / pixels;
+  const px = (size: number) => `${String(size * scale)}px`;
+  return (
+    <span
+      className="rs-pet-still"
+      style={{
+        width: px(still.width),
+        height: px(still.height),
+        backgroundImage: `url("${still.sheet}")`,
+        backgroundSize: `${px(still.sheetWidth)} ${px(still.sheetHeight)}`,
+      }}
+    />
+  );
+}
 
 /** A coin from the pack, beside a price or in a purse. */
 function Coin() {
@@ -186,14 +208,8 @@ export function Shop({
           using: t.shop.using(shopper.name, t.weapons[weapon]),
         }))
       : waresOf(own, ownOpened, catalogue.pets, (pet) => ({
-          // Its portrait as large as the weapons' squares, at whole pixels, so it is known.
-          picture: (
-            <img
-              src={petFaces[pet]}
-              alt=""
-              style={{ width: wholeSide(petOnCounter), height: wholeSide(petOnCounter) }}
-            />
-          ),
+          // Standing, its whole body as large as the weapons' squares, so it is known.
+          picture: <PetStill pet={pet} />,
           frame: 'pet-picture',
           name: t.pets.names[pet],
           useLabel: t.pets.take(t.pets.the[pet]),
@@ -269,9 +285,12 @@ export function Shop({
       </button>
     );
   };
-  /** The rule book's "Lige nu" in the shop: who shops, and their purse. */
+  /**
+   * The rule book's "Lige nu" in the shop: who shops, and their purse, by the pedlar's face at
+   * his, as its heading is his.
+   */
   const current: Now = {
-    picture: image(heroFaces[own.hero]),
+    picture: image(pedlar ? pedlarFace : heroFaces[own.hero]),
     title: pedlar ? t.shop.pedlar : t.shop.title,
     lines: [t.rules.shopping(shopper.name, own.coins)],
   };

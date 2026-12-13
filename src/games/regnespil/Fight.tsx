@@ -16,7 +16,7 @@ import { sound as defaultSound, type SoundEngine } from '../../lib/sound/engine'
 import { voices } from '../../lib/sound/voices';
 import { nextTurn } from '../../lib/turns';
 import { motionTokens } from '../../ui/motion';
-import { signSize, tile, viewCorner, type Scene } from '../../lib/scene/scene';
+import { tile, viewCorner, type Scene } from '../../lib/scene/scene';
 import { SceneCanvas, type LoadPicture } from '../../ui/SceneCanvas';
 import { useWakeLock } from '../../lib/wakeLock';
 import {
@@ -58,6 +58,7 @@ import {
   sniff as sniffBeat,
   rested,
   restedAgain,
+  eating,
   type Beat,
   type Phase,
 } from './beats';
@@ -67,6 +68,7 @@ import {
   clearingSheets,
   fightView,
   victoryView,
+  coinHand,
   purseTop,
   flagBox,
   foeShift,
@@ -78,6 +80,7 @@ import {
   heroAt,
   slimeAt,
   heldWeapons,
+  swellShift,
   type Doing,
   type Party,
   type Staging,
@@ -98,6 +101,7 @@ import { BarEnd, reading, type Book, type Now } from './RuleBook';
 import { image } from './rules';
 import { pick } from './sums';
 import { SniffButton } from './SniffButton';
+import { Hand } from './Hand';
 import { TaskAnswers } from './TaskAnswers';
 import { freshFor, judge, makeTask, sniffAway, sumKey, type Task } from './tasks';
 import { text } from './text';
@@ -143,6 +147,12 @@ const pipSize = 15;
 
 /** How long the monster waits before it begins to walk up to the hero, in seconds. */
 const settle = 1;
+
+/** How far a coin's middle is from where it landed: a coin is ten pixels across, a bag fourteen. */
+const halfOf = (drop: Drop) => (drop.bag ? 7 : 5);
+
+/** How far beside the monster's life bar a life it ate back rises, in the stage's pixels. */
+const healBeside = 4;
 
 /**
  * The slime walking up to the hero while a sum is thought over: when the sum was asked, when
@@ -413,6 +423,14 @@ export function Fight({
     ...(befriends ? [] : [flagBox(middle)]),
     ...(guarding.keep ?? []),
   ]);
+  /**
+   * Whether a child playing had still to be shown how to pick up a victory's coins as the fight
+   * began, so the victory's camera keeps the hand in view; held for the fight, so picking one
+   * up never moves the camera.
+   */
+  const [coinHanded] = useState(() =>
+    players.some((one, index) => needsHand(one, own(index), 'coins')),
+  );
   /** What springs out of the monster at a victory, each one to pick up. */
   const drops = dropsOf(players.length, reward);
   const coins = drops.length;
@@ -427,6 +445,7 @@ export function Fight({
     spots.slice(0, coins),
     befriends ? undefined : middle,
     players.length,
+    coinHanded,
   );
   /** The monster as named in a sentence. */
   const called = t.foes[monster.kind];
@@ -451,6 +470,10 @@ export function Fight({
   const [resting, setResting] = useState(save.fight.outcome === 'lost');
   /** A victory's coins, while they are there to pick up. */
   const [loot, setLoot] = useState<Loot>();
+  /** How large one of the stage's pixels is drawn on the page, once it is drawn. */
+  const [pixel, setPixel] = useState(0);
+  /** How tall the name over the head of the one whose turn it is is on the page. */
+  const [nameHeight, setNameHeight] = useState(0);
   /** Whether the monster left its place to strike back at the last answer, so its life bar waits. */
   const [leaves, setLeaves] = useState(false);
   /** How many lives the last stroke took. */
@@ -534,6 +557,16 @@ export function Fight({
   );
   /** Whether a hand shows the player the dog's sniff, the first time. */
   const sniffLesson = canSniff && toLearn('sniff');
+  /** The children playing who have not yet been shown how to pick up a victory's coins. */
+  const coinLearners = players.flatMap((one, index) =>
+    needsHand(one, own(index), 'coins') ? [index] : [],
+  );
+  /**
+   * Whether a hand shows where to pick up the victory's coins, the first time, until any is
+   * picked up.
+   */
+  const coinLesson =
+    loot !== undefined && loot.taken.size === 0 && !learned.has('coins') && coinLearners.length > 0;
 
   function keep(next: SavedFight): void {
     setSave(next);
@@ -715,7 +748,7 @@ export function Fight({
       const at = now();
       setTeaseEnds(at + phaseSeconds[phase]);
       setSaid(phase === 'rage' ? t.fightWords.rage : t.fightWords.wards[phase]);
-      const begins = phases[phase](at, middle);
+      const begins = phases[phase](at, swellShift(figure), middle);
       // The purple crystal knocks a piece off the ward as it forms.
       const broken = phase !== 'rage' && fight.fired.includes('breaker');
       perform(
@@ -1096,7 +1129,7 @@ export function Fight({
       lines,
     };
   })();
-  const party: Party = {
+  const gathered: Party = {
     front: own(active).hero,
     // A monster won over is thrown treats, not struck.
     held: befriends ? undefined : heldWeapons[own(active).weapon],
@@ -1105,6 +1138,20 @@ export function Fight({
       index === active ? [] : [{ id: one.id, hero: own(index).hero, pet: own(index).pet }],
     ),
     friend,
+  };
+  /**
+   * The camera close on the duel while the sums come; at a victory it pulls back to the whole
+   * stage as the coins spring out, and a fight opened won shows it all at once.
+   */
+  const duel = fightView({ ...figure, bush: monster.plan.bush }, gathered, guarding.keep ?? []);
+  /**
+   * The party, with room over the head of the one whose turn it is for their name, in the
+   * stage's pixels as the camera draws them, so their signs show over it.
+   */
+  const party: Party = {
+    ...gathered,
+    named:
+      players.length > 1 && pixel > 0 ? Math.ceil(nameHeight / (pixel * duel.zoom)) : undefined,
   };
   /** Whether the monster's ward is up: once it has formed or been shown, not while it is. */
   const warded = shown.shield > 0 && phase !== ward;
@@ -1147,11 +1194,6 @@ export function Fight({
     shown.berries,
     scenery,
   );
-  /**
-   * The camera close on the duel while the sums come; at a victory it pulls back to the whole
-   * stage as the coins spring out, and a fight opened won shows it all at once.
-   */
-  const duel = fightView({ ...figure, bush: monster.plan.bush }, party, guarding.keep ?? []);
   const { fightCamera } = motionTokens;
   const scene: Scene = {
     ...setting,
@@ -1269,8 +1311,8 @@ export function Fight({
         shown.outcome === 'won' &&
         spots.slice(0, loot.landed).map((spot, index) => {
           const drop = drops[index] as Drop;
-          // Over the middle of where it landed: a coin is ten pixels across, a bag fourteen.
-          const half = drop.bag ? 7 : 5;
+          // Over the middle of where it landed.
+          const half = halfOf(drop);
           return (
             <button
               key={index}
@@ -1291,6 +1333,10 @@ export function Fight({
               onClick={() => {
                 effect(sounds.coin);
                 setLoot({ ...loot, taken: new Set([...loot.taken, index]) });
+                if (coinLesson) {
+                  setLearned(new Set([...learned, 'coins']));
+                  for (const learner of coinLearners) onTaught?.(learner, 'coins');
+                }
               }}
             >
               {drop.bag ? (
@@ -1304,13 +1350,33 @@ export function Fight({
             </button>
           );
         })}
+      {coinLesson && shown.outcome === 'won' && loot.landed > 0 && (
+        // Under the first coin, pointing up at it, tapping, the first time.
+        <Hand
+          className="rs-coin-hand"
+          style={{
+            left: px((spots[0] as { x: number }).x + halfOf(drops[0] as Drop)),
+            top: px((spots[0] as { y: number }).y + halfOf(drops[0] as Drop) + coinHand.reach),
+          }}
+        />
+      )}
       {revealed && (isStroke(fight.last) || fight.last === 'fed') && (
         <span
           // Drawn anew at every stroke, so it floats up again.
           key={`damage-${String(answers)}`}
           className="rs-damage"
           aria-hidden="true"
-          style={{ left: px(middle), top: px(slimeAt.y - 6) }}
+          style={
+            damage < 0
+              ? // A life eaten back rises by the monster's life bar once it is home again,
+                // never over the bush it ate from.
+                ({
+                  left: px(middle + lifeBar.width / 2 + healBeside),
+                  top: px(slimeAt.y + tile - healBeside),
+                  '--after': `${String(eating.down + eating.up)}s`,
+                } as CSSProperties)
+              : { left: px(middle), top: px(slimeAt.y - 6) }
+          }
           data-heal={damage < 0}
           data-power={damage > 1}
         >
@@ -1411,9 +1477,20 @@ export function Fight({
       )}
       {players.length > 1 && shown.outcome === 'fighting' && (
         <p
+          // Drawn anew as the turn passes, so it comes once the hero has stepped forward.
+          key={view.activeId}
+          ref={(name) => {
+            if (name) setNameHeight(name.offsetHeight);
+          }}
           className="rs-nameplate"
           role="status"
-          style={{ left: px(heroAt.x + 8), top: px(heroAt.y - signSize.height - 1) }}
+          style={
+            {
+              left: px(heroAt.x + tile / 2),
+              top: px(heroAt.y + 1),
+              '--after': `${String(motionTokens.act.step.seconds)}s`,
+            } as CSSProperties
+          }
         >
           <span aria-hidden="true">{player.name}</span>
           <span className="visually-hidden">{c.turn(player.name)}</span>
@@ -1511,6 +1588,9 @@ export function Fight({
         <SceneCanvas
           scene={scene}
           sheets={clearingSheets}
+          onFrame={(frame) => {
+            setPixel(frame.pixel);
+          }}
           label={t.fightLabel(called.facing, t.where[scenery])}
           overlay={overlay}
           front={plates}

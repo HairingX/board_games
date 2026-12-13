@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { useState } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -105,6 +106,26 @@ describe('the rule book', () => {
     // The costs are led by each difficulty's face.
     fireEvent.click(within(book).getByRole('tab', { name: 'Gnister' }));
     expect(book.querySelectorAll('.rs-line-face')).toHaveLength(3);
+  });
+
+  it('leads each card with its pictures, saving up shown as coins piling, never a number', () => {
+    render(<Bar book={{ reach: everywhere }} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Sådan spiller I' }));
+    const book = screen.getByRole('dialog');
+    fireEvent.click(within(book).getByRole('tab', { name: 'Butikken' }));
+    const piles = book.querySelectorAll('.rs-art-savings .rs-art-pile');
+    expect(Array.from(piles, (pile) => pile.children.length)).toEqual([1, 2, 3]);
+    expect(book.querySelector('.rs-art-savings')?.textContent).not.toMatch(/\d/);
+    // The pictures first, on a band of their own across the card, twice their size.
+    for (const card of Array.from(book.querySelectorAll('.rs-card'))) {
+      expect(card.querySelector('.rs-card-pictures + .rs-card-words')).not.toBeNull();
+    }
+    const css = readFileSync('src/games/regnespil/regnespil.css', 'utf8');
+    expect(css).toMatch(/\.rs-card-art \{[^}]*zoom: var\(--pixel-card-zoom\)/);
+    // On a wrapper of its own, as a picture's own zoom would set aside one on it.
+    for (const art of Array.from(book.querySelectorAll('.rs-card-pictures .rs-art'))) {
+      expect(art.parentElement).toHaveClass('rs-card-art');
+    }
   });
 
   it('moves between its tabs with the arrow keys, round from the last to the first', () => {

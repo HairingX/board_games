@@ -112,11 +112,17 @@ function DrawnArt({ drawn }: { drawn: Drawn }) {
           ))}
         </span>
       );
-    case 'purse':
+    case 'savings':
+      // Coins piling up, one, then two, then three, as a purse fills fight by fight.
       return (
-        <span className="rs-art-purse">
-          {coin}
-          {formatNumber(locale, 23)}
+        <span className="rs-art-savings">
+          {[1, 2, 3].map((count) => (
+            <span key={count} className="rs-art-pile">
+              {Array.from({ length: count }, (_, index) => (
+                <span key={index}>{coin}</span>
+              ))}
+            </span>
+          ))}
         </span>
       );
     case 'buy':
@@ -223,7 +229,9 @@ function CardView({ card }: { card: Card }) {
     <li className="rs-card">
       <span className="rs-card-pictures" aria-hidden="true">
         {card.pictures.map((art, index) => (
-          <ArtView key={index} art={art} />
+          <span key={index} className="rs-card-art">
+            <ArtView art={art} />
+          </span>
         ))}
       </span>
       <div className="rs-card-words">
@@ -496,7 +504,9 @@ export function RuleBook({
                     {r.now}
                   </span>
                   <span className="rs-card-pictures" aria-hidden="true">
-                    <ArtView art={now.picture} />
+                    <span className="rs-card-art">
+                      <ArtView art={now.picture} />
+                    </span>
                   </span>
                   <div className="rs-card-words">
                     <h3>{now.title}</h3>

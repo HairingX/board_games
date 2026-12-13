@@ -36,7 +36,9 @@ import { image } from './rules';
 import {
   bracing,
   crystalArt,
+  crystalMarkAt,
   heroesAt,
+  leaderAt,
   mapScene,
   mapSheets,
   markOver,
@@ -244,20 +246,21 @@ export function JourneyMap({
   const go = (id: string): void => {
     void sound.effect(sounds.choose.url, sounds.choose.gain);
     const step = stepAt(journey, id);
-    setWalk({ to: id, at: now(), lasts: walkSeconds(heroesAt(here), heroesAt(step)) });
+    setWalk({
+      to: id,
+      at: now(),
+      lasts: walkSeconds(heroesAt(here), leaderAt(step, heroes.length, pets)),
+    });
     onSetOut?.();
   };
 
   /**
    * Where the pin with the leader's face stands, over the heroes' heads: at their step, or, on
-   * their way, at the step they walk to, coming from the one they left.
+   * their way, where they come to at the step they walk to, coming from the one they left.
    */
-  const pinOver = (step: Step) => {
-    const feet = heroesAt(step);
-    return { x: feet.x + 8, y: feet.y - 1 };
-  };
-  const start = pinOver(here);
-  const pin = walk ? pinOver(stepAt(journey, walk.to)) : start;
+  const pinOver = (feet: { x: number; y: number }) => ({ x: feet.x + 8, y: feet.y - 1 });
+  const start = pinOver(heroesAt(here));
+  const pin = walk ? pinOver(leaderAt(stepAt(journey, walk.to), heroes.length, pets)) : start;
 
   /** The most hearts the heroes can have, with what they found, in half hearts. */
   const most = fullHealth + gearOf(journey.treasures).hearts;
@@ -268,7 +271,7 @@ export function JourneyMap({
       step.crystal === true &&
       !journey.done.includes(id) &&
       isSeen(journey, id)
-      ? [markOver(step)]
+      ? [crystalMarkAt(step)]
       : [];
   });
   /** The rule book's "Lige nu" on the map: how far it is, how to go on, and the hearts left. */
@@ -290,7 +293,7 @@ export function JourneyMap({
           key={`${String(mark.x)}/${String(mark.y)}`}
           className="rs-map-crystal"
           aria-hidden="true"
-          style={{ left: px(mark.x + 6), top: px(mark.y - 12) }}
+          style={{ left: px(mark.x), top: px(mark.y) }}
         >
           <img
             src={crystalArt.mark.picture}

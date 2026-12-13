@@ -50,11 +50,30 @@ interface Props<Id extends string> {
   /** Shown small between the heading and the choices, as the crystal coming into a full belt. */
   lead?: ReactNode;
   /**
-   * What the choices come out of, beside the heading, as the chest opened or the rock cracked:
-   * each choice's picture rises out of it, large, and flies down into its row.
+   * What the choices came out of, beside the heading, as the chest opened or the rock cracked.
    */
   from?: ReactNode;
+  /**
+   * Where it stood and where each picture hovered over it as they rose out of it, a moment
+   * before (`Chest.tsx`): it glides from there to its place by the heading, and each picture
+   * flies from where it hovered down into its row, all at once, the rows showing as they land.
+   */
+  risen?: Risen | undefined;
   sound?: SoundEngine;
+}
+
+/** A box on the page, in CSS px. */
+export interface Place {
+  left: number;
+  top: number;
+  width: number;
+  height: number;
+}
+
+/** Where what the choices came out of stood, and each picture hovered over it, on the page. */
+export interface Risen {
+  source: Place;
+  pictures: readonly Place[];
 }
 
 /** A square picture's art: its own side in pixels, and the most room it has, in CSS px. */
@@ -80,9 +99,9 @@ export function wholeSide(
 export const chosenFor = 1.4;
 
 /**
- * Where each choice's picture flies from, out of what they come from, to its row: from the
- * middle of the one to the middle of the other, and where the row's picture lies in the
- * chooser, all in CSS px.
+ * Where each choice's picture flies from, where it hovered over what they came out of, to its
+ * row: from the middle of the one to the middle of the other, how much larger it was there, and
+ * where the row's picture lies in the chooser, all in CSS px.
  */
 interface Flight {
   left: number;
@@ -90,10 +109,18 @@ interface Flight {
   side: number;
   x: number;
   y: number;
+  scale: number;
+}
+
+/** How what the choices came out of glides from where it stood to its place by the heading. */
+interface Glide {
+  x: number;
+  y: number;
+  scale: number;
 }
 
 /** A box's middle, in CSS px from the page's corner. */
-const middleOf = (box: DOMRect) => ({ x: box.left + box.width / 2, y: box.top + box.height / 2 });
+const middleOf = (box: Place) => ({ x: box.left + box.width / 2, y: box.top + box.height / 2 });
 
 /**
  * The one way the game offers "pick one of these" (the chest's treasures, the crystal rock and
@@ -114,6 +141,7 @@ export function ChooseOne<Id extends string>({
   compact = false,
   lead,
   from,
+  risen,
   sound = defaultSound,
 }: Props<Id>) {
   const t = useMessages(text);
@@ -124,29 +152,37 @@ export function ChooseOne<Id extends string>({
   const pictures = useRef<(HTMLImageElement | null)[]>([]);
   const [list, setList] = useState<HTMLUListElement | null>(null);
   const more = useMoreBelow(list);
-  /** The pictures rising out of what they come from, measured as the chooser is laid out. */
+  /** The pictures flying from where they hovered to their rows, measured as it is laid out. */
   const [flights, setFlights] = useState<readonly Flight[]>([]);
+  const [glide, setGlide] = useState<Glide>();
   const measure = useEffectEvent(() => {
     const whole = root.current;
     const out = source.current;
-    if (!whole || !out) return;
+    if (!whole || !out || !risen) return;
     const corner = whole.getBoundingClientRect();
-    const start = middleOf(out.getBoundingClientRect());
+    const place = out.getBoundingClientRect();
+    const was = middleOf(risen.source);
+    const now = middleOf(place);
+    setGlide({ x: was.x - now.x, y: was.y - now.y, scale: risen.source.width / place.width });
     setFlights(
       pictures.current.slice(0, choices.length).map((picture, index) => {
         const box = (picture as HTMLImageElement).getBoundingClientRect();
         const end = middleOf(box);
+        const side = wholeSide((choices[index] as Choice<Id>).size);
+        const hovered = risen.pictures[index] ?? risen.source;
+        const start = middleOf(hovered);
         return {
           left: box.left - corner.left,
           top: box.top - corner.top,
-          side: wholeSide((choices[index] as Choice<Id>).size),
+          side,
           x: start.x - end.x,
           y: start.y - end.y,
+          scale: hovered.width / side,
         };
       }),
     );
   });
-  // Measured once, as the choices first rise; a pick changes none of the places.
+  // Measured once, as the chooser is first laid out; a pick changes none of the places.
   useLayoutEffect(() => {
     measure();
   }, []);
@@ -169,15 +205,28 @@ export function ChooseOne<Id extends string>({
   }, [chosen]);
 
   return (
-    <div ref={root} className="rs-choose" data-compact={compact} data-rising={from !== undefined}>
+    <div ref={root} className="rs-choose" data-compact={compact} data-rising={risen !== undefined}>
       <div className="rs-choose-head">
-        <img src={chooser.face} alt={t.chooses(chooser.name)} className="rs-choose-face" />
-        <h2 className="rs-choose-title">{title}</h2>
         {from !== undefined && (
-          <span ref={source} className="rs-choose-from" aria-hidden="true">
+          <span
+            ref={source}
+            className="rs-choose-from"
+            aria-hidden="true"
+            data-gliding={glide !== undefined}
+            style={
+              glide &&
+              ({
+                '--glide-x': `${String(glide.x)}px`,
+                '--glide-y': `${String(glide.y)}px`,
+                '--glide-scale': String(glide.scale),
+              } as CSSProperties)
+            }
+          >
             {from}
           </span>
         )}
+        <img src={chooser.face} alt={t.chooses(chooser.name)} className="rs-choose-face" />
+        <h2 className="rs-choose-title">{title}</h2>
       </div>
       {lead}
       {/* The rows, scrolling where the phone is low, with a sign while more lies below. */}
@@ -221,8 +270,8 @@ export function ChooseOne<Id extends string>({
         {more && <PixelIcon icon="more" className="rs-more" />}
       </div>
       {/*
-       * Each picture rising out of what they come from, large, one after another, and flying
-       * down into its row, where the row's own picture then shows; with reduced motion, none.
+       * Each picture flying from where it hovered over what they came out of down into its row,
+       * all at once, where the row's own picture then shows; with reduced motion, none.
        */}
       {flights.length > 0 && (
         <span className="rs-flights" aria-hidden="true">
@@ -238,9 +287,9 @@ export function ChooseOne<Id extends string>({
                   top: flight.top,
                   width: flight.side,
                   height: flight.side,
-                  '--index': String(index),
                   '--from-x': `${String(flight.x)}px`,
                   '--from-y': `${String(flight.y)}px`,
+                  '--from-scale': String(flight.scale),
                 } as CSSProperties
               }
             />

@@ -6,7 +6,7 @@ import { far, mille } from '../../../tests/family';
 import { fakeSoundBrowser } from '../../../tests/audio';
 import { SoundEngine } from '../../lib/sound/engine';
 import type { PlayerSettings } from './players';
-import { Shop } from './Shop';
+import { PetStill, Shop } from './Shop';
 import { prices } from './shop';
 import { sounds } from './sounds';
 import { economy } from './weapons';
@@ -119,14 +119,24 @@ describe('Shop', () => {
     expect(dear).toContain('color: var(--pixel-quiet)');
   });
 
-  it('shows each pet’s portrait as large as a weapon’s square, at whole pixels', () => {
+  it('stands each pet whole on the counter, as large as a weapon’s square, at whole pixels', () => {
     // A phone of two pixels to the CSS px.
     vi.stubGlobal('devicePixelRatio', 2);
     open();
     fireEvent.click(screen.getByRole('tab', { name: 'Kæledyr' }));
-    const horse = ware('Hest').querySelector('img');
-    // Its 38 pixels at three of the phone's two pixels each, 57 CSS px, never 38.
-    expect(horse).toHaveStyle({ width: '57px', height: '57px' });
+    // The horse's whole body, never its portrait, which read as a red cow: its 23 pixels across
+    // at five of the phone's two pixels each, its first frame of the two on its sheet.
+    const horse = ware('Hest').querySelector<HTMLElement>('.rs-pet-still');
+    expect(ware('Hest').querySelector('img')).toBeNull();
+    expect(horse).toHaveStyle({ width: '57.5px', height: '45px', backgroundSize: '115px 45px' });
+    expect(horse?.style.backgroundImage).toContain('pet-hest');
+    // The panda faces us: the first of its sheet's sixteen frames, black and white.
+    const panda = ware('Panda').querySelector<HTMLElement>('.rs-pet-still');
+    expect(panda).toHaveStyle({ width: '56px', height: '56px', backgroundSize: '224px 224px' });
+    expect(panda?.style.backgroundImage).toContain('pet-panda');
+    // On a phone of one pixel to the CSS px, as many whole ones as fit.
+    const { container } = render(<PetStill pet="æsel" ratio={1} />);
+    expect(container.querySelector('.rs-pet-still')).toHaveStyle({ width: '46px', height: '40px' });
   });
 
   it('fades the counter’s foot with an arrow while more lies below, gone at its end', () => {
@@ -238,7 +248,10 @@ describe('Shop', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Sådan spiller I' }));
     // His back button says "Tilbage til butikken", so the book opens where that leads.
     expect(screen.getByRole('tab', { name: 'Butikken' })).toHaveAttribute('aria-selected', 'true');
-    expect(screen.getByRole('complementary', { name: 'Lige nu' })).toHaveTextContent('Kræmmeren');
+    const now = screen.getByRole('complementary', { name: 'Lige nu' });
+    expect(now).toHaveTextContent('Kræmmeren');
+    // His "Lige nu" card shows him, never the shopper.
+    expect(now.querySelector('.rs-card-pictures img')?.getAttribute('src')).toContain('OldMan2');
     window.history.replaceState(null, '');
   });
 

@@ -106,24 +106,28 @@ const mill: Picture = {
   scale: 1,
 };
 const lit: Picture = {
-  sheet: clearingSheets.dungeon,
-  size: { width: 192, height: 64 },
+  sheet: clearingSheets.lantern,
+  size: { width: lantern.lit.width * 2, height: lantern.lit.height },
   cut: lantern.lit,
   scale: 2,
 };
 
-/** A warm glow pulsing round a lantern burning, or the tinderbox, shining through the dark. */
+/**
+ * A warm glow pulsing round a lantern burning, or the tinderbox, shining through the dark: its
+ * middle `down` pixels under the top of what glows, at a lantern's flame unless said.
+ */
 const halo = (
   place: { x: number; y: number },
   start: number,
   until = Number.POSITIVE_INFINITY,
+  down = lantern.flame.y + 6,
 ): Effect => ({
   sheet: 'glow',
   width: 32,
   height: 32,
   frames: 12,
   x: place.x - 8,
-  y: place.y - 12,
+  y: place.y + down - 16,
   at: -start,
   lasts: until + start,
   glow: true,
@@ -177,7 +181,7 @@ function goldHallLit(
         effect.sheet === 'fire' ? { ...effect, glow: true, steady: true } : effect,
       ),
       ...catching.map((effect) => ({ ...effect, glow: true, steady: true })),
-      ...(light === undefined ? [] : [halo(tinderboxAt, 0.5)]),
+      ...(light === undefined ? [] : [halo(tinderboxAt, 0.5, Number.POSITIVE_INFINITY, 4)]),
       tinderboxStands,
     ],
   };
@@ -236,17 +240,20 @@ export const wards: Readonly<Record<Ward, WardSpec>> = {
         state.forming,
         state.changed === undefined || state.before === undefined
           ? undefined
-          : { at: state.changed - reveal + kindling.seconds, count: state.before - state.left },
+          : {
+              at: state.changed - reveal + kindling.strike + kindling.seconds,
+              count: state.before - state.left,
+            },
       ),
     // The dog is afraid of the dark for every sum until the last lantern burns again.
     waits: { sign: 'scared', shivers: true },
-    // The lanterns, flames and all, and the tinderbox, in view beside the duel.
+    // The lanterns, whole from their handles, and the tinderbox, in view beside the duel.
     keep: [
       ...lanternsAt.map((lamp) => ({
         x: lamp.x,
-        y: lamp.y + lantern.flame.y,
+        y: lamp.y,
         width: lantern.lit.width,
-        height: lantern.lit.height - lantern.flame.y,
+        height: lantern.lit.height,
       })),
       { ...tinderboxAt, width: 16, height: 16 },
     ],
