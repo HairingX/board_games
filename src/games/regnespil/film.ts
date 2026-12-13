@@ -721,8 +721,14 @@ const clearOf = (things: readonly Thing[], box: Box) =>
  * stone just beside a head reads as a hat, even where the two do not quite touch.
  */
 export const hatRoom = 3;
-/** How big a thing that reads as a hat may be: a tile and a half, a crystal, a stone or a lamp. */
-export const hatSize = 1.5 * tile;
+/**
+ * How big a thing standing behind where one stands may be and still read as a hat: two tiles, a
+ * bush, a rock or a crystal; and one beside their head as they come, go or hop: a tile, a crystal
+ * or a stone.
+ */
+export const hatSize = { standing: 2 * tile, passing: tile } as const;
+/** How many places along the way in a head is looked at, for what it passes. */
+const wayHeads = 8;
 
 /**
  * The things of a place but those standing nearer the front over where any of the figures given
@@ -734,13 +740,9 @@ const clearBefore = (things: readonly Thing[], figures: readonly Figure[]) =>
     const grown = thing.size ?? 1;
     const foot = thing.foot ?? thing.y + thing.cut.height * grown;
     return !figures.some((one) => {
-      // Where they come to stand, and on the way there, from wherever they step in from and to
-      // wherever they go.
+      // Where they come to stand, and on the way there, from wherever they step in from.
       const rest = boxOf(one);
-      const from = (one.acts ?? []).flatMap((act) => [
-        ...(act.from ? [act.from] : []),
-        ...(act.to ? [act.to] : []),
-      ]);
+      const from = (one.acts ?? []).flatMap((act) => (act.from ? [act.from] : []));
       const left = Math.min(0, ...from.map(({ x }) => x));
       const up = Math.min(0, ...from.map(({ y }) => y));
       const body: Box = {
@@ -749,24 +751,35 @@ const clearBefore = (things: readonly Thing[], figures: readonly Figure[]) =>
         width: rest.width + Math.max(0, ...from.map(({ x }) => x)) - left,
         height: rest.height + Math.max(0, ...from.map(({ y }) => y)) - up,
       };
-      const over = (box: Box) =>
-        thing.x < box.x + box.width &&
-        thing.x + thing.cut.width * grown > box.x &&
-        thing.y < box.y + box.height &&
-        thing.y + thing.cut.height * grown > box.y;
-      // A small thing just behind or beside a head, a crystal or a stone, reads as a hat: gone
-      // too, where they stand and on their way there, as one dropping in from the roof past a
-      // crystal; at their feet it is only the ground they walk on.
-      const small = Math.max(thing.cut.width, thing.cut.height) * grown <= hatSize;
-      // As high as a hop takes it.
+      // Over a box, by more than twice `by` pixels both ways where it is given.
+      const over = (box: Box, by = 0) =>
+        thing.x < box.x + box.width - by &&
+        thing.x + thing.cut.width * grown > box.x + by &&
+        thing.y < box.y + box.height - by &&
+        thing.y + thing.cut.height * grown > box.y + by;
+      // A small thing just behind one standing, or beside a head, a crystal or a stone, reads as
+      // a hat: gone too, where they stand and on their way there, as one dropping in from the
+      // roof past a crystal; at their feet it is only the ground they walk on.
+      const across = Math.max(thing.cut.width, thing.cut.height) * grown;
+      // Their head, as high as a hop takes it, where they stand and at each step of the straight
+      // way there from wherever they come in from.
       const hop = hatRoom + motionTokens.act.cheer.height;
-      const head: Box = {
-        x: body.x - hatRoom,
-        y: body.y - hop,
-        width: body.width + 2 * hatRoom,
-        height: body.height - rest.height / 2 + hop,
-      };
-      return (foot > rest.y + rest.height && over(body)) || (small && over(head));
+      const headAt = (x: number, y: number): Box => ({
+        x: rest.x + x - hatRoom,
+        y: rest.y + y - hop,
+        width: rest.width + 2 * hatRoom,
+        height: rest.height / 2 + hop,
+      });
+      const heads = [{ x: 0, y: 0 }, ...from].flatMap((start) =>
+        Array.from({ length: wayHeads + 1 }, (_, step) =>
+          headAt((start.x * step) / wayHeads, (start.y * step) / wayHeads),
+        ),
+      );
+      return (
+        (foot > rest.y + rest.height && over(body)) ||
+        (across <= hatSize.standing && over(rest)) ||
+        (across <= hatSize.passing && heads.some((head) => over(head, 0.5)))
+      );
     });
   });
 
@@ -1564,15 +1577,21 @@ export const epilogue: readonly Shot[] = [
     scene: (at, party) => {
       const count = party.length;
       const dogDives = diveOf(count - 1, count) + diveApartOf(count);
+      // The nearest the pit first, and of two as near the lower, so none leaps past the face of
+      // another still waiting.
+      const inTurn = (spot: Spot) =>
+        spotsOf(count, byHole).filter(
+          (other) => other.x > spot.x || (other.x === spot.x && other.y > spot.y),
+        ).length;
       const cast = [
         ...heroes(
           party,
           byHole,
-          (index, spot) => [
-            { kind: 'cheer', at: at + braveOf(index, count) + 0.1 },
+          (_, spot) => [
+            { kind: 'cheer', at: at + braveOf(inTurn(spot), count) + 0.1 },
             {
               kind: 'dive',
-              at: at + diveOf(index, count),
+              at: at + diveOf(inTurn(spot), count),
               to: { x: intoPit.x - spot.x, y: intoPit.y - spot.y },
               height: pitLeap,
             },
@@ -1754,7 +1773,8 @@ const forkFlag: Effect = {
  * hat read as an octopus.
  */
 const pedlarAt = { x: 62, y: 60 };
-const crateAt = { x: pedlarAt.x + tile, y: pedlarAt.y + 4 };
+// His crate a little apart from him, never touching his head as he waves.
+const crateAt = { x: pedlarAt.x + tile + hatRoom, y: pedlarAt.y + 4 };
 const forkPedlar = (onward: number): Figure =>
   figure('pedlar', pedlarAt, 'down', {
     acts: [{ kind: 'cheer', at: onward, repeat: 0.6 }],
@@ -1997,10 +2017,11 @@ function rolledTo(spots: readonly Spot[], spot: Spot): Spot {
     y: rolledRow.y + down * rolledRow.down,
   };
 }
+/** Where `count` lie in their two rows, the dog with them, so always two. */
 const rowBox = (count: number): Box => ({
   ...rolledRow,
   width: (count - 1) * rolledRow.apart + tile,
-  height: tile + (count > 1 ? rolledRow.down : 0),
+  height: tile + rolledRow.down,
 });
 
 /** The bushes of the forest that would stand over the row where the heroes come to lie. */
@@ -2270,7 +2291,7 @@ const wonHall = { light: 'day', clear: stairsBox } as const;
  * a close-up of it never catches a head at its edge; and in the silver hall, nearer its dog.
  */
 const caveAt = { x: 36, y: 72 };
-const silverHallAt = { x: 46, y: 72 };
+const silverHallAt = { x: 42, y: 72 };
 /**
  * Where they land, under the hole in the cave's roof and near the cave's wall, so a close shot of
  * them has the wall and the light falling on them behind them, never bare floor.
@@ -2391,11 +2412,11 @@ const onTheWheel: View = closeOn(
 );
 
 /**
- * Where the bat hangs asleep under the cave's roof, over the heroes, woken by their bump, and
- * how it comes: down from over the roof to there (`down`), its eyes open, and then swooping on
- * down to hang in the air before the heroes (`swoop`), passing the wheel in front of it.
+ * Where the bat hangs asleep under the cave's roof, beyond the wheel ahead of the heroes, woken
+ * by their bump, and how it comes: down from over the roof to there (`down`), its eyes open, and
+ * then swooping on down to hang in the air before the heroes (`swoop`), never past a face.
  */
-const roost = { x: 38, y: 12 };
+const roost = { x: 118, y: 12 };
 /** Where it hangs in the air before the heroes, cross: over where it will fight, over their dog. */
 const batHangs = { x: slimeAt.x - 4, y: slimeAt.y - 8 };
 const batFlight = { down: 1.6, swoop: motionTokens.film.least.fall } as const;
@@ -2535,12 +2556,12 @@ export const cavePrologue: readonly Shot[] = [
         ...sign('angry', at + 2.2),
       });
       const roostBox: Box = { ...plus(roost, 0, -8), ...size(tile, tile) };
-      // In the same hall as the wheel, still turning in sight behind them, the silver dog's
-      // shape beside it out of the frame.
+      // In the same hall as the wheel, still turning in sight behind them; the silver dog's
+      // shape, beside it, is out of this frame, so the bat is the one thing new.
       return inCave(
         [...cast, awake],
-        [silverShape, { ...blinking(plus(roost, 3, -4), at + 0.6), lasts: 1 }],
-        shoot(framed([...cast, awake], [roostBox, millBox, silverShapeBox])),
+        [{ ...blinking(plus(roost, 3, -4), at + 0.6), lasts: 1 }],
+        shoot(framed([...cast, awake], [roostBox, millBox])),
       );
     },
     bubbles: [],
@@ -2580,8 +2601,9 @@ const silverMouth = plus(silverAt, -16, -1);
  * Where the silver dog plays fetch: a little further from the heroes than it stands after, so a
  * close shot of it home with the stick in its mouth has no one else at its edge.
  */
-const fetchAt = plus(silverAt, 10, 0);
-const fetchMouth = plus(silverMouth, 10, 0);
+const fetchFurther = 6;
+const fetchAt = plus(silverAt, fetchFurther, 0);
+const fetchMouth = plus(silverMouth, fetchFurther, 0);
 /** Close on the dog home with the stick in its mouth, glad, the heart over its head in sight. */
 const onFetched: View = framed([silver({}, fetchAt)], [{ ...fetchMouth, ...size(14, 10) }]);
 
@@ -2590,7 +2612,7 @@ const onFetched: View = framed([silver({}, fetchAt)], [{ ...fetchMouth, ...size(
  * it (`reach`, in the stage's pixels), and back with it in its mouth: a short dash, so the dog
  * never leaves the frame.
  */
-const fetchRun = { turn: 2.2, at: 2.3, seconds: 0.6, back: 3.6, home: 0.8, reach: 14 } as const;
+const fetchRun = { turn: 2.2, at: 2.3, seconds: 0.6, back: 3.6, home: 0.8, reach: 4 } as const;
 
 /**
  * The stick: ours (`drawn/twig.png`), a short forked twig, so it is never taken for a spear or
@@ -3040,7 +3062,7 @@ const downStairs = (spot: Spot): Spot => ({
   x: stairsAt.x + 6 - spot.x,
   y: stairsAt.y + 4 - spot.y,
 });
-const hallsAt = { x: 60, y: 70 };
+const hallsAt = { x: 68, y: 70 };
 /** The stairs down into the old halls, the part of the stage kept clear for them. */
 const hallStairsBox: Box = { ...stairsAt, ...size(stairsLook.width, stairsLook.height) };
 /**
@@ -3311,9 +3333,9 @@ export const goldPrologue: readonly Shot[] = [
 /**
  * The gold dog in the gold hall, the heroes' friend now, facing them, framed whole: a little
  * nearer the front than in its fight, so a close shot of the far doorway has none of it at its
- * foot.
+ * foot, and a little nearer the heroes, so it, two lanterns and four heroes share a close frame.
  */
-const goldAt = plus(foeAt(goldDog), 0, 6);
+const goldAt = plus(foeAt(goldDog), -7, 6);
 const gold = (doing: Partial<Figure>): Figure =>
   figure(dogs.gold.sheet, goldAt, 'left', {
     big: dogs.gold.big,
@@ -3327,7 +3349,7 @@ const gold = (doing: Partial<Figure>): Figure =>
  * old halls' gold glow was, and close on it; a little in from the hall's right wall, so four
  * heroes, the dog and the whole doorway are seen together on every phone.
  */
-const farDoor = { x: tinderAt.x - 32, y: 0 };
+const farDoor = { x: tinderAt.x - 44, y: 0 };
 const farDoorway: readonly Thing[] = [
   { sheet: 'pit', cut: cut(8, 16, 32, 24), x: farDoor.x + 8, y: farDoor.y + 14 },
   { sheet: 'house', cut: cut(464, 320, 48, 48), x: farDoor.x, y: farDoor.y + 1 },
@@ -3381,7 +3403,7 @@ const nearLampsBox: Box = {
 };
 
 /** How far the gold dog steps towards the far doorway, leading the way. */
-const goldLeads = 6;
+const goldLeads = 3;
 
 /**
  * The tinderbox in the far doorway, the films' one picture of it, a small red box with its flame
@@ -3575,7 +3597,7 @@ const leapOver = (spot: Spot): Box => ({
  * it plainly shut the road, those coming up walk only a step to their places, and it never lands
  * on the treasure.
  */
-const chuteMouth = { x: 94, y: 80 };
+const chuteMouth = { x: 104, y: 84 };
 
 /**
  * Two slabs of stone sliding side by side across the slide's mouth behind the heroes, from the

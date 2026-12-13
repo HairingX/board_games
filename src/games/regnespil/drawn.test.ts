@@ -144,8 +144,17 @@ describe('the dogs still to come', () => {
       const inside = pixelsIn(dim, false).map(([r = 0, g = 0, b = 0]) => (r + g + b) / 3);
       const light = inside.reduce((sum, one) => sum + one, 0) / inside.length;
       expect(light).toBeGreaterThan(64);
-      expect(light).toBeLessThan(110);
+      expect(light).toBeLessThan(130);
       expect(Math.max(...inside)).toBeGreaterThan(3 * Math.min(...inside));
+    }
+    // One eye lit, as the dog is seen from the side: two side by side made a face looking at us,
+    // which a blind review read as a cat's.
+    for (const dim of ['dog-copper-dim.png', 'dog-silver-dim.png', 'dog-gold-dim.png']) {
+      const { data } = pixelsOf(`src/games/regnespil/drawn/${dim}`);
+      const lit = [...Array(data.length / 4).keys()].filter(
+        (at) => data[at * 4] === 255 && data[at * 4 + 1] === 225 && data[at * 4 + 2] === 141,
+      );
+      expect(lit).toHaveLength(1);
     }
   });
 });

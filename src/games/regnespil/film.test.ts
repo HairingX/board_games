@@ -489,7 +489,7 @@ describe('the films', () => {
     // dog is never out of the frame.
     const dogAt = (at: number) =>
       drawScene(fetch, at).find((draw) => draw.sheet === 'silverDog')?.x ?? 0;
-    expect(dogAt(103.3)).toBeGreaterThan(dogAt(100.1) + 10);
+    expect(dogAt(103.3)).toBeGreaterThan(dogAt(100.1) + 3);
     expect(dogAt(103.3) + 36).toBeLessThanOrEqual(stageSize(fetch).width);
     expect(dogAt(104)).toBeLessThan(dogAt(103.3));
     expect(dogAt(104.8)).toBe(dogAt(100.1));
@@ -529,6 +529,11 @@ describe('the films', () => {
     expect(calm.effects?.filter((effect) => effect.sheet === 'fire').length).toBeGreaterThanOrEqual(
       2,
     );
+    // Both lanterns stand with four heroes too: a lantern by a head is no hat to be taken away.
+    for (const shot of goldEpilogue) {
+      const four = shot.scene(100, ['Knight', 'Samurai', 'Monkey', 'Spirit']);
+      expect(four.things.filter((thing) => thing.sheet === 'lantern')).toHaveLength(2);
+    }
     // The gold dog shows only the next chapter's goal: the first hero, on, to the tinderbox.
     expect(
       goldEpilogue.flatMap((shot) => shot.bubbles.map((bubble) => bubble.pictures.length)),

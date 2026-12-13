@@ -587,14 +587,21 @@ describe('every film shot', () => {
               right: thing.x + thing.cut.width * grown,
               bottom: thing.y + thing.cut.height * grown,
             };
-            if (Math.max(thing.cut.width, thing.cut.height) * grown > hatSize) return [];
+            const across = Math.max(thing.cut.width, thing.cut.height) * grown;
+            if (across > hatSize.standing) return [];
             // Where they stand, and wherever they go in the shot, as one falling past it.
             const moments = [
               ...Array.from({ length: Math.round(shot.seconds * 10) + 1 }, (_, step) => step / 10),
             ];
             return scene.figures
-              .filter((figure) =>
-                moments.some((step) => {
+              .filter((figure) => {
+                // Where they stand, a bush or a rock behind them.
+                const standing = drawScene(alone(scene, figure), 100, true).find(
+                  (draw) => draw.sheet === figure.sheet,
+                );
+                if (standing !== undefined && overlaps(edgesOf(standing), edges)) return true;
+                if (across > hatSize.passing) return false;
+                return moments.some((step) => {
                   const body = drawScene(alone(scene, figure), 100 + step).find(
                     (draw) => draw.sheet === figure.sheet,
                   );
@@ -611,8 +618,8 @@ describe('every film shot', () => {
                     bottom: (top + bottom) / 2,
                   };
                   return overlaps(head, edges);
-                }),
-              )
+                });
+              })
               .map(
                 (figure) =>
                   `${name}[${String(index)}] ${String(party.length)}p ${thing.sheet} at ${figure.sheet}`,
