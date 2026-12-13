@@ -1276,8 +1276,9 @@ game builds on them, and everything must stay smooth on a phone.
     its own colours, as it bursts in at the film's end, the two still to come dimmed with their
     eyes lit (`guarding`, `guardsCome`), the box with her face, as every box has its speaker's,
     the dogs cut to the columns they are drawn in (`dogDrawn`), a few pixels apart, as touching
-    they read as a heap, the gold dog's scowl beside its face, so the picture is low and they are
-    as large as the box allows beside it; a dog's dimmed shape (`dimDogs`, `drawn/dog-*-dim.png`) is its own
+    they read as a heap, every scowl over its own dog's head, so the picture is narrow and each
+    of its pixels is a whole CSS pixel at least in the box on a 360 px phone (a scowl beside the
+    gold dog made it too wide for that, the dogs drawn at two thirds); a dog's dimmed shape (`dimDogs`, `drawn/dog-*-dim.png`) is its own
     sprite's first frame, outlined in ink as the copper dog is, dimmed only a little, to about
     four fifths of its light and a little cooler, so its ear, snout, tail and legs and its own
     colours still read (a darker shape read as a lion, a T. rex or a statue), and its one eye lit, as

@@ -382,8 +382,7 @@ describe('the films', () => {
     // Each bigger than the last, and none over another.
     expect([copperAt, silverAt, goldAt].map((part) => part?.zoom)).toEqual([2, 3, 4]);
     // Apart, never touching, as touching they read as a heap; and every part clear of every
-    // other, the gold dog's scowl beside its face, so the picture is no taller than the silver
-    // dog with its scowl and is drawn as large as the box allows.
+    // other, each scowl over its own dog's head.
     const spans = parts.map((part) => ({
       left: part.x,
       right: part.x + part.cut.width * (part.zoom ?? 1),
@@ -399,8 +398,15 @@ describe('the films', () => {
       }
     }
     expect(guarding.gap).toBeGreaterThanOrEqual(3);
-    expect(guarded && 'parts' in guarded ? guarded.height : 0).toBeLessThan(
-      dogs.gold.big.height * 4 + 13 * guarding.scowl,
+    for (const index of [1, 3, 5]) {
+      const [dog, scowl] = [spans[index], spans[index + 1]];
+      expect(scowl?.bottom).toBe(dog?.top);
+      expect(scowl?.left ?? 0).toBeGreaterThanOrEqual(dog?.left ?? 0);
+      expect(scowl?.right ?? 0).toBeLessThanOrEqual(dog?.right ?? 0);
+    }
+    // As narrow as the dogs and the box: nothing reaches past the outer dogs.
+    expect(guarded && 'parts' in guarded ? guarded.width : 0).toBe(
+      Math.max(...spans.map((span) => span.right)),
     );
     // The box there first; the dogs coming one after another, the copper dog first, each with
     // its scowl.

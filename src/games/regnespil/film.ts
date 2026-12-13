@@ -348,9 +348,10 @@ const dogZoom = { copper: 2, silver: 3, gold: 4 } as const;
  * (ours, `drawn/growl.png`), as a dog guarding growls: the copper dog, met at once, in its own
  * colours, and the silver and gold dogs, still to come, in the shadow with their eyes lit as the
  * films show them. The silver and copper dogs stand on its left, the gold dog on its right, each
- * cut to the columns it is drawn in, `gap` pixels apart, as touching they read as a heap, and the
- * gold dog's scowl beside its face, so the picture is as low as the silver dog with its scowl and
- * the box beside the old woman's face draws it as large as it allows. No heart
+ * cut to the columns it is drawn in, `gap` pixels apart, as touching they read as a heap, and
+ * every scowl over its own dog's head, so the picture is as narrow as the dogs and the box, and
+ * the box beside the old woman's face draws each of its pixels a whole CSS pixel even on a phone
+ * 360 px wide (`Film.test.tsx`), as a gold dog's scowl beside it made it too wide for that. No heart
  * anywhere, which means love, never a growling dog; and no part lies over another, so nothing
  * reads as a dog standing on the box.
  */
@@ -363,24 +364,20 @@ export const guardsCome = [0, 1, 2].map((index) => guarding.first + guarding.apa
 const guarded = (): Picture => {
   const scowlWidth = 14 * guarding.scowl;
   const scowlTall = 13 * guarding.scowl;
-  const goldTall = dogs.gold.big.height * dogZoom.gold;
-  // As tall as the silver dog and its scowl: the gold dog's scowl beside its face, outward, so
-  // the picture is lower and the box draws all of it larger.
-  const tall = Math.max(goldTall, dogs.silver.big.height * dogZoom.silver + scowlTall);
+  // As tall as the gold dog and its scowl, the tallest.
+  const tall = dogs.gold.big.height * dogZoom.gold + scowlTall;
   const boxWidth = tinderboxArt.width * guardedBox;
   const silverWidth = dogDrawn.width * dogZoom.silver;
   const copperWidth = dogDrawn.width * dogZoom.copper;
   const copperAt = silverWidth + guarding.gap;
   const boxAt = copperAt + copperWidth + guarding.gap;
   const goldAt = boxAt + boxWidth + guarding.gap;
-  const goldRight = goldAt + dogDrawn.width * dogZoom.gold;
-  const width = goldRight + guarding.gap + scowlWidth;
+  const width = goldAt + dogDrawn.width * dogZoom.gold;
   /** A dog at `x`, facing out, coming at `comes`, in its own colours or dimmed, scowling. */
   const dog = (look: Companion, zoom: number, x: number, out: boolean, comes: number): Part[] => {
     const at = { x, y: tall - look.big.height * zoom, zoom, ...(out ? { flip: true } : {}) };
     const frame = cut(dogDrawn.from, 0, dogDrawn.width, look.big.height);
     const dim = look.id !== dogs.copper.id;
-    const beside = look.id === dogs.gold.id;
     return [
       {
         url: dim ? (dimDogs[look.id] as string) : sheetOf(look.sheet),
@@ -393,8 +390,8 @@ const guarded = (): Picture => {
         url: filmSheets.growl,
         cut: cut(0, 0, 14, 13),
         image: size(14, 13),
-        x: beside ? goldRight + guarding.gap : x + (dogDrawn.width * zoom - scowlWidth) / 2,
-        y: beside ? at.y : at.y - scowlTall,
+        x: x + (dogDrawn.width * zoom - scowlWidth) / 2,
+        y: at.y - scowlTall,
         zoom: guarding.scowl,
         after: comes,
       },

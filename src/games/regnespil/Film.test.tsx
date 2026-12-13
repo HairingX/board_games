@@ -328,6 +328,22 @@ describe('Film', () => {
     ).toBe(2);
   });
 
+  it('draws the dogs guarding the tinderbox a whole CSS pixel to each of theirs on a phone 360 px wide', () => {
+    // The room a dialog box has for its pictures, measured in the built app on a Galaxy S24
+    // (360 px wide, three pixels to a CSS pixel), the narrowest phone the films are made for: so
+    // the three dogs are never drawn at two thirds of a CSS pixel, small and hard to tell apart.
+    const guardsRoom = { width: 214, height: 138 };
+    const guards = prologue
+      .flatMap((shot) => shot.bubbles)
+      .find((bubble) =>
+        bubble.pictures.some(
+          (picture) =>
+            'parts' in picture && picture.parts.some((part) => part.url === filmSheets.growl),
+        ),
+      );
+    expect(guards && pictureScale(guards, guardsRoom, 3)).toBeGreaterThanOrEqual(1);
+  });
+
   it('draws the speaker’s portrait as near its size as whole pixels allow, never taller than the room', () => {
     expect(faceScale(76, 160, 3)).toBe(2);
     expect(faceScale(76, 57, 1)).toBe(1);
