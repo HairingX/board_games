@@ -1068,7 +1068,15 @@ game builds on them, and everything must stay smooth on a phone.
     sign, so no hero, dog or old woman is cut at the frame's edge with one player or four
     (`filmFrame.test.ts` checks every shot), whoever speaks in sight while their box shows, the
     old woman at least one and a half times the stage; a party reacts by its first hero's sign
-    and the others' hops, so no sign covers a face. What a character means is shown in a dialog
+    and the others' hops, so no sign covers a face, and only one figure shows a sign at a time,
+    the one the moment is about, the others reacting by moving. As a blind review of every film
+    found (December 2026), no shot is a wide one of tiny figures: a tile is drawn at least 48 CSS
+    px (`filmFraming.least`), and where all cannot be seen at that the frame keeps the figures
+    whole; nothing comes into sight from nowhere, but is seen coming in; and each thing a story
+    turns on that a child once took for another (the hollow tree, the roof hole, the mill wheel,
+    the bat, the stick, the stairs, the wave, the fallen tree, the slab, the dogs, the
+    tinderbox) is seen close once, filling a quarter of the frame (`keyObjects` in
+    `filmFrame.test.ts`). What a character means is shown in a dialog
     box in the dark under the stage, never over it, one height for the whole film so nothing
     moves as it comes and goes (`--pixel-dialog-height`), with the speaker's portrait and one
     picture, or two with an arrow, the box whole on the screen at least two and a half seconds
@@ -1092,7 +1100,7 @@ game builds on them, and everything must stay smooth on a phone.
     gold dog's end, as the lighter Gnister shows from chapter 4, and as the next chapter's
     teaser; she is sad, and shows why: a house of the town dark and cold, then the tinderbox
     and the house lit and warm (`house-dark.png`, `house-lit.png`, ours from the pack's house);
-    (a "?" from the hero, a hop for joy); who is to fetch it: the first hero as the stage draws them, whoever
+    (a "?" from the hero, a hop for joy); who is to fetch it: the first hero as the stage draws them, facing right, whoever
     plays, and the tinderbox (the hero nods, brave); then the three dogs keeping it in one
     picture (`guarded`): the tinderbox first, in the middle, then the dogs coming round it one
     after another, facing out, each bigger, each with a cross scowl over its head as they guard
@@ -1129,7 +1137,7 @@ game builds on them, and everything must stay smooth on a phone.
     chapter's number in gold and its name in Andika, the pixel screens' typeface, never EB
     Garamond on the dark screens ("Kapitel 1", "Kobberhunden";
     its `name` under `chapters` in `text.ts`, by the chapter's id, its number from `chapters`), fading in and
-    out, with the pack's "Secret4" jingle rising to a
+    out, the pictures and pips there from the first moment so it never opens black, with the pack's "Secret4" jingle rising to a
     sparkle (`sting`), told to screen readers as "Kapitel 1: Kobberhunden". A film the app
     closed on or reloaded in opens again at the start of the shot it was on, without the title
     card (`filmSave.ts`: the film, by the journey's seed, step and scene, and its shot, kept
@@ -1255,7 +1263,7 @@ game builds on them, and everything must stay smooth on a phone.
     on the hero. The hearts are carried from fight to fight through a chapter (the journey's
     `wounds`, shown on the map), so a campfire on the main road (`rest` steps, `restFilm`:
     the heroes and their dog lie down by it at night, deep night's light (`--scene-midnight`),
-    a sleepy sign over each but where it would cover a face, its flames twice their size and shining
+    a sleepy sign over the first, as a film shows one sign at a time, its flames twice their size and shining
     through the dark, the moon over them where the land has sky (`sky` on the land's camp),
     the dog clear of the fire, and wake in the morning in the land's own light, the fire burnt
     low, with every heart, a row of the team's hearts over them filling one by one, as a heart
@@ -1335,8 +1343,9 @@ game builds on them, and everything must stay smooth on a phone.
     sky and never a lamp, drawn over the rocks along the wall so its sky is seen; they see the mill wheel turning (the fight's own wheel, side on
     with its spokes, as the pack's read as a barrel, a waterfall pouring onto it, so it reads
     as a mill and never a ship's wheel), and beside it the silver dog dimmed in the dark, its
-    eyes blinking, and a bat (twice its size, facing us with its wings beating), woken,
-    starts the first fight; a map past bats (`BlueBat`, a fairy's voice) and moles
+    eyes blinking, and two small eyes open in the dark under the roof, and a bat (twice its
+    size, facing us with its wings beating), woken, swoops down from there and starts the first
+    fight; a map past bats (`BlueBat`, a fairy's voice) and moles
     (`Mole`), a fork with a detour past a tougher mole to a chest and the "?" road (below), up
     to the silver hall, where the silver dog (the pack's running dog, `DogOrange`, recoloured
     by us to silver, `drawn/dog-silver.png` and its face, floppy-eared so it is never taken for
@@ -1348,11 +1357,11 @@ game builds on them, and everything must stay smooth on a phone.
     wheel a notch with a clang, the stick glinting (three notches, counted where a shield's
     pieces are, in wood), until the stick flies free and the dog cheers. Its end's film
     (`caveEpilogue`), in the won hall's own light: the hero throws the stick, our own short
-    forked twig with a leaf (`drawn/twig.png`, the fight's picture of it too), which tumbles end
-    over end through the air, so it is never taken for a spear or a pencil, the dog is seen
-    running out for it and trotting back with it in its mouth (`return` over its own `lasts`),
-    a heart over its head; then it barks at the
-    stairs down, their steps going away from us into the dark between stone walls (ours,
+    forked twig (`drawn/twig.png`, the fight's picture of it too), which tumbles end over end
+    through the air high over the dog and off the stage, so it is never taken for a spear or a
+    pencil, the dog turns and dashes off after it and trots back with it in its mouth (`return`
+    over its own `lasts`), seen close, a heart over its head; then it barks at the
+    stairs down, at the hall's left, kept clear of rocks (`clear`), their steps going away from us into the dark between stone walls (ours,
     `drawn/stairs-down.png`, each step narrower and darker, as the pack's stairs seen from
     above read as a statue, and a flat dark opening as a door or a box), where a faint golden glow and two small eyes
     blink deep below, never a glow over the steps, and, in sight with the heroes, shows the gold dog
@@ -1367,7 +1376,7 @@ game builds on them, and everything must stay smooth on a phone.
     stays wagging; at the stairs' foot in the old halls they come out of the dark one after
     another, the head first (the `emerge` act), the hall's wall and pillars in sight with them,
     and the camera closes in as they wonder at it; in great halls of stone a golden glow in an empty dark doorway (the pack's arch over its
-    dark pit, in the back wall, so the gold dog's dimmed shape stands before its dark, never
+    dark pit, in the back wall, so the gold dog's dimmed shape, twice its size, fills it, standing before its dark, never
     behind it), two great eyes blinking in it; a mouse squeaks, seen close first, at its own
     size, so it reads as a mouse, and the first fight begins. The
     lands and who lives there: the old halls (mice, woodlice), the ember cavern (a salamander
@@ -1415,9 +1424,11 @@ game builds on them, and everything must stay smooth on a phone.
     the chapter's `films.back`, `sentBack`, to the step's `back`), the treasure safe, and closes
     the road behind them. The first hero holds the treasure found, a small open chest heaped
     with gold (ours, `drawn/held-chest.png`), under their arm from the film's first moment,
-    through the mishap and back, so it is plainly found and kept. Each mishap is seen as it
+    through the mishap and back, and set down there, twice its size on the ground at the
+    party's left (`chestSetDown`, `carried`'s `until`), glinting as they go on, so it is plainly
+    found and kept. Each mishap is seen as it
     happens: in the forest an old tree on the hill (ours, `drawn/old-tree.png`, the pack's
-    round tree on a long trunk) creaks and shakes, the heroes look up, and as it tips over onto
+    round tree on a long trunk), seen close alone (`onOldTree`), creaks and shakes, the heroes look up, and as it tips over onto
     its side they roll clear down the slope with their dog, over the hill's grassy edge (ours,
     `drawn/bank.png`) (the scene's `roll` act, a sign
     going with whoever rolls), slowly enough to be seen, and lie dizzy in a row below it, in
@@ -1437,7 +1448,7 @@ game builds on them, and everything must stay smooth on a phone.
     slab, one picture on both, `mapSheets`), and what stands at the fork on the map, the flag
     where they beat its monster or the pedlar by his crate; the camera holds it all at once
     (`backAgainAt`): they roll back in from the right, or come up out of the slide's mouth one
-    after another, the head first (`emerge`), the slab sliding across it behind them; dizzy,
+    after another, the head first (`emerge`), the slab sliding across it behind them, seen close (the land's `close`); dizzy,
     they turn and look back at the way shut and shake their heads (`headShake`), never a sign a
     child must read; then they turn to the road on, glad, the others hopping, the treasure
     glinting, and the map follows; no smoke or splash hides them coming back. Nothing bought or earned is lost. A journey saved on
@@ -1886,8 +1897,8 @@ game builds on them, and everything must stay smooth on a phone.
   or `emerge` as its first act) waits where it comes from until it sets out (`arrivals`), so a
   shot's first frame never shows it where it will stand. A sheet with
   fewer walking rows than the pack's four walks through those it has (`walkRows`, as the old
-  woman's two), and what a figure carries wherever it goes (`carried`, as her stick) is drawn
-  just after it, so it hides with it behind what stands in front. One paint
+  woman's two), and what a figure carries wherever it goes (`carried`, as her stick), until it
+  sets it down (`until`), is drawn just after it, so it hides with it behind what stands in front. One paint
   transform grows, mirrors and turns a draw (`paint` in `SceneCanvas.tsx`).
 - A scene may have a camera (`camera`: a first view and moves, a view being the point in the
   middle and how many times enlarged, eased in and out, or a cut), so a film shows close-ups;

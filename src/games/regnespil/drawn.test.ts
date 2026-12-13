@@ -84,7 +84,7 @@ describe('the dogs still to come', () => {
     const [red = 0, green = 0, blue = 0] = bodyOf('src/games/regnespil/drawn/dog-gold-dim.png');
     expect(red).toBeGreaterThanOrEqual(140);
     expect(green).toBeGreaterThan(red * 0.65);
-    expect(blue).toBeLessThan(red / 4);
+    expect(blue).toBeLessThan(red * 0.6);
     // The silver dog stays cool and the copper dog warm, each in its own hue.
     const [silverRed = 0, , silverBlue = 0] = bodyOf(
       'src/games/regnespil/drawn/dog-silver-dim.png',

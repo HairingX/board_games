@@ -1762,7 +1762,7 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .rs-title > * {
+  .rs-title > p {
     animation: rs-title-show var(--title-time) ease-in-out both;
   }
 
@@ -1779,8 +1779,9 @@
   }
 }
 
-/* Its pictures and words come up out of the dark, and the whole card, dark and all, fades away
-   over the film's first shot at its end, so no dark moment lies between them. */
+/* Its pictures are there from its first moment, so it never opens on a black frame, and its
+   words come up out of the dark; the whole card, dark and all, fades away over the film's first
+   shot at its end, so no dark moment lies between them. */
 @keyframes rs-title-show {
   0% {
     opacity: 0;
