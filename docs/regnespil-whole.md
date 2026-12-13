@@ -303,8 +303,10 @@ only gems carry the colour grammar. Each picture has one meaning: the guard char
    with the hand, dots and sniff at once; the stage never drops to 1× on an installed phone.
 6. **Only what can be done now moves.** On the map only the open roads' ends hop; gems, locks and
    lamps are still pictures with a rare glint, still with reduced motion.
-7. **The map**: the party walks in single file, each pet right behind its hero, the copper dog at
-   the leader's side; the team plate in the map scene's top left corner, as in the fight, and
+7. **The map**: the party walks as a band along the road, two heroes to a row, each row a little
+   aside, each pet at its own hero's feet and the copper dog last (December 2026, as a blind
+   review found the single file a heap at the pin with four players, and the meeting's close-up
+   a column of nine; to be confirmed by the owner); the team plate in the map scene's top left corner, as in the fight, and
    the bag of money in its top right (moved from the top bar, as the owner approved, December
    2026); the top bar keeps the way back, the pips, the boss's portrait, "?" and the sound.
 8. **The shop**: three shelves, each a picture first (weapons, pets, gear), each tab at least
