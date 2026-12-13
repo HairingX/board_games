@@ -2662,6 +2662,20 @@
   --picture-side: var(--picture-side-3);
 }
 
+/*
+ * In a low chooser, as a Galaxy S24's browser leaves it, the strip of where the one taken goes
+ * is a little smaller and the rows a little closer under it, so three fit whole.
+ */
+@container choose (height < 600px) {
+  .rs-choose-into {
+    --into-side: 56px;
+  }
+
+  .rs-choices {
+    padding-top: var(--space-1);
+  }
+}
+
 @container choose (min-height: 600px) {
   .rs-choose:not([data-compact='true']) > * {
     --story-scale: 4;
@@ -2837,12 +2851,17 @@
   display: inline;
 }
 
-/* Rows of crystals already in the belt: the picture and its story, the name under them alone. */
+/*
+ * Rows of crystals already in the belt: the picture and its story, the name under them alone;
+ * and any rows that would not all fit with their lines (`data-terse`), so none is cut through
+ * its words at the foot.
+ */
 .rs-choose[data-compact='true'] .rs-choice {
   padding-block: var(--space-1);
 }
 
-.rs-choose[data-compact='true'] .rs-choice-line {
+.rs-choose[data-compact='true'] .rs-choice-line,
+.rs-choices[data-terse='true'] .rs-choice-line {
   display: none;
 }
 
@@ -2870,6 +2889,8 @@
   gap: var(--space-3);
   align-items: center;
   text-align: center;
+  /* Its height, as the screen leaves it, says whether what was done is drawn closer (`end`). */
+  container: end / size;
 }
 
 .rs-end-scroll {
@@ -3064,6 +3085,35 @@
   from {
     opacity: 0;
     translate: -150% 0;
+  }
+}
+
+/*
+ * On a low panel, as a Galaxy S24's browser leaves it, what was done closes up, so the treasure
+ * taken home is whole over the ways on, never under the fade: the dog won a little smaller,
+ * twice its portrait's 38 pixels, its heart twice its own, the title a step smaller and the parts
+ * closer together.
+ */
+@container end (height < 640px) {
+  .rs-end-body,
+  .rs-end-more {
+    gap: var(--space-2);
+  }
+
+  .rs-end-scene .rs-end-friend {
+    width: var(--pixel-end-friend-low);
+    height: var(--pixel-end-friend-low);
+  }
+
+  .rs-end-scene .rs-end-heart {
+    top: -8px;
+    right: -10px;
+    width: 28px;
+    height: 24px;
+  }
+
+  .rs-end-title {
+    font-size: 1.5rem;
   }
 }
 
@@ -3295,16 +3345,16 @@ button.rs-shopper[aria-checked='true'] {
 
 /*
  * The rule book's page fades at its foot through a picture as any list does, so the next card
- * shows as coming; where a line of words would be cut or faded, it is cut under the last whole
- * part above it instead (`--cut`, `useWholeCut`), and what lies under it comes into sight whole
- * as the page scrolls; a picture reaching past the foot fades away from just inside its band's
- * top all the way to the foot (`--cut-fade`), never an empty strip or a hard slice.
+ * shows as coming, its pictures plain down to the fade, never dimmed from its band's top into a
+ * smudge; where a line of words would be cut or faded, it is cut under the last whole part above
+ * it instead (`--cut`, `useWholeCut`), and what lies under it comes into sight whole as the page
+ * scrolls.
  */
 .rs-book-page[data-more='true'] {
   mask-image: linear-gradient(
     to bottom,
     var(--pixel-ink) var(--cut, calc(100% - var(--pixel-more-fade))),
-    transparent calc(var(--cut, 100%) + var(--cut-fade, var(--pixel-cut-fade)))
+    transparent calc(var(--cut, 100%) + var(--pixel-cut-fade))
   );
 }
 

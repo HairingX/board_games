@@ -9,7 +9,7 @@ import {
 } from 'react';
 import { useMessages } from '../../i18n/I18n';
 import { sound as defaultSound, type SoundEngine } from '../../lib/sound/engine';
-import { useMoreBelow } from '../../ui/useMoreBelow';
+import { useMoreBelow, watchBox } from '../../ui/useMoreBelow';
 import { Hand } from './Hand';
 import { PixelIcon } from './PixelIcon';
 import { storyScale } from './Shows';
@@ -110,6 +110,17 @@ export function wholeSide(
 /** The scales a story is drawn at, as the chooser's room allows (`--story-scale`). */
 export const storyScales = [3, 4, 5] as const;
 
+/**
+ * Whether a list's rows, as laid out, reach past what it shows: measured from where its last row
+ * is laid out, never where it is drawn while it rises, which reaches lower for a moment.
+ */
+function overflows(rows: HTMLElement): boolean {
+  const last = rows.lastElementChild as HTMLElement | null;
+  if (last === null) return false;
+  const reach = last.offsetTop + last.offsetHeight - rows.offsetTop;
+  return reach > rows.clientHeight + 1;
+}
+
 /** How long the one chosen is shown, before the game goes on, in seconds. */
 export const chosenFor = 1.4;
 
@@ -170,6 +181,20 @@ export function ChooseOne<Id extends string>({
   const pictures = useRef<(HTMLImageElement | null)[]>([]);
   const [list, setList] = useState<HTMLUListElement | null>(null);
   const more = useMoreBelow(list);
+  /**
+   * Whether the rows leave out their line, as with it they would not all fit, so a row is never
+   * cut through its words at the foot (a chapter's take-home on a Galaxy S24, under its strip of
+   * where the one taken goes): once left out, kept so, as the rows then fit.
+   */
+  const [terse, setTerse] = useState(false);
+  useLayoutEffect(() => {
+    if (list === null || compact) return;
+    const check = () => {
+      if (overflows(list)) setTerse(true);
+    };
+    check();
+    return watchBox(list, check);
+  }, [list, compact]);
   /** The pictures flying from where they hovered to their rows, measured as it is laid out. */
   const [flights, setFlights] = useState<readonly Flight[]>([]);
   const [glide, setGlide] = useState<Glide>();
@@ -269,6 +294,7 @@ export function ChooseOne<Id extends string>({
           data-more={more}
           data-picked={picked !== undefined}
           data-rows={choices.length}
+          data-terse={terse}
         >
           {choices.map((choice, index) => (
             <li

@@ -78,7 +78,7 @@ describe('the rule book', () => {
     expect(within(book).queryByRole('button', { name: 'Tekst i spillet' })).toBeNull();
   });
 
-  it('fades a picture reaching past the foot away to the foot, never an empty strip of it', () => {
+  it('shows a picture reaching past the foot plain down to the foot’s fade, never a smudge', () => {
     vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockImplementation(() => 300);
     vi.spyOn(HTMLElement.prototype, 'scrollHeight', 'get').mockImplementation(() => 500);
     vi.spyOn(HTMLElement.prototype, 'scrollTop', 'get').mockImplementation(() => 0);
@@ -91,12 +91,13 @@ describe('the rule book', () => {
     render(<Bar book={{ reach: everywhere }} />);
     fireEvent.click(screen.getByRole('button', { name: 'Sådan spiller I' }));
     const page = screen.getByRole('tabpanel');
-    expect(page.style.getPropertyValue('--cut')).toBe('250px');
-    expect(page.style.getPropertyValue('--cut-fade')).toBe('50px');
+    // No cut: the page's foot fades as any list's does, the band plain above the fade, where it
+    // once faded from its top into a dark smudge on a Galaxy S24.
+    expect(page).toHaveAttribute('data-more', 'true');
+    expect(page.style.getPropertyValue('--cut')).toBe('');
     const css = readFileSync('src/games/regnespil/regnespil.css', 'utf8');
-    expect(css).toContain(
-      'transparent calc(var(--cut, 100%) + var(--cut-fade, var(--pixel-cut-fade)))',
-    );
+    expect(css).not.toContain('--cut-fade');
+    expect(css).toContain('var(--pixel-ink) var(--cut, calc(100% - var(--pixel-more-fade)))');
   });
 
   it('fades the page’s foot with an arrow while more cards lie below, never a card cut to a strip', () => {
@@ -116,7 +117,6 @@ describe('the rule book', () => {
     const page = screen.getByRole('tabpanel');
     expect(page).toHaveAttribute('data-more', 'true');
     expect(page.style.getPropertyValue('--cut')).toBe('290px');
-    expect(page.style.getPropertyValue('--cut-fade')).toBe('');
     expect(page.parentElement?.querySelector('.rs-more')).toBeInTheDocument();
     top = 200;
     fireEvent.scroll(page);

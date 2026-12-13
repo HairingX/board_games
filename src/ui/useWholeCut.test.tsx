@@ -24,7 +24,6 @@ function Page({
   picture = '215 270',
   line = '280 320',
   tall = 'normal',
-  pad = '0',
 }) {
   const [box, setBox] = useState<HTMLDivElement | null>(null);
   const cut = useWholeCut(box, parts);
@@ -32,11 +31,7 @@ function Page({
     <div
       ref={setBox}
       data-testid="page"
-      data-cut={
-        cut === undefined
-          ? 'none'
-          : `${String(cut.at)}${cut.through === undefined ? '' : `+${String(cut.through)}`}`
-      }
+      data-cut={cut === undefined ? 'none' : String(cut.at)}
       style={{ '--fade': '28px' } as CSSProperties}
     >
       <ul>
@@ -46,7 +41,7 @@ function Page({
           <p data-at="140 180">Bo</p>
         </li>
         <li data-at={second}>
-          <figure data-at={picture} style={{ paddingTop: pad }} />
+          <figure data-at={picture} />
           <p data-at={line} style={{ lineHeight: tall }}>
             Mor
           </p>
@@ -78,13 +73,13 @@ describe('useWholeCut', () => {
     expect(screen.getByTestId('page')).toHaveAttribute('data-cut', 'none');
   });
 
-  it('shows the next card coming, its picture fading away to the foot, never a strip', () => {
-    // The second card's picture reaches past the foot, its words below: it fades from its top all
-    // the way to the foot (215 to 250), so the card shows as coming, never an empty strip of its
-    // band, a hard slice through a face, nor hidden whole over a dark gap under the first.
+  it('shows the next card coming, its picture plain down to the foot’s fade, never a smudge', () => {
+    // The second card's picture reaches past the foot, its words below: nothing is cut, and the
+    // foot fades as any list's does, the picture plain above it, never dimmed from its top into
+    // a dark smudge, nor hidden whole over a dark gap under the first card.
     laidOut({ sight: 250, rows: 340, top: 0 });
     render(<Page />);
-    expect(screen.getByTestId('page')).toHaveAttribute('data-cut', '215+35');
+    expect(screen.getByTestId('page')).toHaveAttribute('data-cut', 'none');
   });
 
   it('cuts nowhere while the next card begins below the foot, past the fade', () => {
@@ -98,12 +93,6 @@ describe('useWholeCut', () => {
     render(<Page />);
     // The picture from 215 to 270, the fade from 247: whole, never faded through its foot.
     expect(screen.getByTestId('page')).toHaveAttribute('data-cut', '270');
-  });
-
-  it('fades from inside a picture’s band by its padding, its edge showing whole', () => {
-    laidOut({ sight: 250, rows: 340, top: 0 });
-    render(<Page pad="4px" />);
-    expect(screen.getByTestId('page')).toHaveAttribute('data-cut', '219+31');
   });
 
   it('cuts under the last whole part above a line of words reaching into the fade', () => {
