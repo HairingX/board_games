@@ -3558,7 +3558,11 @@ export const goldEpilogue: readonly Shot[] = [
           { at: at + 1.4, to: onFarTinderbox },
           {
             at: at + 3.9,
-            to: framed([...cast, dog, { ...dog, x: dog.x + goldLeads }], [farDoorBox]),
+            // The lanterns kept whole too, flames and all, never cut at the frame's edge.
+            to: framed(
+              [...cast, dog, { ...dog, x: dog.x + goldLeads }],
+              [nearLampsBox, farDoorBox],
+            ),
           },
         ]),
         { things: withFarDoor, without: farLampBox },

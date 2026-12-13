@@ -956,6 +956,32 @@ describe('the films', () => {
     }
   });
 
+  it('keep the gold hall’s lanterns whole, flames and all, as the dog leads the way', () => {
+    for (const party of [['Knight'], ['Knight', 'Samurai', 'Monkey', 'NinjaGreen']] as const) {
+      const scene = (goldEpilogue[1] as Shot).scene(100, party);
+      const view = scene.camera?.moves?.at(-1)?.to;
+      const seen = view?.seen ?? { width: 0, height: 0 };
+      const left = (view?.x ?? 0) - seen.width / 2;
+      const top = (view?.y ?? 0) - seen.height / 2;
+      const lamps = [
+        ...scene.things.filter((thing) => thing.sheet === 'lantern'),
+        ...(scene.effects ?? []).filter((effect) => effect.sheet === 'fire'),
+      ].map((one) => ({
+        x: one.x,
+        y: one.y,
+        width: 'cut' in one ? one.cut.width : one.width,
+        height: 'cut' in one ? one.cut.height : one.height,
+      }));
+      expect(lamps.length).toBeGreaterThanOrEqual(4);
+      for (const lamp of lamps) {
+        expect(lamp.x).toBeGreaterThanOrEqual(left);
+        expect(lamp.y).toBeGreaterThanOrEqual(top);
+        expect(lamp.x + lamp.width).toBeLessThanOrEqual(left + seen.width);
+        expect(lamp.y + lamp.height).toBeLessThanOrEqual(top + seen.height);
+      }
+    }
+  });
+
   it('show the tinderbox whole in the far doorway, small, its flame on top', () => {
     const shot = goldEpilogue[1] as Shot;
     const scene = shot.scene(100, ['Knight']);
