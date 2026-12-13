@@ -243,6 +243,8 @@
   /* A step on the map bouncing under its arrow, and treasures rising from a chest. */
   --duration-beckon: 900ms;
   --duration-rise: 500ms;
+  /* What can be chosen hopping in turn, one after another, until one is picked. */
+  --duration-invite: 2400ms;
   /* Gnister: the fuse's flame flickering, and each of the game's sparks flying into the jar. */
   --duration-flicker: 300ms;
   --duration-spark-fly: 700ms;

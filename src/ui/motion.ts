@@ -200,7 +200,7 @@ export const motionTokens = {
    * all out, before the chooser comes; and how long the chest or rock then glides to its place
    * by the heading while every choice flies down into its row.
    */
-  chest: { rise: 0.5, apart: 0.35, hover: 0.7, fly: 0.7 },
+  chest: { rise: 0.5, apart: 0.35, hover: 0.35, fly: 0.7 },
   /**
    * Regnespil's films with words on: a shot lasts at least as long as its line takes to read,
    * `base` seconds and `word` seconds a word, about what a reader of eight manages; and how tall

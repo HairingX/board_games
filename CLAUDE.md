@@ -1114,26 +1114,32 @@ game builds on them, and everything must stay smooth on a phone.
     standing on a patch of the land's ground (`ground` in `lands.ts`), as the crystal rock does:
     until it is tapped it has the whole screen, large and bouncing, never over an empty panel;
     tapped, it springs open with a jingle where it stands, large, and its treasures rise out of
-    it one after another and hover over it (`motionTokens.chest`, `risingSeconds` in
+    it one after another and hover over it only a moment (`motionTokens.chest`, `risingSeconds` in
     `Chest.tsx`); only then does the chest glide, shrinking, to its place beside the chooser's
     heading while the treasures fly down into their rows (`risen` on `ChooseOne`, measured from
     where each was seen), each row coming as its picture lands, so a child sees what came out of
     it, never a jump to a corner, and nothing flies over the heading or a row's words; with
     reduced motion it opens straight to the choice; the crystal rock alike, cracked open for
-    good once it is struck (our own `drawn/crystal-rock-cracked.png`); it offers the treasures the heroes do not have, the same from the
+    good once it is struck (our own `drawn/crystal-rock-cracked.png`: the grey stone split in two halves leaning apart, its crystals gone, so it reads as a rock broken open, never ice or water); it offers the treasures the heroes do not have, the same from the
     journey's seed, on the game's one chooser (`ChooseOne.tsx`, which the crystal rock and the
     chapter's take-home are to use too, `docs/regnespil-whole.md` F9): the chooser's hero's face
     over a column of full-width rows, each told first in pictures for a child who cannot read:
     the pack's icon large (about 60 px, at a whole number of the phone's pixels to each of
     its own, `wholeSide`), at the row's side, what it does as pictures (with the chooser's own
     weapon as it lies on the counter: the power ring two ticks, an arrow and the weapon with a
-    bolt; the guard charm a monster, an arrow, the golden bubble the fight shows, a heart and a
-    tick; the red crystal one heart, an arrow and a heart +2; the purple crystal the warded
-    monster ahead, its face and its ward, and its pieces as the fight shows them over its life,
-    three, an arrow, two, in the ward's colour, never a number, `wardedAhead` in `journey.ts`) under its name
+    bolt; the guard charm a cross monster, an arrow, and the chooser's own hero's face in the
+    golden bubble the fight shows, the white star at its side where the blow bounces off, then
+    a heart and a tick; the red crystal one heart, an arrow and a heart +2; the purple crystal
+    the warded monster ahead, its face, then its ward as the fight draws it, an arrow, and the
+    ward with a piece fewer (`lessened` in `wards.ts`: the dome cracked, the wheel turned a
+    notch, a lantern lit), never a number nor bars, `wardedAhead` in `journey.ts`) under its name
     and what it does in words for the grown-ups, so a long row of pictures never squeezes
-    them; the rows not picked a little quieter, still plainly there (three rows fit a 360 × 668
-    phone in the browser and a 375 × 667 installed; on a lower phone the rows scroll inside the
+    them; each row with the bevel of the pack's chunky buttons, and until one is picked their
+    pictures hop in turn (`--duration-invite`), as whatever can be tapped shows itself; the
+    first time a child meets a chest or a rock, the hand that pointed at it then goes slowly up
+    and down over the rows until one is picked (`hand` on `ChooseOne`); the rows not picked a
+    little quieter, still plainly there (three rows fit a 360 × 668 phone in the browser, the
+    purple crystal's three lines too, and a 375 × 667 installed; on a lower phone the rows scroll inside the
     panel, their foot fading with an arrowhead pointing down while more lies below, the arrow in
     a strip of its own under the last row (`--pixel-more-room`), never over a picture, and "Tag …"
     stays at its foot, on the chest, the crystal rock and the chapter's end alike); one is picked,

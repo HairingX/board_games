@@ -2317,7 +2317,8 @@
   align-items: start;
   width: 100%;
   min-height: var(--touch-lg);
-  padding: var(--space-2) var(--space-3);
+  /* Close above and below, so three rows, one with three lines, fit a Galaxy S24's browser. */
+  padding: var(--space-1) var(--space-3);
   font-size: var(--pixel-text-label);
   line-height: 1.25;
   color: var(--pixel-text);
@@ -2326,9 +2327,42 @@
   background: var(--pixel-plate);
   border: 3px solid var(--pixel-ink);
   border-radius: var(--radius-sm);
+  /* Plainly there to be tapped, with the bevel of the pack's chunky buttons. */
+  box-shadow:
+    inset 0 -4px 0 var(--pixel-shade),
+    inset 0 3px 0 var(--pixel-shine);
   transition:
     opacity var(--duration-press) ease,
     transform var(--duration-press) var(--ease-spring);
+}
+
+/*
+ * Until one is picked, each row's picture hops in turn, as whatever can be tapped shows itself.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  .rs-choices[data-picked='false'] .rs-choice-picture {
+    animation: rs-invite var(--duration-invite) ease-in-out
+      calc(var(--index) * var(--duration-invite) / 3) infinite;
+  }
+
+  .rs-choose[data-rising='true'] .rs-choices[data-picked='false'] .rs-choice-picture {
+    animation:
+      rs-landed 1ms var(--chest-fly) backwards,
+      rs-invite var(--duration-invite) ease-in-out
+        calc(var(--chest-fly) + var(--index) * var(--duration-invite) / 3) infinite;
+  }
+}
+
+@keyframes rs-invite {
+  0%,
+  16%,
+  100% {
+    translate: 0 0;
+  }
+
+  8% {
+    translate: 0 -6px;
+  }
 }
 
 .rs-choice:active:not(:disabled) {
@@ -2395,32 +2429,40 @@
   --pixel-icon-cell: 4px;
 }
 
-/* A ward's pieces, as the fight shows them over a monster's life, in the ward's colour. */
+/* A monster's ward, as the fight draws it, before and with a piece fewer. */
 .rs-shows-ward {
   display: flex;
   gap: 2px;
   align-items: center;
 }
 
-.rs-shows-pieces {
-  display: flex;
-  gap: 2px;
-  padding: 2px;
-  background: var(--pixel-ink);
-  border-radius: 2px;
+/*
+ * The chooser's own hero inside the golden bubble, and the white star at its side where the
+ * monster's blow meets it and bounces off, as the fight shows the charm.
+ */
+.rs-shows-guarded {
+  display: grid;
+  place-items: center;
+  margin-left: var(--space-2);
 }
 
-.rs-shows-pieces > span {
-  width: 8px;
-  height: 16px;
-  background: var(--piece);
-  border-radius: 1px;
-  box-shadow: inset 0 -2px 0 var(--pixel-shade);
+.rs-shows-guarded > * {
+  grid-area: 1 / 1;
 }
 
-.rs-shows-pieces > span[data-left='false'] {
-  background: transparent;
-  box-shadow: none;
+.rs-choice-shows .rs-shows-guarded > img {
+  height: 44px;
+}
+
+.rs-choice-shows .rs-shows-guarded > img:first-of-type {
+  width: 28px;
+  height: 28px;
+}
+
+.rs-shows-guarded > .rs-art {
+  z-index: 1;
+  justify-self: start;
+  translate: calc(-1 * var(--space-3)) 0;
 }
 
 .rs-choice-shows .rs-purse-coin {
@@ -3210,6 +3252,35 @@ button.rs-shopper[aria-checked='true'] {
   margin-left: calc(var(--hand-px) * -5.5);
   transform-origin: calc(var(--hand-px) * 5.5) 0;
   scale: calc(1 / var(--zoom, 1));
+}
+
+/*
+ * The first time a child chooses, at the rows' right, its fingertip going slowly up and down
+ * over them all until one is picked, so it shows where to tap, not what; still by the middle
+ * row, with motion reduced.
+ */
+.rs-choose-hand {
+  top: 40%;
+  right: var(--space-2);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .rs-choose-hand {
+    animation:
+      rs-hand-in var(--duration-press) ease-out var(--duration-hand-wait) both,
+      rs-hand-rows var(--duration-hand-sweep) ease-in-out var(--duration-hand-wait) infinite;
+  }
+}
+
+@keyframes rs-hand-rows {
+  0%,
+  100% {
+    top: 8%;
+  }
+
+  50% {
+    top: calc(92% - var(--hand-px) * 15);
+  }
 }
 
 /* Under the chest, pointing up at it, tapping. */

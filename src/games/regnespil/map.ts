@@ -71,8 +71,8 @@ const at = (sheet: string, part: Cut, x: number, y: number): Thing => ({ sheet, 
 export const crystalArt = {
   rock: { picture: crystalRock, size: 32 },
   /**
-   * Cracked open, our own: the stone split in two, its crystals broken to stumps and shards on
-   * the ground, so it stays plain that what was in it came out.
+   * Cracked open, our own: the grey stone split in two halves leaning apart, its crystals gone,
+   * so it stays plain that what was in it came out, and never reads as ice or water.
    */
   cracked: { picture: crystalRockCracked, size: 32 },
   mark: { picture: crystalMark, size: 16 },
