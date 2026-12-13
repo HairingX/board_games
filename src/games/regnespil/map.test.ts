@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { drawScene, viewAt, viewCorner, wholeStage } from '../../lib/scene/scene';
+import { drawScene, viewAt, wholeStage } from '../../lib/scene/scene';
 import { motionTokens } from '../../ui/motion';
 import { petWidth, type Pet } from './pets';
 import { isPeaceful, isTough, startJourney, walkTo, type Journey, type Step } from './journey';
@@ -10,7 +10,10 @@ import {
   heroesAt,
   mapScene,
   mapSheets,
+  mapShadow,
   markOver,
+  meetingCamera,
+  partyBox,
   partyFile,
   roads,
   walkSeconds,
@@ -129,27 +132,84 @@ describe('the map', () => {
         ],
         [7.3, 8.5],
       ],
-      [
-        'Monkey',
-        'right',
-        [
-          ['alert', 7.4],
-          ['alert', 8.6],
-        ],
-        [7.4, 8.6],
-      ],
     ]);
-    // The camera closes in from the whole map, twice enlarged about the point between the
-    // leading hero and the monster, which stays where it was.
-    const step = steps.blomster ?? { x: 0, y: 0 };
-    const lead = heroesAt(step);
-    const point = { x: (lead.x + step.x) / 2 + 8, y: (lead.y + step.y) / 2 + 8 };
+    // One "!" for the party, over the leader; the one behind only hops with them.
+    const monkey = scene.figures.find((figure) => figure.sheet === 'Monkey');
+    expect(monkey?.signs).toBeUndefined();
+    expect(
+      monkey?.acts?.filter((act) => act.kind === 'cheer').map((act) => tenths(act.at)),
+    ).toEqual([7.4, 8.6]);
+    // The camera closes in from the whole map, twice enlarged on the box round the party and
+    // the monster, in the middle of the map, or as near as the map's foot lets it be.
+    const step = steps.blomster as Step;
+    const box = partyBox(step, partyFile(2));
     expect(viewAt(scene, 7)).toEqual(wholeStage(scene));
     const close = viewAt(scene, 7 + motionTokens.meet.closing);
     expect(close.zoom).toBe(motionTokens.meet.zoom);
-    const corner = viewCorner(scene, close);
-    expect(corner.x + point.x / close.zoom).toBeCloseTo(point.x);
-    expect(corner.y + point.y / close.zoom).toBeCloseTo(point.y);
+    expect(close.x).toBeCloseTo(box.x + box.width / 2);
+    const height = mapRows * 16;
+    expect(close.y).toBeCloseTo(
+      Math.min(box.y + box.height / 2, height - height / (2 * close.zoom)),
+    );
+    expect(box.y + box.height / 2).toBeGreaterThan(height - height / (2 * close.zoom));
+  });
+
+  it('frames all four heroes, their pets, the dog and the monster in what is in sight', () => {
+    const walk = { to: 'blomster', at: 5, lasts: 1 };
+    const party = ['Knight', 'Monkey', 'Samurai', 'NinjaRed'] as const;
+    const pets: readonly Pet[] = ['hamster', 'dino', 'panda', 'hest'];
+    const step = steps.blomster as Step;
+    const box = partyBox(step, partyFile(4, pets));
+    // Every one of them within the box: the last hero's pet at the foot, the "!" at the top.
+    const scene = mapScene(atFork, [...party], walk, undefined, pets, { at: 7 });
+    for (const figure of scene.figures.slice(-9)) {
+      expect(figure.x).toBeGreaterThanOrEqual(box.x);
+      expect(figure.y + 16).toBeLessThanOrEqual(box.y + box.height);
+    }
+    expect(box.y).toBeLessThanOrEqual(heroesAt(step).y - 16);
+    // A low window on the map, scrolled so the party is at its foot, on a phone of three of
+    // its pixels to the map's: the party drawn whole in it, at whole pixels of the phone.
+    const sight = { top: box.y - 20, height: 120, pixel: 3 };
+    const seen = mapScene(atFork, [...party], walk, undefined, pets, { at: 7, sight });
+    const view = viewAt(seen, 7 + motionTokens.meet.closing);
+    expect(view.zoom).toBeLessThan(motionTokens.meet.zoom);
+    expect((view.zoom * sight.pixel) % 1).toBeCloseTo(0);
+    const width = 160;
+    const height = mapRows * 16;
+    // Where a point of the map is drawn on the map's canvas, before it is scrolled.
+    const drawn = (y: number) => (y - view.y) * view.zoom + height / 2;
+    expect(drawn(box.y)).toBeGreaterThanOrEqual(sight.top);
+    expect(drawn(box.y + box.height)).toBeLessThanOrEqual(sight.top + sight.height);
+    const across = (x: number) => (x - view.x) * view.zoom + width / 2;
+    expect(across(box.x)).toBeGreaterThanOrEqual(0);
+    expect(across(box.x + box.width)).toBeLessThanOrEqual(width);
+    // In the middle of what is in sight, as nothing past the map's edge would come into it.
+    expect((drawn(box.y) + drawn(box.y + box.height)) / 2).toBeCloseTo(
+      sight.top + sight.height / 2,
+    );
+  });
+
+  it('never brings the map’s edge into sight, and holds a step with no monster as small', () => {
+    // At the map's top, the view stays on the map, even with the party drawn off the middle.
+    const camera = meetingCamera({ x: 0, y: 0, width: 20, height: 20 }, 1, 10, {
+      top: 0,
+      height: 200,
+      pixel: 2,
+    });
+    const to = camera.moves?.[0]?.to;
+    expect(to?.zoom).toBe(motionTokens.meet.zoom);
+    expect(to?.x).toBe(160 / 4);
+    expect(to?.y).toBeCloseTo((mapRows * 16) / 2 / 2);
+    const chest = Object.values(copperChapter.steps).find((one) => one.kind === 'chest') as Step;
+    expect(partyBox(chest, partyFile(1)).width).toBeGreaterThan(16);
+  });
+
+  it('puts a shadow under every one on the map, darker than in a fight', () => {
+    const scene = mapScene(atFork, ['Knight'], undefined, undefined, ['hamster']);
+    const party = scene.figures.slice(-3);
+    expect(party.map((figure) => figure.shadow)).toEqual([mapShadow, mapShadow, mapShadow]);
+    expect(scene.figures.find((figure) => figure.sheet === 'slime')?.shadow).toBe(mapShadow);
+    expect(mapShadow.opacity).toBeGreaterThan(0.3);
   });
 
   it('walks each player’s pet right behind their own hero, those with none alone', () => {

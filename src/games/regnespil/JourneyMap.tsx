@@ -16,7 +16,6 @@ import { shopPicture } from './art';
 import { heroFaces, type Hero } from './heroes';
 import type { Pet } from './pets';
 import { fullHealth, healthOf } from './battle';
-import { forestSheets } from './forest';
 import { lands } from './lands';
 import { TeamPlate } from './TeamPlate';
 import {
@@ -36,13 +35,14 @@ import { BarEnd, type Book, type Now } from './RuleBook';
 import { image } from './rules';
 import {
   bracing,
-  crystalCuts,
+  crystalArt,
   heroesAt,
   mapScene,
   mapSheets,
   markOver,
   walkSeconds,
   type Meeting,
+  type Sight,
   type Walk,
 } from './map';
 import { monsters } from './monsters';
@@ -167,6 +167,22 @@ export function JourneyMap({
   }, [walk]);
 
   /**
+   * The part of the map in sight as it is scrolled, for the camera at a meeting to keep the
+   * whole party in it; none while the map is not laid out.
+   */
+  const sightOf = (): { sight?: Sight } => {
+    if (!scroller || !stage || frame === undefined || scroller.clientHeight === 0) return {};
+    const below = scroller.getBoundingClientRect().top - stage.getBoundingClientRect().top;
+    return {
+      sight: {
+        top: below / frame.pixel,
+        height: scroller.clientHeight / frame.pixel,
+        pixel: frame.pixel * window.devicePixelRatio,
+      },
+    };
+  };
+
+  /**
    * The heroes come to where they walked: to a monster, they meet it a moment first, so its
    * fight never just cuts in, the monster hopping up cross with its voice and the heroes bracing;
    * anywhere else, it begins at once.
@@ -177,7 +193,7 @@ export function JourneyMap({
       onGo(to);
       return;
     }
-    setMeeting({ at: now() });
+    setMeeting({ at: now(), ...sightOf() });
     // The monster growls as it hops up cross, each time, and a hero cries out as they brace.
     for (const after of [0, motionTokens.meet.again]) {
       sound.babble(monsters[step.foe].voice, 2, undefined, after);
@@ -276,13 +292,10 @@ export function JourneyMap({
           aria-hidden="true"
           style={{ left: px(mark.x + 6), top: px(mark.y - 12) }}
         >
-          <span
-            style={{
-              width: px(crystalCuts.mark.width),
-              height: px(crystalCuts.mark.height),
-              backgroundImage: `url("${forestSheets.nature}")`,
-              backgroundPosition: `${px(-crystalCuts.mark.x)} ${px(-crystalCuts.mark.y)}`,
-            }}
+          <img
+            src={crystalArt.mark.picture}
+            alt=""
+            style={{ width: px(crystalArt.mark.size), height: px(crystalArt.mark.size) }}
           />
         </span>
       ))}

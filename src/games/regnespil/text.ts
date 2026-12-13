@@ -653,7 +653,9 @@ const da = {
     found: 'Skattene I fandt',
     /** Taking one treasure found into the next chapter. */
     takeHome: 'Tag én skat med videre',
-    take: (name: string) => `Tag ${name} med`,
+    // As short as the chest's, so it keeps to one line on the narrowest phone; the heading says
+    // it goes along.
+    take: (name: string) => `Tag ${name}`,
     took: (name: string) => `I tager ${name} med`,
     carried: 'Med i næste kapitel',
     onward: (chapter: number) => `Videre til kapitel ${formatNumber('da', chapter)}`,
@@ -1642,7 +1644,7 @@ export const text: Translations<typeof da> = {
       title: (chapter) => `Chapter ${formatNumber('en', chapter)} is done!`,
       found: 'The treasures you found',
       takeHome: 'Take one treasure along',
-      take: (name) => `Take the ${name.toLowerCase()} along`,
+      take: (name) => `Take the ${name.toLowerCase()}`,
       took: (name) => `You take the ${name.toLowerCase()} along`,
       carried: 'Along into the next chapter',
       onward: (chapter) => `On to chapter ${formatNumber('en', chapter)}`,

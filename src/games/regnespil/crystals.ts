@@ -1,7 +1,7 @@
-import gemRed from '../../../assets/ninja-adventure/Items/Resource/GemRed.png';
-import gemYellow from '../../../assets/ninja-adventure/Items/Resource/GemYellow.png';
-import gemGreen from '../../../assets/ninja-adventure/Items/Resource/GemGreen.png';
-import gemPurple from '../../../assets/ninja-adventure/Items/Resource/GemPurple.png';
+import gemRed from './drawn/gem-red.png';
+import gemYellow from './drawn/gem-yellow.png';
+import gemGreen from './drawn/gem-green.png';
+import gemPurple from './drawn/gem-purple.png';
 import { shuffle, type Random } from '../../lib/random';
 
 /*
@@ -23,9 +23,8 @@ export function isCrystal(value: unknown): value is Crystal {
 }
 
 /**
- * The pack's four gems, one family of help each, as principle A1 has it: red the hearts,
- * yellow the strokes, green the friend dog, purple the monster's ward. Only gems carry these
- * colours.
+ * The four gems, one family of help each, as principle A1 has it: red the hearts, yellow the
+ * strokes, green the friend dog, purple the monster's ward. Only gems carry these colours.
  */
 export type Gem = 'red' | 'yellow' | 'green' | 'purple';
 
@@ -37,10 +36,14 @@ export const gemOf: Readonly<Record<Crystal, Gem>> = {
   breaker: 'purple',
 };
 
-/** Each gem's picture, the pack's, and its size in pixels, as the pack draws them. */
+/**
+ * Each gem's picture and its size in pixels: our own, a cut gem as a child draws a diamond, a
+ * flat table, a crown sloping out and a point below, each facet a shade with a white glint, as
+ * the pack's gems read as ham, a green book and a pink ball.
+ */
 export const gems: Readonly<Record<Gem, { picture: string; size: number }>> = {
-  red: { picture: gemRed, size: 15 },
-  yellow: { picture: gemYellow, size: 14 },
+  red: { picture: gemRed, size: 16 },
+  yellow: { picture: gemYellow, size: 16 },
   green: { picture: gemGreen, size: 16 },
   purple: { picture: gemPurple, size: 16 },
 };

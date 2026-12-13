@@ -1,4 +1,4 @@
-import type { Act, Effect, View } from '../../lib/scene/scene';
+import { signSize, tile, type Act, type Effect, type View } from '../../lib/scene/scene';
 import { shieldPieces, type Drop, type Fight } from './battle';
 import { dousedAt } from './deep';
 import { motionTokens } from '../../ui/motion';
@@ -57,12 +57,13 @@ import {
   heraldAt,
   heraldBalloon,
   heralding,
+  type Sign,
   type Stand,
   type Doing,
   type Staging,
 } from './clearing';
 import { gemOf, type Crystal } from './crystals';
-import { lampLit, lampPuff, lampSpark } from './lamp';
+import { lampLit, lampSpark, lampWisp } from './lamp';
 import type { sounds } from './sounds';
 import type { Ward } from './wards';
 
@@ -308,19 +309,32 @@ const hurry = (moment: Moment): readonly Act[] =>
 
 /**
  * The hero knocked over at `at`, where a run took them (`from` pixels out, after the acts
- * `before`): their acts, and the sign as they lie.
+ * `before`): their acts, and the sign as they lie. Out of hearts, a hero knocked over out by the
+ * monster gets up and goes home first, and lies down to rest there, clear of the monster.
  */
 function knockedOver(moment: Moment, at: number, from = 0, before: readonly Act[] = []): Doing {
   const { fall, down, push } = motionTokens.act.knocked;
+  const rests = at + restsAfter(from);
   return {
     acts: [
       ...before,
       { kind: 'knocked', at, reach: from },
-      // Out of hearts, the hero stays down to rest where they fell.
-      ...(moment.lost ? [{ kind: 'lie', at: at + fall, reach: from - push } as const] : []),
+      // Out of hearts, the hero stays down to rest where they fell, or at home.
+      ...(moment.lost
+        ? [{ kind: 'lie', at: rests, reach: from > 0 ? 0 : from - push } as const]
+        : []),
     ],
-    sign: { sheet: moment.lost ? 'sleepy' : 'dizzy', at: at + fall + down },
+    sign: { sheet: moment.lost ? 'sleepy' : 'dizzy', at: moment.lost ? rests : at + fall + down },
   };
+}
+
+/**
+ * How long after being knocked over `from` pixels out a hero out of hearts lies down to rest:
+ * as they fall, at home; out by the monster, once they are up and home again.
+ */
+export function restsAfter(from: number): number {
+  const { fall, down, rise } = motionTokens.act.knocked;
+  return from > 0 ? fall + down + rise : fall;
 }
 
 /**
@@ -516,15 +530,16 @@ export const attacks = {
     };
   },
   /**
-   * A right answer while the gold hall is dark: the hero calls with a hop, and far off at the
-   * back of the hall the tinderbox's flame glints and sends a spark of fire to each lantern lit
-   * (`lit`, by their places, two for a power stroke), which flares up in a ring of light as the
-   * answer shows, the dog still afraid; once all burn, `calmed`, it leaps for joy, barking, a
-   * heart over it. The heroes have no fire of their own yet: the tinderbox helps those who come
-   * for it.
+   * A right answer while the gold hall is dark: the hero calls with a hop, and at the end of
+   * the lanterns' row the tinderbox's flame glints and sends a warm spark of fire slowly to each
+   * lantern lit (`lit`, by their places, two for a power stroke), which catches in a ring of
+   * light as the spark lands (`kindling`, and the stage lights it then, `wards.ts`), the dog
+   * still afraid, shivering; once all burn, `calmed`, it leaps for joy, barking, a heart over
+   * it. The heroes have no fire of their own yet: the tinderbox helps those who come for it.
    */
   lamp: (moment: Moment, lit: readonly number[], calmed: boolean): Beat => {
     const shown = moment.at + reveal;
+    const caught = moment.at + kindling.seconds;
     const places = lit.map((index) => lanternsAt[index] as { x: number; y: number });
     return {
       staging: {
@@ -533,27 +548,33 @@ export const attacks = {
           ? {
               acts: [
                 ...hurry(moment),
-                { kind: 'cheer', at: shown + moments.freed },
-                { kind: 'cheer', at: shown + moments.freed * 2 },
+                { kind: 'cheer', at: caught + moments.glint },
+                { kind: 'cheer', at: caught + moments.glint + moments.freed },
               ],
-              sign: { sheet: 'heart', at: shown + moments.freed },
+              sign: { sheet: 'heart', at: caught + moments.glint },
             }
-          : { acts: hurry(moment), sign: { sheet: 'worried', at: shown } },
+          : {
+              acts: [...hurry(moment), shiver(shown)],
+              sign: { sheet: 'scared', at: shown },
+            },
         effects: [
           tinderGlint(moment.at),
           ...places.flatMap((lamp) => [
             ...sparkTrail.map((behind) => ({
-              ...lampSpark(moment.at + behind.after, lamp, reveal, tinderSpark),
+              ...lampSpark(moment.at + behind.after, lamp, kindling.seconds, tinderSpark),
               opacity: behind.opacity,
             })),
-            lampLit(shown, lamp),
+            lampLit(caught, lamp),
           ]),
         ],
       },
       cues: [
-        sound('fire', reveal),
+        sound('fire', kindling.seconds),
         ...(calmed
-          ? [sound('powerUp', reveal + moments.freed), sound('bark', reveal + moments.freed)]
+          ? [
+              sound('powerUp', kindling.seconds + moments.glint),
+              sound('bark', kindling.seconds + moments.glint),
+            ]
           : [voice('monster', 2, reveal + moments.squeal)]),
       ],
     };
@@ -598,7 +619,7 @@ export const attacks = {
         monster: { acts: [...hurry(moment), evasions[evasion](shown - moments.evade)] },
         effects: [
           treatThrown(moment.at, moment.middle, reveal, true),
-          ...(nicked || glancing ? [pebbleFlick(flicked, moment.inward)] : []),
+          ...(nicked || glancing ? pebbleFlick(flicked, moment.inward) : []),
         ],
       },
       cues: [
@@ -732,7 +753,7 @@ export const attacks = {
             : [
                 moment.weapon === 'spyd' ? stab(shown, moment.inward) : sweep(shown, moment.inward),
               ]),
-          ...(nicked || glancing ? [pebbleFlick(home, moment.inward)] : []),
+          ...(nicked || glancing ? pebbleFlick(home, moment.inward) : []),
         ],
       },
       cues: [
@@ -815,12 +836,22 @@ export const attacks = {
         cues: [shout, ...swing(moment), voice('monster', 3, bounce - moments.hop)],
       };
     }
+    // The monster's hop meets the golden bubble with a bang, and it bounces back off it, dizzy.
+    const met = heroAt.x + tile + lengths(moment).hero;
     return {
       staging: {
         hero: { acts: [{ kind: 'charge', at: moment.at, reach: lengths(moment).hero }] },
-        monster: { acts: [...hurry(moment), { kind: 'cheer', at: shown - moments.hop }] },
+        monster: {
+          acts: [
+            ...hurry(moment),
+            { kind: 'cheer', at: shown - moments.hop },
+            { kind: 'recoil', at: shown },
+          ],
+          sign: { sheet: 'dizzy', at: shown + moments.glint },
+        },
+        effects: [impactAt(shown, met, heroAt.y + impactHeight)],
       },
-      cues: [shout, voice('monster', 3, reveal - moments.hop)],
+      cues: [shout, voice('monster', 3, reveal - moments.hop), sound('bump', reveal)],
     };
   },
   /**
@@ -832,8 +863,20 @@ export const attacks = {
     return {
       staging: {
         hero: { acts: strike(moment) },
-        monster: { facing: 'up', acts: hurry(moment), sign: { sheet: 'heart', at: shown } },
-        effects: flying(moment, false, shooting.onward),
+        monster: { facing: 'up', acts: hurry(moment) },
+        // Glad of the berry: a heart beside the monster's own face, never over the bush.
+        effects: [
+          ...flying(moment, false, shooting.onward),
+          {
+            sheet: 'heart',
+            ...signSize,
+            frames: 1,
+            x: lengths(moment).front - signSize.width - 1,
+            y: slimeAt.y,
+            at: shown,
+            lasts: motionTokens.sign.seconds,
+          },
+        ],
       },
       cues: [shout, ...swing(moment), voice('monster', 5, reveal + moments.squeal)],
     };
@@ -857,6 +900,9 @@ interface Strike {
   /** Whether the monster leaves its place, so its life bar waits there unseen meanwhile. */
   leaves: boolean;
 }
+
+/** How long before a ball skimming the ground reaches the hero they leap, to be over it. */
+const leaping = motionTokens.act.leap.seconds / 2;
 
 /** The ways a monster strikes back. */
 export const strikes = {
@@ -885,7 +931,8 @@ export const strikes = {
     dodged: (moment) => ({
       staging: {
         monster: { acts: [{ kind: 'cheer', at: moment.at }] },
-        hero: { acts: [{ kind: 'cheer', at: moment.at + reveal - moments.dodge }] },
+        // A high jump, at its highest as the ball skims under the hero's feet.
+        hero: { acts: [{ kind: 'leap', at: moment.at + reveal - leaping }] },
         effects: [
           slimeShot(
             moment.at,
@@ -1453,9 +1500,9 @@ export function fired(
 }
 
 /**
- * The heroes' friend the dog sniffing a wrong answer away: a bark, and the answer going in a
- * puff in the panel. The dog stays where it stands, as nothing new moves on the stage while a
- * sum waits.
+ * The heroes' friend the dog sniffing a wrong answer away: a bark, and the answer struck
+ * through and greyed in the panel with the dog's face on its corner. The dog stays where it
+ * stands, as nothing new moves on the stage while a sum waits.
  */
 export function sniff(): Beat {
   return { staging: {}, cues: [sound('bark'), sound('whoosh')] };
@@ -1487,16 +1534,22 @@ export function rested(at: number): Beat {
 export const nuzzling = { walk: 0.8, every: 2.4 } as const;
 
 /**
- * The friend dog nuzzling the hero who rests `out` pixels on from where they stood, from `at`:
- * worried, it trots to their side, and nudges them with a gentle hop, worried for good, as a
- * hopping dog with a heart reads as glad.
+ * Where the friend dog stands by a hero resting at home, from its own place: at their side,
+ * towards the monster, a little apart, so it never touches them or the monster's life bar.
  */
-const nuzzle = (at: number, out = 0): Doing => {
+export const nuzzleAt = { x: 16, y: -8 } as const;
+
+/**
+ * The friend dog nuzzling the hero who rests at home, from `at`: worried, it trots to their
+ * side, and nudges them with a gentle hop, worried for good, as a hopping dog with a heart
+ * reads as glad.
+ */
+const nuzzle = (at: number): Doing => {
   const there = at + nuzzling.walk;
   return {
-    moved: { x: out, y: 0 },
+    moved: nuzzleAt,
     acts: [
-      { kind: 'step', at, from: { x: -out, y: 0 }, lasts: nuzzling.walk },
+      { kind: 'step', at, from: { x: -nuzzleAt.x, y: -nuzzleAt.y }, lasts: nuzzling.walk },
       { kind: 'cheer', at: there, repeat: nuzzling.every },
     ],
     sign: { sheet: 'worried', at },
@@ -1510,14 +1563,13 @@ const nuzzle = (at: number, out = 0): Doing => {
  */
 function comforted(beat: Beat, moment: Moment, knocked: number, out = 0): Beat {
   if (!moment.lost) return beat;
-  const { fall, down, push } = motionTokens.act.knocked;
   return {
     ...beat,
     staging: {
       ...beat.staging,
       companions: {
         ...beat.staging.companions,
-        friend: nuzzle(knocked + fall + down, Math.max(0, out - push)),
+        friend: nuzzle(knocked + restsAfter(out) + motionTokens.act.knocked.down),
       },
     },
   };
@@ -1566,18 +1618,30 @@ export const reached = {
  */
 export const windUp = { back: 8 } as const;
 
-/** Where a monster stands, and whether its ward stands before it, for what it shows for a sum. */
-export type Herald = Stand & { screened?: boolean | undefined };
+/**
+ * What a monster shows for every sum while its ward stands (`waits` in `wards.ts`): a balloon
+ * held beside its head, and whether it shivers, as the gold dog afraid of the dark.
+ */
+export interface Waiting {
+  sign: Sign;
+  shivers?: boolean;
+}
+
+/** Where a monster stands, and what it shows for each sum while its ward stands, if anything. */
+export type Herald = Stand & { waits?: Waiting | undefined };
+
+/** How often a monster afraid shivers, in seconds, for as long as it is afraid. */
+export const shivering = 1.4;
 
 /**
  * What the monster shows for the whole of a sum it waits on, from `at`, where it stands as
  * `foe` says: before a blow, it winds up, backing off and hopping, with a large "!" held beside
  * its head; hungry, it hops round to the berry bush behind it, whose berries glint, a berry in
- * its balloon beside its head, clear of the bush; over its head instead while a shield it holds
- * before it (`screened`, as its ward has it) is up. Nothing for any other sum.
+ * its balloon beside its head, clear of the bush; while its ward stands, what that has it show
+ * (`waits`), as a scared face and a shiver. Nothing for any other sum.
  */
 export function heraldOf(fight: Fight, at: number, foe: Herald): Staging {
-  const place = heraldAt(foe, foe.screened === true && fight.shield > 0);
+  const place = heraldAt(foe);
   if (fight.threat) {
     const { out, hold, back } = motionTokens.act.charge;
     return {
@@ -1596,8 +1660,17 @@ export function heraldOf(fight: Fight, at: number, foe: Herald): Staging {
       effects: [heraldBalloon('wantBerry', at, place), berryGlint(at + moments.glint)],
     };
   }
+  if (foe.waits !== undefined && fight.shield > 0) {
+    return {
+      monster: foe.waits.shivers === true ? { acts: [shiver(at)] } : {},
+      effects: [heraldBalloon(foe.waits.sign, at, place)],
+    };
+  }
   return {};
 }
+
+/** Shivering for fear from `at`, again and again, for as long as nothing else is done. */
+const shiver = (at: number): Act => ({ kind: 'shiver', at, repeat: shivering });
 
 /**
  * How the stage stands when a fight is opened again at `at`, rather than played to where it
@@ -1730,7 +1803,8 @@ export const phases = {
   /**
    * The dark: struck down to a third of its lives, the gold dog stops, and the gold hall's
    * lanterns, their old oil burnt low, gutter and go out one by one by themselves, each with a
-   * crackle and a wisp of smoke; the dog whimpers and spins about, afraid, and the heroes start,
+   * crackle and a thin wisp of smoke; the dog whimpers and spins about, then shivers, a scared
+   * face in its balloon, and the heroes start,
    * then set about lighting them again. The lanterns going out are the stage's (`forming` on
    * the lights' ward), from `at`.
    */
@@ -1738,12 +1812,15 @@ export const phases = {
     const last = dousedAt(at, lanternsAt.length - 1);
     return {
       staging: {
-        monster: { acts: [{ kind: 'spin', at: last }], sign: { sheet: 'worried', at: last } },
+        monster: {
+          acts: [{ kind: 'spin', at: last }, shiver(last + motionTokens.act.spin.seconds)],
+          sign: { sheet: 'scared', at: last },
+        },
         hero: {
           sign: { sheet: 'gasp', at: dousedAt(at, 0) },
           acts: [{ kind: 'cheer', at: last + darkening.seen }],
         },
-        effects: lanternsAt.map((lamp, index) => lampPuff(dousedAt(at, index), lamp)),
+        effects: lanternsAt.map((lamp, index) => lampWisp(dousedAt(at, index), lamp)),
       },
       cues: [
         ...lanternsAt.map((_, index) => sound('crackle', dousedAt(0, index))),
@@ -1756,14 +1833,19 @@ export const phases = {
 export type Phase = keyof typeof phases;
 
 /**
- * The spark the tinderbox sends to a lantern and the fainter ones trailing it, each a moment
- * after the one before, so a child follows it from the tinderbox to the lantern it lights.
+ * The spark the tinderbox sends to a lantern and the fainter one trailing it, a moment after,
+ * so a child follows it from the tinderbox to the lantern it lights.
  */
 export const sparkTrail = [
   { after: 0, opacity: 1 },
-  { after: 0.06, opacity: 0.6 },
-  { after: 0.12, opacity: 0.3 },
+  { after: 0.1, opacity: 0.45 },
 ] as const;
+
+/**
+ * How long a spark from the tinderbox takes to reach a lantern, in seconds from the answer
+ * chosen: slow enough to follow all the way, the lantern catching as it lands.
+ */
+export const kindling = { seconds: 1.3 } as const;
 
 /** How the mill wheel's phase plays: when the stick glints, and when the heroes see it. */
 export const wheeling = { glint: 0.8, seen: 1.8, seconds: 2.8 } as const;

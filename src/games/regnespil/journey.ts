@@ -504,12 +504,25 @@ export function chestAt(
   return chestOffers(journey.treasures, drawAt(journey, chapter, 7919), poolIn(chapter.number));
 }
 
-/** Whether a boss with a ward (a shield, the mill wheel, the lanterns) is still ahead. */
+/**
+ * The first monster still ahead with a ward (a shield, the mill wheel, the lanterns), which the
+ * purple crystal would weaken, if any.
+ */
+export function wardedAhead(
+  journey: Journey,
+  chapter: Chapter = chapterOf(journey),
+): Foe | undefined {
+  for (const [id, step] of Object.entries(chapter.steps)) {
+    if (!journey.done.includes(id) && 'foe' in step && monsters[step.foe].plan.shield > 0) {
+      return step.foe;
+    }
+  }
+  return undefined;
+}
+
+/** Whether a boss with a ward is still ahead. */
 const wardAhead = (journey: Journey, chapter: Chapter): boolean =>
-  Object.entries(chapter.steps).some(
-    ([id, step]) =>
-      !journey.done.includes(id) && 'foe' in step && monsters[step.foe].plan.shield > 0,
-  );
+  wardedAhead(journey, chapter) !== undefined;
 
 /**
  * The crystals offered at the heroes' step, the same each time: the rock a beaten monster left,

@@ -1,6 +1,6 @@
 import giantFace from '../../../assets/ninja-adventure/Actor/Boss/GiantSlime/Faceset.png';
 import dogFace from '../../../assets/ninja-adventure/Actor/Animal/DogOrange/Faceset.png';
-import silverFace from '../../../assets/ninja-adventure/Actor/Animal/DogBlack/FacesetWhite.png';
+import silverFace from './drawn/face-silver.png';
 import batFace from '../../../assets/ninja-adventure/Actor/Monster/BlueBat/Faceset.png';
 import moleFace from '../../../assets/ninja-adventure/Actor/Monster/Mole/Faceset.png';
 import snakeFace from '../../../assets/ninja-adventure/Actor/Monster/Snake/Faceset.png';
@@ -16,7 +16,7 @@ import salamanderFace from '../../../assets/ninja-adventure/Actor/Monster/Lizard
 import minerFace from '../../../assets/ninja-adventure/Actor/Monster/Mole2/Faceset.png';
 import axolotFace from '../../../assets/ninja-adventure/Actor/Monster/Axolot/Faceset.png';
 import goldBatFace from '../../../assets/ninja-adventure/Actor/Monster/YellowsBat/Faceset.png';
-import goldFace from '../../../assets/ninja-adventure/Actor/Animal/DogYellow/Faceset.png';
+import goldFace from './drawn/dog-gold-face.png';
 import type { Voice } from '../../lib/sound/babble';
 import { voices } from '../../lib/sound/voices';
 import { faces } from './art';
@@ -215,8 +215,11 @@ export const mole: Monster = {
   teases: ['taunt', 'pebbles'],
 };
 
-/** The pack's white dog: two frames side by side, facing right, its nose at the front. */
-export const silverFrames: Big = { width: 18, height: 17, frames: 2, faces: 'right', front: 1 };
+/**
+ * The silver dog's frames: the pack's running dog, as the copper dog's, recoloured by us in
+ * silver, with its floppy ears, so it reads as a dog, never a cat.
+ */
+export const silverFrames: Big = dogFrames;
 
 /** How many times its size the silver dog is drawn: bigger than the copper dog, as the tale has it. */
 export const silverDogSize = 3;

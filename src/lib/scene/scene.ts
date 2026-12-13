@@ -35,6 +35,11 @@ export interface Thing {
   size?: number;
   /** How much it shows, from 0 to 1, if toned down, as a fight's backdrop behind the actors. */
   opacity?: number;
+  /**
+   * The line its feet stand on, if not its cut's bottom, as a doorway in the back wall: whoever
+   * stands in front of the wall stands in front of it, though its picture reaches down past them.
+   */
+  foot?: number;
 }
 
 /**
@@ -108,9 +113,17 @@ export interface Figure {
   shadow?: { sheet: string; width: number; height: number; opacity?: number };
   /**
    * What it carries wherever it goes, as the old woman's stick: drawn just after it, over it,
-   * with its top left corner at `x`, `y` from the figure's own.
+   * with its top left corner at `x`, `y` from the figure's own; cut from `from` in its sheet, if
+   * not its top left corner, as one of a picture's states side by side.
    */
-  carried?: { sheet: string; width: number; height: number; x: number; y: number };
+  carried?: {
+    sheet: string;
+    width: number;
+    height: number;
+    x: number;
+    y: number;
+    from?: { x: number; y: number };
+  };
 }
 
 /** A sign shown over a figure's head: from which sheet, and from when. */
@@ -195,6 +208,12 @@ export interface Effect {
    * held still that tells something, as a balloon warning of a blow, never one that moves.
    */
   steady?: boolean;
+  /**
+   * Where it stands on the stage, the line its feet are on, if it stands among the things and
+   * figures rather than over them all: what stands nearer covers it, as one walking past a tree
+   * lying where it fell, or through a pool on the floor.
+   */
+  foot?: number;
 }
 
 /** What the camera shows: the stage's point at its middle, and how many times enlarged. */
@@ -213,8 +232,11 @@ export interface Camera {
   moves?: readonly { at: number; to: View; seconds: number }[];
 }
 
-/** The light over the stage: by day as it is drawn, warm at evening, or blue at night. */
-export type Light = 'day' | 'evening' | 'night';
+/**
+ * The light over the stage: by day as it is drawn, warm at evening, blue at night, or deeper
+ * blue in the dead of night.
+ */
+export type Light = 'day' | 'evening' | 'night' | 'midnight';
 
 export interface Scene {
   /** The stage's size in tiles. */
@@ -480,6 +502,10 @@ function pose(figure: Figure, seconds: number, still: boolean): Draw | undefined
       grow: 1 + (size - 1) * share,
     };
   }
+  if (kind === 'shiver' && into < act.shiver.seconds) {
+    // Shivering where it stands, as one afraid: a pixel to and fro, quickly.
+    x += Math.floor(into / act.shiver.every) % 2 === 0 ? act.shiver.shake : -act.shiver.shake;
+  }
   if (kind === 'cheer' && into < act.cheer.seconds) {
     y -= Math.round(Math.sin((into / act.cheer.seconds) * Math.PI) * act.cheer.height);
   }
@@ -638,10 +664,10 @@ function drawShadow(figure: Figure, drawn: Draw | undefined): Draw | undefined {
 function drawCarried(figure: Figure, drawn: Draw | undefined): Draw | undefined {
   const { carried } = figure;
   if (!carried || !drawn) return undefined;
-  const { sheet, width, height } = carried;
+  const { sheet, width, height, from = { x: 0, y: 0 } } = carried;
   return {
     sheet,
-    cut: { x: 0, y: 0, width, height },
+    cut: { ...from, width, height },
     x: drawn.x + carried.x,
     y: drawn.y + carried.y,
   };
@@ -774,7 +800,7 @@ export const signSize: Cut = { x: 0, y: 0, width: 14, height: 13 };
 /**
  * Everything to draw at a moment, in order: the ground, then things and figures from the back
  * of the stage to the front, so what stands nearer covers what stands behind it, then the signs
- * over heads and the effects on top. With `still`, as when motion is reduced, nothing moves and
+ * over heads and the effects on top, but for those standing on the stage. With `still`, as when motion is reduced, nothing moves and
  * no effects play but those held `steady`.
  */
 export function drawScene(scene: Scene, seconds: number, still = false): Draw[] {
@@ -790,10 +816,14 @@ export function drawScene(scene: Scene, seconds: number, still = false): Draw[] 
     const figure = facedAt(set, seconds);
     return { figure, draw: drawFigure(figure, seconds, still) };
   });
+  const effects = (scene.effects ?? []).filter((effect) => !still || effect.steady === true);
   const standing = [
+    ...effects
+      .filter((effect): effect is Effect & { foot: number } => effect.foot !== undefined)
+      .map((effect) => ({ draw: drawEffect(effect, seconds), foot: effect.foot })),
     ...scene.things.map((thing) => ({
       draw: thing.size === undefined ? thing : { ...thing, grow: thing.size },
-      foot: thing.y + thing.cut.height,
+      foot: thing.foot ?? thing.y + thing.cut.height,
     })),
     ...figures.flatMap(({ figure, draw }) => {
       const foot = figure.y + (figure.big?.height ?? tile);
@@ -812,12 +842,12 @@ export function drawScene(scene: Scene, seconds: number, still = false): Draw[] 
       ? undefined
       : drawSign(figure, seconds, signSize, draw ? draw.x - figure.x : 0),
   );
-  const effects = (scene.effects ?? [])
-    .filter((effect) => !still || effect.steady === true)
+  const over = effects
+    .filter((effect) => effect.foot === undefined)
     .map((effect) => drawEffect(effect, seconds));
   return [
     ...ground,
-    ...[...standing.map(({ draw }) => draw), ...signs, ...effects].filter(
+    ...[...standing.map(({ draw }) => draw), ...signs, ...over].filter(
       (draw): draw is Draw => draw !== undefined,
     ),
   ].map((draw: Draw): Draw => {

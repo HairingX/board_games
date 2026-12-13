@@ -83,6 +83,26 @@ describe('SceneCanvas', () => {
     expect(context.imageSmoothingEnabled).toBe(false);
   });
 
+  it('measures its box as it is first laid out, before the browser tells it the size', () => {
+    // A browser that has not yet told it anything of the box.
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        observe(): void {
+          // Told later, after the page is first shown.
+        }
+        disconnect(): void {
+          // Nothing to let go.
+        }
+      },
+    );
+    drawWith(fakeContext());
+    vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(100);
+    render(<SceneCanvas scene={scene} sheets={sheets} label="En skov" load={loadAll} />);
+    // Its size from the start, never a guess it would leave, cleared, a moment later.
+    expect(screen.getByRole('img', { name: 'En skov' })).toHaveAttribute('width', String(32 * 3));
+  });
+
   it('counts the scale in the phone’s own pixels, and lays the overlay in the stage’s', () => {
     drawWith(null);
     vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(100);
@@ -469,6 +489,31 @@ describe('loadPicture', () => {
   });
 
   it('makes an image element when none is given', () => {
-    void loadPicture('/hero.png').catch(() => undefined);
+    void loadPicture('/made.png').catch(() => undefined);
+  });
+
+  it('keeps a picture loaded, so a scene drawn again from it has it at once, never a dark stage', async () => {
+    const pictures = ['/kept-floor.png', '/kept-hero.png'].map((url) => {
+      const picture = document.createElement('img');
+      const loading = loadPicture(url, () => picture);
+      picture.dispatchEvent(new Event('load'));
+      return { url, picture, loading };
+    });
+    await Promise.all(pictures.map(({ loading }) => loading));
+    // Loaded again, it is the same picture, with no image element made for it.
+    const make = vi.fn(() => document.createElement('img'));
+    expect(await loadPicture('/kept-hero.png', make)).toBe(pictures[1]?.picture);
+    expect(make).not.toHaveBeenCalled();
+    const context = fakeContext();
+    drawWith(context);
+    const kept = { floor: '/kept-floor.png', hero: '/kept-hero.png' };
+    render(<SceneCanvas scene={scene} sheets={kept} label="En skov" />);
+    // Drawn on its first frame, as it mounts, with nothing waited for.
+    expect(context.drawImage.mock.calls.length).toBeGreaterThanOrEqual(3);
+    // A scene with a picture not yet loaded waits for it.
+    const waiting = fakeContext();
+    drawWith(waiting);
+    render(<SceneCanvas scene={scene} sheets={{ ...kept, hero: '/new-hero.png' }} label="Igen" />);
+    expect(waiting.drawImage).not.toHaveBeenCalled();
   });
 });

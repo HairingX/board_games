@@ -12,7 +12,7 @@ import { forestSheets } from './forest';
 import { dogAlong } from './gnister';
 import { heroFaces } from './heroes';
 import type { Journey } from './journey';
-import { crystalCuts } from './map';
+import { crystalArt } from './map';
 import { monsters } from './monsters';
 import { petFaces } from './pets';
 import type { PixelIconName } from './PixelIcon';
@@ -173,9 +173,11 @@ export const chestArt: Art = {
   scale: 2,
 };
 
-/** The nature sheet's size, whose parts are the berry bush, the map's crystal and the rock. */
+/** The nature sheet's size, whose parts include the berry bush. */
 const nature = { width: 384, height: 336 };
-export const rockArt: Art = { sheet: forestSheets.nature, size: nature, cut: crystalCuts.rock };
+
+/** The crystal rock, our own. */
+export const rockArt: Art = image(crystalArt.rock.picture);
 
 /** Two of the heroes, as faces taking turns. */
 const twoHeroes = [image(heroFaces.Knight), image(heroFaces.NinjaBlue2)];
@@ -260,10 +262,7 @@ export const cards: Readonly<Record<Section, readonly Card[]>> = {
     {
       rule: 'crystalFoe',
       from: crystalsFrom,
-      pictures: [
-        { sheet: forestSheets.nature, size: nature, cut: crystalCuts.mark },
-        image(faces.slime),
-      ],
+      pictures: [image(crystalArt.mark.picture, 2), image(faces.slime)],
     },
     { rule: 'unknown', pictures: [image(clearingSheets.question, 2)] },
     {

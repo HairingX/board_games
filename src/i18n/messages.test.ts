@@ -285,7 +285,7 @@ describe('the messages that are made from values', () => {
       'You swapped out the dog crystal',
     ]);
     expect([r.end.take('Power ring'), r.end.took('Power ring')]).toEqual([
-      'Take the power ring along',
+      'Take the power ring',
       'You take the power ring along',
     ]);
     expect(r.map.tough(r.foes.slime.strong)).toBe('Go on and fight a strong slime');

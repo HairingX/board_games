@@ -1,4 +1,4 @@
-import bow from '../../../assets/ninja-adventure/Items/Weapons/Bow/Sprite.png';
+import bow from './drawn/counter-bow.png';
 import club from './drawn/counter-club.png';
 import flameSword from './drawn/counter-flame-sword.png';
 import spear from './drawn/counter-spear.png';
@@ -33,18 +33,19 @@ export interface Kind<Ware extends string> {
 
 /**
  * Each weapon as it lies on the counter: the pack's weapon turned to lie on the diagonal, as a
- * shop's icons do (our own, `drawn/counter-*.png`, turned from the pack's pixel by pixel), the
- * bow as the pack draws it, lying already; each drawn a whole number of times its size
- * (`scale`), as large as fits the ware's square of 60 pixels (`counterRoom`), so even the
- * thinnest fills it.
+ * shop's icons do (our own, `drawn/counter-*.png`, turned from the pack's pixel by pixel); the
+ * bow and the club drawn by us in the pack's colours, the bow with an arrow on its string and
+ * the club with a grip and spikes, as the pack's bow, lying flat, read as a bowl and its club as
+ * a drumstick; each drawn a whole number of times its size (`scale`), as large as fits the
+ * ware's square of 60 pixels (`counterRoom`), so even the thinnest fills it.
  */
 export const counterRoom = 60;
 export const counterArt: Readonly<
   Record<Weapon, { picture: string; width: number; height: number; scale: number }>
 > = {
-  kølle: { picture: club, width: 11, height: 11, scale: 5 },
+  kølle: { picture: club, width: 14, height: 14, scale: 4 },
   spyd: { picture: spear, width: 18, height: 19, scale: 3 },
-  bue: { picture: bow, width: 15, height: 7, scale: 4 },
+  bue: { picture: bow, width: 15, height: 15, scale: 4 },
   tryllestav: { picture: wand, width: 14, height: 13, scale: 4 },
   sværd: { picture: sword, width: 10, height: 12, scale: 5 },
   flammesværd: { picture: flameSword, width: 12, height: 14, scale: 4 },

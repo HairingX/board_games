@@ -632,7 +632,7 @@ describe('Regnespil', () => {
     expect(screen.queryByRole('button', { name: /^Guldpungen/ })).not.toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Tag én skat med videre' })).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: /^Kraftringen/ }));
-    fireEvent.click(screen.getByRole('button', { name: 'Tag Kraftringen med' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Tag Kraftringen' }));
     expect(
       await screen.findByRole('heading', { name: 'Kapitel 1 er klaret!' }, { timeout: 3000 }),
     ).toBeInTheDocument();

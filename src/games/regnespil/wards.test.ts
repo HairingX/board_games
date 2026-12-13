@@ -1,13 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import { drawScene } from '../../lib/scene/scene';
-import { reveal } from './beats';
+import { kindling, reveal } from './beats';
+import { lantern } from './lamp';
 import {
   clearing,
   fightWheel,
   framing,
   lanternsAt,
   notch,
-  shieldHeld,
+  clearingSheets,
+  domeWorn,
+  gooDomeLook,
   tinderSpark,
   tinderboxStands,
   wheelAt,
@@ -28,20 +31,48 @@ const moment = {
 } as const;
 
 describe('the wards', () => {
-  it('hold a shield up before the monster once it has formed, while any of it is left', () => {
+  it('put a dome of the monster’s own goo over it once it has formed, never the hero’s shield', () => {
     const place = sceneries.clearing;
-    expect(wards.shield.stage({ left: 2, raised: true }, place, 100).effects).toContainEqual(
-      shieldHeld(2),
-    );
-    // Our own shield, a crack in it for each piece broken off.
-    expect(shieldHeld(3).from).toEqual({ x: 0, y: 0 });
-    expect(shieldHeld(1).from).toEqual({ x: 40, y: 0 });
-    expect(shieldHeld(0)).toEqual(shieldHeld(1));
-    expect(wards.shield.stage({ left: 2, raised: true, forming: 3 }, place, 100)).toBe(place);
-    expect(wards.shield.stage({ left: 0, raised: true }, place, 100)).toBe(place);
+    const frame = { width: 62, height: 52 };
+    // Worn, so it goes with the monster, and the place is left as it is.
+    expect(wards.shield.stage({ left: 2, raised: true }, place, 100)).toBe(place);
+    expect(wards.shield.worn?.({ left: 2, raised: true }, frame)).toEqual(domeWorn(2, frame));
+    // Our own dome, a crack in it for each piece broken off, over the monster's middle.
+    expect(domeWorn(3, frame)).toMatchObject({ sheet: 'gooDome', from: { x: 0, y: 0 }, x: 3 });
+    expect(domeWorn(1, frame).from).toEqual({ x: gooDomeLook.width * 2, y: 0 });
+    expect(domeWorn(0, frame)).toEqual(domeWorn(1, frame));
+    expect(domeWorn(3, frame).y + gooDomeLook.height).toBe(frame.height - gooDomeLook.below);
+    // None while it forms, nor once broken.
+    expect(wards.shield.worn?.({ left: 2, raised: true, forming: 3 }, frame)).toBeUndefined();
+    expect(wards.shield.worn?.({ left: 0, raised: true }, frame)).toBeUndefined();
+    // Never the picture of the hero's shield, which "Forsvar" shows.
+    expect(wards.shield.stake.sheet).toBe(clearingSheets.gooDome);
+    expect(wards.shield.picture.sheet).toBe(clearingSheets.gooDome);
+    expect(wards.shield.stake.sheet).not.toBe(clearingSheets.wardShield);
     expect(wards.shield.answer(moment, 2, 1).cues).toContainEqual(
       expect.objectContaining({ sound: 'clang' }),
     );
+  });
+
+  it('dress the monster in what it wears on the stage, going with it', () => {
+    const scene = clearing(
+      {},
+      { front: 'Knight', bench: [] },
+      {
+        look: 'giantSlime',
+        big: { width: 62, height: 52, frames: 5, front: 11 },
+        bush: false,
+        ward: {
+          state: { left: 2, raised: true },
+          stage: wards.shield.stage,
+          worn: wards.shield.worn,
+        },
+      },
+    );
+    const giant = scene.figures.find((figure) => figure.sheet === 'giantSlime');
+    expect(giant?.carried).toEqual(domeWorn(2, { width: 62, height: 52 }));
+    const drawn = drawScene(scene, 1).find((draw) => draw.sheet === 'gooDome');
+    expect(drawn?.cut).toEqual({ x: gooDomeLook.width, y: 0, width: 56, height: 36 });
   });
 
   it('jam the mill wheel with the stick, turning it a notch at each piece gone, and then free', () => {
@@ -132,14 +163,45 @@ describe('the wards', () => {
       expect(spark.x + spark.width / 2).toBe(tinderSpark.x);
     }
     expect(two.staging.hero?.acts?.[0]?.kind).toBe('cheer');
-    expect(two.cues).toContainEqual({ sound: 'fire', after: reveal });
+    // Slow enough to follow, catching as each spark lands, the lantern drawn lit only then.
+    for (const spark of sparks) expect(spark.lasts).toBe(kindling.seconds);
+    expect(two.cues).toContainEqual({ sound: 'fire', after: kindling.seconds });
+    expect(two.staging.monster).toMatchObject({ sign: { sheet: 'scared' } });
+    // On the stage, the lantern a spark is on its way to stands out until it lands, then
+    // catches, and every flame and glow is held steady, so it is seen with motion reduced too.
+    const shown = moment.at + reveal;
+    const catching = wards.lights.stage(
+      { left: 1, raised: true, changed: shown, before: 2 },
+      hall,
+      100,
+    );
+    const landed = moment.at + kindling.seconds;
+    const relit = catching.effects.filter(
+      (effect) => effect.sheet === 'dungeon' && effect.from?.y === lantern.lit.y,
+    );
+    expect(relit).toEqual([expect.objectContaining({ ...lanternsAt[1], at: landed })]);
+    expect(
+      catching.things.filter((thing) => thing.cut === lantern.out).map(({ x, y }) => ({ x, y })),
+    ).toEqual(lanternsAt.slice(1));
+    expect(catching.light).toBe('evening');
+    // The last lantern being lit, the hall stays dark until it has caught, and is light from
+    // the next sum, never before the spark has reached it.
+    const last = { left: 0, raised: true, before: 1 } as const;
+    expect(wards.lights.stage({ ...last, changed: shown }, hall, 100).light).toBe('evening');
+    expect(wards.lights.stage(last, hall, 100).light).toBeUndefined();
+    expect(
+      catching.effects
+        .filter((effect) => effect.sheet === 'fire' || effect.sheet === 'glow')
+        .every((effect) => effect.steady === true),
+    ).toBe(true);
+    expect(tinderboxStands.steady).toBe(true);
     const calm = wards.lights.answer(moment, 1, 0);
     expect(calm.cues).toContainEqual(expect.objectContaining({ sound: 'bark' }));
   });
 
   it('show each its pieces in a colour of its own, and a picture in the stakes', () => {
     expect(Object.values(wards).map((ward) => ward.piece)).toEqual([
-      '--pixel-defend',
+      '--pixel-goo',
       '--pixel-wood',
       '--pixel-gloom',
     ]);
