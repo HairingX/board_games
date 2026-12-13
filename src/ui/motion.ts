@@ -171,8 +171,12 @@ export const motionTokens = {
    * counts it as it arrives, never as it is tapped.
    */
   pickUp: { fly: 0.65 },
-  /** How long a fight waits after an answer before the next sum: shorter when it was right. */
-  fightPause: { right: 1.3, wrong: 2 },
+  /**
+   * How long a fight waits after an answer before the next sum: shorter when it was right, and
+   * longer (`freed`, more) when it broke the last of a ward, so the monster's joy, or the dome
+   * gone, is seen before any blow is warned of.
+   */
+  fightPause: { right: 1.3, wrong: 2, freed: 1.5 },
   /**
    * How long after the blow that takes the heroes' last heart lands the battle panel says they
    * rest, in seconds, so the hero is seen knocked over and lying down first.

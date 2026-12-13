@@ -812,12 +812,14 @@ export function Fight({
         clearTimeout(timer);
       };
     }
-    const { right, wrong } = motionTokens.fightPause;
+    const { right, wrong, freed } = motionTokens.fightPause;
+    const broke = (fight.last === 'shielded' || fight.last === 'shattered') && fight.shield === 0;
     const timer = setTimeout(
       () => {
         afterPause();
       },
-      (isStroke(fight.last) || fight.last === 'dodged' ? right : wrong) * 1000,
+      ((isStroke(fight.last) || fight.last === 'dodged' ? right : wrong) + (broke ? freed : 0)) *
+        1000,
     );
     return () => {
       clearTimeout(timer);

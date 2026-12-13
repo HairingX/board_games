@@ -980,7 +980,11 @@ describe('Fight', () => {
     // strikes back, and after that treats count again.
     expect(screen.getByRole('status', { name: '' })).toHaveTextContent('Rigtigt!');
     expect(document.querySelector('.rs-stakes')).toBeNull();
-    await next(right);
+    // The dog's joy is seen first: no blow is warned of until a moment more has passed.
+    await pause(right);
+    expect(document.querySelector('.rs-stakes')).toBeNull();
+    await next(motionTokens.fightPause.freed);
+    expect(document.querySelector('.rs-stakes')).not.toBeNull();
     await choose('2');
     await next(right);
     expect(screen.getByLabelText(/Rigtigt: sølvhunden får en godbid/)).toBeInTheDocument();
@@ -1044,7 +1048,7 @@ describe('Fight', () => {
     // strikes back, and after that treats count again.
     expect(screen.getByRole('status', { name: '' })).toHaveTextContent('Rigtigt!');
     expect(document.querySelector('.rs-stakes')).toBeNull();
-    await next(right);
+    await next(right + motionTokens.fightPause.freed);
     await choose('2');
     await next(right);
     expect(screen.getByLabelText(/Rigtigt: guldhunden får en godbid/)).toBeInTheDocument();
