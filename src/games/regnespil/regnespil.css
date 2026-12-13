@@ -1300,6 +1300,16 @@
 }
 
 /* The pack's shield, 24 pixels, at a whole-number scale. */
+/* Whose turn it is, with more than one player: their hero's face, at its own size, taking no
+   more of the line's height than the other pictures do. */
+.rs-tab-face {
+  width: 38px;
+  height: 38px;
+  margin: -8px 0;
+  image-rendering: pixelated;
+  border-radius: var(--radius-sm);
+}
+
 .rs-tab-guard,
 .rs-stake-guard {
   width: 48px;

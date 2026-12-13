@@ -1686,6 +1686,12 @@ export function Fight({
     </p>
   );
 
+  // Whose turn it is, with more than one player, as their hero's face at the tab's start, so a
+  // child who cannot read the name over the hero's head still sees it is theirs.
+  const whose = players.length > 1 && (
+    <img src={heroFaces[own(active).hero]} alt="" className="rs-tab-face" />
+  );
+
   return (
     <section className="rs-fight">
       <header
@@ -1752,11 +1758,13 @@ export function Fight({
             )}
             {view.threat ? (
               <p className="rs-tab" data-defend="true">
+                {whose}
                 <img src={hud.guard} alt="" className="rs-tab-guard" />
                 {t.defend}
               </p>
             ) : (
               <p className="rs-tab">
+                {whose}
                 <img src={weapon} alt="" className="rs-tab-weapon" />
                 {befriends ? t.treat : t.attack}
               </p>

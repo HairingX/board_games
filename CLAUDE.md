@@ -1796,7 +1796,8 @@ game builds on them, and everything must stay smooth on a phone.
   (in pieces that shake and break off as it is struck) and, with more than one player, the
   name of the player whose turn it is over their hero lie in the scene. Below, the battle
   panel to the bottom of the screen: a tab saying what the player does ("Angreb", with their
-  own weapon), the stakes as pictures (✓ the weapon hitting the monster, ✗ the hearts it
+  own weapon, and with more than one player led by the face of their hero, so a child who
+  cannot read the name over the hero sees whose turn it is, `rs-tab-face`), the stakes as pictures (✓ the weapon hitting the monster, ✗ the hearts it
   costs; the tick, cross, arrow and bolt drawn once as pixel signs in the pack's style,
   `PixelIcon.tsx`, never text glyphs or emoji, as ⚡ is a colour emoji on an iPhone), the sum
   in the middle, and the answers low, where the thumbs are, as the pack's chunky buttons, their

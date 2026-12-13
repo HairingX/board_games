@@ -11,6 +11,7 @@ import { sound, SoundEngine } from '../../lib/sound/engine';
 import { voices } from '../../lib/sound/voices';
 import { motionTokens } from '../../ui/motion';
 import { faces, weaponPictures } from './art';
+import { heroFaces } from './heroes';
 import { eating, kindling, moments, phaseSeconds, restedAgain, shooting } from './beats';
 import { clearingSheets, handingSeconds, heroAt, lifeBar, slimeAt } from './clearing';
 import { dogs } from './companions';
@@ -179,6 +180,8 @@ describe('Fight', () => {
   it('runs at the slime on an answer, and only as the hero reaches it shows a stroke', async () => {
     const { played, chimed, chime, audios, onBack } = open();
     expect(hearts('5')).toBeInTheDocument();
+    // Alone, no face says whose turn it is: it is always theirs.
+    expect(document.querySelector('.rs-tab-face')).toBeNull();
     expect(lives(3)).toBeInTheDocument();
     click('2');
     // A moment of hope: chosen, but not yet shown how it went.
@@ -413,7 +416,7 @@ describe('Fight', () => {
     open(
       [
         { level: 7, difficulty: 'mellem' },
-        { level: 1, difficulty: 'let' },
+        { level: 1, difficulty: 'let', hero: 'Samurai' },
       ],
       [far, mille],
     );
@@ -425,6 +428,10 @@ describe('Fight', () => {
     expect(name?.style.top).toBe(`calc(var(--px) * ${String(heroAt.y + 1)})`);
     expect(name?.style.left).toBe(`calc(var(--px) * ${String(heroAt.x + tile / 2)})`);
     expect(name?.style.getPropertyValue('--after')).toBe('0s');
+    // And their hero's face leads the tab, for a child who cannot read the name.
+    const face = () => document.querySelector('.rs-tab .rs-tab-face')?.getAttribute('src');
+    const fars = face();
+    expect(fars).toBe(heroFaces.Knight);
     expect(screen.getByRole('img', { name: '12 gange 2' })).toBeInTheDocument();
     await choose('12');
     expect(hearts('4')).toBeInTheDocument();
@@ -437,10 +444,12 @@ describe('Fight', () => {
       screen.getByText('Nu er det Milles tur').closest('p')?.style.getPropertyValue('--after'),
     ).toBe(`${String(handingSeconds)}s`);
     expect(screen.getByRole('img', { name: '1 plus 1' })).toBeInTheDocument();
+    expect(face()).toBe(heroFaces.Samurai);
     await choose('3');
     expect(hearts('4')).toBeInTheDocument();
     await pause(wrong);
     expect(screen.getByText('Nu er det Fars tur')).toBeInTheDocument();
+    expect(face()).toBe(fars);
   });
 
   it('wins together, the monster as tough as both difficulties over the root of two', async () => {
