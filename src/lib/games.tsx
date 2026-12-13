@@ -41,6 +41,13 @@ export interface GameProps {
    * every player has a level.
    */
   go: (place: readonly string[], options?: { replace?: boolean }) => void;
+  /**
+   * Whether the players were just chosen on "Hvem er med?", in the order they were tapped,
+   * which is the turn order: a game not going then begins in that order, and a game going
+   * keeps its own. False after a reload or once they have left the game, so an order changed
+   * on the setup holds.
+   */
+  justChosen?: boolean;
 }
 
 /** How many play a game, and whether its progress belongs to the group or to each player. */

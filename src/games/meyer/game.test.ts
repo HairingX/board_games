@@ -28,6 +28,8 @@ import {
   withLives,
   withRule,
   type Game,
+  isGoing,
+  seatedAnew,
 } from './game';
 
 /** Dice coming up as given, one after another. */
@@ -289,5 +291,16 @@ describe('a saved game of Meyer', () => {
     expect(await gameGoing(read(newGame(seats)), 'meyer/x', group)).toBe(false);
     expect(await gameGoing(read(liftedByMor), 'meyer/x', group)).toBe(true);
     expect(await gameGoing(read({ ...liftedByMor, phase: 'over' }), 'meyer/x', group)).toBe(false);
+  });
+
+  it('begins a game not under way in the order the players were just chosen', () => {
+    expect(isGoing(liftedByMor)).toBe(true);
+    expect(seatedAnew(liftedByMor, ['mille', 'far', 'mor'])).toBe(liftedByMor);
+    // Over, the table is set up again in that order, its lives and rules kept.
+    const over: Game = { ...begin(withLives(newGame(seats), 3)), phase: 'over' };
+    expect(isGoing(over)).toBe(false);
+    expect(seatedAnew(over, ['mille', 'far', 'mor'])).toEqual(
+      withLives(newGame(['mille', 'far', 'mor']), 3),
+    );
   });
 });

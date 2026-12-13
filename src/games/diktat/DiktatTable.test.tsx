@@ -185,13 +185,16 @@ describe('setting up', () => {
     expect(grownUp).toHaveTextContent('for voksne');
     fireEvent.click(within(grownUp).getByRole('button', { name: 'Lettere niveau' }));
     expect(onSettings).toHaveBeenLastCalledWith(2, own(13));
-    row('Bo');
-    click('Flyt Bo en plads tilbage');
+    // The order's arrow is in sight on every row but the first, opened or not.
+    expect(
+      screen.queryByRole('button', { name: 'Flyt Ida en plads frem' }),
+    ).not.toBeInTheDocument();
+    click('Flyt Far en plads frem');
     expect(last(onChange).seats).toEqual(['ida', 'far', 'bo']);
-    expect(screen.getByRole('button', { name: 'Flyt Bo en plads tilbage' })).toBeDisabled();
     click('Flyt Bo en plads frem');
     expect(last(onChange).seats).toEqual(['ida', 'bo', 'far']);
     // Tapped again, a row folds.
+    row('Bo');
     fireEvent.click(screen.getByRole('button', { name: /^Bo, / }));
     expect(screen.queryByRole('group', { name: /niveau/ })).not.toBeInTheDocument();
   });

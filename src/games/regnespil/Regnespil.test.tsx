@@ -51,6 +51,7 @@ afterEach(async () => {
   vi.restoreAllMocks();
   await saves.remove(journeyKey);
   await saves.remove(filmKey);
+  await saves.remove(orderKey);
 });
 
 function open(place: readonly string[] = []) {
@@ -81,6 +82,15 @@ function Opened({ go }: { go: GameProps['go'] }) {
 /** Where the journey of Far and Mille is saved. */
 const journeyKey = 'regnespil/eventyr/rejse/far+mille';
 
+/** Where their turn order is kept. */
+const orderKey = 'regnespil/orden/far+mille';
+
+/** The players' rows on the setup, by name, in the order they are shown. */
+async function rowOrder(): Promise<string[]> {
+  const rows = await screen.findAllByRole('button', { name: /^(Far|Mille),/ });
+  return rows.map((row) => (row.getAttribute('aria-label') ?? '').split(',')[0] ?? '');
+}
+
 /** Where the films of their journey are kept, as they were left. */
 const filmKey = 'regnespil/eventyr/film/far+mille';
 
@@ -92,6 +102,40 @@ async function playerPart(name: string) {
 }
 
 describe('Regnespil', () => {
+  it('begins in the order just chosen, kept for the group, and changed on the setup', async () => {
+    // An order kept from before gives way to the one just chosen, as no journey is under way.
+    await saves.write(orderKey, ['mille', 'far']);
+    const { unmount } = render(
+      <Regnespil players={[far, mille]} saveKey="regnespil" place={[]} go={vi.fn()} justChosen />,
+    );
+    expect(await rowOrder()).toEqual(['Far', 'Mille']);
+    await waitFor(async () => {
+      expect(await saves.read(orderKey)).toEqual(['far', 'mille']);
+    });
+    // The first has no arrow; any other moves a place earlier, in sight without opening a row.
+    expect(
+      screen.queryByRole('button', { name: 'Flyt Far en plads frem' }),
+    ).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Flyt Mille en plads frem' }));
+    expect(await rowOrder()).toEqual(['Mille', 'Far']);
+    await waitFor(async () => {
+      expect(await saves.read(orderKey)).toEqual(['mille', 'far']);
+    });
+    unmount();
+    // Opened again, as after a reload, the order kept holds.
+    open();
+    expect(await rowOrder()).toEqual(['Mille', 'Far']);
+  });
+
+  it('keeps the order of a journey under way, however the players were just chosen', async () => {
+    await saves.write(journeyKey, { ...startJourney(3), scene: 'map', done: ['hund'] });
+    await saves.write(orderKey, ['mille', 'far']);
+    render(
+      <Regnespil players={[far, mille]} saveKey="regnespil" place={[]} go={vi.fn()} justChosen />,
+    );
+    expect(await rowOrder()).toEqual(['Mille', 'Far']);
+  });
+
   it('asks each new player’s level and difficulty, by hand, before the setup', async () => {
     await saves.remove('regnespil/far');
     const go = vi.fn();
@@ -178,8 +222,8 @@ describe('Regnespil', () => {
     expect(screen.queryByRole('radiogroup')).not.toBeInTheDocument();
     expect(fars).toHaveAttribute('aria-expanded', 'false');
     // Svær, where time counts, has its hourglass; Let has none.
-    expect(fars.querySelectorAll('.level-row-text .icon')).toHaveLength(1);
-    expect(milles.querySelectorAll('.level-row-text .icon')).toHaveLength(0);
+    expect(fars.querySelectorAll('.level-row-text > span .icon')).toHaveLength(1);
+    expect(milles.querySelectorAll('.level-row-text > span .icon')).toHaveLength(0);
     expect(milles.querySelector('.rs-row-pet')).not.toBeNull();
     expect(fars.querySelector('.rs-row-pet')).toBeNull();
     fireEvent.click(fars);

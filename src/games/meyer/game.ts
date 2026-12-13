@@ -380,6 +380,11 @@ function upgradeCup(saved: Record<string, unknown>, players: readonly string[]):
   return begun;
 }
 
+/** Whether a game is under way: begun and not yet over. */
+export function isGoing(game: Game): boolean {
+  return game.phase !== 'setup' && game.phase !== 'over';
+}
+
 /** Whether these players have a game under way in what is saved, as "Hvem er med?" asks. */
 export async function gameGoing(
   read: (key: string) => Promise<unknown>,
@@ -388,6 +393,14 @@ export async function gameGoing(
 ): Promise<boolean> {
   const saved = await read(saveKey);
   const ids = players.map((player) => player.id);
-  const { phase } = reviveGame(saved, ids);
-  return saved !== undefined && phase !== 'setup' && phase !== 'over';
+  return saved !== undefined && isGoing(reviveGame(saved, ids));
+}
+
+/**
+ * The game for players just chosen on "Hvem er med?", in the order they were chosen, which is
+ * the turn order: one going keeps its own order; any other is set up again, as it was set up,
+ * in that order.
+ */
+export function seatedAnew(game: Game, seats: readonly string[]): Game {
+  return isGoing(game) ? game : setUpAgain({ ...game, seats });
 }
