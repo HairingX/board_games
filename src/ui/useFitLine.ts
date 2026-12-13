@@ -22,10 +22,9 @@ export function useFitLine<T extends HTMLElement>(text: string) {
       line.style.fontSize = `${String(Math.max(least, Math.floor((size * room * 10) / needs) / 10))}px`;
     };
     fit();
-    const around = line.parentElement;
-    if (!around || typeof ResizeObserver === 'undefined') return;
+    if (typeof ResizeObserver === 'undefined') return;
     const observer = new ResizeObserver(fit);
-    observer.observe(around);
+    observer.observe(line);
     return () => {
       observer.disconnect();
     };

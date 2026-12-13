@@ -38,7 +38,28 @@ function measured(room: () => number, needs: () => number, least = '12px') {
 const sizeOf = (container: HTMLElement) =>
   (container.querySelector('span') as HTMLSpanElement).style.fontSize;
 
+/** A line whose element is not drawn. */
+function Unseen() {
+  useFitLine<HTMLSpanElement>('Ild');
+  return null;
+}
+
 describe('useFitLine', () => {
+  it('fits its line once where the browser cannot follow its room', () => {
+    vi.stubGlobal('ResizeObserver', undefined);
+    measured(
+      () => 150,
+      () => 190,
+    );
+    const { container } = render(<Line text="Bevægelse langt navn" />);
+    expect(sizeOf(container)).toBe('15px');
+  });
+
+  it('does nothing while its line is not drawn', () => {
+    const { container } = render(<Unseen />);
+    expect(container).toBeEmptyDOMElement();
+  });
+
   it('leaves a line that fits at its own size', () => {
     measured(
       () => 200,
