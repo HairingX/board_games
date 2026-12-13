@@ -74,6 +74,10 @@ const da = {
     min === max
       ? `Vælg ${formatNumber('da', min)} ${plural('da', min, { one: 'spiller', other: 'spillere' })}.`
       : `Vælg ${formatNumber('da', min)}–${formatNumber('da', max)} spillere.`,
+  /** Under it, where more than one plays: the order they are chosen in is the turn order. */
+  inOrder: 'I skiftes i den rækkefølge, I vælger.',
+  /** A chosen player's place in that order, said to screen readers after their name. */
+  inTurn: (place: number) => `nummer ${formatNumber('da', place)} i turen`,
   newPlayer: 'Ny spiller',
   addPlayer: 'Tilføj en ny spiller',
   /** Whether the players chosen go on with their game or begin a new one, and the button. */
@@ -161,6 +165,8 @@ export const familyText: Translations<typeof da> = {
       min === max
         ? `Choose ${formatNumber('en', min)} ${plural('en', min, { one: 'player', other: 'players' })}.`
         : `Choose ${formatNumber('en', min)}–${formatNumber('en', max)} players.`,
+    inOrder: 'You take turns in the order you choose.',
+    inTurn: (place) => `number ${formatNumber('en', place)} in turn`,
     newPlayer: 'New player',
     addPlayer: 'Add a new player',
     going: (names) => `A game is going for ${names}. It carries on where it left off.`,

@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import type { Profile } from '../../family/family';
 import { playerSaveKey, type GameProps } from '../../lib/games';
+import { saves } from '../../lib/saves';
 import { sound } from '../../lib/sound/engine';
 import { useSoundLevels } from '../../lib/sound/settings';
 import { useSaved, useSavedEach } from '../../lib/useSaved';
@@ -62,6 +63,7 @@ import {
   type Lesson,
   type PlayerSettings,
 } from './players';
+import { moveIn, orderSaveKey, reviveOrder } from './order';
 import { RegnespilLevelStep, Setup } from './Setup';
 import type { Shelf } from './shop';
 import { Shop } from './Shop';
@@ -182,7 +184,38 @@ const wayBackOf = (chapter: Chapter, fork: Fork): readonly Shot[] => {
  * giant slime and the sounds to compare are there to try. How loud music and effects play is
  * kept on the phone and set from the speaker in the header.
  */
-export default function Regnespil({ players, saveKey, place, go }: GameProps) {
+export default function Regnespil(props: GameProps) {
+  const { players, saveKey } = props;
+  const [journey, saveJourney] = useSaved(journeySaveKey(saveKey, players), reviveJourney);
+  if (journey === undefined) return null;
+  return <Party {...props} journey={journey} saveJourney={saveJourney} />;
+}
+
+/**
+ * The game for its players, in their turn order: the order they were just chosen in on "Hvem
+ * er med?", unless a journey is under way, which keeps the order kept for the group, as does a
+ * reload; changed on the setup, it is kept for them.
+ */
+function Party({
+  players: chosen,
+  saveKey,
+  place,
+  go,
+  justChosen = false,
+  journey,
+  saveJourney,
+}: GameProps & { journey: Journey | null; saveJourney: (next: Journey) => void }) {
+  /** Whether the players begin in the order just chosen, as it was when the game opened. */
+  const [anew] = useState(() => justChosen && !isUnderway(journey));
+  const ids = chosen.map((player) => player.id).join('+');
+  const reviveSeats = useCallback(
+    (saved: unknown) => (anew ? ids.split('+') : reviveOrder(saved, ids.split('+'))),
+    [anew, ids],
+  );
+  const [order, saveOrder] = useSaved(orderSaveKey(saveKey, chosen), reviveSeats, saves, anew);
+  /** The players in turn order. */
+  const seats = order ?? ids.split('+');
+  const players = seats.map((id) => chosen.find((player) => player.id === id) as Profile);
   const [kept, change, update] = useSavedEach(
     players.map((player) => playerSaveKey(saveKey, player)),
     (saved, index) => reviveSettings(saved, players[index] as Profile),
@@ -190,7 +223,6 @@ export default function Regnespil({ players, saveKey, place, go }: GameProps) {
   const newcomers = players.filter((_, index) => kept?.[index] === undefined);
   const shown = useLevelStep(place, go, kept && newcomers.length > 0);
   const [levels, setLevels] = useSoundLevels();
-  const [journey, saveJourney] = useSaved(journeySaveKey(saveKey, players), reviveJourney);
   const [journeyFight, saveJourneyFight] = useSaved(
     fightSaveKey(adventureKey(saveKey), players),
     reviveFight,
@@ -247,7 +279,7 @@ export default function Regnespil({ players, saveKey, place, go }: GameProps) {
 
   // Each screen has its music, a fight its own; the setup has none. It is chosen once the
   // journey and its film are read, so a film opened at its last cut never plays the film's first.
-  const reading = journey === undefined || filmLeft === undefined;
+  const reading = filmLeft === undefined;
   useEffect(() => {
     if (tune === 'own' || reading) return;
     if (tune) sound.music(tune.url, tune.gain);
@@ -255,10 +287,10 @@ export default function Regnespil({ players, saveKey, place, go }: GameProps) {
   }, [tune, reading]);
 
   if (
+    order === undefined ||
     !kept ||
     shown === 'wait' ||
     !levels ||
-    journey === undefined ||
     journeyFight === undefined ||
     filmLeft === undefined
   ) {
@@ -599,6 +631,9 @@ export default function Regnespil({ players, saveKey, place, go }: GameProps) {
           players={players}
           settings={settings}
           onChange={change}
+          onMove={(id, by) => {
+            saveOrder(moveIn(seats, id, by));
+          }}
           aside={aside}
           book={book}
           onRulesSeen={() => {

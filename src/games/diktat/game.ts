@@ -451,6 +451,11 @@ export function reviveGame(saved: unknown, players: readonly string[]): Game {
   return reviveBegun(fields, setUp, phase) ?? setUp;
 }
 
+/** Whether a game is going: being played, or its missed words tried again. */
+export function isGoing(game: Game): boolean {
+  return game.phase === 'play' || game.phase === 'retry';
+}
+
 /** Whether a group has a game going: saved, and being played or tried again. */
 export async function gameGoing(
   read: (key: string) => Promise<unknown>,
@@ -463,5 +468,14 @@ export async function gameGoing(
     saved,
     players.map((player) => player.id),
   );
-  return game.phase === 'play' || game.phase === 'retry';
+  return isGoing(game);
+}
+
+/**
+ * The game for players just chosen on "Hvem er med?", in the order they were chosen, which is
+ * the turn order: one going keeps its own order; any other is set up again, as it was set up,
+ * in that order.
+ */
+export function seatedAnew(game: Game, seats: readonly string[]): Game {
+  return isGoing(game) ? game : setUpAgain({ ...game, seats });
 }

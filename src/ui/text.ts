@@ -40,9 +40,7 @@ const da = {
   harder: 'Sværere niveau',
   /** Before a level's example: "fx Hvor sidder lungerne?". */
   forExample: 'fx',
-  move: 'Flyt',
   moveUp: (name: string) => `Flyt ${name} en plads frem`,
-  moveDown: (name: string) => `Flyt ${name} en plads tilbage`,
   /** Takes a level's ticks off, once asked. */
   reset: 'Nulstil',
 
@@ -88,9 +86,7 @@ export const common: Translations<typeof da> = {
     easier: 'Easier level',
     harder: 'Harder level',
     forExample: 'e.g.',
-    move: 'Move',
     moveUp: (name) => `Move ${name} one place earlier`,
-    moveDown: (name) => `Move ${name} one place later`,
     reset: 'Reset',
     levelStepTitle: 'Choose a level',
     levelStepNote: 'For each one new to the game. The grades and examples are only a guide.',

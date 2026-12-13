@@ -1,5 +1,5 @@
 import { useEffect, useEffectEvent, useId, useState } from 'react';
-import { formatList } from '../i18n/format';
+import { formatList, formatNumber } from '../i18n/format';
 import { useLocale, useMessages } from '../i18n/I18n';
 import type { GameInfo } from '../lib/games';
 import { GameHeader } from '../ui/GameHeader';
@@ -28,7 +28,12 @@ interface Props {
   /** Who is on the home screen; chosen to begin with. */
   current: Profile;
   onChange: (family: Family) => void;
-  onStart: (players: Profile[]) => void;
+  /**
+   * Starts the game with these players, in the order chosen, which is the turn order; `ordered`
+   * says whether that order was chosen here, rather than left as it was given, as when those who
+   * just played go on, so a game keeps the order it was given on its setup.
+   */
+  onStart: (players: Profile[], ordered: boolean) => void;
   /** Who is chosen to begin with, as the players who just played; else whoever is on the home screen. */
   chosen?: readonly string[];
   /** Whether these players have a game going, so it is plain whether they go on or begin anew. */
@@ -71,7 +76,8 @@ export function ChoosePlayers({
     ...family.profiles.filter((profile) => mayPlay(profile.role, game.audience)),
     ...guests,
   ];
-  const players = candidates.filter((profile) => chosen.includes(profile.id));
+  /** Those chosen, in the order they were chosen, which is the turn order. */
+  const players = chosen.flatMap((id) => candidates.filter((profile) => profile.id === id));
   const full = players.length >= max;
   const ready = players.length >= min && players.length <= max;
   const group = players.map((player) => player.id).join('+');
@@ -126,10 +132,15 @@ export function ChoosePlayers({
       ) : (
         <>
           <h2 className="players-title">{t.whoIsIn}</h2>
-          <p className="family-intro">{t.howMany(min, max)}</p>
+          <p className="family-intro">
+            {t.howMany(min, max)}
+            {max > 1 && ` ${t.inOrder}`}
+          </p>
           <ul className="family-grid" data-crowded={crowded(candidates.length)}>
             {candidates.map((profile) => {
-              const on = chosen.includes(profile.id);
+              /** Their place in the turn order, from one, once chosen. */
+              const place = players.indexOf(profile) + 1;
+              const on = place > 0;
               return (
                 <li key={profile.id}>
                   <button
@@ -143,14 +154,17 @@ export function ChoosePlayers({
                   >
                     {on && (
                       <span className="family-pick-check" aria-hidden="true">
-                        ✓
+                        {formatNumber(locale, place)}
                       </span>
                     )}
                     <Avatar profile={profile} />
                     <span className="family-pick-name" aria-hidden="true">
                       {breakable(profile.name)}
                     </span>
-                    <span className="visually-hidden">{profile.name}</span>
+                    <span className="visually-hidden">
+                      {profile.name}
+                      {on && `, ${t.inTurn(place)}`}
+                    </span>
                     {isGuest(profile.id) && <span className="family-pick-tag">{t.guest}</span>}
                   </button>
                 </li>
@@ -219,7 +233,7 @@ export function ChoosePlayers({
               className="btn btn-primary btn-block"
               disabled={!ready}
               onClick={() => {
-                onStart(players);
+                onStart(players, group !== first.join('+'));
               }}
             >
               {known === undefined ? start : known ? t.carryOn : t.startNew}

@@ -211,8 +211,12 @@ describe('setting up the quiz', () => {
     expect(grownUp).toHaveTextContent('for voksne');
     fireEvent.click(within(grownUp).getByRole('button', { name: 'Lettere niveau' }));
     expect(onSettings).toHaveBeenLastCalledWith(2, own(7));
-    row('Ida');
-    click('Flyt Ida en plads tilbage');
+    // The order's arrow is in sight on every folded row but the first.
+    fireEvent.click(screen.getByRole('button', { name: /^Far, / }));
+    expect(
+      screen.queryByRole('button', { name: 'Flyt Ida en plads frem' }),
+    ).not.toBeInTheDocument();
+    click('Flyt Bo en plads frem');
     expect(last(onChange).seats).toEqual(['bo', 'ida', 'far']);
   });
 
