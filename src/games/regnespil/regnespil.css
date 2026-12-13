@@ -931,9 +931,9 @@
      plate and five hearts given back rise in two short rows, never a tall heap cut at the stage's
      top, nor a long row over the monster. */
   width: fit-content;
-  max-width: calc(var(--px) * 48);
+  max-width: calc(var(--px) * 38);
   padding: calc(var(--px) * 1);
-  font-size: calc(var(--px) * 12);
+  font-size: calc(var(--px) * 10);
   font-weight: 800;
   line-height: 1;
   color: var(--pixel-bad);
@@ -952,7 +952,7 @@
 }
 
 .rs-smart .fight-heart {
-  --heart: calc(var(--px) * 12);
+  --heart: calc(var(--px) * 9);
 
   width: var(--heart);
   height: var(--heart);

@@ -263,12 +263,14 @@ describe('figures acting', () => {
     expect(carrying(at + 1)).toEqual(['hero']);
   });
 
-  it('blinks while hurt, and jumps while cheering', () => {
-    // Faint in a blink, never gone, so it is always seen who was hurt.
+  it('flinches and shakes while hurt, solid, and jumps while cheering', () => {
+    // Solid all the while, never fading as a ghost, flinching back and shaking.
     const hurt = { acts: [{ kind: 'hurt', at }] } as const;
-    expect(one(hurt, at)?.opacity).toBe(act.recoil.faint);
+    const still = one({}, at)?.x ?? 0;
+    expect(one(hurt, at)?.opacity).toBeUndefined();
+    expect(one(hurt, at)?.x).not.toBe(one(hurt, at + act.hurt.blink + eps)?.x);
     expect(one(hurt, at + act.hurt.blink + eps)?.opacity).toBeUndefined();
-    expect(one(hurt, at + act.hurt.seconds + eps)?.opacity).toBeUndefined();
+    expect(one(hurt, at + act.hurt.seconds + eps)?.x).toBe(still);
     const cheer = { acts: [{ kind: 'cheer', at }] } as const;
     const middle = at + act.cheer.seconds / 2;
     expect(one(cheer, middle)?.y).toBe(20 - act.cheer.height - breathLift(middle));

@@ -81,11 +81,13 @@ export const widestPet = 23;
 
 /**
  * Where the friend dog stands from the hero whose turn it is, in pixels: behind them, over their
- * shoulder a step further back, clear of their head and of the signs over it, of where they are
- * knocked back to and of the way to the monster, so it is never seen standing on them, nor in
- * front of what the hero strikes or what flies from them.
+ * shoulder, further back on the grass, its feet well clear over the head of the pet at their heels
+ * and of the next to play waiting there (`headRoom` in `fightFrame.test.ts`), clear of the hero's
+ * head and of the signs over it, of where they are knocked back to and of the way to the monster,
+ * so it is never seen standing on anyone, nor in front of what the hero strikes or what flies
+ * from them.
  */
-export const friendBehind = { x: -20, y: -10 } as const;
+export const friendBehind = { x: -20, y: -24 } as const;
 
 /**
  * Where the companions stand in a fight, by the hero whose turn it is (`at`, the hero's top left
@@ -97,5 +99,5 @@ export const friendBehind = { x: -20, y: -10 } as const;
  */
 export const companionsAt = (at: Place): { friend: Place; heels: Place } => ({
   friend: { x: at.x + friendBehind.x, y: at.y + friendBehind.y },
-  heels: { x: at.x - widestPet + 1, y: at.y + 2 },
+  heels: { x: at.x - widestPet + 1, y: at.y },
 });
