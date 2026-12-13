@@ -129,7 +129,7 @@ export const motionTokens = {
      * Jumping to where the act says (`to`), into a hole, and dropping out of sight in it for
      * good, as the heroes go down the hollow tree.
      */
-    dive: { out: 0.45, height: 14, down: 0.2 },
+    dive: { out: 0.7, height: 18, down: 0.4 },
     /**
      * Rolling over and over from where the act says to where it says, as heroes tumbling down a
      * hill: a quarter turn every `every` seconds, over the act's own `lasts`, or this long.

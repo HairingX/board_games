@@ -269,6 +269,8 @@ interface Props {
    * for what lies beside the scene and must line up with it, as the map's plates.
    */
   onFrame?: (frame: { width: number; pixel: number }) => void;
+  /** Told once every picture the scene names is loaded and it can be drawn, as a film waits for. */
+  onReady?: () => void;
 }
 
 /**
@@ -286,6 +288,7 @@ export function SceneCanvas({
   front,
   fit = 'width',
   onFrame,
+  onReady,
 }: Props) {
   const [box, setBox] = useState<HTMLDivElement | null>(null);
   const [canvas, setCanvas] = useState<HTMLCanvasElement | null>(null);
@@ -311,6 +314,13 @@ export function SceneCanvas({
   useEffect(() => {
     framed(size.width * pixel, pixel);
   }, [size.width, pixel]);
+
+  const drawable = useEffectEvent(() => {
+    onReady?.();
+  });
+  useEffect(() => {
+    if (pictures) drawable();
+  }, [pictures]);
 
   // Drawn before the page is shown, so a canvas just resized, and so cleared, is never seen blank.
   useLayoutEffect(() => {

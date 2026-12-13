@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { act, fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fakeSoundBrowser } from '../../../tests/audio';
 import { SoundEngine } from '../../lib/sound/engine';
@@ -35,7 +35,7 @@ function open(
       onBack={onBack}
       sound={new SoundEngine(fakeSoundBrowser().browser)}
       now={() => 0}
-      load={() => new Promise(() => undefined)}
+      load={() => Promise.resolve(document.createElement('canvas'))}
       {...more}
     />,
   );
@@ -46,7 +46,10 @@ describe('JourneyEnd', () => {
   it('goes on with its film where it was left, and says when it has been seen', async () => {
     const onShot = vi.fn();
     open([], copperChapter, undefined, { from: 1, onShot });
-    expect(onShot).toHaveBeenLastCalledWith(1);
+    // Once its pictures are loaded, the shot it was left on begins.
+    await waitFor(() => {
+      expect(onShot).toHaveBeenLastCalledWith(1);
+    });
     fireEvent.click(await screen.findByRole('button', { name: /Spring over/ }, { timeout: 4000 }));
     expect(onShot).toHaveBeenLastCalledWith(epilogue.length);
     expect(screen.getByRole('heading', { name: 'Kapitel 1 er klaret!' })).toBeInTheDocument();

@@ -1,9 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import croneFace from '../../../assets/ninja-adventure/Actor/Character/OldWoman/Faceset.png';
+import croneFace from './drawn/crone-face.png';
 import {
   drawScene,
   facedAt,
-  tile,
   stageSize,
   viewAt,
   viewCorner,
@@ -13,14 +12,15 @@ import {
 } from '../../lib/scene/scene';
 import {
   caveEpilogue,
+  backAgainAt,
   cavePrologue,
-  chestBeside,
   epilogue,
   falling,
   filmLength,
   filmSheets,
   goldEpilogue,
   goldPrologue,
+  guarding,
   lever,
   prologue,
   slidBack,
@@ -37,11 +37,12 @@ import { dogs } from './companions';
 import { holeAt } from './forest';
 import { natureCuts } from './tiles';
 import { fullHealth } from './battle';
-import { wheelLook } from './clearing';
+import { sheetOf, wheelLook } from './clearing';
 import { chapters, copperChapter, silverChapter } from './chapters';
 import { lands } from './lands';
 import { sounds } from './sounds';
 import { text } from './text';
+import type { Hero } from './heroes';
 
 /** Every moment of a shot, a tenth of a second apart, and a little after. */
 const through = (shot: Shot) =>
@@ -155,6 +156,27 @@ describe('the films', () => {
     expect(text.en.film.titled(1, text.en.chapters.copper.name)).toBe('Chapter 1: The Copper Dog');
   });
 
+  it('never show anyone where they will stand before they come there', () => {
+    // A figure that comes in from elsewhere (a step or a roll from somewhere) comes from the
+    // shot's first moment, or after acts that already took it there; never stands at its place
+    // first and then jumps away to come in.
+    const parties: readonly (readonly Hero[])[] = [
+      ['Knight'],
+      ['Knight', 'Samurai', 'Monkey', 'NinjaGreen'],
+    ];
+    for (const shot of every) {
+      for (const party of parties) {
+        for (const figure of shot.scene(100, party).figures) {
+          const acts = [...(figure.acts ?? [])].sort((one, other) => one.at - other.at);
+          const first = acts[0];
+          if (first && (first.kind === 'step' || first.kind === 'roll') && first.from) {
+            expect(first.at, figure.sheet).toBeLessThanOrEqual(100);
+          }
+        }
+      }
+    }
+  });
+
   it('let the dog stand still, running only as it moves', () => {
     for (const shot of every) {
       for (const figure of shot.scene(100, ['Knight']).figures) {
@@ -163,9 +185,11 @@ describe('the films', () => {
     }
   });
 
-  it('are filmed at evening and the end at night, whoever speaks in sight, leaves only in wide shots', () => {
+  it('are filmed at evening, the end too, whoever speaks in sight, leaves only in wide shots', () => {
+    // The chapter's end at the hollow tree in the evening's light too, never the night's blue,
+    // which made the copper dog grey and white.
     const lights = [...prologue, ...epilogue].map((shot) => shot.scene(100, ['Knight']).light);
-    expect(lights).toEqual([...prologue.map(() => 'evening'), ...epilogue.map(() => 'night')]);
+    expect(lights).toEqual([...prologue, ...epilogue].map(() => 'evening'));
     for (const shot of every) {
       for (const party of [['Knight'], ['Knight', 'Samurai', 'Monkey', 'Spirit']] as const) {
         const scene = shot.scene(100, party);
@@ -260,34 +284,64 @@ describe('the films', () => {
       [filmSheets.tinderbox, '→', filmSheets.houseLit],
       ['hero', '→', filmSheets.tinderbox],
       [
-        filmSheets.goldDim,
         filmSheets.silverDim,
-        expect.stringContaining('') as string,
+        sheetOf(dogs.silver.sheet),
+        filmSheets.heart,
+        filmSheets.copperDim,
+        sheetOf(dogs.copper.sheet),
+        filmSheets.heart,
+        filmSheets.goldDim,
+        sheetOf(dogs.gold.sheet),
+        filmSheets.heart,
         filmSheets.tinderbox,
       ],
       [filmSheets.treat, '→', expect.stringContaining('') as string, filmSheets.heart],
     ]);
-    // The three dogs round the tinderbox in one picture, each bigger than the last and further
-    // back, drawn back to front: the copper dog first, then the silver and the gold popping up
-    // behind it, as each comes, and the box they keep last, in front, twice its size.
+    // The tinderbox in the middle and the three dogs round it, each facing out, guarding it,
+    // dimmed with their eyes lit; then, as the chapters go, each won over in turn, lit in its own
+    // colours with a heart over its head: the copper dog, the silver dog, the gold dog.
     const guarded = bubbles[4]?.pictures[0];
     const parts = guarded && 'parts' in guarded ? guarded.parts : [];
-    expect(parts.slice(0, 3).map((part) => part.zoom)).toEqual([4, 3, 2]);
-    expect(parts.slice(0, 3).map((part) => part.x)).toEqual(
-      parts
-        .slice(0, 3)
-        .map((part) => part.x)
-        .sort((a, b) => b - a),
-    );
-    const afters = parts.map((part) => part.after ?? 0);
-    expect(afters[2]).toBe(0);
-    expect(afters[1]).toBeGreaterThan(afters[2] ?? 0);
-    expect(afters[0]).toBeGreaterThan(afters[1] ?? 0);
-    expect(afters[3]).toBeGreaterThan(afters[0] ?? 0);
-    expect(parts[3]?.zoom).toBe(2);
-    // Narrow enough to be drawn large: no wider than twice its height.
-    const size = guarded && 'parts' in guarded ? guarded : { width: 0, height: 0 };
-    expect(size.width).toBeLessThanOrEqual(size.height * 2);
+    const { silver, copper, gold } = dogs;
+    expect(parts.map((part) => part.url)).toEqual([
+      filmSheets.silverDim,
+      sheetOf(silver.sheet),
+      filmSheets.heart,
+      filmSheets.copperDim,
+      sheetOf(copper.sheet),
+      filmSheets.heart,
+      filmSheets.goldDim,
+      sheetOf(gold.sheet),
+      filmSheets.heart,
+      filmSheets.tinderbox,
+    ]);
+    const box = parts[9];
+    const [silverAt, copperAt, goldAt] = [parts[0], parts[3], parts[6]];
+    expect(copperAt?.x ?? 0).toBeLessThan(box?.x ?? 0);
+    expect(silverAt?.x ?? 0).toBeLessThan(copperAt?.x ?? 0);
+    expect(goldAt?.x ?? 0).toBeGreaterThan(box?.x ?? 0);
+    // Those left of the box face left, out, and the one right of it faces right, as it is drawn.
+    expect([silverAt, copperAt, goldAt].map((part) => part?.flip === true)).toEqual([
+      true,
+      true,
+      false,
+    ]);
+    // Each bigger than the last, and none over another.
+    expect([copperAt, silverAt, goldAt].map((part) => part?.zoom)).toEqual([2, 3, 4]);
+    // Dimmed from the start; won over one after another, the copper dog first.
+    expect([0, 3, 6].map((index) => parts[index]?.after)).toEqual([
+      undefined,
+      undefined,
+      undefined,
+    ]);
+    const won = [4, 1, 7].map((index) => parts[index]?.after ?? 0);
+    expect(won).toEqual([
+      guarding.first,
+      guarding.first + guarding.apart,
+      guarding.first + guarding.apart * 2,
+    ]);
+    for (const index of [1, 4, 7]) expect(parts[index + 1]?.after).toBe(parts[index]?.after);
+    expect(box?.zoom).toBe(2);
     // The same tinderbox at the end of the third chapter, where it waits next.
     expect(goldEpilogue.flatMap((shot) => shot.bubbles).flatMap(urls)).toContain(
       filmSheets.tinderbox,
@@ -396,11 +450,13 @@ describe('the films', () => {
       expect(water.x).toBeGreaterThanOrEqual(turning?.x ?? 0);
       expect(water.x + water.width).toBeLessThanOrEqual((turning?.x ?? 0) + (turning?.width ?? 0));
     }
-    const shape = wheel.figures.find((figure) => figure.sheet === 'silverDim');
-    expect(shape).toBeTruthy();
-    expect(wheel.effects?.some((effect) => effect.sheet === 'eyes' && effect.glow)).toBe(true);
+    // The silver dog's shape, dimmed as on its title card and in the old woman's box, its eyes
+    // lit, shining through the night's blue as they do, so it is one colour everywhere.
+    const shape = wheel.effects?.find((effect) => effect.sheet === 'silverDim');
+    expect(shape?.glow).toBe(true);
+    expect(shape?.flip).toBe(true);
     // Framed whole: its feet on the ground with the wheel's, its head under the stage's top.
-    const { height } = shape?.big ?? { height: 0 };
+    const height = shape?.height ?? 0;
     expect((shape?.y ?? 0) + height - height * (shape?.size ?? 1)).toBeGreaterThanOrEqual(0);
     expect(
       caveEpilogue.flatMap((shot) => shot.bubbles.map((bubble) => bubble.pictures.length)),
@@ -426,19 +482,20 @@ describe('the films', () => {
     expect(silver?.signs?.map((shown) => shown.sheet)).toEqual(['heart', 'heart']);
     expect(silver?.acts?.every((act) => act.kind === 'cheer')).toBe(true);
     expect(farewell.figures.some((figure) => figure.sheet === 'dog')).toBe(true);
-    // Far off a golden glow in an empty doorway, at night, the gold dog dimmed in it.
+    // Far off a golden glow in an empty doorway, the gold dog dimmed in it, in the halls' own
+    // light, so the copper dog keeps its colours there as in every shot.
     const glow = (goldPrologue[2] as Shot).scene(100, ['Knight']);
-    expect(glow.light).toBe('night');
+    expect(glow.light).toBe((goldPrologue[1] as Shot).scene(100, ['Knight']).light);
     expect(glow.effects?.some((effect) => effect.sheet === 'glow')).toBe(true);
     // The gold hall's lanterns all burn again at the end.
     const calm = (goldEpilogue[0] as Shot).scene(100, ['Knight']);
     expect(calm.effects?.filter((effect) => effect.sheet === 'fire').length).toBeGreaterThanOrEqual(
       3,
     );
-    // The gold dog shows only the next chapter's goal: on, to the tinderbox.
+    // The gold dog shows only the next chapter's goal: the first hero, on, to the tinderbox.
     expect(
       goldEpilogue.flatMap((shot) => shot.bubbles.map((bubble) => bubble.pictures.length)),
-    ).toEqual([2]);
+    ).toEqual([3]);
     expect(calm.effects?.some((effect) => effect.sheet === 'tinderbox')).toBe(true);
     // Its heart is its own, just over its head, never off beside it over a lantern.
     const gold = calm.figures.find((figure) => figure.sheet === dogs.gold.sheet);
@@ -521,56 +578,44 @@ describe('the films', () => {
   });
 
   it('topple an old tree on the hill in the forest, the heroes tumbling clear of it, wherever they stood', () => {
-    const party = ['Knight', 'Samurai', 'Monkey'] as const;
-    const shot = tumbledBack[0] as Shot;
-    const scene = shot.scene(100, party);
-    expect(scene.light).toBe('evening');
-    // The old tree, as against the forest's own big trees standing still about the stage.
-    const standing = new Set(scene.things.map((thing) => `${String(thing.x)},${String(thing.y)}`));
-    const trees = (at: number) =>
-      drawScene(scene, at).filter(
-        (draw) =>
-          draw.sheet === 'nature' &&
-          draw.cut.x === natureCuts.bigTree.x &&
-          draw.cut.y === natureCuts.bigTree.y &&
-          !standing.has(`${String(draw.x)},${String(draw.y)}`),
+    for (const party of [['Knight'], ['Knight', 'Samurai', 'Monkey', 'Spirit']] as const) {
+      const shot = tumbledBack[0] as Shot;
+      const scene = shot.scene(100, party);
+      expect(scene.light).toBe('evening');
+      const trees = (at: number) =>
+        drawScene(scene, at).filter((draw) => ['oldTree', 'fallenTree'].includes(draw.sheet));
+      // The old tree stands, shakes, tips over and falls, slowly enough to be seen, and lies
+      // across the way on its side for good: its trunk drawn long, so it reads as a tree.
+      expect(trees(100.1)).toEqual([expect.objectContaining({ sheet: 'oldTree' })]);
+      expect(trees(100.1)[0]?.turn).toBeUndefined();
+      expect(falling.falls - falling.tips).toBeGreaterThanOrEqual(0.8);
+      const midway = trees(100 + (falling.tips + falling.falls) / 2);
+      expect(midway).toEqual([expect.objectContaining({ sheet: 'oldTree', turn: -1 })]);
+      expect(trees(100 + shot.seconds)).toEqual([expect.objectContaining({ sheet: 'fallenTree' })]);
+      // The heroes are seen rolling away down the hill for more than a moment, and lie in a row
+      // below it at the end, every one on the stage and in the camera's frame, dizzy.
+      const bodies = (at: number) =>
+        drawScene(scene, at).filter((one) => [...party, 'dog'].includes(one.sheet));
+      const rolling = through(shot).filter((at) =>
+        bodies(at).some((one) => one.turn !== undefined),
       );
-    // A big tree of the forest stands, shakes, tips over and falls, slowly enough to be seen,
-    // and lies across the way on its side for good, a tree and never blocks.
-    expect(trees(100.1)).toEqual([expect.not.objectContaining({ turn: -1 })]);
-    expect(falling.falls - falling.tips).toBeGreaterThanOrEqual(0.8);
-    const midway = trees(100 + (falling.tips + falling.falls) / 2);
-    expect(midway).toEqual([expect.objectContaining({ turn: -1 })]);
-    expect(trees(100 + shot.seconds)).toEqual([expect.objectContaining({ turn: -1 })]);
-    expect(
-      drawScene(scene, 100 + shot.seconds).filter((draw) => draw.cut === natureCuts.log),
-    ).toEqual([]);
-    // The heroes are seen rolling away down the hill for more than a moment, and lie there in
-    // sight at the end, every one on the stage below the fallen tree, never lost under it.
-    const rolling = through(shot).filter((at) =>
-      drawScene(scene, at).some(
-        (one) => [...party, 'dog'].includes(one.sheet) && one.turn !== undefined && one.x > -8,
-      ),
-    );
-    expect(rolling.length).toBeGreaterThanOrEqual(10);
-    const lying = trees(100 + shot.seconds)[0];
-    const end = drawScene(scene, 100 + shot.seconds).filter((one) =>
-      [...party, 'dog'].includes(one.sheet),
-    );
-    expect(end).toHaveLength(party.length + 1);
-    for (const draw of end) {
-      expect(draw.x).toBeGreaterThanOrEqual(0);
-      expect(draw.y).toBeGreaterThanOrEqual((lying?.y ?? 0) + natureCuts.bigTree.height / 2);
+      expect(rolling.length).toBeGreaterThanOrEqual(10);
+      const lying = trees(100 + shot.seconds)[0];
+      const end = bodies(100 + shot.seconds);
+      expect(end).toHaveLength(party.length + 1);
+      for (const draw of end) {
+        expect(draw.turn).toBeUndefined();
+        expect(draw.y).toBeGreaterThanOrEqual((lying?.y ?? 0) + (lying?.cut.height ?? 0) - 4);
+      }
+      for (const figure of scene.figures) {
+        expect(inFrame(scene, figure, 100 + shot.seconds - 0.05)).toBe(true);
+      }
+      const first = scene.figures[0] as Figure;
+      expect(first.signs?.map((shown) => shown.sheet)).toEqual(['glad', 'alert', 'dizzy']);
+      // Back at the fork, the very tree lies across the way they went, the one the map shows.
+      const back = (tumbledBack[1] as Shot).scene(100, party);
+      expect(back.effects?.filter((effect) => effect.sheet === 'fallenTree')).toHaveLength(1);
     }
-    const landed = tumbledBack[1] as Shot;
-    const back = landed.scene(100, party);
-    expect(
-      drawScene(back, 100 + landed.seconds).filter((draw) =>
-        [...party, 'dog'].includes(draw.sheet),
-      ),
-    ).toHaveLength(4);
-    // Back at the fork, the same fallen tree lies across the way they went.
-    expect(back.effects?.filter((effect) => effect.turn === -1)).toHaveLength(1);
     expect(copperChapter.films.back).toBe(tumbledBack);
     expect(silverChapter.films.back).toBe(washedAway);
   });
@@ -615,26 +660,50 @@ describe('the films', () => {
     expect((dog?.x ?? 0) + (dog?.big?.width ?? 0)).toBeLessThan(fire?.x ?? 0);
   });
 
-  it('end every road sent back at the fork, the treasure kept standing open by the first hero', () => {
-    for (const film of [tumbledBack, washedAway, slidBack]) {
-      const last = film.at(-1) as Shot;
-      const scene = last.scene(100, ['Knight', 'Samurai']);
-      const chest = scene.effects?.find((effect) => effect.sheet === 'bigChest');
-      const first = scene.figures[0] as Figure;
-      // On the ground at the first hero's side, never over a head, where it read as a hat.
-      expect(chest).toMatchObject(chestBeside(first));
-      expect((chest?.y ?? 0) + (chest?.height ?? 0)).toBeGreaterThan(first.y + tile / 2);
-      expect(chest?.float).toBeUndefined();
-      // No dust or splash hides them as they come back.
-      expect(scene.effects?.some((effect) => ['smoke', 'splash'].includes(effect.sheet))).toBe(
-        false,
-      );
-      // Long enough to take in, with its jingle.
-      const shows = (chest?.at ?? 100) - 100;
-      expect(last.seconds - shows).toBeGreaterThanOrEqual(takeIn);
-      const jingle = last.cues.find((cue) => 'sound' in cue && cue.sound === 'chest');
-      expect(jingle?.after).toBeCloseTo(shows);
-      expect(inFrame(scene, first, 100 + last.seconds - 0.1)).toBe(true);
+  it('end every road sent back at the fork, the treasure in hand, looking back at the way shut', () => {
+    const closes = [
+      [tumbledBack, 'fallenTree'],
+      [washedAway, 'flood'],
+      [slidBack, 'dungeon'],
+    ] as const;
+    for (const [film, closer] of closes) {
+      for (const party of [['Knight'], ['Knight', 'Samurai', 'Monkey', 'Spirit']] as const) {
+        // The treasure found at the road's end is held by the first hero from the first moment,
+        // through the mishap and back, our own small open chest full of gold.
+        for (const shot of film) {
+          const first = shot.scene(100, party).figures[0] as Figure;
+          expect(first.carried?.sheet).toBe('heldChest');
+        }
+        const last = film.at(-1) as Shot;
+        const scene = last.scene(100, party);
+        // No dust or splash hides them as they come back.
+        expect(scene.effects?.some((effect) => ['smoke', 'splash'].includes(effect.sheet))).toBe(
+          false,
+        );
+        // They look back at the way they came, closed by the very thing the mishap left, and the
+        // first shows that it is shut; then they turn to go on, glad.
+        const first = scene.figures[0] as Figure;
+        expect(facedAt(first, 100 + backAgainAt.shut).facing).toBe('right');
+        expect(first.signs?.map((shown) => shown.sheet)).toEqual(['dizzy', 'shut', 'glad']);
+        expect(facedAt(first, 100 + last.seconds).facing).toBe('left');
+        const closed = drawScene(scene, 100 + backAgainAt.shut).filter(
+          (draw) => draw.sheet === closer,
+        );
+        expect(closed.length).toBeGreaterThan(0);
+        // All of them, and what shuts the way, in the frame as they look back.
+        for (const figure of scene.figures) {
+          expect(inFrame(scene, figure, 100 + backAgainAt.shut)).toBe(true);
+        }
+        const view = viewAt(scene, 100 + backAgainAt.shut);
+        const corner = viewCorner(scene, view);
+        const stage = stageSize(scene);
+        for (const draw of closed) {
+          expect(draw.x + draw.cut.width / 2).toBeGreaterThanOrEqual(corner.x);
+          expect(draw.x + draw.cut.width / 2).toBeLessThanOrEqual(
+            corner.x + stage.width / view.zoom,
+          );
+        }
+      }
     }
   });
 

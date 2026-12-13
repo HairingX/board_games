@@ -5,6 +5,7 @@ import { petWidth, type Pet } from './pets';
 import { isPeaceful, isTough, startJourney, walkTo, type Journey, type Step } from './journey';
 import { chapters, copperChapter } from './chapters';
 import { mapRows } from './tiles';
+import { filmSheets } from './film';
 import {
   emptied,
   heroesAt,
@@ -394,9 +395,8 @@ describe('the map', () => {
     expect(closed).toHaveLength(1);
     for (const party of [['Knight'], ['Knight', 'Monkey']] as const) {
       const scene = mapScene(washed, party);
-      expect(scene.effects?.filter((effect) => effect.sheet === 'ripples').length).toBeGreaterThan(
-        0,
-      );
+      // One pool across it, the very picture the film shows the wave leave.
+      expect(scene.effects?.filter((effect) => effect.sheet === 'flood')).toHaveLength(1);
       for (const draw of drawScene(scene, 1)) expect(mapSheets).toHaveProperty(draw.sheet);
     }
   });
@@ -411,10 +411,10 @@ describe('the map', () => {
     const closed = roads(back).filter((road) => road.state === 'closed');
     expect(closed).toHaveLength(1);
     const scene = mapScene(back, ['Knight']);
-    expect(
-      scene.things.filter((thing) => thing.cut.x === 80 && thing.cut.y === 128).length,
-    ).toBeGreaterThan(1);
-    expect(scene.effects?.some((effect) => effect.sheet === 'ripples')).toBe(false);
+    // The very tree the film shows falling, lying across it.
+    expect(scene.things.filter((thing) => thing.sheet === 'fallenTree')).toHaveLength(1);
+    expect(mapSheets.fallenTree).toBe(filmSheets.fallenTree);
+    expect(scene.effects?.some((effect) => effect.sheet === 'flood')).toBe(false);
   });
 
   it('draws the deep halls, finds the chutes behind their "?" roads, and closes one with a slab after', () => {
@@ -439,7 +439,7 @@ describe('the map', () => {
     expect(scene.things.filter((thing) => thing.cut.x === 128 && thing.cut.y === 48)).toHaveLength(
       2,
     );
-    expect(scene.effects?.some((effect) => effect.sheet === 'ripples')).toBe(false);
+    expect(scene.effects?.some((effect) => effect.sheet === 'flood')).toBe(false);
     for (const draw of drawScene(scene, 1)) expect(mapSheets).toHaveProperty(draw.sheet);
   });
 });
