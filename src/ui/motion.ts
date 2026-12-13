@@ -71,11 +71,12 @@ export const motionTokens = {
   walk: { framesPerSecond: 10 },
   /**
    * What a figure does once, in seconds and pixels: a sword stroke lunging forward, being hit
-   * (blinking), a cheering jump, and vanishing.
+   * (flinching back `flinch` pixels and shaking a pixel more every `blink`), a cheering jump, and
+   * vanishing.
    */
   act: {
     attack: { seconds: 0.35, lunge: 5 },
-    hurt: { seconds: 0.6, blink: 0.08 },
+    hurt: { seconds: 0.6, blink: 0.08, flinch: 1 },
     /**
      * Knocked back by a stroke that lands, `push` pixels (a big one, as a boss, only `big`, so
      * the camera need not leave room behind it), and easing home over `seconds`, blinking for

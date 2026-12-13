@@ -68,14 +68,15 @@ describe('a lamp', () => {
   it('is lit by a warm spark flying slowly and low into its flame, catching with a glint', () => {
     const from = { x: 100, y: 4 };
     // Our own ember, its middle flying into the middle of the flame, shining through the dark,
-    // rising only a little, so it never crosses what stands over the lamps; a small spark at
-    // its own size, never a ball of fire.
+    // rising only a little, so it never crosses what stands over the lamps; a spark, never a
+    // ball of fire.
     const spark = lampSpark(2, at, 1.5, from);
-    expect(spark.size).toBeUndefined();
+    // Twice its size about its foot, its middle still where it flies, so a child sees it.
+    expect(spark.size).toBe(2);
     expect(spark).toMatchObject({
       sheet: 'ember',
       x: 96,
-      y: 0,
+      y: 4,
       glow: true,
       at: 2,
       lasts: 1.5,
