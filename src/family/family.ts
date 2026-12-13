@@ -56,6 +56,14 @@ export function newFamily(): Family {
 }
 
 /** Whether a profile may open a game for this audience: children never see grown-ups' games. */
+/**
+ * Whether so many people make a large family, shown three to a row of smaller tiles on "Hvem
+ * spiller?" and "Hvem er med?", so more of them are in view on the first screen.
+ */
+export function crowded(people: number): boolean {
+  return people > 4;
+}
+
 export function mayPlay(role: Role, audience: Audience): boolean {
   return role === 'voksen' || audience !== 'voksne';
 }

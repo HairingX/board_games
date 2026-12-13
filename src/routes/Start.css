@@ -3,10 +3,36 @@
 }
 
 .start-hero {
-  display: grid;
-  justify-items: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
   margin-top: var(--space-4);
   text-align: center;
+}
+
+/*
+ * With someone to go on, the start screen is the phone's height exactly, less the room kept for
+ * the note of a new version when one waits: the fan takes what the words and the buttons leave,
+ * and "Fortsæt" and "Skift spiller" stand at the foot, where the thumb is, always in view. Only
+ * on a phone too low for the smallest fan does the page scroll, rather than anything overlap.
+ */
+.start[data-going='true'] {
+  display: flex;
+  flex-direction: column;
+  min-height: var(--play-height);
+  padding-top: 0;
+}
+
+body:has(.update-toast-room) .start[data-going='true'] {
+  min-height: calc(var(--play-height) - var(--update-room));
+}
+
+.start[data-going='true'] .start-hero {
+  flex: 1 1 auto;
+}
+
+.start-hero .home-title {
+  margin: var(--space-2) 0 0;
 }
 
 .start-tagline {
@@ -22,16 +48,31 @@
  * width however many games there are, and the card's size follows the screen's, so it never
  * reaches past a narrow phone's edge.
  */
+/*
+ * The fan is a box of its own size, and its cards take its height: on the start screen with
+ * someone to go on, all the room left, up to a hand of full-size cards; over "Hvem spiller?" a
+ * smaller hand, so more of the family is in view.
+ */
 .start-fan {
-  --start-card-width: min(74px, 19vw);
+  --start-fan-room: calc(74px * 12 / 7 + var(--space-5));
+  --start-card-width: min(74px, 19cqw, (100cqh - var(--space-5)) * 7 / 12);
   /* How far the outer cards turn, and the most between two neighbours, for few cards. */
   --start-fan-spread: 48deg;
   --start-fan-step: min(12deg, var(--start-fan-spread) / max(var(--cards) - 1, 1));
 
   position: relative;
+  flex: none;
   width: 100%;
-  height: calc(var(--start-card-width) * 12 / 7 + var(--space-5));
+  height: calc(var(--start-fan-room) * 0.7);
   margin-bottom: var(--space-4);
+  container-type: size;
+}
+
+.start[data-going='true'] .start-fan {
+  flex: 1 1 0;
+  height: auto;
+  min-height: calc(var(--start-fan-room) * 0.5);
+  max-height: var(--start-fan-room);
 }
 
 .start-card {
@@ -66,13 +107,14 @@
 /* Whoever played last, ready to go on. */
 .start-continue {
   display: grid;
+  flex: none;
   gap: var(--space-3);
   justify-items: center;
-  margin-top: var(--space-7);
+  margin-top: var(--space-5);
 }
 
 .start-hello {
-  margin: 0 0 var(--space-2);
+  margin: 0;
   font-family: var(--font-display);
   font-size: 1.6rem;
   font-weight: 600;

@@ -1376,7 +1376,11 @@ game builds on them, and everything must stay smooth on a phone.
   asked: a hand, never every game the app will have),
   the language in the corner, and "Opdatér" when a new version waits, so updating never needs
   anyone chosen. Whoever played last is greeted there, with "Fortsæt", which goes back where
-  they were, and "Skift spiller". With no one to continue, "Hvem spiller?"
+  they were, and "Skift spiller". The fan is sized by the room left (`container-type: size`):
+  greeting someone, the screen fills the phone's height, installed and in the browser, "Fortsæt"
+  and "Skift spiller" at its foot, above the note of a new version when one waits, and the fan
+  takes what the words and buttons leave; over "Hvem spiller?" it is a smaller hand, so more of
+  the family is in view. With no one to continue, "Hvem spiller?"
   (`src/family/WhoIsPlaying.tsx`) is asked there instead. The family is saved on the phone
   (`src/family/family.ts`, under the key `familie`). The first time, the first grown-up is
   made there, without being asked for a code.
@@ -1409,6 +1413,9 @@ game builds on them, and everything must stay smooth on a phone.
   each person opens to change their name, colour and picture, or be taken out), the grown-ups'
   lock, the saved games and backups, "Om Småspil" (that it works offline, and the credits for
   the art and sound), and beta. Children never see the settings.
+- A family of more than four (`crowded` in `src/family/family.ts`) is shown three to a row of
+  smaller tiles on "Hvem spiller?" and "Hvem er med?", so all nine of a large family fit the
+  first screen of "Hvem er med?" on a 393 px phone, a long name on two lines rather than cut.
 - Before a game, "Hvem er med?" (`src/family/ChoosePlayers.tsx`) chooses its players from the
   family, without codes, within the game's `players.min` and `players.max`; someone new can be
   added there, but a child can add only children, so no one gets a grown-up's profile that way.

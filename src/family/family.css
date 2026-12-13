@@ -91,12 +91,46 @@
   font-family: var(--font-display);
   font-size: 1.35rem;
   font-weight: 600;
+  line-height: 1.15;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+/*
+ * A large family (`crowded`): three to a row of smaller tiles, so more of it is in view on the
+ * first screen; each tile keeps far more than a finger's room, the faces large enough to know,
+ * and a long name takes two lines rather than being cut.
+ */
+.family-grid[data-crowded='true'] {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+
+.family-grid[data-crowded='true'] .family-pick {
+  gap: var(--space-1);
+  min-height: 112px;
+  padding: var(--space-3) var(--space-1);
+}
+
+.family-grid[data-crowded='true'] .avatar-large {
+  width: 52px;
+  height: 52px;
+  font-size: 1.6rem;
+}
+
+.family-grid[data-crowded='true'] .family-pick-name {
+  font-size: 1.15rem;
+}
+
+.family-grid[data-crowded='true'] .family-pick-check {
+  top: var(--space-1);
+  right: var(--space-1);
 }
 
 .family-pick-lock,
 .family-pick-tag {
   padding: 2px var(--space-2);
-  font-size: 0.7rem;
+  font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;

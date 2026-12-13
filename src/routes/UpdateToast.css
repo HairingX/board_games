@@ -42,5 +42,5 @@
 }
 
 .update-toast-room {
-  height: calc(var(--touch) + var(--space-8));
+  height: var(--update-room);
 }

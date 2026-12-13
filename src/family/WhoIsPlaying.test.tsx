@@ -75,6 +75,23 @@ describe('WhoIsPlaying', () => {
     expect(screen.getByText('Spiller: Mille')).toBeInTheDocument();
   });
 
+  it('shows a small family two to a row of large tiles', async () => {
+    await seedFamily({ profiles: [far, mille] });
+    await open();
+    expect(document.querySelector('.family-grid')).toHaveAttribute('data-crowded', 'false');
+  });
+
+  it('keeps a family of more than four in smaller tiles, three to a row', async () => {
+    const children = ['Ida', 'Bo', 'Asta', 'Carl'].map((name) => ({
+      ...mille,
+      id: name.toLowerCase(),
+      name,
+    }));
+    await seedFamily({ profiles: [far, ...children] });
+    await open();
+    expect(document.querySelector('.family-grid')).toHaveAttribute('data-crowded', 'true');
+  });
+
   it('asks for the code before a grown-up when the lock is on, but lets children in', async () => {
     await seedFamily({ profiles: [far, mille], lock: await hashPin('1234') });
     await open();

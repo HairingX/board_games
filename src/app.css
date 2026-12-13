@@ -266,6 +266,9 @@
     100dvh - var(--safe-top) - var(--safe-bottom) - var(--space-3) - var(--space-6)
   );
 
+  /* The room the page keeps at its foot for the note of a new version (UpdateToast.css). */
+  --update-room: calc(var(--touch) + var(--space-8));
+
   --content-width: 600px;
 
   /*

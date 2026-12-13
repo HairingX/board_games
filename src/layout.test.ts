@@ -218,3 +218,33 @@ describe('the dice table', () => {
     );
   });
 });
+
+describe('the start screen', () => {
+  const start = 'src/routes/Start.css';
+
+  it('fills the phone’s height with someone to go on, the buttons at its foot', () => {
+    // It scrolled on seven of the phones in a browser, "Skift spiller" out of sight.
+    const going = rule(start, ".start[data-going='true']");
+    expect(going).toContain('min-height: var(--play-height)');
+    expect(going).toContain('flex-direction: column');
+    expect(rule(start, ".start[data-going='true'] .start-hero")).toContain('flex: 1 1 auto');
+  });
+
+  it('sizes the fan’s cards by the room the fan is given, never past the phone’s edge', () => {
+    const fan = rule(start, '.start-fan');
+    expect(fan).toContain('container-type: size');
+    expect(fan).toContain(
+      '--start-card-width: min(74px, 19cqw, (100cqh - var(--space-5)) * 7 / 12)',
+    );
+    expect(rule(start, ".start[data-going='true'] .start-fan")).toContain('flex: 1 1 0');
+  });
+
+  it('keeps the note of a new version off its last button', () => {
+    expect(rule(start, "body:has(.update-toast-room) .start[data-going='true']")).toContain(
+      'min-height: calc(var(--play-height) - var(--update-room))',
+    );
+    expect(rule('src/routes/UpdateToast.css', '.update-toast-room')).toContain(
+      'height: var(--update-room)',
+    );
+  });
+});
