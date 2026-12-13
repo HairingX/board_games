@@ -775,8 +775,8 @@ game builds on them, and everything must stay smooth on a phone.
   behind its hero and fading there, the next one coming out from behind theirs, never in a puff;
   at a victory, once the heart over the hero who struck is gone (`victory.petsOut`), every
   waiting player's pet fades into sight behind its own hero in the row and steps out close by
-  their side, its tail tucked behind them and its face out, never on a head, not even its own
-  hero's, those waiting first stepping along the row from its left end to make room
+  their side, half past them, its tail tucked behind them and its face out, never on a head,
+  not even its own hero's, those waiting first stepping along the row from its left end to make room
   (`comingOut`, `danceRow` in `clearing.ts`, `petsDance` in `beats.ts`), so it is plainly
   theirs, and a won fight reopened has them all dancing. The heels and the friend
   dog's place are the companions' (`companionsAt` in `companions.ts`), clear of each other,
@@ -803,16 +803,19 @@ game builds on them, and everything must stay smooth on a phone.
   added together (2, 3 or 4 each), over the square root of how many play. Halfway, down to half its lives (`rageAt`), the
   monster grows enraged, as the owner asked for a change midway: a cross face (the pack's
   `Slime3`, in the scene and the portrait), an angry sign and a roar, and it strikes back at
-  once and then every other turn, and stays so. A berry bush stands behind it, always in the
-  picture, the monster turning to it to eat (`bushAt`, two
+  once and then every other turn, and stays so. A berry bush stands beside it and behind it,
+  on the heroes' side and further back, as the duel's camera has no room past it, always in
+  the picture and never over it, as a slime under it read as wearing it or the bush as the monster,
+  the monster turning to it to eat (`bushAt`, two
   berries, one growing back every fourth turn), the owner's own example of a monster that
   weighs its moves (utility scoring, `appetite` in `battle.ts`): wounded, it may turn to the
   bush the turn before, the more likely the more it is hurt, never twice in a row, hopping
-  towards it with a balloon of a berry beside its head, never over the bush, and the berries
+  towards it with a balloon of a berry over its head, away from the bush (`wantAt`), never
+  over the bush, and the berries
   glinting (`heraldOf`, also when the fight is opened again); a right
   answer strikes it first, any other lets it eat a life back, seen at the bush: turned to it,
-  it reaches up into it as the stroke swishes past, a berry of the bush's own red (our own
-  `drawn/berry.png`) dropping into its mouth (`berryFall`), chews it with a bob as the bush
+  it hops up and aside into it as the stroke swishes past (`eating`), a berry of the bush's own
+  red (our own `drawn/berry.png`) dropping into its mouth (`berryFall`), chews it with a bob as the bush
   glints, and comes home again, glad, the "+1" rising over its own head once it is home,
   as its "−1" does (`overFoe`), so it is plainly the monster's and never taken for the hero's
   reward, never over the bush, never cut at the stage's edge and never a heart (`eating`), the piece
@@ -937,9 +940,9 @@ game builds on them, and everything must stay smooth on a phone.
     from road to road, only while a child leads, the first player, and kept as the heroes set
     out), and in the shop over the big button, pointing down at it, as nothing is under it
     (`buy`: once a child has picked a ware they can buy, kept when they buy, or when they leave
-    the shop once it was put up for them), and under the first of a victory's coins, pointing
-    up at it, the victory's camera keeping it in view (`coinHand`; `coins`: until any coin is
-    picked up, taught to every child playing); only for
+    the shop once it was put up for them), and under a victory's coin with room under it, pointing
+    up at it, never on a head (`handedCoin`), the victory's camera keeping it in view
+    (`coinHand`; `coins`: until any coin is picked up, taught to every child playing); only for
     children, each lesson once, kept on their profile (`taught` in `players.ts`, read as none
     from older saves, and an older save's lessons without the map's, the shop's and the coins'
     still to show them). It comes only after three
@@ -1101,7 +1104,8 @@ game builds on them, and everything must stay smooth on a phone.
   stick flies free, high over the dog, landing on the ground past the wheel by its hind paws,
   clear of every head, never on the dog's head like a hat (`stickLands`); the gold hall's floor is dark cobbles
   so the gold dog stands out on it. The meadow's poppies, heart-shaped where hearts mean lives,
-  are daisies.
+  are daisies, none at the back of the stage, where the place is faded and a pale one read as a
+  ghost.
 - While a sum to attack is thought over, the monster walks slowly up to the hero, its life
   bar going with it, at the player's own pace (`pace.ts`: three times their usual time over
   their last five sums, and at least 15 seconds), as agreed. At Let and Mellem it roars

@@ -666,8 +666,8 @@ describe('the fight’s beats', () => {
       // It turns to the bush and goes up into it as the stroke comes, eats there, the bush
       // glinting, and comes back down, glad.
       expect(fed.staging.monster?.facing).toBe('up');
-      const into = { x: 0, y: -eating.reach };
-      const chewing = { x: 0, y: -eating.reach - eating.bob };
+      const into = { x: -eating.aside, y: -eating.reach };
+      const chewing = { x: -eating.aside, y: -eating.reach - eating.bob };
       expect(fed.staging.monster?.acts?.slice(-6)).toEqual([
         { kind: 'go', at: shown - eating.up, to: into, lasts: eating.up },
         // A bunch of berries falls into it, and it chews, bobbing.
@@ -982,7 +982,7 @@ describe('the fight’s beats', () => {
     expect(hungry.monster?.acts?.[0]).toMatchObject({ kind: 'leap', at });
     const [balloon, glint] = hungry.effects ?? [];
     expect(balloon).toMatchObject({ sheet: 'wantBerry' });
-    expect((balloon?.x ?? 0) + (balloon?.width ?? 0)).toBeLessThanOrEqual(bushBox.x);
+    expect(balloon?.x ?? 0).toBeGreaterThanOrEqual(bushBox.x + bushBox.width);
     expect(glint).toMatchObject({ sheet: 'twinkle' });
     expect(heraldOf(startFight(2), at, {})).toEqual({});
     // While its ward stands, what that has it show for every sum: the gold dog afraid of the

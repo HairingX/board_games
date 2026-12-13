@@ -553,11 +553,13 @@ export const reach = {
 };
 
 /**
- * Where the berry bush stands: just behind the slime, its foot where the slime's head is, so it
- * is in the picture with the slime whenever the camera is close on the duel, and the slime need
- * only hop up into it to eat.
+ * Where the berry bush stands: beside the slime and behind it, on the heroes' side, further back
+ * than the way between them, its foot over the slime's head, so it is in the picture with the
+ * slime whenever the camera is close on the duel (there is no room past the slime for it), never
+ * over the slime as if the slime wore it or the bush were the monster, and the slime need only
+ * hop up and aside into it to eat (`eating`).
  */
-export const bushAt = { x: slimeAt.x, y: slimeAt.y - 8 };
+export const bushAt = { x: slimeAt.x - 20, y: slimeAt.y - 18 };
 
 /**
  * The berry bush with two berries, one, and none: our own, the pack's round bush with each
@@ -583,12 +585,16 @@ const berrySize = 6;
 /**
  * A bunch of the bush's berries falling from it into the monster gone up to eat, from `at` over
  * `seconds`: our own bunch in the bush's colours, drawn as large as the bush's, from where the
- * bush's last bunch hung (the one it loses as the monster eats) onto the monster's top, so the
+ * bush's last bunch hung (the one it loses as the monster eats) onto the monster's top, gone
+ * `into` the bush, so the
  * eating is seen, never only told by the life it gets back.
  */
-export const berryFall = (at: number, seconds: number, reach: number): Effect => {
+export const berryFall = (at: number, seconds: number, into: { x: number; y: number }): Effect => {
   const from = { x: bushBox.x + 20 + berrySize, y: bushBox.y + 16 + 2 * berrySize - 2 };
-  const to = { x: slimeAt.x + tile / 2 - berrySize / 2, y: slimeAt.y - reach + tile / 2 - 2 };
+  const to = {
+    x: slimeAt.x + into.x + tile / 2 - berrySize / 2,
+    y: slimeAt.y + into.y + tile / 2 - 2,
+  };
   return {
     sheet: 'berry',
     width: berrySize,
@@ -601,6 +607,12 @@ export const berryFall = (at: number, seconds: number, reach: number): Effect =>
     arc: { dx: to.x - from.x, dy: to.y - from.y, height: 4, seconds },
   };
 };
+
+/**
+ * Where a hungry slime's balloon of a berry is held: over its head, on the side away from the
+ * bush, so it never covers the bush it wants.
+ */
+export const wantAt = { x: bushBox.x + bushBox.width + 1, y: slimeAt.y - 14 };
 
 /** A glint on the berry bush's berries from `at`, as a hungry monster eyes them. */
 export const berryGlint = (at: number): Effect => ({
@@ -638,6 +650,36 @@ const coinOut = (landed.width * (landed.size - 1)) / 2;
  * about 13 of the stage's pixels tall at the least enlargement.
  */
 export const coinHand = { reach: 10, room: 30 } as const;
+
+/**
+ * Which of a victory's coins (`spots`, where they land) the hand points at the first time: the
+ * first with room under it for the hand, clear of the other coins, of the hero, their pet and the
+ * friend dog, and of those waiting dancing with their pets along the row (`pets`, every
+ * player's), so it never lies on a head; the first coin where none has room.
+ */
+export function handedCoin(
+  spots: readonly { x: number; y: number }[],
+  pets: readonly (Pet | undefined)[],
+): number {
+  const under = (spot: { x: number; y: number }): Box => ({
+    x: spot.x - coinOut,
+    y: spot.y + coinWidth - coinOut,
+    width: coinWidth,
+    height: coinHand.room - coinWidth + coinOut,
+  });
+  const { friend, heels } = companionsAt(heroAt);
+  const standing: readonly Box[] = [
+    { ...heroAt, width: tile, height: tile },
+    { ...heels, width: widestPet, height: tile },
+    { ...friend, width: dogs.copper.big.width, height: tile },
+    danceBand(pets),
+    ...spots.map(coinButton),
+  ];
+  return Math.max(
+    0,
+    spots.findIndex((spot) => !standing.some((box) => overlap(box, under(spot)))),
+  );
+}
 
 /** The least a coin's button holds round where it lands, in the stage's pixels: the coin. */
 const coinButton = (spot: { x: number; y: number }): Box => ({
@@ -2279,7 +2321,10 @@ export function victoryView(
       : []),
     ...spots.map(coinButton),
     ...spots
-      .slice(0, handed ? 1 : 0)
+      .filter(
+        (_, index) =>
+          handed && index === handedCoin(spots, [party.pet, ...party.bench.map((one) => one.pet)]),
+      )
       .map((spot) => ({ x: spot.x, y: spot.y, width: coinWidth, height: coinHand.room })),
   ];
   // The sky over them, for the fireworks, as far as the stage has one: over the hero and the flag
@@ -2614,7 +2659,7 @@ export const danceRow = Object.assign(
     }
     return bench.map((_, index) => row.get(index) as { hero: Place; pet?: Place });
   },
-  { aside: 4, walk: 0.4 },
+  { aside: 8, walk: 0.4 },
 );
 
 /**

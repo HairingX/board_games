@@ -85,6 +85,7 @@ import {
   inwardFor,
   duel as lengthsOf,
   victorySpots,
+  handedCoin,
   overFoe,
   foeFocus,
   lifeBar,
@@ -451,6 +452,11 @@ export function Fight({
     befriends ? undefined : middle,
     players.length,
     coinHanded,
+  );
+  /** Which coin the hand points at the first time: one with room under it, off every head. */
+  const pointed = handedCoin(
+    spots.slice(0, coins),
+    players.map((_, index) => own(index).pet),
   );
   /**
    * Whether the team's plate has a second line, of what the heroes carry, as the fight began,
@@ -1472,12 +1478,14 @@ export function Fight({
           );
         })}
       {coinLesson && shown.outcome === 'won' && loot.landed > 0 && (
-        // Under the first coin, pointing up at it, tapping, the first time.
+        // Under a coin with room for it, pointing up at it, tapping, the first time.
         <Hand
           className="rs-coin-hand"
           style={{
-            left: px((spots[0] as { x: number }).x + halfOf(drops[0] as Drop)),
-            top: px((spots[0] as { y: number }).y + halfOf(drops[0] as Drop) + coinHand.reach),
+            left: px((spots[pointed] as { x: number }).x + halfOf(drops[pointed] as Drop)),
+            top: px(
+              (spots[pointed] as { y: number }).y + halfOf(drops[pointed] as Drop) + coinHand.reach,
+            ),
           }}
         />
       )}

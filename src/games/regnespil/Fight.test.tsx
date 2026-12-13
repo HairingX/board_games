@@ -13,14 +13,7 @@ import { motionTokens } from '../../ui/motion';
 import { faces, weaponPictures } from './art';
 import { heroFaces } from './heroes';
 import { eating, kindling, moments, phaseSeconds, restedAgain, shooting } from './beats';
-import {
-  clearingSheets,
-  handingStands,
-  heroAt,
-  overFoe,
-  slimeAt,
-  smartAt,
-} from './clearing';
+import { clearingSheets, handingStands, heroAt, overFoe, slimeAt, smartAt } from './clearing';
 import { dogs } from './companions';
 import { giantSlime, goldDog, silverDog, type Foe } from './monsters';
 import { Fight } from './Fight';

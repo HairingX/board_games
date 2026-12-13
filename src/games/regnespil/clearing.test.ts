@@ -553,6 +553,10 @@ describe('the fight’s camera', () => {
     }
     // The berry bush is in it whenever the monster has one.
     expect(castBoxes({ ...slime, bush: true }, alone)).toContainEqual(bushBox);
+    // The bush stands beside the slime and behind it, never over it, so it is never taken for
+    // the monster or for something the slime wears.
+    expect(bushBox.x + bushBox.width).toBeLessThan(slimeAt.x + tile / 2);
+    expect(bushBox.y + bushBox.height).toBeLessThan(slimeAt.y + tile / 2);
     expect(castBoxes(slime, alone)).not.toContainEqual(bushBox);
     // What a ward keeps in view, too.
     const corner = { x: 130, y: 110, width: 28, height: 30 };

@@ -62,6 +62,7 @@ import {
   friendAt,
   slimeAt,
   berryFall,
+  wantAt,
   berryGlint,
   heraldAt,
   heraldBalloon,
@@ -950,8 +951,8 @@ export const attacks = {
   fed: (moment: Moment): Beat => {
     const shown = moment.at + reveal;
     const { up, chew, down, bob } = eating;
-    const into = { x: 0, y: -eating.reach };
-    const chewing = { x: 0, y: -eating.reach - bob };
+    const into = { x: -eating.aside, y: -eating.reach };
+    const chewing = { x: -eating.aside, y: -eating.reach - bob };
     const there = shown - up;
     return {
       staging: {
@@ -979,7 +980,7 @@ export const attacks = {
             : [
                 moment.weapon === 'spyd' ? stab(shown, moment.inward) : sweep(shown, moment.inward),
               ]),
-          berryFall(shown, chew, eating.reach),
+          berryFall(shown, chew, into),
           berryGlint(shown + chew),
         ],
       },
@@ -995,11 +996,11 @@ export const attacks = {
 
 /**
  * How a monster eats a berry from the bush behind it, in seconds from the answer showing and in
- * pixels: it hops `reach` up to the bush over `up`, a bunch of berries falls into it over
- * `chew`, and it chews, bobbing `bob` up and down, until it hops down again at `down`, turns to
- * the heroes and cheers.
+ * pixels: it hops `reach` up and `aside` towards the bush beside it over `up`, a bunch of
+ * berries falls into it over `chew`, and it chews, bobbing `bob` up and down, until it hops
+ * down again at `down`, turns to the heroes and cheers.
  */
-export const eating = { reach: 10, up: 0.3, chew: 0.35, down: 0.9, bob: 2 } as const;
+export const eating = { reach: 18, aside: 6, up: 0.3, chew: 0.35, down: 0.9, bob: 2 } as const;
 
 /**
  * How a charm or the green crystal turns a blow aside, in seconds from the answer showing: the
@@ -1894,7 +1895,7 @@ export function heraldOf(fight: Fight, at: number, foe: Herald): Staging {
   if (fight.hungry) {
     return {
       monster: { facing: 'up', acts: [{ kind: 'leap', at }] },
-      effects: [heraldBalloon('wantBerry', at, place), berryGlint(at + moments.glint)],
+      effects: [heraldBalloon('wantBerry', at, wantAt), berryGlint(at + moments.glint)],
     };
   }
   if (foe.waits !== undefined && fight.shield > 0) {
