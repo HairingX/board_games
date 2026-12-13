@@ -13,7 +13,7 @@ import { reachOf } from './rules';
 import { placesIn } from './treasures';
 import { Gnister } from './Gnister';
 import { dogAlong, lighterOf } from './gnister';
-import { forkOf, restFilm, type Shot } from './film';
+import { forkOf, restFilm, type Fork, type Shot } from './film';
 import { Film } from './Film';
 import { heroFaces } from './heroes';
 import { fightSaveKey, reviveFight, seeds, type SavedFight } from './fightSave';
@@ -154,6 +154,26 @@ function goesOn(
 }
 
 /**
+ * The campfire's film and the film back at a fork, made once for where they are and kept, never
+ * anew at each drawing: a film plays a shot again whenever its shots change, and keeping the shot
+ * it is at draws the adventure again, so films made anew played their first shot over and over,
+ * its sounds too, until the page gave up.
+ */
+const campfires = new Map<Chapter['land'], readonly Shot[]>();
+const campfireOf = (land: Chapter['land']): readonly Shot[] => {
+  const kept = campfires.get(land) ?? restFilm(lands[land].camp);
+  campfires.set(land, kept);
+  return kept;
+};
+const waysBack = new Map<string, readonly Shot[]>();
+const wayBackOf = (chapter: Chapter, fork: Fork): readonly Shot[] => {
+  const key = `${chapter.id}/${fork}`;
+  const kept = waysBack.get(key) ?? chapter.films.back(fork);
+  waysBack.set(key, kept);
+  return kept;
+};
+
+/**
  * The math game: an adventure where sums defeat monsters, or win them over. Each player has
  * their own level and difficulty, kept on their profile, chosen by hand on the level step the first
  * time, as the owner decided; never from their age.
@@ -185,6 +205,11 @@ export default function Regnespil({ players, saveKey, place, go }: GameProps) {
   /** The film the journey shows, if it shows one, by which the shot it was left on is kept. */
   const filmPlace = filmPlaceOf(current);
   const prologue = chapter.films.prologue;
+  const restShots = campfireOf(land);
+  const backShots =
+    screen.kind === 'back'
+      ? wayBackOf(chapter, forkOf(stepOf(sentBack(current), chapter).kind))
+      : [];
   /**
    * Whether the chapter's film is at its last shot and leads into a fight: the fight's music
    * then begins on that cut, so the move into the fight is felt, and the fight goes on with it.
@@ -431,11 +456,11 @@ export default function Regnespil({ players, saveKey, place, go }: GameProps) {
         return (
           <Film
             key={current.at}
-            shots={restFilm(lands[land].camp)}
+            shots={restShots}
             land={land}
             heroes={heroes}
             then={mapPictures}
-            {...resumedFilm(restFilm(lands[land].camp))}
+            {...resumedFilm(restShots)}
             onDone={() => {
               saveJourney(rested(current));
             }}
@@ -450,14 +475,13 @@ export default function Regnespil({ players, saveKey, place, go }: GameProps) {
         });
       case 'back': {
         // Back at the fork the road left from, as the map shows it: its flag, or its pedlar.
-        const shots = chapter.films.back(forkOf(stepOf(sentBack(current), chapter).kind));
         return (
           <Film
-            shots={shots}
+            shots={backShots}
             land={land}
             heroes={heroes}
             then={mapPictures}
-            {...resumedFilm(shots)}
+            {...resumedFilm(backShots)}
             onDone={() => {
               saveJourney(sentBack(current));
             }}
