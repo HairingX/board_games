@@ -28,6 +28,11 @@ import type { Hero } from './heroes';
 import { lands } from './lands';
 import { dogs } from './companions';
 import { slab } from './deep';
+import { motionTokens } from '../../ui/motion';
+
+/** The slab of stone that shuts the deep halls' way back, by its own cut of the tiles. */
+const isSlab = (draw: Draw) =>
+  draw.sheet === 'dungeon' && draw.cut.x === slab.x && draw.cut.y === slab.y;
 
 /** Every film, by name. */
 const films: Readonly<Record<string, readonly Shot[]>> = {
@@ -62,7 +67,18 @@ function edgesOf(draw: Draw): Edges {
   const { width, height } = draw.cut;
   const left = draw.x + width / 2 - (width * grow) / 2;
   const top = draw.y + height - height * grow;
-  return { left, top, right: left + width * grow, bottom: draw.y + height };
+  const edges = { left, top, right: left + width * grow, bottom: draw.y + height };
+  if ((draw.turn ?? 0) % 2 === 0) return edges;
+  // Turned a quarter about its middle, as a tree or a pool lying across a road.
+  const middle = { x: (edges.left + edges.right) / 2, y: (edges.top + edges.bottom) / 2 };
+  const across = (height * grow) / 2;
+  const down = (width * grow) / 2;
+  return {
+    left: middle.x - across,
+    right: middle.x + across,
+    top: middle.y - down,
+    bottom: middle.y + down,
+  };
 }
 
 const overlaps = (a: Edges, b: Edges, by = 1) =>
@@ -263,6 +279,8 @@ describe('every film shot', () => {
       );
       expect(found).toEqual([]);
     },
+    // Every shot of the longest film on every canvas with one to four players: seconds of work.
+    30_000,
   );
 });
 
@@ -409,10 +427,8 @@ const keyObjects: Readonly<
     ['the mouse', (draw) => draw.sheet === 'mouse'],
   ],
   goldEpilogue: [['the tinderbox', (draw) => draw.sheet === 'tinderboxFlame']],
-  slidBack: [['the slab', (draw) => draw.sheet === 'dungeon' && draw.cut.height === slab.height]],
-  slidBackPedlar: [
-    ['the slab', (draw) => draw.sheet === 'dungeon' && draw.cut.height === slab.height],
-  ],
+  slidBack: [['the slab', isSlab]],
+  slidBackPedlar: [['the slab', isSlab]],
 };
 
 /**
@@ -559,6 +575,408 @@ describe('every film shot', () => {
         }),
       );
       expect([...new Set(found)]).toEqual([]);
+    },
+  );
+});
+
+/** The frame the camera shows at a moment, in the stage's pixels, on the first canvas. */
+function frameAt(scene: Scene, at: number): Edges {
+  const [across, down] = canvases[0] as readonly [number, number, number];
+  const { scale, shown } = filling(stageSize(scene), across, down);
+  const { zoom, corner } = drawnView(scene, at, scale, false, shown);
+  return {
+    left: corner.x,
+    top: corner.y,
+    right: corner.x + shown.width / zoom,
+    bottom: corner.y + shown.height / zoom,
+  };
+}
+
+/** Each figure's body as drawn at a moment, with where it lies in front of the others. */
+function bodiesAt(scene: Scene, at: number) {
+  const all = drawScene(scene, at);
+  return scene.figures.flatMap((figure) => {
+    const body = drawScene(alone(scene, figure), at).find((draw) => draw.sheet === figure.sheet);
+    if (!body) return [];
+    const order = all.findIndex(
+      (draw) =>
+        draw.sheet === body.sheet &&
+        draw.x === body.x &&
+        draw.y === body.y &&
+        draw.cut.x === body.cut.x &&
+        draw.cut.height === body.cut.height,
+    );
+    return [{ figure, body, edges: edgesOf(body), order }];
+  });
+}
+
+/**
+ * Where a figure's face is, as drawn: the top half of it standing, or the half its head is
+ * turned to lying or rolling, a quarter turn clockwise putting its head at the right.
+ */
+function faceOf(body: Draw): Edges {
+  const whole = edgesOf(body);
+  const middle = { x: (whole.left + whole.right) / 2, y: (whole.top + whole.bottom) / 2 };
+  const turn = (((body.turn ?? 0) % 4) + 4) % 4;
+  if (turn === 1) return { ...whole, left: middle.x };
+  if (turn === 3) return { ...whole, right: middle.x };
+  if (turn === 2) return { ...whole, top: middle.y };
+  return { ...whole, bottom: middle.y };
+}
+
+/** The part of a picture its pixels fill, not the clear border round a figure's frame. */
+const inked = (edges: Edges, by = 2): Edges => ({
+  left: edges.left + by,
+  right: edges.right - by,
+  top: edges.top + by,
+  bottom: edges.bottom,
+});
+
+describe('every film shot', () => {
+  it.each(Object.keys(films))(
+    'never covers a face in %s with another figure, standing, lying, rolling, diving or rising',
+    (name) => {
+      const found = new Map<string, [number, number]>();
+      (films[name] ?? []).forEach((shot, index) => {
+        parties.forEach((party) => {
+          const scene = shot.scene(100, party);
+          for (let step = 0; step <= Math.round(shot.seconds * 10); step += 1) {
+            const at = 100 + step / 10;
+            const bodies = bodiesAt(scene, at);
+            for (const behind of bodies) {
+              const face = faceOf(behind.body);
+              // Waiting out of sight over the stage, as those about to drop in.
+              if (face.bottom <= 0) continue;
+              for (const front of bodies) {
+                if (front === behind || front.order < behind.order) continue;
+                // The old woman's raccoon hides behind her, as the story has it, peeking out.
+                if (behind.figure.sheet === 'raccoon' && front.figure.sheet === 'crone') continue;
+                if ((front.body.opacity ?? 1) <= 0.5 || (behind.body.opacity ?? 1) <= 0.5) continue;
+                if (overlaps(face, inked(front.edges), 2)) {
+                  const problem = `${name}[${String(index)}] ${String(party.length)}p ${behind.figure.sheet}'s face under ${front.figure.sheet}`;
+                  const seen = found.get(problem);
+                  found.set(problem, [seen?.[0] ?? at, at]);
+                }
+              }
+            }
+          }
+        });
+      });
+      expect(
+        [...found].map(
+          ([problem, [from, to]]) =>
+            `${problem} ${(from - 100).toFixed(1)}–${(to - 100).toFixed(1)} s`,
+        ),
+      ).toEqual([]);
+    },
+  );
+});
+
+describe('every film shot', () => {
+  it.each(Object.keys(films))(
+    'lays those lying down in %s side by side with a gap between, never head to foot in a chain',
+    (name) => {
+      const found = new Set<string>();
+      (films[name] ?? []).forEach((shot, index) => {
+        parties.forEach((party) => {
+          const scene = shot.scene(100, party);
+          for (let step = 0; step <= Math.round(shot.seconds * 10); step += 1) {
+            const at = 100 + step / 10;
+            const lying = bodiesAt(scene, at).filter(({ figure, body }) => {
+              const turned = (body.turn ?? 0) % 2 !== 0;
+              const then = bodiesAt({ ...scene, figures: [figure] }, at + 0.15)[0];
+              return (
+                turned &&
+                then !== undefined &&
+                then.body.turn === body.turn &&
+                then.body.x === body.x
+              );
+            });
+            for (const one of lying) {
+              for (const other of lying) {
+                if (one === other) continue;
+                const a = inked(one.edges, 1);
+                const b = inked(other.edges, 1);
+                const across = Math.max(a.left, b.left) - Math.min(a.right, b.right);
+                const down = Math.max(a.top, b.top) - Math.min(a.bottom, b.bottom);
+                const level = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
+                const label = `${name}[${String(index)}] ${String(party.length)}p ${one.figure.sheet} and ${other.figure.sheet}`;
+                if (across < 1 && down < 1) found.add(`${label} touch`);
+                if (level > (a.bottom - a.top) / 2 && across < tile / 2) {
+                  found.add(`${label} lie head to foot`);
+                }
+              }
+            }
+          }
+        });
+      });
+      expect([...found]).toEqual([]);
+    },
+  );
+});
+
+describe('every film shot', () => {
+  it.each(Object.keys(films))(
+    'gives each roll, fall, dive and slide in %s time enough to be seen happening',
+    (name) => {
+      const { least } = motionTokens.film;
+      const { act } = motionTokens;
+      const found = new Set<string>();
+      (films[name] ?? []).forEach((shot, index) => {
+        parties.forEach((party) => {
+          const scene = shot.scene(100, party);
+          const label = `${name}[${String(index)}] ${String(party.length)}p`;
+          for (const figure of scene.figures) {
+            for (const one of figure.acts ?? []) {
+              if (one.kind === 'roll' && (one.lasts ?? act.roll.seconds) < least.roll) {
+                found.add(`${label} ${figure.sheet} rolls in ${String(one.lasts)} s`);
+              }
+              if (one.kind === 'dive' && act.dive.out + act.dive.down < least.dive) {
+                found.add(`${label} ${figure.sheet} dives too fast`);
+              }
+              // Dropping from above, as from a hole in the roof.
+              if (
+                one.kind === 'step' &&
+                (one.from?.y ?? 0) <= -tile &&
+                (one.lasts ?? act.step.seconds) < least.fall
+              ) {
+                found.add(`${label} ${figure.sheet} falls in ${String(one.lasts)} s`);
+              }
+            }
+          }
+          for (const effect of scene.effects ?? []) {
+            if (!effect.arc) continue;
+            const seconds = effect.arc.seconds ?? motionTokens.effect.flight;
+            // Tipping over as it goes, as a tree falling, never a stick tumbling through the air.
+            if (effect.turn !== undefined && effect.width >= 2 * tile && seconds < least.fall) {
+              found.add(`${label} ${effect.sheet} falls in ${String(seconds)} s`);
+            }
+            // Sliding along the ground, as a slab shutting a way.
+            if (effect.arc.height === 0 && effect.width >= tile && seconds < least.slide) {
+              found.add(`${label} ${effect.sheet} slides in ${String(seconds)} s`);
+            }
+          }
+        });
+      });
+      expect([...found]).toEqual([]);
+    },
+  );
+});
+
+/**
+ * What else a film's story turns on and must never be cut at the frame's edge while it is seen:
+ * what marks the fork (the flag, the pedlar and his crate), the doorway the gold dog stands in,
+ * the stairs, the mill wheel, the chest set down, and each film's key objects.
+ */
+const keptWhole: readonly (readonly [string, (draw: Draw) => boolean])[] = [
+  ['the flag', (draw) => draw.sheet === 'flag'],
+  ['the pedlar', (draw) => draw.sheet === 'pedlar'],
+  ['the crate', (draw) => draw.sheet === 'crate'],
+  ['the doorway', (draw) => draw.sheet === 'house' && draw.cut.width === 48],
+  ['the stairs', (draw) => draw.sheet === 'stairsDown'],
+  ['the mill wheel', (draw) => draw.sheet === 'wheel'],
+  ['the chest', (draw) => draw.sheet === 'heldChest' && (draw.grow ?? 1) > 1],
+];
+
+/** How much of the frame a thing fills at the least to be a close look, cut at its edges. */
+const closeLook = 0.6;
+
+describe('every film shot', () => {
+  it.each(Object.keys(films))(
+    'keeps whole in the frame what the story of %s turns on, unless seen close',
+    (name) => {
+      // The hollow tree's crown may leave the frame: its hole is what the story turns on.
+      const keys = [
+        ...keptWhole,
+        ...(keyObjects[name] ?? []).filter(([what]) => what !== 'the hollow tree'),
+      ];
+      const found = new Map<string, [number, number]>();
+      (films[name] ?? []).forEach((shot, index) => {
+        [parties[0], parties[3]].forEach((party) => {
+          const scene = shot.scene(100, party as readonly Hero[]);
+          for (let step = 0; step <= Math.round(shot.seconds * 10); step += 1) {
+            const at = 100 + step / 10;
+            if (cameraMoving(scene, at)) continue;
+            const frame = frameAt(scene, at);
+            const then = [drawScene(scene, at - 0.15), drawScene(scene, at + 0.15)];
+            for (const draw of drawScene(scene, at)) {
+              const key = keys.find(([, is]) => is(draw));
+              if (!key) continue;
+              // Still where it is, as neither flying past nor coming in.
+              const still = then.every((draws) =>
+                draws.some(
+                  (other) =>
+                    other.sheet === draw.sheet &&
+                    Math.abs(other.x - draw.x) <= 1 &&
+                    Math.abs(other.y - draw.y) <= 1,
+                ),
+              );
+              const edges = edgesOf(draw);
+              if (!still || !overlaps(edges, frame)) continue;
+              const fills = Math.max(
+                (edges.bottom - edges.top) / (frame.bottom - frame.top),
+                (edges.right - edges.left) / (frame.right - frame.left),
+              );
+              if (fills >= closeLook || inside(edges, frame, 1)) continue;
+              const problem = `${name}[${String(index)}] ${String(party?.length)}p ${key[0]} cut at the frame's edge`;
+              const seen = found.get(problem);
+              found.set(problem, [seen?.[0] ?? at, at]);
+            }
+          }
+        });
+      });
+      expect(
+        [...found].map(
+          ([problem, [from, to]]) =>
+            `${problem} ${(from - 100).toFixed(1)}–${(to - 100).toFixed(1)} s`,
+        ),
+      ).toEqual([]);
+    },
+  );
+});
+
+/** How long one figure may stand alone in the frame, unless seen close, in seconds. */
+const aloneAtMost = 1;
+/** How much of the frame's height one alone must fill to be seen close, the moment's subject. */
+const aloneClose = 0.25;
+
+describe('every film shot', () => {
+  it.each(Object.keys(films))(
+    'never leaves one figure alone and small in the frame of %s for more than a second',
+    (name) => {
+      const found: string[] = [];
+      (films[name] ?? []).forEach((shot, index) => {
+        [parties[0], parties[3]].forEach((party) => {
+          const scene = shot.scene(100, party as readonly Hero[]);
+          let since: number | undefined;
+          let who = '';
+          const end = (at: number) => {
+            if (since !== undefined && at - since > aloneAtMost + 0.01) {
+              found.push(
+                `${name}[${String(index)}] ${String(party?.length)}p ${who} alone ${(since - 100).toFixed(1)}–${(at - 100).toFixed(1)} s`,
+              );
+            }
+            since = undefined;
+          };
+          for (let step = 0; step <= Math.round(shot.seconds * 10); step += 1) {
+            const at = 100 + step / 10;
+            if (cameraMoving(scene, at)) {
+              end(at);
+              continue;
+            }
+            const frame = frameAt(scene, at);
+            const seen = bodiesAt(scene, at).filter((one) => overlaps(one.edges, frame, 4));
+            const only = seen.length === 1 ? seen[0] : undefined;
+            const small =
+              only !== undefined &&
+              (only.edges.bottom - only.edges.top) / (frame.bottom - frame.top) < aloneClose;
+            // Alone beside a thing the story turns on, seen close, is that thing's moment.
+            const beside = insertAt(name, drawScene(scene, at), frame) >= insertShare;
+            if (only && small && !beside) {
+              if (since === undefined || who !== only.figure.sheet) {
+                end(at);
+                since = at;
+                who = only.figure.sheet;
+              }
+            } else end(at);
+          }
+          end(100 + shot.seconds);
+        });
+      });
+      expect(found).toEqual([]);
+    },
+  );
+});
+
+/**
+ * The scenery each film's place is known by, which stays in sight once seen while the film is
+ * there: the hollow tree, the hole under it, the mill wheel, the stairs, the tinderbox's doorway,
+ * and what shuts each way back at its fork; and the treasure carried home.
+ */
+const anchors: Readonly<Record<string, readonly (readonly [string, (draw: Draw) => boolean])[]>> = {
+  prologue: keyObjects.prologue ?? [],
+  epilogue: keyObjects.epilogue ?? [],
+  cavePrologue: [['the mill wheel', (draw) => draw.sheet === 'wheel']],
+  caveEpilogue: [['the stairs down', (draw) => draw.sheet === 'stairsDown']],
+  goldEpilogue: keyObjects.goldEpilogue ?? [],
+};
+for (const name of Object.keys(films)) {
+  if (/Back|washed/.test(name)) {
+    (anchors as Record<string, readonly (readonly [string, (draw: Draw) => boolean])[]>)[name] = [
+      ['the chest', (draw) => draw.sheet === 'heldChest'],
+      ['the fallen tree', (draw) => draw.sheet === 'fallenTree'],
+      ['the flood', (draw) => draw.sheet === 'flood'],
+      ['the slab', isSlab],
+    ];
+  }
+}
+
+/** How much of the frame the largest of a film's key objects fills at a moment, in frame. */
+function insertAt(name: string, draws: readonly Draw[], frame: Edges): number {
+  return Math.max(
+    0,
+    ...draws
+      .filter((draw) => (keyObjects[name] ?? []).some(([, is]) => is(draw)))
+      .map((draw) => {
+        const edges = edgesOf(draw);
+        return overlaps(edges, frame)
+          ? Math.max(
+              (edges.bottom - edges.top) / (frame.bottom - frame.top),
+              (edges.right - edges.left) / (frame.right - frame.left),
+            )
+          : 0;
+      }),
+  );
+}
+
+describe('every film', () => {
+  it.each(Object.keys(anchors))(
+    'never lets what %s turns on vanish in sight, nor lose it as the camera pulls back',
+    (name) => {
+      const found = new Set<string>();
+      const shots = films[name] ?? [];
+      [parties[0], parties[3]].forEach((party) => {
+        /** What was seen at the last moment at rest, in the same place. */
+        let last: { zoom: number; seen: Map<string, Edges> } | undefined;
+        let place = '';
+        shots.forEach((shot, index) => {
+          const scene = shot.scene(100, party as readonly Hero[]);
+          const here = JSON.stringify(scene.ground);
+          if (here !== place) last = undefined;
+          place = here;
+          const [across, down] = canvases[0] as readonly [number, number, number];
+          const { scale, shown } = filling(stageSize(scene), across, down);
+          for (let step = 0; step <= Math.round(shot.seconds * 10); step += 1) {
+            const at = 100 + step / 10;
+            if (cameraMoving(scene, at)) continue;
+            const frame = frameAt(scene, at);
+            const { zoom } = drawnView(scene, at, scale, false, shown);
+            const drawn = drawScene(scene, at);
+            // The treasure goes with whoever carries it into a hole.
+            const carriedAway = scene.figures.some(
+              (figure) => figure.carried !== undefined && diving(figure, at),
+            );
+            const seen = new Map<string, Edges>();
+            for (const [what, is] of anchors[name] ?? []) {
+              const draw = drawn.find((one) => is(one) && overlaps(edgesOf(one), frame));
+              if (draw) seen.set(what, edgesOf(draw));
+              const before = last?.seen.get(what);
+              if (!before || draw || (what === 'the chest' && carriedAway)) continue;
+              const label = `${name}[${String(index)}] ${String(party?.length)}p ${what}`;
+              if (inside(before, frame, 1)) found.add(`${label} vanishes in sight`);
+              else if (
+                last &&
+                zoom < last.zoom - 0.01 &&
+                insertAt(name, drawn, frame) < insertShare
+              ) {
+                found.add(`${label} lost as the camera pulls back`);
+              }
+            }
+            last = { zoom, seen };
+          }
+        });
+      });
+      expect([...found]).toEqual([]);
     },
   );
 });
