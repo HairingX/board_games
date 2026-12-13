@@ -758,30 +758,40 @@
   color: var(--game-accent-ink);
 }
 
-/* Six faces keep 44 px each on a card 360 px wide. */
+/*
+ * Six tiles, each at least 44 px to the finger on a card 360 px wide, and each face as large as
+ * its tile leaves it with a little room round it, up to 44 px: never touching the tile's edge.
+ */
 .quiz-nearest-faces {
   display: grid;
   grid-auto-columns: minmax(0, 76px);
   grid-auto-flow: column;
-  gap: 4px;
+  gap: 3px;
   justify-content: center;
 }
 
 .quiz-nearest-face {
   position: relative;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 4px;
   justify-items: center;
   min-width: 0;
   min-height: 78px;
-  padding: 8px 2px 6px;
+  padding: 8px 1px 6px;
   font: inherit;
   font-size: 13px;
   font-weight: 700;
   color: var(--paper-ink);
   background: var(--pad-open);
-  border: 1.5px solid color-mix(in oklab, var(--game) 62%, transparent);
+  border: 1px solid color-mix(in oklab, var(--game) 62%, transparent);
   border-radius: var(--radius-sm);
+}
+
+.quiz-nearest-face .avatar {
+  width: min(var(--touch), 100% - 4px);
+  height: auto;
+  aspect-ratio: 1;
 }
 
 /* The name on two balanced lines, as in the players' strip, so "Sofie-Marie" is never cut. */
@@ -958,7 +968,7 @@
   .quiz-nearest-face {
     gap: 1px;
     min-height: var(--touch);
-    padding: 3px 2px 2px;
+    padding: 3px 1px 2px;
   }
 
   .quiz .turn-wide-words {

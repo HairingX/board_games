@@ -286,11 +286,21 @@ describe('Meyer’s table', () => {
     const looking = low.slice(low.indexOf(".meyer-stage[data-mode='looking'] .meyer-roll {"));
     expect(looking).toContain('margin-top: calc(var(--space-4) + var(--touch))');
     expect(looking).not.toContain('margin-right');
-    expect(looking).toContain('calc(100cqh - var(--space-4) - var(--touch) - 56px)');
-    // So the dice keep 72 px at least wherever they lie under it.
+    expect(looking).toContain('calc(100cqh - var(--space-4) - var(--touch) - 46px)');
+    // So the dice keep 80 px at least wherever they lie under it.
     const lower = inside('@container (max-height: 187px)');
     expect(lower).toContain('margin-right: 112px');
-    expect(187 + 1 - 16 - (tokens.get('--touch') as number) - 56).toBeGreaterThanOrEqual(72);
+    expect(187 + 1 - 16 - (tokens.get('--touch') as number) - 46).toBeGreaterThanOrEqual(80);
+  });
+
+  it('keeps the looking dice 92 px under "Skjul" on a 199 px table, their name under them', () => {
+    // With ten players in a 393 × 852 phone's browser they were 83 px, the name's line 44 px.
+    const called = rule(meyer, ".meyer-stage[data-mode='looking'] .meyer-called");
+    const line = pixels(declared(called, 'line-height') as string);
+    expect(pixels(declared(called, 'height') as string)).toBe(line);
+    const gap = pixels(declared(rule(meyer, '.meyer-roll'), 'gap') as string);
+    expect(gap + line + 8).toBe(46);
+    expect(199 - 16 - (tokens.get('--touch') as number) - 46).toBeGreaterThanOrEqual(92);
   });
 
   it('shows a Meyer’s dice on the folded square, never an empty box', () => {
@@ -386,6 +396,9 @@ describe('the players’ strip', () => {
     expect(narrow.slice(0, narrow.indexOf('\n}\n'))).toMatch(
       /\.turn-wide-two small \{\s+font-size: var\(--text-least\);/,
     );
+    // Even at that size it broke as "Sofie-Maries / tur", 2 px short: the arrow, the words and
+    // the face close up there.
+    expect(narrow).toMatch(/\.turn-wide-inner:has\(\.turn-wide-who\) \{\s+gap: 6px;/);
     expect(rule('src/app.css', '.name-whole')).toContain('white-space: nowrap');
   });
 
@@ -394,6 +407,17 @@ describe('the players’ strip', () => {
     const quiz = readFileSync('src/games/koretur/Quiz.css', 'utf8');
     const low = quiz.slice(quiz.indexOf('@container play (max-height: 664px)'));
     expect(low).not.toContain('.quiz-nearest-face .avatar');
+  });
+
+  it('keeps a little room round each face to mark, never touching its tile’s edge', () => {
+    // Six 44 px faces filled their 44–47 px tiles edge to edge, "Sofie-" against the border.
+    const quiz = 'src/games/koretur/Quiz.css';
+    expect(declared(rule(quiz, '.quiz-nearest-face'), 'grid-template-columns')).toBe(
+      'minmax(0, 1fr)',
+    );
+    expect(declared(rule(quiz, '.quiz-nearest-face .avatar'), 'width')).toBe(
+      'min(var(--touch), 100% - 4px)',
+    );
   });
 
   it('keeps two lines for a name on the whole car’s card too', () => {
@@ -447,6 +471,13 @@ describe('a large family on the start screen', () => {
     );
     expect(declared(fan, 'flex')).toBe('1 1 0');
     expect(declared(fan, 'min-height')).toBe('calc(var(--start-fan-room) * 0.5)');
+  });
+
+  it('keeps each name a little from its tile’s sides, four to a row', () => {
+    // "Alexander" and "Sofie-Marie" lay flush against their tiles' sides, 2 px in.
+    const many = ".family-grid[data-crowded='true']:has(> li:nth-child(7))";
+    const padding = declared(rule('src/family/family.css', `${many} .family-pick`), 'padding');
+    expect(pixels((padding as string).split(' ')[1] as string)).toBeGreaterThanOrEqual(6);
   });
 
   it('keeps each tile’s name off the browser’s hyphenation, broken only as a name may be', () => {
@@ -555,5 +586,34 @@ describe('Yatzy with five or six on the lowest play areas', () => {
       2;
     expect(strip).toBeLessThanOrEqual(row as number);
     expect((row as number) + (felt as number)).toBeLessThanOrEqual(160);
+  });
+});
+
+describe('a setup’s pinned start', () => {
+  const app = readFileSync('src/app.css', 'utf8');
+
+  it('fades what scrolls under it only while more lies below', () => {
+    // A colour or a row cut at its edge looked cut off, on the first grown-up's form.
+    const supported = app.slice(app.indexOf('@supports (animation-timeline: scroll())'));
+    const fade = supported.slice(0, supported.indexOf('\n}\n'));
+    expect(fade).toContain('.play-start::before {');
+    expect(declared(fade, 'height')).toBe('var(--more-fade)');
+    expect(declared(fade, 'opacity')).toBe('0');
+    expect(declared(fade, 'animation-timeline')).toBe('scroll(root block)');
+    expect(declared(fade, 'animation-range')).toBe('calc(100% - var(--more-fade)) 100%');
+    expect(app).toMatch(
+      /@keyframes more-below \{\s+from \{\s+opacity: 1;\s+\}\s+to \{\s+opacity: 0;/,
+    );
+  });
+
+  it('leaves the first grown-up’s six colours in one row on a 360 px phone', () => {
+    // The sixth lay alone on a second row, half under the pinned "Gem".
+    const colours = rule('src/family/family.css', '.profile-colors');
+    expect(declared(colours, 'justify-content')).toBe('space-between');
+    const gap = tokens.get('--space-2') as number;
+    expect(declared(colours, 'gap')).toBe('var(--space-2)');
+    expect(6 * (tokens.get('--touch') as number) + 5 * gap).toBeLessThanOrEqual(
+      360 - 2 * (tokens.get('--space-5') as number),
+    );
   });
 });

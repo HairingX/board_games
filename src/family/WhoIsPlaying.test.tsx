@@ -51,8 +51,13 @@ describe('WhoIsPlaying', () => {
     expect(screen.getByRole('heading', { name: 'Velkommen til Småspil' })).toBeInTheDocument();
     expect(screen.queryByRole('radiogroup', { name: 'Voksen eller barn' })).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Gem' })).toBeDisabled();
-    // The form scrolls under the start screen's hand; its button stays at the foot.
-    expect(screen.getByRole('button', { name: 'Gem' }).parentElement).toHaveClass('play-start');
+    // The form scrolls under the start screen's hand; its button stays at the foot, across it,
+    // as every setup's start (it was half the width, at the left).
+    expect(screen.getByRole('button', { name: 'Gem' })).toHaveClass('btn-block');
+    expect(screen.getByRole('button', { name: 'Gem' }).parentElement).toHaveClass(
+      'play-actions',
+      'play-start',
+    );
     fireEvent.change(screen.getByLabelText('Navn'), { target: { value: '  Far ' } });
     click('Gem');
 

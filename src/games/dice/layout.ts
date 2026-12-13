@@ -192,3 +192,23 @@ export function layout(groups: readonly Group[], width: number, height: number):
     scrolls: pick.scrolls,
   };
 }
+
+/** How far the row of sets' chips fades at its right edge, where more chips lie past it. */
+export const chipsFade = 24;
+
+/**
+ * Where the row of sets' chips is scrolled to so the chosen one is in view: from the first chip
+ * that lets it lie whole in the room before the fade, so the row begins with a whole chip, never
+ * one cut at its left edge; from the chosen one itself where it is wider than the room. Each chip
+ * by where it starts and ends in the row. Past the row's end, the browser keeps it at its end,
+ * where the chosen one lies whole.
+ */
+export function chipsFrom(
+  chips: readonly { start: number; end: number }[],
+  chosen: number,
+  room: number,
+): number {
+  const target = chips[chosen] as { start: number; end: number };
+  const first = chips.find((chip) => target.end - chip.start <= room);
+  return Math.min(first?.start ?? target.start, target.start);
+}
