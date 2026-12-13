@@ -762,7 +762,20 @@ describe('the films', () => {
     const land = (cavePrologue[0] as Shot).scene(100, party);
     const roof = land.effects?.find((effect) => effect.sheet === 'roofHole');
     expect(roof?.glow).toBeUndefined();
-    expect(roof?.foot).toBe(0);
+    // Drawn over the wall and its rocks, so its sky is seen, and behind every hero falling.
+    const drawn = drawScene(land, 100.5);
+    const sheets = drawn.map((draw) => draw.sheet);
+    const wall = land.things.filter((thing) => thing.y < (roof?.y ?? 0) + (roof?.height ?? 0));
+    expect(wall.length).toBeGreaterThan(0);
+    for (const thing of wall) {
+      const at = drawn.findIndex(
+        (draw) => draw.sheet === thing.sheet && draw.x === thing.x && draw.y === thing.y,
+      );
+      expect(at).toBeLessThan(sheets.indexOf('roofHole'));
+    }
+    for (const one of land.figures) {
+      expect(sheets.indexOf(one.sheet)).toBeGreaterThan(sheets.indexOf('roofHole'));
+    }
     for (const one of land.figures) expect(inFrame(land, one, 100 + 3)).toBe(true);
     const first = land.camera?.start;
     expect(land.camera?.moves?.[0]?.at).toBeGreaterThan(100 + 2);

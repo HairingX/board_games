@@ -1286,7 +1286,7 @@ game builds on them, and everything must stay smooth on a phone.
     dog drop one after another through the hole in the cave's roof, the hole and where they land
     in sight together, and land with a bump in the light from it; the hole is ours
     (`drawn/roof-hole.png`), the sky in it with a little cloud, so it reads as a hole to the
-    sky and never a lamp; they see the mill wheel turning (the fight's own wheel, side on
+    sky and never a lamp, drawn over the rocks along the wall so its sky is seen; they see the mill wheel turning (the fight's own wheel, side on
     with its spokes, as the pack's read as a barrel, a waterfall pouring onto it, so it reads
     as a mill and never a ship's wheel), and beside it the silver dog dimmed in the dark, its
     eyes blinking, and a bat (twice its size, facing us with its wings beating), woken,

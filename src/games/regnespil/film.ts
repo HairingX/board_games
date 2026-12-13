@@ -1899,7 +1899,8 @@ const roofOpening: Effect = {
   ...roofHoleAt,
   at: 0,
   lasts: Number.POSITIVE_INFINITY,
-  foot: 0,
+  // Over the cave's wall and the rocks along it, so the sky is seen, and behind whoever falls.
+  foot: roofHoleAt.y + 40,
 };
 
 /** The light falling through the hole in the roof the heroes fell through, from where they land. */
