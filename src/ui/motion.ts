@@ -177,7 +177,7 @@ export const motionTokens = {
    * out, it pulls back to the whole stage over `seconds`, for the coins, the flag and the
    * fireworks.
    */
-  fightCamera: { after: 0.3, seconds: 0.8 },
+  fightCamera: { after: 0.3, seconds: 1.4 },
   /**
    * How long a coin picked up after a victory flies up into its purse, in seconds: the purse
    * counts it as it arrives, never as it is tapped.

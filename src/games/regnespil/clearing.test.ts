@@ -437,6 +437,8 @@ describe('the fight’s camera', () => {
     const spots = spotsClearOf(slime, 0, [flagBox(flag)]).slice(0, 4);
     const won = victoryView(slime, party, spots, flag);
     expect(won.zoom).toBeLessThan(fightView(slime, party).zoom);
+    // It pulls back slowly enough to be followed, never in a jump.
+    expect(motionTokens.fightCamera.seconds).toBeGreaterThanOrEqual(1.2);
     // With the sky kept over the heroes for the fireworks, a party of four sees the whole stage.
     expect(won.zoom).toBeGreaterThanOrEqual(1);
     const { y: sky } = viewCorner(forest, won);
