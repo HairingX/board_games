@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { games } from '../../lib/games';
 import { stageSize } from '../../lib/scene/scene';
-import { benchAt, clearing, coinSpots, heroAt, slimeAt } from './clearing';
+import { seatsAt, clearing, coinSpots, heroAt, slimeAt } from './clearing';
 import { companionsAt, dogs, friendOf as friendIn, widestPet } from './companions';
 import { chapterOf, startJourney, type Journey } from './journey';
 import { copperDog, goldDog, silverDog } from './monsters';
@@ -80,7 +80,7 @@ describe('the companions', () => {
       expect(apart(one, box(slimeAt, 16))).toBe(true);
       // Every hero waiting behind is seen, however many wait.
       for (let count = 1; count < maxPlayers; count++) {
-        for (const seat of benchAt(count)) expect(apart(one, box(seat, 16))).toBe(true);
+        for (const seat of seatsAt(count + 1)) expect(apart(one, box(seat, 16))).toBe(true);
       }
     });
     // The first pet at the heels of the hero whose turn it is, behind them.

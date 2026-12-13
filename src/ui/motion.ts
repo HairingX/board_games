@@ -90,9 +90,10 @@ export const motionTokens = {
     charge: { out: 0.45, hold: 0.2, back: 0.4 },
     /**
      * Shoved backwards and over, where the act's `reach` took the figure: lying down a while,
-     * then up and back home.
+     * then up and back home, walking at `walk` pixels a second at the least, so one knocked
+     * over far out walks all the way home, never jumping there.
      */
-    knocked: { push: 6, fall: 0.12, down: 0.7, rise: 0.4, drop: 3 },
+    knocked: { push: 6, fall: 0.12, down: 0.7, rise: 0.4, drop: 3, walk: 50 },
     /**
      * Lying down to rest where it is, for good, as a hero whose hearts are all gone, turned on
      * its side and as far down as one knocked over.

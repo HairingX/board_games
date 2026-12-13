@@ -41,6 +41,9 @@ import {
   aftermath,
   heraldOf,
   answerBeat,
+  toHeroesOf,
+  blowLands,
+  firing,
   befriending,
   coinAt,
   glare,
@@ -73,8 +76,8 @@ import {
   victoryView,
   coinHand,
   purseTop,
+  purseX,
   flagBox,
-  foeShift,
   inwardFor,
   duel as lengthsOf,
   spotsClearOf,
@@ -144,9 +147,6 @@ const isStroke = (blow: Blow | undefined) => blow === 'struck' || blow === 'smas
 /** Whether the blow hurt the hero, so the scene shakes. */
 const isHurt = (blow: Blow | undefined) => blow === 'bumped' || blow === 'hit' || blow === 'nicked';
 
-/** Where the purses stand at the right of the stage, in its pixels. */
-const purseX = 128;
-
 /** How wide a weapon on the plate in the corner is, with the room beside it, in its pixels. */
 const pipSize = 15;
 
@@ -163,8 +163,9 @@ const halfOf = (drop: Drop) => (drop.bag ? bagSize.width / 2 : 5);
 const smartBeside = 18;
 
 /**
- * How far left of the monster's life bar the middle of a life it ate back rises, in the stage's
- * pixels: on the side of the heroes, so it is never cut at the stage's right edge.
+ * How far left of the monster's life bar the middle of the treats a monster won over ate rise,
+ * in the stage's pixels: on the side of the heroes, so they are never cut at the stage's right
+ * edge nor over its face.
  */
 const healBeside = 12;
 
@@ -413,7 +414,7 @@ export function Fight({
   /** Whether the monster is won over with treats rather than beaten. */
   const befriends = monster.befriends ?? false;
   /** How far it runs to the heroes once won over: less if it stands nearer them. */
-  const toHeroes = Math.max(0, befriending.reach - foeShift(figure) - inward);
+  const toHeroes = toHeroesOf(figure, inward);
   /**
    * Where its coins land: clear of it, where it stands and where a friend runs to, of the flag
    * planted where a beaten one stood, and of what its ward set on the stage.
@@ -520,8 +521,11 @@ export function Fight({
   const [walk, setWalk] = useState(() => walkFor({}, save, now()));
   /** Whether the slime is on its way, so its life bar goes with it. */
   const [walking, setWalking] = useState(false);
-  /** How long the life bar takes to come back, in seconds, after the slime left it. */
-  const [back, setBack] = useState(0);
+  /**
+   * How the life bar goes home with the monster after it walked up to the hero: from how far
+   * out, in pixels, and after how long a wait there, in seconds.
+   */
+  const [back, setBack] = useState<{ from: number; wait: number }>();
   /** How many walks ended in a roar or a blow, so the life bar comes back afresh. */
   const [walks, setWalks] = useState(0);
   /**
@@ -766,7 +770,7 @@ export function Fight({
       const at = now();
       setTeaseEnds(at + phaseSeconds[phase]);
       setSaid(phase === 'rage' ? t.fightWords.rage : t.fightWords.wards[phase]);
-      const begins = phases[phase](at, swellShift(figure), middle, swellSize(figure));
+      const begins = phases[phase](at, swellShift(figure), swellSize(figure), middle);
       // The purple crystal knocks a piece off the ward as it forms.
       const broken = phase !== 'rage' && fight.fired.includes('breaker');
       perform(
@@ -845,7 +849,7 @@ export function Fight({
     const pounced = next !== fight && next.last !== 'guarded';
     setWalking(false);
     setWalks(walks + 1);
-    setBack(glare + motionTokens.act.return.seconds);
+    setBack({ from: lengthsOf(inward).monster, wait: glare });
     if (next !== fight) {
       keep({ ...save, fight: next });
       setView((before) => ({ ...before, fight: next }));
@@ -921,7 +925,7 @@ export function Fight({
     setSaid(undefined);
     setTold(undefined);
     setWalking(false);
-    setBack(0);
+    setBack(undefined);
     if (fight.outcome === 'lost') {
       // Rested, the heroes have every heart, and the fight goes on where it was, the monster
       // keeping its wounds. The hero who lay down gets up where they lay, the hearts rising
@@ -1034,7 +1038,7 @@ export function Fight({
     }
     setWalk(undefined);
     setWalking(false);
-    setBack(walked > 0 ? motionTokens.act.return.seconds : 0);
+    setBack(walked > 0 ? { from: walked, wait: 0 } : undefined);
     setChosen(choice);
     setDamage(fight.lives - next.lives);
     setSmart(
@@ -1043,13 +1047,16 @@ export function Fight({
         : {
             change: next.health - fight.health,
             from: fight.health,
-            // A pebble flicked after a close answer lands as the hero is home again.
+            // A pebble flicked after a close answer lands as the hero is home again; hearts a
+            // red crystal gave back rise as its gem breaks, never before it shows.
             at:
               at +
-              reveal +
-              (next.last === 'nicked'
-                ? motionTokens.act.attack.seconds + motionTokens.act.return.seconds
-                : 0),
+              (next.fired.includes('rescue')
+                ? blowLands(next, fight, moment).after + firing.glow
+                : reveal +
+                  (next.last === 'nicked'
+                    ? motionTokens.act.attack.seconds + motionTokens.act.return.seconds
+                    : 0)),
             key: `answer-${String(answers)}`,
           },
     );
@@ -1257,6 +1264,14 @@ export function Fight({
     scenery,
   );
   const { fightCamera } = motionTokens;
+  /**
+   * When the purses come after the last answer, in seconds: as the camera has pulled back for
+   * the victory, and a monster won over has run to the heroes, so nothing lies under them.
+   */
+  const pursesIn = Math.max(
+    reveal + fightCamera.after + fightCamera.seconds,
+    befriends ? reveal + befriending.comes + befriending.run : 0,
+  );
   const scene: Scene = {
     ...setting,
     camera:
@@ -1328,7 +1343,14 @@ export function Fight({
         </span>
       )}
       {loot && shown.outcome === 'won' && (
-        <ul className="rs-purses">
+        <ul
+          className="rs-purses"
+          style={
+            {
+              '--purses-in': `${String(pursesIn)}s`,
+            } as CSSProperties
+          }
+        >
           {players.map((player, index) => {
             const count =
               (loot.before[index] as number) +
@@ -1435,14 +1457,18 @@ export function Fight({
           aria-hidden="true"
           style={
             damage < 0
-              ? // A life eaten back rises by the monster's life bar once it is home again,
-                // never over the bush it ate from.
+              ? // A life eaten back rises from the monster's own life bar once it is home
+                // again, never over the bush it ate from, nor by the hero.
                 ({
-                  left: px(middle - lifeBar.width / 2 - healBeside),
+                  left: px(middle),
                   top: px(slimeAt.y + tile - lifeBar.height),
                   '--after': `${String(eating.down + eating.up)}s`,
                 } as CSSProperties)
-              : { left: px(middle), top: px(slimeAt.y - 6) }
+              : befriends
+                ? // The treats a monster won over ate rise beside it on the heroes' side, by
+                  // its life bar, never over its face, however big it is drawn.
+                  { left: px(middle - lifeBar.width / 2 - healBeside), top: px(slimeAt.y) }
+                : { left: px(middle), top: px(slimeAt.y - 6) }
           }
           data-heal={damage < 0}
           data-power={damage > 1}
@@ -1503,17 +1529,18 @@ export function Fight({
           }
           // Away while the monster charges, as the bar stays where the monster stood.
           data-away={chosen !== undefined && leaves}
-          // Going with the monster as it walks up to the hero; when it turns back, the bar
-          // waits at home, unseen until the monster is there again.
+          // Going with the monster as it walks up to the hero, and home with it again.
           data-walking={walking && walk !== undefined}
-          data-back={back > 0}
+          data-back={back !== undefined}
           style={
             {
               left: px(middle),
               top: px(slimeAt.y + tile + lifeBar.below),
               width: px(lifeBar.width),
               '--away': `${String(charge.out + charge.hold + charge.back)}s`,
-              '--back': `${String(back)}s`,
+              '--back': `${String(motionTokens.act.return.seconds)}s`,
+              '--back-from': px(-(back?.from ?? 0)),
+              '--back-wait': `${String(back?.wait ?? 0)}s`,
               '--walk': px(-lengthsOf(inward).monster),
               '--walk-time': `${String(walk?.lasts ?? 0)}s`,
             } as CSSProperties

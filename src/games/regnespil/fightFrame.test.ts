@@ -20,15 +20,16 @@ import {
   rested,
   restedAgain,
   reveal,
+  toHeroesOf,
   befriending,
   type Beat,
+  type Evasion,
 } from './beats';
 import { answerFight, dropsOf, startFight, tryAgain, type Fight } from './battle';
 import {
   clearing,
   fightView,
   foeFocus,
-  foeShift,
   framing,
   handOver,
   heldWeapons,
@@ -51,6 +52,7 @@ import type { Pet } from './pets';
 import type { Verdict } from './tasks';
 import { wards } from './wards';
 import type { Crystal } from './crystals';
+import type { Weapon } from './weapons';
 
 /**
  * The fight, played beat by beat as the fight's screen plays it (`Fight.tsx`), through the
@@ -97,7 +99,7 @@ function prepare({ foe, players, friend, reward }: Setup) {
   const herald = { ...figure, waits: guarding.waits };
   const middle = foeFocus(figure);
   const befriends = monster.befriends ?? false;
-  const toHeroes = Math.max(0, befriending.reach - foeShift(figure) - inward);
+  const toHeroes = toHeroesOf(figure, inward);
   const spots = spotsClearOf(figure, befriends ? toHeroes : 0, [
     ...(befriends ? [] : [flagBox(middle)]),
     ...(guarding.keep ?? []),
@@ -130,11 +132,6 @@ function prepare({ foe, players, friend, reward }: Setup) {
 
 type Prepared = ReturnType<typeof prepare>;
 
-/** The others, in the order their turns come after `active`'s, as `Fight.tsx` has them. */
-function waitingAfter<T>(players: readonly T[], active: number): readonly T[] {
-  return players.map((_, step) => players[(active + step + 1) % players.length] as T).slice(0, -1);
-}
-
 /** The party as the camera sees it with `active` to play, to defend if `threat`. */
 function partyOf(setup: Setup, ready: Prepared, active: number, threat = false): Party {
   const one = ready.seated[active] as (typeof table)[number];
@@ -163,6 +160,10 @@ interface Stretch {
   phase?: boolean;
   /** Whether it is a victory, whose camera must keep the heroes as large as at a sum. */
   victory?: boolean;
+  /** When the purses come at a victory, as `Fight.tsx` has them. */
+  purses?: number;
+  /** Whether the victory is over a monster won over, which stays by the heroes. */
+  won?: boolean;
 }
 
 /** The scene the fight's screen draws, for a staging, a party and the fight as shown. */
@@ -215,7 +216,11 @@ function sceneOf(
         : {
             start: duel,
             moves: [
-              { at: (lootAt ?? 0) + fightCamera.after, to: ready.won, seconds: fightCamera.seconds },
+              {
+                at: (lootAt ?? 0) + fightCamera.after,
+                to: ready.won,
+                seconds: fightCamera.seconds,
+              },
             ],
           },
   };
@@ -227,6 +232,9 @@ interface Scenario {
   setup: Omit<Setup, 'players'>;
   before: (fight: Fight) => Fight;
   verdict: Verdict;
+  /** How the monster gets out of the way, if not its first way; and the hero's weapon. */
+  evasion?: Evasion;
+  weapon?: Weapon;
 }
 
 const forest = { foe: 'slime', scenery: 'clearing', friend: dogs.copper, reward: 1 } as const;
@@ -237,6 +245,20 @@ const six = (fight: Fight): Fight => ({ ...fight, lives: 6, full: 6, rageAt: 3 }
 const scenarios: readonly Scenario[] = [
   { name: 'right', setup: forest, before: six, verdict: 'right' },
   { name: 'close', setup: forest, before: six, verdict: 'close' },
+  ...(['sink', 'sidestep'] as const).map((evasion): Scenario => ({
+    name: `close, ${evasion}`,
+    setup: forest,
+    before: six,
+    verdict: 'close',
+    evasion,
+  })),
+  ...(['spyd', 'bue'] as const).map((weapon): Scenario => ({
+    name: `close with ${weapon}`,
+    setup: forest,
+    before: six,
+    verdict: 'close',
+    weapon,
+  })),
   { name: 'far', setup: forest, before: six, verdict: 'far' },
   {
     name: 'defend right',
@@ -250,14 +272,24 @@ const scenarios: readonly Scenario[] = [
     before: (fight) => ({ ...six(fight), round: 2, threat: true }),
     verdict: 'far',
   },
-  { name: 'rage', setup: forest, before: (fight) => ({ ...six(fight), lives: 4 }), verdict: 'right' },
+  {
+    name: 'rage',
+    setup: forest,
+    before: (fight) => ({ ...six(fight), lives: 4 }),
+    verdict: 'right',
+  },
   {
     name: 'berry',
     setup: forest,
     before: (fight) => ({ ...six(fight), lives: 2, enraged: true, hungry: true }),
     verdict: 'far',
   },
-  { name: 'power', setup: forest, before: (fight) => ({ ...six(fight), combo: 2 }), verdict: 'right' },
+  {
+    name: 'power',
+    setup: forest,
+    before: (fight) => ({ ...six(fight), combo: 2 }),
+    verdict: 'right',
+  },
   {
     name: 'charm',
     setup: forest,
@@ -276,8 +308,18 @@ const scenarios: readonly Scenario[] = [
       verdict: crystal === 'power' ? 'right' : 'far',
     }),
   ),
-  { name: 'lost', setup: forest, before: (fight) => ({ ...six(fight), health: 1 }), verdict: 'far' },
-  { name: 'victory', setup: forest, before: (fight) => ({ ...six(fight), lives: 1 }), verdict: 'right' },
+  {
+    name: 'lost',
+    setup: forest,
+    before: (fight) => ({ ...six(fight), health: 1 }),
+    verdict: 'far',
+  },
+  {
+    name: 'victory',
+    setup: forest,
+    before: (fight) => ({ ...six(fight), lives: 1 }),
+    verdict: 'right',
+  },
   ...(
     [
       ['giant', { foe: 'giantSlime', scenery: 'tree', friend: dogs.copper, reward: 5 }, 9, 6, 3],
@@ -371,7 +413,7 @@ function timeline(scenario: Scenario, players: number): Stretch[] {
     others: party.bench.map((one) => one.id),
     lost: next.outcome === 'lost',
     middle: ready.middle,
-    weapon: 'sværd' as const,
+    weapon: scenario.weapon ?? 'sværd',
     spots: ready.spots,
     toHeroes: ready.toHeroes,
     won: ready.won,
@@ -379,7 +421,7 @@ function timeline(scenario: Scenario, players: number): Stretch[] {
   };
   const ways = {
     strike: (before.enraged ? monster.enragedStrikes : monster.strikes)[0] as never,
-    evasion: monster.evasions[0] as never,
+    evasion: scenario.evasion ?? (monster.evasions[0] as Evasion),
   };
   const beat = answerBeat(
     next,
@@ -408,7 +450,8 @@ function timeline(scenario: Scenario, players: number): Stretch[] {
   const { right, wrong, freed } = motionTokens.fightPause;
   const stroke = next.last === 'struck' || next.last === 'smashed' || next.last === 'dodged';
   const pause =
-    (stroke ? right : wrong) + ((next.last === 'shattered' || next.last === 'shielded') && next.shield === 0 ? freed : 0);
+    (stroke ? right : wrong) +
+    ((next.last === 'shattered' || next.last === 'shielded') && next.shield === 0 ? freed : 0);
   const outcomeLasts = next.outcome === 'won' ? 9 : next.outcome === 'lost' ? 4 : pause;
   stretches.push({
     name: 'shown',
@@ -428,6 +471,17 @@ function timeline(scenario: Scenario, players: number): Stretch[] {
     to: start + reveal + outcomeLasts,
     playing: next.outcome === 'fighting',
     victory: next.outcome === 'won',
+    ...(next.outcome === 'won'
+      ? {
+          won: ready.befriends,
+          purses:
+            start +
+            Math.max(
+              reveal + motionTokens.fightCamera.after + motionTokens.fightCamera.seconds,
+              ready.befriends ? reveal + befriending.comes + befriending.run : 0,
+            ),
+        }
+      : {}),
   });
   let at = start + reveal + outcomeLasts;
   if (next.outcome === 'lost') {
@@ -449,8 +503,8 @@ function timeline(scenario: Scenario, players: number): Stretch[] {
     const begins: Beat = phases[phase](
       at,
       swellShift(ready.figure),
-      ready.middle,
       swellSize(ready.figure),
+      ready.middle,
     );
     stretches.push({
       name: `phase ${phase}`,
@@ -724,7 +778,7 @@ function handOverProblems(
             Math.abs(middleOf(still.body).x - middleOf(was.body).x) > leap ||
             Math.abs(still.body.bottom - was.body.bottom) > leap
           ) {
-            found.add(`${was.who} jumps`, at);
+            found.add(`${stretch.name}: ${was.who} jumps`, at);
           }
         }
         for (const one of now) {
@@ -789,6 +843,21 @@ function signProblems(stretches: readonly Stretch[], found: Found, foeSheets: Se
 }
 
 /**
+ * How far in from the stage's right edge the purses reach, in its pixels at its own size, as
+ * the built app draws them (`.rs-purse`): their margin, padding, face, coin and a count of up to
+ * three digits at the label's size on the smallest target's stage.
+ */
+const purseReach = 46;
+
+/**
+ * How much of the duel's enlargement a victory keeps at the least, at whole pixels of the phone:
+ * the camera pulls back only for the sky the fireworks burst in over the heroes and the row of
+ * coins at their feet, so the heroes are drawn nearly as large as at a sum, never as the whole
+ * stage's tiny figures; a little further where a dog won over stands tall by them (`won`).
+ */
+const victoryKeeps = { beaten: 0.75, won: 2 / 3 - 0.01 };
+
+/**
  * What lies under the plates at the top of the view, or past its edge: nothing the story turns
  * on, as a figure, a balloon, the flag, a coin, a bag or the dome; and at a victory, the heroes
  * as large as at a sum.
@@ -800,30 +869,43 @@ function plateProblems(
   players: number,
 ): void {
   const duelZoom = frameAt((stretches[0] as Stretch).scene, start, scale).zoom;
-  const kept = new Set(['flag', 'coin', 'coinBag', 'gooDome', 'heart', 'bag']);
+  const kept = new Set([
+    'flag',
+    'coin',
+    'coinBag',
+    'gooDome',
+    'heart',
+    'bag',
+    'bubble',
+    'counter',
+    'cross',
+  ]);
   for (const stretch of stretches) {
-    const purses = stretch.victory === true;
     for (const at of moments(stretch)) {
+      const purses = at >= (stretch.purses ?? Number.POSITIVE_INFINITY);
       if (cameraMoving(stretch.scene, at)) continue;
       const { zoom, edges } = frameAt(stretch.scene, at, scale);
-      if (stretch.victory === true && zoom < duelZoom - 0.01) {
-        found.add(`victory drawn smaller than a sum (${zoom.toFixed(2)} < ${duelZoom.toFixed(2)})`, at);
+      if (
+        stretch.victory === true &&
+        zoom < duelZoom * victoryKeeps[stretch.won ? 'won' : 'beaten']
+      ) {
+        found.add(
+          `victory drawn too small beside a sum (${zoom.toFixed(2)} < ${duelZoom.toFixed(2)})`,
+          at,
+        );
       }
       const band = framing.plates / zoom;
       const purseBand = purses ? (purseTop(players - 1) + purseHeight) / zoom : 0;
-      const width = edges.right - edges.left;
       const under = (box: Edges) =>
         overlaps(box, { ...edges, bottom: edges.top + band }, 1) ||
         (purseBand > 0 &&
           overlaps(
             box,
-            { ...edges, left: edges.right - width * 0.3, bottom: edges.top + purseBand },
+            { ...edges, left: edges.right - purseReach / zoom, bottom: edges.top + purseBand },
             1,
           ));
       const cut = (box: Edges) =>
-        box.left < edges.left - 1 ||
-        box.right > edges.right + 1 ||
-        box.bottom > edges.bottom + 1;
+        box.left < edges.left - 1 || box.right > edges.right + 1 || box.bottom > edges.bottom + 1;
       for (const one of figuresAt(stretch.scene, at)) {
         if (one.opacity < 0.6) continue;
         const name = one.figure.sheet;
@@ -837,6 +919,54 @@ function plateProblems(
         const box = edgesOf(draw);
         if (under(box)) found.add(`${draw.sheet} under the plates`, at);
         if (cut(box) && overlaps(box, edges)) found.add(`${draw.sheet} cut at the edge`, at);
+      }
+    }
+  }
+}
+
+/**
+ * What would read as something else: the pack's spark, whose last frames are white squares; and
+ * a stroke that misses swishing over or behind the hero who ran in, rather than in front of
+ * them where the monster was.
+ */
+function strayProblems(stretches: readonly Stretch[], found: Found, foeSheets: Set<string>): void {
+  for (const stretch of stretches) {
+    for (const at of moments(stretch)) {
+      const draws = drawScene(stretch.scene, at);
+      if (draws.some((draw) => draw.sheet === 'spark')) found.add('a white square of spark', at);
+      const seen = figuresAt(stretch.scene, at, foeSheets);
+      const front = seen.find((one) => one.figure.sheet === stretch.party.front);
+      const monster = seen.find((one) => one.who === 'monster');
+      const friend = seen.find(
+        (one) => one.who !== 'monster' && one.figure.sheet === stretch.party.friend?.sheet,
+      );
+      const heroes = new Set([stretch.party.front, ...stretch.party.bench.map((one) => one.hero)]);
+      for (const hero of seen.filter((one) => heroes.has(one.figure.sheet))) {
+        if (!friend || friend.opacity < 0.6 || hero.opacity < 0.6) continue;
+        const area = (box: Edges) => (box.right - box.left) * (box.bottom - box.top);
+        const shared = overlapOf(friend.body, hero.body);
+        if (shared > 0.3 * Math.min(area(friend.body), area(hero.body))) {
+          found.add(`${stretch.name}: the friend dog on ${hero.figure.sheet}`, at);
+        }
+      }
+      for (const cut of draws.filter((draw) => draw.sheet === 'cross')) {
+        const middle = middleOf(edgesOf(cut));
+        if (
+          monster &&
+          (middle.x < monster.body.left ||
+            middle.x > monster.body.right ||
+            middle.y < monster.body.top ||
+            middle.y > monster.body.bottom)
+        ) {
+          found.add(`${stretch.name}: the crossing cuts beside the monster's body`, at);
+        }
+      }
+      for (const swish of draws.filter(
+        (draw) => draw.sheet === 'slash' || draw.sheet === 'thrust',
+      )) {
+        if (front && middleOf(edgesOf(swish)).x < front.body.right) {
+          found.add(`${stretch.name}: a stroke swishes over the hero`, at);
+        }
       }
     }
   }
@@ -884,10 +1014,10 @@ describe('the fight, beat by beat', () => {
         handOverProblems(stretches, found, foeSheets);
         signProblems(stretches, found, foeSheets);
         stillProblems(stretches, found);
+        strayProblems(stretches, found, foeSheets);
         for (const scale of scales) plateProblems(stretches, found, scale, players);
         return found.list(`${String(players)}p`);
       });
-      if (problems.length > 0) console.log(`## ${name}\n${problems.join("\n")}`);
       expect(problems).toEqual([]);
     },
   );

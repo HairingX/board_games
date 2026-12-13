@@ -510,18 +510,20 @@ function pose(figure: Figure, seconds: number, still: boolean): Draw | undefined
     y -= Math.round(height * Math.sin(Math.PI * Math.min(1, flying)));
   }
   if (kind === 'knocked') {
-    const { push, fall, down, rise, drop } = act.knocked;
+    const { push, fall, down, rise, drop, walk } = act.knocked;
     const reach = acting?.reach ?? 0;
     const lying = into >= fall && into < fall + down;
     const lowest = reach - push;
-    // Up, it sits a moment where it fell, then walks home over what is left of `rise`.
+    // Up, it sits a moment where it fell, then walks home over what is left of `rise`, or
+    // longer from far out, at its walking pace.
     const sat = fall + down + act.sit.seconds;
+    const home = Math.max(rise - act.sit.seconds, Math.abs(lowest) / walk);
     const offset =
       into < fall
         ? reach - push * (into / fall)
         : into < sat
           ? lowest
-          : lowest * Math.max(0, 1 - (into - sat) / (rise - act.sit.seconds));
+          : lowest * Math.max(0, 1 - (into - sat) / home);
     x += toward * Math.round(offset);
     if (lying) {
       return {
