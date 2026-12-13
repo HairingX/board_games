@@ -5,6 +5,7 @@ import { fakeSoundBrowser } from '../../../tests/audio';
 import { SoundEngine } from '../../lib/sound/engine';
 import { epilogue } from './film';
 import { chosenFor } from './ChooseOne';
+import deedPit from './drawn/deed-pit.png';
 import { copperChapter, goldChapter, silverChapter, type Chapter } from './chapters';
 import { monsters } from './monsters';
 import { intoZoom, JourneyEnd } from './JourneyEnd';
@@ -69,6 +70,9 @@ describe('JourneyEnd', () => {
     expect(screen.getByRole('heading', { name: 'Kapitel 1 er klaret!' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Skattene I fandt' })).toBeInTheDocument();
     expect(screen.getByText('Hjertekrukken')).toBeInTheDocument();
+    // What was done: the hole at the tree's roots on its grass, an arrow down into it, never
+    // the ring of earth alone, which read as a log or a tyre.
+    expect(document.querySelector('.rs-end-deed .rs-art')).toHaveAttribute('src', deedPit);
     fireEvent.click(screen.getByRole('button', { name: 'Spil kapitlet igen' }));
     expect(onAgain).toHaveBeenCalledOnce();
   });
@@ -130,8 +134,12 @@ describe('JourneyEnd', () => {
     expect(into?.querySelector<HTMLElement>('.rs-end-next-dog')?.style.zoom).toBe(
       String(intoZoom(copperChapter.teaser)),
     );
-    expect(intoZoom(copperChapter.teaser)).toBe(3);
-    expect(intoZoom(goldChapter.teaser)).toBe(4);
+    // Larger than a row's picture, so the way the one taken goes is seen first.
+    expect(intoZoom(copperChapter.teaser)).toBe(4);
+    expect(intoZoom(goldChapter.teaser)).toBe(5);
+    expect(readFileSync('src/games/regnespil/regnespil.css', 'utf8')).toMatch(
+      /\.rs-choose-into \{\s*--into-side: 64px;/,
+    );
     vi.useFakeTimers();
     fireEvent.click(screen.getByRole('button', { name: /^Skjoldamuletten/ }));
     expect(into?.querySelector('.rs-choose-slot img')).toHaveAttribute(

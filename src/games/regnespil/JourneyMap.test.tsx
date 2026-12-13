@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fakeSoundBrowser } from '../../../tests/audio';
@@ -342,6 +343,7 @@ describe('JourneyMap', () => {
     // The snail is drawn at its own size on the map, and twice it in its fight.
     expect(top(true)).not.toBe(top(false));
     expect(mark()?.style.top).toBe(top(false));
+    expect(mark()).toHaveAttribute('data-met', 'false');
     fireEvent.click(
       screen.getByRole('button', { name: /^Gå videre og kæmp mod .+, der har en krystal$/ }),
     );
@@ -351,5 +353,11 @@ describe('JourneyMap', () => {
     });
     expect(document.querySelector('.rs-map-view')).toHaveAttribute('data-meeting', 'true');
     expect(mark()?.style.top).toBe(top(true));
+    // Met, its balloon goes while its cross sign shows over its head, one sign at a time.
+    expect(mark()).toHaveAttribute('data-met', 'true');
+    const css = readFileSync('src/games/regnespil/regnespil.css', 'utf8');
+    expect(css).toMatch(
+      /\.rs-map-crystal\[data-away='true'\],\s*\.rs-map-crystal\[data-met='true'\] \{\s*opacity: 0;/,
+    );
   });
 });

@@ -407,6 +407,12 @@
    * so they lead the card.
    */
   --pixel-card-zoom: 2;
+  /*
+   * As many times larger as its band has room for, up to four times and as tall as a picture on
+   * a band may be, so a small picture fills its band rather than sitting small in it.
+   */
+  --pixel-card-zoom-most: 4;
+  --pixel-card-art-most: 120px;
   /* How tall a chooser's row tells what it does, as a story: a hero three times their size. */
   --pixel-story: 48px;
   --pixel-card-band: rgb(19 27 27 / 10%);

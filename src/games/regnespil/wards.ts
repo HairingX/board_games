@@ -148,7 +148,7 @@ const lit: Picture = {
  * middle out past the wheel's rim at its top right, a quarter less than across, as pulled half
  * out of the spokes.
  */
-export const stickShown = { grow: 2, loose: { x: 38, y: 2, turn: -0.5 } } as const;
+export const stickShown = { grow: 2, loose: { x: 40, y: 10, turn: -0.5 } } as const;
 
 /**
  * The mill wheel with its stick, as the purple crystal's row shows it: the wheel without its

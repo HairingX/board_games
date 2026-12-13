@@ -1276,11 +1276,11 @@ game builds on them, and everything must stay smooth on a phone.
     where each was seen), over the chest, which is at its place before the rows come, so it
     never covers a treasure or a row's words, each row coming as its picture lands, so a child
     sees what came out of it, never a jump to a corner, and nothing flies over the heading or a
-    row's words; with
+    row's words: a row's words and story fade in only once its picture has landed; with
     reduced motion it opens straight to the choice; the crystal rock alike, its crystals in the
     colours of the gems it holds (`rockLook` in `Chest.tsx`, the stone and a gem's crystals from
     `drawn/crystal-stone.png` and `drawn/crystal-gems.png`), cracked open for
-    good once it is struck (our own `drawn/crystal-rock-cracked.png`: the grey stone split in two halves leaning apart, its crystals gone, so it reads as a rock broken open, never ice or water), and that cracked rock the heading's picture; it offers the treasures the heroes do not have, the same from the
+    good once it is struck (our own `drawn/crystal-rock-cracked.png`: the grey stone broken in two angular, jagged pieces leaning apart, their broken faces dark, chips flown up and one fallen in the gap, its crystals gone, so it reads as a rock broken open, never ice or water, nor two round loaves on a hole), and that cracked rock the heading's picture; it offers the treasures the heroes do not have, the same from the
     journey's seed, on the game's one chooser (`ChooseOne.tsx`, which the crystal rock and the
     chapter's take-home are to use too, `docs/regnespil-whole.md` F9): the chooser's hero's face
     over a column of full-width rows, each told first in pictures for a child who cannot read:
@@ -1297,8 +1297,9 @@ game builds on them, and everything must stay smooth on a phone.
     standing, as its face alone could not be told from the others', any other its face), then
     its ward large as the fight draws it, an arrow, and the ward with a piece less, never a
     number or pieces as bars: the dome whole and then cracked, the mill wheel with the stick in
-    its spokes and then turned a notch, the stick turned with it, a lantern gone out and then
-    lit (`lessened` in `wards.ts`, its `stuck` the twig drawn in the wheel; `wardedAhead` in
+    its spokes and then with the stick working out of it, drawn twice as large, half out and
+    tipped (`stickShown`), as a stick turned with the wheel showed no change, a lantern gone out
+    and then lit (`lessened` in `wards.ts`, its `stuck` the twig drawn in the wheel; `wardedAhead` in
     `journey.ts`;
     `Shows.tsx`, which the rule book's cards use too), every figure, heart and ward in a story
     at least 48 px (`--pixel-story`, `storyScale`), beside the picture, as large as a row
@@ -1306,7 +1307,8 @@ game builds on them, and everything must stay smooth on a phone.
     text across the row, so a long row of pictures never squeezes them; each row with the bevel of the pack's chunky buttons, and until one is picked their
     pictures hop in turn (`--duration-invite`), as whatever can be tapped shows itself; the
     first time a child meets a chest or a rock, the hand that pointed at it then points at
-    each row's picture in turn, at its middle, never between two rows, a moment on each
+    each row's picture in turn, at its middle, pointing up at it from its foot, never over it
+    or between two rows, a moment on each
     (`--duration-hand-row`), until one is picked (`hand` on `ChooseOne`, a hand in each row,
     shown in turn); the rows not picked a
     little quieter, still plainly there (three rows fit a 360 × 668 phone in the browser, the
@@ -1314,7 +1316,8 @@ game builds on them, and everything must stay smooth on a phone.
     panel, their foot fading with an arrowhead pointing down while more lies below, the arrow in
     a strip of its own under the last row (`--pixel-more-room`), never over a picture, and "Tag …"
     stays at its foot, on the chest, the crystal rock and the chapter's end alike); one is picked,
-    ringed in white with a tick (`--pixel-pick`), and can be changed, until "Tag …" with a
+    ringed in white with a tick inside its top right corner, never across the ring
+    (`--pixel-pick`), and can be changed, until "Tag …" with a
     tick takes it, kept
     for the rest of the chapter. Choices go round the players, as the owner accepted
     (`chooserOf` in `journey.ts`, by the choices made so far, `picks`: treasures, crystals and
@@ -1453,7 +1456,10 @@ game builds on them, and everything must stay smooth on a phone.
     an effect too), so none stands by them or half cut at the camera's edge, and what stands where a figure or sign is fading too (`fades` on a
     figure or thing in the scene, `meetingSpots`), never left see-through over the heroes, the
     pin fading;
-    it hops up cross with an angry sign and its voice, and the heroes turn to it and brace,
+    it hops up cross with an angry sign held close over its head, rising and falling with it as
+    it hops (`signOverHead`, `signHops` on a figure), never floating apart, the crystal in its
+    balloon gone while it shows (`data-met`), so a monster shows one sign at a time, and its
+    voice, and the heroes turn to it and brace,
     every hero and the dog with a hop, one after another, one "!" for the whole party, over the
     leader; the team's plate and the bag of money fade with the pin, so no plate lies over them
     (`data-meeting`); then all of it once
@@ -1493,11 +1499,14 @@ game builds on them, and everything must stay smooth on a phone.
     bomb; no face at its corner, as the old woman's there read as a pink blot), a pixel lock half off its corner
     (never the emoji, five pixels a cell, large enough to be seen, and what waits seen whole)
     while no chapter for it is built; beside the words of what was done, at the buttons' size,
-    the thing the chapter turned on, large (`deed`: the hole at the tree's roots, the stick, a
-    lantern lit); and the treasure taken home on a plate of its own under its heading ("Med i
+    the thing the chapter turned on, large (`deed`: the hole at the tree's roots, our own
+    `drawn/deed-pit.png`, the trunk's foot on a patch of grass, the dark hole in its earth rim
+    and a pale arrow pointing down into it, as the films' pit alone read as a log or a tyre; the
+    stick; a lantern lit); and the treasure taken home on a plate of its own under its heading ("Med i
     næste kapitel"), large, apart from the dog won, the arrow and what waits, as riding the
     arrow it read as part of the dogs' story (the chooser's picture of it the dog won, the arrow
-    and what waits, unlocked); then "Videre til kapitel 2"
+    and what waits, unlocked, larger than a row's picture, `--into-side` and `intoZoom`, as at
+    a row's size a blind judge could not tell what it said); then "Videre til kapitel 2"
     with the arrow, and, quieter, side by side, "Til start" with a house (`home` in
     `PixelIcon.tsx`) and the chapter again with a turning arrow. While no chapter follows, the
     end says so under its title with the same lock ("Kapitel 4 kommer senere"), and "Til start"
@@ -1695,14 +1704,22 @@ game builds on them, and everything must stay smooth on a phone.
     picture tabs for its six sections (Kampen, Kortet, Skatte, Krystaller, Butikken, Gnister),
     opened at the screen's own (the pedlar's at Butikken, as his is the shop), a "Lige nu" card first that says in words what is on the screen
     (each screen builds its own `Now`, the pedlar's showing him), then the cards, each led by
-    its pictures twice their size on a band across its top (`--pixel-card-zoom`), its words
+    its pictures on a band across its top, at least twice their size and as many whole times
+    as the band has room for, up to four (`bandZoom`, `--card-zoom`, measured at the least
+    each time it is drawn, so it never swings between two; `--pixel-card-zoom`,
+    `--pixel-card-zoom-most`, `--pixel-card-art-most`), as a small picture in a large grey band
+    read as nothing, a band telling a story keeping its own size, its words
     under them, saving up shown as coins piling, one, two and three, each with its count as
     the shop writes a price, the page's foot fading with an
     arrowhead while more lies below, as the chooser's rows, never leaving an empty gap where a
     card was left out, and never across a line of words or through a picture's middle: a
-    paragraph reaching into the fade is cut under its last whole line, a card's band of pictures
-    is whole with the fade under it, or, reaching past the foot, cut just inside its top, so the
-    next card shows as coming and no face is sliced (`wholes`), and a card beginning in the fade
+    paragraph reaching into the fade is cut under its last whole line (a line holding a
+    colour's chip, as "Grøn", set taller, so the chip's border keeps inside its line and is
+    never cut with the line under it), a card's band of pictures
+    is whole with the fade under it, or, reaching past the foot, fades away from just inside its
+    top all the way to the foot (`through`, `--cut-fade`), so the next card shows as coming, as
+    cut just inside its top it showed only as an empty white strip and cut hard it sliced a face
+    (`wholes`), and a card beginning in the fade
     is left out (`useWholeCut` in `src/ui/`), so a card cut there never shows as a strip, and the way back at the thumb with the screen's picture ("Tilbage til kampen"). It shows only what the party has reached
     (`reachOf` the journey: the chapter, and whether the copper dog is won), "Flere regler
     kommer, når I når længere" where more waits. The back gesture and Escape close it (it puts
@@ -1713,7 +1730,8 @@ game builds on them, and everything must stay smooth on a phone.
     chapter's end once a choice is taken.
   - The book is data (`rules.ts`): the sections, each card a picture (an image, a cut of a
     sheet, a pixel sign or one the game draws, `Drawn`, each saying its rule on its own and never
-    taken for a button: three small answers, the right one picked, and the monster's "−1"; the
+    taken for a button: three small answers in their colours, 11 close, 12 right and 19 far
+    off, the right one picked, and the monster's "−1"; the
     answers in their colours, the same three as on the card before, 11 close, 12 right and 19
     far off, as the game judges them, where 12 green beside 11 green on the card before
     contradicted it; a piece of the map as the map draws it, the leader standing under
@@ -1722,7 +1740,8 @@ game builds on them, and everything must stay smooth on a phone.
     as the leader under their pin read as a hero, not the map; a monster and its coins, large,
     a chapter's last boss a cross slime's face larger than the monster's, as the giant slime,
     one great eye, read as an eye or a flying saucer; coins for a ware, the price, an arrow and the spear; the
-    players numbered 1 and 2 in turn; the fuse's flame, its cord and the rocket; before the
+    players numbered 1 and 2 in turn, the one whose turn it is outlined in ink and the other
+    plain, never faded, which read as a ghost; the fuse's flame, its cord and the rocket; before the
     crystals are met, the rock alone with a lock on a dark plate of its own, never a gem) and its words in `text.ts`, a
     card shown from a chapter or once the dog is won, each treasure's and crystal's card with
     what it does as pictures, as its row at the chest or the rock shows it; treasures, crystals and the wards come from their own
@@ -1754,10 +1773,13 @@ game builds on them, and everything must stay smooth on a phone.
   with the cave's stone frame and the pack's "35 - Adventure" (`sparkMusic`, chosen by its
   title, for the owner to hear). The players run in turn, in seat order: each lights a fuse
   of 60 seconds (`fuseSeconds`), a thick cord, five pixels, twisted as a rope and outlined in
-  ink, in sight to the very end, a thin trail of ash where it has burnt (`--pixel-fuse-ash`),
+  ink, in sight to the very end, its ash where it has burnt our own tile of the twist charred
+  grey and flecked pale, a pixel thinner each side (`drawn/fuse-ash.png`, `fuseAshPicture`,
+  `--pixel-fuse-ash` under it), as a thin dark line read as a crack in the floor,
   so the whole way from where it was lit to the rocket is seen, gone once it is burnt to the
   rocket, with a flame twice its
-  size on the burnt side of its burning end, so all the cord left shows (`fuse` in
+  size on the burnt side of its burning end, burning through the fire's full frames only,
+  never its first, a tall pale bar that read as a candle, so all the cord left shows (`fuse` in
   `tunnel.ts`), that burns along the floor to a rocket, drawn twice its size, in sight at
   its end from the start; the sparks hang clear above the flame's top (`sparkAt`), never
   touching it; with flint before chapter 4 and with the
@@ -1787,7 +1809,8 @@ game builds on them, and everything must stay smooth on a phone.
   the flame races along what is left of the cord to the rocket (`race`, as along the stretch a
   wrong answer burns), and the rocket stands fizzing a moment (`wait`, sparks every `fizz` in
   `motionTokens.sparks`) before it goes up and bursts as fireworks; the sparks are counted ("Sikke et løb!"), as pictures too: the runner's face, a row of up to
-  eight stars popping in one by one (`caughtShown`, `--duration-spark-pop`) and the number, said
+  eight stars popping in one by one (`caughtShown`, `--duration-spark-pop`) and the number
+  popping in after the last of them, so it never says more than the stars shown, said
   in full to screen readers ("Ida fangede 5 gnister"); "Videre" shows the next runner's face,
   large enough to tell whose turn comes (about 58 px at whole pixels, `onwardRoom`), or
   the filled jar after the last, and "Løb igen" a star; no coins. The cord is a twisted rope
@@ -1816,7 +1839,9 @@ game builds on them, and everything must stay smooth on a phone.
   and never over its lip (`shelfArt`), as narrow as its lines, for more than one, everyone in seat order on one line
   each, a new best stamped beside the name and the sparks as a star and a number, never
   ranked, and "Løb igen". The last spark hangs clear of the rocket's top (`apart`). The rocket
-  leaves its stick in a puff at its foot, never over it, and rises nearly straight up,
+  leaves its stick in a puff at its foot, never over it, the stick left standing where it stood
+  (`rocketBody`, the picture's rows over it, the only part that flies), and rises nearly
+  straight up,
   sparks twice their size behind it (`motionTokens.sparks.launch`), and bursts large in gold,
   then in pink, blue and gold about it over the rocket's end of the tunnel (`high`), clear of
   the hero watching and never behind the jar at the end, each our own firework twice its size
