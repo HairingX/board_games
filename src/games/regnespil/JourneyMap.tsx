@@ -278,6 +278,8 @@ export function JourneyMap({
           {
             ...crystalMarkAt(step, meeting !== undefined && walk?.to === id),
             away: meets && walk.to !== id,
+            // Met, its cross sign shows over its head in its place, one sign at a time.
+            met: meeting !== undefined && walk?.to === id,
           },
         ]
       : [];
@@ -302,6 +304,7 @@ export function JourneyMap({
           className="rs-map-crystal"
           aria-hidden="true"
           data-away={mark.away}
+          data-met={mark.met}
           style={{ left: px(mark.x), top: px(mark.y) }}
         >
           <img

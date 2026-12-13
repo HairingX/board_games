@@ -2,6 +2,7 @@ import {
   useEffect,
   useEffectEvent,
   useId,
+  useLayoutEffect,
   useRef,
   useState,
   type CSSProperties,
@@ -114,32 +115,95 @@ function useCardWords(card: Card): { title: string; lines: readonly Line[] } {
 const bossAt = (reach: Reach): Foe =>
   (chapters[Math.min(reach.chapter, chapters.length) - 1] as Chapter).boss;
 
+/**
+ * How many times larger a band's pictures are drawn: as many whole times as their own size
+ * (`natural`, in CSS px, the gaps between them left out) fits the band's room across and the
+ * room a picture has up and down, from `least` to `most`.
+ */
+export function bandZoom(
+  natural: { width: number; height: number },
+  room: { width: number; height: number },
+  least: number,
+  most: number,
+): number {
+  if (natural.width <= 0 || natural.height <= 0) return least;
+  const fits = Math.floor(Math.min(room.width / natural.width, room.height / natural.height));
+  return Math.max(least, Math.min(most, fits));
+}
+
+/**
+ * A card's band of pictures, each drawn as large as the band has room for (`bandZoom`), so a
+ * small picture fills its band, measured as it is laid out; a band telling a treasure's or a
+ * crystal's story keeps its pictures at twice their size beside it.
+ */
+function CardPictures({ arts, story }: { arts: readonly Art[]; story?: ReactNode }) {
+  const band = useRef<HTMLSpanElement>(null);
+  useLayoutEffect(() => {
+    const element = band.current as HTMLSpanElement;
+    const pictures = Array.from(element.querySelectorAll<HTMLElement>(':scope > .rs-card-art'));
+    if (story !== undefined) return;
+    // Measured at the least zoom each time, so drawing it again gives the same zoom, and a page
+    // that grows with it is never sized again and again.
+    element.style.removeProperty('--card-zoom');
+    const style = getComputedStyle(element);
+    const number = (name: string) => parseFloat(style.getPropertyValue(name));
+    const least = number('--pixel-card-zoom');
+    const sizes = pictures.map((picture) => picture.getBoundingClientRect());
+    const gap = parseFloat(style.columnGap) || 0;
+    const zoom = bandZoom(
+      {
+        width: sizes.reduce((sum, size) => sum + size.width, 0) / least,
+        height: Math.max(0, ...sizes.map((size) => size.height)) / least,
+      },
+      {
+        width:
+          element.clientWidth -
+          parseFloat(style.paddingLeft) -
+          parseFloat(style.paddingRight) -
+          gap * (pictures.length - 1),
+        height: number('--pixel-card-art-most'),
+      },
+      least,
+      number('--pixel-card-zoom-most'),
+    );
+    element.style.setProperty('--card-zoom', String(zoom));
+  }, [arts, story]);
+  return (
+    <span ref={band} className="rs-card-pictures" aria-hidden="true">
+      {arts.map((art, index) => (
+        <span key={index} className="rs-card-art">
+          <ArtView art={art} />
+        </span>
+      ))}
+      {story}
+    </span>
+  );
+}
+
 function CardView({ card, reach }: { card: Card; reach: Reach }) {
   const { title, lines } = useCardWords(card);
   return (
     <li className="rs-card">
-      <span className="rs-card-pictures" aria-hidden="true">
-        {card.pictures.map((art, index) => (
-          <span key={index} className="rs-card-art">
-            <ArtView art={art} />
-          </span>
-        ))}
-        {/* What a treasure or a crystal does, as the chest's and the rock's rows show it. */}
-        {('treasure' in card || 'crystal' in card) && (
-          <span className="rs-card-shows rs-choice-shows">
-            {'treasure' in card ? (
+      <CardPictures
+        arts={card.pictures}
+        story={
+          // What a treasure or a crystal does, as the chest's and the rock's rows show it.
+          'treasure' in card ? (
+            <span className="rs-card-shows rs-choice-shows">
               <TreasureShows treasure={card.treasure} weapon="kølle" hero="Knight" />
-            ) : (
+            </span>
+          ) : 'crystal' in card ? (
+            <span className="rs-card-shows rs-choice-shows">
               <CrystalShows
                 crystal={card.crystal}
                 weapon="kølle"
                 hero="Knight"
                 boss={bossAt(reach)}
               />
-            )}
-          </span>
-        )}
-      </span>
+            </span>
+          ) : undefined
+        }
+      />
       <div className="rs-card-words">
         <h3>{title}</h3>
         {lines.map((line, index) => (
@@ -414,7 +478,16 @@ export function RuleBook({
           role="tabpanel"
           aria-label={r.sections[open]}
           data-more={below}
-          style={cut === undefined ? undefined : ({ '--cut': `${String(cut)}px` } as CSSProperties)}
+          style={
+            cut === undefined
+              ? undefined
+              : ({
+                  '--cut': `${String(cut.at)}px`,
+                  ...(cut.through === undefined
+                    ? {}
+                    : { '--cut-fade': `${String(cut.through)}px` }),
+                } as CSSProperties)
+          }
         >
           <h2 className="rs-book-heading" ref={heading} tabIndex={-1}>
             {r.sections[open]}
@@ -426,11 +499,7 @@ export function RuleBook({
                   <span className="rs-now-label" aria-hidden="true">
                     {r.now}
                   </span>
-                  <span className="rs-card-pictures" aria-hidden="true">
-                    <span className="rs-card-art">
-                      <ArtView art={now.picture} />
-                    </span>
-                  </span>
+                  <CardPictures arts={[now.picture]} />
                   <div className="rs-card-words">
                     <h3>{now.title}</h3>
                     {now.lines.map((line, index) => (

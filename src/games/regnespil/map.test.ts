@@ -254,16 +254,28 @@ describe('the map', () => {
       at: 1,
     }).figures.find((figure) => figure.sheet === 'slime' && figure.signs !== undefined);
     expect(slime?.grows).toBeUndefined();
-    // Its cross sign as high over it as it hops, and a pixel more, centred over it, so the sign
-    // never sits on its head as it hops.
-    expect(slime?.signAt).toEqual({ x: 0, y: -17 - (motionTokens.act.cheer.height + 1) });
-    const hopped = drawScene(
-      mapScene(atFork, ['Knight'], { to: 'blomster', at: 0, lasts: 1 }, undefined, [], { at: 1 }),
-      1 + motionTokens.act.cheer.seconds / 2,
+    // Its cross sign just over its head, centred over it, and hopping with it, so it stays
+    // plainly its own, never floating apart from it, nor sitting on its head.
+    expect(slime?.signAt).toEqual({ x: 0, y: -17 });
+    expect(slime?.signHops).toBe(true);
+    const meeting = mapScene(
+      atFork,
+      ['Knight'],
+      { to: 'blomster', at: 0, lasts: 1 },
+      undefined,
+      [],
+      {
+        at: 1,
+      },
     );
-    const body = hopped.find((draw) => draw.sheet === 'slime');
-    const sign = hopped.find((draw) => draw.sheet === 'angry');
-    expect((sign?.y ?? 0) + 16).toBeLessThan(body?.y ?? 0);
+    const gap = (seconds: number) => {
+      const drawn = drawScene(meeting, seconds);
+      const body = drawn.find((draw) => draw.sheet === 'slime');
+      const sign = drawn.find((draw) => draw.sheet === 'angry');
+      return (body?.y ?? 0) - (sign?.y ?? 0);
+    };
+    expect(gap(1 + motionTokens.act.cheer.seconds / 2)).toBe(17);
+    expect(gap(1.01)).toBe(17);
   });
 
   it('gives the monster met clear room, the heroes in a band behind, none cut off and no sign on another', () => {
@@ -521,11 +533,10 @@ describe('the map', () => {
       if (lead.x < body.x) expect(mark.x).toBeGreaterThan(body.x + body.width);
       else expect(mark.x + crystalBalloon.width).toBeLessThan(body.x);
       expect(mark.y).toBe(body.y - 2);
-      // Met, the camera keeps its balloon in the shot.
+      // Met, its balloon is gone while its cross sign shows, so the camera frames the sign.
       const box = meetingBox(step, meetingAt(step, 4));
-      expect(box.x).toBeLessThanOrEqual(mark.x);
-      expect(box.x + box.width).toBeGreaterThanOrEqual(mark.x + crystalBalloon.width);
-      expect(box.y).toBeLessThanOrEqual(mark.y);
+      const met = bodyOf(step, true);
+      expect(box.y).toBeLessThan(met.y - 16);
     }
     // A monster at the map's left edge is met from its right: the crystal on its left.
     const edge = { ...(carriers[0] as Extract<Step, { foe: unknown }>), x: 0 };

@@ -50,6 +50,7 @@ import {
   enter,
   fizzled,
   fuse,
+  fuseAshPicture,
   fusePicture,
   jarArt,
   jarSpark,
@@ -564,7 +565,14 @@ export function Gnister({
           className="rs-fuse"
           role="img"
           aria-label={s.fuse}
-          style={{ left: px(fuse.from), top: px(fuse.y), width: px(fuse.to - fuse.from) }}
+          style={
+            {
+              left: px(fuse.from),
+              top: px(fuse.y),
+              width: px(fuse.to - fuse.from),
+              '--ash': `url("${fuseAshPicture}")`,
+            } as CSSProperties
+          }
         >
           <span
             // Drawn anew each time it begins to burn, from where it was, and as it races.
@@ -740,7 +748,18 @@ export function Gnister({
                     <Star key={index} index={index} />
                   ))}
                 </span>
-                <span aria-hidden="true">{formatNumber(locale, run.sparks)}</span>
+                {/* Their number once the last star has popped in, so the two always agree. */}
+                <span
+                  aria-hidden="true"
+                  className="rs-spark-sum"
+                  style={
+                    {
+                      '--count': String(Math.min(run.sparks, caughtShown)),
+                    } as CSSProperties
+                  }
+                >
+                  {formatNumber(locale, run.sparks)}
+                </span>
                 <span className="visually-hidden">{s.caught(player.name, run.sparks)}</span>
               </p>
             </>

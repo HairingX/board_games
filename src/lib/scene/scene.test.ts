@@ -349,6 +349,35 @@ describe('figures acting', () => {
     expect(beside[1]).toMatchObject({ sheet: 'alert', x: -12, y: 46 });
   });
 
+  it('lifts a sign held close over a head with the figure as it hops, and leaves the rest still', () => {
+    const hopping = (signHops: boolean) =>
+      drawScene(
+        {
+          ...scene,
+          ground: [],
+          things: [],
+          figures: [
+            {
+              sheet: 'slime',
+              x: 0,
+              y: 40,
+              facing: 'left',
+              doing: 'standing',
+              acts: [{ kind: 'cheer', at }],
+              sign: { sheet: 'angry', at },
+              signAt: { x: 0, y: -17 },
+              ...(signHops ? { signHops } : {}),
+            },
+          ],
+        },
+        at + 0.35,
+        true,
+      );
+    const [body, sign] = hopping(true);
+    expect((body?.y ?? 0) - (sign?.y ?? 0)).toBe(17);
+    expect(hopping(false)[1]).toMatchObject({ sheet: 'angry', y: 23 });
+  });
+
   it('draws a figure larger by a whole number, its sign over its head, and mirrors a sheet facing the other way', () => {
     const dog = {
       sheet: 'dog',

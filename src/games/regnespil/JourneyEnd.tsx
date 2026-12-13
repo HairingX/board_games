@@ -79,10 +79,13 @@ function Won({ chapter }: { chapter: Chapter }) {
   );
 }
 
-/** How large what waits next is drawn beside the chooser: about as large as a choice's picture. */
+/**
+ * How large what waits next is drawn beside the chooser: a little larger than a choice's picture,
+ * as the dog won and the slot are, so the way the one taken goes is the first thing seen.
+ */
 export const intoZoom = (next: Teaser): number =>
   Math.max(1, Math.round(intoSide / Math.max(next.width, next.height)));
-const intoSide = 56;
+const intoSide = 72;
 
 interface Props {
   /** The chapter at its end. */
