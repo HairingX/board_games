@@ -727,6 +727,20 @@ describe('figures acting', () => {
     expect(drawScene(withEffect, at + 2 / fps + eps)).toEqual([]);
     expect(drawScene(withEffect, at, true)).toEqual([]);
   });
+
+  it('draws an effect held steady with motion stilled too, as a balloon warning of a blow', () => {
+    const balloon = { sheet: 'alert', width: 14, height: 13, frames: 1, x: 4, y: 6, at };
+    const held: Scene = {
+      ...scene,
+      ground: [],
+      things: [],
+      figures: [],
+      effects: [{ ...balloon, lasts: Number.POSITIVE_INFINITY, steady: true }],
+    };
+    expect(drawScene(held, at + 3, true)).toEqual([
+      { sheet: 'alert', cut: { x: 0, y: 0, width: 14, height: 13 }, x: 4, y: 6 },
+    ]);
+  });
 });
 
 describe('the camera', () => {

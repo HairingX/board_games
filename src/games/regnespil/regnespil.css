@@ -678,8 +678,8 @@
   position: absolute;
   display: grid;
   place-items: center;
-  width: max(var(--touch), calc(var(--px) * 18));
-  height: max(var(--touch), calc(var(--px) * 18));
+  width: max(var(--touch), calc(var(--px) * 20));
+  height: max(var(--touch), calc(var(--px) * 20));
   padding: 0;
   background: none;
   border: 0;
@@ -695,12 +695,20 @@
   }
 }
 
-.rs-coin-face,
 .rs-purse-coin {
   display: block;
   width: calc(var(--px) * 10);
   height: calc(var(--px) * 10);
   background-size: calc(var(--px) * 40) 100%;
+  image-rendering: pixelated;
+}
+
+/* A coin to pick up, twice its size, as it landed, so a child sees it. */
+.rs-coin-face {
+  display: block;
+  width: calc(var(--px) * 20);
+  height: calc(var(--px) * 20);
+  background-size: calc(var(--px) * 80) 100%;
   image-rendering: pixelated;
 }
 
@@ -716,7 +724,7 @@
 
 @keyframes rs-coin-spin {
   to {
-    background-position: calc(var(--px) * -40) 0;
+    background-position: calc(var(--px) * -80) 0;
   }
 }
 
@@ -819,6 +827,14 @@
 .rs-damage[data-power='true'] {
   font-size: calc(var(--px) * 16);
   color: var(--pixel-attack-light);
+}
+
+/* The treats a monster won over ate, each twice its size, never a wound's number. */
+.rs-damage-treat {
+  display: inline-block;
+  width: calc(var(--px) * 28);
+  height: calc(var(--px) * 16);
+  image-rendering: pixelated;
 }
 
 /* A life the monster got back, eating, in the colour of what is good for it. */
@@ -1283,7 +1299,12 @@
   line-height: 1.2;
 }
 
+/*
+ * A sum on one line keeps inside its room (`--pixel-sum-room`) at its largest size, so the panel
+ * never grows a few pixels for one sum and not the next, and the stage over it keeps its size.
+ */
 .rs-panel .sum {
+  line-height: 1.2;
   color: var(--pixel-text);
 }
 
@@ -3105,10 +3126,11 @@ button.rs-shopper[aria-checked='true'] {
   box-shadow: none;
 }
 
+/* The dog's face on the answer's top corner, half off it, so it never covers a digit. */
 .task-gone-by {
   position: absolute;
-  right: var(--space-1);
-  bottom: var(--space-1);
+  top: calc(-1 * var(--space-3));
+  right: calc(-1 * var(--space-2));
   width: 38px;
   height: 38px;
   image-rendering: pixelated;

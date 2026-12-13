@@ -71,9 +71,10 @@ describe('the companions', () => {
       expect(one.x).toBeGreaterThanOrEqual(0);
       expect(one.bottom).toBeLessThanOrEqual(height);
       expect(apart(one, box(heroAt, 16))).toBe(true);
-      // A coin's button is 18 pixels round the middle of where it lands.
+      // A coin is drawn twice its size, 20 pixels round the middle of where it lands.
       for (const spot of coinSpots) {
-        expect(apart(one, box({ x: spot.x - 4, y: spot.y - 4 }, 18))).toBe(true);
+        expect(apart(one, box({ x: spot.x - 5, y: spot.y - 5 }, 20))).toBe(true);
+        expect(apart(box(heroAt, 16), box({ x: spot.x - 5, y: spot.y - 5 }, 20))).toBe(true);
       }
       // The flag lands where the monster stood.
       expect(apart(one, box(slimeAt, 16))).toBe(true);
