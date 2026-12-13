@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { Dots } from './Dots';
@@ -222,6 +223,12 @@ describe('TaskAnswers', () => {
     const face = screen.getByRole('button', { name: '15, snuset væk' }).querySelector('img');
     expect(face).toHaveClass('task-gone-by');
     expect(face).toHaveAttribute('src', 'dog.png');
+    // Only a moment as it sniffs: then it trots off the answer and is gone, so the answer never
+    // reads as the one the dog chose.
+    const styles = readFileSync('src/games/regnespil/regnespil.css', 'utf8');
+    const leaving = /@keyframes rs-gone-by \{[\s\S]*?100% \{([^}]*)\}/.exec(styles)?.[1] ?? '';
+    expect(leaving).toContain('opacity: 0;');
+    expect(leaving).toContain('transform: translate(');
   });
 
   it('draws a new sum’s answers as new buttons, so none fades from the last sum’s colour', () => {

@@ -4,7 +4,13 @@ import { forest } from './forest';
 import { motionTokens } from '../../ui/motion';
 import {
   backdrop,
-  seatsAt,
+  lineAt,
+  foeFront,
+  benchPlaces,
+  petBefore,
+  handingSeconds,
+  backRow,
+  corridor,
   signToward,
   purseX,
   turnRing,
@@ -39,8 +45,6 @@ import {
   foeFocus,
   foeBack,
   inwardFor,
-  benchGap,
-  crowdedGap,
   afterHanding,
   backsOff,
   windUp,
@@ -81,36 +85,42 @@ describe('the clearing', () => {
     expect(hud.treat).toBe(filmSheets.treat);
   });
 
-  it('stands the heroes waiting behind the one whose turn it is, apart and on the stage', () => {
+  it('stands the heroes waiting in a row at the back, apart, the next up nearest', () => {
     const scene = clearing({}, { front: 'Knight', bench: [] }, { look: 'slime', bush: true });
     const { height } = stageSize(scene);
     // A place for every hero waiting behind, however many may play.
     const most = games.find((game) => game.id === 'regnespil')?.players.max ?? 0;
     expect(most).toBe(4);
-    // One alone has no line.
-    expect(seatsAt(1)).toEqual([]);
-    // Each player has their own place in the line, kept whoever plays, so the turn passing moves
-    // only the two whose turn it was and is.
-    for (let count = 2; count <= most; count++) {
-      const places = seatsAt(count);
-      expect(places).toHaveLength(count);
-      expect(new Set(places.map((place) => place.y)).size).toBe(count);
-      expect(new Set(places.map((place) => place.x)).size).toBe(1);
+    // One alone has no row.
+    expect(lineAt(0)).toEqual([]);
+    for (let waiting = 1; waiting < most; waiting++) {
+      const places = lineAt(waiting);
+      expect(places).toHaveLength(waiting);
+      // One row across the back, each a hero's width and a little more apart, never touching.
+      expect(new Set(places.map((place) => place.y)).size).toBe(1);
+      places.slice(1).forEach((place, index) => {
+        expect(place.x - (places[index] as { x: number }).x).toBe(tile + backRow.gap);
+      });
       for (const place of places) {
-        expect(place.x).toBeLessThan(heroAt.x);
+        expect(place.y + tile).toBeLessThan(heroAt.y);
         expect(place.y).toBeGreaterThan(0);
         expect(place.y + 16).toBeLessThan(height);
       }
+      // The row's end clear above the hero whose turn it is, with the way down to them between.
+      expect(backRow.y + tile).toBeLessThan(corridor.y);
+      expect(corridor.y + tile).toBeLessThanOrEqual(heroAt.y + tile);
     }
-    // Up to three apart; four closer, each one's feet a row behind the head of the one below,
-    // so their line reaches no higher than a big monster's hop and the heroes stay as large.
-    const rise = (count: number) => {
-      const [top, next] = seatsAt(count) as readonly { y: number }[];
-      return (next?.y ?? 0) - (top?.y ?? 0);
-    };
-    expect(rise(3)).toBe(tile + benchGap);
-    expect(rise(4)).toBe(tile + crowdedGap);
-    expect(crowdedGap).toBe(-1);
+    // The next up stands at the row's end nearest the front, the one who just played furthest.
+    const bench = [
+      { id: 'a', seat: 0 },
+      { id: 'b', seat: 2 },
+      { id: 'c', seat: 3 },
+    ];
+    const places = benchPlaces(bench);
+    const row = lineAt(3);
+    expect(places).toEqual([row[0], row[2], row[1]]);
+    // Without seats, they stand in the order given, the first next up.
+    expect(benchPlaces([{}, {}])).toEqual([lineAt(2)[1], lineAt(2)[0]]);
   });
 
   it('draws the party and the slime, each as staged', () => {
@@ -266,7 +276,7 @@ describe('the clearing', () => {
     }
     // Nearest under the flag first, never on a pet's place.
     expect(coinSpots[0]?.y).toBeGreaterThanOrEqual(slimeAt.y + 16);
-    for (const pet of companionsAt(heroAt).pets) {
+    for (const pet of [companionsAt(heroAt).heels]) {
       for (const spot of coinSpots) {
         const on =
           spot.x - 4 < pet.x + 23 &&
@@ -317,37 +327,45 @@ describe('the clearing', () => {
       ],
     } as const;
     const slime = { look: 'slime', bush: true };
-    const { pets } = companionsAt(heroAt);
+    const { heels } = companionsAt(heroAt);
+    const row = benchPlaces(party.bench);
     const petsIn = (staging: Staging) =>
       clearing(staging, party, slime).figures.filter((one) => one.sheet.startsWith('pet-'));
     // While the sums come, the horse alone, at its player's hero's heels, stepping with them.
     const step = { acts: [{ kind: 'step', at: 1, from: { x: -20, y: 0 } }] } as const;
     expect(petsIn({ companions: { pet: step } })).toEqual([
       {
-        ...petFigure('hest', pets[0] as { x: number; y: number }, 'right'),
+        ...petFigure('hest', heels, 'right'),
         shadow: shadowLook,
         ...step,
       },
     ]);
-    // At a victory, every pet out, the waiting players' in their order, one with none left out.
+    // At a victory, every pet out, each waiting player's at their own hero's feet in the row,
+    // one with none left out.
     const cheer = { acts: [{ kind: 'cheer', at: 3 }] } as const;
+    const hamsterAt = petBefore(row[0] as { x: number; y: number }, 'hamster');
+    const dinoAt = petBefore(row[2] as { x: number; y: number }, 'dino');
     expect(petsIn({ companions: { pet: cheer, mille: cheer, far: cheer, mor: cheer } })).toEqual([
-      {
-        ...petFigure('hest', pets[0] as { x: number; y: number }, 'right'),
-        shadow: shadowLook,
-        ...cheer,
-      },
-      {
-        ...petFigure('hamster', pets[1] as { x: number; y: number }, 'right'),
-        shadow: shadowLook,
-        ...cheer,
-      },
-      {
-        ...petFigure('dino', pets[2] as { x: number; y: number }, 'right'),
-        shadow: shadowLook,
-        ...cheer,
-      },
+      { ...petFigure('hest', heels, 'right'), shadow: shadowLook, ...cheer },
+      { ...petFigure('hamster', hamsterAt, 'right'), shadow: shadowLook, ...cheer },
+      { ...petFigure('dino', dinoAt, 'right'), shadow: shadowLook, ...cheer },
     ]);
+    // In front of its hero, under their feet, clear of the hero whose turn it was.
+    expect(hamsterAt.y).toBe((row[0] as { y: number }).y + petBefore.down);
+    expect(hamsterAt.y + tile).toBeLessThan(heroAt.y + tile);
+    // Coming out, it fades into sight behind its hero, then steps out to their feet.
+    const out = petsIn({ companions: { mille: { comesOut: 4, acts: cheer.acts } } })[1];
+    expect(out?.appears).toEqual({ at: 4, seconds: handing.fade });
+    const behind = drawScene(
+      { ...clearing({ companions: { mille: { comesOut: 4 } } }, party, slime) },
+      4.05,
+    ).find((draw) => draw.sheet === 'pet-hamster');
+    expect(behind?.y).toBeLessThan(hamsterAt.y);
+    const stepped = drawScene(
+      clearing({ companions: { mille: { comesOut: 4 } } }, party, slime),
+      6,
+    ).find((draw) => draw.sheet === 'pet-hamster');
+    expect(stepped?.x).toBe(hamsterAt.x);
     // With no pet along, the one whose turn it is stands alone.
     expect(petsIn({}).map((one) => one.sheet)).toEqual(['pet-hest']);
     expect(
@@ -441,13 +459,22 @@ describe('the fight’s camera', () => {
     expect(view.x - 80 / view.zoom).toBeCloseTo(hero.x - framing.margin);
     // With room for all, all is kept.
     expect(framed([hero, { ...back, width: 40 }]).zoom).toBeGreaterThan(framing.least);
-    // A tall monster's sign shows beside its head, the slime's over it.
+    // A big monster's sign shows over its back, away from the heroes waiting in their row, the
+    // slime's over its head.
     expect(signBeside({})).toBeUndefined();
+    expect(signBeside({ big: { width: 18, height: 16, frames: 2, front: 0 } })).toBeUndefined();
     const beside = signBeside({ big: silverDog.big, size: silverDog.size });
     const at = foeAt({ big: silverDog.big, size: silverDog.size });
-    expect(at.x + (beside?.x ?? 0)).toBeLessThan(
-      foeFocus({ big: silverDog.big, size: silverDog.size }),
-    );
+    const sign = {
+      x: at.x + (beside?.x ?? 0),
+      y: at.y + (beside?.y ?? 0),
+      width: signSize.width,
+      height: signSize.height,
+    };
+    expect(sign.x).toBeGreaterThanOrEqual(foeFront({ big: silverDog.big, size: silverDog.size }));
+    for (const seat of lineAt(3)) {
+      expect(sign.x >= seat.x + tile || sign.y >= seat.y + tile).toBe(true);
+    }
     const scene = clearing(
       {},
       { front: 'Knight', bench: [] },
@@ -476,10 +503,15 @@ describe('the fight’s camera', () => {
     expect(won.zoom).toBeGreaterThanOrEqual(1);
     const { y: sky } = viewCorner(forest, won);
     expect(sky).toBeLessThanOrEqual(heroAt.y - skyBursts.room);
-    const { pets } = companionsAt(heroAt);
+    const row = benchPlaces(party.bench);
     inView(won, [
       flagBox(flag),
-      ...pets.map((pet) => ({ ...pet, width: 23, height: 16 })),
+      { ...companionsAt(heroAt).heels, width: 23, height: 16 },
+      ...party.bench.map((one, index) => ({
+        ...petBefore(row[index] as { x: number; y: number }, one.pet),
+        width: 23,
+        height: 16,
+      })),
       ...spots.map((spot) => ({ x: spot.x - 5, y: spot.y - 5, width: 20, height: 20 })),
     ]);
     // The first time a child picks up coins, the hand under the first one is kept in view.
@@ -499,9 +531,12 @@ describe('the fight’s camera', () => {
     // Its fireworks burst large in its sky, one after another, never over the hearts or a
     // purse: each burst's top under the plates and every player's purse, and wholly in view.
     const area = shown(won);
+    // Four purses, and right of the row of those waiting, never over them.
+    const rowEnd = (lineAt(3).at(-1)?.x ?? 0) + tile;
     for (const purses of [1, 4]) {
       const purse = (purseTop(purses - 1) + purseHeight) / won.zoom;
-      for (const burst of fireworks(5, 12, 2.4, won, purses)) {
+      for (const burst of fireworks(5, 12, 2.4, won, 3)) {
+        expect(burst.x).toBeGreaterThanOrEqual(rowEnd);
         const size = burst.size ?? 1;
         const top = burst.y - burst.height * (size - 1);
         const left = burst.x - (burst.width * (size - 1)) / 2;
@@ -564,12 +599,13 @@ describe('the fight’s camera', () => {
 
   it('brings a pet out from behind its hero, whatever else it is told', () => {
     const scene = clearing(
-      { companions: { pet: { comesOut: 1 }, b: { comesOut: 1 } } },
+      { companions: { pet: {}, b: { comesOut: 1, acts: [{ kind: 'cheer', at: 3 }] } } },
       { front: 'Knight', pet: 'hest', bench: [{ id: 'b', hero: 'Samurai', pet: 'panda' }] },
       { look: 'slime', bush: false },
     );
     const out = scene.figures.filter((one) => one.appears !== undefined);
-    expect(out).toHaveLength(2);
+    expect(out).toHaveLength(1);
+    expect(out[0]?.acts?.at(-1)).toEqual({ kind: 'cheer', at: 3 });
     // It fades into sight and walks to its place, never a step of no length.
     for (const pet of out) {
       expect(pet.appears?.at).toBe(1);
@@ -636,9 +672,8 @@ describe('what lands where it happens', () => {
     const [flying, bouncing] = pebbleFlick(5);
     // Small, and slow enough to follow, landing on the head as the half heart is lost.
     expect(flying).toMatchObject({ sheet: 'stone', width: flicking.size, at: 5 - flicking.flight });
-    // Drawn at its own size, small and round, so it is seen hitting the head.
-    expect(flying?.size).toBe(1);
-    expect(bouncing?.size).toBe(1);
+    // Drawn twice its size, round, so it is seen hitting the head.
+    expect(bouncing?.size).toBe(2);
     // A splash of slime lets the hero show through it, never hiding them wholly.
     expect(slimeSplash(1).opacity).toBeLessThanOrEqual(0.7);
     expect((flying?.at ?? 0) + (flying?.lasts ?? 0)).toBeCloseTo(5);
@@ -648,6 +683,9 @@ describe('what lands where it happens', () => {
     };
     expect(head.x).toBeGreaterThanOrEqual(heroAt.x);
     expect(head.x + flicking.size).toBeLessThanOrEqual(heroAt.x + 16);
+    // Drawn twice its size, so it is seen flying and hitting, about its foot on the head.
+    expect(flicking.size * flicking.scale).toBeGreaterThanOrEqual(12);
+    expect(flying?.size).toBe(flicking.scale);
     // Its foot on the top of the head, never over the face.
     expect(head.y + flicking.size).toBeLessThanOrEqual(heroAt.y + 2);
     // Then it bounces off onto the ground behind the hero, clear of them.
@@ -658,9 +696,9 @@ describe('what lands where it happens', () => {
   });
 
   it('keeps three heroes waiting apart, a coin and a thorn large, and a dodge a shield', () => {
-    const [top, mid, low] = seatsAt(3) as readonly { x: number; y: number }[];
-    expect((mid?.y ?? 0) - ((top?.y ?? 0) + 16)).toBeGreaterThanOrEqual(benchGap);
-    expect((low?.y ?? 0) - ((mid?.y ?? 0) + 16)).toBeGreaterThanOrEqual(benchGap);
+    const [left, mid, right] = lineAt(3) as readonly { x: number; y: number }[];
+    expect((mid?.x ?? 0) - ((left?.x ?? 0) + 16)).toBeGreaterThanOrEqual(backRow.gap);
+    expect((right?.x ?? 0) - ((mid?.x ?? 0) + 16)).toBeGreaterThanOrEqual(backRow.gap);
     // A coin lands twice its size, its middle where a coin's would be.
     const coin = coinDrop(0, { x: 104, y: 108 });
     expect(coin.size).toBe(2);
@@ -756,7 +794,8 @@ describe('the turn passing', () => {
 
   it('shows what the monster does for the next sum once the heroes have changed places', () => {
     expect(afterHanding(10, false)).toBe(10);
-    expect(afterHanding(10, true)).toBe(10 + handing.back + handing.forth);
+    expect(afterHanding(10, true)).toBe(10 + handingSeconds);
+    expect(handingSeconds).toBe(handing.out + handing.back + handing.forth + handing.heel);
   });
 
   it('never walks one hero through another, however many play', () => {
@@ -777,7 +816,7 @@ describe('the turn passing', () => {
         { look: 'slime', bush: true },
       );
       const sheets = new Set<string>(heroes);
-      const whole = handing.back + handing.forth;
+      const whole = handingSeconds;
       for (let step = 0; step <= 40; step++) {
         const seconds = (step / 40) * (whole + 0.1);
         const drawn = drawScene(scene, seconds).filter((draw) => sheets.has(draw.sheet));
@@ -789,17 +828,21 @@ describe('the turn passing', () => {
         });
       }
       // In the end each stands in their place: the one whose turn it is in front, the rest each
-      // in their own place in the line, the one whose turn it was back in theirs.
+      // in their place in the row, the one whose turn it was at its far end.
       const end = drawScene(scene, whole + 1).filter((draw) => sheets.has(draw.sheet));
       const front = end.find((draw) => draw.sheet === heroes[1]);
       expect(front?.x).toBe(heroAt.x);
       expect(front?.y).toBeGreaterThanOrEqual(heroAt.y - 1);
-      seatsAt(players).forEach((seat, index) => {
-        if (index === 1) return;
-        const drawnThere = end.find((draw) => draw.sheet === heroes[index]);
-        expect(drawnThere?.x).toBe(seat.x);
-        expect(drawnThere?.y).toBeGreaterThanOrEqual(seat.y - 1);
+      const waiting = seated.flatMap((one, seat) => (seat === 1 ? [] : [{ ...one, seat }]));
+      const places = benchPlaces(waiting);
+      waiting.forEach((one, index) => {
+        const place = places[index] as { x: number; y: number };
+        const drawnThere = end.find((draw) => draw.sheet === heroes[one.seat]);
+        expect(drawnThere?.x).toBe(place.x);
+        expect(drawnThere?.y).toBeGreaterThanOrEqual(place.y - 1);
       });
+      // The one who just played at the far end, the next after the new one nearest.
+      expect(places[0]).toEqual(lineAt(players - 1)[0]);
     }
   });
 });
