@@ -10,7 +10,7 @@ import { common } from '../../ui/text';
 import { hud } from './art';
 import { ChooseOne, wholeSide, type Place, type PictureSize, type Risen } from './ChooseOne';
 import { dogs } from './companions';
-import { beltHolds, crystalPicture, type Crystal } from './crystals';
+import { beltHolds, crystalPicture, gemOf, type Crystal } from './crystals';
 import { lands, type Land } from './lands';
 import { Hand } from './Hand';
 import { crystalArt } from './map';
@@ -25,6 +25,8 @@ import { monsters, type Foe } from './monsters';
 import { wards } from './wards';
 import { counterArt } from './shop';
 import type { Weapon } from './weapons';
+import { heroSheets, type Hero } from './heroes';
+import { tile } from '../../lib/scene/scene';
 import './regnespil.css';
 
 /**
@@ -37,6 +39,9 @@ export const pictureSizes = {
   crystal: { art: 15, room: 60 },
   belt: { art: 15, room: 45 },
 } as const satisfies Record<string, PictureSize>;
+
+/** The room a monster's ward has in the purple crystal's pictures, its height, in CSS px. */
+const wardRoom = 40;
 
 /** The room a weapon has in the pictures of what a choice does, in CSS px. */
 const weaponRoom = 40;
@@ -65,15 +70,33 @@ const landing: Art = {
   cut: { x: 0, y: 0, width: 24, height: 24 },
 };
 
-/** What a treasure does, as pictures, with the weapon and the hero's face of whoever chooses. */
+/** How many times its size a hero is drawn standing in the charm's bubble. */
+const inBubble = 2;
+
+/** A hero standing, facing us, as the pack draws them, `inBubble` times their size. */
+function HeroStanding({ hero }: { hero: Hero }) {
+  return (
+    <span
+      className="rs-shows-hero"
+      style={{
+        width: tile * inBubble,
+        height: tile * inBubble,
+        backgroundImage: `url("${heroSheets[hero]}")`,
+        backgroundSize: `${String(tile * 4 * inBubble)}px auto`,
+      }}
+    />
+  );
+}
+
+/** What a treasure does, as pictures, with the weapon and the hero of whoever chooses. */
 export function TreasureShows({
   treasure,
   weapon,
-  face,
+  hero,
 }: {
   treasure: Treasure;
   weapon: Weapon;
-  face: string;
+  hero: Hero;
 }) {
   const locale = useLocale();
   switch (treasure) {
@@ -95,15 +118,16 @@ export function TreasureShows({
         </>
       );
     case 'guardCharm':
-      // A monster's blow bouncing off the golden bubble round the chooser's own hero, with the
-      // white star where they meet, as the fight shows it: the hero unhurt, the heart kept.
+      // A monster's blow bouncing off the pale bubble round the chooser's own hero, standing
+      // whole in it, with the white star where they meet, as the fight shows it: the hero
+      // unhurt, the heart kept. Never a face in a ring, which read as a coin.
       return (
         <>
           <img src={monsters.slime.face.enraged} alt="" />
           <PixelIcon icon="to" />
           <span className="rs-shows-guarded">
             <ArtView art={landing} />
-            <img src={face} alt="" />
+            <HeroStanding hero={hero} />
             <img src={bubble} alt="" />
           </span>
           <img src={hud.heartIcon} alt="" />
@@ -163,20 +187,55 @@ export function CrystalShows({
       );
     case 'breaker': {
       // The monster's ward, not the heroes': its face first, so the ward weakened is the
-      // monster's; then the ward as the fight draws it, as it would rise and with a piece fewer
-      // (the dome cracked, the stick working out of the wheel, a lantern lit).
-      const [before, after] =
+      // monster's; then the ward as the fight draws it, large, and a piece fewer as the fight
+      // counts a monster's lives (the dome or the wheel −1, a lantern more burning +1).
+      const { picture, by } =
         wards[(boss !== undefined && monsters[boss].ward) || 'shield'].lessened;
+      const scale = wholeSide({ art: picture.cut.height, room: wardRoom }) / picture.cut.height;
       return (
         <span className="rs-shows-ward">
           {boss !== undefined && <img src={monsters[boss].face.calm} alt="" />}
-          <ArtView art={before} />
-          <PixelIcon icon="to" />
-          <ArtView art={after} />
+          <ArtView art={{ ...picture, scale }} />
+          <span className="rs-shows-change">
+            {by < 0 ? '\u2212' : '+'}
+            {formatNumber(locale, Math.abs(by))}
+          </span>
         </span>
       );
     }
   }
+}
+
+/**
+ * The crystal rock, shut, with the very gems it holds as its three crystals, left to right in
+ * the order they rise out of it, its stone drawn over them; with none known, as the map shows
+ * it. Its size is the rock's (`--rock-scale` times its 32 pixels).
+ */
+export function rockLook(held: readonly Crystal[]): CSSProperties {
+  if (held.length === 0) return { backgroundImage: `url("${crystalArt.rock.picture}")` };
+  const { gems } = crystalArt;
+  const cell = (count: number) =>
+    `calc(${String(-count * crystalArt.rock.size)}px * var(--rock-scale))`;
+  const layers = held.slice(0, gems.places).map((crystal, place) => ({
+    image: `url("${gems.picture}")`,
+    position: `${cell(place)} ${cell(gems.rows[gemOf[crystal]])}`,
+    size: `calc(${String(gems.places * crystalArt.rock.size)}px * var(--rock-scale)) auto`,
+  }));
+  const stone = { image: `url("${crystalArt.stone.picture}")`, position: '0 0', size: '100% 100%' };
+  const all = [stone, ...layers];
+  return {
+    backgroundImage: all.map((layer) => layer.image).join(', '),
+    backgroundPosition: all.map((layer) => layer.position).join(', '),
+    backgroundSize: all.map((layer) => layer.size).join(', '),
+  };
+}
+
+/** Whose turn it is to choose: their name, their hero and its face, and their weapon. */
+export interface Chooser {
+  name: string;
+  hero: Hero;
+  face: string;
+  weapon: Weapon;
 }
 
 /**
@@ -202,8 +261,8 @@ interface Props {
   /** Whether it is the crystal rock a beaten monster left, not a chest. */
   rock?: boolean;
   onBack: () => void;
-  /** Whose turn it is to choose: their name, their hero's face and their weapon. */
-  chooser: { name: string; face: string; weapon: Weapon };
+  /** Whose turn it is to choose: their name, their hero, its face and their weapon. */
+  chooser: Chooser;
   /** Where the chest stands, whose frame the top bar has. */
   land: Land;
   /** Whether a hand points at the chest, the first time a child meets one. */
@@ -290,9 +349,10 @@ export function Chest({
   });
 
   /** The chest as the pack draws it, or the crystal rock, our own, cracked once it is open. */
-  const look: CSSProperties = {
-    backgroundImage: `url("${rock ? (open ? crystalArt.cracked : crystalArt.rock).picture : bigChest}")`,
-  };
+  const look: CSSProperties =
+    rock && !open
+      ? rockLook(crystals?.offers ?? [])
+      : { backgroundImage: `url("${rock ? crystalArt.cracked.picture : bigChest}")` };
   const ground = { '--ground': lands[land].ground } as CSSProperties;
   /** The chest open, or the rock cracked, beside the chooser's heading, what they come out of. */
   const opened = (
@@ -301,6 +361,7 @@ export function Chest({
       <span
         className={rock ? 'rs-chest-box rs-rock-box' : 'rs-chest-box'}
         data-open="true"
+        data-from="true"
         style={look}
       />
     </span>
@@ -360,7 +421,7 @@ export function Chest({
             picture: treasurePictures[treasure],
             size: pictureSizes.treasure,
             shows: (
-              <TreasureShows treasure={treasure} weapon={chooser.weapon} face={chooser.face} />
+              <TreasureShows treasure={treasure} weapon={chooser.weapon} hero={chooser.hero} />
             ),
             name: t.treasures[treasure].name,
             line: t.treasures[treasure].does,

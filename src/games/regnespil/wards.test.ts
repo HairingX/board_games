@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { drawScene, tile } from '../../lib/scene/scene';
 import { motionTokens } from '../../ui/motion';
-import { shieldPieces } from './battle';
 import { kindling, reveal } from './beats';
 import { lantern } from './lamp';
 import {
@@ -251,22 +250,11 @@ describe('the wards', () => {
   });
 
   it('show the purple crystal weakening each as the fight draws it, a piece fewer', () => {
-    // The dome whole and then cracked, as the fight's frame for a piece broken off.
-    expect(wards.shield.lessened.map((picture) => picture.cut.x)).toEqual([
-      0,
-      domeWorn(shieldPieces - 1, { width: 16, height: 16 }).from.x,
-    ]);
-    // The wheel with the stick wedged in, then turned the notch a right answer turns it.
-    expect(wards.wheel.lessened.map((picture) => picture.cut.x)).toEqual([
-      0,
-      wheelLook.notch * wheelLook.width,
-    ]);
-    // A lantern gone out, then burning.
-    expect(wards.lights.lessened.map((picture) => picture.cut)).toEqual([lantern.out, lantern.lit]);
-    for (const { lessened } of Object.values(wards)) {
-      for (const picture of lessened) {
-        expect(picture.cut.x + picture.cut.width).toBeLessThanOrEqual(picture.size.width);
-      }
-    }
+    // The ward as the fight draws it, and what a piece fewer is: the dome and the wheel's
+    // notches one less, the lanterns one more burning, never two pictures alike side by side.
+    expect(wards.shield.lessened).toEqual({ picture: wards.shield.picture, by: -1 });
+    expect(wards.wheel.lessened).toEqual({ picture: wards.wheel.picture, by: -1 });
+    expect(wards.lights.lessened).toEqual({ picture: wards.lights.picture, by: 1 });
+    expect(wards.lights.lessened.picture.cut).toEqual(lantern.lit);
   });
 });

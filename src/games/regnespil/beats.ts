@@ -853,7 +853,7 @@ export const attacks = {
   /**
    * An answer far off whose blow a charm turns aside: the hero swings where they stand, or
    * shoots, and the monster charges at them across the way; or bats a shot back at them. The
-   * blow meets the golden shield bubble that rises round the hero, or round the friend dog that
+   * blow meets the pale shield bubble that rises round the hero, or round the friend dog that
    * leaps in front of them with the green crystal (`dogged`), and bounces off it: the monster
    * is thrown back home with a hop, surprised, never hurt, and the hero, unhurt, cheers.
    */
@@ -1411,7 +1411,7 @@ function playedBeat(
   warded: Warded,
 ): Beat {
   // A blow the friend dog takes, with the green crystal, is its crystal's beat, not the charm's;
-  // the charm's golden bubble glows where the blow meets the hero.
+  // the charm's pale bubble glows where the blow meets the hero.
   const lands = blowLands(next, before, moment);
   const charm = (beat: Beat) =>
     next.fired.includes('guard') ? beat : guarded(beat, moment.at, lands.after, lands.out);
@@ -1452,7 +1452,7 @@ function playedBeat(
 
 /**
  * A beat begun at `at` with a charm turning a blow aside `after` seconds in, where it meets the
- * hero (`out` pixels on from where they stand): a golden shield glowing about the hero, going
+ * hero (`out` pixels on from where they stand): a pale shield glowing about the hero, going
  * home with them, and a clang, so it is seen what the treasure did.
  */
 export function guarded(beat: Beat, at: number, after: number, out = 0): Beat {
@@ -1538,7 +1538,7 @@ export const firings: Readonly<
   /**
    * Green: the gem glows small beside the hero's head, and the friend dog runs out in front of
    * the hero with a bark as the blow comes, standing between them and the monster; the blow
-   * bounces off the golden shield bubble round the dog with a clang, and the dog goes back to
+   * bounces off the pale shield bubble round the dog with a clang, and the dog goes back to
    * its place. A blow that meets a hero run out (`out`) meets the dog where it leapt out to.
    */
   guard: (beat, at, after, _, out = 0) => {

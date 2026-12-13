@@ -35,6 +35,9 @@ import logs from './logs.png';
 import crystalRock from './drawn/crystal-rock.png';
 import crystalRockCracked from './drawn/crystal-rock-cracked.png';
 import crystalMark from './drawn/crystal-mark.png';
+import crystalStone from './drawn/crystal-stone.png';
+import crystalGems from './drawn/crystal-gems.png';
+import type { Gem } from './crystals';
 import { mapRows } from './tiles';
 
 /*
@@ -63,10 +66,11 @@ const at = (sheet: string, part: Cut, x: number, y: number): Thing => ({ sheet, 
 
 /**
  * The crystal rock a monster leaves, our own, as the pack's read as a heap of earth or a biscuit:
- * blue crystals, each a pillar with a pointed tip, growing out of a grey stone; large where it
- * is cracked open, and small in the balloon marking the monster on the map, the same rock, so
- * it reads as what the monster has. Blue, as no gem is, so neither says which crystal it will
- * be, and only these, so the maps' crystals about the roads are orange and pink.
+ * three crystals, each a pillar with a pointed tip, growing out of a grey stone, in the gems'
+ * own colours, as a rock full of gems is; large where it is cracked open, and small in the
+ * balloon marking the monster on the map, so it reads as what the monster has. Where it is
+ * cracked open, its three crystals are the very gems that rise out of it (`stone` and `gems`),
+ * so none vanishes; elsewhere red, purple and green, as no one knows yet which it holds.
  */
 export const crystalArt = {
   rock: { picture: crystalRock, size: 32 },
@@ -75,7 +79,19 @@ export const crystalArt = {
    * so it stays plain that what was in it came out, and never reads as ice or water.
    */
   cracked: { picture: crystalRockCracked, size: 32 },
-  mark: { picture: crystalMark, size: 16 },
+  /** The rock's stone alone, drawn over its three crystals. */
+  stone: { picture: crystalStone, size: 32 },
+  /**
+   * Its crystals: a column for each place in the rock (left, the middle, right) and a row for
+   * each gem, each a picture the rock's size, so a rock is drawn with the gems it holds.
+   */
+  gems: {
+    picture: crystalGems,
+    places: 3,
+    rows: { red: 0, yellow: 1, green: 2, purple: 3 } satisfies Record<Gem, number>,
+  },
+  /** Small, twelve pixels, so its balloon is smaller than the monster it stands by. */
+  mark: { picture: crystalMark, size: 12 },
 } as const;
 
 /**
@@ -196,7 +212,8 @@ type Token = Pick<Figure, 'sheet' | 'big' | 'size' | 'doing'>;
 type FoeStep = Extract<Step, { foe: unknown }>;
 
 /** Whether a monster waits at a step: a fight or a boss, never a chest, a fire, the pedlar or a "?". */
-const hasFoe = (step: Step): step is FoeStep => !isPeaceful(step) && step.kind !== 'unknown';
+/** Whether a monster waits at a step, to be met. */
+export const hasFoe = (step: Step): step is FoeStep => !isPeaceful(step) && step.kind !== 'unknown';
 
 /** The most times its size a boss is drawn on the map, so none crowds the roads. */
 const mapMost = 3;
@@ -327,7 +344,7 @@ export function markOver(step: Step): { x: number; y: number } {
 }
 
 /** The balloon with the crystal a monster leaves, with its tail, in the map's pixels. */
-export const crystalBalloon = { width: 20, height: 24 } as const;
+export const crystalBalloon = { width: 14, height: 17 } as const;
 
 /**
  * Where the balloon with the crystal a monster leaves stands: beside its head, on the side away
@@ -372,6 +389,19 @@ const flames = (middle: { x: number; y: number }): Effect[] =>
     at: -start,
     lasts: Number.POSITIVE_INFINITY,
   }));
+
+/** What stands at a step, fading away from `at`, gone for good after. */
+function fadingAway(
+  part: { things: Thing[]; figures: Figure[]; effects: Effect[] },
+  at: number,
+): { things: Thing[]; figures: Figure[]; effects: Effect[] } {
+  const fades = { at, seconds: motionTokens.meet.away };
+  return {
+    things: part.things.map((thing) => ({ ...thing, fades })),
+    figures: part.figures.map((figure) => ({ fades, ...figure })),
+    effects: part.effects.map((effect) => ({ ...effect, fades })),
+  };
+}
 
 /**
  * What stands at a step: its monster, hopping if the heroes can go there next, its chest, the
@@ -765,23 +795,27 @@ export function mapScene(
   const land = lands[chapter.land].map;
   const next = ahead(journey, chapter);
   const seen = Object.keys(chapter.steps).filter((id) => isSeen(journey, id, chapter));
-  const parts = seen.map((id) =>
-    atStep(
+  const here = stepAt(journey, journey.at, chapter);
+  const there = walk ? stepAt(journey, walk.to, chapter) : here;
+  // Setting out to meet a monster, what stands at every other step fades away as they go, so
+  // none stands by the one they meet, or half cut at the camera's edge as it closes in.
+  const away = walk && hasFoe(there) ? walk.at : meeting?.at;
+  const parts = seen.map((id) => {
+    const part = atStep(
       stepAt(journey, id, chapter),
       journey.done.includes(id),
       walk === undefined && next.includes(id),
       meeting && walk?.to === id ? meeting.at : undefined,
-      meeting !== undefined && walk?.to !== id ? meeting.at : undefined,
-    ),
-  );
+      away !== undefined && walk?.to !== id ? away : undefined,
+    );
+    return away === undefined || walk?.to === id ? part : fadingAway(part, away);
+  });
   // What is seen at the end of each stretch found.
   const stretchFound = Object.entries(chapter.found).flatMap(([unknown, effects]) =>
     isSeen(journey, (chapter.steps[unknown] as Extract<Step, { kind: 'unknown' }>).stretch, chapter)
       ? effects
       : [],
   );
-  const here = stepAt(journey, journey.at, chapter);
-  const there = walk ? stepAt(journey, walk.to, chapter) : here;
   const ways = roads(journey, chapter, walk);
   // Where they stood, and where they stand now: walking to a monster, they meet it there.
   const before = standingAt(here, heroes.length, pets);

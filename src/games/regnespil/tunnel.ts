@@ -51,8 +51,9 @@ export const tunnelSheets = {
 
 /**
  * The jar the players fill with sparks together, drawn large at the end of a game: our own glass
- * jar, rounded, with shoulders, a neck and a wooden lid, its glass a deep blue no rock shows
- * through, with a shine down its side, so it reads as a jar and the pale sparks stand out in it;
+ * jar, rounded, with shoulders, a neck and a thick lip round its open mouth, so the sparks fly in
+ * through it; its glass pale blue and see-through, lighter at its edges, with shines down both
+ * sides, so it reads as glass and the pale sparks stand out in it;
  * a small full jar for each one filled before, beside it; and the spark as it lies in the jar,
  * our own five-pointed star of seven pixels, pale with a warm shade on its lower edges, so stars
  * lying side by side are each seen, never a fence of points.
@@ -63,20 +64,20 @@ export const jarSparkPicture = spark;
 
 /**
  * Where the jar stands in the tunnel at the end, in the stage's pixels, in front, left of the
- * heroes, on the floor, drawn twice its size (`size`), so each spark in it is plain; its art's
- * size, its lid well under "Sammen" at the tunnel's top; where its sparks lie in the art: a
- * spark's size, the lowest row's top, how far apart across and up, and how many lie in each row
- * from the floor up, each row in the middle of the glass, so fifty heap up in it, the rows
- * narrowing with the jar's shoulders and neck; and the jars filled before, their size, stacked at
- * the jar's foot, and how many are drawn, the rest counted.
+ * heroes, its foot on the floor before the rocks along the near wall, drawn twice its size
+ * (`size`), so each spark in it is plain; its art's size; where its sparks lie in the art: a
+ * spark's size, the lowest row's top and the highest a row may lie at, under the shoulders, how
+ * many lie in a row and how far apart, every other row set half a place over; and the jars
+ * filled before, their size, stacked at the jar's foot, and how many are drawn, the rest counted.
  */
-export const jarArt = { x: 4, y: 44, width: 40, height: 44, size: 2 } as const;
+export const jarArt = { x: 4, y: 24, width: 40, height: 44, size: 2 } as const;
 export const jarSpark = {
   size: 7,
   floor: 35,
-  across: 6,
-  up: 3,
-  rows: [6, 5, 6, 5, 6, 5, 6, 5, 4, 3],
+  top: 13,
+  row: 4,
+  across: 8,
+  left: 2,
 } as const;
 export const shelfArt = {
   x: jarArt.x + jarArt.width * jarArt.size + 2,
@@ -86,22 +87,22 @@ export const shelfArt = {
 } as const;
 
 /**
- * Where the `index`th spark lies in the jar, from its top left corner, in its pixels: from the
- * bottom up, row by row, each row in the middle of the glass, so a row of five lies in the gaps
- * of the six under it and the jar fills as a heap of stars, each seen whole.
+ * Where the `index`th of the `count` sparks in the jar lies, from its top left corner, in its
+ * pixels: from the floor up, four to a row, a pixel apart, every other row half a place over, so
+ * each star is seen whole and a few can be counted; the rows a star's height apart while they
+ * fit under the shoulders, and closer, a heap of stars, only once the jar fills further.
  */
-export function jarSparkAt(index: number): { x: number; y: number } {
-  let row = 0;
-  let first = 0;
-  while (row < jarSpark.rows.length - 1 && index >= first + (jarSpark.rows[row] as number)) {
-    first += jarSpark.rows[row] as number;
-    row += 1;
-  }
-  const count = jarSpark.rows[row] as number;
-  const span = (count - 1) * jarSpark.across + jarSpark.size;
+export function jarSparkAt(index: number, count: number): { x: number; y: number } {
+  const rows = Math.ceil(count / jarSpark.row);
+  const room = jarSpark.floor - jarSpark.top;
+  const up = rows > 1 ? Math.min(jarSpark.size, Math.floor(room / (rows - 1))) : jarSpark.size;
+  const row = Math.floor(index / jarSpark.row);
   return {
-    x: Math.floor((jarArt.width - span) / 2) + (index - first) * jarSpark.across,
-    y: jarSpark.floor - row * jarSpark.up,
+    x:
+      jarSpark.left +
+      (index % jarSpark.row) * jarSpark.across +
+      (row % 2) * Math.floor(jarSpark.across / 2),
+    y: jarSpark.floor - row * up,
   };
 }
 
@@ -246,6 +247,13 @@ export interface TunnelView {
 /** The middle frame of the pack's puff, drawn still where a spark fizzled out. */
 const puff = { x: 64, y: 0, width: 32, height: 32 };
 
+/** Whether a thing would stand behind the jar at the end, where its glass would show it. */
+const behindJar = (thing: Thing): boolean =>
+  thing.x < jarArt.x + jarArt.width * jarArt.size &&
+  thing.x + thing.cut.width > jarArt.x &&
+  thing.y < jarArt.y + jarArt.height * jarArt.size &&
+  thing.y + thing.cut.height > jarArt.y;
+
 /** The tunnel as staged: the stretch's ground and rocks, the sparks ahead, the hero and the rocket. */
 export function tunnel(view: TunnelView): Scene {
   const { along } = view;
@@ -257,11 +265,13 @@ export function tunnel(view: TunnelView): Scene {
           (index) => view.ahead || index > along,
         );
   const together = view.party && partyAt(view.party.length);
+  const stretch = stretches[view.stretch % stretches.length] as readonly Thing[];
   return {
     ...forest,
     ground: sceneries.cave.ground,
     things: [
-      ...(stretches[view.stretch % stretches.length] as readonly Thing[]),
+      // At the end, the jar stands on clear floor: nothing of the stretch is seen through its glass.
+      ...(together ? stretch.filter((thing) => !behindJar(thing)) : stretch),
       ...(view.rocket
         ? [
             {

@@ -321,7 +321,7 @@ export const cards: Readonly<Record<Section, readonly Card[]>> = {
     { rule: 'who', pictures: twoHeroes },
   ],
   sparks: [
-    { rule: 'race', pictures: [{ drawn: 'spark' }, image(rocket, 2)] },
+    { rule: 'race', pictures: [{ drawn: 'spark' }, image(hourglass, 2), image(rocket, 2)] },
     { rule: 'fuse', pictures: [{ drawn: 'fuse' }] },
     { rule: 'sparks', pictures: [image(heroFaces.Knight), { sign: 'right' }] },
     {
