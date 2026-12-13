@@ -19,6 +19,7 @@ import { SoundMenu } from '../../ui/SoundMenu';
 import { useBoxSize } from '../../ui/useBoxSize';
 import { useFitLine } from '../../ui/useFitLine';
 import { useLater } from '../../ui/useLater';
+import { useMoreAside } from '../../ui/useMoreAside';
 import { chipsFade, chipsFrom, labelRow, labelSize, layout } from './layout';
 import {
   addSet,
@@ -78,8 +79,8 @@ const shoulders: Readonly<Record<Kind, readonly [number, number]>> = {
 const firstRoom = { width: 350, height: 437 };
 
 /**
- * The dice table, in five fixed zones: the header; the player's sets, one tap each, and the
- * pencil to set the chosen one up; the tray, the game's felt, with the dice of each group in its
+ * The dice table, in five fixed zones: the header; the player's sets, one tap each, beside
+ * "Nyt" and the pencil to set the chosen one up, both always whole; the tray, the game's felt, with the dice of each group in its
  * own lane (one group lies large in the middle); the result; and the roll. A tap on a die marks
  * it to roll again, and the roll then throws only the marked dice; each group can be thrown on
  * its own while none is marked. Every throw is decided before the dice tumble and saved at once.
@@ -106,6 +107,13 @@ export function DiceTable({
   const [said, setSaid] = useState('');
   const [tray, setTray] = useState<HTMLDivElement | null>(null);
   const chips = useRef<HTMLUListElement>(null);
+  const [chipRow, setChipRow] = useState<HTMLUListElement | null>(null);
+  /** The row of sets fades at an edge only where more chips lie past it. */
+  const moreChips = useMoreAside(chipRow);
+  const holdChips = useCallback((row: HTMLUListElement | null) => {
+    chips.current = row;
+    setChipRow(row);
+  }, []);
   const room = useBoxSize(tray, firstRoom);
   /** Something done a moment later, let go if the table closes first. */
   const later = useLater();
@@ -114,8 +122,8 @@ export function DiceTable({
   const marked = markedCount(set);
   const lay = layout(set.groups, room.width - 24, room.height - 24);
 
-  // The chosen set's chip is brought into view, wherever the row of chips was scrolled, the row
-  // beginning with a whole chip.
+  // The chosen set's chip is brought into view, wherever the row of chips was scrolled, whole
+  // between the row's fades.
   const chosenId = set.id;
   useEffect(() => {
     // The chosen set always has its chip.
@@ -129,7 +137,7 @@ export function DiceTable({
         return { start: box.left - left, end: box.right - left };
       });
       const chosen = items.indexOf(chip.closest('li') as HTMLLIElement);
-      row.scrollLeft = chipsFrom(spans, chosen, row.clientWidth - chipsFade);
+      row.scrollLeft = chipsFrom(spans, chosen, row.clientWidth);
     };
     place();
     // The chips take their widths as the fonts come in: placed again as the chosen one does.
@@ -527,8 +535,10 @@ export function DiceTable({
       {header}
       <nav className="dice-sets" aria-label={t.sets}>
         <ul
-          ref={chips}
+          ref={holdChips}
           className="dice-set-chips"
+          data-before={moreChips.before}
+          data-after={moreChips.after}
           role="radiogroup"
           aria-label={t.sets}
           style={{ '--chips-fade': `${String(chipsFade)}px` } as CSSProperties}
@@ -549,20 +559,18 @@ export function DiceTable({
               </button>
             </li>
           ))}
-          <li>
-            <button
-              type="button"
-              className="dice-set-chip"
-              data-kind="new"
-              onClick={() => {
-                setSheet('new');
-              }}
-            >
-              <Icon name="plus" />
-              {t.newSet}
-            </button>
-          </li>
         </ul>
+        <button
+          type="button"
+          className="dice-set-chip"
+          data-kind="new"
+          onClick={() => {
+            setSheet('new');
+          }}
+        >
+          <Icon name="plus" />
+          {t.newSet}
+        </button>
         <button
           type="button"
           className="game-header-button"

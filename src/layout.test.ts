@@ -227,6 +227,24 @@ describe('the dice table', () => {
     expect(reach(dice, ['.dice-lane-roll'], '.dice-lane-roll::after')).toBe(pixels('var(--touch)'));
   });
 
+  it('keeps a compact lane’s "Slå" inside its head, off the tray’s frame and the lane’s rule', () => {
+    // 30 px high in a head of 20, it crossed the frame over the first lane and the rule above
+    // each other on a Galaxy S24 in Chrome and 375 × 667 installed.
+    expect(rule(dice, ".dice-tray[data-compact='true'] .dice-lane-roll")).toContain(
+      'height: var(--lane-head)',
+    );
+  });
+
+  it('keeps the sum of four groups inside the page’s gutter on a narrow phone', () => {
+    // "= 65" ran 9 px past the gutter on a 360 px phone, widening every zone with it.
+    expect(rule(dice, '.dice.play-screen:not(.dice-setup)')).toContain(
+      'grid-template-columns: minmax(0, 1fr)',
+    );
+    expect(rule(dice, '.dice-totals')).toContain('container: dice-totals / inline-size');
+    expect(readFileSync(dice, 'utf8')).toContain('@container dice-totals (max-width: 339px)');
+    expect(rule(dice, '.dice-rolls:empty')).toContain('display: none');
+  });
+
   it('lets a small die reach to the finger below itself, never into the head above it', () => {
     expect(rule(dice, '.dice-die::after')).toContain(
       'inset: 0 min(0px, (var(--d) - var(--touch)) / 2) min(0px, var(--d) - var(--touch))',
@@ -252,6 +270,13 @@ describe('the start screen', () => {
       '--start-card-width: min(74px, 19cqw, (100cqh - var(--space-5)) * 7 / 12)',
     );
     expect(rule(start, ".start[data-going='true'] .start-fan")).toContain('flex: 1 1 0');
+  });
+
+  it('sets the family close under "Hvem spiller?", giving the hand the room', () => {
+    // About 40 px lay empty under the question while the hand was small, in a browser.
+    expect(rule(start, '.family:has(> .family-grid):has(.start-fan) .family-grid')).toContain(
+      'margin-top: 0',
+    );
   });
 
   it('keeps the note of a new version off its last button', () => {
@@ -289,8 +314,28 @@ describe('Meyer’s table', () => {
     expect(looking).toContain('calc(100cqh - var(--space-4) - var(--touch) - 46px)');
     // So the dice keep 80 px at least wherever they lie under it.
     const lower = inside('@container (max-height: 187px)');
-    expect(lower).toContain('margin-right: 112px');
+    expect(lower).toContain('margin: 0 var(--peek-room) 0 0');
     expect(187 + 1 - 16 - (tokens.get('--touch') as number) - 46).toBeGreaterThanOrEqual(80);
+  });
+
+  it('centres the dice beside "Skjul" on the lowest table, "Skjul" at their middle', () => {
+    // On 375 × 667 installed they lay 3 px from the frame at the top left, half the table empty.
+    const lower = inside('@container (max-height: 187px)');
+    expect(lower).toContain('--peek-room: 98px');
+    expect(lower).toContain('calc((100cqw - var(--peek-room) - 2 * var(--space-5) - 18px) / 2)');
+    const gap = pixels(declared(rule(meyer, '.meyer-dice'), 'gap') as string);
+    expect(gap).toBe(18);
+    // A 335 × 186 table: 89 px dice, as far from the frame's side as from "Skjul" (90 px wide).
+    const die = (335 - 98 - 2 * 20 - gap) / 2;
+    expect(die).toBeGreaterThanOrEqual(88);
+    const left = (335 - 98 - 2 * die - gap) / 2;
+    expect(left - 8).toBeCloseTo(335 - 16 - 90 - (left + 2 * die + gap), 0);
+    // "Skjul" and "Kig" stand at the dice's middle: half the name's line and the gap over it up.
+    const called = rule(meyer, ".meyer-stage[data-mode='looking'] .meyer-called");
+    const line = pixels(declared(called, 'line-height') as string);
+    const roll = pixels(declared(rule(meyer, '.meyer-roll'), 'gap') as string);
+    expect(lower).toContain(`top: calc(50% - ${String((line + roll) / 2)}px)`);
+    expect(lower).toMatch(/ {2}\.meyer-stage \.meyer-peek \{/);
   });
 
   it('keeps the looking dice 92 px under "Skjul" on a 199 px table, their name under them', () => {
@@ -301,6 +346,13 @@ describe('Meyer’s table', () => {
     const gap = pixels(declared(rule(meyer, '.meyer-roll'), 'gap') as string);
     expect(gap + line + 8).toBe(46);
     expect(199 - 16 - (tokens.get('--touch') as number) - 46).toBeGreaterThanOrEqual(92);
+    // The 8 px under the name kept as a margin, so the dice and their name, centred on the
+    // table, never put the name on its frame (it sat 2 px over it in a browser).
+    const low = inside('@container (max-height: 360px)');
+    expect(low.slice(low.indexOf(".meyer-stage[data-mode='looking'] .meyer-roll {"))).toContain(
+      'margin-bottom: var(--space-2)',
+    );
+    expect(pixels('var(--space-2)')).toBe(8);
   });
 
   it('shows a Meyer’s dice on the folded square, never an empty box', () => {
@@ -612,8 +664,21 @@ describe('a setup’s pinned start', () => {
     expect(declared(colours, 'justify-content')).toBe('space-between');
     const gap = tokens.get('--space-2') as number;
     expect(declared(colours, 'gap')).toBe('var(--space-2)');
-    expect(6 * (tokens.get('--touch') as number) + 5 * gap).toBeLessThanOrEqual(
+    expect(6 * (tokens.get('--touch') as number) + 5 * gap + 2 * 5).toBeLessThanOrEqual(
       360 - 2 * (tokens.get('--space-5') as number),
     );
+  });
+
+  it('keeps the chosen colour’s and picture’s rings whole, inside the form', () => {
+    // The colour's ring poked out unfaded left of "Gem"; the picture's was cut flat at its top.
+    const family = 'src/family/family.css';
+    expect(rule(family, ".profile-color[aria-checked='true']")).toContain('0 0 0 5px var(--text)');
+    expect(declared(rule(family, '.profile-colors'), 'padding-inline')).toBe('5px');
+    const ring = rule(family, ".picture-option[aria-checked='true']");
+    expect(ring).toContain('outline: 3px solid');
+    expect(ring).toContain('outline-offset: 2px');
+    expect(declared(rule(family, '.picture-row'), 'padding')).toBe('6px 6px var(--space-2)');
+    // And "Gem" keeps clear of the form's last words at the page's end.
+    expect(rule(family, '.profile-form > .play-start')).toContain('margin-top: var(--space-4)');
   });
 });

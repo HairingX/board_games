@@ -1,10 +1,11 @@
-import { useId, useRef } from 'react';
+import { useId, useRef, useState } from 'react';
 import { useMessages } from '../i18n/I18n';
 import { faces } from './faces';
 import type { Picture, ProfileColor } from './family';
 import { squarePhoto } from './photo';
 import { familyText } from './text';
 import { Icon } from '../ui/Icon';
+import { useMoreAside } from '../ui/useMoreAside';
 
 interface Props {
   /** The profile's name, whose initial is one choice. */
@@ -16,12 +17,14 @@ interface Props {
 
 /**
  * The profile's picture: its initial, one of the app's faces, or a photo from the phone, in a
- * row that scrolls sideways.
+ * row that scrolls sideways, fading at its end while more lies past it.
  */
 export function PicturePicker({ name, color, picture, onChange }: Props) {
   const t = useMessages(familyText);
   const labelId = useId();
   const fileInput = useRef<HTMLInputElement>(null);
+  const [row, setRow] = useState<HTMLDivElement | null>(null);
+  const more = useMoreAside(row);
   const background = { background: `var(--profile-${color})` };
 
   return (
@@ -29,7 +32,13 @@ export function PicturePicker({ name, color, picture, onChange }: Props) {
       <span id={labelId} className="picture-label">
         {t.picture}
       </span>
-      <div className="picture-row" role="radiogroup" aria-labelledby={labelId}>
+      <div
+        ref={setRow}
+        className="picture-row"
+        role="radiogroup"
+        aria-labelledby={labelId}
+        data-after={more.after}
+      >
         <button
           type="button"
           className="picture-option picture-upload"

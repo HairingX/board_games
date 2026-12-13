@@ -135,6 +135,10 @@
   stroke-linecap: round;
 }
 
+.die-shine[data-rim='true'] path {
+  stroke-width: 3.5;
+}
+
 .die-shine circle {
   fill: var(--shine);
 }

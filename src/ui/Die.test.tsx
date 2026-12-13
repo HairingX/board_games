@@ -14,6 +14,27 @@ describe('DieFace', () => {
     }
   });
 
+  it('shines a glass d6 along its corner, clear of every pip, with no glint to count', () => {
+    // The shine once ran from 13,30 to 30,13 under the top left pip, a dot beside it read as one.
+    const { container } = render(<DieFace value={6} look="glass" />);
+    const shine = container.querySelector('.die-shine') as SVGGElement;
+    expect(shine.querySelector('circle')).toBeNull();
+    expect(shine.querySelector('path')).toHaveAttribute('d', 'M5.5 20 A14.5 14.5 0 0 1 20 5.5');
+    const pips = [...container.querySelectorAll('.die-pip-plate')].map((pip) =>
+      ['cx', 'cy', 'r'].map((name) => Number(pip.getAttribute(name))),
+    );
+    // The arc about 20,20, 14.5 out, its stroke 3.5 wide: every point of it is off every pip.
+    for (let turn = 180; turn <= 270; turn += 5) {
+      for (const out of [14.5 - 1.75, 14.5 + 1.75]) {
+        const x = 20 + out * Math.cos((turn * Math.PI) / 180);
+        const y = 20 + out * Math.sin((turn * Math.PI) / 180);
+        for (const [cx = 0, cy = 0, r = 0] of pips) {
+          expect(Math.hypot(x - cx, y - cy)).toBeGreaterThan(r);
+        }
+      }
+    }
+  });
+
   it('draws the coin with its crown and its wreath, ringed by an outline', () => {
     const { container, rerender } = render(<DieFace value={1} kind="d2" faces="krone" />);
     expect(container.querySelector('.die-coin')).toHaveAttribute('data-ring', 'false');
