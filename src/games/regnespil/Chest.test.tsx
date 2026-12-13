@@ -473,22 +473,23 @@ describe('Chest', () => {
     expect(/\.rs-shows-foe \{[^}]*\}/.exec(css)?.[0]).toMatch(/width: (3[2-9]|[4-9]\d)px;/);
   });
 
-  it('shows the red crystal as when it comes: down to one heart, then the hearts filled', () => {
+  it('shows the red crystal as the chooser’s hero given two hearts back, in one picture', () => {
     const { container } = render(<CrystalShows crystal="rescue" weapon="kølle" hero="Knight" />);
-    // One heart left, the arrow, and three: never a heart and a heart alike, nor a row of hearts
-    // cut at both ends.
+    // Their hero, with one heart whole beside them and "+2": never one heart, an arrow and
+    // three, an equation a child must add up.
+    const mended = container.querySelector('.rs-shows-mended');
+    expect(mended?.querySelector('.rs-shows-hero')).not.toBeNull();
+    expect(mended?.querySelector('.rs-shows-count')).toHaveTextContent('+2');
+    expect(container.querySelector('[data-icon="to"]')).toBeNull();
     const rows = Array.from(container.querySelectorAll('.rs-shows-hearts'), (row) =>
       Array.from(row.querySelectorAll('.fight-heart'), (heart) => heart.getAttribute('data-fill')),
     );
-    expect(rows).toEqual([['2'], ['2', '2', '2']]);
+    expect(rows).toEqual([['2']]);
     // Each heart shown whole, at its own size and full, whatever the fight's hearts are drawn at.
     const css = readFileSync('src/games/regnespil/regnespil.css', 'utf8');
     expect(css).toMatch(
       /\.rs-shows-hearts \.fight-heart\[data-fill='2'\] \{\s*background-position: calc\(var\(--heart\) \* -4\) 0;/,
     );
-    expect(
-      container.querySelector('.rs-shows-hearts + [data-icon="to"] + .rs-shows-hearts'),
-    ).not.toBeNull();
   });
 
   it('shows the purple crystal as the warded monster ahead, its ward breaking, in one picture', () => {

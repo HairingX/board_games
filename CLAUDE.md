@@ -1318,8 +1318,8 @@ game builds on them, and everything must stay smooth on a phone.
     "−2"; the guard charm the cross monster, and the chooser's own hero standing in the
     pale bubble the fight shows (our own `drawn/bubble-small.png`), the white star at its side
     where the blow bounces off; the mending amulet the flag of a fight won beside the chooser's
-    hero with a heart more over them; the red crystal one heart, an arrow, and three, every heart
-    whole; the green the cross monster, and the copper dog standing between the star
+    hero with a heart more over them; the red crystal the chooser's hero with a heart and "+2",
+    as one heart, an arrow and three was a sum to add up; the green the cross monster, and the copper dog standing between the star
     of the blow and the hero; the purple crystal the boss ahead (`FoeShown`: a story dog
     standing, as its face alone could not be told from the others', any other its face), and
     its ward large as the fight draws it at the moment a piece of it breaks, never a before and

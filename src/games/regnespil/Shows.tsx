@@ -10,7 +10,6 @@ import { dogs } from './companions';
 import type { Crystal } from './crystals';
 import { heroSheets, type Hero } from './heroes';
 import { monsters, type Foe } from './monsters';
-import { PixelIcon } from './PixelIcon';
 import type { Art } from './rules';
 import { counterArt } from './shop';
 import type { Treasure } from './treasures';
@@ -146,12 +145,12 @@ function HeartsShown({ fills }: { fills: readonly (0 | 1 | 2)[] }) {
 }
 
 /** One heart, large, and how many more: "♥ +1". */
-function HeartMore() {
+function HeartMore({ count = 1 }: { count?: number }) {
   const locale = useLocale();
   return (
     <span className="rs-shows-more">
       <HeartsShown fills={[2]} />
-      <span className="rs-shows-count">+{formatNumber(locale, 1)}</span>
+      <span className="rs-shows-count">+{formatNumber(locale, count)}</span>
     </span>
   );
 }
@@ -340,8 +339,8 @@ export function TreasureShows({
 }
 
 /**
- * What a crystal does, as a story, with the weapon and the hero of whoever chooses: one heart
- * left and then three; the first right answer a power stroke; the friend dog in front of the
+ * What a crystal does, as a story, with the weapon and the hero of whoever chooses: their hero
+ * given two hearts back; the first right answer a power stroke; the friend dog in front of the
  * hero, taking the blow; and the warded monster ahead (`boss`), its ward and the piece it
  * rises without.
  */
@@ -361,12 +360,14 @@ export function CrystalShows({
 }) {
   switch (crystal) {
     case 'rescue':
-      // Down to one heart, and then two more.
+      // The chooser's hero given two hearts back, in one picture, as the fight shows hearts
+      // rising over a hero: never one heart, an arrow and three, an equation to add up.
       return (
         <Story>
-          <HeartsShown fills={[2]} />
-          <PixelIcon icon="to" />
-          <HeartsShown fills={[2, 2, 2]} />
+          <span className="rs-shows-mended">
+            <HeroStanding hero={hero} facing="right" />
+            <HeartMore count={2} />
+          </span>
         </Story>
       );
     case 'power':
@@ -383,8 +384,8 @@ export function CrystalShows({
         </Story>
       );
     case 'breaker': {
-      // The warded monster ahead, then its ward large as the fight draws it, and, after an
-      // arrow, as it rises with a piece fewer. Never pieces as bars, nor a count.
+      // The warded monster ahead, and its ward large as the fight draws it at the moment a piece
+      // of it breaks. Never pieces as bars, nor a count, nor a before and after.
       const foe = boss ?? 'giantSlime';
       const ward = wards[monsters[foe].ward ?? 'shield'];
       return (

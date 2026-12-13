@@ -25,6 +25,8 @@ import {
   bodyOf,
   crystalBalloon,
   crystalMarkAt,
+  crystalLyingAt,
+  crystalArt,
   type Box,
   leaderAt,
   lineAt,
@@ -545,6 +547,12 @@ describe('the map', () => {
     const edge = { ...(carriers[0] as Extract<Step, { foe: unknown }>), x: 0 };
     expect(leaderAt(edge).x).toBeGreaterThan(bodyOf(edge).x);
     expect(crystalMarkAt(edge).x + crystalBalloon.width).toBeLessThan(bodyOf(edge).x);
+    // Met there, it lies at the monster's feet on its left too, away from the heroes.
+    const met = bodyOf(edge, true);
+    expect(crystalLyingAt(edge)).toEqual({
+      x: met.x - crystalArt.mark.size,
+      y: met.y + met.height - crystalArt.mark.size,
+    });
   });
 
   it('never brings the map’s edge into sight', () => {

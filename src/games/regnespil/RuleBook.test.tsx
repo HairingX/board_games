@@ -369,7 +369,9 @@ describe('the rule book', () => {
     fireEvent.click(screen.getByRole('tab', { name: 'Krystaller' }));
     const card = (name: string) => screen.getByRole('heading', { name }).closest('li');
     expect(card('Hundekrystallen')?.querySelector('[data-by="dog"]')).not.toBeNull();
-    expect(card('Redningskrystallen')?.querySelectorAll('.rs-shows-hearts')).toHaveLength(2);
+    expect(
+      card('Redningskrystallen')?.querySelector('.rs-shows-mended .rs-shows-count'),
+    ).toHaveTextContent('+2');
     expect(
       card('Knusekrystallen')?.querySelector('.rs-card-shows .rs-art')?.getAttribute('style'),
     ).toContain(clearingSheets.wheel);
