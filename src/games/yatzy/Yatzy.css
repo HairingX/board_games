@@ -1159,7 +1159,7 @@
   display: -webkit-box;
   overflow: hidden;
   min-height: 2lh;
-  padding: 0 2px;
+  padding: 0 1px;
   line-height: 13px;
   overflow-wrap: anywhere;
   hyphens: auto;

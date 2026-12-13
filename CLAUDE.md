@@ -497,7 +497,8 @@ game builds on them, and everything must stay smooth on a phone.
   from 360 px wide, installed and in the browser (`cards` in `fit.ts`, the card's rooms as the
   phones' safe areas and bars leave them), and the whole car's card on 375 × 667 and 375 × 812
   installed too (`kept`), where it once scrolled under its faces to mark, which close up on a
-  play area under 665 px, still 44 px to the finger, with the bundled fonts' advance widths
+  play area under 665 px, still 44 px to the finger, each name on two lines as in the strip,
+  with the bundled fonts' advance widths
   (`widths.json`, made once from the font files; `fit.ts`, whose measures of the card are taken
   from the built app and must be measured again when the card's layout changes), and fails
   anything that does not fit, so the writer shortens it. The card's type steps a little smaller

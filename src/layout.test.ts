@@ -349,6 +349,14 @@ describe('the players’ strip', () => {
     }
   });
 
+  it('keeps two lines for a name on the whole car’s card too', () => {
+    // "Sofie-Marie" was cut to "Sofie…" under her face, to be tapped when she was right.
+    const name = rule('src/games/koretur/Quiz.css', '.quiz-nearest-name');
+    expect(declared(name, 'height')).toBe('2lh');
+    expect(declared(name, '-webkit-line-clamp')).toBe('2');
+    expect(name).not.toMatch(/white-space|text-overflow/);
+  });
+
   it('gives Meyer’s seats with their lives counted room for two lines of name', () => {
     // Five or six with their lives as a count: 100 px for face, name and lives.
     const css = 'src/games/meyer/Meyer.css';
@@ -364,6 +372,24 @@ describe('the players’ strip', () => {
     const strip =
       row + 2 * pixels(declared(rule(css, `${count} .turn-strip`), 'padding') as string) + 2;
     expect(strip).toBeLessThanOrEqual(pixels(declared(rule(css, count), '--strip-h') as string));
+  });
+});
+
+describe('a family of ten on the start screen', () => {
+  it('lies four to a row under a smaller hand, each tile still more than a finger’s room', () => {
+    // Three to a row under the hand of cards, ten scrolled 192 px on a 360 × 780 phone.
+    const ten = ".family-grid[data-crowded='true']:has(> li:nth-child(10))";
+    const css = 'src/family/family.css';
+    expect(declared(rule(css, ten), 'grid-template-columns')).toBe('repeat(4, minmax(0, 1fr))');
+    expect(
+      pixels(declared(rule(css, `${ten} .family-pick`), 'min-height') as string),
+    ).toBeGreaterThan(tokens.get('--touch') as number);
+    expect(
+      declared(
+        rule('src/routes/Start.css', '.family:has(> .family-grid > li:nth-child(10)) .start-fan'),
+        'height',
+      ),
+    ).toBe('calc(var(--start-fan-room) * 0.5)');
   });
 });
 

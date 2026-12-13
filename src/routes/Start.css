@@ -68,6 +68,11 @@ body:has(.update-toast-room) .start[data-going='true'] {
   container-type: size;
 }
 
+/* Over a family of ten or more, the smallest hand, so everyone fits under it. */
+.family:has(> .family-grid > li:nth-child(10)) .start-fan {
+  height: calc(var(--start-fan-room) * 0.5);
+}
+
 .start[data-going='true'] .start-fan {
   flex: 1 1 0;
   height: auto;

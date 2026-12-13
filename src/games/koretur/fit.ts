@@ -106,19 +106,19 @@ const type = {
 const measured = [
   // name, size, room width, room height, choice, open room height, open line, the whole car's
   // room shown and asked
-  ['Galaxy S24, 360 × 780, installed', 'low', 286, 166, 227, 206, 266, 206, 232],
-  ['iPhone 13, 390 × 844, installed', 'low', 316, 205, 257, 245, 296, 245, 271],
-  ['iPhone 15, 393 × 852, installed', 'low', 319, 201, 260, 241, 299, 241, 267],
-  ['iPhone 16 Pro, 402 × 874, installed', 'low', 328, 220, 269, 260, 308, 260, 286],
-  ['Galaxy S24+ and S24 Ultra, 384 × 832, installed', 'low', 310, 218, 251, 258, 290, 258, 284],
-  ['Galaxy A55 and A35, 412 × 891, installed', 'tall', 336, 237, 269, 281, 316, 303, 331],
-  ['Pixel 8, 412 × 915, installed', 'tall', 336, 261, 269, 305, 316, 327, 355],
-  ['iPhone 16 Plus, 430 × 932, installed', 'tall', 354, 241, 287, 285, 334, 307, 335],
-  ['iPhone 16 Pro Max, 440 × 956, installed', 'tall', 364, 262, 297, 306, 344, 328, 356],
-  ['Galaxy S24, 360 × 780, in the browser', 'low', 286, 148, 227, 188, 266, 214, 214],
-  ['iPhone 13, 390 × 844, in the browser', 'low', 316, 144, 257, 184, 296, 210, 210],
-  ['iPhone 15, 393 × 852, in the browser', 'low', 319, 139, 260, 179, 299, 205, 205],
-  ['iPhone 16 Pro, 402 × 874, in the browser', 'low', 328, 161, 269, 201, 308, 227, 227],
+  ['Galaxy S24, 360 × 780, installed', 'low', 286, 166, 227, 206, 266, 199, 232],
+  ['iPhone 13, 390 × 844, installed', 'low', 316, 205, 257, 245, 296, 238, 271],
+  ['iPhone 15, 393 × 852, installed', 'low', 319, 201, 260, 241, 299, 234, 267],
+  ['iPhone 16 Pro, 402 × 874, installed', 'low', 328, 220, 269, 260, 308, 256, 286],
+  ['Galaxy S24+ and S24 Ultra, 384 × 832, installed', 'low', 310, 218, 251, 258, 290, 251, 284],
+  ['Galaxy A55 and A35, 412 × 891, installed', 'tall', 336, 237, 269, 281, 316, 296, 331],
+  ['Pixel 8, 412 × 915, installed', 'tall', 336, 261, 269, 305, 316, 320, 355],
+  ['iPhone 16 Plus, 430 × 932, installed', 'tall', 354, 241, 287, 285, 334, 300, 335],
+  ['iPhone 16 Pro Max, 440 × 956, installed', 'tall', 364, 262, 297, 306, 344, 324, 356],
+  ['Galaxy S24, 360 × 780, in the browser', 'low', 286, 148, 227, 188, 266, 211, 214],
+  ['iPhone 13, 390 × 844, in the browser', 'low', 316, 144, 257, 184, 296, 207, 210],
+  ['iPhone 15, 393 × 852, in the browser', 'low', 319, 139, 260, 179, 299, 202, 205],
+  ['iPhone 16 Pro, 402 × 874, in the browser', 'low', 328, 161, 269, 201, 308, 224, 227],
   [
     'Galaxy S24+ and S24 Ultra, 384 × 832, in the browser',
     'low',
@@ -127,13 +127,13 @@ const measured = [
     251,
     202,
     290,
-    202,
+    195,
     228,
   ],
-  ['Galaxy A55 and A35, 412 × 891, in the browser', 'low', 338, 221, 279, 261, 318, 261, 287],
-  ['Pixel 8, 412 × 915, in the browser', 'low', 338, 245, 279, 285, 318, 285, 311],
-  ['iPhone 16 Plus, 430 × 932, in the browser', 'low', 356, 181, 297, 221, 336, 221, 247],
-  ['iPhone 16 Pro Max, 440 × 956, in the browser', 'low', 366, 205, 307, 245, 346, 245, 271],
+  ['Galaxy A55 and A35, 412 × 891, in the browser', 'low', 338, 221, 279, 261, 318, 254, 287],
+  ['Pixel 8, 412 × 915, in the browser', 'low', 338, 245, 279, 285, 318, 278, 311],
+  ['iPhone 16 Plus, 430 × 932, in the browser', 'low', 356, 181, 297, 221, 336, 214, 247],
+  ['iPhone 16 Pro Max, 440 × 956, in the browser', 'low', 366, 205, 307, 245, 346, 238, 271],
 ] as const;
 
 /** A card on one phone: its type's sizes and its rooms. */
@@ -166,8 +166,8 @@ export interface Card {
  * card, which scrolled under its faces on the smaller, is held to them.
  */
 const kept = [
-  ['iPhone SE, 375 × 667, installed', 'low', 301, 127, 242, 167, 281, 193, 193],
-  ['iPhone X and XS, 375 × 812, installed', 'low', 301, 176, 242, 216, 281, 216, 242],
+  ['iPhone SE, 375 × 667, installed', 'low', 301, 127, 242, 167, 281, 190, 193],
+  ['iPhone X and XS, 375 × 812, installed', 'low', 301, 176, 242, 216, 281, 209, 242],
 ] as const;
 
 const cardOf = ([phone, size, width, height, choice, openHeight, openWidth, shared, asked]:

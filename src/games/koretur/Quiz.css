@@ -784,11 +784,21 @@
   border-radius: var(--radius-sm);
 }
 
-.quiz-nearest-face > span:not(.quiz-topic-tick) {
+/* The name on two balanced lines, as in the players' strip, so "Sofie-Marie" is never cut. */
+.quiz-nearest-name {
+  display: -webkit-box;
   max-width: 100%;
+  height: 2lh;
   overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  font-size: var(--text-least);
+  line-height: 13px;
+  text-align: center;
+  overflow-wrap: anywhere;
+  hyphens: auto;
+  hyphenate-limit-chars: 6 3 3;
+  text-wrap: balance;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
 }
 
 .quiz-nearest-face[aria-pressed='true'] {
@@ -950,13 +960,13 @@
   .quiz-nearest-face {
     gap: 1px;
     min-height: var(--touch);
-    padding: 4px 2px 3px;
+    padding: 3px 2px 2px;
   }
 
   .quiz-nearest-face .avatar {
-    width: 30px;
-    height: 30px;
-    font-size: 0.95rem;
+    width: 28px;
+    height: 28px;
+    font-size: 0.9rem;
   }
 
   .quiz .turn-wide-words {
