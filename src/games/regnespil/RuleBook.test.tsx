@@ -212,6 +212,30 @@ describe('the rule book', () => {
     expect(screen.queryByRole('heading', { name: 'Hunden snuser' })).toBeNull();
   });
 
+  it('shows a crystal or a treasure by what it does, and no gem before the party meets them', () => {
+    const { unmount } = render(<Bar />);
+    fireEvent.click(screen.getByRole('button', { name: 'Sådan spiller I' }));
+    fireEvent.click(screen.getByRole('tab', { name: 'Krystaller' }));
+    // In the first chapter, the rock alone, locked: never the four gems, one of them yellow.
+    const later = screen.getByRole('heading', { name: 'Krystaller', level: 3 }).closest('li');
+    expect(later?.querySelector('[data-icon="lock"]')).not.toBeNull();
+    expect(later?.querySelectorAll('img')).toHaveLength(1);
+    unmount();
+    // Met, each crystal's card shows what it does as its row at the rock does: the dog in front
+    // of the hero, the hearts filled, and the ward of the chapter's boss a piece fewer.
+    render(<Bar book={{ reach: { chapter: 2, dog: true } }} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Sådan spiller I' }));
+    fireEvent.click(screen.getByRole('tab', { name: 'Krystaller' }));
+    const card = (name: string) => screen.getByRole('heading', { name }).closest('li');
+    expect(card('Hundekrystallen')?.querySelector('[data-by="dog"]')).not.toBeNull();
+    expect(card('Redningskrystallen')?.querySelectorAll('.rs-shows-hearts')).toHaveLength(2);
+    expect(
+      card('Knusekrystallen')?.querySelector('.rs-card-shows .rs-art')?.getAttribute('style'),
+    ).toContain(clearingSheets.wheel);
+    fireEvent.click(screen.getByRole('tab', { name: 'Skatte' }));
+    expect(card('Skjoldamuletten')?.querySelector('[data-by="bubble"]')).not.toBeNull();
+  });
+
   it('closes by its way back, its "?", Escape and the back gesture, "?" in focus again', () => {
     const back = vi.spyOn(window.history, 'back');
     render(<Bar />);

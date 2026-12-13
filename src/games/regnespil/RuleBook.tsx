@@ -13,6 +13,9 @@ import { useMoreBelow } from '../../ui/useMoreBelow';
 import { difficultyPictures } from './art';
 import type { Difficulty } from './difficulty';
 import { ArtView } from './ArtView';
+import { chapters, type Chapter } from './chapters';
+import type { Foe } from './monsters';
+import { CrystalShows, TreasureShows } from './Shows';
 import { PixelIcon } from './PixelIcon';
 import {
   bookPicture,
@@ -102,7 +105,14 @@ function useCardWords(card: Card): { title: string; lines: readonly Line[] } {
   return t.rules.cards[card.rule];
 }
 
-function CardView({ card }: { card: Card }) {
+/**
+ * The monster whose ward the purple crystal's card shows: the boss of the chapter reached (a
+ * monster's dome of goo if it raises none).
+ */
+const bossAt = (reach: Reach): Foe =>
+  (chapters[Math.min(reach.chapter, chapters.length) - 1] as Chapter).boss;
+
+function CardView({ card, reach }: { card: Card; reach: Reach }) {
   const { title, lines } = useCardWords(card);
   return (
     <li className="rs-card">
@@ -112,6 +122,21 @@ function CardView({ card }: { card: Card }) {
             <ArtView art={art} />
           </span>
         ))}
+        {/* What a treasure or a crystal does, as the chest's and the rock's rows show it. */}
+        {('treasure' in card || 'crystal' in card) && (
+          <span className="rs-card-shows rs-choice-shows">
+            {'treasure' in card ? (
+              <TreasureShows treasure={card.treasure} weapon="kølle" hero="Knight" />
+            ) : (
+              <CrystalShows
+                crystal={card.crystal}
+                weapon="kølle"
+                hero="Knight"
+                boss={bossAt(reach)}
+              />
+            )}
+          </span>
+        )}
       </span>
       <div className="rs-card-words">
         <h3>{title}</h3>
@@ -397,7 +422,7 @@ export function RuleBook({
               </li>
             )}
             {shown.map((card, index) => (
-              <CardView key={`${open}-${String(index)}`} card={card} />
+              <CardView key={`${open}-${String(index)}`} card={card} reach={book.reach} />
             ))}
           </ul>
           {more && <p className="rs-book-more">{r.more}</p>}

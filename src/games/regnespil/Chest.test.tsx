@@ -569,11 +569,11 @@ describe('Chest', () => {
     await tapOpen('Åbn kisten');
     expect(onOpen).toHaveBeenCalledOnce();
     expect(container.querySelector('.rs-chest-hand')).toBeNull();
-    // The lesson is learnt as the chest is tapped open, yet the hand stays for the rows, on each
-    // row's picture in turn as it hops, until one is picked.
+    // The lesson is learnt as the chest is tapped open, yet the hand stays for the rows, one hand
+    // over them all, until one is picked.
     rerender(chest(false));
     expect(
-      container.querySelectorAll('.rs-choices li > .rs-choose-hand-wait > .rs-choose-hand'),
+      container.querySelectorAll('.rs-scroll > .rs-choose-hand-wait > .rs-choose-hand'),
     ).toHaveLength(1);
     expect(container.querySelector('.rs-choices')).toHaveAttribute('data-picked', 'false');
     fireEvent.click(screen.getByRole('button', { name: /Hjertekrukken/ }));
@@ -618,15 +618,22 @@ describe('Chest', () => {
     expect(container.querySelector('.rs-choose-hand')).toBeNull();
   });
 
-  it("lets the hand tap the rows' pictures in turn, never a gap or a word, motion allowing", () => {
+  it("sweeps the hand up and down the rows' pictures, never resting on one, motion allowing", () => {
     const css = readFileSync('src/games/regnespil/regnespil.css', 'utf8');
     const motion = css.slice(css.indexOf('.rs-choose-hand {'));
-    // At the row's picture, from the row's own corner, never at its right over the words.
+    // Over the rows' pictures, from the row's own corner, never at its right over the words; and
+    // sweeping, never tapping one row after another, which read as the game choosing one.
     expect(/\.rs-choose-hand \{[^}]*\}/.exec(css)?.[0]).toContain('var(--picture-side) / 2');
-    expect(motion).toContain('rs-hand-turn var(--duration-invite)');
-    expect(motion).not.toContain('rs-hand-rows');
+    expect(motion).toContain(
+      'rs-hand-rows var(--duration-hand-sweep) ease-in-out infinite alternate',
+    );
+    expect(css).not.toContain('rs-hand-turn');
     expect(css).toContain(".rs-choices[data-picked='false'] .rs-choice-picture {");
     expect(/\.rs-choice \{[^}]*\}/.exec(css)?.[0]).toContain('inset 0 -4px 0 var(--pixel-shade)');
+    // Each row is whole as its picture lands, so a picture never vanishes on the way.
+    expect(css).toContain(
+      'animation: rs-fade calc(var(--chest-fly) * 0.4) ease calc(var(--chest-fly) * 0.6) backwards;',
+    );
   });
 
   describe('with the rule book', () => {

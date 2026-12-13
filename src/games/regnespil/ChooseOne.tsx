@@ -284,20 +284,27 @@ export function ChooseOne<Id extends string>({
                 <span className="rs-choice-line">{choice.line}</span>
                 <PixelIcon icon="right" className="rs-choice-tick" />
               </button>
-              {/*
-               * The first time, until one is picked, a hand on each row's picture in turn, as
-               * the picture hops, so it shows where to tap, not what; on the first, with motion
-               * reduced.
-               */}
-              {hand && picked === undefined && (
-                <span className="rs-choose-hand-wait">
-                  <Hand className="rs-choose-hand" />
-                </span>
-              )}
             </li>
           ))}
         </ul>
         {more && <PixelIcon icon="more" className="rs-more" />}
+        {/*
+         * The first time, until one is picked, a hand sweeping slowly up and down the rows'
+         * pictures, never resting on one, so it shows where to tap, not which; still at the
+         * first, with motion reduced.
+         */}
+        {hand && picked === undefined && (
+          <span
+            className="rs-choose-hand-wait"
+            style={
+              {
+                '--picture-side': `${String(wholeSide((choices[0] as Choice<Id>).size))}px`,
+              } as CSSProperties
+            }
+          >
+            <Hand className="rs-choose-hand" />
+          </span>
+        )}
       </div>
       {/*
        * Each picture flying from where it hovered over what they came out of down into its row,
