@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import {
   chipsFrom,
+  chipsRoom,
   labelRow,
   labelSize,
   laneHeight,
@@ -9,6 +10,7 @@ import {
   pillWide,
   slotsOf,
   smallest,
+  totalWide,
   touch,
 } from './layout';
 import { group } from './table';
@@ -151,6 +153,11 @@ describe('the advantage pills', () => {
     group({ kind: 'd10', count: 3 }),
   ];
 
+  it('keep "Ulempe" clear of its pill’s sides', () => {
+    // "Ulempe", 46 px at the least size, had 4 px each side in a pill of 54 on a Galaxy S24.
+    expect(pillWide - 46).toBeGreaterThanOrEqual(2 * 6);
+  });
+
   it('lie side by side, each a finger’s room high and as wide as the styles draw it', () => {
     // One above the other, each had half the dice's room in a low tray: 22 px on an iPhone 15
     // in Safari, too small for a finger.
@@ -194,16 +201,48 @@ describe('the row of sets’ chips', () => {
     { start: 334, end: 414 },
   ];
 
-  it('brings the chosen chip whole between the fades, scrolled no further than it needs', () => {
-    // The chosen chip was centred, and the one before it cut at the left edge ("20") with no
-    // fade there; the chosen last chip was faded at the row's end.
+  it('brings the chosen chip whole just past the left fade, the one before showing its end', () => {
+    // Scrolled only as far as brought the chosen chip's end before the right fade, the chip
+    // before it showed 37 px, its words cut to "20" of "Én d20" on a Galaxy S24.
     expect(chipsFrom(chips, 1, 224)).toBe(0);
-    expect(chipsFrom(chips, 2, 224)).toBe(126);
-    expect(chipsFrom(chips, 3, 224)).toBe(214);
-  });
-
-  it('keeps the chosen chip’s start clear of the fade where it is wider than the room', () => {
+    expect(chipsFrom(chips, 2, 224)).toBe(206 - 24);
+    expect(chipsFrom(chips, 3, 224)).toBe(334 - 24);
     expect(chipsFrom(chips, 2, 124)).toBe(206 - 24);
     expect(chipsFrom([{ start: 0, end: 160 }], 0, 124)).toBe(0);
+  });
+
+  it('keeps room after the last chip, so it can come just past the left fade too', () => {
+    // The last chip, 80 px, in a row of 224: 224 - 24 - 80 after it.
+    expect(chipsRoom(chips, 224)).toBe(120);
+    // A chip wider than the room needs none, and a row whose chips all lie in sight none.
+    expect(chipsRoom([...chips, { start: 422, end: 652 }], 224)).toBe(0);
+    expect(chipsRoom(chips.slice(0, 2), 224)).toBe(0);
+  });
+
+  it('snaps each chip with its start just past the left fade', () => {
+    const css = readFileSync('src/games/dice/Dice.css', 'utf8');
+    expect(css).toContain('scroll-padding-inline: var(--chips-fade);');
+    expect(css).toContain('width: var(--chips-room, 0);');
+  });
+});
+
+describe('a lane', () => {
+  const css = readFileSync('src/games/dice/Dice.css', 'utf8');
+  const block = (selector: string) => {
+    const at = css.indexOf(`${selector} {`);
+    return css.slice(at, css.indexOf('}', at));
+  };
+
+  it('keeps every total in one column, under its "Slå" and as wide', () => {
+    // Each total stood 24 px after its own dice, so they stepped left and right down the tray.
+    expect(block('.dice-lane')).toContain(`--lane-roll: ${String(totalWide)}px;`);
+    expect(block('.dice-lane-total')).toContain('margin-left: auto;');
+    expect(block('.dice-lane-total')).toContain('min-width: var(--lane-roll);');
+    expect(block('.dice-lane-roll')).toContain('min-width: var(--lane-roll);');
+  });
+
+  it('keeps its notation a step clear of "Slå"', () => {
+    // "3d4 − 2" ended 8 px from "Slå" on a Galaxy S24.
+    expect(block('.dice-lane')).toContain('column-gap: var(--space-3);');
   });
 });

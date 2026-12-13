@@ -133,6 +133,19 @@ describe('every game’s colours', () => {
 });
 
 /*
+ * Meyer's lives in a crowded strip, a number in a heart: the page's own colour on the heart's
+ * red, in both themes (the paper it was once written in all but vanished on the dark theme's).
+ */
+describe('a count in a heart', () => {
+  it.each([0, 1] as const)('keeps --bg on --far at 4.5 : 1 in theme %s', (theme) => {
+    const none = { card: '#000000', accent: '#000000' };
+    expect(
+      contrast(colourOf('--bg', theme, none), colourOf('--far', theme, none)),
+    ).toBeGreaterThanOrEqual(4.5);
+  });
+});
+
+/*
  * The adventure's own screens are always dark, in the pack's colours: their words and signs keep
  * 4.5 : 1 on the grounds they stand on, and a choice's white ring stands out at 3 : 1, as a
  * control's outline must.

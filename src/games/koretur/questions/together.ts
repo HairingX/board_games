@@ -162,7 +162,7 @@ export const together: readonly Guess[] = [
     answer: 180,
     unit: 'kilometer',
     near: 30,
-    fact: 'Fjorden går tværs gennem Jylland, så Vendsyssel og Thy faktisk ligger på en ø.',
+    fact: 'Fjorden går tværs gennem Jylland, så Vendsyssel og Thy ligger på en ø.',
     source: 'lex.dk/Limfjorden; snl.no/Limfjorden; britannica.com',
   },
   {
@@ -210,7 +210,7 @@ export const together: readonly Guess[] = [
     answer: 5,
     unit: 'kilometer',
     near: 2,
-    fact: 'Jorden er rund, så havet bøjer væk – fra et højt fyrtårn kan man se meget længere.',
+    fact: 'Jorden er rund, så havet bøjer væk – fra et højt fyrtårn ser man meget længere.',
     source: 'videnskab.dk, hvor langt kan øjet række',
   },
   {
@@ -319,7 +319,7 @@ export const together: readonly Guess[] = [
     answer: 52,
     unit: 'centimeter',
     near: 4,
-    fact: 'Tvillinger er i gennemsnit omkring fem centimeter kortere, når de bliver født.',
+    fact: 'Tvillinger er i gennemsnit omkring fem centimeter kortere ved fødslen.',
     source: 'dst.dk, fødsler',
   },
   {
@@ -440,7 +440,7 @@ export const together: readonly Guess[] = [
     answer: 8,
     unit: 'måneder',
     near: 2,
-    fact: 'Man kan kun sende raketter, når Jorden og Mars står rigtigt – cirka hvert andet år.',
+    fact: 'Raketter kan kun sendes, når Jorden og Mars står rigtigt – ca. hvert andet år.',
     source: 'nasa.gov, how long does it take to get to Mars',
   },
   {
@@ -718,7 +718,7 @@ export const together: readonly Guess[] = [
     answer: 979,
     unit: 'meter',
     near: 150,
-    fact: 'Vandfaldet ligger i Venezuela, og meget af vandet bliver til tåge, før det når bunden.',
+    fact: 'Vandfaldet ligger i Venezuela, og meget af vandet bliver til tåge på vejen ned.',
     source: 'britannica.com/place/Angel-Falls',
   },
   {
@@ -851,7 +851,7 @@ export const together: readonly Guess[] = [
     answer: 1.435,
     unit: 'meter',
     near: 0.3,
-    fact: 'Det meste af Europa bruger samme afstand, så togene kan køre over grænserne.',
+    fact: 'Det meste af Europa bruger samme afstand, så togene kører over grænserne.',
     source: 'lex.dk/sporvidde',
   },
   {

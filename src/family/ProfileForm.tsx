@@ -1,4 +1,4 @@
-import { useId, useState } from 'react';
+import { useId, useState, type ReactNode } from 'react';
 import { useMessages } from '../i18n/I18n';
 import { Icon } from '../ui/Icon';
 import { common } from '../ui/text';
@@ -20,10 +20,16 @@ interface Props {
    * start screen's hand of cards and nothing can be cancelled.
    */
   pinned?: boolean;
+  /**
+   * What stands over the form on the first screen, as the start screen's hand of cards and the
+   * welcome: it and the form's name and colours fill the screen over "Gem" (`profile-fold`), so
+   * the colours always peek out over the fade, and more of the form plainly follows.
+   */
+  lead?: ReactNode;
 }
 
 /** A profile's name, whether it is a grown-up or a child, its colour and its picture. */
-export function ProfileForm({ start, chooseRole, onSave, onCancel, pinned = false }: Props) {
+export function ProfileForm({ start, chooseRole, onSave, onCancel, pinned = false, lead }: Props) {
   const t = useMessages(familyText);
   const { cancel } = useMessages(common);
   const nameId = useId();
@@ -36,20 +42,9 @@ export function ProfileForm({ start, chooseRole, onSave, onCancel, pinned = fals
   const [born, setBorn] = useState(start.born ?? '');
   const trimmed = name.trim();
 
-  return (
-    <form
-      className="profile-form"
-      onSubmit={(event) => {
-        event.preventDefault();
-        onSave({
-          name: trimmed,
-          role,
-          color,
-          ...(picture ? { picture } : {}),
-          ...(isBirthday(born) ? { born } : {}),
-        });
-      }}
-    >
+  /** The name, the role where it is chosen, and the colours. */
+  const top = (
+    <>
       <label htmlFor={nameId}>{t.name}</label>
       <input
         id={nameId}
@@ -96,6 +91,31 @@ export function ProfileForm({ start, chooseRole, onSave, onCancel, pinned = fals
           />
         ))}
       </div>
+    </>
+  );
+
+  return (
+    <form
+      className="profile-form"
+      onSubmit={(event) => {
+        event.preventDefault();
+        onSave({
+          name: trimmed,
+          role,
+          color,
+          ...(picture ? { picture } : {}),
+          ...(isBirthday(born) ? { born } : {}),
+        });
+      }}
+    >
+      {lead === undefined ? (
+        top
+      ) : (
+        <div className="profile-fold">
+          {lead}
+          {top}
+        </div>
+      )}
 
       <PicturePicker name={name} color={color} picture={picture} onChange={setPicture} />
 

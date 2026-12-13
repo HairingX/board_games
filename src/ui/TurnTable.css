@@ -109,11 +109,16 @@
 }
 
 /*
- * The game's badge on the face's rim at its foot, small, so it never hides the face, and inside
- * the turn card's inner frame however narrow the seat (six on a 360 px phone).
+ * The game's badge beside the face at its foot, small, over its rim only, so it never hides the
+ * face: the face steps a little aside for it in every seat alike, and the badge stays inside the
+ * turn card's inner frame however narrow the seat (six on a 360 px phone).
  */
+.turn-play-strip .turn-face {
+  margin-right: 10px;
+}
+
 .turn-play-strip .turn-badge {
-  right: -5px;
+  right: -11px;
   bottom: -3px;
   left: auto;
   width: 15px;
@@ -379,8 +384,13 @@
   }
 
   /* Face beside the name: the badge on the face's top-left corner, clear of the name. */
+  .turn-play:not([data-many='true']) .turn-play-strip .turn-face {
+    margin-right: 0;
+  }
+
   .turn-play:not([data-many='true']) .turn-play-strip .turn-badge {
     top: -5px;
+    right: auto;
     left: -6px;
     bottom: auto;
     width: 16px;
