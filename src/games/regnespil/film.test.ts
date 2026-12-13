@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import croneFace from './drawn/crone-face.png';
+import croneSadFace from './drawn/crone-sad-face.png';
 import {
   drawScene,
   facedAt,
@@ -27,6 +28,7 @@ import {
   prologue,
   slidBack,
   restFilm,
+  restLogs,
   shownAfter,
   sweep,
   takeIn,
@@ -73,6 +75,7 @@ const every = [
 /** Which figure on the stage speaks, by the portrait in its box. */
 const speakers: Readonly<Record<string, string>> = {
   [croneFace]: 'crone',
+  [croneSadFace]: 'crone',
   [dogs.copper.face]: dogs.copper.sheet,
   [dogs.silver.face]: dogs.silver.sheet,
   [dogs.gold.face]: dogs.gold.sheet,
@@ -244,7 +247,7 @@ describe('the films', () => {
           const at = 100 + bubble.at + shownAfter(bubble);
           const speaker = scene.figures.find((figure) => figure.sheet === speakers[bubble.speaks]);
           expect(speaker && inFrame(scene, speaker, at)).toBe(true);
-          if (bubble.speaks === croneFace) {
+          if (bubble.speaks === croneFace || bubble.speaks === croneSadFace) {
             expect(viewAt(scene, at).zoom).toBeGreaterThanOrEqual(1.5);
           }
         }
@@ -332,8 +335,8 @@ describe('the films', () => {
       });
     expect(bubbles.map((bubble) => urls(bubble))).toEqual([
       [filmSheets.nature, filmSheets.treePit, '→', filmSheets.tinderboxFlame],
-      [filmSheets.houseDark],
-      [filmSheets.tinderboxFlame, '→', filmSheets.houseLit],
+      // Why, in one box: the house cold, and warm with the tinderbox before it.
+      [filmSheets.houseDark, '→', filmSheets.houseLit, filmSheets.tinderboxFlame],
       ['hero', '→', filmSheets.tinderboxFlame],
       [
         filmSheets.tinderboxFlame,
@@ -349,7 +352,10 @@ describe('the films', () => {
     // The tinderbox in the middle, and the three dogs coming one after another to stand round it,
     // each facing out, guarding it, scowling: the copper dog, met at once, in its own colours,
     // the two still to come dimmed with their eyes lit. A heart means love, so none is there.
-    const guarded = bubbles[4]?.pictures[0];
+    // Sad as she shows why, never smiling, as a judge saw her smile while she is sad.
+    expect(bubbles[1]?.speaks).toBe(croneSadFace);
+    expect(bubbles.filter((bubble) => bubble.speaks === croneSadFace)).toHaveLength(1);
+    const guarded = bubbles[3]?.pictures[0];
     const parts = guarded && 'parts' in guarded ? guarded.parts : [];
     const { copper } = dogs;
     expect(parts.map((part) => part.url)).toEqual([
@@ -375,6 +381,33 @@ describe('the films', () => {
     ]);
     // Each bigger than the last, and none over another.
     expect([copperAt, silverAt, goldAt].map((part) => part?.zoom)).toEqual([2, 3, 4]);
+    // Apart, never touching, as touching they read as a heap; and every part clear of every
+    // other, each scowl over its own dog's head.
+    const spans = parts.map((part) => ({
+      left: part.x,
+      right: part.x + part.cut.width * (part.zoom ?? 1),
+      top: part.y,
+      bottom: part.y + part.cut.height * (part.zoom ?? 1),
+    }));
+    for (const [index, one] of spans.entries()) {
+      for (const other of spans.slice(index + 1)) {
+        const apart =
+          Math.max(other.left - one.right, one.left - other.right) >= guarding.gap ||
+          Math.max(other.top - one.bottom, one.top - other.bottom) >= 0;
+        expect(apart).toBe(true);
+      }
+    }
+    expect(guarding.gap).toBeGreaterThanOrEqual(3);
+    for (const index of [1, 3, 5]) {
+      const [dog, scowl] = [spans[index], spans[index + 1]];
+      expect(scowl?.bottom).toBe(dog?.top);
+      expect(scowl?.left ?? 0).toBeGreaterThanOrEqual(dog?.left ?? 0);
+      expect(scowl?.right ?? 0).toBeLessThanOrEqual(dog?.right ?? 0);
+    }
+    // As narrow as the dogs and the box: nothing reaches past the outer dogs.
+    expect(guarded && 'parts' in guarded ? guarded.width : 0).toBe(
+      Math.max(...spans.map((span) => span.right)),
+    );
     // The box there first; the dogs coming one after another, the copper dog first, each with
     // its scowl.
     expect(box?.after).toBeUndefined();
@@ -396,6 +429,82 @@ describe('the films', () => {
     expect(goldEpilogue.flatMap((shot) => shot.bubbles).flatMap(urls)).toContain(
       filmSheets.tinderboxFlame,
     );
+  });
+
+  it('stay close on the heroes as the old woman leaves, never pulling back to an empty glade', () => {
+    // A judge saw a small party alone in a wide, empty glade for some five seconds.
+    const shot = prologue[5] as Shot;
+    for (const party of [['Knight'], ['Knight', 'Samurai', 'Monkey', 'Spirit']] as const) {
+      const scene = shot.scene(100, party);
+      const first = viewAt(scene, 100).zoom;
+      for (const at of through(shot)) expect(viewAt(scene, at).zoom).toBeGreaterThanOrEqual(first);
+    }
+  });
+
+  it('glint small eyes deep in the hole at the chapter’s end, never a face under the tree', () => {
+    // Two big eyes in the hole under the trunk's roots made a face, the tree a monster, as a
+    // judge saw: the eyes there are small glints, low in the hole's dark.
+    for (const shot of epilogue) {
+      const scene = shot.scene(100, ['Knight']);
+      const pit = scene.effects?.find((effect) => effect.sheet === 'treePit');
+      expect(scene.effects?.some((effect) => effect.sheet === 'eyes')).toBe(false);
+      for (const eyes of scene.effects?.filter((effect) => effect.sheet === 'eyesDeep') ?? []) {
+        expect(eyes.height).toBe(1);
+        expect(eyes.width).toBeLessThanOrEqual(6);
+        expect(eyes.y).toBeGreaterThan((pit?.y ?? 0) + (pit?.height ?? 0) / 2);
+      }
+    }
+    expect(
+      epilogue.some((shot) =>
+        shot.scene(100, ['Knight']).effects?.some((effect) => effect.sheet === 'eyesDeep'),
+      ),
+    ).toBe(true);
+  });
+
+  it('set each next dog’s goal: the copper dog shows a treat, and that dog won over', () => {
+    // A judge saw nothing say the silver dog or the gold dog was the dog to win, nor how.
+    const urlsOf = (bubble?: Bubble) =>
+      (bubble?.pictures ?? []).flatMap((picture) =>
+        'parts' in picture ? picture.parts.map((part) => part.url) : ['→'],
+      );
+    for (const [shots, tells, dog] of [
+      [cavePrologue, 'wheel', dogs.silver],
+      [goldPrologue, 'glow', dogs.gold],
+    ] as const) {
+      const shot = shots.find((one) => one.tells === tells);
+      const bubble = shot?.bubbles[0];
+      expect(bubble?.speaks).toBe(dogs.copper.face);
+      expect(urlsOf(bubble)).toEqual([
+        filmSheets.treat,
+        '→',
+        sheetOf(dog.sheet),
+        clearingSheets.heart,
+      ]);
+    }
+  });
+
+  it('let the copper dog burst out of the bush it peeked over, and lunge plainly', () => {
+    // A judge saw the dog out on the road already as the shot began, and no lunge at all.
+    const shot = prologue[7] as Shot;
+    const scene = shot.scene(100, ['Knight']);
+    const bush = scene.things.find(
+      (thing) => thing.sheet === 'nature' && thing.cut === natureCuts.bush,
+    );
+    const dog = drawScene(scene, 100).find((draw) => draw.sheet === dogs.copper.sheet);
+    expect(bush).toBeDefined();
+    expect(dog).toBeDefined();
+    if (bush === undefined || dog === undefined) return;
+    const grown = bush.size ?? 1;
+    const bushLeft = bush.x + bush.cut.width / 2 - (bush.cut.width * grown) / 2;
+    const dogWidth = dog.cut.width * (dog.grow ?? 1);
+    const dogLeft = dog.x + dog.cut.width / 2 - dogWidth / 2;
+    // In the bush, behind it, its legs still in the leaves.
+    expect(dogLeft + dogWidth).toBeGreaterThan(bushLeft + bush.cut.width);
+    expect(dog.y + dog.cut.height).toBeLessThan(bush.y + bush.cut.height);
+    // Seen jumping out, slowly enough, and a lunge a child sees, more than a few pixels.
+    const acts = scene.figures.find((one) => one.sheet === dogs.copper.sheet)?.acts ?? [];
+    expect(acts[0]).toMatchObject({ kind: 'step', lasts: motionTokens.film.least.fall });
+    expect(acts.find((act) => act.kind === 'charge')?.reach).toBeGreaterThanOrEqual(6);
   });
 
   it('let the raccoon peek out from behind the old woman, giggling, and hide again', () => {
@@ -808,6 +917,12 @@ describe('the films', () => {
     // the evening's fire burning as brightly as before.
     expect(morning?.effects?.filter((effect) => effect.sheet === 'fire')).toHaveLength(1);
     expect(morning?.effects?.filter((effect) => effect.sheet === 'wisp')).toHaveLength(1);
+    // The same fire by night and by day, the map's logs, burning and then charred with embers,
+    // in the same place at the same size, never a ring of stones a judge took for a pie.
+    const [evening, burnt] = [night, morning].map((scene) => scene?.things.at(-1));
+    expect(evening).toMatchObject({ sheet: 'logs', cut: restLogs.burning, size: 2 });
+    expect(burnt).toMatchObject({ sheet: 'logs', cut: restLogs.out, size: 2 });
+    expect([burnt?.x, burnt?.y]).toEqual([evening?.x, evening?.y]);
     // The dog lies before the fire, clear of its stones; the heroes side by side, one above
     // another with a gap between, every other one a little aside, never head to foot, their faces to us, so none reads as a
     // rock, lit by the fire in the dark, its sleepy sign shining.
@@ -984,24 +1099,27 @@ describe('the films', () => {
   });
 
   it('draw the stairs down as steps going into the dark, something far down them', () => {
-    // A stairwell sunk in the floor, its steps going down to the left, each darker than the last,
-    // ours, never the pack's stairs seen from above, which read as a block or a statue with eyes;
-    // the glow and the eyes deep in the dark at the bottom step, at the left, never on the top
-    // step at the right.
+    // A stairwell sunk in the floor, its steps going down away from us, each darker than the
+    // last, ours, never the pack's stairs seen from above, which read as a block or a statue with
+    // eyes, nor stairs on the back wall, which read as a window; the glow and the eyes deep in
+    // the dark at its far end, never on the top step at its near rim.
     const gold = (caveEpilogue[1] as Shot).scene(100, ['Knight']);
     const steps = gold.effects?.find((effect) => effect.sheet === 'stairsDown');
     expect(steps).toBeTruthy();
+    expect(steps?.y).toBeGreaterThanOrEqual(tile + tile / 2);
     const eyes = gold.effects?.find((effect) => effect.sheet === 'eyes');
-    expect((eyes?.x ?? 0) - (steps?.x ?? 0)).toBeLessThanOrEqual((steps?.width ?? 0) * 0.3);
-    expect((eyes?.y ?? 0) - (steps?.y ?? 0)).toBeGreaterThanOrEqual((steps?.height ?? 0) * 0.5);
-    // Each goes down them a step at a time, along them to the left, from the top step at the
-    // right, never sinking straight down into the floor.
+    expect((eyes?.y ?? 0) - (steps?.y ?? 0)).toBeLessThanOrEqual((steps?.height ?? 0) * 0.3);
+    // Each goes down them a step at a time, away from us, from the top step at the near rim,
+    // each walking nearly straight up to them.
     const going = (goldPrologue[0] as Shot)
       .scene(100, ['Knight'])
       .figures.flatMap((one) => one.acts ?? [])
       .filter((act) => act.kind === 'descend');
     expect(going.length).toBe(2);
-    for (const act of going) expect(act.down?.x).toBeLessThan(-(steps?.width ?? 0) / 2);
+    for (const act of going) {
+      expect(act.down?.y).toBeLessThan(-(steps?.height ?? 0) / 3);
+      expect(act.down?.x).toBe(0);
+    }
     for (const shot of [...caveEpilogue, ...goldPrologue]) {
       const effects = shot.scene(100, ['Knight']).effects ?? [];
       expect(effects.some((effect) => effect.sheet === 'element')).toBe(false);

@@ -145,10 +145,10 @@ describe('Film', () => {
     expect(pictures()[2]?.querySelector('.rs-bubble-part')).toHaveAttribute('data-frames', '6');
     await at(1, 6.6);
     expect(dialog()).toHaveAttribute('data-showing', 'false');
-    // Why: the town dark and cold, and then the tinderbox making it lit and warm.
+    // Why, in one box that stands whole once shown: the town dark and cold, an arrow, and the
+    // house lit and warm with the tinderbox before it.
     await at(2, 0.5);
     expect(told()).toBe(text.da.film.shots.why);
-    expect(pictures()).toHaveLength(1);
     await at(2, 3.5);
     const shown = pictures();
     expect(shown.map((one) => one.className)).toEqual([
@@ -157,9 +157,9 @@ describe('Film', () => {
       'rs-bubble-picture',
     ]);
     expect(shown.map((one) => one.style.animationDelay)).toEqual(['0s', '0.9s', '1.8s']);
-    // Taking the place of the box before, its first picture is there at once, never the
-    // speaker's face alone for a moment between them.
-    expect(shown.map((one) => one.dataset.reveal)).toEqual(['false', 'true', 'true']);
+    expect(shown[2]?.querySelectorAll('.rs-bubble-part')).toHaveLength(2);
+    await at(2, 6);
+    expect(pictures()).toHaveLength(3);
     // The first hero, whoever plays, as the stage shows them, facing right, to the tinderbox: you
     // are to fetch it; never the pack's portrait, which for the knight is a helmet no one sees on
     // the stage.
@@ -326,6 +326,34 @@ describe('Film', () => {
         1,
       ),
     ).toBe(2);
+  });
+
+  it('shows the first picture of a box that takes another’s place at once, so the face is never alone', async () => {
+    // Two boxes, one after the other, each with its pictures popping up in turn.
+    const why = prologue[2] as (typeof prologue)[number];
+    const first = { ...(why.bubbles[0] as (typeof why.bubbles)[number]), lasts: 3 };
+    const second = { ...first, at: first.at + first.lasts };
+    await open([{ ...why, bubbles: [first, second] }]);
+    await pass(first.at + 0.1);
+    expect(pictures().map((one) => one.dataset.reveal)).toEqual(['true', 'true', 'true']);
+    await pass(first.lasts);
+    expect(pictures().map((one) => one.dataset.reveal)).toEqual(['false', 'true', 'true']);
+  });
+
+  it('draws the dogs guarding the tinderbox a whole CSS pixel to each of theirs on a phone 360 px wide', () => {
+    // The room a dialog box has for its pictures, measured in the built app on a Galaxy S24
+    // (360 px wide, three pixels to a CSS pixel), the narrowest phone the films are made for: so
+    // the three dogs are never drawn at two thirds of a CSS pixel, small and hard to tell apart.
+    const guardsRoom = { width: 214, height: 138 };
+    const guards = prologue
+      .flatMap((shot) => shot.bubbles)
+      .find((bubble) =>
+        bubble.pictures.some(
+          (picture) =>
+            'parts' in picture && picture.parts.some((part) => part.url === filmSheets.growl),
+        ),
+      );
+    expect(guards && pictureScale(guards, guardsRoom, 3)).toBeGreaterThanOrEqual(1);
   });
 
   it('draws the speaker’s portrait as near its size as whole pixels allow, never taller than the room', () => {

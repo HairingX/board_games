@@ -581,12 +581,14 @@ describe('every film shot', () => {
         parties.flatMap((party) => {
           const scene = shot.scene(100, party);
           return scene.things.flatMap((thing) => {
+            // Grown about its feet, as the stage draws it.
             const grown = thing.size ?? 1;
+            const { width, height } = thing.cut;
             const edges = {
-              left: thing.x,
-              top: thing.y,
-              right: thing.x + thing.cut.width * grown,
-              bottom: thing.y + thing.cut.height * grown,
+              left: thing.x + width / 2 - (width * grown) / 2,
+              top: thing.y + height - height * grown,
+              right: thing.x + width / 2 + (width * grown) / 2,
+              bottom: thing.y + height,
             };
             const across = Math.max(thing.cut.width, thing.cut.height) * grown;
             if (across > hatSize.standing) return [];
@@ -600,7 +602,16 @@ describe('every film shot', () => {
                 const standing = drawScene(alone(scene, figure), 100, true).find(
                   (draw) => draw.sheet === figure.sheet,
                 );
-                if (standing !== undefined && overlaps(edgesOf(standing), edges)) return true;
+                // One in front of them, as the bush the copper dog peeks over, covers them and
+                // is never a hat: another test keeps it off their face.
+                const behind = (body: Draw) =>
+                  (thing.foot ?? edges.bottom) <= body.y + body.cut.height;
+                if (
+                  standing !== undefined &&
+                  behind(standing) &&
+                  overlaps(edgesOf(standing), edges)
+                )
+                  return true;
                 if (across > hatSize.passing) return false;
                 return moments.some((step) => {
                   const body = drawScene(alone(scene, figure), 100 + step).find(
@@ -608,8 +619,7 @@ describe('every film shot', () => {
                   );
                   if (body === undefined) return false;
                   // Behind them, drawn before them: one in front covers them, another failing.
-                  const foot = thing.foot ?? edges.bottom;
-                  if (foot > body.y + body.cut.height) return false;
+                  if (!behind(body)) return false;
                   // Its head, the top half of it, and a little round it.
                   const { left, top, right, bottom } = edgesOf(body);
                   const head = {
@@ -1041,8 +1051,8 @@ const partyGap = 2;
 /** How much taller than wide a party of three or four may stand together, at the most. */
 const partyTallest = 2;
 
-/** The campfire's ring of stones, as drawn: a thing on the camp's sheet. */
-const isFire = (draw: Draw) => draw.sheet === 'camp';
+/** The campfire's logs, as drawn: a thing on the logs' sheet. */
+const isFire = (draw: Draw) => draw.sheet === 'logs';
 
 /**
  * What is wrong with how a shot groups the party at rest, a tenth of a second apart: two heroes
@@ -1153,8 +1163,21 @@ describe('the pits that open under the heroes in the deep halls', () => {
   });
 });
 
-/** How much of the smaller of two bodies another may cover, moving or still: a little. */
-const bodyShare = 0.2;
+/**
+ * The clear border round a hero's or the dog's body in its frame, in the stage's pixels: the
+ * pack's heroes fill their sixteen-pixel frames from the first pixel to the fifteenth (the
+ * samurai's hat the whole frame), so a body is its frame less one pixel at the sides and top.
+ * Taken as two, as before, two bodies two pixels into each other passed as apart, and four
+ * landing or rolling in a tight diamond passed while a child saw a heap.
+ */
+const bodyBorder = 1;
+
+/**
+ * How far apart two bodies keep, across or down, in the stage's pixels, moving or still: a gap
+ * a child sees between them, so four players are always four figures, never one heap. Two
+ * bodies a pixel or two apart read as one shape on the phone.
+ */
+const bodyGap = 3;
 
 /** The area two parts of the stage share. */
 const shared = (a: Edges, b: Edges) =>
@@ -1162,17 +1185,25 @@ const shared = (a: Edges, b: Edges) =>
   Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top));
 const area = (a: Edges) => (a.right - a.left) * (a.bottom - a.top);
 
-/** Whether one coming up out of a hole is still rising out of it at `at`, cut at its edge. */
+/**
+ * Whether one coming up out of a hole is still rising out of it at `at`, or one going down
+ * stairs has begun to go down them, cut at their edge.
+ */
 const rising = (figure: Figure, at: number) =>
   (figure.acts ?? []).some(
-    (act) => act.kind === 'emerge' && act.at <= at && at < act.at + motionTokens.act.emerge.up,
+    (act) =>
+      (act.kind === 'emerge' && act.at <= at && at < act.at + motionTokens.act.emerge.up) ||
+      (act.kind === 'descend' &&
+        at >=
+          act.at +
+            (act.lasts ?? motionTokens.act.descend.seconds) * (1 - motionTokens.act.descend.down)),
   );
 
 /**
- * Whose body in a shot lies over another's, or touches it, a tenth of a second apart, whether
- * they stand, walk, roll, tumble, land or lie: the heroes and their dog, so four players are
- * always four bodies, never a heap. Those diving into a hole or rising out of one are left out,
- * as they are cut at its edge.
+ * Whose body in a shot lies over another's, touches it, or comes within `bodyGap` of it, a
+ * tenth of a second apart, whether they stand, walk, roll, tumble, land or lie: the heroes and
+ * their dog, so four players are always four bodies, never a heap. Those diving into a hole,
+ * going down stairs or rising out of a hole are left out, as they are cut at its edge.
  */
 function heapProblems(shot: Shot, party: readonly Hero[]): string[] {
   const scene = shot.scene(100, party);
@@ -1191,10 +1222,10 @@ function heapProblems(shot: Shot, party: readonly Hero[]): string[] {
     );
     for (const [index, one] of cast.entries()) {
       for (const other of cast.slice(index + 1)) {
-        const a = inked(one.edges);
-        const b = inked(other.edges);
-        if (shared(a, b) > bodyShare * Math.min(area(a), area(b)) || overlaps(a, b, 0)) {
-          const problem = `${one.figure.sheet} and ${other.figure.sheet} ${shared(a, b) > bodyShare * Math.min(area(a), area(b)) ? 'in a heap' : 'touch'}`;
+        const a = inked(one.edges, bodyBorder);
+        const b = inked(other.edges, bodyBorder);
+        if (overlaps(a, b, -bodyGap)) {
+          const problem = `${one.figure.sheet} and ${other.figure.sheet} ${shared(a, b) > 0 ? 'in a heap' : 'touch'}`;
           const seen = problems.get(problem);
           problems.set(problem, [seen?.[0] ?? at, at]);
         }
@@ -1223,12 +1254,17 @@ describe('every film shot', () => {
 });
 
 describe('the wave in the cave', () => {
-  it('rolls past at the heroes’ backs, never over one of them, with one to four players', () => {
-    // One drawn on the wave's body read as riding inside it.
+  it('reaches each of them, who tumble out from under it at once, never riding in it, with one to four players', () => {
+    // A judge saw the wave roll along over their heads and never touch them, who fell anyway: it
+    // must reach them. One staying on the wave's body read as riding inside it, so each is on it
+    // only while it reaches them and they tumble out, at most `onWave` seconds.
+    const onWave = 1;
     const found = new Set<string>();
     for (const party of parties) {
       const shot = washedAway('flag')[0] as Shot;
       const scene = shot.scene(100, party);
+      const reached = new Set<string>();
+      const touching = new Map<string, number>();
       for (let step = 0; step <= Math.round(shot.seconds * 10); step += 1) {
         const at = 100 + step / 10;
         const wave = drawScene(scene, at).find((draw) => draw.sheet === 'wave');
@@ -1236,9 +1272,18 @@ describe('the wave in the cave', () => {
         for (const one of bodiesAt(scene, at)) {
           const body = inked(one.edges);
           if (shared(edgesOf(wave), body) > 0.15 * area(body)) {
-            found.add(`${String(party.length)}p ${one.figure.sheet}`);
+            reached.add(one.figure.sheet);
+            touching.set(one.figure.sheet, (touching.get(one.figure.sheet) ?? 0) + 0.1);
           }
         }
+      }
+      for (const [sheet, seconds] of touching) {
+        if (seconds > onWave + 1e-9)
+          found.add(`${String(party.length)}p ${sheet} on it ${seconds.toFixed(1)} s`);
+      }
+      // Every one of them reached, the dog too.
+      for (const sheet of [...party, dogs.copper.sheet]) {
+        if (!reached.has(sheet)) found.add(`${String(party.length)}p ${sheet} never reached`);
       }
     }
     expect([...found]).toEqual([]);

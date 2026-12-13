@@ -161,6 +161,38 @@ describe('the dogs still to come', () => {
     expect(new Set(red.map((at) => Math.floor(at / silver.width)))).toEqual(new Set([10]));
   });
 
+  it('draw the silver dog as one white dog everywhere: sprite, face, and its shape in the dark', () => {
+    // A judge saw a grey dog in the cave's film and on the title card and a white one at the
+    // chapter's end. Its sprite, its face and its dimmed shape (the title card's, the dialog
+    // boxes' and the film's in the dark) share one coat: the commonest colour of each that is
+    // not ink a cool white, the shape in the dark only a tenth less light than the sprite.
+    const light = ([red = 0, green = 0, blue = 0]: readonly number[]) =>
+      0.299 * red + 0.587 * green + 0.114 * blue;
+    const coat = (file: string) => {
+      const { data } = pixelsOf(`src/games/regnespil/drawn/${file}`);
+      const counts = new Map<string, number>();
+      for (let at = 0; at < data.length; at += 4) {
+        const colour = [data[at] ?? 0, data[at + 1] ?? 0, data[at + 2] ?? 0];
+        if ((data[at + 3] ?? 0) === 0 || light(colour) < 30) continue;
+        const key = colour.join(',');
+        counts.set(key, (counts.get(key) ?? 0) + 1);
+      }
+      const [commonest = ''] = [...counts].sort((a, b) => b[1] - a[1])[0] ?? [];
+      return commonest.split(',').map(Number);
+    };
+    const sprite = coat('dog-silver.png');
+    for (const file of ['dog-silver.png', 'face-silver.png', 'dog-silver-dim.png']) {
+      const [red = 0, green = 0, blue = 0] = coat(file);
+      expect(light([red, green, blue])).toBeGreaterThan(200);
+      expect(blue).toBeGreaterThanOrEqual(red);
+      expect(Math.max(red, green, blue) - Math.min(red, green, blue)).toBeLessThan(30);
+    }
+    expect(coat('face-silver.png')).toEqual(sprite);
+    const share = light(coat('dog-silver-dim.png')) / light(sprite);
+    expect(share).toBeGreaterThan(0.85);
+    expect(share).toBeLessThan(0.95);
+  });
+
   it('are dimmed only a little from their own sprites, so ear, snout, tail and legs still read', () => {
     // A dimmed dog is its own first frame, every pixel a little darker and cooler, the ink kept:
     // dimmed far, the gold dog read as a lion or a T. rex and the silver as a shark. Each pair of
@@ -998,32 +1030,65 @@ describe('the stairs down', () => {
     (data[(y * width + x) * 4 + 1] ?? 0) +
     (data[(y * width + x) * 4 + 2] ?? 0);
 
-  it('go down to the left step by step, darker as they go, beside a wooden handrail', () => {
-    // Where each step's tread begins, from the top step at the right to the bottom at the left:
-    // its colour running up its column from the floor's rim, each lower and darker than the last.
-    const same = (x: number, y: number, z: number) =>
-      [0, 1, 2].every(
-        (channel) => data[(y * width + x) * 4 + channel] === data[(z * width + x) * 4 + channel],
-      );
-    const edges = [0, 1, 2, 3, 4].map((step) => {
-      const x = width - 6 - 6 * step;
-      let y = height - 6;
-      while (same(x, y - 1, height - 6)) y -= 1;
-      return { y, light: light(x, height - 6) };
-    });
-    for (const [above, below] of edges.slice(0, -1).map((one, at) => [one, edges[at + 1]])) {
-      expect(below?.y).toBeGreaterThan(above?.y ?? 0);
-      expect(below?.light).toBeLessThan(above?.light ?? 0);
+  it('is a hole in the floor, its steps going down away from us, narrower and darker', () => {
+    // Seen from above and in front, as the floor is: a stairwell sunk in it, never a picture of
+    // stairs on the wall going up, which a child took for a window. Down its middle from the
+    // near rim, each step's tread is darker than the one before it, and narrower, as the walls
+    // either side grow with the way down.
+    const middle = width / 2;
+    const ink = (y: number) => light(middle, y) < 100;
+    const treads: { light: number; wide: number }[] = [];
+    for (let y = height - 5; y > 0; y -= 1) {
+      if (ink(y)) continue;
+      // A tread from its near edge up to the ink line of the drop before the next: its light at
+      // its brightest, and how wide it runs from the middle.
+      let brightest = 0;
+      let top = y;
+      for (; top > 0 && !ink(top); top -= 1) brightest = Math.max(brightest, light(middle, top));
+      let wide = 0;
+      while (Math.abs(light(middle + wide, y - 1) - light(middle, y - 1)) < 60) wide += 1;
+      treads.push({ light: brightest, wide });
+      y = top;
     }
-    // A handrail of wood, brown, going down with them.
-    const wood = (x: number) => {
-      for (let y = 0; y < height; y += 1) {
-        const [red = 0, green = 0, blue = 0] = data.subarray((y * width + x) * 4);
-        if (red > green * 1.3 && green > blue * 1.2 && red > 60) return y;
-      }
-      return -1;
+    expect(treads.length).toBeGreaterThanOrEqual(4);
+    for (const [near, far] of treads.slice(0, -1).map((one, at) => [one, treads[at + 1]])) {
+      expect(far?.light).toBeLessThan(near?.light ?? 0);
+      expect(far?.wide).toBeLessThanOrEqual(near?.wide ?? 0);
+    }
+    // The floor's near rim lies across its foot, lit: no frame stands round it as on a wall.
+    expect(light(middle, height - 4)).toBeGreaterThan(450);
+    expect(data[3]).toBe(0);
+  });
+});
+
+describe('the old woman’s sad face', () => {
+  it('is her own portrait with its smile turned down and a tear, nothing else changed', () => {
+    // Her portrait smiled while she showed why she was sad, as a judge saw.
+    const glad = pixelsOf('src/games/regnespil/drawn/crone-face.png');
+    const sad = pixelsOf('src/games/regnespil/drawn/crone-sad-face.png');
+    expect([sad.width, sad.height]).toEqual([glad.width, glad.height]);
+    const inkAt = (picture: typeof sad, x: number, y: number) =>
+      (picture.data[(y * picture.width + x) * 4] ?? 255) < 40;
+    // Changed only about her eyes and mouth.
+    for (let at = 0; at < sad.data.length; at += 4) {
+      const y = Math.floor(at / 4 / sad.width);
+      if (y >= 14 && y <= 25) continue;
+      expect(sad.data.subarray(at, at + 4)).toEqual(glad.data.subarray(at, at + 4));
+    }
+    // The mouth: its ends lower than its middle, where the glad one's were higher.
+    const mouth = (picture: typeof sad) =>
+      [23, 24, 25, 26].flatMap((y) =>
+        [11, 12, 13, 14, 15, 16, 17, 18].filter((x) => inkAt(picture, x, y)).map((x) => ({ x, y })),
+      );
+    const ends = (picture: typeof sad) => {
+      const ink = mouth(picture);
+      const left = Math.min(...ink.map(({ x }) => x));
+      const right = Math.max(...ink.map(({ x }) => x));
+      const middle = ink.filter(({ x }) => x > left && x < right).map(({ y }) => y);
+      const corners = ink.filter(({ x }) => x === left || x === right).map(({ y }) => y);
+      return Math.min(...corners) - Math.max(...middle);
     };
-    expect(wood(4)).toBeGreaterThan(wood(width - 4));
-    expect(wood(width - 4)).toBeGreaterThan(0);
+    expect(ends(glad)).toBeLessThan(0);
+    expect(ends(sad)).toBeGreaterThan(0);
   });
 });
