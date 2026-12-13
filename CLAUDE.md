@@ -1337,9 +1337,9 @@ game builds on them, and everything must stay smooth on a phone.
     where the blow bounces off; the mending amulet the flag of a fight won beside the chooser's
     hero with a heart more over them; the red crystal the chooser's hero with a heart and "+2",
     as one heart, an arrow and three was a sum to add up; the green the cross monster, and the copper dog standing between the star
-    of the blow and the hero; the purple crystal the boss ahead (`FoeShown`: a story dog
-    standing, as its face alone could not be told from the others', any other its face), and
-    its ward large as the fight draws it at the moment a piece of it breaks, never a before and
+    of the blow and the hero; the purple crystal the ward of the boss ahead alone, as a judge
+    could not tie a monster beside it to its ward, large as the fight draws it, the story's
+    whole height, at the moment a piece of it breaks, never a before and
     after that looked the same, a number or pieces as bars: the dome cracked with the white star
     on its crack, the stick flying free of the mill wheel, drawn twice as large and tipped, with
     the star where it broke out (`stickShown`), a lantern lit (`lessened` in `wards.ts`, one
@@ -1347,7 +1347,10 @@ game builds on them, and everything must stay smooth on a phone.
     `journey.ts`;
     `Shows.tsx`, which the rule book's cards use too), every figure, heart and ward in a story
     at least 48 px (`--pixel-story`, `storyScale`), beside the picture, as large as a row
-    allows, and under both its name and what it does in words for the grown-ups, one run of
+    allows, and where the chooser is tall (a size container, `choose`), as on a tall phone
+    where three rows left half the screen empty, the row's picture and every figure a whole
+    time larger, from 600 px twice (`--story-scale`, `--picture-side-3` to `-5`, `storyLength`,
+    `storyScales`), never in a compact chooser, and under both its name and what it does in words for the grown-ups, one run of
     text across the row, so a long row of pictures never squeezes them; each row with the bevel of the pack's chunky buttons, and until one is picked their
     pictures hop in turn (`--duration-invite`), as whatever can be tapped shows itself; the
     first time a child meets a chest or a rock, the hand that pointed at it, its fingertip at the
@@ -1486,14 +1489,15 @@ game builds on them, and everything must stay smooth on a phone.
     what stands at every other step; tapped, with a sound, the heroes walk there, and where a
     monster waits they meet it first (`motionTokens.meet`, `Meeting` and `meetingCamera` in
     `map.ts`), so its fight never just cuts in: the heroes stand to meet it as they will fight
-    it (`meetingAt`), as a team in a line, as a judge found four in a band read as a crowd: the
-    leader nearest it across clear ground (`meetingGap`), standing on the fight's
-    ring of whose turn it is (`turnRing`), as they fight first, the others each a row lower and
-    a step further back (`lineAt`, `meetingLine`), all facing the monster together, each pet
-    behind its own hero and the dog behind the leader, the line's middle at the monster's, held
-    on the map, so no figure covers another and none is cut at
-    the map's edge (`map.test.ts` draws every meeting of one to four players with pets and
-    checks it); the monster met grows to the size its fight draws it, so the mouse on the map
+    it (`meetingAt`), as the fight stands them, as a judge found four in a band read as a crowd
+    and four a row lower each as a column: the leader nearest it across clear ground
+    (`meetingGap`), their feet on its ground, standing on the fight's ring of whose turn it is
+    (`turnRing`), as they fight first, their pet at their heels and the dog over their shoulder;
+    the others side by side in one row across in front of them, lower on the map, each with
+    their pet at their feet (`meetingTeam`, `teamAt`), all facing the monster together, the row
+    moved in where it would reach past the map's edge, so no figure covers another or the ring
+    and each is seen whole (`map.test.ts` draws every meeting of one to four players with pets
+    and checks it frame by frame); the monster met grows to the size its fight draws it, so the mouse on the map
     is the mouse in the fight (`grows` on a figure, `tokenOf` with `met`), its cross sign as
     high over it as it hops and a pixel more (`signAt`, `hopRoom`), so the sign never sits on
     its head, where a small one read as a face under a frown; the camera closes in, at most
@@ -1507,11 +1511,11 @@ game builds on them, and everything must stay smooth on a phone.
     figure or thing in the scene, `meetingSpots`), never left see-through over the heroes, the
     pin fading;
     it hops up cross with an angry sign held close over its head, rising and falling with it as
-    it hops (`signOverHead`, `signHops` on a figure), never floating apart, the crystal in its
-    balloon gone while it shows (`data-met`), so a monster shows one sign at a time, the crystal
-    it leaves then lying at its feet, on the side away from the heroes, glinting
-    (`crystalLyingAt`, `.rs-map-crystal-lying`), so it stays in sight all through the meeting,
-    and its voice, and the heroes turn to it and brace,
+    it hops (`signOverHead`, `signHops` on a figure), never floating apart, the crystal it
+    carries staying in its balloon beside its head (`data-met`, kept in the meeting's box), so the
+    crystal is one picture with one meaning everywhere, as in its fight, never also lying on the
+    ground, which a judge read as a second thing; what stands where the leader's ring lies fades
+    too, as a sunflower under it did; and its voice, and the heroes turn to it and brace,
     the whole team, heroes, pets and the dog, with one hop together, one "!" for the whole
     party, over the leader; the team's plate and the bag of money fade with the pin, so no plate lies over them
     (`data-meeting`); then all of it once
@@ -1921,8 +1925,9 @@ game builds on them, and everything must stay smooth on a phone.
   open mouth; at the end
   every player's hero stands in the tunnel beside the jar, facing us, drawn twice their size as
   the jar is (`partySize`), as at their size they were small heads beside it: the first two
-  side by side in front, the others a step behind and a little over, each face seen, the dog in
-  front at their feet (`partyAt`); it holds fifty (`jarHolds`,
+  side by side in front, the others behind them a whole head higher, so every hero is seen
+  whole, never a heap, the dog sitting between the front two, or beside one alone (`partyAt`,
+  `partyRows`, `dogBeside`); it holds fifty (`jarHolds`,
   `jarsOf`), and the jars filled before stand small, stacked at the tunnel's right edge beyond
   the party, three drawn and the rest counted ("+2") (`shelfArt`); in the panel, for more than
   one, "Sammen" with what they caught together heads the lines, never a plate over the scene,
