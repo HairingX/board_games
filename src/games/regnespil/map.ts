@@ -270,61 +270,121 @@ export function bodyOf(step: FoeStep, met = false): Box {
 export const heroesAt = (step: { x: number; y: number }) => ({ x: step.x - 14, y: step.y + 6 });
 
 /**
- * How the party stands, from the leading hero, in pixels: in single file, each hero behind the
- * one before, a row lower (`down` 1) or, where the map's foot leaves no room, a row higher
- * (`down` -1) and a little further away (`away`, -1 to the left or 1 to the right); each pet
- * beside its own hero on the side away from the front, its feet on their ground, so it is never
- * drawn over a hero as if carried; and the friend dog last, at the file's end. Going up, the one
- * behind the leader stands clear of the "!" and the pin over the leader's head. So four heroes,
- * their pets and the dog stand in a line a child can count, each seen whole, never a heap.
+ * How the party stands, from the leading hero, in pixels: as a little band behind them, an
+ * arrowhead with the leader at its point, so it reads as a party following its leader, never a
+ * column: the second hero a step behind the leader and a row lower, the third a step behind and
+ * a row higher, clear of the "!" over the leader's head, the fourth two steps behind, between
+ * them, and the friend dog with them at the back, never alone at an end (`band.below`); further
+ * away (`away`, -1 to the left or 1 to the right). Where the map's foot leaves no room below,
+ * the band behind the leader goes up instead (`above`), and beside a boss too wide for the band
+ * to stand a second step behind, everyone stands one step behind (`narrow`). Each pet at its own
+ * hero's feet, in front of them, never on them. So four heroes, their pets and the dog stand
+ * together, each seen whole, never a heap.
  */
 export function partyFile(
   heroes: number,
   pets: readonly (Pet | undefined)[] = [],
   away: -1 | 1 = -1,
-  down: -1 | 1 = 1,
+  shape: BandShape = 'below',
 ): {
   heroes: readonly { x: number; y: number }[];
   pets: readonly { pet: Pet; x: number; y: number }[];
   dog: { x: number; y: number };
 } {
-  const spot = (index: number) =>
-    index === 0
-      ? { x: 0, y: 0 }
-      : {
-          x: away * index * file.shift,
-          y: down > 0 ? index * file.row : -(index * file.row + file.clear),
-        };
-  const line = Array.from({ length: heroes }, (_, index) => spot(index));
-  const end = spot(heroes);
+  const places = band[shape];
+  const spot = ([back, row]: readonly [number, number]) => ({
+    x: away < 0 ? 0 - back : back,
+    y: row * band.row,
+  });
+  const line = places.heroes.slice(0, heroes).map(spot);
+  const dog = spot(places.dog[heroes - 1] as readonly [number, number]);
   return {
     heroes: line,
     pets: line.flatMap((hero, index) => {
       const pet = pets[index];
       if (pet === undefined) return [];
-      const x = away < 0 ? hero.x - petWidth(pet) + file.tuck : hero.x + tile - file.tuck;
-      return [{ pet, x, y: hero.y + file.drop }];
+      return [{ pet, x: hero.x + Math.floor((tile - petWidth(pet)) / 2), y: hero.y + band.feet }];
     }),
-    dog: { x: end.x + Math.floor((tile - dogs.copper.big.width) / 2), y: end.y },
+    dog: { x: dog.x + Math.floor((tile - dogs.copper.big.width) / 2), y: dog.y },
   };
 }
 
-/**
- * The file the party stands in, in pixels: how much further away each hero behind stands, and
- * how much lower (or higher); how far a pet's side reaches in over its hero's, no more than the
- * clear margin round the pack's figures; how much lower its feet are, so it stands in front;
- * and, going up, how much more room the one behind the leader leaves for the leader's sign.
- */
-const file = {
-  shift: 3,
-  row: 20,
-  tuck: 2,
-  drop: 1,
-  clear: 13,
-} as const;
+/** The shapes a band stands in: going down from the leader, going up, or one step behind. */
+export type BandShape = 'below' | 'above' | 'narrow';
 
-/** How far a file of `count` reaches down from its leader's place, the dog at its end. */
-const fileDepth = (count: number): number => count * file.row + tile;
+/**
+ * The band the party stands in, in pixels: each hero's place and the dog's for each size of
+ * party and each shape, as how far behind the leader it is and how many rows lower; how far a
+ * row is, so one hopping never reaches the pet of the one above; and how far below its hero's
+ * place a pet's is, its feet just under theirs, so it stands in front of them.
+ */
+const band: Record<BandShape, BandPlaces> & { row: number; feet: number } = {
+  below: {
+    heroes: [
+      [0, 0],
+      [19, 1],
+      [19, -1],
+      [38, 0],
+    ],
+    dog: [
+      [21, 1],
+      [21, -1],
+      [40, 0],
+      [40, 2],
+    ],
+  },
+  above: {
+    heroes: [
+      [0, 0],
+      [19, -1],
+      [19, -3],
+      [38, -2],
+    ],
+    dog: [
+      [21, 0],
+      [40, 0],
+      [40, 0],
+      [40, 0],
+    ],
+  },
+  narrow: {
+    heroes: [
+      [0, 0],
+      [19, 1],
+      [19, -1],
+      [19, 3],
+    ],
+    dog: [
+      [21, 1],
+      [0, 2],
+      [0, 2],
+      [0, 2],
+    ],
+  },
+  row: 20,
+  feet: 19,
+};
+
+/** Where a band's heroes stand and where its dog does, for each size of party. */
+interface BandPlaces {
+  heroes: readonly (readonly [number, number])[];
+  dog: readonly (readonly [number, number])[];
+}
+
+/** How far a band of `count` reaches down from its leader's place, its pets at their feet. */
+function bandDepth(count: number, shape: BandShape): number {
+  const band = partyFile(
+    count,
+    Array.from({ length: count }, () => tallest),
+    -1,
+    shape,
+  );
+  return Math.max(
+    ...band.heroes.map((one) => one.y + tile),
+    ...band.pets.map((one) => one.y + tile),
+    band.dog.y + dogs.copper.big.height,
+  );
+}
 
 /** How fast the heroes walk the road, in pixels a second, and the shortest walk, in seconds. */
 export const walking = { speed: 45, least: 0.6 } as const;
@@ -648,15 +708,30 @@ export interface Formation {
  * unless the map's edge leaves it no room there.
  */
 function bandAway(x: number, count: number): -1 | 1 {
-  return x - bandReach(count) >= 0 ? -1 : 1;
+  return x - bandReach(count, 'below') >= 0 ? -1 : 1;
 }
 
 /** The most heroes a band holds: as many as play at most (`players.max` in `games.tsx`). */
 export const bandMost = 4;
 
-/** How far the band reaches past its leader's side, in pixels, the pets at heel and the dog. */
-const bandReach = (count: number): number =>
-  (count - 1) * file.shift + Math.max(...allPets.map(petWidth)) - file.tuck;
+/** How far the band reaches past its leader's side, in pixels, the widest pets at heel and the dog. */
+function bandReach(count: number, shape: BandShape): number {
+  const widely = partyFile(
+    count,
+    Array.from({ length: count }, () => widest),
+    -1,
+    shape,
+  );
+  return -Math.min(
+    ...widely.heroes.map((one) => one.x),
+    ...widely.pets.map((one) => one.x),
+    widely.dog.x,
+  );
+}
+
+/** The widest pet and the tallest, so a band has room for any. */
+const widest = allPets.reduce((most, pet) => (petWidth(pet) > petWidth(most) ? pet : most));
+const tallest = allPets.reduce((most, pet) => (petHeight(pet) > petHeight(most) ? pet : most));
 
 /** The band as it stands, its leader at `lead`, reaching `away`. */
 function bandAt(
@@ -664,11 +739,12 @@ function bandAt(
   count: number,
   pets: readonly (Pet | undefined)[],
   away: -1 | 1,
+  narrow = false,
 ): Pick<Formation, 'heroes' | 'pets' | 'dog'> {
-  // Down from the leader, unless the map's foot leaves the file no room there.
-  const down = lead.y + fileDepth(count) <= mapRows * tile ? 1 : -1;
-  const line = partyFile(count, pets, away, down);
-  // The heroes with a pet along, in order, as the file has their pets.
+  // Down from the leader, unless the map's foot leaves the band no room there.
+  const below = lead.y + bandDepth(count, 'below') <= mapRows * tile;
+  const line = partyFile(count, pets, away, narrow ? 'narrow' : below ? 'below' : 'above');
+  // The heroes with a pet along, in order, as the band has their pets.
   const owners = pets.slice(0, count).flatMap((pet, index) => (pet === undefined ? [] : [index]));
   return {
     heroes: line.heroes.map((spot) => ({ x: lead.x + spot.x, y: lead.y + spot.y })),
@@ -682,9 +758,18 @@ function bandAt(
   };
 }
 
+/**
+ * Where the leader stands, raised from where they would where the map's foot leaves even the band
+ * going up no room for the pet at their feet, as at a chapter's first step.
+ */
+const onMap = (lead: { x: number; y: number }, count: number): { x: number; y: number } => ({
+  x: lead.x,
+  y: Math.min(lead.y, mapRows * tile - bandDepth(count, 'above')),
+});
+
 /** How the party stands at a step: as a band beside it, the leader where its heroes stand. */
 function standingAt(step: Step, count: number, pets: readonly (Pet | undefined)[]): Formation {
-  const lead = heroesAt(step);
+  const lead = onMap(heroesAt(step), count);
   return { lead, ...bandAt(lead, count, pets, bandAway(lead.x, count)), facing: 'right' };
 }
 
@@ -702,16 +787,22 @@ const meetingDrop = 8;
  * then its right, where there is more. The same side whoever plays, so the monster waits on the
  * map turned the way it is met.
  */
-function meetingSide(step: FoeStep): { side: 'left' | 'right'; gap: number } {
+function meetingSide(step: FoeStep): { side: 'left' | 'right'; gap: number; narrow: boolean } {
   const body = bodyOf(step, true);
-  const needs = tile + bandReach(bandMost);
-  const leftRoom = body.x - needs;
-  const rightRoom = 10 * tile - (body.x + body.width) - needs;
+  const roomFor = (shape: BandShape) => {
+    const needs = tile + bandReach(bandMost, shape);
+    return { left: body.x - needs, right: 10 * tile - (body.x + body.width) - needs };
+  };
+  const wide = roomFor('below');
+  // Beside a boss too wide for the band, it stands one step behind the leader.
+  const narrow = Math.max(wide.left, wide.right) < meetingGap.least;
+  const { left: leftRoom, right: rightRoom } = narrow ? roomFor('narrow') : wide;
   const left = leftRoom >= meetingGap.least || leftRoom >= rightRoom;
   const room = left ? leftRoom : rightRoom;
   return {
     side: left ? 'left' : 'right',
     gap: Math.max(meetingGap.least, Math.min(meetingGap.most, room)),
+    narrow,
   };
 }
 
@@ -729,13 +820,17 @@ export function meetingAt(
   pets: readonly (Pet | undefined)[] = [],
 ): Formation {
   const body = bodyOf(step, true);
-  const { side, gap } = meetingSide(step);
+  const { side, gap, narrow } = meetingSide(step);
   const left = side === 'left';
-  const lead = {
-    x: left ? body.x - gap - tile : body.x + body.width + gap,
-    y: step.y + meetingDrop,
+  const lead = onMap(
+    { x: left ? body.x - gap - tile : body.x + body.width + gap, y: step.y + meetingDrop },
+    count,
+  );
+  return {
+    lead,
+    ...bandAt(lead, count, pets, left ? -1 : 1, narrow),
+    facing: left ? 'right' : 'left',
   };
-  return { lead, ...bandAt(lead, count, pets, left ? -1 : 1), facing: left ? 'right' : 'left' };
 }
 
 /** Where the party walks to at a step: to meet its monster, or to stand there. */

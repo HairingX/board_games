@@ -7,6 +7,7 @@ import { chapters } from './chapters';
 import { image, sections, type Reach } from './rules';
 import { clearingSheets } from './clearing';
 import { weaponPictures } from './art';
+import { rewards } from './battle';
 
 const everywhere: Reach = { chapter: chapters.length, dog: true };
 const ida: Reader = { name: 'Ida', face: 'ida.png', on: false };
@@ -172,19 +173,29 @@ describe('the rule book', () => {
       clearingSheets.giantSlime,
     );
     expect(coins.querySelector('.rs-art-bag')).toHaveAttribute('src', clearingSheets.bag);
+    // Each with how many, as the shop writes a price beside its coin: never a lone orange ball.
+    expect(
+      Array.from(coins.querySelectorAll('.rs-art-count'), (count) => count.textContent),
+    ).toEqual([String(rewards.monster), String(rewards.last)]);
     fireEvent.click(within(book).getByRole('tab', { name: 'Kortet' }));
-    // The map's tab: the leader's pin on the road, upright, never a bar with a tip (a battery).
+    // The map's tab: the leader standing under the pin with their face, as the map shows where
+    // the heroes are, never a green box.
     const tab = within(book).getByRole('tab', { name: 'Kortet' });
     expect(
-      tab.querySelector('.rs-art-map-tab > .rs-art-pin + .rs-art-pin-tail + .rs-art-dots'),
+      tab.querySelector('.rs-art-mark > .rs-art-leader > .rs-art-pin + .rs-art-figure'),
     ).not.toBeNull();
     expect(tab.querySelector('.rs-art-arrow')).toBeNull();
-    // A piece of the map: the pin, the white dots, and the gold marker over the monster.
+    // A piece of the map, on the map's own ground: the leader under the pin, the white dots,
+    // and the gold marker over the monster standing at the road's end, whole as the map draws it.
     const road = card('Vælg en vej');
     expect(
-      road.querySelector('.rs-art-map > .rs-art-pin + .rs-art-dots + .rs-art-end > .rs-art-arrow'),
+      road.querySelector(
+        '.rs-art-map > .rs-art-leader + .rs-art-dots + .rs-art-end > .rs-art-arrow',
+      ),
     ).not.toBeNull();
-    expect(road.querySelector('.rs-art-end > .rs-art-face')).not.toBeNull();
+    expect(
+      road.querySelector<HTMLElement>('.rs-art-end > .rs-art-figure')?.style.backgroundImage,
+    ).toContain(clearingSheets.slime);
     fireEvent.click(within(book).getByRole('tab', { name: 'Skatte' }));
     // Turns: the players numbered, the first now, never one face turning into another.
     const turns = card('I skiftes');
@@ -230,6 +241,11 @@ describe('the rule book', () => {
     // In the first chapter, the rock alone, locked: never the four gems, one of them yellow.
     const later = screen.getByRole('heading', { name: 'Krystaller', level: 3 }).closest('li');
     expect(later?.querySelector('[data-icon="lock"]')).not.toBeNull();
+    // The lock in paper on a dark plate, never a black blob on the card's paper.
+    const css = readFileSync('src/games/regnespil/regnespil.css', 'utf8');
+    expect(/\.rs-card-art \.rs-icon\[data-icon='lock'\] \{[^}]*\}/.exec(css)?.[0]).toContain(
+      'background: var(--pixel-ink);',
+    );
     expect(later?.querySelectorAll('img')).toHaveLength(1);
     unmount();
     // Met, each crystal's card shows what it does as its row at the rock does: the dog in front

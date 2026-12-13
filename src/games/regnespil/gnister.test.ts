@@ -85,10 +85,14 @@ describe('the spark tunnel’s rules', () => {
   });
 
   it('never brings a sum with the fuse’s flame already at the rocket’s foot', () => {
+    // Time for a sum at the tunnel's level, never the few seconds a child sees a sum taken
+    // away in before they could answer it.
+    expect(leastToAnswer).toBeGreaterThanOrEqual(8);
     // The flame, twice its size, stands on what has burnt, reaching 3 pixels over the cord's end;
-    // with the least fuse left for a sum, it still stands clear of the rocket.
+    // with the least fuse left for a sum, it stands well clear of the rocket, half a tile of cord
+    // between them at least.
     const end = fuse.to - ((fuse.to - fuse.from) * leastToAnswer) / fuseSeconds;
-    expect(end + 3).toBeLessThan(rocketAt.x);
+    expect(rocketAt.x - (end + 3)).toBeGreaterThanOrEqual(8);
   });
 
   it('burns a stretch of the fuse at once for a wrong answer, by difficulty', () => {

@@ -1,7 +1,6 @@
 import { chute } from '../deep';
 import { goldEpilogue, goldPrologue, slidBack } from '../film';
 import tinderbox from '../drawn/tinderbox-dim.png';
-import croneFace from '../drawn/crone-face.png';
 import { music } from '../sounds';
 import type { Chapter } from './chapter';
 
@@ -44,7 +43,6 @@ export const goldChapter: Chapter = {
       { x: 5, y: 7, width: 6, height: 3 },
     ],
     zoom: 5,
-    wantedBy: croneFace,
   },
   steps: {
     trappe: { kind: 'fight', foe: 'mouse', toughness: 1, x: 72, y: 388, next: ['søjler'] },

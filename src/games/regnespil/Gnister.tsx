@@ -650,8 +650,11 @@ export function Gnister({
             })}
           </span>
           {players.length > 1 && (
-            // At the top of the tunnel, over the party, clear of the jar's mouth.
-            <p className="rs-jar-together" style={{ top: px(4), right: px(2) }}>
+            // At the top of the tunnel, over the party, beside the jar and never over its lip.
+            <p
+              className="rs-jar-together"
+              style={{ top: px(4), left: px(shelfArt.x), right: px(2) }}
+            >
               <Star />
               {s.together(sum)}
             </p>

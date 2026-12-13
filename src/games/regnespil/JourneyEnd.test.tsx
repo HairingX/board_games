@@ -115,9 +115,16 @@ describe('JourneyEnd', () => {
     } as const;
     const { rerender } = render(<JourneyEnd {...props} />);
     expect(screen.getByRole('heading', { name: 'Tag én skat med videre' })).toBeInTheDocument();
-    // Told in pictures: an empty slot, an arrow, and the silver dog waiting in the next chapter,
-    // about as large as a choice's picture; the one picked stands in the slot, and flies into it.
+    // Told in pictures: the copper dog won, with a heart, a slot on the arrow, and the silver
+    // dog waiting in the next chapter, unlocked, as it is where they are going; the one picked
+    // stands in the slot, and rides the arrow there.
     const into = document.querySelector('.rs-choose-into');
+    expect(into?.querySelector('.rs-end-friend')).toHaveAttribute(
+      'src',
+      monsters.copperDog.face.calm,
+    );
+    expect(into?.querySelector('.rs-end-heart')).toBeInTheDocument();
+    expect(into?.querySelector('[data-icon="lock"]')).toBeNull();
     expect(into?.querySelector('.rs-choose-slot img')).toBeNull();
     expect(into?.querySelector('[data-icon="to"]')).toBeInTheDocument();
     expect(into?.querySelector<HTMLElement>('.rs-end-next-dog')?.style.zoom).toBe(
@@ -144,13 +151,19 @@ describe('JourneyEnd', () => {
     expect(onHome).toHaveBeenCalledWith('guardCharm');
     rerender(<JourneyEnd {...props} home="guardCharm" />);
     expect(screen.getByRole('heading', { name: 'Med i næste kapitel' })).toBeInTheDocument();
-    // On the end, it lies at the corner of the next chapter's picture, flown in from the dog.
-    expect(
-      screen
-        .getByRole('img', { name: /sølvhunden/ })
-        .closest('figure')
-        ?.querySelector('.rs-end-carried'),
-    ).toHaveAttribute('src', treasurePictures.guardCharm);
+    // On the end, it rides the arrow from the dog won to what waits next, never drawn on the
+    // next dog, where it read as the dog holding it.
+    const next = screen.getByRole('img', { name: /sølvhunden/ }).closest('figure');
+    expect(next?.querySelector('.rs-end-carried')).toBeNull();
+    const carrier = document.querySelector('.rs-end-scene .rs-end-carrier');
+    expect(carrier?.querySelector('.rs-end-carried')).toHaveAttribute(
+      'src',
+      treasurePictures.guardCharm,
+    );
+    expect(carrier?.querySelector('[data-icon="to"]')).toBeInTheDocument();
+    // In the chooser's head too, the dog won, the treasure picked, the arrow and the next dog,
+    // never a dashed box beside a locked picture.
+    expect(document.querySelector('.rs-end-carrier + figure')).toBe(next);
     // On the end, the rule book opens again, never left greyed.
     expect(screen.getByRole('button', { name: 'Sådan spiller I' })).toBeEnabled();
     expect(screen.getByText('Skjoldamuletten')).toBeInTheDocument();
@@ -220,12 +233,8 @@ describe('JourneyEnd', () => {
     // Its picture is drawn dimmed already, as the films show it, so it is never darkened again
     // to a blot (a black cat, where the silver dog waits).
     expect(css).not.toMatch(/\.rs-end-next-dog \{[^}]*filter/);
-    // The old woman's face at its top corner, as her dialog box shows her, so it reads as the
-    // box she asked for, never a burning chest.
-    expect(next?.querySelector('.rs-end-wanted')).toHaveAttribute(
-      'src',
-      expect.stringContaining('crone-face'),
-    );
+    // Nothing over its corner but the lock: never a small face that read as a pink blob.
+    expect(next?.querySelector('img:not(.rs-end-next-dog):not(.rs-end-next-lit)')).toBeNull();
     // The lock large enough to be seen and half off its corner, so the tinderbox is never
     // hidden under it.
     expect(/\.rs-end-lock \{[^}]*\}/.exec(css)?.[0]).toContain('--pixel-icon-cell: 5px');

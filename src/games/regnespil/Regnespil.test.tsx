@@ -607,7 +607,9 @@ describe('Regnespil', () => {
       await screen.findByRole('img', { name: `${mille.name} vælger` }, { timeout: 4000 }),
     ).toBeInTheDocument();
     expect(
-      screen.getByRole('button', { name: /Kraftringen/ }).querySelector('.rs-choice-shows img'),
+      screen
+        .getByRole('button', { name: /Kraftringen/ })
+        .querySelector('.rs-choice-shows .rs-shows-weapon'),
     ).toHaveAttribute('src', expect.stringContaining('counter-spear'));
   });
 

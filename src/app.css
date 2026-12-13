@@ -253,6 +253,8 @@
    */
   --duration-hand-wait: 3000ms;
   --duration-hand-sweep: 3600ms;
+  /* How long the hand stays on each row of a chooser, the first time, before the next. */
+  --duration-hand-row: 1400ms;
   --duration-hand-tap: 900ms;
   --duration-puff: 430ms;
   /* How long the dots of the right answer take to count up, after a wrong one. */
@@ -312,6 +314,8 @@
    */
   --pixel-more-fade: 28px;
   --pixel-more-room: 24px;
+  /* How far a page cut between whole lines fades, in the gap under the last line in sight. */
+  --pixel-cut-fade: 6px;
   --pixel-attack: #ef6b33;
   --pixel-attack-light: #ffa54f;
   --pixel-attack-dark: #9c4a2e;
@@ -385,6 +389,8 @@
    * so they lead the card.
    */
   --pixel-card-zoom: 2;
+  /* How tall a chooser's row tells what it does, as a story: a hero three times their size. */
+  --pixel-story: 48px;
   --pixel-card-band: rgb(19 27 27 / 10%);
   --pixel-switch: 24px;
   --pixel-said: 32px;

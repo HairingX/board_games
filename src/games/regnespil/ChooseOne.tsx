@@ -51,11 +51,12 @@ interface Props<Id extends string> {
   /** Shown small between the heading and the choices, as the crystal coming into a full belt. */
   lead?: ReactNode;
   /**
-   * Where the one taken goes, as a picture (the next chapter's, for the treasure taken home):
-   * under the heading, after an arrow, the one picked standing before the arrow and, once taken,
-   * flying into it, so it is told in pictures where it goes.
+   * Where the one taken goes, as a picture (the next chapter's, for the treasure taken home), and
+   * where it comes from (`intoFrom`, the dog won): under the heading, the one picked riding the
+   * arrow between them and, once taken, flying into it, so it is told in pictures where it goes.
    */
   into?: ReactNode;
+  intoFrom?: ReactNode;
   /**
    * What the choices came out of, beside the heading, as the chest opened or the rock cracked;
    * the part of it marked `data-from` is what stood where `risen` measured it, if not all of it.
@@ -67,7 +68,7 @@ interface Props<Id extends string> {
    * flies from where it hovered down into its row, all at once, the rows showing as they land.
    */
   risen?: Risen | undefined;
-  /** Whether a hand taps each row's picture in turn until one is picked, the first time. */
+  /** Whether a hand points at each row's picture in turn until one is picked, the first time. */
   hand?: boolean;
   sound?: SoundEngine;
 }
@@ -136,9 +137,9 @@ const middleOf = (box: Place) => ({ x: box.left + box.width / 2, y: box.top + bo
  * The one way the game offers "pick one of these" (the chest's treasures, the crystal rock and
  * the chapter's take-home): the chooser's face on top, beside it what the choices come out of,
  * if they do, each picture rising out of it and flying down into its row; the choices a column of
- * full-width rows (the picture with what it does as pictures under it, for a child, then its
- * name and one line for a grown-up, so a name never breaks), one picked and changeable, ringed
- * and ticked, and the big button that takes it.
+ * full-width rows (the picture with what it does as a tiny story beside it, for a child, then
+ * its name and one line under both for a grown-up, so a name never breaks), one picked and
+ * changeable, ringed and ticked, and the big button that takes it.
  */
 export function ChooseOne<Id extends string>({
   title,
@@ -151,6 +152,7 @@ export function ChooseOne<Id extends string>({
   compact = false,
   lead,
   into,
+  intoFrom,
   from,
   risen,
   hand = false,
@@ -245,10 +247,13 @@ export function ChooseOne<Id extends string>({
       {lead}
       {into !== undefined && (
         <div className="rs-choose-into" aria-hidden="true" data-taken={chosen !== undefined}>
-          <span className="rs-choose-slot">
-            {picked && <img key={picked.id} src={picked.picture} alt="" />}
+          {intoFrom}
+          <span className="rs-choose-carrier">
+            <span className="rs-choose-slot">
+              {picked && <img key={picked.id} src={picked.picture} alt="" />}
+            </span>
+            <PixelIcon icon="to" />
           </span>
-          <PixelIcon icon="to" />
           {into}
         </div>
       )}
@@ -259,6 +264,7 @@ export function ChooseOne<Id extends string>({
           className="rs-choices"
           data-more={more}
           data-picked={picked !== undefined}
+          data-rows={choices.length}
         >
           {choices.map((choice, index) => (
             <li
@@ -281,7 +287,7 @@ export function ChooseOne<Id extends string>({
                   void sound.effect(sounds.choose.url, sounds.choose.gain);
                 }}
               >
-                {/* The picture, and what it does as pictures, under its words: what a child reads. */}
+                {/* The picture, and what it does as a story beside it: what a child reads. */}
                 <span className="rs-choice-look">
                   <img
                     ref={(picture) => {
@@ -296,31 +302,23 @@ export function ChooseOne<Id extends string>({
                     {choice.shows}
                   </span>
                 </span>
-                <span className="rs-choice-name">{choice.name}</span>
-                <span className="rs-choice-line">{choice.line}</span>
+                {/* Its name and what it does in words, under both, for a grown-up. */}
+                <span className="rs-choice-words">
+                  <span className="rs-choice-name visually-hidden">{choice.name}</span>{' '}
+                  <span className="rs-choice-line">{choice.line}</span>
+                </span>
                 <PixelIcon icon="right" className="rs-choice-tick" />
               </button>
+              {/*
+               * The first time, until one is picked, a hand on each row's picture in turn, at its
+               * middle, so it shows where to tap, not which; still on the first, with motion
+               * reduced.
+               */}
+              {hand && picked === undefined && <Hand className="rs-choose-hand" />}
             </li>
           ))}
         </ul>
         {more && <PixelIcon icon="more" className="rs-more" />}
-        {/*
-         * The first time, until one is picked, a hand sweeping slowly up and down the rows'
-         * pictures, never resting on one, so it shows where to tap, not which; still at the
-         * first, with motion reduced.
-         */}
-        {hand && picked === undefined && (
-          <span
-            className="rs-choose-hand-wait"
-            style={
-              {
-                '--picture-side': `${String(wholeSide((choices[0] as Choice<Id>).size))}px`,
-              } as CSSProperties
-            }
-          >
-            <Hand className="rs-choose-hand" />
-          </span>
-        )}
       </div>
       {/*
        * Each picture flying from where it hovered over what they came out of down into its row,
