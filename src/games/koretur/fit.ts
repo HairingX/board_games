@@ -115,10 +115,10 @@ const measured = [
   ['Pixel 8, 412 × 915, installed', 'tall', 336, 261, 269, 305, 316, 320, 355],
   ['iPhone 16 Plus, 430 × 932, installed', 'tall', 354, 241, 287, 285, 334, 300, 335],
   ['iPhone 16 Pro Max, 440 × 956, installed', 'tall', 364, 262, 297, 306, 344, 324, 356],
-  ['Galaxy S24, 360 × 780, in the browser', 'low', 286, 148, 227, 188, 266, 211, 214],
-  ['iPhone 13, 390 × 844, in the browser', 'low', 316, 144, 257, 184, 296, 207, 210],
-  ['iPhone 15, 393 × 852, in the browser', 'low', 319, 139, 260, 179, 299, 202, 205],
-  ['iPhone 16 Pro, 402 × 874, in the browser', 'low', 328, 161, 269, 201, 308, 224, 227],
+  ['Galaxy S24, 360 × 780, in the browser', 'low', 286, 148, 227, 188, 266, 195, 214],
+  ['iPhone 13, 390 × 844, in the browser', 'low', 316, 144, 257, 184, 296, 191, 210],
+  ['iPhone 15, 393 × 852, in the browser', 'low', 319, 139, 260, 179, 299, 186, 205],
+  ['iPhone 16 Pro, 402 × 874, in the browser', 'low', 328, 161, 269, 201, 308, 208, 227],
   [
     'Galaxy S24+ and S24 Ultra, 384 × 832, in the browser',
     'low',
@@ -166,7 +166,7 @@ export interface Card {
  * card, which scrolled under its faces on the smaller, is held to them.
  */
 const kept = [
-  ['iPhone SE, 375 × 667, installed', 'low', 301, 127, 242, 167, 281, 190, 193],
+  ['iPhone SE, 375 × 667, installed', 'low', 301, 127, 242, 167, 281, 174, 193],
   ['iPhone X and XS, 375 × 812, installed', 'low', 301, 176, 242, 216, 281, 209, 242],
 ] as const;
 

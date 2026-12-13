@@ -24,7 +24,7 @@ describe('TitleCard', () => {
     expect(document.querySelector('.rs-title')).toHaveTextContent('Kapitel 2Sølvhunden');
     // The films' one tinderbox, its box with its flame, drawn three times its size, large enough to read as a box.
     const tinderbox = document.querySelector<HTMLElement>('.rs-title-tinderbox');
-    expect(tinderbox?.style.backgroundImage).toContain(filmSheets.tinderbox);
+    expect(tinderbox?.style.backgroundImage).toContain(filmSheets.tinderboxFlame);
     expect(tinderbox?.style.width).toBe('calc(var(--px) * 48)');
     expect(document.querySelector('.rs-title-flame')).toBeNull();
     expect(pips()).toEqual(['lit', 'now', ...Array<string>(storyChapters - 2).fill('dark')]);

@@ -427,7 +427,7 @@
    */
   --scene-evening: #fbe0c4;
   --scene-night: #a7abc6;
-  --scene-midnight: #6f7598;
+  --scene-midnight: #4e5479;
 
   font-family: var(--font-body);
   font-optical-sizing: auto;
@@ -545,6 +545,11 @@ a {
   height: 1px;
   overflow: hidden;
   clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* A name kept whole on its line, never broken at its own hyphen (`WithName`). */
+.name-whole {
   white-space: nowrap;
 }
 

@@ -217,6 +217,11 @@
   .turn-wide-inner:has(.turn-wide-who) .turn-wide-words {
     font-size: 20px;
   }
+
+  /* And the line under at the least size, so "Sofie-Maries tur" keeps one line, the name whole. */
+  .turn-wide-inner:has(.turn-wide-who) .turn-wide-two small {
+    font-size: var(--text-least);
+  }
 }
 
 /* The line under: one line, or two for a long answer, never cut mid-line. */

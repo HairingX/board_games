@@ -51,6 +51,8 @@ describe('WhoIsPlaying', () => {
     expect(screen.getByRole('heading', { name: 'Velkommen til Småspil' })).toBeInTheDocument();
     expect(screen.queryByRole('radiogroup', { name: 'Voksen eller barn' })).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Gem' })).toBeDisabled();
+    // The form scrolls under the start screen's hand; its button stays at the foot.
+    expect(screen.getByRole('button', { name: 'Gem' }).parentElement).toHaveClass('play-start');
     fireEvent.change(screen.getByLabelText('Navn'), { target: { value: '  Far ' } });
     click('Gem');
 
@@ -90,6 +92,14 @@ describe('WhoIsPlaying', () => {
     await seedFamily({ profiles: [far, ...children] });
     await open();
     expect(document.querySelector('.family-grid')).toHaveAttribute('data-crowded', 'true');
+  });
+
+  it('breaks a long name once in its middle, and says it whole to screen readers', async () => {
+    // "Alexander" broke where the browser's hyphenation chose, or anywhere, in a narrow tile.
+    await seedFamily({ profiles: [far, { ...mille, id: 'alexander', name: 'Alexander' }] });
+    await open();
+    const tile = screen.getByRole('button', { name: 'Alexander' });
+    expect(tile.querySelector('.family-pick-name')).toHaveTextContent('Alex\u00adander');
   });
 
   it('asks for the code before a grown-up when the lock is on, but lets children in', async () => {

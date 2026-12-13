@@ -13,10 +13,15 @@ interface Props {
   chooseRole: boolean;
   onSave: (values: ProfileValues) => void;
   onCancel?: () => void;
+  /**
+   * Whether the buttons stay at the foot of the screen while the form scrolls under them, as on
+   * the first screen, where the first grown-up is made under the start screen's hand of cards.
+   */
+  pinned?: boolean;
 }
 
 /** A profile's name, whether it is a grown-up or a child, its colour and its picture. */
-export function ProfileForm({ start, chooseRole, onSave, onCancel }: Props) {
+export function ProfileForm({ start, chooseRole, onSave, onCancel, pinned = false }: Props) {
   const t = useMessages(familyText);
   const { cancel } = useMessages(common);
   const nameId = useId();
@@ -110,7 +115,7 @@ export function ProfileForm({ start, chooseRole, onSave, onCancel }: Props) {
         {t.bornNote}
       </p>
 
-      <div className="family-actions">
+      <div className={pinned ? 'family-actions play-start' : 'family-actions'}>
         {onCancel && (
           <button type="button" className="btn btn-ghost" onClick={onCancel}>
             {cancel}

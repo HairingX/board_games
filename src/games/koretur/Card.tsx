@@ -4,6 +4,7 @@ import { Avatar } from '../../family/Avatar';
 import type { Profile } from '../../family/family';
 import { useLocale, useMessages } from '../../i18n/I18n';
 import { Icon } from '../../ui/Icon';
+import { breakable } from '../../ui/Name';
 import { motionTokens } from '../../ui/motion';
 import { Stamp } from '../../ui/Stamp';
 import type { Card, Said } from './game';
@@ -390,7 +391,7 @@ export function SharedCard({
                 >
                   <Avatar profile={player} size="small" />
                   <span className="quiz-nearest-name" aria-hidden="true">
-                    {player.name}
+                    {breakable(player.name)}
                   </span>
                   {marked && (
                     <span className="quiz-topic-tick" aria-hidden="true">

@@ -68,15 +68,30 @@ body:has(.update-toast-room) .start[data-going='true'] {
   container-type: size;
 }
 
-/* Over a family of ten or more, the smallest hand and the question closer, so everyone fits. */
-.family:has(> .family-grid > li:nth-child(10)) .start-fan {
-  height: calc(var(--start-fan-room) * 0.5);
+/*
+ * "Hvem spiller?" under the hand: the phone's height too, the family under the question at the
+ * foot and the hand taking what they leave, from a hand of full-size cards over a small family
+ * down to a small hand over nine, so a family of nine or fewer is in view whole on every phone
+ * the app is made for, without a page to scroll; a larger family scrolls, as a list does.
+ */
+.family:has(> .family-grid):has(.start-fan) {
+  display: flex;
+  flex-direction: column;
+  min-height: var(--play-height);
+  padding-top: 0;
 }
 
-.family:has(> .family-grid > li:nth-child(10)) .family-question {
+/* The hand, the name and the words in the middle of the room the family leaves them. */
+.family:has(> .family-grid):has(.start-fan) .start-hero {
+  flex: 1 1 auto;
+  justify-content: center;
+}
+
+.family:has(> .family-grid):has(.start-fan) .family-question {
   margin-top: var(--space-4);
 }
 
+.family:has(> .family-grid) .start-fan,
 .start[data-going='true'] .start-fan {
   flex: 1 1 0;
   height: auto;

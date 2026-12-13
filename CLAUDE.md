@@ -224,12 +224,14 @@ game builds on them, and everything must stay smooth on a phone.
   itself, where a finger lands (`laneHeight`; the roll steps down to 64 px on a low play area
   to make room for it). A lane
   under 320 px wide marks a natural in its head by the star alone, so the group's name stays
-  whole. Advantage's two pills lie side by side beside a lane's dice, each a tile a finger's
-  room high with its arrow over its word (`pillWide`), the dice giving way to them, never the
-  pills to the dice (one above the other, they had shrunk to 22 px in a low tray); on the
+  whole, and a name too long for its head is set smaller, down to `--text-least`, never cut
+  ("Bevægelse langt navn" at 360 px; `useFitLine` in `src/ui/`). Advantage's two pills lie
+  side by side beside a lane's dice, each a tile a finger's room high with its arrow over its
+  word (`pillWide`), the dice giving way to them, never the pills to the dice (one above the other, they had shrunk to 22 px in a low tray); on the
   lowest play area, under 620 px (375 × 667 installed), the roll steps down to 56 px and the
   line of the total to 40 px, so four lanes lie whole. Its smallest words, a natural's and a group's
-  die's number on the setup, keep `--text-least`.
+  die's number on the setup, keep `--text-least`. A die's face is printed, drawn as one in its
+  own box (`Die.tsx`), so its number keeps a printed card's 10 px at least, not the app's 12.
   Each die wears its group's icon on its shoulder. Under the tray, one group's sum or word, or
   the groups' sum written out with their chips ("I alt [Skade] + [Ild] = 18").
 - Rolling again, as the owner decided for every game: a tap marks a die (lifted, a dashed ring,
@@ -305,7 +307,10 @@ game builds on them, and everything must stay smooth on a phone.
   (the tile beside the hand-over); a round's first cup has nothing to beat, so it is only handed over. Shaking unseen at
   once, without looking first, stays on the cup passed on, as the owner chose to keep it. While looking, the holder can cover the dice again ("Skjul") before laying
   the phone down; opened again, a shaken cup stands closed with "Kig" on the table. On a low
-  table the dice keep room under them for their name, and lie beside "Skjul", never under it.
+  table, under 361 px, the cup steps aside and the dice lie centred across it under "Skjul",
+  never under it, their name under them, at their size where it allows (96 px on a 360 × 780
+  phone installed); only a table too low for them to keep 72 px there, under 188 px, has them
+  beside "Skjul".
 - Lifted: the dice large on the baize, named, "Rystet af …", and, where a Meyer costs two, a
   quiet "Der blev sagt Meyer" check on the table (folded into a square in its corner only on a
   table under 270 px high, too low for the dice beside it, so the dice keep their size, the
@@ -356,8 +361,8 @@ game builds on them, and everything must stay smooth on a phone.
   full length. Every box keeps 44 px to the finger on each phone from 360 px wide: Yatzy steps
   to its low layout at a play area under 701 px, a little sooner than the other games, and
   with five or six under 665 px the strip and the dice's felt close up together to the 160 px
-  they had while a name kept one line. On the whole card, each name keeps two lines, three
-  where six share a narrow card. Up to
+  they had while a name kept one line. On the whole card, each name keeps two lines, even
+  where six share a narrow card ("Alex-/ander", never "Ale-/xan-/der"). Up to
   six players sit in one row of the strip, never
   Meyer's two; with motion reduced the hand-over still waits, as the wait is for a second tap.
   The whole card is a sheet over the game
@@ -497,7 +502,8 @@ game builds on them, and everything must stay smooth on a phone.
   from 360 px wide, installed and in the browser (`cards` in `fit.ts`, the card's rooms as the
   phones' safe areas and bars leave them), and the whole car's card on 375 × 667 and 375 × 812
   installed too (`kept`), where it once scrolled under its faces to mark, which close up on a
-  play area under 665 px, still 44 px to the finger, each name on two lines as in the strip,
+  play area under 665 px round their faces, which keep their 44 px there, each name on two lines
+  as in the strip,
   with the bundled fonts' advance widths
   (`widths.json`, made once from the font files; `fit.ts`, whose measures of the card are taken
   from the built app and must be measured again when the card's layout changes), and fails
@@ -1064,7 +1070,7 @@ game builds on them, and everything must stay smooth on a phone.
     and staged after a director's and a children's-media review, as the owner asked, then
     restaged (December 2026) after a review of every film found that no child could tell what
     the old woman wanted or why the heroes go on: evening light over the forest with faint rays
-    of sun; every
+    of sun, under all that stands, so no one is seen through them; every
     shot framed from the bounds of all it shows, as a fight's is (`framed` in `film.ts`), as
     close as the stage allows and never more than three times, with room over each head for a
     sign, so no hero, dog or old woman is cut at the frame's edge with one player or four
@@ -1078,7 +1084,10 @@ game builds on them, and everything must stay smooth on a phone.
     turns on that a child once took for another (the hollow tree, the roof hole, the mill wheel,
     the bat, the stick, the stairs, the wave, the fallen tree, the slab, the dogs, the
     tinderbox) is seen close once, filling a quarter of the frame (`keyObjects` in
-    `filmFrame.test.ts`). What a character means is shown in a dialog
+    `filmFrame.test.ts`); no frame at rest shows no one, an empty glade or a bare floor, unless
+    it is close on one of those things, as the hole the last has jumped into; and nothing
+    standing nearer the front, a rock or a bush, covers anyone's body, nor does a small thing, a
+    crystal or a stone, stand just behind anyone, where it reads as a hat (`clearBefore`). What a character means is shown in a dialog
     box in the dark under the stage, never over it, one height for the whole film so nothing
     moves as it comes and goes (`--pixel-dialog-height`), with the speaker's portrait and one
     picture, or two with an arrow, the box whole on the screen at least two and a half seconds
@@ -1270,7 +1279,9 @@ game builds on them, and everything must stay smooth on a phone.
     on the hero. The hearts are carried from fight to fight through a chapter (the journey's
     `wounds`, shown on the map), so a campfire on the main road (`rest` steps, `restFilm`:
     the heroes and their dog lie down by it at night, deep night's light (`--scene-midnight`),
-    a sleepy sign over the first, as a film shows one sign at a time, its flames twice their size and shining
+    side by side in a row facing us, lit by the fire's glow (`fireLight`, `lit`), so they are
+    never taken for rocks, a sleepy sign over the first, as a film shows one sign at a time,
+    shining through the dark (`signsShine`), its flames twice their size and shining
     through the dark, the moon over them where the land has sky (`sky` on the land's camp),
     the dog clear of the fire, and wake in the morning in the land's own light, the fire burnt
     low, with every heart, a row of the team's hearts over them filling one by one, as a heart
@@ -1321,14 +1332,17 @@ game builds on them, and everything must stay smooth on a phone.
     out once the heroes have rested; the pedlar has his crate of wares beside him; and the
     heroes stand in their band beside the step, so none hides another.
   - At the hollow tree the giant slime, fought in its clearing (the `tree` scenery in
-    `forest.ts`, the tree itself left out of the fight where it would stand over the slime); beaten, a film shows the heroes and the dog at the tree, in the evening's light as the first film, the dog running to
+    `forest.ts`, the tree itself left out of the fight where it would stand over the slime); beaten, a film shows the heroes and the dog at the tree, in the evening's light as the first film, the heroes
+    walking up in sight from the first moment, the dog running to
     the hole where the hollow goes down at the tree's roots (ours, `drawn/tree-pit.png`, earth
     round the dark, in front of the trunk, so they are seen dropping into it, never climbing
-    into the crown) and barking into it ("!" and hops), the camera going close as eyes glint in the
+    into the crown) and barking into it at its rim ("!" and hops), the camera going close as eyes glint in the
     dark, and the dog's box showing what they are (down, the silver dog dimmed), so the eyes are
     the next dog to win and down is the way on; then the heroes take heart,
-    diving down it one by one from its rim (the `dive` act, a leap slow enough to be seen) and the dog after
-    them, the eyes shut while they go, so none lie over a hero, and the hole left glinting, and "Kapitel 1 er klaret!" (`JourneyEnd.tsx`) is told in pictures: the dog won,
+    diving down it one by one from its rim (the `dive` act, a leap slow enough to be seen, and
+    low, `pitLeap`, so none is seen against the trunk as climbing it) and the dog after
+    them, the eyes shut while they go, so none lie over a hero, and the camera closes on the
+    hole as the dog drops into it, the eyes open again and glinting, never an empty glade, and "Kapitel 1 er klaret!" (`JourneyEnd.tsx`) is told in pictures: the dog won,
     its portrait with a heart, an arrow to what waits in the next chapter, drawn as the films
     draw it, its picture already dimmed in its own colours and never darkened again to a blot
     (which made the silver dog a black cat), and over it the same picture cut to
@@ -1349,9 +1363,10 @@ game builds on them, and everything must stay smooth on a phone.
     stream with a turning mill wheel and waterfalls; its top frame stone, its music "2 - The
     Cave"): a film of about sixteen seconds (`cavePrologue`) where the heroes and the copper
     dog drop one after another through the hole in the cave's roof, the hole and where they land
-    in sight together, and land with a bump in the light from it; the hole is ours
+    in sight together, and land with a bump in a beam of warm light falling from it onto them
+    (ours, `drawn/beam.png`, glowing through the dark), lit by it; the hole is ours
     (`drawn/roof-hole.png`), the sky in it with a little cloud, so it reads as a hole to the
-    sky and never a lamp, drawn over the rocks along the wall so its sky is seen; they see the mill wheel turning (the fight's own wheel, side on
+    sky and never a lamp, drawn over the rocks along the wall so its sky is seen; they see, framed with them, the mill wheel turning (the fight's own wheel, side on
     with its spokes, as the pack's read as a barrel, a waterfall pouring onto it, so it reads
     as a mill and never a ship's wheel), and beside it the silver dog dimmed in the dark, its
     eyes blinking, and two small eyes open in the dark under the roof, and a bat (twice its
@@ -1370,7 +1385,7 @@ game builds on them, and everything must stay smooth on a phone.
     (`caveEpilogue`), in the won hall's own light: the hero throws the stick, our own short
     forked twig (`drawn/twig.png`, the fight's picture of it too), which tumbles end over end
     through the air high over the dog and off the stage, so it is never taken for a spear or a
-    pencil, the dog turns and dashes off after it and trots back with it in its mouth (`return`
+    pencil, the dog turns and dashes a short way after it, where it lands in sight, and trots back with it in its mouth (`return`
     over its own `lasts`), seen close, a heart over its head; then it barks at the
     stairs down, at the hall's left, kept clear of rocks (`clear`), their steps going away from us into the dark between stone walls (ours,
     `drawn/stairs-down.png`, each step narrower and darker, as the pack's stairs seen from
@@ -1385,10 +1400,13 @@ game builds on them, and everything must stay smooth on a phone.
     the stairs one after another, each walking to them and on down them into the dark, going
     out of sight from the feet up and fading (the `descend` act), the copper dog last, while it
     stays wagging; at the stairs' foot in the old halls they come out of the dark one after
-    another, the head first (the `emerge` act), the hall's wall and pillars in sight with them,
+    another, the head first (the `emerge` act), the stairs, the hall's wall and pillars in sight
+    with them, no statue or rock below the stairs, and every close shot against the wall
+    (`hallWall`), never bare floor,
     and the camera closes in as they wonder at it; in great halls of stone a golden glow in an empty dark doorway (the pack's arch over its
     dark pit, in the back wall, so the gold dog's dimmed shape, twice its size, fills it, standing before its dark, never
-    behind it), two great eyes blinking in it; a mouse squeaks, seen close first, at its own
+    behind it), its glow twice its size so it is seen,
+    two great eyes blinking in it; a mouse squeaks, seen close first, at its own
     size, so it reads as a mouse, and the first fight begins. The
     lands and who lives there: the old halls (mice, woodlice), the ember cavern (a salamander
     and a gold bat), a campfire and a pedlar, the underground river (an axolotl), the old mine
@@ -1413,7 +1431,8 @@ game builds on them, and everything must stay smooth on a phone.
     joy, and the fight waits a moment more before the next sum (`fightPause.freed`), as after
     any ward's last piece, so no blow is warned of in the middle of the joy. While the hall is dark the hero whose turn it is keeps their own colours (`lit` on a
     figure), so they are never lost in it. Its end's film
-    (`goldEpilogue`): every lantern burns, the dog hops with hearts just over its own head,
+    (`goldEpilogue`), framed on two lanterns whole, the dog and the heroes, the third left out
+    of its films: every lantern burns, the dog hops with hearts just over its own head,
     never beside it over a lantern, and barks at a dark doorway
     at the back of the hall, where the tinderbox glows, the films' one tinderbox, which it
     shows as the way on; "Kapitel 3 er klaret!" with chapter 4, a dark flame, locked. In the
@@ -1435,11 +1454,11 @@ game builds on them, and everything must stay smooth on a phone.
     the chapter's `films.back`, `sentBack`, to the step's `back`), the treasure safe, and closes
     the road behind them. The first hero holds the treasure found, a small open chest heaped
     with gold (ours, `drawn/held-chest.png`), under their arm from the film's first moment,
-    through the mishap and back, and set down there, twice its size on the ground at the
-    party's left (`chestSetDown`, `carried`'s `until`), glinting as they go on, so it is plainly
+    through the mishap and back, and set down there, twice its size on the ground beside the
+    first hero, just past their dog (`chestSetDown`, `carried`'s `until`), glinting as they go on, so it is plainly
     found and kept. Each mishap is seen as it
     happens: in the forest an old tree on the hill (ours, `drawn/old-tree.png`, the pack's
-    round tree on a long trunk), seen close alone (`onOldTree`), creaks and shakes, the heroes look up, and as it tips over onto
+    round tree on a long trunk), seen with the heroes standing under it, creaks and shakes, the heroes look up, and as it tips over onto
     its side they roll clear down the slope with their dog, over the hill's grassy edge (ours,
     `drawn/bank.png`) (the scene's `roll` act, a sign
     going with whoever rolls), slowly enough to be seen, and lie dizzy in a row below it, in
@@ -1458,11 +1477,13 @@ game builds on them, and everything must stay smooth on a phone.
     very thing the map then shows across it (the fallen tree, the pool under its waterfall, a
     slab, one picture on both, `mapSheets`), and what stands at the fork on the map, the flag
     where they beat its monster or the pedlar by his crate; the camera holds it all at once
-    (`backAgainAt`): they roll back in from the right, or come up out of the slide's mouth one
+    (`backAgainAt`): they roll back in from the right, each from a place of their own, one after
+    another, so they come in spread out (`rollIn`), or come up out of the slide's mouth one
     after another, the head first (`emerge`), the slab sliding across it behind them, seen close (the land's `close`); dizzy,
     they turn and look back at the way shut and shake their heads (`headShake`), never a sign a
     child must read; then they turn to the road on, glad, the others hopping, the treasure
-    glinting, and the map follows; no smoke or splash hides them coming back. Nothing bought or earned is lost. A journey saved on
+    glinting, the camera going along to the flag or the pedlar (`pan`), the chest still in
+    sight, and the map follows; no smoke or splash hides them coming back. Nothing bought or earned is lost. A journey saved on
     the shorter chapters' map begins its chapter again (`reviveJourney`).
   - Chapters and lands are data, as the owner accepted (`docs/regnespil-whole.md`, J1), so a
     new chapter is one file and, where it goes somewhere new, one land. A chapter
@@ -1723,9 +1744,14 @@ game builds on them, and everything must stay smooth on a phone.
   and "Skift spiller" at its foot, above the note of a new version when one waits, and the fan
   takes what the words and buttons leave; over "Hvem spiller?" it is a smaller hand, so more of
   the family is in view. With no one to continue, "Hvem spiller?"
-  (`src/family/WhoIsPlaying.tsx`) is asked there instead. The family is saved on the phone
-  (`src/family/family.ts`, under the key `familie`). The first time, the first grown-up is
-  made there, without being asked for a code.
+  (`src/family/WhoIsPlaying.tsx`) is asked there instead, the screen the phone's height too, the
+  family at its foot and the hand taking what they leave, from full-size cards over a small
+  family down to half their size, so a family of nine or fewer (and ten) is in view whole on
+  every phone the app is made for; a larger family scrolls, as a list does. The family is saved
+  on the phone (`src/family/family.ts`, under the key `familie`). The first time, the first
+  grown-up is made there, without being asked for a code: a form (name, colour, picture,
+  birthday) that scrolls under the hand, its "Gem" kept at the foot of the screen
+  (`play-start`, `pinned` on `ProfileForm`).
 - The app remembers who is playing and where (`src/family/remembered.ts`, saved under `sted`).
   A reload or an update stays on the screen it was on; opened from its start address, the app
   shows the start screen, and "Fortsæt" goes back. The owner decided this: being asked again
@@ -1756,9 +1782,9 @@ game builds on them, and everything must stay smooth on a phone.
   lock, the saved games and backups, "Om Småspil" (that it works offline, and the credits for
   the art and sound), and beta. Children never see the settings.
 - A family of more than four (`crowded` in `src/family/family.ts`) is shown three to a row of
-  smaller tiles on "Hvem spiller?" and "Hvem er med?", so all nine of a large family fit the
-  first screen of "Hvem er med?" on a 393 px phone, a long name on two lines rather than cut;
-  ten or more four to a row, so a family of ten fits under the start screen's hand of cards.
+  smaller tiles on "Hvem spiller?" and "Hvem er med?", a long name on two lines rather than
+  cut; seven or more four to a row, so up to twelve lie in three rows and fit under the start
+  screen's hand of cards.
 - Before a game, "Hvem er med?" (`src/family/ChoosePlayers.tsx`) chooses its players from the
   family, without codes, within the game's `players.min` and `players.max`; someone new can be
   added there, but a child can add only children, so no one gets a grown-up's profile that way.
@@ -1909,7 +1935,7 @@ game builds on them, and everything must stay smooth on a phone.
   A figure can be drawn a whole number of times larger (`size`, about its feet), a big sheet
   that faces one way is mirrored to face the other (`big.faces`), a step may take its own
   time (`lasts`, as heroes walking on the map), one lies down for good (`lie`), and one dives
-  into a hole where it is told (`dive`, `to`), dropping out of sight for good; one rolls over
+  into a hole where it is told (`dive`, `to`, leaping lower where told, `height`), dropping out of sight for good; one rolls over
   and over from where it is told to where it is told (`roll`, `from` and `to`), upright at the
   end, its sign going with it (`rolling`). One that comes in from elsewhere (a `step`, `roll`
   or `emerge` as its first act) waits where it comes from until it sets out (`arrivals`), so a
@@ -1927,7 +1953,8 @@ game builds on them, and everything must stay smooth on a phone.
   thing or an effect may stand at a line of its own (`foot`), as a doorway in the back wall, a
   tree lying where it fell, a pool or a pit in the floor, so whoever stands before it is drawn
   over it; no face in any film is ever covered by what stands in front of it
-  (`filmFrame.test.ts`). Effects may be faint
+  (`filmFrame.test.ts`). The signs over heads may shine through the light in their own colours
+  (`signsShine`, as sleepy balloons by a fire at night). Effects may be faint
   (`opacity`, as rays of light), begin again every cycle while their frames turn (`cycle`,
   as drifting leaves), be drawn a whole number of times larger about their foot (`size`, as a
   campfire's flames), or shine through the light in their own colours (`glow`, as eyes in the
@@ -2056,9 +2083,17 @@ gradients, glow or glass.
   The adventure's own screens, such as the fight, are the exception: they are drawn as a game,
   with the players shown in the scene.
 - Large touch targets, no hover-only behaviour, and room for the phone's safe areas.
+- A person's name where room is short (the players' strip, the whole card's head, the faces to
+  mark, the family's tiles) breaks only between its words or at its own hyphen ("Sofie-/Marie"),
+  and a part too long for its line once, in its middle ("Alex-/ander", `breakable` in
+  `src/ui/Name.tsx`), so a single name never takes more than two lines; the browser's own
+  hyphenation, which cut "Alexander" into three, is never used for names. A line that holds a
+  name, as "Sofie-Maries tur" under "Næste ord", keeps the name whole (`WithName`), at
+  `--text-least` beside the next player's face on a 360 px phone so it keeps one line.
 - The app's own words are never set under `--text-least` (12 px), checked in `src/layout.test.ts`;
   a printed card's small words, sized by the card, keep 10 px at least (Parkort's category and
-  number; its star is an ornament).
+  number, and the name on its back on the smallest card a target phone shows; its star is an
+  ornament), as do a die's numbers.
 - Every screen works on the phones families have now, as the owner decided (December 2026):
   "de nye iPhones og de nye Samsung-enheder, der ikke er super små", from Samsung's 360 px
   wide Galaxy S models to the 440 px Pro Max, installed and in the browser; the smallest

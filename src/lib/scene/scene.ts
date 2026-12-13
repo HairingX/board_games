@@ -97,6 +97,11 @@ export interface Act {
   facing?: Facing;
   /** How many times its size a figure swelling grows to, if not as much as `swell.size`. */
   size?: number;
+  /**
+   * How high a dive leaps, in pixels, if lower than its usual leap, as into a hole at a tree's
+   * foot, where a high leap would be seen against the trunk as climbing it.
+   */
+  height?: number;
 }
 
 /** A figure, drawn from a sprite sheet of 16-pixel frames, a column for each way it faces. */
@@ -299,6 +304,11 @@ export interface Scene {
   /** Where the camera looks; the whole stage if not said. */
   camera?: Camera;
   light?: Light;
+  /**
+   * Whether the signs over heads shine through the light in their own colours, as a sleepy
+   * balloon by a campfire at night, which would sink grey into the dark.
+   */
+  signsShine?: boolean;
 }
 
 /** One image to draw: a cut of a sheet, at a place on the stage. */
@@ -596,7 +606,7 @@ function pose(figure: Figure, seconds: number, still: boolean): Draw | undefined
     const to = acting?.to ?? { x: 0, y: 0 };
     const flown = Math.min(1, into / out);
     x += Math.round(to.x * flown);
-    y += Math.round(to.y * flown - height * Math.sin(Math.PI * flown));
+    y += Math.round(to.y * flown - (acting?.height ?? height) * Math.sin(Math.PI * flown));
     // Landed, it drops into the hole from its feet up, and is gone.
     const left = into < out ? 1 : 1 - (into - out) / down;
     const shown = Math.round(tall * left);
@@ -1038,12 +1048,14 @@ export function drawScene(scene: Scene, seconds: number, still = false): Draw[] 
           draw && rolling(figure, seconds) ? draw.y - figure.y : 0,
         ),
   );
+  const shown =
+    scene.signsShine === true ? signs.map((sign) => sign && { ...sign, glow: true }) : signs;
   const over = effects
     .filter((effect) => effect.foot === undefined)
     .map((effect) => drawEffect(effect, seconds, still));
   return [
     ...ground,
-    ...[...standing.map(({ draw }) => draw), ...signs, ...over].filter(
+    ...[...standing.map(({ draw }) => draw), ...shown, ...over].filter(
       (draw): draw is Draw => draw !== undefined,
     ),
   ].map((draw: Draw): Draw => {
