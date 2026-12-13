@@ -262,7 +262,7 @@ export type Sign =
   | 'wantStick'
   /** Our own: the crystal rock a monster leaves, as the map shows it in a balloon beside it. */
   | 'wantCrystal'
-  /** Our own: a scared face with wide eyes and a tear, as the gold dog afraid of the dark. */
+  /** Our own: a scared face with wide eyes, a trembling mouth and a tear, as the gold dog afraid of the dark. */
   | 'scared';
 
 /**

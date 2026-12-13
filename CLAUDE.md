@@ -970,7 +970,8 @@ game builds on them, and everything must stay smooth on a phone.
     fight until they have attacked once): it barks, and the wrong answer furthest from the
     right one is greyed and struck through at once in the colour of far off (`--pixel-strike`),
     so it reads as taken away, never as the dog's pick, with the dog's face small on its top
-    corner, never over a digit, only a moment as it sniffs, then trotting off it and gone
+    corner, inside its side so the panel's edge never cuts it, never over a digit, only a
+    moment as it sniffs, then going up off it and gone
     (`--duration-gone-by`; with motion reduced the stroke alone says it) (`sniffAway`), so the near
     mistake stays to be told apart; nothing moves on the stage while the sum waits. The
     fight's helps are one `Aids` (`battle.ts`), given at the start with
@@ -1032,7 +1033,8 @@ game builds on them, and everything must stay smooth on a phone.
   own `drawn/pebble.png`, twice its size, so a child sees it fly and hit) that
   hits the hero's head and bounces off behind them, gone as it lands (`pebbleFlick`,
   `flicking`), as what costs the half heart;
-  the hearts a hero loses or wins rise beside them ("−" and hearts, `.rs-smart`), and the plate's
+  the hearts a hero loses or wins rise beside them ("−" and hearts, `.rs-smart`, three to a row,
+  so five given back rise in two short rows, never out of the stage's top), and the plate's
   hearts change only then, never before the blow lands; a monster won over is given treats,
   not wounds, so the treats it ate rise over it, never a "−1"; and a hero out
   of hearts after any answer lies down. What comes up out of the ground (the frog's pillar, the
@@ -1536,7 +1538,7 @@ game builds on them, and everything must stay smooth on a phone.
     the gold hall's three lanterns burn low by themselves, one after another, flickering back
     twice before each goes out, each with a curl of smoke (our own `drawn/wisp.png`), and the
     hall grows dark; afraid of the dark, the dog shivers (the `shiver` act) with a scared
-    balloon (our own `drawn/scared.png`, worried brows, wide eyes, a small mouth and a tear) beside its head for every sum
+    balloon (our own `drawn/scared.png`, worried brows, wide eyes, a trembling wavy mouth, never a dark block a child takes for a skull's nose, and a tear) beside its head for every sum
     until the last lantern burns (`waits` on the ward, `heraldOf`); each right answer has the
     hero strike the tinderbox standing just in front of them, its foot a little behind theirs
     (`tinderboxAt`), so it is never a hat on a hero hopping in the row below, with a clang, so the answer is plainly

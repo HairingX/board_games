@@ -162,14 +162,14 @@ const halfOf = (drop: Drop) => (drop.bag ? bagSize.width / 2 : 5);
 
 /**
  * How far in front of the hero the middle of the hearts they lose or win rises, in the stage's
- * pixels: between them and the monster, in rows of two, clear of both and of those waiting.
+ * pixels: between them and the monster, in rows of three, clear of both and of those waiting.
  */
 const smartBeside = 18;
 
 /**
  * How far left of the monster's life bar the middle of the treats a monster won over ate rise,
- * in the stage's pixels: on the side of the heroes, so they are never cut at the stage's right
- * edge nor over its face.
+ * and a life it ate back, in the stage's pixels: on the side of the heroes, so they are never
+ * cut at the stage's right edge nor over its face or the bar filling.
  */
 const healBeside = 12;
 
@@ -1489,10 +1489,11 @@ export function Fight({
           aria-hidden="true"
           style={
             damage < 0
-              ? // A life eaten back rises from the monster's own life bar once it is home
-                // again, never over the bush it ate from, nor by the hero.
+              ? // A life eaten back rises beside the monster's own life bar, on the heroes'
+                // side, once it is home again, never over the bar filling, the bush it ate
+                // from, nor by the hero.
                 ({
-                  left: px(middle),
+                  left: px(middle - lifeBar.width / 2 - healBeside),
                   top: px(slimeAt.y + tile - lifeBar.height),
                   '--after': `${String(eating.down + eating.up)}s`,
                 } as CSSProperties)
