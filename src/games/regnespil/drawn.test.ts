@@ -245,11 +245,41 @@ describe('what the fight shows of our own', () => {
     return seen.reduce((sum, one) => sum + one, 0) / seen.length;
   };
 
-  it('has a stick bright against the mill wheel’s dark wood, so a child sees it stuck there', () => {
-    const stick = lightOf('src/games/regnespil/stick.png');
-    const wheel = lightOf('src/games/regnespil/drawn/wheel.png');
-    expect(stick).toBeGreaterThanOrEqual(180);
-    expect(stick - wheel).toBeGreaterThanOrEqual(50);
+  it('has one stick, the twig, ringed in light against the mill wheel’s dark wood', () => {
+    const twig = pixelsOf('src/games/regnespil/drawn/twig.png');
+    const lit = pixelsOf('src/games/regnespil/drawn/twig-lit.png');
+    // The twig itself, a pixel in from a ring of pale light round it.
+    expect([lit.width, lit.height]).toEqual([twig.width + 2, twig.height + 2]);
+    for (let y = 0; y < twig.height; y++) {
+      for (let x = 0; x < twig.width; x++) {
+        const from = (y * twig.width + x) * 4;
+        if ((twig.data[from + 3] ?? 0) === 0) continue;
+        const to = ((y + 1) * lit.width + x + 1) * 4;
+        expect(Array.from(lit.data.subarray(to, to + 4))).toEqual(
+          Array.from(twig.data.subarray(from, from + 4)),
+        );
+      }
+    }
+    const ring: number[] = [];
+    for (let at = 0; at < lit.data.length; at += 4) {
+      const shade = light(Array.from(lit.data.subarray(at, at + 3)));
+      if ((lit.data[at + 3] ?? 0) > 0 && shade > 200) ring.push(shade);
+    }
+    expect(ring.length).toBeGreaterThan(20);
+    expect(
+      Math.min(...ring) - lightOf('src/games/regnespil/drawn/wheel.png'),
+    ).toBeGreaterThanOrEqual(50);
+    // The balloon's stick is the twig, its leaf and all, on the balloon's pale paper.
+    const wants = pixelsOf('src/games/regnespil/drawn/want-stick.png');
+    const colours = (data: Uint8Array | Uint8ClampedArray) => {
+      const seen = new Set<string>();
+      for (let at = 0; at < data.length; at += 4) {
+        if ((data[at + 3] ?? 0) > 0) seen.add(Array.from(data.subarray(at, at + 3)).join());
+      }
+      return seen;
+    };
+    const balloon = colours(wants.data);
+    for (const colour of colours(twig.data)) expect(balloon).toContain(colour);
     expect(lightOf('src/games/regnespil/drawn/want-stick.png')).toBeGreaterThanOrEqual(150);
   });
 

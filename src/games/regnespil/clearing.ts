@@ -61,7 +61,8 @@ import impact from './impact.png';
 import berries from './berries.png';
 import spikes from './spikes.png';
 import wardShield from './shield.png';
-import brightStick from './stick.png';
+import twig from './drawn/twig.png';
+import twigLit from './drawn/twig-lit.png';
 import treat from './drawn/treat.png';
 import wheel from './drawn/wheel.png';
 import tinderbox from './drawn/tinderbox-still.png';
@@ -179,7 +180,8 @@ export const clearingSheets = {
   impact,
   berries,
   wardShield,
-  brightStick,
+  twig,
+  twigLit,
   wheel,
   fireworkRed,
   fireworkGreen,
@@ -1852,7 +1854,7 @@ export function fightWheel(turned: number, turning?: number, free = false): read
     lasts: Number.POSITIVE_INFINITY,
     steady: true,
   };
-  if (turning === undefined) return free ? [spinning] : [wheelStill(turned)];
+  if (turning === undefined) return free ? [spinning] : [wheelStill(turned), stuckTwig(turned)];
   const notched: Effect = {
     sheet: 'wheel',
     width: wheelLook.width,
@@ -1864,7 +1866,12 @@ export function fightWheel(turned: number, turning?: number, free = false): read
     lasts: notch,
     steady: true,
   };
-  return [notched, free ? spinning : wheelStill(turned, turning + notch)];
+  return [
+    notched,
+    ...(free
+      ? [spinning]
+      : [wheelStill(turned, turning + notch), stuckTwig(turned, turning + notch)]),
+  ];
 }
 
 /** What of the stage the silver dog's fight keeps in view for the wheel. */
@@ -1903,17 +1910,47 @@ export const stickGlint = (at: number, turned = 0): Effect => {
   };
 };
 
+/**
+ * The silver dog's stick, one picture wherever it is seen: our own twig with a leaf
+ * (`drawn/twig.png`), in the dog's balloon (`drawn/want-stick.png`), stuck in the wheel, and
+ * flying free; stuck in the wheel's dark wood it is ringed in pale light (`drawn/twig-lit.png`),
+ * so a child sees it there.
+ */
+export const twigLook = { width: 14, height: 10, lit: 1 } as const;
+
+/**
+ * The stick stuck fast in the wheel's spokes, the wheel turned `turned` notches, from `at` on:
+ * the twig over the wheel's own, turned a quarter round with each notch.
+ */
+const stuckTwig = (turned: number, at = 0): Effect => {
+  const middle = stickIn[Math.min(turned, stickIn.length - 1)] as { x: number; y: number };
+  const width = twigLook.width + 2 * twigLook.lit;
+  const height = twigLook.height + 2 * twigLook.lit;
+  return {
+    sheet: 'twigLit',
+    width,
+    height,
+    frames: 1,
+    x: wheelAt.x + middle.x - width / 2,
+    y: wheelAt.y + middle.y - height / 2,
+    turn: turned,
+    at,
+    lasts: Number.POSITIVE_INFINITY,
+    steady: true,
+  };
+};
+
 /** The stick flying out of the wheel as it comes free, landing before the silver dog's `front`. */
 export const stickFree = (at: number, front: number = slimeAt.x): Effect => ({
-  sheet: 'brightStick',
-  width: 5,
-  height: 18,
+  sheet: 'twig',
+  width: twigLook.width,
+  height: twigLook.height,
   frames: 1,
   ...stickOut,
   at,
   arc: {
-    dx: front - stickOut.x - 4,
-    dy: slimeAt.y - 2 - stickOut.y,
+    dx: front - stickOut.x - twigLook.width / 2,
+    dy: slimeAt.y + tile - twigLook.height - stickOut.y,
     height: 30,
     seconds: 0.8,
   },
