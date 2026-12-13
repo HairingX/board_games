@@ -334,8 +334,12 @@ describe('Meyer’s table', () => {
     const called = rule(meyer, ".meyer-stage[data-mode='looking'] .meyer-called");
     const line = pixels(declared(called, 'line-height') as string);
     const roll = pixels(declared(rule(meyer, '.meyer-roll'), 'gap') as string);
-    expect(lower).toContain(`top: calc(50% - ${String((line + roll) / 2)}px)`);
-    expect(lower).toMatch(/ {2}\.meyer-stage \.meyer-peek \{/);
+    // Their own block, after the plain rule for "Skjul", so they win over it.
+    const query = '@container (max-height: 187px)';
+    const peek = css.slice(css.lastIndexOf(query), css.indexOf('\n}\n', css.lastIndexOf(query)));
+    expect(css.lastIndexOf(query)).toBeGreaterThan(css.indexOf('.meyer-peek {'));
+    expect(peek).toContain(`top: calc(50% - ${String((line + roll) / 2)}px)`);
+    expect(peek).toMatch(/ {2}\.meyer-stage \.meyer-peek \{/);
   });
 
   it('keeps the looking dice 92 px under "Skjul" on a 199 px table, their name under them', () => {
