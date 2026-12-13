@@ -120,7 +120,7 @@ describe('the films', () => {
     // A little longer than the others: the mishap slow enough to see, and the heroes glad by the
     // treasure they kept.
     for (const back of [tumbledBack, washedAway, slidBack]) {
-      expect(filmLength(back('flag'))).toBeLessThan(12);
+      expect(filmLength(back('flag'))).toBeLessThan(13);
     }
     // No shot is long enough to tire of.
     for (const shot of every) expect(shot.seconds).toBeLessThanOrEqual(10);
@@ -171,20 +171,27 @@ describe('the films', () => {
   });
 
   it('never show anyone where they will stand before they come there', () => {
-    // A figure that comes in from elsewhere (a step or a roll from somewhere) comes from the
-    // shot's first moment, or after acts that already took it there; never stands at its place
-    // first and then jumps away to come in.
+    // A figure that comes in from elsewhere (a step or a roll from somewhere) waits where it
+    // comes from until it sets out, never standing at its place first and then jumping away to
+    // come in; as those dropping through a hole one after another wait over the stage.
     const parties: readonly (readonly Hero[])[] = [
       ['Knight'],
       ['Knight', 'Samurai', 'Monkey', 'NinjaGreen'],
     ];
     for (const shot of every) {
       for (const party of parties) {
-        for (const figure of shot.scene(100, party).figures) {
+        const scene = shot.scene(100, party);
+        for (const figure of scene.figures) {
           const acts = [...(figure.acts ?? [])].sort((one, other) => one.at - other.at);
           const first = acts[0];
           if (first && (first.kind === 'step' || first.kind === 'roll') && first.from) {
-            expect(first.at, figure.sheet).toBeLessThanOrEqual(100);
+            const before = drawScene(
+              { ...scene, figures: [figure] },
+              Math.max(100, first.at - 0.01),
+            );
+            const there = before.find((draw) => draw.sheet === figure.sheet);
+            expect(there?.x, figure.sheet).toBeCloseTo(figure.x + first.from.x, -1);
+            expect(there?.y, figure.sheet).toBeCloseTo(figure.y + first.from.y, -1);
           }
         }
       }
@@ -448,7 +455,7 @@ describe('the films', () => {
     const bat = (cavePrologue[2] as Shot).scene(100, ['Knight']);
     expect(bat.effects?.some((effect) => effect.sheet === 'eyes')).toBe(true);
     const swoop = bat.figures.find((figure) => figure.sheet === 'bat')?.acts?.[0];
-    expect(swoop?.kind).toBe('step');
+    expect(swoop?.kind).toBe('go');
     expect(swoop?.from?.y).toBeLessThan(-(bat.figures.find((one) => one.sheet === 'bat')?.y ?? 0));
     // The mill wheel turns, seen from the side with its spokes and paddles and its chute (the
     // fight's own wheel turning free), never the pack's, which read as a barrel; the silver dog
@@ -459,13 +466,9 @@ describe('the films', () => {
     expect(turning?.frames).toBe(wheelLook.spin);
     expect(turning?.lasts).toBe(Number.POSITIVE_INFINITY);
     expect(wheel.effects?.some((effect) => effect.sheet === 'ripples')).toBe(false);
-    // Water pours onto it from above, so it reads as a mill wheel and not a ship's wheel.
-    const pouring = wheel.effects?.filter((effect) => effect.sheet.startsWith('fall')) ?? [];
-    expect(pouring.length).toBeGreaterThan(0);
-    for (const water of pouring) {
-      expect(water.x).toBeGreaterThanOrEqual(turning?.x ?? 0);
-      expect(water.x + water.width).toBeLessThanOrEqual((turning?.x ?? 0) + (turning?.width ?? 0));
-    }
+    // Water pours onto it from its own chute, so it reads as a mill wheel and not a ship's wheel,
+    // never under a broad waterfall of the pack's over it, which read as a barrel.
+    expect(wheel.effects?.filter((effect) => effect.sheet.startsWith('fall'))).toEqual([]);
     // The silver dog's shape, dimmed as on its title card and in the old woman's box, its eyes
     // lit, shining through the night's blue as they do, so it is one colour everywhere.
     const shape = wheel.effects?.find((effect) => effect.sheet === 'silverDim');
@@ -707,8 +710,9 @@ describe('the films', () => {
     expect(morning?.light).toBeUndefined();
     expect(morning?.effects?.some((effect) => effect.sheet === 'moon')).toBe(false);
     expect(morning?.effects?.filter((effect) => effect.size === 2)).toEqual([]);
-    // The dog lies before the fire, clear of its stones; the heroes side by side in a row, their
-    // faces to us, so none reads as a rock, lit by the fire in the dark, its sleepy sign shining.
+    // The dog lies before the fire, clear of its stones; the heroes side by side, one above
+    // another with a gap between, every other one a little aside, never head to foot, their faces to us, so none reads as a
+    // rock, lit by the fire in the dark, its sleepy sign shining.
     const fire = night?.things.at(-1);
     const dog = night?.figures.find((figure) => figure.sheet === 'dog');
     expect(dog?.y).toBeGreaterThanOrEqual((fire?.y ?? 0) + (fire?.cut.height ?? 0));
@@ -719,8 +723,11 @@ describe('the films', () => {
       'Spirit',
     ]);
     const lying = four?.figures.filter((figure) => figure.sheet !== 'dog') ?? [];
-    expect(new Set(lying.map((one) => one.y)).size).toBe(1);
-    expect(new Set(lying.map((one) => one.x)).size).toBe(4);
+    // Every other one a little further from the fire, so standing up they are never a totem.
+    expect(new Set(lying.map((one) => one.x)).size).toBe(2);
+    const levels = lying.map((one) => one.y).sort((a, b) => a - b);
+    for (const [index, y] of levels.slice(1).entries())
+      expect(y - (levels[index] ?? 0)).toBeGreaterThanOrEqual(tile);
     expect(lying.every((one) => one.facing === 'down' && one.lit === true)).toBe(true);
     expect(four?.signsShine).toBe(true);
     expect(four?.effects?.some((effect) => effect.sheet === 'glow' && effect.foot === 0)).toBe(
@@ -792,8 +799,8 @@ describe('the films', () => {
             expect(draw.x).toBeLessThan(corner.x + stage.width / view.zoom - tile / 2);
           }
           // The treasure set down once they are back, on the ground beside them, large, no longer
-          // in the first one's hand, and in the frame.
-          const down = 100 + backAgainAt.down + 1;
+          // in the first one's hand, and in the frame, once all of them have come to their places.
+          const down = 100 + backAgainAt.onward - 0.2;
           const chest = drawScene(scene, down).filter((draw) => draw.sheet === 'heldChest');
           expect(chest).toHaveLength(1);
           expect(chest[0]?.grow).toBe(2);
@@ -849,12 +856,11 @@ describe('the films', () => {
     }
     for (const one of land.figures) expect(inFrame(land, one, 100 + 3)).toBe(true);
     // First close on the hole alone, so it reads as a hole to the sky, as the first drops
-    // through it; then wide, the hole and where they land; then close on them.
-    const [wide, close] = land.camera?.moves ?? [];
+    // through it; then the hole and where they land, held so, the hole kept over them.
+    const [wide, ...more] = land.camera?.moves ?? [];
     expect(land.camera?.start.zoom).toBeGreaterThan(wide?.to.zoom ?? 0);
-    expect(wide?.at).toBeLessThan(100 + 1);
-    expect(close?.at).toBeGreaterThan(100 + 2);
-    expect(wide?.to.zoom).toBeLessThan(close?.to.zoom ?? 0);
+    expect(wide?.at).toBeLessThan(100 + motionTokens.film.least.fall);
+    expect(more).toEqual([]);
     // In the silver hall they walk down the stairs into the dark, and in the old halls come out
     // of the dark at their foot, head first.
     const kinds = (scene: Scene) =>

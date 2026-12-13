@@ -152,7 +152,7 @@ export const motionTokens = {
      * Jumping to where the act says (`to`), into a hole, and dropping out of sight in it for
      * good, as the heroes go down the hollow tree.
      */
-    dive: { out: 0.7, height: 18, down: 0.4 },
+    dive: { out: 0.8, height: 18, down: 0.5 },
     /**
      * Rolling over and over from where the act says to where it says, as heroes tumbling down a
      * hill: a quarter turn every `every` seconds, over the act's own `lasts`, or this long.
@@ -245,7 +245,17 @@ export const motionTokens = {
    * `base` seconds and `word` seconds a word, about what a reader of eight manages; and how tall
    * the speaker's portrait is in a dialog box, at most, in CSS px.
    */
-  film: { read: { base: 1.5, word: 0.6 }, face: 76 },
+  film: {
+    read: { base: 1.5, word: 0.6 },
+    face: 76,
+    /**
+     * The least time a movement a story turns on takes in a film, in seconds, so a child sees it
+     * happen and never only its start and end: a roll down a hill or back along a road, a fall,
+     * as a tree tipping over or heroes dropping from a hole in the roof, a dive into a hole, and
+     * a slide, as a slab of stone shutting a way.
+     */
+    least: { roll: 1.6, fall: 1.2, dive: 1.2, slide: 1.2 },
+  },
 } as const;
 
 /**
