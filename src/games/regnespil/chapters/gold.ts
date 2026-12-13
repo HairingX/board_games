@@ -36,13 +36,8 @@ export const goldChapter: Chapter = {
     picture: tinderbox,
     width: 16,
     height: 16,
-    lit: [
-      { x: 7, y: 0, width: 1, height: 1 },
-      { x: 6, y: 1, width: 3, height: 1 },
-      { x: 5, y: 2, width: 5, height: 2 },
-      { x: 4, y: 4, width: 7, height: 3 },
-      { x: 5, y: 7, width: 6, height: 3 },
-    ],
+    // Its little flame and the sparks over it, on the lid of the small box.
+    lit: [{ x: 4, y: 2, width: 7, height: 7 }],
     zoom: 5,
     wantedBy: croneFace,
   },

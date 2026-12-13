@@ -138,9 +138,9 @@ describe('the tinderbox still to come', () => {
       return (data[at] ?? 0) + (data[at + 1] ?? 0) + (data[at + 2] ?? 0);
     };
     // The flame's heart, as bright as in the films' tinderbox.
-    expect(light(7, 3)).toBeGreaterThan(600);
+    expect(light(7, 6)).toBeGreaterThan(600);
     // The box's red, dimmed yet still red rather than black.
-    const at = (12 * width + 3) * 4;
+    const at = (12 * width + 5) * 4;
     expect(data[at]).toBeGreaterThan(70);
     expect(data[at]).toBeLessThan(120);
     expect(data[at] ?? 0).toBeGreaterThan(2 * (data[at + 2] ?? 0));

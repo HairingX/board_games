@@ -142,6 +142,8 @@ interface Drawing {
   scale: number;
   across: number;
   down: number;
+  /** Whether the box has been measured, rather than guessed at before it is laid out. */
+  measured?: true;
 }
 
 /**
@@ -178,13 +180,13 @@ function useDrawing(
           down: Math.max(1, Math.floor(down)),
         };
         const { scale } = filling({ width, height }, filled.across, filled.down);
-        setDrawing({ scale, ...filled });
+        setDrawing({ scale, ...filled, measured: true });
         return;
       }
       const wide = across / width;
       const high = fit === 'box' ? down / height : wide;
       const scale = Math.max(1, Math.floor(Math.min(wide, high)));
-      setDrawing({ scale, across: width * scale, down: height * scale });
+      setDrawing({ scale, across: width * scale, down: height * scale, measured: true });
     };
     measure();
     const observer = new ResizeObserver((entries) => {
@@ -302,7 +304,7 @@ export function SceneCanvas({
   const [layer, setLayer] = useState<HTMLDivElement | null>(null);
   const size = stageSize(scene);
   const ratio = useRatio();
-  const { scale, across, down } = useDrawing(box, size, ratio, fit);
+  const { scale, across, down, measured } = useDrawing(box, size, ratio, fit);
   const pictures = usePictures(sheets, load);
   const still = useReducedMotionConfig() === true;
   /**
@@ -314,9 +316,11 @@ export function SceneCanvas({
   const framed = useEffectEvent((width: number, at: number) => {
     onFrame?.({ width, pixel: at });
   });
-  useEffect(() => {
-    framed(size.width * pixel, pixel);
-  }, [size.width, pixel]);
+  // Told only once the box is measured, and before the page is shown, so what lines up with the
+  // scene, as the map's hearts, is never first drawn at the guessed size and then jumps.
+  useLayoutEffect(() => {
+    if (measured) framed(size.width * pixel, pixel);
+  }, [size.width, pixel, measured]);
 
   const drawable = useEffectEvent(() => {
     onReady?.();

@@ -22,7 +22,7 @@ import giantSlime from '../../../assets/ninja-adventure/Actor/Boss/GiantSlime/Id
 import ring from '../../../assets/ninja-adventure/FX/Magic/Circle/SpriteSheetSpark.png';
 import sparkle from '../../../assets/ninja-adventure/FX/Magic/Spark/SpriteSheet.png';
 import dog from '../../../assets/ninja-adventure/Actor/Animal/DogOrange/SpriteSheet.png';
-import bat from '../../../assets/ninja-adventure/Actor/Monster/BlueBat/SpriteSheet.png';
+import bat from './drawn/bat.png';
 import mole from '../../../assets/ninja-adventure/Actor/Monster/Mole/Mole.png';
 import snake from '../../../assets/ninja-adventure/Actor/Monster/Snake/Snake.png';
 import mushroom from '../../../assets/ninja-adventure/Actor/Monster/Mushroom/mushroom.png';
