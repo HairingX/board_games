@@ -229,7 +229,9 @@ function CardView({ card }: { card: Card }) {
     <li className="rs-card">
       <span className="rs-card-pictures" aria-hidden="true">
         {card.pictures.map((art, index) => (
-          <ArtView key={index} art={art} />
+          <span key={index} className="rs-card-art">
+            <ArtView art={art} />
+          </span>
         ))}
       </span>
       <div className="rs-card-words">
@@ -502,7 +504,9 @@ export function RuleBook({
                     {r.now}
                   </span>
                   <span className="rs-card-pictures" aria-hidden="true">
-                    <ArtView art={now.picture} />
+                    <span className="rs-card-art">
+                      <ArtView art={now.picture} />
+                    </span>
                   </span>
                   <div className="rs-card-words">
                     <h3>{now.title}</h3>

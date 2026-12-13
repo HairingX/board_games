@@ -324,6 +324,11 @@ describe('the map', () => {
       if (lead.x < body.x) expect(mark.x).toBeGreaterThan(body.x + body.width);
       else expect(mark.x + crystalBalloon.width).toBeLessThan(body.x);
       expect(mark.y).toBe(body.y - 2);
+      // Met, the camera keeps its balloon in the shot.
+      const box = meetingBox(step, meetingAt(step, 4));
+      expect(box.x).toBeLessThanOrEqual(mark.x);
+      expect(box.x + box.width).toBeGreaterThanOrEqual(mark.x + crystalBalloon.width);
+      expect(box.y).toBeLessThanOrEqual(mark.y);
     }
     // A monster at the map's left edge is met from its right: the crystal on its left.
     const edge = { ...(carriers[0] as Extract<Step, { foe: unknown }>), x: 0 };

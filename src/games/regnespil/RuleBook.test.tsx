@@ -121,7 +121,11 @@ describe('the rule book', () => {
       expect(card.querySelector('.rs-card-pictures + .rs-card-words')).not.toBeNull();
     }
     const css = readFileSync('src/games/regnespil/regnespil.css', 'utf8');
-    expect(css).toMatch(/\.rs-card-pictures > \* \{[^}]*zoom: var\(--pixel-card-zoom\)/);
+    expect(css).toMatch(/\.rs-card-art \{[^}]*zoom: var\(--pixel-card-zoom\)/);
+    // On a wrapper of its own, as a picture's own zoom would set aside one on it.
+    for (const art of Array.from(book.querySelectorAll('.rs-card-pictures .rs-art'))) {
+      expect(art.parentElement).toHaveClass('rs-card-art');
+    }
   });
 
   it('moves between its tabs with the arrow keys, round from the last to the first', () => {
