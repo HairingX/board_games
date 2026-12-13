@@ -984,24 +984,27 @@ describe('the films', () => {
   });
 
   it('draw the stairs down as steps going into the dark, something far down them', () => {
-    // A stairwell sunk in the floor, its steps going down to the left, each darker than the last,
-    // ours, never the pack's stairs seen from above, which read as a block or a statue with eyes;
-    // the glow and the eyes deep in the dark at the bottom step, at the left, never on the top
-    // step at the right.
+    // A stairwell sunk in the floor, its steps going down away from us, each darker than the
+    // last, ours, never the pack's stairs seen from above, which read as a block or a statue with
+    // eyes, nor stairs on the back wall, which read as a window; the glow and the eyes deep in
+    // the dark at its far end, never on the top step at its near rim.
     const gold = (caveEpilogue[1] as Shot).scene(100, ['Knight']);
     const steps = gold.effects?.find((effect) => effect.sheet === 'stairsDown');
     expect(steps).toBeTruthy();
+    expect(steps?.y).toBeGreaterThanOrEqual(tile + tile / 2);
     const eyes = gold.effects?.find((effect) => effect.sheet === 'eyes');
-    expect((eyes?.x ?? 0) - (steps?.x ?? 0)).toBeLessThanOrEqual((steps?.width ?? 0) * 0.3);
-    expect((eyes?.y ?? 0) - (steps?.y ?? 0)).toBeGreaterThanOrEqual((steps?.height ?? 0) * 0.5);
-    // Each goes down them a step at a time, along them to the left, from the top step at the
-    // right, never sinking straight down into the floor.
+    expect((eyes?.y ?? 0) - (steps?.y ?? 0)).toBeLessThanOrEqual((steps?.height ?? 0) * 0.3);
+    // Each goes down them a step at a time, away from us, from the top step at the near rim,
+    // each walking nearly straight up to them.
     const going = (goldPrologue[0] as Shot)
       .scene(100, ['Knight'])
       .figures.flatMap((one) => one.acts ?? [])
       .filter((act) => act.kind === 'descend');
     expect(going.length).toBe(2);
-    for (const act of going) expect(act.down?.x).toBeLessThan(-(steps?.width ?? 0) / 2);
+    for (const act of going) {
+      expect(act.down?.y).toBeLessThan(-(steps?.height ?? 0) / 3);
+      expect(act.down?.x).toBe(0);
+    }
     for (const shot of [...caveEpilogue, ...goldPrologue]) {
       const effects = shot.scene(100, ['Knight']).effects ?? [];
       expect(effects.some((effect) => effect.sheet === 'element')).toBe(false);

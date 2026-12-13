@@ -1153,8 +1153,21 @@ describe('the pits that open under the heroes in the deep halls', () => {
   });
 });
 
-/** How much of the smaller of two bodies another may cover, moving or still: a little. */
-const bodyShare = 0.2;
+/**
+ * The clear border round a hero's or the dog's body in its frame, in the stage's pixels: the
+ * pack's heroes fill their sixteen-pixel frames from the first pixel to the fifteenth (the
+ * samurai's hat the whole frame), so a body is its frame less one pixel at the sides and top.
+ * Taken as two, as before, two bodies two pixels into each other passed as apart, and four
+ * landing or rolling in a tight diamond passed while a child saw a heap.
+ */
+const bodyBorder = 1;
+
+/**
+ * How far apart two bodies keep, across or down, in the stage's pixels, moving or still: a gap
+ * a child sees between them, so four players are always four figures, never one heap. Two
+ * bodies a pixel or two apart read as one shape on the phone.
+ */
+const bodyGap = 3;
 
 /** The area two parts of the stage share. */
 const shared = (a: Edges, b: Edges) =>
@@ -1162,17 +1175,25 @@ const shared = (a: Edges, b: Edges) =>
   Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top));
 const area = (a: Edges) => (a.right - a.left) * (a.bottom - a.top);
 
-/** Whether one coming up out of a hole is still rising out of it at `at`, cut at its edge. */
+/**
+ * Whether one coming up out of a hole is still rising out of it at `at`, or one going down
+ * stairs has begun to go down them, cut at their edge.
+ */
 const rising = (figure: Figure, at: number) =>
   (figure.acts ?? []).some(
-    (act) => act.kind === 'emerge' && act.at <= at && at < act.at + motionTokens.act.emerge.up,
+    (act) =>
+      (act.kind === 'emerge' && act.at <= at && at < act.at + motionTokens.act.emerge.up) ||
+      (act.kind === 'descend' &&
+        at >=
+          act.at +
+            (act.lasts ?? motionTokens.act.descend.seconds) * (1 - motionTokens.act.descend.down)),
   );
 
 /**
- * Whose body in a shot lies over another's, or touches it, a tenth of a second apart, whether
- * they stand, walk, roll, tumble, land or lie: the heroes and their dog, so four players are
- * always four bodies, never a heap. Those diving into a hole or rising out of one are left out,
- * as they are cut at its edge.
+ * Whose body in a shot lies over another's, touches it, or comes within `bodyGap` of it, a
+ * tenth of a second apart, whether they stand, walk, roll, tumble, land or lie: the heroes and
+ * their dog, so four players are always four bodies, never a heap. Those diving into a hole,
+ * going down stairs or rising out of a hole are left out, as they are cut at its edge.
  */
 function heapProblems(shot: Shot, party: readonly Hero[]): string[] {
   const scene = shot.scene(100, party);
@@ -1191,10 +1212,10 @@ function heapProblems(shot: Shot, party: readonly Hero[]): string[] {
     );
     for (const [index, one] of cast.entries()) {
       for (const other of cast.slice(index + 1)) {
-        const a = inked(one.edges);
-        const b = inked(other.edges);
-        if (shared(a, b) > bodyShare * Math.min(area(a), area(b)) || overlaps(a, b, 0)) {
-          const problem = `${one.figure.sheet} and ${other.figure.sheet} ${shared(a, b) > bodyShare * Math.min(area(a), area(b)) ? 'in a heap' : 'touch'}`;
+        const a = inked(one.edges, bodyBorder);
+        const b = inked(other.edges, bodyBorder);
+        if (overlaps(a, b, -bodyGap)) {
+          const problem = `${one.figure.sheet} and ${other.figure.sheet} ${shared(a, b) > 0 ? 'in a heap' : 'touch'}`;
           const seen = problems.get(problem);
           problems.set(problem, [seen?.[0] ?? at, at]);
         }

@@ -493,13 +493,12 @@ function behindOf(count: number): readonly Spot[] {
       { x: -across, y: apart },
     ];
   }
-  // Four: two upright rows of two, staggered, the back pair a little nearer the first than a
-  // column of two stands, so four share a frame as close as three.
-  const nearer = across - 4;
+  // Four: two upright rows of two, staggered, the back pair as far from the first as three
+  // stand, so a gap is seen between every two of them: a pair nearer read as a heap.
   return [
-    { x: -nearer, y: -apart + 1 },
-    { x: -nearer, y: apart - 1 },
-    { x: 0, y: 2 * apart - 2 },
+    { x: -across, y: -apart + 1 },
+    { x: -across, y: apart - 1 },
+    { x: 0, y: 2 * apart + 2 },
   ];
 }
 
@@ -671,7 +670,7 @@ const closeOn = (
 });
 
 /** Where the copper dog, the heroes' friend, stands by them: at the first one's feet. */
-const palOf = (place: Spot): Spot => plus(place, 13, 12);
+const palOf = (place: Spot): Spot => plus(place, 17, 12);
 /** The copper dog standing at `spot` itself. */
 const palAt = (spot: Spot, doing: Partial<Figure> = {}, facing: Figure['facing'] = 'right') =>
   figure(dogs.copper.sheet, spot, facing, {
@@ -1500,7 +1499,7 @@ export const prologue: readonly Shot[] = [
  * in from there.
  */
 const byHole = { x: 72, y: 64 };
-const friendAt = { x: 132, y: 66 };
+const friendAt = { x: 130, y: 66 };
 
 /**
  * Where each of a party stands by the pit: in two short rows at about the pit's own height, the
@@ -1508,10 +1507,10 @@ const friendAt = { x: 132, y: 66 };
  * up from far below, where a leap was seen high against the trunk as climbing into the tree.
  */
 const pitSide: readonly Spot[] = [
-  { x: 78, y: 58 },
-  { x: 62, y: 50 },
-  { x: 64, y: 72 },
-  { x: 48, y: 64 },
+  { x: 80, y: 58 },
+  { x: 63, y: 49 },
+  { x: 63, y: 74 },
+  { x: 46, y: 66 },
 ];
 const pitSpots = (count: number) => pitSide.slice(0, count);
 const friend = (doing: Partial<Figure>): Figure =>
@@ -1801,7 +1800,7 @@ const roadAt = (sheet: 'roadForest' | 'roadCave' | 'roadHalls'): Effect => ({
  * over it.
  */
 const atFork = { x: 62, y: 104 };
-const forkRows = { apart: 18, down: 22, aside: 4 } as const;
+const forkRows = { apart: 18, down: 24, aside: 4 } as const;
 const forkSpots = (count: number): readonly Spot[] =>
   Array.from({ length: count }, (_, index) =>
     plus(
@@ -1810,7 +1809,7 @@ const forkSpots = (count: number): readonly Spot[] =>
       Math.floor(index / 2) * forkRows.down,
     ),
   );
-const forkDog = plus(atFork, 14, forkRows.down);
+const forkDog = plus(atFork, 17, forkRows.down);
 
 /**
  * The fork itself, kept in every frame back at it, one hero or four: where the road the heroes
@@ -1999,19 +1998,32 @@ const chestSetDown = (at: number): Effect => {
  * Rolling back in from the right of the frame (`corner` its bottom right), below the way now
  * shut, as they come tumbling back from where they went, in sight from the first moment: all
  * together as they will stand, shifted along to the frame's edge, the dog at it, each rolling
- * straight to their place, one a little after another (`apart` seconds), so they come in spread
- * out as they stand, never as a heap, never rolling over one another or across what shuts the
+ * straight to their place, a beat after the one before (`apart` seconds), the one going furthest
+ * first, so the gaps between them only grow and they come in spread out as they stand, never as
+ * a heap or two merging as one rolls up to another, never rolling over one another or across what shuts the
  * way, and none is seen where they will stand first.
  */
-const rollIn = { seconds: motionTokens.film.least.roll, apart: 0.12 } as const;
-const rollingIn = (at: number, _spot: Spot, index: number, corner: Spot): readonly Act[] => [
+const rollIn = { seconds: motionTokens.film.least.roll, apart: 0.35 } as const;
+const rollingIn = (
+  at: number,
+  spot: Spot,
+  index: number,
+  corner: Spot,
+  count: number,
+): readonly Act[] => [
   {
     kind: 'roll',
-    at,
+    // The one whose place is furthest from where they come in first, the dog last, so each
+    // rolls along behind the one before and none catches up with another.
+    at: at + (index < count ? rollOrder(count, spot) : count) * rollIn.apart,
     from: { x: corner.x - tile - 2 - forkDog.x, y: 0 },
-    lasts: rollIn.seconds + index * rollIn.apart,
+    lasts: rollIn.seconds,
   },
 ];
+/** Where one at `spot` comes in the order of rolling in, by how far left their place is. */
+const rollOrder = (count: number, spot: Spot) =>
+  forkSpots(count).filter((other) => other.x < spot.x || (other.x === spot.x && other.y < spot.y))
+    .length;
 
 /* The forest's road closed behind the heroes. */
 
@@ -2027,6 +2039,9 @@ const lyingLook = { width: treeLook.height, height: treeLook.width } as const;
 
 /** Where the heroes stand on the hill, and the old tree behind them, right of them. */
 const onHill = { x: 52, y: 70 };
+/** Where the dog stands on the hill: a little further from the first than at their feet, as it
+ * rolls first and down past them. */
+const hillDog = plus(palOf(onHill), 6, 2);
 const oldTreeAt = { x: 84, y: 28 };
 const standingBox: Box = { ...oldTreeAt, ...treeLook };
 /** Where the old tree's trunk meets the ground, in its picture standing and lying. */
@@ -2043,10 +2058,10 @@ export const falling = {
   creak: 1.2,
   look: 2.7,
   roll: 3,
-  tips: 3.7,
-  falls: 3.7 + motionTokens.film.least.fall + 0.1,
-  dizzy: 5.5,
-  seconds: 6.5,
+  tips: 4.2,
+  falls: 4.2 + motionTokens.film.least.fall + 0.1,
+  dizzy: 5.9,
+  seconds: 6.8,
 } as const;
 
 /** Where it lies once fallen, about its roots, across where the heroes stood. */
@@ -2057,34 +2072,30 @@ const lyingBox: Box = { ...lyingAt, ...lyingLook };
  * Where the heroes and their dog lie once they have rolled down the hill, below the fallen
  * tree, all in sight, and how long the roll takes: each in the order they stood from left to
  * right (`rolledTo`), every other one a row lower (`down`), so five lie close enough to be framed
- * close, never a long line across the stage, with room between them; and the nearest setting
- * out first, `after` seconds before the next (`frontFirst`), so no one rolls across or over
- * another.
+ * close, with room between them; and the nearest setting out first, a beat (`after` seconds)
+ * before the next (`frontFirst`), so no one rolls across or over another.
  */
 const rolledRow = {
-  x: 30,
+  x: 26,
   y: 104,
-  apart: 15,
-  down: 18,
+  apart: 18,
+  down: 22,
   seconds: motionTokens.film.least.roll + 0.2,
-  after: 0.12,
+  after: 0.3,
 } as const;
 
 /**
- * Where one standing at `spot` among `spots` comes to lie: those who stood lowest in the lower
- * row, rolling first and furthest, the others in the upper row, so none rolls over another who
- * already lies there; each row as they stood, left to right, the two rows half a place aside.
+ * Where one standing at `spot` among `spots` comes to lie: each in their own column, in the
+ * order they stood from left to right, so no one's way down crosses another's; every other one a
+ * row lower, so they lie close enough to be framed close.
  */
 function rolledTo(spots: readonly Spot[], spot: Spot): Spot {
-  const same = (other: Spot) => other.x === spot.x && other.y === spot.y;
-  const lowest = [...spots].sort((one, other) => other.y - one.y || one.x - other.x);
-  const lower = lowest.slice(0, Math.floor(spots.length / 2));
-  const down = lower.some(same) ? 1 : 0;
-  const row = down === 1 ? lower : lowest.slice(lower.length);
-  const place = [...row].sort((one, other) => one.x - other.x || other.y - one.y).findIndex(same);
+  const place = [...spots]
+    .sort((one, other) => one.x - other.x || one.y - other.y)
+    .findIndex((other) => other.x === spot.x && other.y === spot.y);
   return {
-    x: rolledRow.x + (place * 2 + down) * rolledRow.apart,
-    y: rolledRow.y + down * rolledRow.down,
+    x: rolledRow.x + place * rolledRow.apart,
+    y: rolledRow.y + (place % 2) * rolledRow.down,
   };
 }
 /** Where `count` lie in their two rows, the dog with them, so always two. */
@@ -2227,7 +2238,7 @@ export const tumbledBack = (fork: Fork): readonly Shot[] => [
     tells: 'fall',
     scene: (at, party) => {
       const count = party.length;
-      const all = [...spotsOf(count, onHill), palOf(onHill)];
+      const all = [...spotsOf(count, onHill), hillDog];
       const rolling = (spot: Spot): Act => {
         const to = rolledTo(all, spot);
         return {
@@ -2244,7 +2255,7 @@ export const tumbledBack = (fork: Fork): readonly Shot[] => [
           (index, spot) => [...hops(index, at + found.glad), rolling(spot)],
           foundSigns(['alert', at + falling.look], ['dizzy', at + falling.dizzy]),
         ),
-        pal(onHill, { acts: [rolling(palOf(onHill))] }),
+        palAt(hillDog, { acts: [rolling(hillDog)] }),
       ];
       return forestStage(
         cast,
@@ -2340,21 +2351,21 @@ const inCave = (
 };
 
 /**
- * The stairs down from the silver hall, in its back wall at its left, over where the heroes
- * stand and beside the mill wheel, so the heroes, the wheel, the stairs and the silver dog are
- * all seen whole together with four players: how big our picture of them is, where a figure
- * stands on its top step (`top`, at its right), how far along the steps go down to the left
- * (`along`), and where its dark is deepest, at the bottom step; where they are, and the part of
+ * The stairs down from the silver hall, a stairwell in its floor at its left, below the back
+ * wall and beside the mill wheel, so the heroes, the wheel, the stairs and the silver dog are all
+ * seen whole together with four players: how big our picture of them is, where a figure stands
+ * on its top step (`top`, at the near rim), how far up the picture the steps go down away from
+ * us (`along`), and where its dark is deepest, at the far end; where they are, and the part of
  * the stage kept clear for them, so no rock ever stands before them.
  */
 const stairsLook = {
   width: 32,
   height: 30,
-  top: { x: 19, y: 10 },
-  along: -24,
-  deep: { x: 6, y: 19 },
+  top: { x: 8, y: 9 },
+  along: -14,
+  deep: { x: 16, y: 3 },
 } as const;
-const stairsDown = { x: 28, y: 4 };
+const stairsDown = { x: 25, y: 24 };
 const stairsBox: Box = { ...stairsDown, ...size(stairsLook.width, stairsLook.height) };
 
 /**
@@ -2682,7 +2693,7 @@ export const cavePrologue: readonly Shot[] = [
  * close shot with four players, its feet where they stand in its fight.
  */
 const silverFilmSize = 2;
-const silverAt = { x: 89, y: foeAt(silverDog).y };
+const silverAt = { x: 85, y: foeAt(silverDog).y };
 const silver = (doing: Partial<Figure>, spot: Spot = silverAt): Figure =>
   figure(dogs.silver.sheet, spot, 'left', {
     big: dogs.silver.big,
@@ -2701,11 +2712,13 @@ const silverMouth = plus(silverAt, -16, -1);
  * Where the silver dog plays fetch: a little further from the heroes than it stands after, so a
  * close shot of it home with the stick in its mouth has no one else at its edge.
  */
-const fetchFurther = 6;
+const fetchFurther = 10;
 const fetchAt = plus(silverAt, fetchFurther, 0);
 const fetchMouth = plus(silverMouth, fetchFurther, 0);
 /** Close on the dog home with the stick in its mouth, glad, the heart over its head in sight. */
-const onFetched: View = framed([silver({}, fetchAt)], [{ ...fetchMouth, ...size(14, 10) }]);
+const fetchedFrame = framed([silver({}, fetchAt)], [{ ...fetchMouth, ...size(14, 10) }]);
+/** A little to the dog's right, so the copper dog by the heroes is out of it. */
+const onFetched: View = { ...fetchedFrame, x: fetchedFrame.x + 4 };
 
 /**
  * The dog's run for the stick, in seconds into the shot: turning as it flies over, dashing after
@@ -2805,19 +2818,25 @@ const stairs = (spot: Spot): Effect => ({
 const deepDown = plus(stairsDown, stairsLook.deep.x, stairsLook.deep.y);
 /** Where the heroes walk to before going down the stairs: their top step, at the right. */
 const stairsTop = plus(stairsDown, stairsLook.top.x, stairsLook.top.y);
-/** How the heroes go down the stairs from their top step: along them to the left, into the dark. */
-const downAlong = { x: stairsLook.along, y: 0 } as const;
+/**
+ * Where across the top step one standing at `spot` goes down: the nearest the steps allow, so
+ * each walks nearly straight up to them, never across in front of another.
+ */
+const stairsLane = (spot: Spot) =>
+  Math.min(Math.max(spot.x, stairsDown.x + 3), stairsDown.x + stairsLook.width - tile - 4);
+/** How the heroes go down the stairs from their top step: away from us, into the dark. */
+const downAlong = { x: 0, y: stairsLook.along } as const;
 /**
  * How the heroes go down the stairs: one after another, so far apart, each walking to them and
  * down into the dark (`descend`), the copper dog last, slowly enough to see each go.
  */
-const goingDown = { apart: 1.1 } as const;
+const goingDown = { apart: 1.2 } as const;
 /**
  * The silver dog's farewell: when the first sets off for the stairs, in seconds into the shot,
  * once they have waved; and how long after the dog, last, sets off the shot ends, as it takes its
  * last steps down, its head still seen.
  */
-const farewell = { leave: 3.6, last: 2 } as const;
+const farewell = { leave: 3, last: 2.2 } as const;
 const goldBelow = (at: number): readonly Effect[] => [
   { ...warmGlow(deepDown, at), opacity: 0.5 },
   blinking(plus(deepDown, -5, 1), at + 0.4),
@@ -2860,7 +2879,7 @@ export const caveEpilogue: readonly Shot[] = [
         ],
         everyone(['bold', at + 0.2]),
         // A step lower than at the first hero's feet, so their throw never lunges into it.
-        { y: palOf(silverHallAt).y + 3 },
+        { y: palOf(silverHallAt).y + 6 },
       );
       const dog = silver(
         {
@@ -2930,10 +2949,10 @@ export const caveEpilogue: readonly Shot[] = [
       return inCave(
         [...cast, dog],
         [stairs(stairsDown), ...goldBelow(at + 1.6)],
-        shoot(framed([...cast, dog], [stairsBox]), [
+        shoot(framed([...cast, dog], [stairsBox, millBox]), [
           { at: at + 1.6, to: onStairs },
           // The silver dog, who shows the way, in sight with the heroes while its box shows.
-          { at: at + 4.2, to: framed([...cast, dog], [stairsBox]) },
+          { at: at + 4.2, to: framed([...cast, dog], [stairsBox, millBox]) },
         ]),
         wonHall,
       );
@@ -3193,10 +3212,10 @@ const inPlace = (
 const hallLight: Light = 'evening';
 
 /** The stairs down into the old halls, at their back, and the heroes' way down them. */
-const stairsAt = { x: 0, y: 6 };
+const stairsAt = { x: 14, y: 30 };
 const downStairs = (spot: Spot): Spot => ({
-  x: stairsAt.x + stairsLook.top.x + stairsLook.along / 2 - spot.x,
-  y: stairsAt.y + stairsLook.top.y - spot.y,
+  x: stairsAt.x + stairsLook.top.x - spot.x,
+  y: stairsAt.y + stairsLook.top.y + stairsLook.along / 2 - spot.y,
 });
 const hallsAt = { x: 68, y: 70 };
 /** The stairs down into the old halls, the part of the stage kept clear for them. */
@@ -3272,7 +3291,7 @@ const mouseView = (mouse: Figure): View => {
  * How far to the mouse's right its close-up is, in the stage's pixels, so the copper dog by the
  * heroes is out of it.
  */
-const mouseSide = 12;
+const mouseSide = 16;
 /** Where the mouse scurries in from: whole at its close-up's right edge. */
 const mouseIn = 26;
 
@@ -3324,12 +3343,12 @@ export const goldPrologue: readonly Shot[] = [
           : spots.filter((other) => other.y < spot.y || (other.y === spot.y && other.x < spot.x))
               .length;
       const leave = (index: number, spot: Spot): readonly Act[] => [
-        ...[2.2, 2.8].map((after) => ({ kind: 'cheer' as const, at: at + after + index * 0.15 })),
+        ...[1.8, 2.4].map((after) => ({ kind: 'cheer' as const, at: at + after + index * 0.15 })),
         { kind: 'turn', at: at + farewell.leave - 0.2 + late, facing: 'left' },
         {
           kind: 'descend',
           at: at + farewell.leave + late + turnOf(spot) * goingDown.apart,
-          to: { x: stairsTop.x - spot.x, y: stairsTop.y - spot.y },
+          to: { x: stairsLane(spot) - spot.x, y: stairsTop.y - spot.y },
           down: downAlong,
         },
       ];
@@ -3349,7 +3368,7 @@ export const goldPrologue: readonly Shot[] = [
         // The silver dog wagging with the heroes before it, and the stairs they go down, all
         // at once; then, as the copper dog goes down last, close on the stairs, so the shot
         // ends on it going down them, never on the silver dog alone.
-        shoot(framed([...cast, dog], [stairsBox]), [
+        shoot(framed([...cast, dog], [stairsBox, millBox]), [
           { at: at + farewell.leave + partyRoom.most * goingDown.apart, to: onStairs, seconds: 1 },
         ]),
         wonHall,
@@ -3390,7 +3409,11 @@ export const goldPrologue: readonly Shot[] = [
         shoot(framed([], [{ ...hallStairsBox, height: hallStairsBox.height + tile }]), [
           { at: at + comingDown.walk, to: framed(cast, [hallStairsBox]) },
           // Close on them as they wonder at the hall, its wall behind them.
-          { at: at + comingDown.wonder - 0.8, to: framed(cast, [hallWall]), seconds: 0.8 },
+          {
+            at: at + comingDown.wonder - 0.8,
+            to: framed(cast, [hallWall, hallStairsBox]),
+            seconds: 0.8,
+          },
         ]),
         { light: hallLight, things: stairsOnly },
       );
@@ -3484,6 +3507,9 @@ export const goldPrologue: readonly Shot[] = [
  * foot, and a little nearer the heroes, so it, two lanterns and four heroes share a close frame.
  */
 const goldAt = plus(foeAt(goldDog), -7, 6);
+/** Where the copper dog stands in the gold hall: a little lower than at the first's feet, clear of
+ * the gold dog before them. */
+const goldPal = (place: Spot) => plus(place, 17, 16);
 const gold = (doing: Partial<Figure>): Figure =>
   figure(dogs.gold.sheet, goldAt, 'left', {
     big: dogs.gold.big,
@@ -3586,7 +3612,7 @@ export const goldEpilogue: readonly Shot[] = [
           (index) => hops(index, at + 3.3),
           everyone(['glad', at + 3.3]),
         ),
-        pal(goldHallAt, {
+        palAt(goldPal(goldHallAt), {
           acts: [
             { kind: 'cheer', at: at + 3.4 },
             { kind: 'cheer', at: at + 3.9 },
@@ -3633,7 +3659,7 @@ export const goldEpilogue: readonly Shot[] = [
           (index) => hops(index, at + 5.6),
           everyone(['bold', at + 5.5]),
         ),
-        pal(goldHallAt, { acts: [{ kind: 'cheer', at: at + 5.7 }] }),
+        palAt(goldPal(goldHallAt), { acts: [{ kind: 'cheer', at: at + 5.7 }] }),
       ];
       // It barks, turns to the doorway at the back of the hall and steps towards it, leading the
       // way, and looks back to the heroes: come!

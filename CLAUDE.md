@@ -1169,10 +1169,13 @@ game builds on them, and everything must stay smooth on a phone.
     (`behindOf`), so they share a frame as close as three: in sight and at rest, no two
     heroes' bodies come within two pixels of each other or of the campfire's stones, and three
     or four never stand in a column more than twice as tall as it is wide (`groupProblems` in
-    `filmFrame.test.ts`); moving too, walking, hopping, rolling, tumbling or lying, the bodies of
-    the heroes and their dog never touch, nor share a fifth of the smaller one, but while one
-    dives or rises out of a hole (`heapProblems`), as a test that kept them apart only at rest
-    let five bodies heap up over the halls' pits and a tumble jumble; nothing comes into sight from nowhere, but is seen coming in; and each thing a story
+    `filmFrame.test.ts`); moving too, walking, hopping, landing, rolling, tumbling or lying, the
+    bodies of the heroes and their dog keep a gap of three pixels at least across or down
+    (`bodyGap`), each body its frame less the one pixel the pack's figures leave clear
+    (`bodyBorder`), but while one dives, goes down stairs or rises out of a hole (`heapProblems`),
+    as a test that took two pixels off every side passed four landing or rolling in a tight
+    diamond a child saw as one heap; so four stand with the back pair a whole place behind the
+    first and the fourth a whole body under them, the dog a body's width aside; nothing comes into sight from nowhere, but is seen coming in; and each thing a story
     turns on that a child once took for another (the hollow tree, the roof hole, the mill wheel,
     the bat, the stick, the stairs, the wave, the fallen tree, the slab, the dogs, the
     tinderbox) is seen close once, filling a quarter of the frame (`keyObjects` in
@@ -1587,24 +1590,24 @@ game builds on them, and everything must stay smooth on a phone.
     through the air high over the dog and off the stage, so it is never taken for a spear or a
     pencil, the dog turns and dashes a short way after it, where it lands in sight, and trots back with it in its mouth (`return`
     over its own `lasts`), seen close, a heart over its head; then it barks at the
-    stairs down, in the hall's back wall left of the wheel (`stairsDown`), kept clear of rocks
-    (`clear`, the floor before them and the wall over them too) and framed with the wheel (ours,
-    `drawn/stairs-down.png`: a stairwell in the floor under the back wall's bricks, the floor's
-    rim before it, its five steps going down from its right to its left, each lower and darker
-    than the last, their edges a staircase on its far wall and a wooden handrail on posts going
-    down beside them into the dark, as steps going away from us read as a box, an oven or a
-    vent, steps narrowing away as stairs going up, and the pack's stairs seen from above as a
-    statue), where a faint golden glow and two small eyes blink at the bottom step, in the dark,
-    never on the top step, and, in sight with the heroes, shows the gold dog
+    stairs down, a hole in the hall's floor left of the wheel, below the back wall, never on it
+    (`stairsDown`), kept clear of rocks (`clear`) and framed with the wheel whole (ours,
+    `drawn/stairs-down.png`: seen from above and in front, as the floor is, the floor's lit near
+    rim across its foot and five steps going down away from us, each further one higher in the
+    picture, darker and narrower between side walls that grow as the way goes down, into the
+    dark, as stairs drawn side on in the back wall read as a framed picture of stairs going up,
+    and the pack's stairs seen from above as a statue), where a faint golden glow and two small
+    eyes blink at the far end, in the dark, never on the top step, and, in sight with the heroes, shows the gold dog
     further down, dimmed with its eyes lit, and only that, so each chapter shows the next step; "Kapitel 2 er klaret!" with the gold dog locked.
   - Chapter 3, "Guldhunden", as the owner asked ("Vi skal have flere kapitler. Bare gå i gang
     med at lave det hele."), as rich as the others: the deep halls below the silver hall
     (`deep.ts`; its top frame metal, its music "30 - Ruins"). A film (`goldPrologue`): the
     silver dog wags goodbye, a heart over its head, as a won dog stays at its own hall and only
     the copper dog, the first friend, travels with the heroes, who wave back, turn and go down
-    the stairs one after another, those furthest back first, each walking to the top step and
-    on down them to the left, a step at a time, lower with each, going out of sight from the
-    feet up behind the floor's rim and fading (the `descend` act, `down`), never sinking
+    the stairs one after another, those furthest back first, each walking nearly straight up to
+    the top step at the near rim (`stairsLane`) and on down them away from us, a step at a time,
+    lower with each, going out of sight from the feet up and fading (the `descend` act, `down`),
+    never sinking
     smoothly into the floor, the copper dog last, while it stays wagging, a smaller party
     waving a little longer first, so the shot ends as the dog takes its last steps down, its
     head still seen, the camera closing on the stairs (`onStairs`), never on the silver dog
@@ -1686,7 +1689,9 @@ game builds on them, and everything must stay smooth on a phone.
     with their dog, over the hill's grassy edge (ours,
     `drawn/bank.png`) (the scene's `roll` act, a sign
     going with whoever rolls), slowly enough to be seen, and lie dizzy in two rows below it, the
-    lower rolling first, in sight (`rolledTo`); it lies on its side, a fallen tree (`drawn/fallen-tree.png`) (`tumbledBack`); in
+    lower rolling first, a beat apart, each to a column of its own in the order they stood from
+    left to right, so no one's way down crosses another's (`rolledTo`), the dog a little aside on
+    the hill (`hillDog`); it lies on its side, a fallen tree (`drawn/fallen-tree.png`) (`tumbledBack`); in
     the cave a wave of our own (`drawn/wave.png`), curling over in foam, its back sloping down
     to the floor so it never shows a straight edge as a wall of water does, rolls in from the
     right behind them, its foot just behind the heroes furthest back and drawn behind them all
@@ -1716,8 +1721,8 @@ game builds on them, and everything must stay smooth on a phone.
     way, further along it, the dog at the lower row's end nearer the way shut and the treasure
     just past it (`forkSpots`, `forkRows`, `forkDog`), so four are plainly four and the frame
     stays close; they roll back in from the right along that row, under what shuts the way,
-    never over it, each a moment after the one before, so none rolls over another
-    (`rollingIn`), or come up out of the slide's mouth, a pit in the road's branch itself, one
+    never over it, each a beat after the one before, the one going furthest first, so the gaps
+    between them only grow and none rolls up to another or over them (`rollingIn`), or come up out of the slide's mouth, a pit in the road's branch itself, one
     after another, the head first, the one whose place is furthest first and the first hero,
     holding the treasure, last of the heroes, so none walks past another, each walking on to
     their place at a walking pace (`emerge`, `chuteOut`, `walkFrom`), clear of the pedlar's crate, two slabs side by side, as the map draws the way
