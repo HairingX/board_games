@@ -4,14 +4,14 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fakeSoundBrowser, FakeOscillator } from '../../../tests/audio';
 import { far, mille } from '../../../tests/family';
 import type { Profile } from '../../family/family';
-import { signSize } from '../../lib/scene/scene';
+import { tile } from '../../lib/scene/scene';
 import { chimes } from '../../lib/sound/chimes';
 import { sound, SoundEngine } from '../../lib/sound/engine';
 import { voices } from '../../lib/sound/voices';
 import { motionTokens } from '../../ui/motion';
 import { faces, weaponPictures } from './art';
-import { kindling, moments, phaseSeconds, restedAgain, shooting } from './beats';
-import { heroAt } from './clearing';
+import { eating, kindling, moments, phaseSeconds, restedAgain, shooting } from './beats';
+import { heroAt, slimeAt } from './clearing';
 import { dogs } from './companions';
 import { giantSlime, goldDog, silverDog, type Foe } from './monsters';
 import { Fight } from './Fight';
@@ -245,6 +245,49 @@ describe('Fight', () => {
     expect(screen.getByRole('button', { name: '2' })).toBeEnabled();
   });
 
+  it('points a hand at the victory’s first coin the first time, until one is picked up', async () => {
+    const onTaught = vi.fn();
+    const { container } = open([{ level: 1, difficulty: 'let' }], [mille], null, undefined, [], 3, {
+      onTaught,
+    });
+    await choose('2');
+    await next(right);
+    await choose('2');
+    await pause(right);
+    await choose('2');
+    await pause(reveal);
+    await pause(victoryLength);
+    const coins = screen.getAllByRole('button', { name: 'Saml mønten op' });
+    // Each coin hops and glints until it is picked up; a hand points at the first.
+    const hand = container.querySelector('.rs-coin-hand');
+    expect(hand).not.toBeNull();
+    expect((hand as HTMLElement).style.left).toBe((coins[0] as HTMLElement).style.left);
+    fireEvent.click(coins[1] as HTMLElement);
+    expect(container.querySelector('.rs-coin-hand')).toBeNull();
+    expect(onTaught).toHaveBeenCalledWith(0, 'coins');
+    fireEvent.click(coins[0] as HTMLElement);
+    // Taught once.
+    expect(onTaught.mock.calls.filter(([, lesson]) => lesson === 'coins')).toHaveLength(1);
+  });
+
+  it('shows no hand at the coins to a grown-up, or to a child once taught', async () => {
+    for (const [players, settings] of [
+      [[far], { level: 1, difficulty: 'let' }],
+      [[mille], { level: 1, difficulty: 'let', taught: ['coins'] }],
+    ] as const) {
+      const { container, unmount } = open([settings], players);
+      await choose('2');
+      await next(right);
+      await choose('2');
+      await pause(right);
+      await choose('2');
+      await pause(reveal + victoryLength);
+      expect(screen.getAllByRole('button', { name: 'Saml mønten op' }).length).toBeGreaterThan(0);
+      expect(container.querySelector('.rs-coin-hand')).toBeNull();
+      unmount();
+    }
+  });
+
   it('keeps the screen on while the fight goes on, and lets it go dark once it is won', async () => {
     const release = vi.fn(() => Promise.resolve());
     const request = vi.fn(() => Promise.resolve({ release } as unknown as WakeLockSentinel));
@@ -316,9 +359,13 @@ describe('Fight', () => {
     );
     expect(lives(4)).toBeInTheDocument();
     expect(screen.getByText('Nu er det Fars tur')).toBeInTheDocument();
-    // The name stands over the balloon a hero shows over their head, never under it.
-    expect(screen.getByText('Nu er det Fars tur').closest('p')?.style.top).toBe(
-      `calc(var(--px) * ${String(heroAt.y - signSize.height - 1)})`,
+    // The name stands right on the head of the hero whose turn it is, not in the air beside
+    // those waiting, and comes once they have stepped forward.
+    const name = screen.getByText('Nu er det Fars tur').closest('p');
+    expect(name?.style.top).toBe(`calc(var(--px) * ${String(heroAt.y + 1)})`);
+    expect(name?.style.left).toBe(`calc(var(--px) * ${String(heroAt.x + tile / 2)})`);
+    expect(name?.style.getPropertyValue('--after')).toBe(
+      `${String(motionTokens.act.step.seconds)}s`,
     );
     expect(screen.getByRole('img', { name: '12 gange 2' })).toBeInTheDocument();
     await choose('12');
@@ -690,6 +737,13 @@ describe('Fight', () => {
     expect(hearts('5')).toBeInTheDocument();
     expect(container.querySelector('.rs-damage')).toHaveTextContent('+1');
     expect(container.querySelector('.rs-damage')).toHaveAttribute('data-heal', 'true');
+    // The life it ate back rises beside its life bar once it is home from the bush, never over
+    // the bush it ate from.
+    const healed = container.querySelector<HTMLElement>('.rs-damage');
+    const bar = container.querySelector<HTMLElement>('.rs-life');
+    expect(healed?.style.top).toBe(`calc(var(--px) * ${String(slimeAt.y + tile - 4)})`);
+    expect(healed?.style.left).not.toBe(bar?.style.left);
+    expect(healed?.style.getPropertyValue('--after')).toBe(`${String(eating.down + eating.up)}s`);
     await pause(wrong);
     expect(screen.getByText('Forsvar')).toBeInTheDocument();
   });
@@ -940,7 +994,11 @@ describe('Fight', () => {
     await choose('2');
     expect(screen.getByRole('img', { name: 'Lygter, der er gået ud: 2' })).toBeInTheDocument();
     // The spark flies slowly from the tinderbox, and the lantern catches as it lands.
-    expect(lamps.played()).toContainEqual([sounds.fire.url, sounds.fire.gain, kindling.seconds]);
+    expect(lamps.played()).toContainEqual([
+      sounds.fire.url,
+      sounds.fire.gain,
+      kindling.strike + kindling.seconds,
+    ]);
     lamps.unmount();
     // The last lantern lit, the dog is calm and barks for joy, and treats count again.
     const last = open([{ level: 1, difficulty: 'let' }], [mille], {
@@ -952,7 +1010,7 @@ describe('Fight', () => {
     expect(last.played()).toContainEqual([
       sounds.bark.url,
       sounds.bark.gain,
-      kindling.seconds + moments.glint,
+      kindling.strike + kindling.seconds + moments.glint,
     ]);
     // How it went stands in the stakes' place until the next sum comes; then, enraged, it
     // strikes back, and after that treats count again.

@@ -695,6 +695,32 @@
   }
 }
 
+/*
+ * Waiting to be picked up, it hops and glints again and again, so a child sees it is to be
+ * tapped; still with motion reduced, and gone once taken.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  .rs-coin:not([data-taken='true']) {
+    animation:
+      rs-coin-land var(--duration-press) var(--ease-spring),
+      rs-coin-bob var(--duration-coin-bob) ease-in-out var(--duration-press) infinite;
+  }
+}
+
+@keyframes rs-coin-bob {
+  0%,
+  60%,
+  100% {
+    transform: translate(-50%, -50%);
+    filter: brightness(1);
+  }
+
+  30% {
+    transform: translate(-50%, -75%);
+    filter: brightness(1.6);
+  }
+}
+
 .rs-purse-coin {
   display: block;
   width: calc(var(--px) * 10);
@@ -820,7 +846,7 @@
     0 -2px 0 var(--pixel-ink);
   pointer-events: none;
   transform: translateX(-50%);
-  animation: rs-damage var(--duration-damage) ease-out forwards;
+  animation: rs-damage var(--duration-damage) ease-out var(--after, 0s) both;
 }
 
 /* A power stroke's lives, larger and in the plate's orange, so it is plainly the plate's. */
@@ -837,7 +863,10 @@
   image-rendering: pixelated;
 }
 
-/* A life the monster got back, eating, in the colour of what is good for it. */
+/*
+ * A life the monster got back, eating, in the colour of what is good for it, beside its life
+ * bar once it is home from the bush (`--after`).
+ */
 .rs-damage[data-heal='true'] {
   color: var(--pixel-good);
 }
@@ -925,7 +954,7 @@
   }
 }
 
-/* Whose turn it is: the player's name, small, over their hero's head. */
+/* Whose turn it is: the player's name, small, on their hero's head. */
 .rs-nameplate {
   position: absolute;
   margin: 0;
@@ -942,6 +971,22 @@
 
   /* Its own size on the page, however close the camera is. */
   scale: calc(1 / var(--zoom, 1));
+}
+
+/*
+ * Right on the head of the one whose turn it is, their signs over it (`named`), coming once
+ * they have stepped forward (`--after`), so it is never seen over the one stepping back.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  .rs-nameplate {
+    animation: rs-nameplate-in var(--duration-press) ease-out var(--after) both;
+  }
+}
+
+@keyframes rs-nameplate-in {
+  from {
+    opacity: 0;
+  }
 }
 
 /*
@@ -3117,7 +3162,8 @@ button.rs-shopper[aria-checked='true'] {
   .rs-chest-hand,
   .rs-sniff-hand,
   .rs-road-hand,
-  .rs-buy-hand {
+  .rs-buy-hand,
+  .rs-coin-hand {
     animation:
       rs-hand-in var(--duration-press) ease-out var(--duration-hand-wait) both,
       rs-hand-tap var(--duration-hand-tap) ease-in-out var(--duration-hand-wait) infinite alternate;
@@ -3154,6 +3200,16 @@ button.rs-shopper[aria-checked='true'] {
   left: 50%;
   margin-left: calc(var(--hand-px) * -8);
   rotate: 180deg;
+}
+
+/*
+ * Under the victory's first coin, pointing up at it, tapping, at its own size however close the
+ * camera is, its fingertip where the overlay places it.
+ */
+.rs-coin-hand {
+  margin-left: calc(var(--hand-px) * -5.5);
+  transform-origin: calc(var(--hand-px) * 5.5) 0;
+  scale: calc(1 / var(--zoom, 1));
 }
 
 /* Under the chest, pointing up at it, tapping. */

@@ -179,6 +179,9 @@ describe('the hand that points the way', () => {
     ) as PlayerSettings;
     expect(needsHand(mille, older, 'road')).toBe(true);
     expect(needsHand(mille, older, 'buy')).toBe(true);
+    // Saved before the victory's coins had a lesson: it is still to be shown.
+    expect(needsHand(mille, older, 'coins')).toBe(true);
+    expect(reviveSettings({ ...saved, taught: ['coins'] }, mille)?.taught).toEqual(['coins']);
   });
 });
 
