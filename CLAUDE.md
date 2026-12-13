@@ -224,12 +224,14 @@ game builds on them, and everything must stay smooth on a phone.
   itself, where a finger lands (`laneHeight`; the roll steps down to 64 px on a low play area
   to make room for it). A lane
   under 320 px wide marks a natural in its head by the star alone, so the group's name stays
-  whole. Advantage's two pills lie side by side beside a lane's dice, each a tile a finger's
-  room high with its arrow over its word (`pillWide`), the dice giving way to them, never the
-  pills to the dice (one above the other, they had shrunk to 22 px in a low tray); on the
+  whole, and a name too long for its head is set smaller, down to `--text-least`, never cut
+  ("Bevægelse langt navn" at 360 px; `useFitLine` in `src/ui/`). Advantage's two pills lie
+  side by side beside a lane's dice, each a tile a finger's room high with its arrow over its
+  word (`pillWide`), the dice giving way to them, never the pills to the dice (one above the other, they had shrunk to 22 px in a low tray); on the
   lowest play area, under 620 px (375 × 667 installed), the roll steps down to 56 px and the
   line of the total to 40 px, so four lanes lie whole. Its smallest words, a natural's and a group's
-  die's number on the setup, keep `--text-least`.
+  die's number on the setup, keep `--text-least`. A die's face is printed, drawn as one in its
+  own box (`Die.tsx`), so its number keeps a printed card's 10 px at least, not the app's 12.
   Each die wears its group's icon on its shoulder. Under the tray, one group's sum or word, or
   the groups' sum written out with their chips ("I alt [Skade] + [Ild] = 18").
 - Rolling again, as the owner decided for every game: a tap marks a die (lifted, a dashed ring,
@@ -305,7 +307,10 @@ game builds on them, and everything must stay smooth on a phone.
   (the tile beside the hand-over); a round's first cup has nothing to beat, so it is only handed over. Shaking unseen at
   once, without looking first, stays on the cup passed on, as the owner chose to keep it. While looking, the holder can cover the dice again ("Skjul") before laying
   the phone down; opened again, a shaken cup stands closed with "Kig" on the table. On a low
-  table the dice keep room under them for their name, and lie beside "Skjul", never under it.
+  table, under 361 px, the cup steps aside and the dice lie centred across it under "Skjul",
+  never under it, their name under them, at their size where it allows (96 px on a 360 × 780
+  phone installed); only a table too low for them to keep 72 px there, under 188 px, has them
+  beside "Skjul".
 - Lifted: the dice large on the baize, named, "Rystet af …", and, where a Meyer costs two, a
   quiet "Der blev sagt Meyer" check on the table (folded into a square in its corner only on a
   table under 270 px high, too low for the dice beside it, so the dice keep their size, the
@@ -356,8 +361,8 @@ game builds on them, and everything must stay smooth on a phone.
   full length. Every box keeps 44 px to the finger on each phone from 360 px wide: Yatzy steps
   to its low layout at a play area under 701 px, a little sooner than the other games, and
   with five or six under 665 px the strip and the dice's felt close up together to the 160 px
-  they had while a name kept one line. On the whole card, each name keeps two lines, three
-  where six share a narrow card. Up to
+  they had while a name kept one line. On the whole card, each name keeps two lines, even
+  where six share a narrow card ("Alex-/ander", never "Ale-/xan-/der"). Up to
   six players sit in one row of the strip, never
   Meyer's two; with motion reduced the hand-over still waits, as the wait is for a second tap.
   The whole card is a sheet over the game
@@ -497,7 +502,8 @@ game builds on them, and everything must stay smooth on a phone.
   from 360 px wide, installed and in the browser (`cards` in `fit.ts`, the card's rooms as the
   phones' safe areas and bars leave them), and the whole car's card on 375 × 667 and 375 × 812
   installed too (`kept`), where it once scrolled under its faces to mark, which close up on a
-  play area under 665 px, still 44 px to the finger, each name on two lines as in the strip,
+  play area under 665 px round their faces, which keep their 44 px there, each name on two lines
+  as in the strip,
   with the bundled fonts' advance widths
   (`widths.json`, made once from the font files; `fit.ts`, whose measures of the card are taken
   from the built app and must be measured again when the card's layout changes), and fails
@@ -1635,9 +1641,14 @@ game builds on them, and everything must stay smooth on a phone.
   and "Skift spiller" at its foot, above the note of a new version when one waits, and the fan
   takes what the words and buttons leave; over "Hvem spiller?" it is a smaller hand, so more of
   the family is in view. With no one to continue, "Hvem spiller?"
-  (`src/family/WhoIsPlaying.tsx`) is asked there instead. The family is saved on the phone
-  (`src/family/family.ts`, under the key `familie`). The first time, the first grown-up is
-  made there, without being asked for a code.
+  (`src/family/WhoIsPlaying.tsx`) is asked there instead, the screen the phone's height too, the
+  family at its foot and the hand taking what they leave, from full-size cards over a small
+  family down to half their size, so a family of nine or fewer (and ten) is in view whole on
+  every phone the app is made for; a larger family scrolls, as a list does. The family is saved
+  on the phone (`src/family/family.ts`, under the key `familie`). The first time, the first
+  grown-up is made there, without being asked for a code: a form (name, colour, picture,
+  birthday) that scrolls under the hand, its "Gem" kept at the foot of the screen
+  (`play-start`, `pinned` on `ProfileForm`).
 - The app remembers who is playing and where (`src/family/remembered.ts`, saved under `sted`).
   A reload or an update stays on the screen it was on; opened from its start address, the app
   shows the start screen, and "Fortsæt" goes back. The owner decided this: being asked again
@@ -1668,9 +1679,9 @@ game builds on them, and everything must stay smooth on a phone.
   lock, the saved games and backups, "Om Småspil" (that it works offline, and the credits for
   the art and sound), and beta. Children never see the settings.
 - A family of more than four (`crowded` in `src/family/family.ts`) is shown three to a row of
-  smaller tiles on "Hvem spiller?" and "Hvem er med?", so all nine of a large family fit the
-  first screen of "Hvem er med?" on a 393 px phone, a long name on two lines rather than cut;
-  ten or more four to a row, so a family of ten fits under the start screen's hand of cards.
+  smaller tiles on "Hvem spiller?" and "Hvem er med?", a long name on two lines rather than
+  cut; seven or more four to a row, so up to twelve lie in three rows and fit under the start
+  screen's hand of cards.
 - Before a game, "Hvem er med?" (`src/family/ChoosePlayers.tsx`) chooses its players from the
   family, without codes, within the game's `players.min` and `players.max`; someone new can be
   added there, but a child can add only children, so no one gets a grown-up's profile that way.
@@ -1966,9 +1977,17 @@ gradients, glow or glass.
   The adventure's own screens, such as the fight, are the exception: they are drawn as a game,
   with the players shown in the scene.
 - Large touch targets, no hover-only behaviour, and room for the phone's safe areas.
+- A person's name where room is short (the players' strip, the whole card's head, the faces to
+  mark, the family's tiles) breaks only between its words or at its own hyphen ("Sofie-/Marie"),
+  and a part too long for its line once, in its middle ("Alex-/ander", `breakable` in
+  `src/ui/Name.tsx`), so a single name never takes more than two lines; the browser's own
+  hyphenation, which cut "Alexander" into three, is never used for names. A line that holds a
+  name, as "Sofie-Maries tur" under "Næste ord", keeps the name whole (`WithName`), at
+  `--text-least` beside the next player's face on a 360 px phone so it keeps one line.
 - The app's own words are never set under `--text-least` (12 px), checked in `src/layout.test.ts`;
   a printed card's small words, sized by the card, keep 10 px at least (Parkort's category and
-  number; its star is an ornament).
+  number, and the name on its back on the smallest card a target phone shows; its star is an
+  ornament), as do a die's numbers.
 - Every screen works on the phones families have now, as the owner decided (December 2026):
   "de nye iPhones og de nye Samsung-enheder, der ikke er super små", from Samsung's 360 px
   wide Galaxy S models to the 440 px Pro Max, installed and in the browser; the smallest

@@ -21,6 +21,7 @@ import { PinSetup } from './PinSetup';
 import { ProfileForm } from './ProfileForm';
 import { familyText } from './text';
 import './family.css';
+import { breakable } from '../ui/Name';
 
 type View =
   | { name: 'list' }
@@ -134,7 +135,10 @@ export function WhoIsPlaying({ header }: { header?: ReactNode }) {
                     }}
                   >
                     <Avatar profile={profile} />
-                    <span className="family-pick-name">{profile.name}</span>
+                    <span className="family-pick-name" aria-hidden="true">
+                      {breakable(profile.name)}
+                    </span>
+                    <span className="visually-hidden">{profile.name}</span>
                     {locked && <span className="family-pick-lock">{t.locked}</span>}
                   </button>
                 </li>
@@ -165,6 +169,7 @@ function FirstGrownUp({
       <ProfileForm
         start={{ name: '', role: 'voksen', color: nextColor(family) }}
         chooseRole={false}
+        pinned
         onSave={(values) => {
           onDone(newProfile(values));
         }}

@@ -50,12 +50,17 @@
   fill: var(--game-accent);
 }
 
+/*
+ * The card's name, in the card's own units (350 across): 18 keep it 10 px at least, as a printed
+ * card's small words, on the smallest card a phone the app is made for shows (203 px across, a
+ * 393 × 852 phone's browser).
+ */
 .pk-back-name {
   fill: var(--game-accent);
   font-family: var(--font-small-caps);
   font-weight: 600;
-  font-size: 15px;
-  letter-spacing: 4px;
+  font-size: 18px;
+  letter-spacing: 3.5px;
   text-anchor: middle;
 }
 

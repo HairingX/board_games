@@ -3,6 +3,7 @@ import { Avatar } from '../family/Avatar';
 import type { Profile } from '../family/family';
 import { useMessages } from '../i18n/I18n';
 import { Icon, type IconName } from './Icon';
+import { WithName } from './Name';
 import { common } from './text';
 import './TurnActions.css';
 
@@ -74,7 +75,9 @@ export function WideButton({
         ) : (
           <span className="turn-wide-two">
             <span className="turn-wide-words">{words}</span>
-            <small lang={underLang}>{under}</small>
+            <small lang={underLang}>
+              {who === null ? under : <WithName text={under} name={who.name} />}
+            </small>
           </span>
         )}
         {who && (
