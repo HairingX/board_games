@@ -1,6 +1,13 @@
 import { useReducedMotionConfig } from 'motion/react';
 import { useEffect, useEffectEvent, useState, type CSSProperties, type ReactNode } from 'react';
-import { drawScene, drawnView, stageSize, type Draw, type Scene } from '../lib/scene/scene';
+import {
+  drawScene,
+  drawnView,
+  filling,
+  stageSize,
+  type Draw,
+  type Scene,
+} from '../lib/scene/scene';
 import './SceneCanvas.css';
 
 /** Loads a picture for drawing; the tests give their own. */
@@ -112,37 +119,68 @@ function devicePixels(
 }
 
 /**
- * How many of the phone's own pixels each pixel of the stage is drawn as: the largest whole
- * number that fits the box's width, and with `fit` "box" its height too, at least 1. Counted
- * in the phone's pixels at its exact ratio, not the page's, so the stage fills the box closely
- * and every pixel is the same whole number of the phone's, sharp and even, on every phone.
+ * How the stage is drawn on the phone: how many of its own pixels each of the stage's pixels is
+ * at no enlargement (`scale`), and the canvas's size in them (`across`, `down`).
  */
-function useDeviceScale(
+interface Drawing {
+  scale: number;
+  across: number;
+  down: number;
+}
+
+/**
+ * How the stage is drawn in the box: each of its pixels the largest whole number of the phone's
+ * own that fits the box's width, and with `fit` "box" its height too, at least 1, the canvas the
+ * stage's size; or, with `fit` "fill", the canvas filling the box to a whole one of the phone's
+ * pixels, each of the stage's pixels the smallest whole number that covers it, so the camera shows
+ * as much of the stage as the box has room for and never past its edges. Counted in the phone's
+ * pixels at its exact ratio, not the page's, so every pixel is the same whole number of the
+ * phone's, sharp and even, on every phone.
+ */
+function useDrawing(
   box: HTMLElement | null,
   size: { width: number; height: number },
   ratio: number,
   fit: Fit,
-): number {
-  const [scale, setScale] = useState(Math.max(1, Math.round(ratio)));
+): Drawing {
   const { width, height } = size;
+  const first = Math.max(1, Math.round(ratio));
+  const [drawing, setDrawing] = useState<Drawing>({
+    scale: first,
+    across: width * first,
+    down: height * first,
+  });
   useEffect(() => {
     if (!box) return;
     const observer = new ResizeObserver((entries) => {
       const { across, down } = devicePixels(entries[0], box, ratio);
+      if (fit === 'fill') {
+        const filled = {
+          across: Math.max(1, Math.floor(across)),
+          down: Math.max(1, Math.floor(down)),
+        };
+        const { scale } = filling({ width, height }, filled.across, filled.down);
+        setDrawing({ scale, ...filled });
+        return;
+      }
       const wide = across / width;
       const high = fit === 'box' ? down / height : wide;
-      setScale(Math.max(1, Math.floor(Math.min(wide, high))));
+      const scale = Math.max(1, Math.floor(Math.min(wide, high)));
+      setDrawing({ scale, across: width * scale, down: height * scale });
     });
     observer.observe(box);
     return () => {
       observer.disconnect();
     };
   }, [box, width, height, ratio, fit]);
-  return scale;
+  return drawing;
 }
 
-/** Whether the stage fills the box's width, or fits inside the box both ways. */
-type Fit = 'width' | 'box';
+/**
+ * Whether the stage fills the box's width, fits inside the box both ways, or fills the box with
+ * as much of the stage as it has room for.
+ */
+type Fit = 'width' | 'box' | 'fill';
 
 /** The scene's pictures, by name, once every one has loaded. */
 function usePictures(
@@ -186,7 +224,8 @@ interface Props {
   /**
    * "width" (the default) to fill the box's width, the box as tall as the stage then is;
    * "box" to fit inside a box whose height is set from outside, as a screen with little
-   * height makes it, smaller on a low phone.
+   * height makes it, smaller on a low phone; "fill" to fill a box whose size is set from
+   * outside, showing as much of the stage as it has room for, as a film does.
    */
   fit?: Fit;
   /**
@@ -221,7 +260,7 @@ export function SceneCanvas({
   const [layer, setLayer] = useState<HTMLDivElement | null>(null);
   const size = stageSize(scene);
   const ratio = useRatio();
-  const scale = useDeviceScale(box, size, ratio, fit);
+  const { scale, across, down } = useDrawing(box, size, ratio, fit);
   const pictures = usePictures(sheets, load);
   const still = useReducedMotionConfig() === true;
   /**
@@ -245,12 +284,13 @@ export function SceneCanvas({
     const glowPen = glowing?.getContext('2d') ?? null;
     const loaded = pictures;
     const over = layer;
-    const stage = stageSize(scene);
+    /** How much of the stage the canvas shows at no enlargement, in its pixels. */
+    const shown = { width: across / scale, height: down / scale };
     let frame = 0;
     let drawn = '';
     function tick(now: number): void {
       const draws = drawScene(scene, now / 1000, still);
-      const view = drawnView(scene, now / 1000, scale, still);
+      const view = drawnView(scene, now / 1000, scale, still, shown);
       const { zoom, corner } = view;
       const picture = JSON.stringify([draws, view]);
       if (picture !== drawn) {
@@ -259,7 +299,7 @@ export function SceneCanvas({
           pen,
           draws.filter((draw) => draw.glow !== true),
           loaded,
-          stage,
+          shown,
           scale,
           view,
         );
@@ -268,7 +308,7 @@ export function SceneCanvas({
             glowPen,
             draws.filter((draw) => draw.glow === true),
             loaded,
-            stage,
+            shown,
             scale,
             view,
           );
@@ -286,7 +326,7 @@ export function SceneCanvas({
     return () => {
       cancelAnimationFrame(frame);
     };
-  }, [canvas, glowing, layer, scene, pictures, scale, pixel, still]);
+  }, [canvas, glowing, layer, scene, pictures, scale, across, down, pixel, still]);
 
   return (
     <div ref={setBox} className="scene" data-fit={fit}>
@@ -294,19 +334,13 @@ export function SceneCanvas({
         className="scene-frame"
         style={
           {
-            width: size.width * pixel,
-            height: size.height * pixel,
+            width: across / ratio,
+            height: down / ratio,
             '--px': `${String(pixel)}px`,
           } as CSSProperties
         }
       >
-        <canvas
-          ref={setCanvas}
-          role="img"
-          aria-label={label}
-          width={size.width * scale}
-          height={size.height * scale}
-        />
+        <canvas ref={setCanvas} role="img" aria-label={label} width={across} height={down} />
         {scene.light !== undefined && scene.light !== 'day' && (
           <div className="scene-light" data-light={scene.light} aria-hidden="true" />
         )}
@@ -315,8 +349,8 @@ export function SceneCanvas({
             ref={setGlowing}
             className="scene-glow"
             aria-hidden="true"
-            width={size.width * scale}
-            height={size.height * scale}
+            width={across}
+            height={down}
           />
         )}
         <div ref={setLayer} className="scene-over">

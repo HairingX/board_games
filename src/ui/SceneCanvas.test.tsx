@@ -261,6 +261,27 @@ describe('SceneCanvas', () => {
     expect(canvas).toHaveAttribute('width', String(32 * 2));
   });
 
+  it('fills its whole box when asked, at whole pixels, the stage cut where the box is narrower', async () => {
+    const context = fakeContext();
+    drawWith(context);
+    vi.stubGlobal('devicePixelRatio', 3);
+    // A box 50 by 30 page pixels, 150 by 90 of the phone's: 6 each covers the stage's 32 by 16
+    // both ways, so the canvas is the whole box and shows 25 by 15 of the stage.
+    sizes = [{ contentRect: { width: 50, height: 30 } } as unknown as ResizeObserverEntry];
+    render(<SceneCanvas scene={scene} sheets={sheets} label="En skov" load={loadAll} fit="fill" />);
+    const canvas = screen.getByRole('img', { name: 'En skov' });
+    expect(canvas).toHaveAttribute('width', '150');
+    expect(canvas).toHaveAttribute('height', '90');
+    expect(canvas.parentElement).toHaveStyle({ width: '50px', height: '30px', '--px': '2px' });
+    expect(canvas.closest('.scene')).toHaveAttribute('data-fit', 'fill');
+    // Drawn from the middle of the stage, at six of the phone's pixels each.
+    await waitFor(() => {
+      expect(context.drawImage).toHaveBeenCalled();
+    });
+    expect(context.setTransform).toHaveBeenCalledWith(6, 0, 0, 6, -21, -3);
+    vi.unstubAllGlobals();
+  });
+
   it('draws again only when the picture changes, as the figure breathes', async () => {
     const context = fakeContext();
     drawWith(context);

@@ -83,15 +83,25 @@ describe('Film', () => {
     await at(1, 0.05);
     expect(told()).toBe(text.da.film.shots.quest);
     expect(babble).toHaveBeenCalledWith(voices.crone, 4, undefined, 0.2);
-    // The picture pops up with a tap.
-    expect(effect).toHaveBeenCalledWith(sounds.choose.url, sounds.choose.gain, 2.8);
+    // Each picture pops up with a tap.
+    expect(effect).toHaveBeenCalledWith(sounds.choose.url, sounds.choose.gain, 2.1);
+    expect(effect).toHaveBeenCalledWith(
+      sounds.choose.url,
+      sounds.choose.gain,
+      expect.closeTo(3.9) as number,
+    );
     await at(1, 2.9);
-    // In the dialog box with her portrait: the tinderbox alone, its flame flickering.
+    // In the dialog box with her portrait: the hollow tree, down it, and the tinderbox down
+    // there, its flame flickering.
     expect(dialog()).toHaveAttribute('data-showing', 'true');
     expect(dialog()?.querySelector('.rs-dialog-face img')).toBeInTheDocument();
-    expect(pictures().map((one) => one.className)).toEqual(['rs-bubble-picture']);
-    expect(pictures()[0]?.querySelector('.rs-bubble-part')).toHaveAttribute('data-frames', '6');
-    await at(1, 6.3);
+    expect(pictures().map((one) => one.className)).toEqual([
+      'rs-bubble-picture',
+      'rs-bubble-arrow',
+      'rs-bubble-picture',
+    ]);
+    expect(pictures()[2]?.querySelector('.rs-bubble-part')).toHaveAttribute('data-frames', '6');
+    await at(1, 6.6);
     expect(dialog()).toHaveAttribute('data-showing', 'false');
     // Why: the town dark and cold, and then the tinderbox making it lit and warm.
     await at(2, 0.5);
@@ -112,12 +122,12 @@ describe('Film', () => {
       'src',
       heroFaces.Knight,
     );
-    // Then the three dogs round it, in one picture: the box first, each dog popping up after
-    // the last, each bigger, the two still to come dimmed.
+    // Then the three dogs and the box they keep, in one picture: the copper dog first, each
+    // dog popping up behind the last, each bigger, the two still to come dimmed, the box last.
     await at(3, 4.8);
     const parts = [...(pictures()[0]?.querySelectorAll<HTMLElement>('.rs-bubble-part') ?? [])];
-    expect(parts.map((part) => part.dataset.reveal)).toEqual(['true', 'true', 'true', 'false']);
-    expect(parts.map((part) => part.style.animationDelay)).toEqual(['2.1s', '1.4s', '0.7s', '']);
+    expect(parts.map((part) => part.dataset.reveal)).toEqual(['true', 'true', 'false', 'true']);
+    expect(parts.map((part) => part.style.animationDelay)).toEqual(['1.4s', '0.7s', '', '2.1s']);
     expect(parts[2]?.style.backgroundImage).not.toContain('dim');
     expect(parts[1]?.style.backgroundImage).toContain(filmSheets.silverDim);
     expect(parts[0]?.style.backgroundImage).toContain(filmSheets.goldDim);

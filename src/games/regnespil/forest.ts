@@ -78,8 +78,9 @@ export const forest: Scene = {
 
 /** The hollow tree of the story, at the top of the clearing, with the dark hole at its foot. */
 export const holeAt = { x: 112, y: 56 };
+export const treeAt = { x: 96, y: 16 };
 const hollowTree: readonly Thing[] = [
-  { sheet: 'nature', cut: bigTree, x: 96, y: 16 },
+  { sheet: 'nature', cut: bigTree, ...treeAt },
   { sheet: 'nature', cut: natureCuts.hole, ...holeAt },
 ];
 
