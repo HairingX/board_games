@@ -91,6 +91,11 @@ body:has(.update-toast-room) .start[data-going='true'] {
   margin-top: var(--space-4);
 }
 
+/* The family close under the question, the room it kept there given to the hand. */
+.family:has(> .family-grid):has(.start-fan) .family-grid {
+  margin-top: 0;
+}
+
 .family:has(> .family-grid) .start-fan,
 .start[data-going='true'] .start-fan {
   flex: 1 1 0;

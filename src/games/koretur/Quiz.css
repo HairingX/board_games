@@ -742,9 +742,14 @@
 }
 
 /* In a contest, a face for each player, all in one row, marked as the topics are. */
+/*
+ * Its tiles keep clear of the card's inner frame at the sides and foot, the room under them
+ * taken from over them, so the block keeps its height and the card's rooms theirs (`fit.ts`).
+ */
 .quiz-nearest {
   display: grid;
-  gap: 8px;
+  gap: 5px;
+  padding-bottom: 3px;
 }
 
 .quiz-nearest-title {
@@ -768,6 +773,7 @@
   grid-auto-flow: column;
   gap: 3px;
   justify-content: center;
+  padding-inline: 3px;
 }
 
 .quiz-nearest-face {
@@ -962,7 +968,7 @@
   /* The tiles to mark close up round their faces, which keep their size, so the number, its
    * margin and the fact keep their room over "Hvem var inden for …?" on a low phone. */
   .quiz-nearest {
-    gap: 4px;
+    gap: 1px;
   }
 
   .quiz-nearest-face {

@@ -50,13 +50,11 @@ export interface Teaser {
 }
 
 /**
- * Where a story dog's eyes are in its dimmed picture, lit in the dark: the same for every dog,
- * as each is drawn from one sprite (`dimDogs`).
+ * Where a story dog's eye is in its dimmed picture, lit in the dark: the same for every dog, as
+ * each is drawn from one sprite (`dimDogs`); one eye, as the dog is seen from the side, since two
+ * side by side made a face looking at us, which read as a cat's.
  */
-export const dogEyes: readonly Spot[] = [
-  { x: 10, y: 4, width: 1, height: 1 },
-  { x: 12, y: 4, width: 1, height: 1 },
-];
+export const dogEyes: readonly Spot[] = [{ x: 11, y: 3, width: 1, height: 1 }];
 
 /** A story dog as it waits at the end of the chapter before its own: dimmed, its eyes lit. */
 export const dogTeaser = (dog: Companion): Teaser => ({

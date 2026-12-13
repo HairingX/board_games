@@ -3,6 +3,7 @@ import croneFace from './drawn/crone-face.png';
 import fallenTree from './drawn/fallen-tree.png';
 import heldChest from './drawn/held-chest.png';
 import oldTree from './drawn/old-tree.png';
+import oldTreeTipping from './drawn/old-tree-tipping.png';
 import bankArt from './drawn/bank.png';
 import twig from './drawn/twig.png';
 import roadForest from './drawn/road-forest.png';
@@ -37,6 +38,8 @@ import waveArt from './drawn/wave.png';
 import roofHole from './drawn/roof-hole.png';
 import beam from './drawn/beam.png';
 import pitArt from './drawn/pit.png';
+import growl from './drawn/growl.png';
+import pitOpeningArt from './drawn/pit-opening.png';
 import {
   tile,
   type Act,
@@ -118,9 +121,12 @@ export const filmSheets = {
   roofHole,
   beam,
   floorPit: pitArt,
+  growl,
+  floorPitOpening: pitOpeningArt,
   heldChest,
   fallenTree,
   oldTree,
+  oldTreeTipping,
   bank: bankArt,
   twig,
   roadForest,
@@ -176,7 +182,7 @@ export type Picture =
  * stage with the portrait of who `speaks`, as games tell it: a picture, or two with an arrow
  * between them, one after another `reveal` seconds apart if it says. `span` is how many of the
  * pictures' pixels the box's height stands for, if not the tallest's, so pictures shown one
- * box after another keep their sizes; `faceless`, the box without the speaker's portrait.
+ * box after another keep their sizes.
  */
 export interface Bubble {
   at: number;
@@ -185,11 +191,6 @@ export interface Bubble {
   speaks: string;
   reveal?: number;
   span?: number;
-  /**
-   * Whether the speaker's portrait is left out, as who speaks is plain by then, so a picture as
-   * wide as the three dogs round the tinderbox has the whole box and is drawn large.
-   */
-  faceless?: boolean;
 }
 
 /** A sound or a voice, `after` seconds into the shot. */
@@ -304,30 +305,35 @@ const dogZoom = { copper: 2, silver: 3, gold: 4 } as const;
 /**
  * The three dogs keeping the tinderbox, in one picture: the box in the middle, and the dogs
  * coming one after another, `apart` seconds apart, to stand round it facing out, guarding it,
- * each bigger than the last and each with a cross scowl over its head, as a dog guarding growls:
- * the copper dog, met at once, in its own colours, and the silver and gold dogs, still to come,
- * dimmed with their eyes lit as the films show them. The silver and copper dogs stand on its
- * left, the gold dog on its right. No heart anywhere, which means love, never a growling dog;
- * and no part lies over another, so nothing reads as a dog standing on the box.
+ * each bigger than the last and each with a cross scowl over its head, red with its teeth bared
+ * (ours, `drawn/growl.png`), as a dog guarding growls: the copper dog, met at once, in its own
+ * colours, and the silver and gold dogs, still to come, in the shadow with their eyes lit as the
+ * films show them. The silver and copper dogs stand on its left, the gold dog on its right, each
+ * cut to the columns it is drawn in and side by side with no gap, so the picture is as narrow as
+ * it can be and the box beside the old woman's face draws it as large as it allows. No heart
+ * anywhere, which means love, never a growling dog; and no part lies over another, so nothing
+ * reads as a dog standing on the box.
  */
-export const guarding = { first: 0.3, apart: 0.8, gap: 2, scowl: 2 } as const;
+export const guarding = { first: 0.3, apart: 0.8, scowl: 2 } as const;
 const guardedBox = 2;
+/** The columns of a dog's frame it is drawn in: from its tail to its nose. */
+const dogDrawn = { from: 2, width: 16 } as const;
 /** When each dog comes to the box, in seconds into the picture: copper, silver, gold. */
 export const guardsCome = [0, 1, 2].map((index) => guarding.first + guarding.apart * index);
 const guarded = (): Picture => {
   const scowlTall = 13 * guarding.scowl;
   const tall = dogs.gold.big.height * dogZoom.gold + scowlTall;
   const boxWidth = tinderboxArt.width * guardedBox;
-  const silverWidth = dogs.silver.big.width * dogZoom.silver;
-  const copperWidth = dogs.copper.big.width * dogZoom.copper;
-  const copperAt = silverWidth + guarding.gap;
-  const boxAt = copperAt + copperWidth + guarding.gap;
-  const goldAt = boxAt + boxWidth + guarding.gap;
-  const width = goldAt + dogs.gold.big.width * dogZoom.gold;
+  const silverWidth = dogDrawn.width * dogZoom.silver;
+  const copperWidth = dogDrawn.width * dogZoom.copper;
+  const copperAt = silverWidth;
+  const boxAt = copperAt + copperWidth;
+  const goldAt = boxAt + boxWidth;
+  const width = goldAt + dogDrawn.width * dogZoom.gold;
   /** A dog at `x`, facing out, coming at `comes`, in its own colours or dimmed, scowling. */
   const dog = (look: Companion, zoom: number, x: number, out: boolean, comes: number): Part[] => {
     const at = { x, y: tall - look.big.height * zoom, zoom, ...(out ? { flip: true } : {}) };
-    const frame = cut(0, 0, look.big.width, look.big.height);
+    const frame = cut(dogDrawn.from, 0, dogDrawn.width, look.big.height);
     const dim = look.id !== dogs.copper.id;
     return [
       {
@@ -338,10 +344,10 @@ const guarded = (): Picture => {
         after: comes,
       },
       {
-        url: clearingSheets.grumpy,
+        url: filmSheets.growl,
         cut: cut(0, 0, 14, 13),
         image: size(14, 13),
-        x: x + (look.big.width * zoom - 14 * guarding.scowl) / 2,
+        x: x + (dogDrawn.width * zoom - 14 * guarding.scowl) / 2,
         y: at.y - scowlTall,
         zoom: guarding.scowl,
         after: comes,
@@ -452,10 +458,13 @@ function behindOf(count: number): readonly Spot[] {
       { x: -across, y: apart },
     ];
   }
+  // Four: two upright rows of two, staggered, the back pair a little nearer the first than a
+  // column of two stands, so four share a frame as close as three.
+  const nearer = across - 4;
   return [
-    { x: -across, y: -apart },
-    { x: -across, y: apart },
-    { x: -4, y: 22 },
+    { x: -nearer, y: -apart + 1 },
+    { x: -nearer, y: apart - 1 },
+    { x: 0, y: 2 * apart - 2 },
   ];
 }
 
@@ -533,8 +542,8 @@ export const filmFraming = {
   overHead: 16,
   margin: 3,
   most: 3,
-  widest: 117,
-  tallest: 134,
+  widest: 104,
+  tallest: 114,
 } as const;
 
 /** Where a figure stands on the stage at rest, as large as it is drawn (`grown`), about its feet. */
@@ -708,6 +717,20 @@ const clearOf = (things: readonly Thing[], box: Box) =>
   );
 
 /**
+ * How near a head a small thing behind it may come, in the stage's pixels: nearer, a crystal or a
+ * stone just beside a head reads as a hat, even where the two do not quite touch.
+ */
+export const hatRoom = 3;
+/**
+ * How big a thing standing behind where one stands may be and still read as a hat: two tiles, a
+ * bush, a rock or a crystal; and one beside their head as they come, go or hop: a tile, a crystal
+ * or a stone.
+ */
+export const hatSize = { standing: 2 * tile, passing: tile } as const;
+/** How many places along the way in a head is looked at, for what it passes. */
+const wayHeads = 8;
+
+/**
  * The things of a place but those standing nearer the front over where any of the figures given
  * comes to stand, as a rock before the legs of the hero at the back of a party of four: so no
  * one is ever partly hidden, however many play.
@@ -728,14 +751,35 @@ const clearBefore = (things: readonly Thing[], figures: readonly Figure[]) =>
         width: rest.width + Math.max(0, ...from.map(({ x }) => x)) - left,
         height: rest.height + Math.max(0, ...from.map(({ y }) => y)) - up,
       };
-      const over = (box: Box) =>
-        thing.x < box.x + box.width &&
-        thing.x + thing.cut.width * grown > box.x &&
-        thing.y < box.y + box.height &&
-        thing.y + thing.cut.height * grown > box.y;
-      // A small thing just behind a head, a crystal or a stone, reads as a hat: gone too.
-      const small = Math.max(thing.cut.width, thing.cut.height) * grown <= 2 * tile;
-      return (foot > rest.y + rest.height && over(body)) || (small && over(rest));
+      // Over a box, by more than twice `by` pixels both ways where it is given.
+      const over = (box: Box, by = 0) =>
+        thing.x < box.x + box.width - by &&
+        thing.x + thing.cut.width * grown > box.x + by &&
+        thing.y < box.y + box.height - by &&
+        thing.y + thing.cut.height * grown > box.y + by;
+      // A small thing just behind one standing, or beside a head, a crystal or a stone, reads as
+      // a hat: gone too, where they stand and on their way there, as one dropping in from the
+      // roof past a crystal; at their feet it is only the ground they walk on.
+      const across = Math.max(thing.cut.width, thing.cut.height) * grown;
+      // Their head, as high as a hop takes it, where they stand and at each step of the straight
+      // way there from wherever they come in from.
+      const hop = hatRoom + motionTokens.act.cheer.height;
+      const headAt = (x: number, y: number): Box => ({
+        x: rest.x + x - hatRoom,
+        y: rest.y + y - hop,
+        width: rest.width + 2 * hatRoom,
+        height: rest.height / 2 + hop,
+      });
+      const heads = [{ x: 0, y: 0 }, ...from].flatMap((start) =>
+        Array.from({ length: wayHeads + 1 }, (_, step) =>
+          headAt((start.x * step) / wayHeads, (start.y * step) / wayHeads),
+        ),
+      );
+      return (
+        (foot > rest.y + rest.height && over(body)) ||
+        (across <= hatSize.standing && over(rest)) ||
+        (across <= hatSize.passing && heads.some((head) => over(head, 0.5)))
+      );
     });
   });
 
@@ -958,7 +1002,7 @@ const rustleShake = { seconds: 1.1, every: 0.08 } as const;
  * a snap forward that stops short of the treat held out, so it never covers a hero or seems to
  * have the treat in its mouth.
  */
-const outOfBush = { x: rustleAt.x + 8 - (dogAt.x + 9), y: -12 };
+const outOfBush = { x: rustleAt.x - (dogAt.x + 13), y: -12 };
 const lunge = 4;
 
 /**
@@ -1050,7 +1094,6 @@ const dogBubbles: readonly Bubble[] = [
     lasts: (guardsCome[2] as number) + takeIn,
     speaks: croneFace,
     pictures: [pictures.guarded],
-    faceless: true,
   },
 ];
 /** When each dog comes to the box in the dialog box, in seconds into the shot: copper, silver, gold. */
@@ -1297,9 +1340,10 @@ export const prologue: readonly Shot[] = [
           ],
           ...sign('glad', at),
         }),
-        // Her raccoon giggles and scampers after her.
+        // Her raccoon giggles, and then scampers after her, its sign gone before it leaves the
+        // frame.
         raccoonBehind('right', {
-          acts: [{ kind: 'approach', at: at + 1.6, reach: hobble.reach + 16, lasts: 3.2 }],
+          acts: [{ kind: 'approach', at: at + 2.3, reach: hobble.reach + 16, lasts: 2.6 }],
           ...sign('giggle', at + 1.7),
         }),
       ];
@@ -1462,12 +1506,18 @@ const diveTakes = motionTokens.act.dive.out + motionTokens.act.dive.down;
 
 /**
  * Where the heroes set out from, walking up to the hollow tree at the chapter's end, at most
- * `walkUp` to the left of where they stop and never left of `setOutFrom`, so the shot holds them
- * whole from its first moment, the dog running in from beyond it, however many come.
+ * `walkUp` to the left of where they stop and never left of `setOutFrom`, the camera going along
+ * with them, so the shot holds them whole and close from its first moment, however many come.
  */
 const walkUp = 40;
 const setOutFrom = 34;
-const dogRunsIn = -130;
+const walkSeconds = 1.5;
+/**
+ * Where the dog runs in from, and how long it takes: from just beyond the frame on the right,
+ * past the tree, ahead of the heroes, so it never runs past them and over their faces, and is
+ * there with them as soon as they are.
+ */
+const dogRunsIn = { x: 24, seconds: 1.2 } as const;
 
 /**
  * The film at the chapter's end: the heroes and their friend the dog come to the hollow tree at
@@ -1486,7 +1536,7 @@ export const epilogue: readonly Shot[] = [
       const walk = Math.min(walkUp, leftmost - setOutFrom);
       const barking = friend({
         acts: [
-          { kind: 'step', at, from: { x: dogRunsIn, y: 6 }, lasts: 2.2 },
+          { kind: 'step', at, from: { x: dogRunsIn.x, y: 0 }, lasts: dogRunsIn.seconds },
           { kind: 'cheer', at: at + 2.5 },
           { kind: 'cheer', at: at + 3 },
           { kind: 'cheer', at: at + 4.4 },
@@ -1496,17 +1546,20 @@ export const epilogue: readonly Shot[] = [
       const cast = [
         // Already in sight as the shot begins, however many come, walking up to the hole.
         ...heroes(party, byHole, () => [
-          { kind: 'step', at, from: { x: -walk, y: 0 }, lasts: 1.5 },
+          { kind: 'step', at, from: { x: -walk, y: 0 }, lasts: walkSeconds },
         ]),
         barking,
       ];
       const setOut = cast.slice(0, -1).map((one) => ({ ...one, x: one.x - walk }));
+      // Close on them setting out, going along with them to the tree, the hole and the dog.
       return forestStage(
         cast,
         [treePit, blinking(holeEyes, at + 3.4)],
-        shoot(framed([...cast, ...setOut], [treePitBox]), [
+        shoot(framed(setOut), [
+          { at, to: framed(cast, [treePitBox]), seconds: walkSeconds },
           { at: at + 3.3, to: framed([barking], [treePitBox]) },
         ]),
+        { without: [holeAt] },
       );
     },
     bubbles: [silverBelow],
@@ -1524,15 +1577,21 @@ export const epilogue: readonly Shot[] = [
     scene: (at, party) => {
       const count = party.length;
       const dogDives = diveOf(count - 1, count) + diveApartOf(count);
+      // The nearest the pit first, and of two as near the lower, so none leaps past the face of
+      // another still waiting.
+      const inTurn = (spot: Spot) =>
+        spotsOf(count, byHole).filter(
+          (other) => other.x > spot.x || (other.x === spot.x && other.y > spot.y),
+        ).length;
       const cast = [
         ...heroes(
           party,
           byHole,
-          (index, spot) => [
-            { kind: 'cheer', at: at + braveOf(index, count) + 0.1 },
+          (_, spot) => [
+            { kind: 'cheer', at: at + braveOf(inTurn(spot), count) + 0.1 },
             {
               kind: 'dive',
-              at: at + diveOf(index, count),
+              at: at + diveOf(inTurn(spot), count),
               to: { x: intoPit.x - spot.x, y: intoPit.y - spot.y },
               height: pitLeap,
             },
@@ -1564,6 +1623,7 @@ export const epilogue: readonly Shot[] = [
           glint(plus(holeEyes, 5, 2), at + allDown + 0.3),
         ],
         shoot(framed(cast, [treePitBox]), [{ at: at + gone - 0.2, to: framed([], [treePitBox]) }]),
+        { without: [holeAt] },
       );
     },
     bubbles: [],
@@ -1670,26 +1730,31 @@ const roadAt = (sheet: 'roadForest' | 'roadCave' | 'roadHalls'): Effect => ({
 });
 
 /**
- * Where the heroes stand at the fork, back from the way they went: side by side across the road
- * below what shuts it, the first nearest it, each in a column of their own and every other one
- * a little further back (`back`), so four read at a glance as four, never a heap, and those
- * coming up out of a slide on the right pass behind the first to their places, never over a
- * face; their dog at the row's end nearest the way shut, and the treasure set down just past
- * it. They roll in along that row from the right, under what shuts the way, never over it.
+ * Where the heroes stand at the fork, back from the way they went: in two rows just below where
+ * the road splits, the first hero at the front of the upper row nearest the way shut, each row
+ * half a place aside from the other, so four stand as close as a party does and are framed close,
+ * never a long thin line across the stage; none in front of another's face, as the lower row's
+ * heads come under the upper row's feet. Their dog stands nearest the way shut, and the treasure
+ * is set down just past it. They roll in from the right below what shuts the way, never over it.
  */
-const atFork = { x: 72, y: 122 };
-const forkRow = { apart: 15, back: 10 } as const;
+const atFork = { x: 70, y: 104 };
+const forkRows = { apart: 18, down: 18, aside: 9 } as const;
 const forkSpots = (count: number): readonly Spot[] =>
   Array.from({ length: count }, (_, index) =>
-    plus(atFork, -index * forkRow.apart, index % 2 === 0 ? 0 : -forkRow.back),
+    plus(
+      atFork,
+      -(index % 2) * forkRows.apart - Math.floor(index / 2) * forkRows.aside,
+      Math.floor(index / 2) * forkRows.down,
+    ),
   );
-const forkDog = plus(atFork, 18, 4);
+const forkDog = plus(atFork, 16, 12);
 
 /**
- * Where the flag waves at the fork, beside the road on: the pack's, as the map's; near enough
- * that the flag, the heroes and the way shut are seen whole in one frame.
+ * Where the flag waves at the fork, as on the map, right beside what shuts the way the heroes
+ * went: in the grass between the road on and that way, so the flag, the heroes and the way shut
+ * stand close together in one frame and the flag is never at its edge.
  */
-const flagAt = { x: 24, y: 56 };
+const flagAt = { x: 64, y: 70 };
 const forkFlag: Effect = {
   sheet: 'flag',
   ...size(tile, tile),
@@ -1701,14 +1766,15 @@ const forkFlag: Effect = {
 };
 
 /**
- * Where the pedlar stands at the fork, with his crate, as the map's, waving as they go on: up the
- * road on, well apart from the treasure set down by the heroes, so the crate is never taken for
- * it, and near enough to be seen whole with them and the way shut. The pack's old man in a
- * traveller's brown hat and coat (ours, `drawn/pedlar.png`), as his big red hat read as an
- * octopus.
+ * Where the pedlar stands at the fork, with his crate, as on the map: in the grass beside the
+ * road on, just above the way shut, waving as they go on, well apart from the treasure set down
+ * by the heroes, so the crate is never taken for it, and close enough to be framed with them. The
+ * pack's old man in a traveller's brown hat and coat (ours, `drawn/pedlar.png`), as his big red
+ * hat read as an octopus.
  */
-const pedlarAt = { x: 28, y: 44 };
-const crateAt = { x: pedlarAt.x + tile, y: pedlarAt.y + 4 };
+const pedlarAt = { x: 62, y: 60 };
+// His crate a little apart from him, never touching his head as he waves.
+const crateAt = { x: pedlarAt.x + tile + hatRoom, y: pedlarAt.y + 4 };
 const forkPedlar = (onward: number): Figure =>
   figure('pedlar', pedlarAt, 'down', {
     acts: [{ kind: 'cheer', at: onward, repeat: 0.6 }],
@@ -1746,7 +1812,17 @@ interface ForkLand {
   arrive: (at: number, spot: Spot, index: number, corner: Spot, count: number) => readonly Act[];
   /** The sound as they arrive. */
   sound: FilmCue;
+  /**
+   * When the first hero, holding the treasure, has come to their place, `count` heroes in all, in
+   * seconds into the shot, if later than `backAgainAt.down`: the treasure is set down only then,
+   * never seen lying there before whoever carries it has come.
+   */
+  settled?: (count: number) => number;
 }
+
+/** When the treasure is set down at a land's fork, by `count` heroes: once its carrier is there. */
+const setDownAt = (land: ForkLand, count: number) =>
+  Math.max(backAgainAt.down, (land.settled?.(count) ?? 0) + 0.1);
 
 /** The heroes and their dog back at the fork, arriving, looking back, shaking heads, going on. */
 function arrivedBack(party: readonly Hero[], at: number, land: ForkLand, corner: Spot): Figure[] {
@@ -1763,9 +1839,9 @@ function arrivedBack(party: readonly Hero[], at: number, land: ForkLand, corner:
         { kind: 'turn', at: at + onward + index * 0.1, facing: 'up' },
         ...hops(index, at + onward + 0.2),
       ],
-      everyone(['dizzy', at + dizzy], ['glad', at + onward]),
+      everyone(['dizzy', at + Math.max(dizzy, setDownAt(land, count))], ['glad', at + onward]),
       'left',
-      at + backAgainAt.down,
+      at + setDownAt(land, count),
       forkSpots(count),
     ),
     palAt(
@@ -1805,7 +1881,7 @@ const backAtFork = (land: ForkLand, fork: Fork, tells: Telling): Shot => ({
       [
         ...(fork === 'flag' ? [forkFlag] : []),
         ...land.shut(at),
-        chestSetDown(at + backAgainAt.down),
+        chestSetDown(at + setDownAt(land, party.length)),
         glint(plus(chestDown, chestLook.width / 2, chestLook.height / 2), onward),
       ],
       fork === 'pedlar' ? [forkCrate] : [],
@@ -1881,8 +1957,12 @@ const lyingLook = { width: treeLook.height, height: treeLook.width } as const;
 
 /** Where the heroes stand on the hill, and the old tree behind them, right of them. */
 const onHill = { x: 52, y: 70 };
-const oldTreeAt = { x: 96, y: 30 };
+const oldTreeAt = { x: 84, y: 28 };
 const standingBox: Box = { ...oldTreeAt, ...treeLook };
+/** Where the old tree's trunk meets the ground, in its picture standing and lying. */
+const treeRoot = { standing: { x: 16, y: 46 }, lying: { x: 46, y: 8 } } as const;
+/** The tree's roots on the hill, about which it tips over. */
+const rootAt = plus(oldTreeAt, treeRoot.standing.x, treeRoot.standing.y);
 
 /**
  * When the old tree creaks and shakes, when the heroes roll away and it tips over, when it
@@ -1899,35 +1979,49 @@ export const falling = {
   seconds: 6.5,
 } as const;
 
-/** Where it lies once fallen, across where the heroes stood. */
-const lyingAt = { x: 28, y: 52 };
+/** Where it lies once fallen, about its roots, across where the heroes stood. */
+const lyingAt = plus(rootAt, -treeRoot.lying.x, -treeRoot.lying.y);
 const lyingBox: Box = { ...lyingAt, ...lyingLook };
 
 /**
- * Where the heroes and their dog lie once they have rolled down the hill, in a row below the
- * fallen tree, all in sight, and how long the roll takes: each in the row in the order they
- * stood from left to right (`slotOf`), and the nearest setting out first, `after` seconds
- * before the next (`frontFirst`), so no one rolls across or over another.
+ * Where the heroes and their dog lie once they have rolled down the hill, below the fallen
+ * tree, all in sight, and how long the roll takes: each in the order they stood from left to
+ * right (`rolledTo`), every other one a row lower (`down`), so five lie close enough to be framed
+ * close, never a long line across the stage, with room between them; and the nearest setting
+ * out first, `after` seconds before the next (`frontFirst`), so no one rolls across or over
+ * another.
  */
 const rolledRow = {
-  x: 20,
+  x: 30,
   y: 104,
-  apart: 22,
+  apart: 15,
+  down: 18,
   seconds: motionTokens.film.least.roll + 0.2,
   after: 0.06,
 } as const;
 
-/** Where one standing at `spot` among `spots` lies in the row: as they stood, left to right. */
-const slotOf = (spots: readonly Spot[], spot: Spot) =>
-  spots.filter((other) => other.x < spot.x || (other.x === spot.x && other.y > spot.y)).length;
-const rolledTo = (index: number): Spot => ({
-  x: rolledRow.x + index * rolledRow.apart,
-  y: rolledRow.y,
-});
+/**
+ * Where one standing at `spot` among `spots` comes to lie: those who stood lowest in the lower
+ * row, rolling first and furthest, the others in the upper row, so none rolls over another who
+ * already lies there; each row as they stood, left to right, the two rows half a place aside.
+ */
+function rolledTo(spots: readonly Spot[], spot: Spot): Spot {
+  const same = (other: Spot) => other.x === spot.x && other.y === spot.y;
+  const lowest = [...spots].sort((one, other) => other.y - one.y || one.x - other.x);
+  const lower = lowest.slice(0, Math.floor(spots.length / 2));
+  const down = lower.some(same) ? 1 : 0;
+  const row = down === 1 ? lower : lowest.slice(lower.length);
+  const place = [...row].sort((one, other) => one.x - other.x || other.y - one.y).findIndex(same);
+  return {
+    x: rolledRow.x + (place * 2 + down) * rolledRow.apart,
+    y: rolledRow.y + down * rolledRow.down,
+  };
+}
+/** Where `count` lie in their two rows, the dog with them, so always two. */
 const rowBox = (count: number): Box => ({
-  ...rolledTo(0),
-  width: count * rolledRow.apart,
-  height: tile,
+  ...rolledRow,
+  width: (count - 1) * rolledRow.apart + tile,
+  height: tile + rolledRow.down,
 });
 
 /** The bushes of the forest that would stand over the row where the heroes come to lie. */
@@ -1970,9 +2064,20 @@ const lyingTree = (at: number, spot: Spot): Effect => ({
 const wobbleEvery = 0.12;
 
 /**
- * The old tree standing, creaking and shaking from `creak`, tipping over onto its side at `tips`
- * and falling across where the heroes stood until it lands at `lands` with a thud and a little
- * dust at its ends, where it then lies: only quarter turns, which keep its pixels whole.
+ * How the old tree tips over: ours (`drawn/old-tree-tipping.png`), the old tree turned about its
+ * roots a little further in each frame, slowly at first and then faster, as a tree falls, so a
+ * child sees it fall, never only standing and then lying; each frame `tipLook` square with the
+ * roots at `tipRoot`, and when each shows, in shares of the fall.
+ */
+const tipLook = { size: 64, frames: 4 } as const;
+const tipRoot = { x: 48, y: 56 } as const;
+const tipAt = [0, 0.35, 0.62, 0.84] as const;
+
+/**
+ * The old tree standing, creaking and shaking from `creak`, tipping over to its left about its
+ * roots at `tips`, one frame after another, and falling across where the heroes stood until it
+ * lands at `lands` with a thud and a little dust at its ends, where it then lies: each frame its
+ * pixels whole.
  */
 function fallingTree(creak: number, tips: number, lands: number): Effect[] {
   const tree = {
@@ -1983,10 +2088,7 @@ function fallingTree(creak: number, tips: number, lands: number): Effect[] {
     foot: oldTreeAt.y + treeLook.height,
   };
   const shakes = Math.round((tips - creak) / wobbleEvery);
-  // Turned about its middle, the tree stands where it lies when its middle is the lying tree's.
-  const middle = (box: Box): Spot => ({ x: box.x + box.width / 2, y: box.y + box.height / 2 });
-  const from = middle(standingBox);
-  const to = middle(lyingBox);
+  const fall = lands - tips;
   return [
     { ...tree, at: 0, lasts: creak },
     ...Array.from({ length: shakes }, (_, index) => ({
@@ -1995,13 +2097,16 @@ function fallingTree(creak: number, tips: number, lands: number): Effect[] {
       at: creak + index * wobbleEvery,
       lasts: wobbleEvery,
     })),
-    {
-      ...tree,
-      at: tips,
-      lasts: lands - tips,
-      turn: -1,
-      arc: { dx: to.x - from.x, dy: to.y - from.y, height: 6, seconds: lands - tips },
-    },
+    ...tipAt.map((share, index) => ({
+      sheet: 'oldTreeTipping',
+      ...size(tipLook.size, tipLook.size),
+      frames: 1,
+      from: { x: index * tipLook.size, y: 0 },
+      ...plus(rootAt, -tipRoot.x, -tipRoot.y),
+      at: tips + share * fall,
+      lasts: ((tipAt[index + 1] ?? 1) - share) * fall,
+      foot: rootAt.y,
+    })),
     lyingTree(lands, lyingAt),
     ...[plus(lyingAt, -12, 14), plus(lyingAt, lyingLook.width - 18, 14)].map((spot, index) => ({
       ...puff(lands + index * 0.1),
@@ -2011,12 +2116,12 @@ function fallingTree(creak: number, tips: number, lands: number): Effect[] {
 }
 
 /**
- * The fallen tree at the fork, lying on the way the heroes went, as it fell on the hill: its
- * trunk along the road and over it, from the fork to near the stage's edge, so the road runs into
- * it and is plainly shut, and it is the same fallen tree; turned a quarter, across the road, it
- * stood upright as a living tree.
+ * The fallen tree at the fork, lying on the way the heroes went, as it fell on the hill and as
+ * the map shows it: over the road just past where it splits, so the road runs into it and is
+ * plainly shut, and it is the same fallen tree; turned a quarter, across the road, it stood
+ * upright as a living tree.
  */
-const lyingAcross = { x: 90, y: 80 };
+const lyingAcross = { x: 88, y: 78 };
 const acrossBox: Box = { ...lyingAcross, ...lyingLook };
 
 /** The forest at the fork: its grass, the road, the trees at the back, at evening. */
@@ -2054,7 +2159,7 @@ export const tumbledBack = (fork: Fork): readonly Shot[] => [
       const count = party.length;
       const all = [...spotsOf(count, onHill), palOf(onHill)];
       const rolling = (spot: Spot): Act => {
-        const to = rolledTo(slotOf(all, spot));
+        const to = rolledTo(all, spot);
         return {
           kind: 'roll',
           at: at + falling.roll + frontFirst(all, spot) * rolledRow.after,
@@ -2186,12 +2291,12 @@ const wonHall = { light: 'day', clear: stairsBox } as const;
  * a close-up of it never catches a head at its edge; and in the silver hall, nearer its dog.
  */
 const caveAt = { x: 36, y: 72 };
-const silverHallAt = { x: 46, y: 72 };
+const silverHallAt = { x: 42, y: 72 };
 /**
  * Where they land, under the hole in the cave's roof and near the cave's wall, so a close shot of
  * them has the wall and the light falling on them behind them, never bare floor.
  */
-const landAt = { x: 40, y: 56 };
+const landAt = { x: 52, y: 56 };
 
 /**
  * Where the heroes fall from: just above the stage's top, through the hole in the cave's roof,
@@ -2307,11 +2412,11 @@ const onTheWheel: View = closeOn(
 );
 
 /**
- * Where the bat hangs asleep under the cave's roof, over the heroes, woken by their bump, and
- * how it comes: down from over the roof to there (`down`), its eyes open, and then swooping on
- * down to hang in the air before the heroes (`swoop`), passing the wheel in front of it.
+ * Where the bat hangs asleep under the cave's roof, beyond the wheel ahead of the heroes, woken
+ * by their bump, and how it comes: down from over the roof to there (`down`), its eyes open, and
+ * then swooping on down to hang in the air before the heroes (`swoop`), never past a face.
  */
-const roost = { x: 22, y: 12 };
+const roost = { x: 118, y: 12 };
 /** Where it hangs in the air before the heroes, cross: over where it will fight, over their dog. */
 const batHangs = { x: slimeAt.x - 4, y: slimeAt.y - 8 };
 const batFlight = { down: 1.6, swoop: motionTokens.film.least.fall } as const;
@@ -2451,12 +2556,12 @@ export const cavePrologue: readonly Shot[] = [
         ...sign('angry', at + 2.2),
       });
       const roostBox: Box = { ...plus(roost, 0, -8), ...size(tile, tile) };
-      // In the same hall as the wheel, still turning in sight behind them, the silver dog's
-      // shape beside it out of the frame.
+      // In the same hall as the wheel, still turning in sight behind them; the silver dog's
+      // shape, beside it, is out of this frame, so the bat is the one thing new.
       return inCave(
         [...cast, awake],
-        [silverShape, { ...blinking(plus(roost, 3, -4), at + 0.6), lasts: 1 }],
-        shoot(framed([...cast, awake], [roostBox, millBox, silverShapeBox])),
+        [{ ...blinking(plus(roost, 3, -4), at + 0.6), lasts: 1 }],
+        shoot(framed([...cast, awake], [roostBox, millBox])),
       );
     },
     bubbles: [],
@@ -2496,8 +2601,9 @@ const silverMouth = plus(silverAt, -16, -1);
  * Where the silver dog plays fetch: a little further from the heroes than it stands after, so a
  * close shot of it home with the stick in its mouth has no one else at its edge.
  */
-const fetchAt = plus(silverAt, 10, 0);
-const fetchMouth = plus(silverMouth, 10, 0);
+const fetchFurther = 6;
+const fetchAt = plus(silverAt, fetchFurther, 0);
+const fetchMouth = plus(silverMouth, fetchFurther, 0);
 /** Close on the dog home with the stick in its mouth, glad, the heart over its head in sight. */
 const onFetched: View = framed([silver({}, fetchAt)], [{ ...fetchMouth, ...size(14, 10) }]);
 
@@ -2506,7 +2612,7 @@ const onFetched: View = framed([silver({}, fetchAt)], [{ ...fetchMouth, ...size(
  * it (`reach`, in the stage's pixels), and back with it in its mouth: a short dash, so the dog
  * never leaves the frame.
  */
-const fetchRun = { turn: 2.2, at: 2.3, seconds: 0.6, back: 3.6, home: 0.8, reach: 14 } as const;
+const fetchRun = { turn: 2.2, at: 2.3, seconds: 0.6, back: 3.6, home: 0.8, reach: 4 } as const;
 
 /**
  * The stick: ours (`drawn/twig.png`), a short forked twig, so it is never taken for a spear or
@@ -2793,18 +2899,13 @@ const inTheWay: readonly Spot[] = [
 ];
 
 /**
- * The flood and its fall at the fork: the pool turned a quarter, so it lies across the way the
- * heroes went from the road's edge above to its edge below, plainly shutting it, with the water
- * pouring into it; where its picture would stand unturned, and the part it covers once turned.
+ * The flood and its fall at the fork: the pool lying over the way the heroes went just past where
+ * the road splits, wider than the road, so it is plainly flooded and shut, as the map shows it,
+ * the very same picture lying the same way; the water pouring into it from the cave's roof.
  */
-const floodAcross = { x: 89, y: 85 };
-const floodBox: Box = {
-  x: floodAcross.x + (pool.width - pool.height) / 2,
-  y: floodAcross.y + (pool.height - pool.width) / 2,
-  width: pool.height,
-  height: pool.width,
-};
-const fallAcross = { x: floodBox.x + 3, y: floodBox.y - 42, length: 3 } as const;
+const floodAcross = { x: 84, y: 86 };
+const floodBox: Box = { ...floodAcross, ...pool };
+const fallAcross = { x: floodAcross.x + pool.width / 2 - tile / 2, y: -10, length: 6 } as const;
 
 /** The cave at the fork: its floor, the road, the rocks at the back, in the night's light. */
 const caveFork: ForkLand = {
@@ -2823,7 +2924,7 @@ const caveFork: ForkLand = {
       ...fall,
       foot: fall.y + fall.height,
     })),
-    { ...flooded(0, floodAcross), turn: 1, foot: 0 },
+    { ...flooded(0, floodAcross), foot: 0 },
   ],
   closed: floodBox,
   arrive: rollingIn,
@@ -2874,15 +2975,27 @@ export const washedAway = (fork: Fork): readonly Shot[] => [
         const box = boxOf(one);
         return { ...box, x: box.x + tumbled.x, y: box.y + tumbled.y };
       });
+      // As they gasp, the frame holds the wave's whole height and the floor it rolls in over,
+      // just beside them, so it is seen coming in from the side whole, never cut at its top or
+      // suddenly over them; and the pool it leaves.
+      const comingIn: Box = {
+        x: Math.max(...cast.map((one) => boxOf(one).x + boxOf(one).width)),
+        y: waveFoot - waveLook.height,
+        ...size(waveLook.width, waveLook.height),
+      };
+      const left = plus(caveAt, -20, -6);
+      const pooled: Box = { ...left, ...pool };
       return inCave(
         cast,
         [
           glint(heldAt(caveAt), at + found.glad),
           ...waterfall(torrent.x, torrent.y, torrent.length),
           wave(at + sweep.comes),
-          flooded(at + sweep.comes + sweep.seconds - 0.3, plus(caveAt, -20, -6)),
+          flooded(at + sweep.comes + sweep.seconds - 0.3, left),
         ],
-        shoot(framed(cast), [{ at: at + found.seconds - 0.1, to: framed(cast, lying) }]),
+        shoot(framed(cast), [
+          { at: at + found.seconds - 0.1, to: framed(cast, [...lying, comingIn, pooled]) },
+        ]),
         { place: 'cave', without: inTheWay },
       );
     },
@@ -2949,7 +3062,7 @@ const downStairs = (spot: Spot): Spot => ({
   x: stairsAt.x + 6 - spot.x,
   y: stairsAt.y + 4 - spot.y,
 });
-const hallsAt = { x: 60, y: 70 };
+const hallsAt = { x: 68, y: 70 };
 /** The stairs down into the old halls, the part of the stage kept clear for them. */
 const hallStairsBox: Box = { ...stairsAt, ...size(stairsLook.width, stairsLook.height) };
 /**
@@ -3220,9 +3333,9 @@ export const goldPrologue: readonly Shot[] = [
 /**
  * The gold dog in the gold hall, the heroes' friend now, facing them, framed whole: a little
  * nearer the front than in its fight, so a close shot of the far doorway has none of it at its
- * foot.
+ * foot, and a little nearer the heroes, so it, two lanterns and four heroes share a close frame.
  */
-const goldAt = plus(foeAt(goldDog), 0, 6);
+const goldAt = plus(foeAt(goldDog), -7, 6);
 const gold = (doing: Partial<Figure>): Figure =>
   figure(dogs.gold.sheet, goldAt, 'left', {
     big: dogs.gold.big,
@@ -3236,7 +3349,7 @@ const gold = (doing: Partial<Figure>): Figure =>
  * old halls' gold glow was, and close on it; a little in from the hall's right wall, so four
  * heroes, the dog and the whole doorway are seen together on every phone.
  */
-const farDoor = { x: tinderAt.x - 32, y: 0 };
+const farDoor = { x: tinderAt.x - 44, y: 0 };
 const farDoorway: readonly Thing[] = [
   { sheet: 'pit', cut: cut(8, 16, 32, 24), x: farDoor.x + 8, y: farDoor.y + 14 },
   { sheet: 'house', cut: cut(464, 320, 48, 48), x: farDoor.x, y: farDoor.y + 1 },
@@ -3290,7 +3403,7 @@ const nearLampsBox: Box = {
 };
 
 /** How far the gold dog steps towards the far doorway, leading the way. */
-const goldLeads = 6;
+const goldLeads = 3;
 
 /**
  * The tinderbox in the far doorway, the films' one picture of it, a small red box with its flame
@@ -3422,11 +3535,19 @@ export const goldEpilogue: readonly Shot[] = [
  * How the copper dog finds the lever, in seconds into the shot, once the treasure is seen: it
  * sniffs its way to it, steps on it, and pits open gently under the heroes, who drop in.
  */
-export const lever = { sniff: 1.6, press: 3, open: 3.4, slide: 3.8, apart: 0.12 } as const;
+export const lever = { sniff: 1.6, press: 3, open: 3.2, slide: 4.1, apart: 0.12 } as const;
+
+/**
+ * How a pit opens under each of them: from a crack to a small hole to the whole pit, each step
+ * `step` seconds, so a child sees the floor open, never a hole there all at once; and it stands
+ * open a moment before they drop, so the hole is seen first.
+ */
+const opening = { steps: 2, step: 0.22 } as const;
 
 /** Where the lever lies in the old halls' floor: a red plate, just in front of the dog. */
 /** Where the heroes stand in the old halls with the treasure they found, before the lever. */
-const foundAt = { x: 52, y: 70 };
+/** Near the hall's back wall, so its pillars and banners are in sight: an old hall, never a bare floor. */
+const foundAt = { x: 52, y: 56 };
 const leverAt = plus(palOf(foundAt), 18, 4);
 
 /** The lever's plate, raised until the dog steps on it at `at`, then pressed, for good. */
@@ -3453,6 +3574,17 @@ const pitUnder = (spot: Spot, at: number): Effect => ({
   foot: spot.y + tile - pitLook.height / 2,
 });
 
+/** A pit opening under a place from `at`: a crack, a small hole, then the whole pit, for good. */
+const pitOpening = (spot: Spot, at: number): readonly Effect[] => [
+  ...Array.from({ length: opening.steps }, (_, index) => ({
+    ...pitUnder(spot, at + index * opening.step),
+    sheet: 'floorPitOpening',
+    from: { x: index * pitLook.width, y: 0 },
+    lasts: opening.step,
+  })),
+  pitUnder(spot, at + opening.steps * opening.step),
+];
+
 /** The room over one standing at `spot` for the leap as they dive into a hole. */
 const leapOver = (spot: Spot): Box => ({
   ...plus(spot, 0, -motionTokens.act.dive.height),
@@ -3461,42 +3593,43 @@ const leapOver = (spot: Spot): Box => ({
 
 /**
  * Where the slide comes out at the fork, on the way the heroes went: a pit in the road's branch
- * itself, just over the heroes' row, so the slab that shuts it plainly shuts the road, those
- * coming up walk only a step to their places, and it never lands on the treasure.
+ * itself, just past where the road splits and just over the heroes' rows, so the slabs that shut
+ * it plainly shut the road, those coming up walk only a step to their places, and it never lands
+ * on the treasure.
  */
-const chuteMouth = { x: 110, y: 90 };
+const chuteMouth = { x: 104, y: 84 };
 
 /**
- * A slab of stone sliding across the slide's mouth behind the heroes, from the right, closing
- * it, from `at`: the very slab the map shows across the closed road, drawn twice its size, a
- * great stone filling a good part of the frame, so it is seen to be stone shutting the way,
- * never a crate, without a close look that would leave the heroes. Grown about its foot, its
- * picture covers the mouth once it has slid (`slabBox`).
+ * Two slabs of stone sliding side by side across the slide's mouth behind the heroes, from the
+ * right, closing it, from `at`: the very slabs the map shows across the closed road, two of them
+ * side by side, so the film and the map are one picture; starting in sight, so they are seen
+ * coming, never in from the frame's edge.
  */
-const slabLook = { size: 2, slides: 2 * tile } as const;
-const slabAt = { x: chuteMouth.x + slabLook.slides, y: chuteMouth.y + 6 };
-const slabAcross = (at: number): Effect => ({
-  sheet: 'dungeon',
-  from: { x: slab.x, y: slab.y },
-  width: slab.width,
-  height: slab.height,
-  frames: 1,
-  ...slabAt,
-  size: slabLook.size,
-  at,
-  lasts: Number.POSITIVE_INFINITY,
-  arc: { dx: -slabLook.slides, height: 0, seconds: motionTokens.film.least.slide },
-  foot: slabAt.y + slab.height,
-});
+const slabLook = { count: 2, slides: tile } as const;
+const slabAt = { x: chuteMouth.x - 8, y: chuteMouth.y + 8 };
+const slabAcross = (at: number): readonly Effect[] =>
+  Array.from({ length: slabLook.count }, (_, index) => ({
+    sheet: 'dungeon',
+    from: { x: slab.x, y: slab.y },
+    width: slab.width,
+    height: slab.height,
+    frames: 1,
+    x: slabAt.x + index * slab.width + slabLook.slides,
+    y: slabAt.y,
+    at,
+    lasts: Number.POSITIVE_INFINITY,
+    arc: { dx: -slabLook.slides, height: 0, seconds: motionTokens.film.least.slide },
+    foot: slabAt.y + slab.height,
+  }));
+/** Where the slabs lie once slid, and where they slide from, all of it kept in the frame. */
 const slabBox: Box = {
-  x: chuteMouth.x - (slab.width * (slabLook.size - 1)) / 2,
-  y: slabAt.y - slab.height * (slabLook.size - 1),
-  width: slab.width * slabLook.size,
-  height: slab.height * slabLook.size,
+  ...slabAt,
+  width: slab.width * slabLook.count + slabLook.slides,
+  height: slab.height,
 };
 
 /** When the slab slides across, once every hero is out of the slide and clear of its mouth. */
-const slabSlides = 2.4;
+const slabSlides = 3;
 
 /**
  * How they come up out of the slide: the hero whose place is furthest from it already rising as
@@ -3506,7 +3639,7 @@ const slabSlides = 2.4;
  * rising is hidden behind another; each walking to their place (`walk` seconds), and each a
  * little nearer than the one before (`nearer`).
  */
-const chuteOut = { first: -0.2, apart: 0.55, nearer: 3, walk: 0.45 } as const;
+const chuteOut = { first: -0.2, apart: 0.5, nearer: 3, walk: 0.6 } as const;
 
 /** The old halls at the fork: their flagstones, the road, in the halls' light. */
 const hallsFork: ForkLand = {
@@ -3519,7 +3652,7 @@ const hallsFork: ForkLand = {
         ...things,
       ],
     }),
-  shut: (at) => [{ ...pitUnder(chuteMouth, 0), foot: 0 }, slabAcross(at + slabSlides)],
+  shut: (at) => [{ ...pitUnder(chuteMouth, 0), foot: 0 }, ...slabAcross(at + slabSlides)],
   closed: slabBox,
   arrive: (at, spot, index, _corner, count) => {
     const order = index === count ? count : count - 1 - index;
@@ -3536,6 +3669,8 @@ const hallsFork: ForkLand = {
     ];
   },
   sound: { sound: 'bump', after: 0.3 },
+  settled: (count) =>
+    chuteOut.first + (count - 1) * chuteOut.apart + motionTokens.act.emerge.up + chuteOut.walk,
 };
 
 /**
@@ -3581,12 +3716,13 @@ export const slidBack = (fork: Fork): readonly Shot[] => [
         [
           glint(heldAt(foundAt), at + found.glad),
           ...leverPlate(at + lever.press),
-          ...[...spots, palOf(foundAt)].map((spot) => pitUnder(spot, at + lever.open)),
+          ...[...spots, palOf(foundAt)].flatMap((spot) => pitOpening(spot, at + lever.open)),
         ],
         // With room over the heroes for their leap into the pits.
         // The lever, the leap, and every pit whole, so none is cut at the frame's foot.
         shoot(
           framed(cast, [
+            { ...hallWall, x: foundAt.x },
             { ...leverAt, ...size(tile, tile) },
             leapOver(foundAt),
             ...[...spots, palOf(foundAt)].map((spot) => {

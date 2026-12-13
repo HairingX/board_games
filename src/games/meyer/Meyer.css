@@ -93,15 +93,32 @@
   color: var(--game-accent);
 }
 
+/*
+ * Many players: the lives as a number in a heart on the face's top corner, and the cup on its
+ * foot, both on the face's rim and inside the turn card's inner frame, never over its edge.
+ */
 .meyer-count {
   position: absolute;
-  top: -6px;
-  right: -12px;
+  top: 1px;
+  right: -7px;
   display: grid;
   place-items: center;
-  width: 22px;
-  height: 20px;
+  width: 20px;
+  height: 18px;
   color: var(--far);
+}
+
+.meyer-play[data-strip='compact'] .turn-badge {
+  right: -7px;
+  bottom: -2px;
+  left: auto;
+  width: 16px;
+  height: 16px;
+}
+
+.meyer-play[data-strip='compact'] .turn-badge .icon {
+  width: 11px;
+  height: 11px;
 }
 
 .meyer-count > * {
@@ -109,8 +126,8 @@
 }
 
 .meyer-count .icon {
-  width: 22px;
-  height: 20px;
+  width: 20px;
+  height: 18px;
   fill: currentColor;
   stroke: var(--bg);
 }
@@ -303,10 +320,10 @@
 
   /*
    * "Skjul" keeps its corner, and the dice lie centred across the table in the room under it,
-   * their name under them (its line, the gap over it and the table's edge under it: 46 px), at
-   * their size where the table allows (a 264 px table on a 360 × 780 phone installed, and 92 px
-   * on the 199 px table of a 393 × 852 phone's browser with ten players), a little smaller only
-   * on a lower one.
+   * their name under them (its line and the gap over it, 38 px, and the table's frame under it,
+   * 8 px, kept as a margin, so the name never sits on the frame), at their size where the table
+   * allows (a 264 px table on a 360 × 780 phone installed, and 92 px on the 199 px table of a
+   * 393 × 852 phone's browser with ten players), a little smaller only on a lower one.
    */
   .meyer-stage[data-mode='looking'] .meyer-roll {
     --die-size: min(
@@ -316,20 +333,27 @@
     );
 
     margin-top: calc(var(--space-4) + var(--touch));
+    margin-bottom: var(--space-2);
     translate: none;
   }
 }
 
 /*
  * Only a table too low for that, where they would be under about 80 px (375 × 667 installed, or
- * a browser's bars on a 375 px phone), has them beside "Skjul", at 92 px there.
+ * a browser's bars on a 375 px phone), has them beside "Skjul": centred, with their name, in the
+ * room left of it (its 90 px and the space to the table's edge, `--peek-room`), as far from the
+ * frame as from it, at 89 px there; and "Skjul" beside them, at the height of their middle.
  */
 @container (max-height: 187px) {
   .meyer-stage[data-mode='looking'] .meyer-roll {
-    --die-size: min(96px, calc((100cqw - 152px) / 2), calc(100cqh - 72px));
+    --peek-room: 98px;
+    --die-size: min(
+      96px,
+      calc((100cqw - var(--peek-room) - 2 * var(--space-5) - 18px) / 2),
+      calc(100cqh - 72px)
+    );
 
-    margin-top: 0;
-    margin-right: 112px;
+    margin: 0 var(--peek-room) 0 0;
   }
 }
 
@@ -470,6 +494,18 @@
 .meyer-peek .icon {
   width: 20px;
   height: 20px;
+}
+
+/*
+ * On the lowest table, where the dice lie beside it, at their middle: half their name's line and
+ * the gap over it above the table's, both while they are seen ("Skjul") and while the cup covers
+ * them ("Kig"), so it never moves under the finger.
+ */
+@container (max-height: 187px) {
+  .meyer-stage .meyer-peek {
+    top: calc(50% - 19px);
+    translate: 0 -50%;
+  }
 }
 
 .meyer-said-box {

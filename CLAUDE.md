@@ -214,15 +214,17 @@ game builds on them, and everything must stay smooth on a phone.
   two-sided die is the app's brass coin (Krone/Plat), or a disc with Ja/Nej, 0/1 or 1/2.
 - A set (Meyer, Yatzy with three rolls a round, Ludo, a D&D attack, and the player's own) is
   chosen with one tap from the chips under the header (a row that scrolls, the chosen chip
-  brought into view with the row beginning at a whole chip, `chipsFrom`), and lies as it was
-  left; at most four
+  brought into view whole between its fades, `chipsFrom`, each edge fading only where more
+  chips lie past it, `useMoreAside` in `src/ui/`), beside "+ Nyt" and the pencil, the row's own
+  actions, both always whole, and lies as it was left; at most four
   groups and twelve dice. One group lies large in the middle; several lie in lanes, each with
   its chip, name, notation ("1d20 + 5"), its own "Slå", and its total; crowded lanes go compact
   (`layout.ts`: one die size per set and phone, worked out from the tray's room, never in play;
   one group grows with a tall tray, up to a third larger, so a big phone's table is not half
   empty; lanes too many for a very low tray keep the rows the width holds and the tray scrolls,
   a safety net only). Every die, lane head and "Slå" reaches `--touch` to the finger: a compact
-  lane keeps half a finger's room above and below its head, and a small die reaches below
+  lane keeps half a finger's room above and below its head, its "Slå" as high as the head, so
+  none crosses the tray's frame or a lane's rule, and a small die reaches below
   itself, where a finger lands (`laneHeight`; the roll steps down to 64 px on a low play area
   to make room for it). A lane
   under 320 px wide marks a natural in its head by the star alone, so the group's name stays
@@ -235,7 +237,9 @@ game builds on them, and everything must stay smooth on a phone.
   die's number on the setup, keep `--text-least`. A die's face is printed, drawn as one in its
   own box (`Die.tsx`), so its number keeps a printed card's 10 px at least, not the app's 12.
   Each die wears its group's icon on its shoulder. Under the tray, one group's sum or word, or
-  the groups' sum written out with their chips ("I alt [Skade] + [Ild] = 18").
+  the groups' sum written out with their chips ("I alt [Skade] + [Ild] = 18"), its parts closer
+  on a narrow line, so four groups' sum keeps inside the gutter on a 360 px phone. A d6's
+  printed shine is an arc along its corner, clear of every pip, with no glint to be counted.
 - Rolling again, as the owner decided for every game: a tap marks a die (lifted, a dashed ring,
   "↻ Slå om"), the big button says what it rolls ("Slå alle", "Slå 2 om"), the marks go with
   the roll, and a die rolled again wears a ↻ until the next tap; while any is marked a group's
@@ -312,8 +316,11 @@ game builds on them, and everything must stay smooth on a phone.
   table, under 361 px, the cup steps aside and the dice lie centred across it under "Skjul",
   never under it, their name under them on a line no taller than it needs, at their size where
   it allows (96 px on a 360 × 780 phone installed, 92 px with ten players in a 393 × 852 phone's
-  browser); only a table too low for them to keep 80 px there, under 188 px, has them beside
-  "Skjul".
+  browser), the name kept off the table's frame; only a table too low for them to keep 80 px
+  there, under 188 px, has them beside "Skjul", centred in the room left of it (89 px on
+  375 × 667 installed), "Skjul" and "Kig" there at the dice's middle, never moving between them.
+  On many players' strip the lives' heart and the cup lie on the face's rim, inside the turn
+  card's inner frame.
 - Lifted: the dice large on the baize, named, "Rystet af …", and, where a Meyer costs two, a
   quiet "Der blev sagt Meyer" check on the table (folded into a square in its corner only on a
   table under 270 px high, too low for the dice beside it, so the dice keep their size, the
@@ -422,10 +429,11 @@ game builds on them, and everything must stay smooth on a phone.
   right ("Ida vinder!", "2 af 2 rigtige"), and the sheet in order of place, each numbered,
   those sharing a place in seat order.
 - Play (`DiktatTable.tsx`, `Card.tsx`): four fixed zones, the header, the shared strip with each
-  player's marks under their name (the pencil badge beside the face), the card, and the actions. The
+  player's marks under their name (the pencil badge small on the face's rim at its foot, the face
+  clear of the turn card's inner frame), the card, and the actions. The
   marks lie in a fixed grid with a place for every word the player was dealt, one row up to five and
-  two even rows above, as large as the seat lets them be (7–8 px for six players of ten words on a
-  375 px phone), so the strip never grows or jumps; a new mark grows into its place
+  two even rows above, as large as the seat lets them be, each star drawn across its whole place
+  (6–7 px for six players on a 360 px phone), clear of the turn card's inner frame, so the strip never grows or jumps; a new mark grows into its place
   (`motionTokens.diktat.mark`), simply there with reduced motion. To screen readers a seat is "Ida,
   3 rigtige, 1 forkert". On a low phone up to four seats have the face beside the name and the marks
   under both, and five or six stack them in a strip a little taller. The card is the shared
@@ -560,7 +568,8 @@ game builds on them, and everything must stay smooth on a phone.
   and never one the group heard lately. Its card has no one's turn ("Alle gætter", the people
   icon); "Vis svaret / Når alle har gættet" shows the number large with its unit, its margin
   and "Vidste du?"; without a contest it judges no one and gives no marks; in a contest a face
-  for each player, "Hvem var inden for 25?", is tapped for each within it, several allowed,
+  for each player, "Hvem var inden for 25?" (the tiles clear of the card's inner frame), is
+  tapped for each within it, several allowed,
   each a right answer and everyone else a missed one, counted once the table moves on.
   "Fortryd" hides the number again and clears the marks. Nothing of it is ticked on a profile.
 - Game modes, as the owner asked and chose (December 2026; `docs/quiz-design.md`): chosen side
@@ -1129,10 +1138,13 @@ game builds on them, and everything must stay smooth on a phone.
     the one the moment is about, the others reacting by moving. As a blind review of every film
     found (December 2026), no shot is a wide one of tiny figures: a shot frames what it shows
     from its bounds (`framed`, the part kept in sight its `seen`), never more of the stage across
-    than `filmFraming.widest` nor down than `tallest`, so a tile is drawn at least 48 CSS px, and
-    52 on a phone 393 px wide or wider, and where all cannot be seen the frame keeps the figures
-    whole; a close look at one thing is `closeOn`, its height shown exactly on every phone;
-    and a party of up to four stands composed, never as a pile: in sight and at rest, no two
+    than `filmFraming.widest` nor down than `tallest`, so a tile is drawn at least 53 CSS px, and
+    58 on a phone 393 px wide or wider (a round later found four heroes still about 25 px on a
+    board, as the floor had measured the tile, not the body inked inside it, and allowed frames
+    a third wider than now), with one player or four in every shot, and where all cannot be seen
+    the frame keeps the figures whole; a close look at one thing is `closeOn`, its height shown exactly on every phone;
+    and a party of up to four stands composed, never as a pile, four in two staggered rows of two
+    (`behindOf`), so they share a frame as close as three: in sight and at rest, no two
     heroes' bodies come within two pixels of each other or of the campfire's stones, and three
     or four never stand in a column more than twice as tall as it is wide (`groupProblems` in
     `filmFrame.test.ts`); nothing comes into sight from nowhere, but is seen coming in; and each thing a story
@@ -1142,7 +1154,9 @@ game builds on them, and everything must stay smooth on a phone.
     `filmFrame.test.ts`); no frame at rest shows no one, an empty glade or a bare floor, unless
     it is close on one of those things, as the hole the last has jumped into; and nothing
     standing nearer the front, a rock or a bush, covers anyone's body, nor does a small thing, a
-    crystal or a stone, stand just behind anyone, where it reads as a hat (`clearBefore`). As a
+    crystal or a stone, stand just behind anyone, where it reads as a hat (`clearBefore`), nor
+    beside a head on its way in or hopping, as a crystal beside a hero dropping through the
+    cave's roof did (`hatRoom`, `hatSize`). As a
     third review found four players a jumble (December 2026), `filmFrame.test.ts` also holds,
     over every shot's timeline with one to four players: no figure's face under another figure,
     standing, lying, rolling, diving or rising (those nearer the front go first); those lying
@@ -1180,17 +1194,20 @@ game builds on them, and everything must stay smooth on a phone.
     (a "?" from the hero, a hop for joy); who is to fetch it: the first hero as the stage draws them, facing right, whoever
     plays, and the tinderbox (the hero nods, brave); then the three dogs keeping it in one
     picture (`guarded`): the tinderbox first, in the middle, then the dogs coming round it one
-    after another, facing out, each bigger, each with a cross scowl over its head as they guard
-    it, never a heart (a heart only for love): the copper dog lit in its own colours, as it
-    bursts in at the film's end, the two still to come dimmed with their eyes lit (`guarding`,
-    `guardsCome`), the box showing the dogs and the tinderbox alone, without the speaker's face
-    (`faceless`), so they are as large as the box allows; a dog's dimmed shape (`dimDogs`,
-    `drawn/dog-*-dim.png`) is its own sprite's first frame, dark inside with the pattern of its
-    coat just seen, its edge glinting in its own metal (copper, silver, gold) and its eyes lit,
-    as a blind review found the lighter shapes read as the dogs themselves in full colour, the
-    silver one as a ghost or a polar bear: so it reads as a dog not yet met, the gold one gold,
-    never brown, and a dog's sprite, portrait and dimmed shape are one outline, as at the
-    chapters' ends; every hero is
+    after another, facing out, each bigger, each with a red growling balloon over its head as
+    they guard it (our own `drawn/growl.png`, frowning brows and bared teeth, as the pack's
+    scowl read as bored or sleepy), never a heart (a heart only for love): the copper dog lit in
+    its own colours, as it bursts in at the film's end, the two still to come dimmed with their
+    eyes lit (`guarding`, `guardsCome`), the box with her face, as every box has its speaker's,
+    the dogs cut to the columns they are drawn in (`dogDrawn`), so they are as large as the box
+    allows beside it; a dog's dimmed shape (`dimDogs`, `drawn/dog-*-dim.png`) is its own
+    sprite's first frame, outlined in ink as the copper dog is, its coat darkened towards its
+    own metal (copper, silver, gold) with the pattern of its coat seen, and its one eye lit, as
+    it is seen from the side (`dogEyes`; two side by side made a face looking out, read as a
+    cat's), as a blind review found the darker shapes read as a black cat, a bear or a ghost and
+    lighter ones as the dogs themselves in full colour: so it reads as a dog of the copper dog's breed not
+    yet met, in the shadow, the gold one gold, never brown, and a dog's sprite, portrait and
+    dimmed shape are one outline, as at the chapters' ends; every hero is
     worried, and she shows how a dog is won: a treat, then a dog with a heart; she tosses
     the first hero a treat, a bone lying on its side as a dog's biscuit (`treat.png`, ours, so
     it reads as food), which flies in an arc from her hand to theirs (`toss`, `tossAt`), and
@@ -1445,21 +1462,24 @@ game builds on them, and everything must stay smooth on a phone.
     `forest.ts`, the tree itself left out of the fight where it would stand over the slime); the
     map's daisies low in the grass, standing at their own top (`low` in `forest.ts`), so whoever
     stands on one is drawn over it, never half hidden; beaten, a film shows the heroes and the dog at the tree, in the evening's light as the first film, the heroes
-    walking up in sight from the first moment, the dog running to
-    the hole where the hollow goes down at the tree's roots (ours, `drawn/tree-pit.png`, earth
+    walking up in sight from the first moment, the camera going along with them, the dog running
+    in from beyond the tree, ahead of them, never past their faces, to
+    the hole where the hollow goes down at the tree's roots, the one hole, the trunk's dark
+    hollow left out of the chapter's end so the dog is never seen leaping into the tree (ours, `drawn/tree-pit.png`, earth
     round the dark, in front of the trunk, so they are seen dropping into it, never climbing
     into the crown) and barking into it at its rim ("!" and hops), the camera going close as eyes glint in the
     dark, and the dog's box showing what they are (down, the silver dog dimmed), so the eyes are
     the next dog to win and down is the way on; then the heroes take heart,
-    diving down it one by one from its rim (the `dive` act, a leap slow enough to be seen, and
-    low, `pitLeap`, so none is seen against the trunk as climbing it) and the dog after
+    diving down it one by one from its rim, the nearest the pit first (the `dive` act, a leap
+    slow enough to be seen, and low, `pitLeap`, so none is seen against the trunk as climbing
+    it, a sign leaping with whoever wears it) and the dog after
     them, the eyes shut while they go, so none lie over a hero, and the camera closes on the
     hole as the dog drops into it, the eyes open again and glinting, never an empty glade, and "Kapitel 1 er klaret!" (`JourneyEnd.tsx`) is told in pictures: the dog won,
     its portrait with a heart, an arrow to what waits in the next chapter, drawn as the films
     draw it, its picture already dimmed in its own colours and never darkened again to a blot
     (which made the silver dog a black cat), and over it the same picture cut to
     what shines, undimmed, so a dog's eyes and the tinderbox's flame are lit (the chapter's
-    `teaser`: its picture, size, `lit` parts and `zoom`; a dog's eyes in `dogEyes`, checked
+    `teaser`: its picture, size, `lit` parts and `zoom`; a dog's one eye in `dogEyes`, checked
     against its picture by `drawn.test.ts`; after the gold dog, the films' tinderbox, smaller
     as large as the dogs are drawn, so it reads as a small box with a flame, never a chest or a
     bomb; no face at its corner, as the old woman's there read as a pink blot), a pixel lock half off its corner
@@ -1589,18 +1609,23 @@ game builds on them, and everything must stay smooth on a phone.
     larger as it lands, on the ground beside the first hero, just past their dog (`chestSetDown`, `carried`'s `until`), glinting as they go on, so it is plainly
     found and kept. Each mishap is seen as it
     happens: in the forest an old tree on the hill (ours, `drawn/old-tree.png`, the pack's
-    round tree on a long trunk), seen with the heroes standing under it, creaks and shakes, the heroes look up, and as it tips over onto
-    its side they roll clear down the slope with their dog, over the hill's grassy edge (ours,
+    round tree on a long trunk), seen with the heroes standing under it, creaks and shakes, the heroes look up, and it is seen tipping
+    over onto its side, turning about its roots step by step (ours, `drawn/old-tree-tipping.png`,
+    four frames, `fallingTree`), never floating down whole, as they roll clear down the slope
+    with their dog, over the hill's grassy edge (ours,
     `drawn/bank.png`) (the scene's `roll` act, a sign
-    going with whoever rolls), slowly enough to be seen, and lie dizzy in a row below it, in
-    sight; it lies on its side, a fallen tree (`drawn/fallen-tree.png`) (`tumbledBack`); in
+    going with whoever rolls), slowly enough to be seen, and lie dizzy in two rows below it, the
+    lower rolling first, in sight (`rolledTo`); it lies on its side, a fallen tree (`drawn/fallen-tree.png`) (`tumbledBack`); in
     the cave a wave of our own (`drawn/wave.png`), curling over in foam, its back sloping down
     to the floor so it never shows a straight edge as a wall of water does, rolls in from the
-    right behind them, never over them, and as its front reaches each of them they tumble away
+    right behind them, never over them, seen coming, whole, before it reaches them, the camera
+    taking in where it comes from, and as its front reaches each of them they tumble away
     out from under it and lie dizzy, in sight all the while, the way they came left one pool
     of water in the waterfalls' blue (`drawn/flood.png`), never long puddles, which read as
-    bones (`washedAway`); in the deep halls the copper dog sniffs about and steps on a lever,
-    stone pits open under the heroes (ours, `drawn/pit.png`), laughing, down a slide back to
+    bones, lying across the way as the map draws it, never turned (`washedAway`); in the deep
+    halls the copper dog sniffs about and steps on a lever, and stone pits are seen opening
+    under the heroes, a crack, a small hole and then the pit (ours, `drawn/pit-opening.png` and
+    `drawn/pit.png`, `pitOpening`, `lever`), laughing, down a slide back to
     the fork (`slidBack`; no click, rumble or shake). Each ends at the fork as the map shows
     it, so it is plainly the place they set out from (`backAtFork`, the chapter's
     `films.back` given the fork by its step, `forkOf`): the road on the land's own ground
@@ -1609,16 +1634,17 @@ game builds on them, and everything must stay smooth on a phone.
     very thing the map then shows across it (the fallen tree lying on the road as it fell, never
     turned upright, the pool under its waterfall, a slab, one picture on both, `mapSheets`), and what stands at the fork on the map, the flag
     where they beat its monster or the pedlar by his crate; the camera holds it all at once
-    (`backAgainAt`): they stand side by side across the road below what shuts it, each in a
-    column of their own, every other one a little further back, the dog at the row's end
-    nearest the way shut and the treasure just past it (`forkSpots`, `forkDog`), so four are
-    plainly four; they roll back in from the right along that row, under what shuts the way,
+    (`backAgainAt`), the flag or the pedlar well inside it, never at its edge (`flagAt`,
+    `pedlarAt`): they stand across the road below what shuts it in two staggered rows of two,
+    the dog at the front row's end nearest the way shut and the treasure just past it
+    (`forkSpots`, `forkRows`, `forkDog`), so four are plainly four and the frame stays close; they roll back in from the right along that row, under what shuts the way,
     never over it, each a moment after the one before, so none rolls over another
     (`rollingIn`), or come up out of the slide's mouth, a pit in the road's branch itself, one
     after another, the head first, the one whose place is furthest first and the first hero,
     holding the treasure, last of the heroes, so none walks past another (`emerge`,
-    `chuteOut`), the slab, twice its size, sliding across it behind them (`slabLook`), in the
-    same frame; dizzy,
+    `chuteOut`), clear of the pedlar's crate, two slabs side by side, as the map draws the way
+    shut, sliding across it behind them (`slabLook`, `slabAcross`), in the same frame; dizzy,
+    once the treasure is set down where its carrier came up (`settled`),
     they turn and look back at the way shut and shake their heads (`headShake`), never a sign a
     child must read; then they turn to the road on, glad, the others hopping, the treasure
     glinting, the camera going along to the flag or the pedlar (`pan`), the chest still in
@@ -1911,12 +1937,15 @@ game builds on them, and everything must stay smooth on a phone.
   takes what the words and buttons leave; over "Hvem spiller?" it is a smaller hand, so more of
   the family is in view. With no one to continue, "Hvem spiller?"
   (`src/family/WhoIsPlaying.tsx`) is asked there instead, the screen the phone's height too, the
-  family at its foot and the hand taking what they leave, from full-size cards over a small
+  family at its foot close under the question and the hand taking what they leave, from
+  full-size cards over a small
   family down to half their size, so a family of nine or fewer (and ten) is in view whole on
   every phone the app is made for; a larger family scrolls, as a list does. The family is saved
   on the phone (`src/family/family.ts`, under the key `familie`). The first time, the first
   grown-up is made there, without being asked for a code: a form (name, colour, picture,
-  birthday) that scrolls under the hand, its six colours in one row, its "Gem" kept at the foot
+  birthday) that scrolls under the hand, its six colours in one row, the chosen colour's and
+  picture's rings kept whole inside it, the row of pictures fading at its end while more lie
+  past it, and its "Gem" kept clear of its last words at the foot
   of the screen across its width, as every setup's start (`play-start`, `pinned` on
   `ProfileForm`).
 - The app remembers who is playing and where (`src/family/remembered.ts`, saved under `sted`).
