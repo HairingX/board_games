@@ -202,11 +202,11 @@ export const motionTokens = {
    * burn, long enough to read the right answer; how long the flame races along the stretch of
    * fuse a wrong answer burns, and at the end along what is left of it to the rocket, once the
    * last answer is no longer shown; how long the rocket then stands fizzing before it goes up,
-   * lifting off its flame in the panel where the sum was, long enough to be seen, and how often
-   * sparks fly from its foot meanwhile; the rocket's rise, quick, and its
-   * fireworks; how long after it goes up the run's sparks are counted, as it bursts; and, at the
-   * end, how far apart the game's sparks fly into the jar, one after another, all of them
-   * `within` seconds.
+   * long enough to be seen, and how often sparks fly from its foot meanwhile; the rocket's rise,
+   * quick, and its fireworks; how long after it goes up the run's sparks are counted, as it
+   * bursts; the camera closing in on the hero, the dog and the rocket as the run is out, how many
+   * times enlarged and over how many seconds; and, at the end, how far apart the game's sparks
+   * fly into the jar, one after another, all of them `within` seconds.
    */
   sparks: {
     light: 1,
@@ -219,6 +219,7 @@ export const motionTokens = {
     launch: 1,
     fireworks: 3.6,
     result: 1.1,
+    close: { zoom: 1.5, seconds: 0.6 },
     fly: { apart: 0.15, within: 2.4 },
   },
   /**

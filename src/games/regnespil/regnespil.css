@@ -1980,7 +1980,12 @@
   }
 }
 
-/* Meeting a monster, the pin fades as the camera closes in, so the heroes are seen. */
+/*
+ * Meeting a monster, the pin fades as the camera closes in, so the heroes are seen; and the
+ * plates in the corners with it, so they never lie over the heroes or the monster close up.
+ */
+.rs-map-view[data-meeting='true'] .rs-team,
+.rs-map-view[data-meeting='true'] .rs-map-bag,
 .rs-party[data-meeting='true'] {
   opacity: 0;
   transition: opacity var(--duration-press) ease;
@@ -2265,6 +2270,49 @@
 }
 
 /*
+ * Where the one taken goes, under the heading (the chapter's take-home): the one picked in a
+ * dashed slot, an arrow, and what waits in the next chapter, the picked one flying into it once
+ * taken, so it is told in pictures that it goes along.
+ */
+.rs-choose-into {
+  --into-side: 48px;
+  --pixel-icon-cell: 3px;
+
+  display: flex;
+  gap: var(--space-3);
+  align-items: center;
+  justify-content: center;
+}
+
+.rs-choose-slot {
+  display: grid;
+  place-items: center;
+  width: var(--into-side);
+  height: var(--into-side);
+  border: 2px dashed var(--pixel-quiet);
+  border-radius: var(--radius-sm);
+}
+
+.rs-choose-slot img {
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .rs-choose-into[data-taken='true'] .rs-choose-slot img {
+    animation: rs-carry var(--duration-carry) ease-in both;
+  }
+}
+
+@keyframes rs-carry {
+  to {
+    scale: 0.6;
+    translate: calc(var(--into-side) + var(--space-3) * 2 + var(--pixel-icon-cell) * 7) 0;
+  }
+}
+
+/*
  * What the choices came out of gliding from where it stood, large, to its place by the heading,
  * as each picture flies from where it hovered over it down into its row, all at once, the row's
  * own picture showing as it lands; each row fades in only as its picture lands, so a picture on
@@ -2298,8 +2346,9 @@
     animation: rs-flight var(--chest-fly) ease-in-out both;
   }
 
+  /* Each row full by the time its picture lands, so the picture never vanishes in between. */
   .rs-choose[data-rising='true'] .rs-choices li {
-    animation: rs-fade var(--duration-rise) ease calc(var(--chest-fly) * 0.8) backwards;
+    animation: rs-fade calc(var(--chest-fly) * 0.4) ease calc(var(--chest-fly) * 0.6) backwards;
   }
 
   .rs-choose[data-rising='true'] .rs-choice-picture {
@@ -2520,33 +2569,62 @@
 }
 
 /*
- * The chooser's own hero standing inside the pale shield bubble, and the white star at its side
- * where the monster's blow meets it and bounces off, as the fight shows the charm.
+ * A monster's blow stopped before the chooser's hero: the white star where it lands, overlapping
+ * the front of what stops it, the friend dog or the pale bubble round the hero standing in it.
  */
+.rs-shows-stopped {
+  display: flex;
+  align-items: center;
+  margin-left: var(--space-1);
+}
+
+.rs-shows-stopped > .rs-art {
+  z-index: 1;
+  margin-right: calc(-1 * var(--space-3));
+}
+
 .rs-shows-guarded {
   display: grid;
   place-items: center;
-  margin-left: var(--space-2);
 }
 
 .rs-shows-guarded > * {
   grid-area: 1 / 1;
 }
 
-.rs-choice-shows .rs-shows-guarded > img {
+.rs-choice-shows .rs-shows-guarded > img,
+.rs-card .rs-shows-guarded > img {
   height: 44px;
 }
 
-/* The hero standing in the bubble, facing us, the first frame of their sheet. */
-.rs-shows-hero {
+/* The hero standing, the first frame of their sheet; the friend dog facing left, mirrored. */
+.rs-shows-hero,
+.rs-shows-dog {
   background-repeat: no-repeat;
   image-rendering: pixelated;
 }
 
-.rs-shows-guarded > .rs-art {
-  z-index: 1;
-  justify-self: start;
-  translate: calc(-1 * var(--space-3)) 0;
+.rs-shows-dog {
+  transform: scaleX(-1);
+}
+
+/* The heroes' hearts as the plate shows them, almost empty or full again. */
+.rs-shows-hearts {
+  display: flex;
+}
+
+.rs-shows-hearts .fight-heart {
+  --heart: 24px;
+
+  width: var(--heart);
+  height: var(--heart);
+  background-size: calc(var(--heart) * 5) var(--heart);
+}
+
+/* A ward's pieces as the fight counts them over a monster's life. */
+.rs-shows-pieces {
+  width: 42px;
+  height: 14px;
 }
 
 .rs-choice-shows .rs-purse-coin {
@@ -2696,9 +2774,9 @@
   image-rendering: pixelated;
 }
 
-/* Small, at the corner of what waits, half off it, so what waits is seen whole. */
+/* At the corner of what waits, half off it, large enough to be seen, and what waits seen whole. */
 .rs-end-lock {
-  --pixel-icon-cell: 3px;
+  --pixel-icon-cell: 5px;
 
   grid-area: 1 / 1;
   align-self: end;
@@ -2709,6 +2787,45 @@
   border: 2px solid var(--pixel-ink);
   border-radius: var(--radius-sm);
   translate: 50% 50%;
+}
+
+/* Whom it is wanted by, at its top corner, as the films' dialog box shows her. */
+.rs-end-wanted {
+  grid-area: 1 / 1;
+  align-self: start;
+  justify-self: start;
+  width: 40%;
+  image-rendering: pixelated;
+  border: 2px solid var(--pixel-ink);
+  border-radius: var(--radius-sm);
+  translate: -50% -40%;
+}
+
+/*
+ * The treasure taken home, at its lower corner, flying in from the dog won as the screen opens,
+ * so it is plain it goes along into the next chapter.
+ */
+.rs-end-carried {
+  grid-area: 1 / 1;
+  align-self: end;
+  justify-self: start;
+  width: 48px;
+  height: 48px;
+  image-rendering: pixelated;
+  translate: -40% 30%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .rs-end-carried {
+    animation: rs-carried var(--duration-carry) ease-out both;
+  }
+}
+
+@keyframes rs-carried {
+  from {
+    opacity: 0;
+    translate: -250% 30%;
+  }
 }
 
 /* Home and the chapter again, side by side under the way on. */
@@ -3146,7 +3263,7 @@ button.rs-shopper[aria-checked='true'] {
   flex-direction: column-reverse;
   gap: 2px;
   width: auto;
-  padding-inline: var(--space-3);
+  padding: var(--space-1) var(--space-3) var(--space-3);
   font-size: var(--pixel-text-label);
   line-height: 1.1;
 }
@@ -3382,50 +3499,32 @@ button.rs-shopper[aria-checked='true'] {
   animation: rs-hand-in var(--duration-press) ease-out var(--duration-hand-wait) both;
 }
 
+/*
+ * Over the rows' pictures, its fingertip at the first row's middle: there, still, with motion
+ * reduced; else sweeping slowly down to the last row and back, never resting on one row.
+ */
 .rs-choose-hand {
-  top: calc(50% - var(--hand-px) * 4);
+  --hand-top: calc(3px + var(--space-3) + var(--picture-side) / 2 - var(--hand-px) * 2);
+
+  top: var(--hand-top);
   /* The row's border and padding, then half its picture, less the fingertip's place. */
   left: calc(3px + var(--space-3) + var(--picture-side) / 2 - var(--hand-px) * 5);
   animation: none;
 }
 
-.rs-choices li:not(:first-child) .rs-choose-hand {
-  visibility: hidden;
-}
-
 @media (prefers-reduced-motion: no-preference) {
-  .rs-choices li:not(:first-child) .rs-choose-hand {
-    visibility: visible;
+  .rs-choose-hand {
+    animation: rs-hand-rows var(--duration-hand-sweep) ease-in-out infinite alternate;
   }
 
-  .rs-choices li .rs-choose-hand {
-    animation: rs-hand-turn var(--duration-invite) linear
-      calc(var(--index) * var(--duration-invite) / 3) infinite backwards;
-  }
-
-  .rs-choose[data-rising='true'] .rs-choices li .rs-choose-hand {
-    animation-delay: calc(var(--chest-fly) + var(--index) * var(--duration-invite) / 3);
+  .rs-choose[data-rising='true'] .rs-choose-hand {
+    animation-delay: var(--chest-fly);
   }
 }
 
-/* With its row's picture (`rs-invite`): there, tapping as it hops, and gone for the next row. */
-@keyframes rs-hand-turn {
-  0%,
-  33%,
-  100% {
-    opacity: 0;
-    translate: 0 0;
-  }
-
-  2%,
-  16%,
-  30% {
-    opacity: 1;
-    translate: 0 0;
-  }
-
-  8% {
-    translate: 0 -6px;
+@keyframes rs-hand-rows {
+  to {
+    top: calc(100% - var(--hand-top) - var(--hand-px) * 11);
   }
 }
 
@@ -3759,6 +3858,19 @@ button.rs-shopper[aria-checked='true'] {
 }
 
 /*
+ * The ash where the cord has burnt, a thin dark trail along the floor from where it was lit, so
+ * the whole way from the start to the rocket is seen, and how far the flame has come along it.
+ */
+.rs-fuse::before {
+  position: absolute;
+  inset: auto 0 calc(var(--px) * 1);
+  height: calc(var(--px) * 2);
+  content: '';
+  background: linear-gradient(to right, var(--pixel-fuse-ash) calc(var(--px) * 2), transparent 0)
+    left / calc(var(--px) * 3) 100%;
+}
+
+/*
  * A thick cord, twisted as a rope, a darker strand every third pixel, outlined in ink; the
  * strands lie from the rocket's end, so they stay put as it burns.
  */
@@ -3939,9 +4051,8 @@ button.rs-shopper[aria-checked='true'] {
 }
 
 /*
- * The time out, where the sum was: the rocket lit, the fuse's flame at its stick's foot, then
- * trembling and lifting off it, as the one on the stage goes; at the stage's scale of pixels
- * (`--px`, two of them to each of the art's, as the fuse's flame is drawn).
+ * The time out, where the sum was: the pack's hourglass, its sand run down, sized in whole pixels
+ * of the phone (`TimeUp`), while the one rocket goes up on the stage.
  */
 .rs-spark-off {
   display: flex;
@@ -3949,66 +4060,8 @@ button.rs-shopper[aria-checked='true'] {
   margin: 0;
 }
 
-.rs-spark-rocket {
-  --px: calc(var(--rocket-scale) * 0.5px);
-
-  position: relative;
-  width: calc(var(--px) * 18);
-  height: calc(var(--px) * 44);
-}
-
-.rs-spark-rocket img {
-  display: block;
-  width: 100%;
-  height: 100%;
+.rs-spark-hourglass {
   image-rendering: pixelated;
-}
-
-.rs-spark-rocket-flame {
-  position: absolute;
-  bottom: 0;
-  left: calc(var(--px) * 2);
-  width: calc(var(--px) * 16);
-  height: calc(var(--px) * 24);
-  background-size: calc(var(--px) * 192) 100%;
-  image-rendering: pixelated;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .rs-spark-rocket-flame {
-    animation:
-      rs-spark-flame-in var(--lift-after) step-end both,
-      rs-fuse-flicker var(--duration-flicker) steps(4) infinite;
-  }
-
-  .rs-spark-rocket img {
-    animation: rs-spark-lift var(--lift) ease-in var(--lift-after) both;
-  }
-}
-
-/* The flame comes to the rocket's foot as it reaches it on the stage, having raced there. */
-@keyframes rs-spark-flame-in {
-  from {
-    visibility: hidden;
-  }
-}
-
-@keyframes rs-spark-lift {
-  20% {
-    translate: calc(var(--px) * -1) 0;
-  }
-
-  40% {
-    translate: calc(var(--px) * 1) 0;
-  }
-
-  60% {
-    translate: 0 calc(var(--px) * -2);
-  }
-
-  to {
-    translate: 0 calc(var(--px) * -10);
-  }
 }
 
 /* After a run: the sparks caught, large; a new best stamped, or the best quietly. */
@@ -4671,21 +4724,21 @@ img.rs-art {
   border-radius: 3px;
 }
 
-/* On the tab, the road and the marker alone, at the tab's own size. */
+/* On the tab, the leader's pin over the road, upright, at the tab's own size. */
 .rs-art-map-tab {
-  gap: 4px;
-  padding: 5px 4px;
+  flex-direction: column;
+  gap: 0;
+  align-items: center;
+  padding: 3px 6px 0;
 }
 
-.rs-art-map-tab .rs-art-dots span {
-  width: 4px;
-  height: 4px;
-}
-
-.rs-art-map-tab .rs-art-arrow {
-  border-top-width: 9px;
-  border-right-width: 6px;
-  border-left-width: 6px;
+.rs-art-pin-tail {
+  width: 0;
+  height: 0;
+  margin-bottom: 2px;
+  border-top: 5px solid var(--pixel-text);
+  border-right: 4px solid transparent;
+  border-left: 4px solid transparent;
 }
 
 .rs-art-pin {
@@ -4745,8 +4798,11 @@ img.rs-art {
 }
 
 .rs-art-boss {
-  width: 28px;
-  height: 28px;
+  width: 62px;
+  height: 52px;
+  background-position: 0 0;
+  background-size: 310px 52px;
+  image-rendering: pixelated;
 }
 
 .rs-art-bag {
@@ -4803,6 +4859,12 @@ img.rs-art {
   align-items: center;
   font-size: var(--pixel-text-label);
   font-weight: 700;
+}
+
+.rs-art-ware {
+  width: 32px;
+  height: 32px;
+  image-rendering: pixelated;
 }
 
 /* The fuse: its flame at its burning end, the twisted cord, and the rocket at the far end. */

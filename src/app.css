@@ -259,6 +259,8 @@
   --duration-count: 1000ms;
   /* How long a helper crystal's gem glows and breaks in the belt as it fires. */
   --duration-gem: 900ms;
+  /* A treasure taken home flying into the picture of what waits in the next chapter. */
+  --duration-carry: 900ms;
   --press-scale: 0.96;
 
   /* The phone's notch and home indicator */
@@ -330,7 +332,7 @@
   --pixel-life: #e43b44;
   /*
    * Gnister, the spark tunnel: its panel a deep violet and its answers violet, never yellow,
-   * which means "close"; and the fuse's cord.
+   * which means "close"; and the fuse's cord, and its ash where it has burnt.
    */
   --pixel-panel-spark: #2b2445;
   --pixel-spark: #6e4fc0;
@@ -338,6 +340,7 @@
   --pixel-spark-dark: #43307e;
   --pixel-fuse: #d9a066;
   --pixel-fuse-twist: #a0663a;
+  --pixel-fuse-ash: #45444f;
   /*
    * The ground of each land, as its map's floor, under a chest or a crystal rock, so they stand
    * on the land and never float in the dark.

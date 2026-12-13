@@ -29,7 +29,19 @@ import {
   tunnel,
   tunnelSheets,
   type TunnelView,
+  watchAt,
+  closeView,
 } from './tunnel';
+
+/** What the camera's close view at the end shows of the stage, in its pixels. */
+function closeSeen() {
+  const { zoom } = motionTokens.sparks.close;
+  const across = 160 / zoom;
+  const down = 144 / zoom;
+  const left = Math.min(Math.max(closeView.x - across / 2, 0), 160 - across);
+  const top = Math.min(Math.max(closeView.y - down / 2, 0), 144 - down);
+  return { left, top, right: left + across, bottom: top + down };
+}
 
 const view: TunnelView = {
   hero: 'Knight',
@@ -166,20 +178,20 @@ describe('the spark tunnel', () => {
     expect(flight.hero.acts).toEqual([{ kind: 'cheer', at: 10.9 + launch, repeat: 1.2 }]);
   });
 
-  it('sends the rocket up from its stick to the top of the tunnel, sparks behind it, and bursts it', () => {
+  it('sends the rocket up from its stick, sparks behind it, and bursts it in the close view', () => {
     const { launch } = motionTokens.sparks;
     const flight = launched(10);
     expect(flight.hero.acts).toEqual([{ kind: 'cheer', at: 10 + launch, repeat: 1.2 }]);
     const rocket = flight.effects.find((effect) => effect.sheet === 'rocket');
     expect(rocket).toMatchObject({ at: 10, lasts: launch });
-    // Drawn twice its size, it rises from its stick nearly straight up, its top to the stage's.
+    // Drawn twice its size, it rises from its stick nearly straight up, to where it bursts.
     expect(rocket).toMatchObject({ size: 2 });
     const top = rocketAt.y - rocketAt.height;
     const flown = {
       x: rocketAt.x + rocketAt.width / 2 + (rocket?.arc?.dx ?? 0),
       top: top + (rocket?.arc?.dy ?? 0),
     };
-    expect(flown).toEqual({ x: 126, top: 2 });
+    expect(flown).toEqual({ x: 128, top: high - 24 });
     expect(Math.abs(rocket?.arc?.dx ?? 0)).toBeLessThan(Math.abs(rocket?.arc?.dy ?? 0) / 3);
     // It leaves in a puff, and sparks behind it one after another as it rises, all on the way.
     expect(flight.effects.filter((effect) => effect.sheet === 'smoke')).toMatchObject([{ at: 10 }]);
@@ -189,7 +201,7 @@ describe('the spark tunnel', () => {
       expect(spark.at).toBeLessThan(10 + launch);
       if (index > 0) expect(spark.y).toBeLessThan((trail[index - 1] as typeof spark).y);
     }
-    const burstAt = { x: 126, y: high };
+    const burstAt = { x: 128, y: high };
     // It bursts there at once, large, and fireworks follow, over again: our own, rays spreading
     // from a bright core, never the pack's ring with a bar, which reads as a target.
     const bursts = flight.effects.filter((effect) => effect.at >= 10 + launch);
@@ -201,18 +213,62 @@ describe('the spark tunnel', () => {
       new Set(['burstGold', 'burstPink', 'burstBlue']),
     );
     expect(bursts.filter((effect) => effect.repeat !== undefined)).toHaveLength(4);
-    // Each drawn twice its size about its foot, all that shows of it on the stage (its rays
-    // never nearer its frame's top than three of its pixels), and high over the heroes' heads,
-    // even as they hop for joy.
-    const width = 160;
-    const headTop = runY - motionTokens.act.cheer.height;
+    // Each drawn twice its size about its foot, all that shows of it in the camera's close view
+    // at the end (its rays never nearer its frame's top than three of its pixels), with room
+    // over it, and clear of the hero watching, even as they hop for joy.
+    const seen = closeSeen();
     for (const effect of bursts) {
       expect(effect.size).toBe(2);
-      expect(effect.x - effect.width / 2).toBeGreaterThanOrEqual(0);
-      expect(effect.x + effect.width * 1.5).toBeLessThanOrEqual(width);
-      expect(effect.y - effect.height + 3 * 2).toBeGreaterThanOrEqual(0);
-      expect(effect.y + effect.height).toBeLessThanOrEqual(headTop);
+      expect(effect.x - effect.width / 2).toBeGreaterThanOrEqual(watchAt + 16);
+      expect(effect.x + effect.width * 1.5).toBeLessThanOrEqual(seen.right);
+      expect(effect.y - effect.height + 3 * 2).toBeGreaterThanOrEqual(seen.top + 4);
     }
+  });
+
+  it('closes in on the hero, the dog and the rocket as the run is out, the hero running up', () => {
+    const { race, close } = motionTokens.sparks;
+    const out = tunnel({ ...view, dog: true, along: 1, spent: true, out: 7 });
+    const [dog, hero] = out.figures;
+    // They stand left of the rocket to watch, having run up from where they stood.
+    expect(hero).toMatchObject({ x: watchAt });
+    expect(hero?.acts?.[0]).toEqual({
+      kind: 'step',
+      at: 7,
+      from: { x: heroAtSpark(0) - watchAt, y: 0 },
+      lasts: race,
+    });
+    expect(dog?.acts?.[0]).toEqual(hero?.acts?.[0]);
+    // The camera closes in on them from the whole stage, half again as large.
+    expect(out.camera).toEqual({
+      start: { x: 80, y: 72, zoom: 1 },
+      moves: [{ at: 7, to: { ...closeView, zoom: close.zoom }, seconds: close.seconds }],
+    });
+    // Everything they watch is in the view: the dog, the hero, the rocket on its stick and the
+    // fuse's end under its flame.
+    const seen = closeSeen();
+    expect(dog?.x).toBeGreaterThanOrEqual(seen.left);
+    expect(rocketAt.x + rocketAt.width / 2 + rocketAt.width).toBeLessThanOrEqual(seen.right);
+    expect(fuse.y + fuse.thick).toBeLessThanOrEqual(seen.bottom);
+    expect(rocketAt.y + rocketAt.height - rocketAt.height * rocketAt.size).toBeGreaterThanOrEqual(
+      seen.top,
+    );
+    // The hero's acts given by the screen follow the run up.
+    const cheering = tunnel({
+      ...view,
+      spent: true,
+      out: 7,
+      staging: { hero: launched(7).hero },
+    }).figures[0];
+    expect(cheering?.acts).toEqual([
+      { kind: 'step', at: 7, from: { x: startX - watchAt, y: 0 }, lasts: race },
+      ...(launched(7).hero.acts ?? []),
+    ]);
+    // With motion reduced, they are simply there, the camera close.
+    expect(tunnel({ ...view, out: 7, still: true }).camera?.start).toEqual({
+      ...closeView,
+      zoom: close.zoom,
+    });
+    expect(tunnel(view).camera).toBeUndefined();
   });
 
   it("lays the jar's sparks from its floor, each seen whole, and the jars filled before beside it", () => {

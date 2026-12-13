@@ -7,7 +7,8 @@ import { epilogue } from './film';
 import { chosenFor } from './ChooseOne';
 import { copperChapter, goldChapter, silverChapter, type Chapter } from './chapters';
 import { monsters } from './monsters';
-import { JourneyEnd } from './JourneyEnd';
+import { intoZoom, JourneyEnd } from './JourneyEnd';
+import { treasurePictures } from './treasures';
 
 beforeEach(() => {
   vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
@@ -114,9 +115,25 @@ describe('JourneyEnd', () => {
     } as const;
     const { rerender } = render(<JourneyEnd {...props} />);
     expect(screen.getByRole('heading', { name: 'Tag én skat med videre' })).toBeInTheDocument();
+    // Told in pictures: an empty slot, an arrow, and the silver dog waiting in the next chapter,
+    // about as large as a choice's picture; the one picked stands in the slot, and flies into it.
+    const into = document.querySelector('.rs-choose-into');
+    expect(into?.querySelector('.rs-choose-slot img')).toBeNull();
+    expect(into?.querySelector('[data-icon="to"]')).toBeInTheDocument();
+    expect(into?.querySelector<HTMLElement>('.rs-end-next-dog')?.style.zoom).toBe(
+      String(intoZoom(copperChapter.teaser)),
+    );
+    expect(intoZoom(copperChapter.teaser)).toBe(3);
+    expect(intoZoom(goldChapter.teaser)).toBe(4);
     vi.useFakeTimers();
     fireEvent.click(screen.getByRole('button', { name: /^Skjoldamuletten/ }));
+    expect(into?.querySelector('.rs-choose-slot img')).toHaveAttribute(
+      'src',
+      treasurePictures.guardCharm,
+    );
+    expect(into).toHaveAttribute('data-taken', 'false');
     fireEvent.click(screen.getByRole('button', { name: 'Tag Skjoldamuletten' }));
+    expect(into).toHaveAttribute('data-taken', 'true');
     expect(effect).toHaveBeenCalled();
     // The rule book waits while the chooser gives way.
     expect(screen.getByRole('button', { name: 'Sådan spiller I' })).toBeDisabled();
@@ -127,6 +144,13 @@ describe('JourneyEnd', () => {
     expect(onHome).toHaveBeenCalledWith('guardCharm');
     rerender(<JourneyEnd {...props} home="guardCharm" />);
     expect(screen.getByRole('heading', { name: 'Med i næste kapitel' })).toBeInTheDocument();
+    // On the end, it lies at the corner of the next chapter's picture, flown in from the dog.
+    expect(
+      screen
+        .getByRole('img', { name: /sølvhunden/ })
+        .closest('figure')
+        ?.querySelector('.rs-end-carried'),
+    ).toHaveAttribute('src', treasurePictures.guardCharm);
     // On the end, the rule book opens again, never left greyed.
     expect(screen.getByRole('button', { name: 'Sådan spiller I' })).toBeEnabled();
     expect(screen.getByText('Skjoldamuletten')).toBeInTheDocument();
@@ -182,7 +206,9 @@ describe('JourneyEnd', () => {
     expect(next?.querySelector('img')?.getAttribute('src')).toContain('tinderbox-dim');
     // Small, so it reads as a box with a flame, never a chest, and dimmed in the dark, its flame
     // drawn again over it undimmed, cut to the flame.
-    const [box, ...flame] = Array.from(next?.querySelectorAll('img') ?? []);
+    const [box, ...flame] = Array.from(
+      next?.querySelectorAll<HTMLImageElement>('img.rs-end-next-lit, img.rs-end-next-dog') ?? [],
+    );
     expect(box).toHaveClass('rs-end-next-dog');
     expect(box?.style.zoom).toBe('5');
     expect(flame).toHaveLength(5);
@@ -194,8 +220,15 @@ describe('JourneyEnd', () => {
     // Its picture is drawn dimmed already, as the films show it, so it is never darkened again
     // to a blot (a black cat, where the silver dog waits).
     expect(css).not.toMatch(/\.rs-end-next-dog \{[^}]*filter/);
-    // The lock small and half off its corner, so the tinderbox is never hidden under it.
-    expect(/\.rs-end-lock \{[^}]*\}/.exec(css)?.[0]).toContain('--pixel-icon-cell: 3px');
+    // The old woman's face at its top corner, as her dialog box shows her, so it reads as the
+    // box she asked for, never a burning chest.
+    expect(next?.querySelector('.rs-end-wanted')).toHaveAttribute(
+      'src',
+      expect.stringContaining('crone-face'),
+    );
+    // The lock large enough to be seen and half off its corner, so the tinderbox is never
+    // hidden under it.
+    expect(/\.rs-end-lock \{[^}]*\}/.exec(css)?.[0]).toContain('--pixel-icon-cell: 5px');
     expect(/\.rs-end-lock \{[^}]*\}/.exec(css)?.[0]).toContain('translate: 50% 50%;');
     expect(css).not.toMatch(/\.rs-end-next-lit \{[^}]*filter/);
     expect(screen.queryByRole('button', { name: /Videre til kapitel/ })).not.toBeInTheDocument();

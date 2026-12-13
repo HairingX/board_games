@@ -6,7 +6,8 @@ import { fakeSoundBrowser } from '../../../tests/audio';
 import { SoundEngine } from '../../lib/sound/engine';
 import { lands } from './lands';
 import { motionTokens } from '../../ui/motion';
-import { Chest, CrystalShows, risingSeconds, TreasureShows } from './Chest';
+import { Chest, risingSeconds } from './Chest';
+import { CrystalShows, TreasureShows } from './Shows';
 import { dogs } from './companions';
 import { ChooseOne, chosenFor, wholeSide } from './ChooseOne';
 import { sounds } from './sounds';
@@ -174,7 +175,7 @@ describe('Chest', () => {
     expect(onBack).toHaveBeenCalledOnce();
   });
 
-  it('shows the guard charm as a shield before a heart, with a tick, in the land’s frame', async () => {
+  it('shows the guard charm as the bubble stopping a blow, in the land’s frame', async () => {
     const engine = new SoundEngine(fakeSoundBrowser().browser);
     render(
       <Chest
@@ -190,7 +191,7 @@ describe('Chest', () => {
     expect(screen.getByRole('banner').getAttribute('style')).toContain(lands.cave.frame);
     await tapOpen('Åbn kisten');
     const charm = screen.getByRole('button', { name: /Skjoldamuletten/ });
-    expect(charm.querySelector('.rs-choice-shows [data-icon="right"]')).toBeInTheDocument();
+    expect(charm.querySelector('.rs-choice-shows [data-by="bubble"]')).toBeInTheDocument();
   });
 
   it('offers its treasures at once with reduced motion, nothing rising or flying', () => {
@@ -248,9 +249,9 @@ describe('Chest', () => {
     );
     await tapOpen('Åbn kisten');
     expect(screen.getByRole('heading', { name: 'Vælg én krystal' })).toBeInTheDocument();
-    // What the dog crystal does, as pictures: the friend dog before a shield.
+    // What the dog crystal does, as pictures: the friend dog in front of the hero.
     const dog = screen.getByRole('button', { name: /^Hundekrystallen/ });
-    expect(dog.querySelector('.rs-choice-shows img')).toHaveAttribute('src', dogs.copper.face);
+    expect(dog.querySelector('.rs-choice-shows [data-by="dog"]')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: /^Kraftkrystallen/ }));
     fireEvent.click(screen.getByRole('button', { name: 'Tag Kraftkrystallen' }));
     await act(async () => {
@@ -376,12 +377,12 @@ describe('Chest', () => {
     const { container } = render(
       <>
         <TreasureShows treasure="mendingAmulet" weapon="kølle" hero="Knight" />
-        <CrystalShows crystal="rescue" weapon="kølle" />
-        <CrystalShows crystal="power" weapon="kølle" />
-        <CrystalShows crystal="breaker" weapon="kølle" />
+        <CrystalShows crystal="rescue" weapon="kølle" hero="Knight" />
+        <CrystalShows crystal="power" weapon="kølle" hero="Knight" />
+        <CrystalShows crystal="breaker" weapon="kølle" hero="Knight" />
       </>,
     );
-    expect(container).toHaveTextContent('+1+2');
+    expect(container).toHaveTextContent('+1');
     expect(container.querySelector('img[src*="counter-club"]')).not.toBeNull();
   });
 
@@ -413,11 +414,33 @@ describe('Chest', () => {
     );
   });
 
-  it('shows the red crystal as when it comes: down to one heart, then two more', () => {
-    const { container } = render(<CrystalShows crystal="rescue" weapon="kølle" />);
-    expect(container.querySelectorAll('img')).toHaveLength(2);
-    expect(container.querySelector('img + [data-icon="to"] + img')).not.toBeNull();
-    expect(container).toHaveTextContent('+2');
+  it('shows the red crystal as when it comes: down to one heart, then the hearts filled', () => {
+    const { container } = render(<CrystalShows crystal="rescue" weapon="kølle" hero="Knight" />);
+    // One full heart and two empty, the arrow, and three full: never a heart and a heart alike.
+    const rows = Array.from(container.querySelectorAll('.rs-shows-hearts'), (row) =>
+      Array.from(row.querySelectorAll('.fight-heart'), (heart) => heart.getAttribute('data-fill')),
+    );
+    expect(rows).toEqual([
+      ['2', '0', '0'],
+      ['2', '2', '2'],
+    ]);
+    expect(
+      container.querySelector('.rs-shows-hearts + [data-icon="to"] + .rs-shows-hearts'),
+    ).not.toBeNull();
+  });
+
+  it('shows the green crystal as the friend dog in front of the hero, taking the blow', () => {
+    const { container } = render(<CrystalShows crystal="guard" weapon="kølle" hero="Knight" />);
+    const stopped = container.querySelector('.rs-shows-stopped');
+    expect(stopped).toHaveAttribute('data-by', 'dog');
+    // The blow's star, the dog, then the hero behind it, both facing the blow.
+    const parts = Array.from(stopped?.children ?? [], (part) => part.className);
+    expect(parts).toEqual(['rs-art rs-art-cut', 'rs-shows-dog', 'rs-shows-hero']);
+    expect(stopped?.querySelector('.rs-shows-dog')?.getAttribute('style')).toContain(
+      dogs.copper.sheet,
+    );
+    expect(stopped?.querySelector('.rs-shows-hero')).toHaveStyle({ backgroundPosition: '-64px 0' });
+    expect(container.querySelector('img')).toHaveAttribute('src', monsters.slime.face.enraged);
   });
 
   it('shows the ring and the power crystal by the right answers that bring the power stroke', () => {
@@ -427,7 +450,7 @@ describe('Chest', () => {
           <TreasureShows treasure="powerRing" weapon="kølle" hero="Knight" />
         </span>
         <span data-testid="power">
-          <CrystalShows crystal="power" weapon="kølle" />
+          <CrystalShows crystal="power" weapon="kølle" hero="Knight" />
         </span>
         <span data-testid="charm">
           <TreasureShows treasure="guardCharm" weapon="kølle" hero="Knight" />
@@ -443,22 +466,23 @@ describe('Chest', () => {
     const power = screen.getByTestId('power');
     expect(power.querySelectorAll('[data-icon="right"]')).toHaveLength(1);
     expect(power.querySelector('[data-icon="to"]')).not.toBeNull();
-    // The charm: a monster's blow bouncing off the pale bubble round the chooser's own hero,
-    // standing whole in it, the white star where they meet, the hero unhurt and the heart kept;
-    // never the hero's face in a ring, which read as a coin, nor the charm's own picture again,
-    // nor the HUD's small shield.
+    // The charm: a monster's blow, the white star where it meets the pale bubble round the
+    // chooser's own hero, standing whole in it facing the blow, as the green crystal shows the
+    // dog in front of them; never the hero's face in a ring, which read as a coin, nor the
+    // charm's own picture again, nor the HUD's small shield, nor a heart and a tick after.
     const charm = Array.from(screen.getByTestId('charm').querySelectorAll('img'), (img) =>
       img.getAttribute('src'),
     );
-    expect(charm).toEqual([monsters.slime.face.enraged, bubble, hud.heartIcon]);
-    const guarded = screen.getByTestId('charm').querySelector('.rs-shows-guarded');
-    expect(guarded?.querySelector('.rs-art')?.getAttribute('style')).toContain(
+    expect(charm).toEqual([monsters.slime.face.enraged, bubble]);
+    const stopped = screen.getByTestId('charm').querySelector('.rs-shows-stopped');
+    expect(stopped).toHaveAttribute('data-by', 'bubble');
+    expect(stopped?.querySelector('.rs-art')?.getAttribute('style')).toContain(
       clearingSheets.impact,
     );
-    const standing = guarded?.querySelector('.rs-shows-hero');
+    const standing = stopped?.querySelector('.rs-shows-guarded .rs-shows-hero');
     expect(standing).toHaveStyle({ width: '32px', height: '32px' });
     expect(standing?.getAttribute('style')).toContain(heroSheets.Knight);
-    expect(guarded?.querySelector('.rs-shows-hero + img')).toHaveAttribute('src', bubble);
+    expect(stopped?.querySelector('.rs-shows-hero + img')).toHaveAttribute('src', bubble);
     expect(screen.getByTestId('charm').querySelector('[data-icon="to"]')).not.toBeNull();
     expect(container.querySelector(`img[src="${treasurePictures.guardCharm}"]`)).toBeNull();
   });
@@ -479,38 +503,46 @@ describe('Chest', () => {
     );
   });
 
-  it('shows the purple crystal on the warded monster ahead, its face and its ward', () => {
+  it('shows the purple crystal on the warded monster ahead: its ward, a piece fewer', () => {
     render(
       <>
         <span data-testid="wheel">
-          <CrystalShows crystal="breaker" weapon="kølle" boss="silverDog" />
+          <CrystalShows crystal="breaker" weapon="kølle" hero="Knight" boss="silverDog" />
         </span>
         <span data-testid="none">
-          <CrystalShows crystal="breaker" weapon="kølle" />
+          <CrystalShows crystal="breaker" weapon="kølle" hero="Knight" />
         </span>
         <span data-testid="lights">
-          <CrystalShows crystal="breaker" weapon="kølle" boss="goldDog" />
+          <CrystalShows crystal="breaker" weapon="kølle" hero="Knight" boss="goldDog" />
         </span>
       </>,
     );
-    // The silver dog's face, then its mill wheel, large, a piece less as the fight counts a
-    // monster's lives: never two wheels alike side by side.
+    // The silver dog's mill wheel, large, and its pieces as the fight counts them over the
+    // monster's life, three and then two, in the wheel's wood: never a face that reads as a
+    // hooded figure, nor two wheels alike side by side.
     const wheel = screen.getByTestId('wheel');
-    expect(wheel.querySelector('img')).toHaveAttribute('src', monsters.silverDog.face.calm);
+    expect(wheel.querySelector('img')).toBeNull();
     const cuts = Array.from(wheel.querySelectorAll('.rs-art'), (art) => art.getAttribute('style'));
     expect(cuts).toHaveLength(1);
     expect(cuts[0]).toContain(clearingSheets.wheel);
     expect(cuts[0]).toContain(`height: ${String(wholeSide({ art: 33, room: 40 }))}px`);
-    expect(wheel.querySelector('.rs-shows-change')).toHaveTextContent('\u22121');
+    const left = (scope: HTMLElement) =>
+      Array.from(scope.querySelectorAll('.rs-shows-pieces'), (bar) => [
+        bar.querySelectorAll('[data-left="true"]').length,
+        (bar as HTMLElement).style.getPropertyValue('--piece'),
+      ]);
+    expect(left(wheel)).toEqual([
+      [3, 'var(--pixel-wood)'],
+      [2, 'var(--pixel-wood)'],
+    ]);
     // With no monster known, a monster's ward alone: the dome of goo, never the heroes' shield.
     const none = screen.getByTestId('none');
-    expect(none.querySelector('img:not(.rs-art)')).toBeNull();
     const dome = none.querySelector('.rs-art')?.getAttribute('style');
     expect(dome).toContain(clearingSheets.gooDome);
     expect(dome).not.toContain(hud.guard);
-    expect(none.querySelector('.rs-shows-change')).toHaveTextContent('\u22121');
-    // The gold dog's lanterns: one more burning.
-    expect(screen.getByTestId('lights').querySelector('.rs-shows-change')).toHaveTextContent('+1');
+    expect(left(none)[1]).toEqual([2, 'var(--pixel-goo)']);
+    // The gold dog's lanterns: one fewer still dark.
+    expect(left(screen.getByTestId('lights'))[1]).toEqual([2, 'var(--pixel-gloom)']);
   });
 
   it('points a hand at the chest the first time, then over its rows until one is picked', async () => {
@@ -537,11 +569,11 @@ describe('Chest', () => {
     await tapOpen('Åbn kisten');
     expect(onOpen).toHaveBeenCalledOnce();
     expect(container.querySelector('.rs-chest-hand')).toBeNull();
-    // The lesson is learnt as the chest is tapped open, yet the hand stays for the rows, on each
-    // row's picture in turn as it hops, until one is picked.
+    // The lesson is learnt as the chest is tapped open, yet the hand stays for the rows, one hand
+    // over them all, until one is picked.
     rerender(chest(false));
     expect(
-      container.querySelectorAll('.rs-choices li > .rs-choose-hand-wait > .rs-choose-hand'),
+      container.querySelectorAll('.rs-scroll > .rs-choose-hand-wait > .rs-choose-hand'),
     ).toHaveLength(1);
     expect(container.querySelector('.rs-choices')).toHaveAttribute('data-picked', 'false');
     fireEvent.click(screen.getByRole('button', { name: /Hjertekrukken/ }));
@@ -586,15 +618,22 @@ describe('Chest', () => {
     expect(container.querySelector('.rs-choose-hand')).toBeNull();
   });
 
-  it("lets the hand tap the rows' pictures in turn, never a gap or a word, motion allowing", () => {
+  it("sweeps the hand up and down the rows' pictures, never resting on one, motion allowing", () => {
     const css = readFileSync('src/games/regnespil/regnespil.css', 'utf8');
     const motion = css.slice(css.indexOf('.rs-choose-hand {'));
-    // At the row's picture, from the row's own corner, never at its right over the words.
+    // Over the rows' pictures, from the row's own corner, never at its right over the words; and
+    // sweeping, never tapping one row after another, which read as the game choosing one.
     expect(/\.rs-choose-hand \{[^}]*\}/.exec(css)?.[0]).toContain('var(--picture-side) / 2');
-    expect(motion).toContain('rs-hand-turn var(--duration-invite)');
-    expect(motion).not.toContain('rs-hand-rows');
+    expect(motion).toContain(
+      'rs-hand-rows var(--duration-hand-sweep) ease-in-out infinite alternate',
+    );
+    expect(css).not.toContain('rs-hand-turn');
     expect(css).toContain(".rs-choices[data-picked='false'] .rs-choice-picture {");
     expect(/\.rs-choice \{[^}]*\}/.exec(css)?.[0]).toContain('inset 0 -4px 0 var(--pixel-shade)');
+    // Each row is whole as its picture lands, so a picture never vanishes on the way.
+    expect(css).toContain(
+      'animation: rs-fade calc(var(--chest-fly) * 0.4) ease calc(var(--chest-fly) * 0.6) backwards;',
+    );
   });
 
   describe('with the rule book', () => {

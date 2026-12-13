@@ -3,6 +3,7 @@ import { act, fireEvent, render, screen } from '@testing-library/react';
 import { MotionConfig } from 'motion/react';
 import type { ComponentProps } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import hourglass from '../../../assets/ninja-adventure/Items/Object/Hourglass.png';
 import { fakeSoundBrowser } from '../../../tests/audio';
 import { far, mille } from '../../../tests/family';
 import type { Profile } from '../../family/family';
@@ -15,7 +16,7 @@ import { fizzle, fuseSeconds, untimedSums } from './gnister';
 import { Gnister } from './Gnister';
 import type { PlayerSettings } from './players';
 import { sounds, sparkMusic, sparkSounds } from './sounds';
-import { lighterPictures, rocketAt, tunnelSheets } from './tunnel';
+import { lighterPictures, tunnelSheets } from './tunnel';
 import { economy } from './weapons';
 
 const recordOf = (player: Profile) => `regnespil/${player.id}/gnister`;
@@ -252,18 +253,22 @@ describe('Gnister', () => {
     ]);
     expect(await saved(recordOf(far))).toEqual({ best: { 7: 1 }, total: 1 });
     expect(await saved(jarOf)).toBe(101);
-    // The sum and its answers are gone at once, the rocket lit in their place, lifting off, so it
-    // is plain the time is out; the run counted, and the way on waits unseen.
+    // The sum and its answers are gone at once, the pack's hourglass in their place, so it is
+    // plain the time is out, and never a second rocket beside the one going up on the stage;
+    // the run counted, and the way on waits unseen.
     expect(document.querySelector('.rs-spark-sum')).not.toBeInTheDocument();
     expect(screen.getByRole('status')).toHaveTextContent('Tiden er gået. Raketten letter!');
     const off = document.querySelector<HTMLElement>('.rs-spark-off');
-    expect(off?.querySelector('img')).toHaveAttribute('src', tunnelSheets.rocket);
-    expect(off?.querySelector('.rs-spark-rocket-flame')).toBeInTheDocument();
-    expect(off?.style.getPropertyValue('--lift-after')).toBe('0s');
-    expect(off?.style.getPropertyValue('--lift')).toBe(`${String(wait)}s`);
-    // At a whole number of the phone's pixels to each of the rocket's, as tall as the room.
-    expect(Number(off?.style.getPropertyValue('--rocket-scale')) * rocketAt.height).toBe(
-      wholeSide({ art: rocketAt.height, room: 88 }),
+    expect(off?.querySelectorAll('img')).toHaveLength(1);
+    expect(off?.querySelector('img')).toHaveAttribute('src', hourglass);
+    expect(document.querySelector(`.rs-panel img[src="${tunnelSheets.rocket}"]`)).toBeNull();
+    // The player's plate stays put in the corner as the camera closes in on the rocket.
+    expect(
+      document.querySelector('.rs-hud[data-front="true"] .rs-spark-plate'),
+    ).toBeInTheDocument();
+    // At a whole number of the phone's pixels to each of the hourglass's, as tall as the room.
+    expect(off?.querySelector('img')?.style.height).toBe(
+      `${String(wholeSide({ art: 16, room: 88 }))}px`,
     );
     expect(screen.queryByText('Sikke et løb!')).not.toBeInTheDocument();
     expect(screen.getByRole('button', { hidden: true, name: 'Videre' })).toHaveAttribute(
@@ -367,11 +372,9 @@ describe('Gnister', () => {
     // While it shows, the run goes on; one second left after it, too little for another sum.
     expect(screen.queryByText('Sikke et løb!')).not.toBeInTheDocument();
     await pass(wrong);
-    // The rocket lit where the sum was, lifting off once the flame has raced to it.
+    // The hourglass where the sum was, as the flame races to the rocket on the stage.
     expect(screen.getByText('Tiden er gået. Raketten letter!')).toBeInTheDocument();
-    expect(
-      document.querySelector<HTMLElement>('.rs-spark-off')?.style.getPropertyValue('--lift-after'),
-    ).toBe(`${String(race)}s`);
+    expect(document.querySelector('.rs-fuse-cord')).toHaveAttribute('data-racing', 'true');
     expect(screen.getByRole('button', { hidden: true, name: 'Videre' })).toHaveAttribute(
       'data-waiting',
       'true',
@@ -516,15 +519,14 @@ describe('Gnister', () => {
     expect(screen.getByText(`${String(untimedSums / 2)} gnister`)).toBeInTheDocument();
   });
 
-  it('colours how an answer went the moment its words show, and lifts the rocket as time is out', () => {
+  it('colours how an answer went the moment its words show, and lays the ash where the fuse burnt', () => {
     const css = readFileSync('src/games/regnespil/regnespil.css', 'utf8');
     expect(css).toMatch(
       /task-choice\[data-state='far'\] \{\s*text-shadow: none;\s*transition: none;/,
     );
-    expect(css).toMatch(
-      /\.rs-spark-rocket img \{\s*animation: rs-spark-lift var\(--lift\) ease-in var\(--lift-after\) both;/,
-    );
-    expect(css).toMatch(/rs-spark-flame-in var\(--lift-after\) step-end both/);
+    // The whole way from where the fuse was lit to the rocket is seen, the burnt part as ash.
+    expect(css).toMatch(/\.rs-fuse::before \{[^}]*inset: auto 0 [^}]*var\(--pixel-fuse-ash\)/);
+    expect(css).not.toMatch(/rs-spark-rocket/);
   });
 
   it('keeps the burning cord as it was lit however often the tunnel is drawn again', async () => {

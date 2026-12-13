@@ -1,5 +1,6 @@
 import { useReducedMotionConfig } from 'motion/react';
 import { useEffect, useEffectEvent, useState, type CSSProperties, type ReactNode } from 'react';
+import hourglass from '../../../assets/ninja-adventure/Items/Object/Hourglass.png';
 import type { Profile } from '../../family/family';
 import { formatNumber } from '../../i18n/format';
 import { useLocale, useMessages } from '../../i18n/I18n';
@@ -59,7 +60,6 @@ import {
   lighterPictures,
   lit,
   partyAt,
-  rocketAt,
   shelfArt,
   shelfAt,
   sparksAlong,
@@ -83,6 +83,8 @@ type Phase =
   | { kind: 'running' }
   | {
       kind: 'out';
+      /** When it went out, on the page's clock. */
+      at: number;
       from: number;
       flown: boolean;
       shown: boolean;
@@ -117,39 +119,28 @@ interface Props {
 const pageClock = () => performance.now() / 1000;
 
 /**
- * The time out, where the sum was: the rocket lit, its flame at its foot, lifting off as the one
- * on the stage does, drawn at a whole number of the phone's pixels to each of its own; after the
- * flame has raced along what was left of the fuse, if any was.
+ * The time out, where the sum was: the pack's hourglass, its sand run down, drawn at a whole
+ * number of the phone's pixels to each of its own, so it is plain the time is out while the one
+ * rocket, on the stage, goes up; never a second rocket in the panel.
  */
-function TimeUp({ from }: { from: number }) {
+function TimeUp() {
   const s = useMessages(text).sparks;
-  const side = wholeSide({ art: rocketAt.height, room: timeUpRoom });
-  const { race, wait } = motionTokens.sparks;
+  const side = wholeSide({ art: hourglassArt, room: timeUpRoom });
   return (
-    <p
-      className="rs-spark-off"
-      role="status"
-      style={
-        {
-          '--rocket-scale': side / rocketAt.height,
-          '--lift-after': `${String(from > 0 ? race : 0)}s`,
-          '--lift': `${String(wait)}s`,
-        } as CSSProperties
-      }
-    >
-      <span className="rs-spark-rocket" aria-hidden="true">
-        <span
-          className="rs-spark-rocket-flame"
-          style={{ backgroundImage: `url("${tunnelSheets.flame}")` }}
-        />
-        <img src={tunnelSheets.rocket} alt="" />
-      </span>
+    <p className="rs-spark-off" role="status">
+      <img
+        src={hourglass}
+        alt=""
+        className="rs-spark-hourglass"
+        style={{ width: side, height: side }}
+      />
       <span className="visually-hidden">{s.timeUp}</span>
     </p>
   );
 }
 
-/** How tall the rocket stands in the panel as the time is out, at most, in CSS px. */
+/** The hourglass's art, square, and how tall it stands in the panel at most, in CSS px. */
+const hourglassArt = 16;
 const timeUpRoom = 88;
 
 /** Whether the app is out of sight, when the fuse must not burn. */
@@ -298,6 +289,7 @@ export function Gnister({
     setBests([...bests.slice(0, active), newBest]);
     setPhase({
       kind: 'out',
+      at,
       from,
       flown: false,
       shown: false,
@@ -497,6 +489,7 @@ export function Gnister({
     rocket: phase.kind !== 'out' && phase.kind !== 'end',
     spent: phase.kind === 'out' || phase.kind === 'end',
     ...(phase.kind === 'end' ? { party: players.map((_, index) => own(index).hero) } : {}),
+    ...(phase.kind === 'out' ? { out: phase.at } : {}),
     staging,
     still,
     ...(answered === undefined || phase.kind !== 'running'
@@ -534,22 +527,25 @@ export function Gnister({
   const fromHero = partyAt(players.length).over;
   const face = (index: number) => heroFaces[own(index).hero];
 
+  // The player's plate in the scene's corner stays put as the camera closes in at the end.
+  const front = phase.kind !== 'end' && (
+    <div className="rs-hud" data-front="true">
+      <span
+        className="rs-spark-plate"
+        role="img"
+        aria-label={`${player.name}: ${s.count(run.sparks)}`}
+      >
+        <img src={face(active)} alt="" className="rs-spark-face" />
+        <Star />
+        {/* Drawn anew as it grows, so it gives a little bounce. */}
+        <span key={run.sparks} className="rs-spark-tally" aria-hidden="true">
+          {formatNumber(locale, run.sparks)}
+        </span>
+      </span>
+    </div>
+  );
   const overlay = (
     <div className="rs-hud">
-      {phase.kind !== 'end' && (
-        <span
-          className="rs-spark-plate"
-          role="img"
-          aria-label={`${player.name}: ${s.count(run.sparks)}`}
-        >
-          <img src={face(active)} alt="" className="rs-spark-face" />
-          <Star />
-          {/* Drawn anew as it grows, so it gives a little bounce. */}
-          <span key={run.sparks} className="rs-spark-tally" aria-hidden="true">
-            {formatNumber(locale, run.sparks)}
-          </span>
-        </span>
-      )}
       {run.timed && phase.kind !== 'end' && !(phase.kind === 'out' && phase.flown) && (
         <span
           className="rs-fuse"
@@ -710,7 +706,7 @@ export function Gnister({
       <div className="rs-spark-result">
         <div className="rs-spark-room">
           {!phase.flown ? (
-            <TimeUp from={phase.from} />
+            <TimeUp />
           ) : (
             <>
               <p className="rs-spark-done" role="status">
@@ -820,6 +816,7 @@ export function Gnister({
           sheets={tunnelSheets}
           label={s.label}
           overlay={overlay}
+          front={front}
           fit="box"
           {...(load ? { load } : {})}
         />
