@@ -182,6 +182,19 @@ describe('a fight', () => {
     const low = { ...boss, lives: 4, rageAt: 0 };
     const raised = answerFight(low, 'right', 'mellem', () => 0);
     expect(raised).toMatchObject({ lives: 3, shield: shieldPieces, shieldRaised: true });
+    // A ward never rises as a blow comes, enraged or on the beat: the next sum strikes at it,
+    // and an enraged monster's blow comes the turn after.
+    for (const ward of [
+      { ...low, enraged: true },
+      { ...low, round: 1 },
+    ]) {
+      expect(answerFight(ward, 'right', 'mellem', () => 0)).toMatchObject({
+        shieldRaised: true,
+        threat: false,
+      });
+    }
+    const angry = answerFight({ ...low, enraged: true }, 'right', 'mellem', () => 0);
+    expect(answerFight(angry, 'close', 'mellem', () => 0).threat).toBe(true);
     const chipped = answerFight({ ...raised, threat: false }, 'right', 'mellem', () => 0);
     expect(chipped).toMatchObject({ lives: 3, shield: shieldPieces - 1, last: 'shielded' });
     const last = { ...chipped, shield: 1, threat: false, combo: 0 };

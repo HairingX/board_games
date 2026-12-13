@@ -4,12 +4,14 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fakeSoundBrowser, FakeOscillator } from '../../../tests/audio';
 import { far, mille } from '../../../tests/family';
 import type { Profile } from '../../family/family';
+import { signSize } from '../../lib/scene/scene';
 import { chimes } from '../../lib/sound/chimes';
 import { sound, SoundEngine } from '../../lib/sound/engine';
 import { voices } from '../../lib/sound/voices';
 import { motionTokens } from '../../ui/motion';
 import { faces, weaponPictures } from './art';
-import { phaseSeconds, restedAgain, shooting } from './beats';
+import { kindling, moments, phaseSeconds, restedAgain, shooting } from './beats';
+import { heroAt } from './clearing';
 import { dogs } from './companions';
 import { giantSlime, goldDog, silverDog, type Foe } from './monsters';
 import { Fight } from './Fight';
@@ -314,6 +316,10 @@ describe('Fight', () => {
     );
     expect(lives(4)).toBeInTheDocument();
     expect(screen.getByText('Nu er det Fars tur')).toBeInTheDocument();
+    // The name stands over the balloon a hero shows over their head, never under it.
+    expect(screen.getByText('Nu er det Fars tur').closest('p')?.style.top).toBe(
+      `calc(var(--px) * ${String(heroAt.y - signSize.height - 1)})`,
+    );
     expect(screen.getByRole('img', { name: '12 gange 2' })).toBeInTheDocument();
     await choose('12');
     expect(hearts('4')).toBeInTheDocument();
@@ -933,7 +939,8 @@ describe('Fight', () => {
     ).toBeInTheDocument();
     await choose('2');
     expect(screen.getByRole('img', { name: 'Lygter, der er gået ud: 2' })).toBeInTheDocument();
-    expect(lamps.played()).toContainEqual([sounds.fire.url, sounds.fire.gain, reveal]);
+    // The spark flies slowly from the tinderbox, and the lantern catches as it lands.
+    expect(lamps.played()).toContainEqual([sounds.fire.url, sounds.fire.gain, kindling.seconds]);
     lamps.unmount();
     // The last lantern lit, the dog is calm and barks for joy, and treats count again.
     const last = open([{ level: 1, difficulty: 'let' }], [mille], {
@@ -942,7 +949,11 @@ describe('Fight', () => {
     });
     await choose('2');
     expect(screen.queryByRole('img', { name: /Lygter/ })).toBeNull();
-    expect(last.played()).toContainEqual([sounds.bark.url, sounds.bark.gain, reveal + 0.9]);
+    expect(last.played()).toContainEqual([
+      sounds.bark.url,
+      sounds.bark.gain,
+      kindling.seconds + moments.glint,
+    ]);
     // How it went stands in the stakes' place until the next sum comes; then, enraged, it
     // strikes back, and after that treats count again.
     expect(screen.getByRole('status', { name: '' })).toHaveTextContent('Rigtigt!');

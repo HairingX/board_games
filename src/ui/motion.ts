@@ -119,6 +119,8 @@ export const motionTokens = {
      * size, trembling a while by `shake` pixels, and shrinking back.
      */
     swell: { up: 0.3, hold: 0.6, down: 0.3, size: 1.4, shake: 1 },
+    /** Shivering for fear, as a dog afraid of the dark: `shake` pixels to and fro every `every`. */
+    shiver: { seconds: 0.6, shake: 1, every: 0.07 },
     /** A high jump, clear of a stroke. */
     leap: { seconds: 0.55, height: 16 },
     /** Burrowing into the ground, a moment under it, and up again. */

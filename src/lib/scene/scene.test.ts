@@ -1021,4 +1021,46 @@ describe('what stands back and what stands out', () => {
     expect(hit(recoil.blinks + hurt.blink * 2 + 0.001)?.x).toBeLessThan(pushed?.x ?? 0);
     expect(hit(recoil.seconds + 0.01)?.x).toBe(50);
   });
+
+  it('shivers where it stands, a pixel to and fro, and is still again', () => {
+    const { shiver } = motionTokens.act;
+    const at = (seconds: number) =>
+      drawScene(
+        {
+          ...scene,
+          ground: [],
+          things: [],
+          figures: [
+            {
+              sheet: 'dog',
+              x: 50,
+              y: 20,
+              facing: 'left',
+              doing: 'standing',
+              acts: [{ kind: 'shiver', at: 0 }],
+            },
+          ],
+        },
+        seconds,
+      ).find((draw) => draw.sheet === 'dog')?.x;
+    expect(at(0.001)).toBe(50 + shiver.shake);
+    expect(at(shiver.every + 0.001)).toBe(50 - shiver.shake);
+    expect(at(shiver.seconds + 0.01)).toBe(50);
+  });
+
+  it('cuts what a figure carries from where it is told in its sheet', () => {
+    const worn = { sheet: 'dome', width: 8, height: 6, x: -2, y: 3, from: { x: 16, y: 0 } };
+    const draws = drawScene(
+      {
+        ...scene,
+        ground: [],
+        things: [],
+        figures: [{ sheet: 'foe', x: 50, y: 20, facing: 'left', doing: 'standing', carried: worn }],
+      },
+      0,
+    );
+    expect(draws.find((draw) => draw.sheet === 'dome')).toMatchObject({
+      cut: { x: 16, y: 0, width: 8, height: 6 },
+    });
+  });
 });
