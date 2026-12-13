@@ -132,8 +132,8 @@
 }
 
 .family-grid[data-crowded='true']:has(> li:nth-child(10)) .family-pick {
-  min-height: 84px;
-  padding: var(--space-2) 2px;
+  min-height: 76px;
+  padding: var(--space-1) 2px;
 }
 
 .family-grid[data-crowded='true']:has(> li:nth-child(10)) .avatar-large {
