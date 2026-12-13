@@ -18,6 +18,7 @@ import {
   tinderboxStands,
   heroAt,
   slimeAt,
+  stickIn,
   wheelAt,
   wheelBox,
   wheelLook,
@@ -83,17 +84,33 @@ describe('the wards', () => {
   it('jam the mill wheel with the stick, turning it a notch at each piece gone, and then free', () => {
     const mill = sceneries.mill;
     const wheels = (state: Parameters<typeof wards.wheel.stage>[0]) =>
-      wards.wheel.stage(state, mill, 100).effects.filter((effect) => effect.sheet === 'wheel');
+      wards.wheel
+        .stage(state, mill, 100)
+        .effects.filter((effect) => effect.sheet === 'wheel' || effect.sheet === 'twigLit');
     // Before its phase and as it begins, still, the stick wedged in its spokes.
     expect(wheels({ left: 0, raised: false })).toEqual(fightWheel(0));
-    expect(fightWheel(0)).toMatchObject([{ frames: 1, from: { x: 0, y: 0 }, ...wheelAt }]);
+    expect(fightWheel(0)[0]).toMatchObject({ frames: 1, from: { x: 0, y: 0 }, ...wheelAt });
     // A notch turned, and the one turning as the answer shows, then still a notch further.
     expect(wheels({ left: 2, raised: true })).toEqual(fightWheel(1));
     expect(fightWheel(1)[0]?.from?.x).toBe(wheelLook.notch * wheelLook.width);
     const turning = wheels({ left: 1, raised: true, changed: 20 });
     expect(turning).toEqual(fightWheel(2, 20));
     expect(turning[0]).toMatchObject({ at: 20, lasts: notch, frames: wheelLook.notch });
-    expect(turning[1]).toMatchObject({ at: 20 + notch, frames: 1 });
+    // The twig stuck in it is carried round with the wheel as it turns, the wheel's frames
+    // having no stick of their own, so only one stick is ever seen.
+    const from = stickIn[1] as { x: number; y: number };
+    const to = stickIn[2] as { x: number; y: number };
+    expect(turning[1]).toMatchObject({
+      sheet: 'twigLit',
+      at: 20,
+      lasts: notch,
+      turn: 1,
+      arc: { dx: to.x - from.x, dy: to.y - from.y, seconds: notch },
+    });
+    expect(turning[2]).toMatchObject({ at: 20 + notch, frames: 1 });
+    // The twig stuck in it, ringed in light, turned with each notch, shown as the wheel stands.
+    expect(turning[3]).toMatchObject({ sheet: 'twigLit', at: 20 + notch, turn: 2 });
+    expect(fightWheel(0)[1]).toMatchObject({ sheet: 'twigLit', at: 0, turn: 0 });
     // Free, it turns round and round for good, after its last notch if that was just turned.
     expect(wheels({ left: 0, raised: true })).toEqual(fightWheel(3, undefined, true));
     expect(fightWheel(3, undefined, true)).toMatchObject([{ frames: wheelLook.spin, at: 0 }]);

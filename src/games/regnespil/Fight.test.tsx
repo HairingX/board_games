@@ -11,7 +11,7 @@ import { voices } from '../../lib/sound/voices';
 import { motionTokens } from '../../ui/motion';
 import { faces, weaponPictures } from './art';
 import { eating, kindling, moments, phaseSeconds, restedAgain, shooting } from './beats';
-import { heroAt, slimeAt } from './clearing';
+import { clearingSheets, handing, heroAt, slimeAt } from './clearing';
 import { dogs } from './companions';
 import { giantSlime, goldDog, silverDog, type Foe } from './monsters';
 import { Fight } from './Fight';
@@ -24,9 +24,17 @@ import type { SavedFight } from './fightSave';
 import type { PlayerSettings } from './players';
 import { hits, sounds, victoryLength } from './sounds';
 import { economy } from './weapons';
+import { counterArt } from './shop';
 
 const click = (name: string | RegExp) => {
   fireEvent.click(screen.getByRole('button', { name }));
+};
+
+/** A coin tapped flying all the way into its purse. */
+const flown = () => {
+  act(() => {
+    vi.advanceTimersByTime(motionTokens.pickUp.fly * 1000);
+  });
 };
 
 beforeEach(() => {
@@ -233,6 +241,13 @@ describe('Fight', () => {
     fireEvent.click(coins[0] as HTMLElement);
     expect(coins[0]).toBeDisabled();
     expect(coins[0]).toHaveAttribute('data-taken', 'true');
+    // The purse counts it only once it has flown there, not as it is tapped.
+    expect(screen.getByRole('img', { name: 'Milles pung: 0 mønter' })).toBeInTheDocument();
+    act(() => {
+      vi.advanceTimersByTime(motionTokens.pickUp.fly * 1000 - 1);
+    });
+    expect(screen.getByRole('img', { name: 'Milles pung: 0 mønter' })).toBeInTheDocument();
+    flown();
     expect(screen.getByRole('img', { name: 'Milles pung: 1 mønt' })).toBeInTheDocument();
     expect(played()).toContainEqual([sounds.coin.url, sounds.coin.gain, 0]);
     // A new fight is played again, the arrow going round, as the chapter is from its end.
@@ -319,6 +334,10 @@ describe('Fight', () => {
     expect(screen.queryByText('Helten er træt og hviler sig.')).toBeNull();
     await pause(motionTokens.fightRests);
     expect(screen.getByRole('status')).toHaveTextContent('Helten er træt og hviler sig.');
+    // Told in pictures too: the hero asleep, and up again with a heart.
+    const rest = container.querySelector('.rs-rest');
+    expect(rest?.querySelectorAll('.rs-rest-face')).toHaveLength(2);
+    expect(rest?.querySelector('.rs-rest-sign')).toHaveAttribute('src', clearingSheets.sleepy);
     expect(played()).toContainEqual([sounds.bump.url, sounds.bump.gain, reveal]);
     expect(chimed()).toContainEqual(chimes.far);
     // Trying again, every heart comes back, rising over the hero as they get up and cheer.
@@ -364,12 +383,12 @@ describe('Fight', () => {
     const name = screen.getByText('Nu er det Fars tur').closest('p');
     expect(name?.style.top).toBe(`calc(var(--px) * ${String(heroAt.y + 1)})`);
     expect(name?.style.left).toBe(`calc(var(--px) * ${String(heroAt.x + tile / 2)})`);
-    expect(name?.style.getPropertyValue('--after')).toBe(
-      `${String(motionTokens.act.step.seconds)}s`,
-    );
+    expect(name?.style.getPropertyValue('--after')).toBe(`${String(handing.seconds)}s`);
     expect(screen.getByRole('img', { name: '12 gange 2' })).toBeInTheDocument();
     await choose('12');
     expect(hearts('4')).toBeInTheDocument();
+    // While the answer plays, the hero leaves their place, so no name hangs over nothing.
+    expect(screen.queryByText('Nu er det Fars tur')).not.toBeInTheDocument();
     await pause(wrong);
     expect(screen.getByText('Nu er det Milles tur')).toBeInTheDocument();
     expect(screen.getByRole('img', { name: '1 plus 1' })).toBeInTheDocument();
@@ -399,6 +418,7 @@ describe('Fight', () => {
     const coins = screen.getAllByRole('button', { name: 'Saml mønten op' });
     expect(coins).toHaveLength(6);
     fireEvent.click(coins[1] as HTMLElement);
+    flown();
     expect(screen.getByRole('img', { name: 'Fars pung: 1 mønt' })).toBeInTheDocument();
     expect(screen.getByRole('img', { name: 'Milles pung: 0 mønter' })).toBeInTheDocument();
   });
@@ -425,6 +445,7 @@ describe('Fight', () => {
     const bags = screen.getAllByRole('button', { name: 'Saml posen med mønter op' });
     expect(bags).toHaveLength(2);
     fireEvent.click(bags[1] as HTMLElement);
+    flown();
     expect(screen.getByRole('img', { name: 'Milles pung: 5 mønter' })).toBeInTheDocument();
     expect(screen.getByRole('img', { name: 'Fars pung: 0 mønter' })).toBeInTheDocument();
   });
@@ -523,7 +544,10 @@ describe('Fight', () => {
       fight: { health: 10, lives: 1, outcome: 'fighting', aids: { sniff: [1] } },
       lives: 3,
     });
-    // The dog's sniff is back for the child who has just lost.
+    // The heroes get up first; only then does the next sum come, the dog's sniff back
+    // for the child who has just lost.
+    expect(screen.queryByRole('button', { name: /^Snus/ })).not.toBeInTheDocument();
+    await pause(restedAgain.seconds - restedAgain.rise);
     expect(screen.getByRole('button', { name: /^Snus/ })).toBeInTheDocument();
   });
 
@@ -547,6 +571,8 @@ describe('Fight', () => {
       screen.getByRole('img', { name: `Rigtige i træk: ${String(count)} af 3` });
     const stage = () => container.querySelector('.rs-stage');
     expect(combo(0)).toHaveAttribute('data-full', 'false');
+    // Its tiles show the weapon as it lies on the shop's counter, on the diagonal.
+    expect(combo(0).querySelector('img')).toHaveAttribute('src', counterArt.sværd.picture);
     await choose('2');
     const damage = () => container.querySelector('.rs-damage');
     expect(damage()).toHaveTextContent('−1');
@@ -627,7 +653,9 @@ describe('Fight', () => {
     }
     expect(onCoins).toHaveBeenCalledWith([3]);
     await pause(2);
-    fireEvent.click(screen.getAllByRole('button', { name: 'Saml mønten op' })[0] as HTMLElement);
+    const coin = screen.getAllByRole('button', { name: 'Saml mønten op' })[0];
+    fireEvent.click(coin as HTMLElement);
+    flown();
     expect(screen.getByRole('img', { name: 'Milles pung: 1 mønt' })).toBeInTheDocument();
   });
 
@@ -742,7 +770,13 @@ describe('Fight', () => {
     const healed = container.querySelector<HTMLElement>('.rs-damage');
     const bar = container.querySelector<HTMLElement>('.rs-life');
     expect(healed?.style.top).toBe(`calc(var(--px) * ${String(slimeAt.y + tile - 4)})`);
-    expect(healed?.style.left).not.toBe(bar?.style.left);
+    // On the heroes' side of the bar, so it is never cut at the stage's right edge.
+    const across = (style?: CSSStyleDeclaration) =>
+      Number(/\* (-?[\d.]+)/.exec(style?.left ?? '')?.[1]);
+    expect(across(healed?.style)).toBe(across(bar?.style) - 12 - 12);
+    // The piece it ate back fills only as the "+1" rises.
+    const regained = container.querySelector<HTMLElement>('.rs-life-piece[data-regained="true"]');
+    expect(regained?.style.getPropertyValue('--after')).toBe(`${String(eating.down + eating.up)}s`);
     expect(healed?.style.getPropertyValue('--after')).toBe(`${String(eating.down + eating.up)}s`);
     await pause(wrong);
     expect(screen.getByText('Forsvar')).toBeInTheDocument();
@@ -800,6 +834,10 @@ describe('Fight', () => {
     const healed = document.querySelector('.rs-smart');
     expect(healed).toHaveAttribute('data-heal', 'true');
     expect(healed?.textContent).toBe('+');
+    // In front of the hero, between them and the monster, never over the heads beside them.
+    expect(healed?.getAttribute('style')).toContain(
+      `left: calc(var(--px) * ${String(heroAt.x + 16 + 18)})`,
+    );
     expect(healed?.querySelector('.fight-heart')).toHaveAttribute('data-fill', '2');
   });
 
@@ -952,7 +990,11 @@ describe('Fight', () => {
     // strikes back, and after that treats count again.
     expect(screen.getByRole('status', { name: '' })).toHaveTextContent('Rigtigt!');
     expect(document.querySelector('.rs-stakes')).toBeNull();
-    await next(right);
+    // The dog's joy is seen first: no blow is warned of until a moment more has passed.
+    await pause(right);
+    expect(document.querySelector('.rs-stakes')).toBeNull();
+    await next(motionTokens.fightPause.freed);
+    expect(document.querySelector('.rs-stakes')).not.toBeNull();
     await choose('2');
     await next(right);
     expect(screen.getByLabelText(/Rigtigt: sølvhunden får en godbid/)).toBeInTheDocument();
@@ -1016,7 +1058,7 @@ describe('Fight', () => {
     // strikes back, and after that treats count again.
     expect(screen.getByRole('status', { name: '' })).toHaveTextContent('Rigtigt!');
     expect(document.querySelector('.rs-stakes')).toBeNull();
-    await next(right);
+    await next(right + motionTokens.fightPause.freed);
     await choose('2');
     await next(right);
     expect(screen.getByLabelText(/Rigtigt: guldhunden får en godbid/)).toBeInTheDocument();
@@ -1418,6 +1460,18 @@ describe('Fight', () => {
         fireEvent.click(coin);
       }
       expect(now()).toBe(`Lige nu${won}`);
+    });
+
+    it('lets the heroes of a fight opened lost get up to the sum that waited', () => {
+      open(
+        [{ level: 1, difficulty: 'let', ...taught }],
+        [mille],
+        standing({ health: 0, outcome: 'lost' }),
+      );
+      click('Prøv igen');
+      // No answer was showing, so the same sum waits at once, with every heart back.
+      expect(screen.getByRole('button', { name: '2' })).toBeEnabled();
+      expect(hearts('0')).toBeInTheDocument();
     });
 
     it('says what changed in a line at the stage’s foot with "Aa" on, until the next answer', async () => {

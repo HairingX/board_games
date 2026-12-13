@@ -9,7 +9,7 @@ import sleepy from '../../../assets/ninja-adventure/Ui/Emote/emote28.png';
 import heart from '../../../assets/ninja-adventure/Ui/Emote/emote27.png';
 import star from '../../../assets/ninja-adventure/Ui/Emote/emote29.png';
 import coin from '../../../assets/ninja-adventure/Items/Treasure/Coin2.png';
-import bag from '../../../assets/ninja-adventure/Items/Object/MoneyBag.png';
+import bag from './drawn/coin-bag.png';
 import shield from '../../../assets/ninja-adventure/FX/Magic/Shield/SpriteSheetBlue.png';
 import cross from '../../../assets/ninja-adventure/FX/Attack/CutX/SpriteSheet.png';
 import splash from '../../../assets/ninja-adventure/FX/Elemental/Water/SpriteSheet.png';
@@ -61,7 +61,8 @@ import impact from './impact.png';
 import berries from './berries.png';
 import spikes from './spikes.png';
 import wardShield from './shield.png';
-import brightStick from './stick.png';
+import twig from './drawn/twig.png';
+import twigLit from './drawn/twig-lit.png';
 import treat from './drawn/treat.png';
 import wheel from './drawn/wheel.png';
 import tinderbox from './drawn/tinderbox-still.png';
@@ -179,7 +180,8 @@ export const clearingSheets = {
   impact,
   berries,
   wardShield,
-  brightStick,
+  twig,
+  twigLit,
   wheel,
   fireworkRed,
   fireworkGreen,
@@ -254,30 +256,131 @@ export type Sign =
 export const heroAt = { x: 44, y: 76 };
 export const slimeAt = { x: 100, y: 76 };
 
-/** How many of the stage's pixels lie between three heroes waiting, one over the other. */
-export const benchGap = 6;
+/** How many of the stage's pixels lie between two heroes waiting, one over the other. */
+export const benchGap = 4;
 
 /**
  * Where the other heroes wait behind the one whose turn it is, one, two or three of them, in
- * the order of the players; three a little apart (`benchGap`), so no face is half hidden by
- * the one in front, and the last clear of the pet at the hero's heels; a step back from the
- * hero in front, so the one whose turn it is stands apart, plainly the one in front.
+ * the order their turns come: the next first, lowest, nearest the one in front, and the one
+ * whose turn it just was last, at the top. They stand one over another in a line behind the
+ * hero in front (`benchGap` apart), so no face is hidden by another, the line's foot clear of
+ * the pet at the hero's heels; as the turn passes they move up the line like a queue
+ * (`handOver`), so no one ever walks through another.
  */
 export function benchAt(count: number): readonly { x: number; y: number }[] {
-  // Close behind, so the camera can stay close on the duel however many play.
-  const behind = heroAt.x - 20;
-  if (count === 1) return [{ x: behind, y: heroAt.y - 14 }];
-  if (count === 2) {
-    return [
-      { x: behind + 2, y: heroAt.y - 20 },
-      { x: behind - 2, y: heroAt.y },
-    ];
-  }
-  return [
-    { x: behind + 4, y: heroAt.y + 8 - 2 * (tile + benchGap) },
-    { x: behind - 2, y: heroAt.y + 8 - tile - benchGap },
-    { x: behind, y: heroAt.y + 8 },
-  ];
+  const behind = heroAt.x - 22;
+  if (count === 1) return [{ x: behind, y: heroAt.y - 18 }];
+  // The foot of the line, the next to play, stands just over the pet at the hero's heels.
+  const foot = (companionsAt(heroAt).pets[0] as { y: number }).y - tile;
+  return Array.from({ length: count }, (_, index) => ({
+    x: behind,
+    y: foot - index * (tile + benchGap),
+  }));
+}
+
+/**
+ * How the heroes change places as the turn passes, in seconds: the one whose turn it was steps
+ * up out of the way, while the next steps forward from the foot of the line; once the next has
+ * left it (`follow`), the others in the line move down a place, over `shift`, and a moment
+ * after the line began to move (`after`)
+ * the one whose turn it was goes round to the top of the line as it comes free. With one
+ * waiting, the two go round each other, one along the top and one along the bottom, so they
+ * never meet.
+ */
+export const handing = { seconds: 0.9, follow: 0.4, shift: 0.35, after: 0.15 } as const;
+
+/** A walk along `points`, from the first, each stretch as long in time as it is in pixels. */
+function walkAlong(
+  points: readonly { x: number; y: number }[],
+  at: number,
+  seconds: number,
+): readonly Act[] {
+  const stretches = points.slice(1).map((to, index) => {
+    const from = points[index] as { x: number; y: number };
+    return { from, to, length: Math.hypot(to.x - from.x, to.y - from.y) };
+  });
+  const whole = stretches.reduce((sum, one) => sum + one.length, 0);
+  let begins = at;
+  return stretches.map(({ from, to, length }) => {
+    const lasts = (seconds * length) / whole;
+    const act: Act = { kind: 'go', at: begins, from, to, lasts };
+    begins += lasts;
+    return act;
+  });
+}
+
+/**
+ * The heroes changing places as the turn passes from `was` to `now`, at `at`, with `others`
+ * waiting in the line after it has passed (in the order of their turns, the one whose turn it
+ * was last): the next steps forward from the foot of the line, their pet with them, stepping in
+ * from behind; the one whose turn it was goes up out of the way and round to the top of the
+ * line; and the rest move down a place, in pixels from where each now stands.
+ */
+export function handOver(waiting: readonly string[], at: number): Staging {
+  const count = waiting.length;
+  const seats = benchAt(count);
+  const top = seats[count - 1] as { x: number; y: number };
+  const foot = seats[0] as { x: number; y: number };
+  const from = (place: { x: number; y: number }, base: { x: number; y: number }) => ({
+    x: place.x - base.x,
+    y: place.y - base.y,
+  });
+  const { seconds, follow, shift, after } = handing;
+  // With one waiting the two go round each other; with more, the next comes straight on.
+  const forward = count === 1 ? [foot, { x: foot.x, y: heroAt.y }, heroAt] : [foot, heroAt];
+  const was = waiting[count - 1] as string;
+  // Up out of the way: as high as the top of the line, and clear over the one coming forward.
+  const up = from({ x: heroAt.x, y: Math.min(top.y, heroAt.y - tile - benchGap) }, top);
+  const back: readonly Act[] =
+    count === 1
+      ? walkAlong([from(heroAt, top), up, { x: 0, y: 0 }], at, seconds)
+      : [
+          // Up out of the way, a moment there, and round to the top of the line as it is free.
+          { kind: 'go', at, from: from(heroAt, top), to: up, lasts: follow },
+          { kind: 'go', at: at + follow, from: up, to: up, lasts: after },
+          {
+            kind: 'go',
+            at: at + follow + after,
+            from: up,
+            to: { x: 0, y: 0 },
+            lasts: seconds - follow - after,
+          },
+        ];
+  return {
+    hero: {
+      acts: walkAlong(
+        forward.map((place) => from(place, heroAt)),
+        at,
+        follow + shift,
+      ),
+    },
+    companions: {
+      pet: { acts: [{ kind: 'step', at, from: { x: -tile - benchGap, y: 0 }, lasts: seconds }] },
+    },
+    bench: Object.fromEntries<Doing>([
+      [was, { acts: back }],
+      ...waiting.slice(0, -1).map((id, index): [string, Doing] => {
+        const seat = seats[index] as { x: number; y: number };
+        const above = from(seats[index + 1] as { x: number; y: number }, seat);
+        return [
+          id,
+          {
+            acts: [
+              // Waiting a moment where it was, till the place below is free.
+              { kind: 'go', at, from: above, to: above, lasts: follow },
+              {
+                kind: 'go',
+                at: at + follow,
+                from: above,
+                to: { x: 0, y: 0 },
+                lasts: shift,
+              },
+            ],
+          },
+        ];
+      }),
+    ]),
+  };
 }
 
 /**
@@ -337,6 +440,12 @@ export const berryGlint = (at: number): Effect => ({
  * child sees it to pick up; a bag of coins is drawn at its own size, already larger.
  */
 const landed = { size: 2, width: 10 } as const;
+
+/**
+ * A bag of coins as it lands, in pixels: our own tied sack with a coin on it
+ * (`drawn/coin-bag.png`, in the pack's colours), as the pack's round bag read as a pot.
+ */
+export const bagSize = { width: 16, height: 18 } as const;
 
 /** How wide a coin, or a bag, lands on the stage, in pixels. */
 const coinWidth = landed.width * landed.size;
@@ -530,9 +639,10 @@ export const pebbleThrow = (at: number, inward = 0): Effect => ({
 /**
  * How a pebble the monster flicks flies, in seconds: up from it to the top of the hero's head
  * over `flight`, slow enough to follow, and then bouncing off onto the ground behind them over
- * `bounce`; and how large it is, our own small grey pebble, so it never hides the hero.
+ * `bounce`; and how large it is, our own small grey pebble (`size`), drawn twice its size
+ * (`scale`), so it is seen hitting the hero and never hides them.
  */
-export const flicking = { flight: 0.7, bounce: 0.45, size: 6 } as const;
+export const flicking = { flight: 0.7, bounce: 0.45, size: 6, scale: 2 } as const;
 
 /**
  * A pebble the monster flicks at the hero after it got out of the way of a stroke, landing on
@@ -544,7 +654,13 @@ export const pebbleFlick = (at: number, inward = 0): readonly Effect[] => {
   const from = { x: shotFrom - inward, y: slimeAt.y + 6 };
   const head = { x: heroAt.x + (tile - size) / 2, y: heroAt.y - size + 2 };
   const ground = { x: heroAt.x - 10, y: heroAt.y + tile - size };
-  const pebble = { sheet: 'stone', width: size, height: size, frames: 4 } as const;
+  const pebble = {
+    sheet: 'stone',
+    width: size,
+    height: size,
+    frames: 4,
+    size: flicking.scale,
+  } as const;
   return [
     {
       ...pebble,
@@ -1016,7 +1132,10 @@ export const treatThrown = (
 /** How much further than the monster a treat it dodges flies. */
 const treatPast = 1.5;
 
-/** The ball of slime splashing over the hero; frames side by side. */
+/**
+ * The ball of slime splashing over the hero; frames side by side. See-through, so the hero is
+ * always seen inside it, never hidden by a shape that reads as a dress.
+ */
 export const slimeSplash = (at: number): Effect => ({
   sheet: 'splash',
   width: 44,
@@ -1025,7 +1144,11 @@ export const slimeSplash = (at: number): Effect => ({
   x: heroAt.x - 14,
   y: heroAt.y - 14,
   at,
+  opacity: splashOpacity,
 });
+
+/** How much of the hero a splash of slime lets through. */
+export const splashOpacity = 0.6;
 
 /**
  * A power stroke: two cuts crossing over the monster, its `middle`, twice their size and shining,
@@ -1173,7 +1296,7 @@ export const coinDrop = (at: number, to: { x: number; y: number }, bag = false):
   const foot = bag ? 0 : coinOut;
   return {
     ...(bag
-      ? { sheet: 'bag', width: 14, height: 15, frames: 1 }
+      ? { sheet: 'bag', width: bagSize.width, height: bagSize.height, frames: 1 }
       : { sheet: 'coin', width: landed.width, height: landed.width, frames: 4, size: landed.size }),
     ...coinFrom,
     at,
@@ -1404,7 +1527,8 @@ export interface Box {
  * most `most` times enlarged and, if it can, at least `least`, so the heroes are always drawn
  * large; with room over every head for a sign (`overHead`), `margin` pixels to either side, and
  * the plates at the stage's top (the hearts and the combo, as many of the stage's pixels as
- * `plates` at its own size) left clear, as they stay where they are. A monster is always kept
+ * `plates` at its own size, or `carrying` with the team's plate's second line of what it
+ * carries) left clear, as they stay where they are, so no head is ever under them. A monster is always kept
  * whole, however big it is drawn, as a child must see the whole boss: a big one stands up to
  * `inward` pixels further in towards the heroes in a fight (`inwardFor`), so the camera keeps
  * the heroes large beside it, and where even that is not enough the camera pulls back under
@@ -1416,6 +1540,7 @@ export const framing = {
   overHead: 16,
   margin: 2,
   plates: 18,
+  carrying: 30,
   inward: 20,
   tall: 40,
 } as const;
@@ -1431,8 +1556,8 @@ const stage = { width: forest.columns * tile, height: forest.rows * tile };
  * leave out (`spare`) are left out where they would keep it under `framing.least`, those it
  * must keep then framed from the heroes' side.
  */
-export function framed(boxes: readonly Box[]): View {
-  const { margin, most, least, plates } = framing;
+export function framed(boxes: readonly Box[], plates: number = framing.plates): View {
+  const { margin, most, least } = framing;
   const span = (some: readonly Box[]) => ({
     left: Math.min(...some.map((box) => box.x)) - margin,
     top: Math.min(...some.map((box) => box.y)),
@@ -1479,8 +1604,9 @@ export function fightView(
   foe: Stand & { bush?: boolean },
   party: Pick<Party, 'bench' | 'pet' | 'friend'>,
   keep: readonly Box[] = [],
+  plates: number = framing.plates,
 ): View {
-  return framed([...castBoxes(foe, party), ...keep]);
+  return framed([...castBoxes(foe, party), ...keep], plates);
 }
 
 /**
@@ -1695,9 +1821,9 @@ export const atWheel = { x: wheelAt.x - 14, y: wheelAt.y + 2 };
 /**
  * Our own mill wheel, seen from the side so it reads as a wheel: wooden, with spokes and eight
  * paddles, standing in a pool, water pouring onto it from a chute. Its frames side by side turn
- * it a little each: `notch` of them turn it a quarter round, the stick wedged in its spokes
- * turning with it and working out a little each time; after one a piece (`shieldPieces`) the
- * stick is out, and the last `spin` frames turn it freely round its paddles; `frames` in all.
+ * it a little each: `notch` of them turn it a quarter round, one a piece (`shieldPieces`), and
+ * the last `spin` frames turn it freely round its paddles; `frames` in all. The stick wedged in
+ * its spokes is the twig drawn over it (`stuckTwig`), never in its frames, so it is one stick.
  */
 export const wheelLook = { width: 40, height: 33, notch: 12, spin: 6, frames: 43 } as const;
 
@@ -1737,7 +1863,7 @@ export function fightWheel(turned: number, turning?: number, free = false): read
     lasts: Number.POSITIVE_INFINITY,
     steady: true,
   };
-  if (turning === undefined) return free ? [spinning] : [wheelStill(turned)];
+  if (turning === undefined) return free ? [spinning] : [wheelStill(turned), stuckTwig(turned)];
   const notched: Effect = {
     sheet: 'wheel',
     width: wheelLook.width,
@@ -1749,7 +1875,16 @@ export function fightWheel(turned: number, turning?: number, free = false): read
     lasts: notch,
     steady: true,
   };
-  return [notched, free ? spinning : wheelStill(turned, turning + notch)];
+  return [
+    notched,
+    ...(free
+      ? [spinning]
+      : [
+          stuckTwig(turned - 1, turning, true),
+          wheelStill(turned, turning + notch),
+          stuckTwig(turned, turning + notch),
+        ]),
+  ];
 }
 
 /** What of the stage the silver dog's fight keeps in view for the wheel. */
@@ -1788,17 +1923,56 @@ export const stickGlint = (at: number, turned = 0): Effect => {
   };
 };
 
+/**
+ * The silver dog's stick, one picture wherever it is seen: our own knobbly forked twig
+ * (`drawn/twig.png`), in the dog's balloon (`drawn/want-stick.png`), stuck in the wheel, and
+ * flying free; stuck in the wheel's dark wood it is ringed in pale light (`drawn/twig-lit.png`),
+ * so a child sees it there.
+ */
+export const twigLook = { width: 14, height: 10, lit: 1 } as const;
+
+/**
+ * The stick stuck fast in the wheel's spokes, the wheel turned `turned` notches, from `at` on:
+ * the twig, the one stick the wheel shows (its frames have none), turned a quarter round with
+ * each notch; `moving`, carried round with the wheel as it turns its next notch, to where it
+ * then stands.
+ */
+const stuckTwig = (turned: number, at = 0, moving = false): Effect => {
+  const last = stickIn.length - 1;
+  const middle = stickIn[Math.min(turned, last)] as { x: number; y: number };
+  const next = stickIn[Math.min(turned + 1, last)] as { x: number; y: number };
+  const width = twigLook.width + 2 * twigLook.lit;
+  const height = twigLook.height + 2 * twigLook.lit;
+  return {
+    sheet: 'twigLit',
+    width,
+    height,
+    frames: 1,
+    x: wheelAt.x + middle.x - width / 2,
+    y: wheelAt.y + middle.y - height / 2,
+    turn: turned,
+    at,
+    ...(moving
+      ? {
+          arc: { dx: next.x - middle.x, dy: next.y - middle.y, height: 0, seconds: notch },
+          lasts: notch,
+        }
+      : { lasts: Number.POSITIVE_INFINITY }),
+    steady: true,
+  };
+};
+
 /** The stick flying out of the wheel as it comes free, landing before the silver dog's `front`. */
 export const stickFree = (at: number, front: number = slimeAt.x): Effect => ({
-  sheet: 'brightStick',
-  width: 5,
-  height: 18,
+  sheet: 'twig',
+  width: twigLook.width,
+  height: twigLook.height,
   frames: 1,
   ...stickOut,
   at,
   arc: {
-    dx: front - stickOut.x - 4,
-    dy: slimeAt.y - 2 - stickOut.y,
+    dx: front - stickOut.x - twigLook.width / 2,
+    dy: slimeAt.y + tile - twigLook.height - stickOut.y,
     height: 30,
     seconds: 0.8,
   },

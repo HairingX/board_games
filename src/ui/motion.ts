@@ -98,6 +98,16 @@ export const motionTokens = {
      * its side and as far down as one knocked over.
      */
     lie: { drop: 3 },
+    /**
+     * Sitting, as one tired, or a moment on the way up after lying down: upright, the lowest
+     * `tuck` pixels of the figure tucked under it; for `seconds` as it gets up.
+     */
+    sit: { seconds: 0.3, tuck: 4 },
+    /**
+     * Getting up after a rest: lying `lie` seconds more, then sitting up (`sit`), then standing,
+     * so it is seen getting up, never jumping from lying to standing.
+     */
+    getUp: { lie: 0.25 },
     /** Walking home from where the act's `reach` took the figure, over the act's own `lasts` or this long. */
     return: { seconds: 0.4 },
     /**
@@ -167,9 +177,18 @@ export const motionTokens = {
    * out, it pulls back to the whole stage over `seconds`, for the coins, the flag and the
    * fireworks.
    */
-  fightCamera: { after: 0.3, seconds: 0.8 },
-  /** How long a fight waits after an answer before the next sum: shorter when it was right. */
-  fightPause: { right: 1.3, wrong: 2 },
+  fightCamera: { after: 0.3, seconds: 1.4 },
+  /**
+   * How long a coin picked up after a victory flies up into its purse, in seconds: the purse
+   * counts it as it arrives, never as it is tapped.
+   */
+  pickUp: { fly: 0.65 },
+  /**
+   * How long a fight waits after an answer before the next sum: shorter when it was right, and
+   * longer (`freed`, more) when it broke the last of a ward, so the monster's joy, or the dome
+   * gone, is seen before any blow is warned of.
+   */
+  fightPause: { right: 1.3, wrong: 2, freed: 1.5 },
   /**
    * How long after the blow that takes the heroes' last heart lands the battle panel says they
    * rest, in seconds, so the hero is seen knocked over and lying down first.
