@@ -6,6 +6,7 @@ import oldTree from './drawn/old-tree.png';
 import oldTreeTipping from './drawn/old-tree-tipping.png';
 import bankArt from './drawn/bank.png';
 import twig from './drawn/twig.png';
+import wisp from './drawn/wisp.png';
 import roadForest from './drawn/road-forest.png';
 import roadCave from './drawn/road-cave.png';
 import roadHalls from './drawn/road-halls.png';
@@ -107,6 +108,7 @@ export const filmSheets = {
   sad,
   bold,
   tinderboxFlame: tinderbox,
+  wisp,
   eyes,
   copperDim,
   silverDim,
@@ -3896,11 +3898,32 @@ const heartRowBox = (count: number): Box => {
 
 /**
  * The rest film's fire: the campfire's ring with flames twice their size over it, shining
- * through the night, so it reads as a fire; burnt low by morning, its flames their own size.
+ * through the night, so it reads as a fire; burnt low by morning, one small flame low in its
+ * ring and a thin wisp of smoke curling up from it again and again (our own `drawn/wisp.png`,
+ * as a lamp going out has), never the evening's fire burning as brightly as before.
  */
+const burntLow = { every: 1.4, opacity: 0.8 } as const;
 const restFire = (at: Spot, night: boolean): { thing: Thing; flames: Effect[] } => {
   const fire = campfire(at);
-  if (!night) return fire;
+  if (!night)
+    return {
+      thing: fire.thing,
+      flames: [
+        { ...(fire.flames[0] as Effect), y: at.y - 6 },
+        {
+          sheet: 'wisp',
+          width: 8,
+          height: 14,
+          frames: 6,
+          x: at.x - 4,
+          y: at.y - 20,
+          at: 0,
+          lasts: Number.POSITIVE_INFINITY,
+          cycle: burntLow.every,
+          opacity: burntLow.opacity,
+        },
+      ],
+    };
   return {
     thing: fire.thing,
     flames: [

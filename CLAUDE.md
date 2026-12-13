@@ -1171,7 +1171,9 @@ game builds on them, and everything must stay smooth on a phone.
     picture, or two with an arrow, the box whole on the screen at least two and a half seconds
     once its last picture has popped up (`takeIn`, `shownAfter`), as large as the room
     allows in whole pixels of the phone (`pictureScale`, `faceScale`; boxes shown one after
-    another keep their sizes, `span`), popping up one after another (`reveal`) with a tap;
+    another keep their sizes, `span`), popping up one after another (`reveal`) with a tap, a
+    box taking another's place showing its first picture at once, so the speaker's face is
+    never seen alone between them;
     babble and sound, each shot told in words to screen readers. The heroes march in ("én,
     to!"), already in sight; a kind old woman (the pack's `OldWoman`, figure and portrait, the
     kindest face the pack has for her, as the owner asked, where the `NinjaMageOrange` she was
@@ -1401,7 +1403,8 @@ game builds on them, and everything must stay smooth on a phone.
     shining through the dark (`signsShine`), its flames twice their size and shining
     through the dark, the moon over them where the land has sky (`sky` on the land's camp),
     the dog clear of the fire, and wake in the morning in the land's own light, the fire burnt
-    low, each seen getting up from lying, sitting up first, one after another (`getUp`,
+    low, one small flame and a wisp of smoke curling up (`burntLow`), never burning as brightly
+    as at night, each seen getting up from lying, sitting up first, one after another (`getUp`,
     `waking`), with every heart, a row of the team's hearts over them filling one by one, as a heart
     over each read as love) matters, and a pedlar further on (`pedlar` steps) opens the shop on the road,
     with his face at its own size, smiling (our own `drawn/pedlar-face.png` from the pack's old

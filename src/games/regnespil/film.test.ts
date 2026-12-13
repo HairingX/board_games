@@ -764,6 +764,10 @@ describe('the films', () => {
     expect(morning?.light).toBeUndefined();
     expect(morning?.effects?.some((effect) => effect.sheet === 'moon')).toBe(false);
     expect(morning?.effects?.filter((effect) => effect.size === 2)).toEqual([]);
+    // Burnt low: one small flame where three burnt, and a wisp of smoke curling up from it, never
+    // the evening's fire burning as brightly as before.
+    expect(morning?.effects?.filter((effect) => effect.sheet === 'fire')).toHaveLength(1);
+    expect(morning?.effects?.filter((effect) => effect.sheet === 'wisp')).toHaveLength(1);
     // The dog lies before the fire, clear of its stones; the heroes side by side, one above
     // another with a gap between, every other one a little aside, never head to foot, their faces to us, so none reads as a
     // rock, lit by the fire in the dark, its sleepy sign shining.
