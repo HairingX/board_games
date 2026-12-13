@@ -417,12 +417,41 @@ describe('the films', () => {
     expect(at(road.seconds)?.x).toBe(at(0)?.x);
   });
 
+  it('show the bush the dog hides in from the first shot, so it never pops in', () => {
+    const bark = (prologue.find((shot) => shot.tells === 'bark') as Shot).scene(100, ['Knight']);
+    const bush = bark.effects?.find((effect) => effect.sheet === 'nature' && effect.at === 0);
+    expect(bush).toBeTruthy();
+    for (const shot of prologue.slice(
+      0,
+      prologue.indexOf(prologue.find((one) => one.tells === 'bark') as Shot),
+    )) {
+      const things = shot.scene(100, ['Knight', 'Samurai', 'Monkey', 'NinjaGreen']).things;
+      expect(
+        things.some(
+          (thing) =>
+            thing.sheet === 'nature' &&
+            thing.x === bush?.x &&
+            thing.y === bush.y &&
+            thing.size === 2,
+        ),
+      ).toBe(true);
+    }
+  });
+
   it('send the old woman off hobbling with her stick, her raccoon after her, and the heroes and the dog down the hole', () => {
     const party = ['Knight', 'Samurai', 'Monkey'] as const;
     const treats = (prologue[4] as Shot).scene(100, party);
     expect(treats.effects?.some((effect) => effect.sheet === 'smoke')).toBe(false);
     // The treat she tosses reads as food: a bone on its side, as a dog's biscuit.
     expect(treats.effects?.some((effect) => effect.sheet === 'treat' && effect.arc)).toBe(true);
+    // It lands in the first hero's hands and stays there, over their body at their hands'
+    // height, never by their feet, where it read as dropped on the ground.
+    const first = treats.figures[0];
+    const held = drawScene(treats, 100 + 7).find((draw) => draw.sheet === 'treat');
+    const middle = (held?.y ?? 0) + 4 - (first?.y ?? 0);
+    expect(middle).toBeGreaterThanOrEqual(7);
+    expect(middle).toBeLessThanOrEqual(10);
+    expect((first?.x ?? 0) + 16 - (held?.x ?? 0)).toBeGreaterThanOrEqual(5);
     const leave = prologue[5] as Shot;
     expect(leave.tells).toBe('leave');
     const off = leave.scene(100, party);

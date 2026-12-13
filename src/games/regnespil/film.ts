@@ -827,13 +827,21 @@ const forestStage = (
   figures: readonly Figure[],
   effects: readonly Effect[],
   camera: Camera,
-  { tree = true, without = [] }: { tree?: boolean; without?: readonly Spot[] } = {},
+  {
+    tree = true,
+    without = [],
+    bush = false,
+  }: { tree?: boolean; without?: readonly Spot[]; bush?: boolean } = {},
 ): Scene => ({
   ...forest,
-  things: clearBefore(
-    leaving(clearLeft(tree ? byTree : forest.things), [holeAt, ...without]),
-    figures,
-  ),
+  things: [
+    ...clearBefore(
+      leaving(clearLeft(tree ? byTree : forest.things), [holeAt, ...without]),
+      figures,
+    ),
+    // The bush the copper dog hides in, there from the film's first shot, so it never pops in.
+    ...(bush ? [stillBush] : []),
+  ],
   figures,
   effects: [...sunRays, ...(tree ? [treePit] : []), ...effects],
   camera,
@@ -984,10 +992,11 @@ const inHole = plus(treePitAt, treePitLook.width / 2, treePitLook.height / 2);
 const holeLight = (at: number): Effect => ({ ...warmGlow(inHole, at, 1.4), opacity: 0.45 });
 
 /**
- * Where the first hero holds the treat out: low and forward, in front of their waist, as one
- * offers a dog something, never up at the chest as a club; clear of their signs.
+ * Where the first hero holds the treat out: in their hands, forward, in front of their waist, as
+ * one offers a dog something, never up at the chest as a club, nor down by their feet, where it
+ * read as dropped on the ground; clear of their signs.
  */
-const treatOut = (place: Spot): Spot => plus(place, 15, 8);
+const treatOut = (place: Spot): Spot => plus(place, 10, 5);
 const treatBox: Box = { ...treatOut(meetAt), width: treatCut.width, height: treatCut.height };
 
 /** The treat held out by the first hero, from `at`, for good. */
@@ -1236,6 +1245,7 @@ export const prologue: readonly Shot[] = [
         cast,
         [],
         shoot(noCloser(setOut, met, marchCloser), [{ at, to: met, seconds: marchSeconds }]),
+        { bush: true },
       );
     },
     bubbles: [],
@@ -1265,6 +1275,7 @@ export const prologue: readonly Shot[] = [
         [pointing(at + 0.5, 2.3), holeLight(at + 0.9), glint(inHole, at + 1.3)],
         // Cut close on her and the hole as she points, rather than panning past the heroes.
         shoot(meeting(cast), [{ at: at + 1, to: framed([crone], [holeBox]) }]),
+        { bush: true },
       );
     },
     bubbles: [questBubble],
@@ -1296,7 +1307,7 @@ export const prologue: readonly Shot[] = [
           ...signsOf(['sad', at + 0.3], ['glad', at + 5.6]),
         }),
       ];
-      return forestStage(cast, [], shoot(meeting(cast)));
+      return forestStage(cast, [], shoot(meeting(cast)), { bush: true });
     },
     bubbles: whyBubbles,
     cues: [
@@ -1327,7 +1338,7 @@ export const prologue: readonly Shot[] = [
         ),
         oldWoman('down', { acts: [{ kind: 'cheer', at: at + 1.4 }] }),
       ];
-      return forestStage(cast, [], shoot(meeting(cast)));
+      return forestStage(cast, [], shoot(meeting(cast)), { bush: true });
     },
     bubbles: dogBubbles,
     cues: [
@@ -1366,6 +1377,7 @@ export const prologue: readonly Shot[] = [
         cast,
         [treatTossed(at + tossAt), treatHeld(meetAt, at + tossAt + toss.seconds)],
         shoot(meeting(cast)),
+        { bush: true },
       );
     },
     bubbles: [treatBubble],
@@ -1408,6 +1420,7 @@ export const prologue: readonly Shot[] = [
         shoot(meeting(cast), [
           { at: at + 1.4, to: framed(cast, [treatBox, wayOut, holeBox]), seconds: 1.2 },
         ]),
+        { bush: true },
       );
     },
     bubbles: [],
