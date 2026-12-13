@@ -2294,7 +2294,7 @@
  * taken, so it is told in pictures that it goes along.
  */
 .rs-choose-into {
-  --into-side: 40px;
+  --into-side: 48px;
   --pixel-icon-cell: 3px;
 
   display: flex;
@@ -2316,10 +2316,13 @@
   height: 12px;
 }
 
-/* The one picked rides the arrow, in a dashed place over it until one is. */
+/*
+ * The one picked goes along the arrow into what waits next, from a dashed place before it until
+ * one is: in a row, so the arrow leads from it to what waits, never under it.
+ */
 .rs-choose-carrier {
   display: flex;
-  flex-direction: column;
+  gap: var(--space-3);
   align-items: center;
 }
 
@@ -2344,11 +2347,11 @@
   }
 }
 
-/* Along the arrow and into what waits next, smaller, as it goes in. */
+/* Along the arrow (nine of its cells wide) and into what waits next, smaller, as it goes in. */
 @keyframes rs-carry {
   to {
     scale: 0.6;
-    translate: calc(var(--into-side) + var(--space-3)) calc(var(--into-side) * 0.6);
+    translate: calc(var(--into-side) + var(--space-3) * 2 + var(--pixel-icon-cell) * 9) 0;
   }
 }
 
@@ -2629,18 +2632,21 @@
   color: var(--pixel-attack-light);
 }
 
-/* A ward as the fight draws it, over its pieces as the fight counts them. */
+/* A ward as the fight draws it, standing on the story's line. */
 .rs-shows-ward {
   display: flex;
-  flex-direction: column;
-  gap: 2px;
-  align-items: center;
+  align-items: flex-end;
 }
 
 /*
  * A monster's blow stopped before the chooser's hero: the white star where it lands, overlapping
  * the front of what stops it, the friend dog or the pale bubble round the hero standing in it.
  */
+/* The blow flying at the hero, low, as the goo skims at them in the fight. */
+.rs-shows-blow {
+  align-self: center;
+}
+
 .rs-shows-stopped {
   display: flex;
   align-items: center;
@@ -2660,9 +2666,13 @@
   grid-area: 1 / 1;
 }
 
-/* The hero standing, the first frame of their sheet; the friend dog facing left, mirrored. */
+/*
+ * The hero standing, the first frame of their sheet; the friend dog facing left, mirrored; a
+ * monster ahead facing right, towards its ward.
+ */
 .rs-shows-hero,
-.rs-shows-dog {
+.rs-shows-dog,
+.rs-shows-figure {
   background-repeat: no-repeat;
   image-rendering: pixelated;
 }
@@ -2705,12 +2715,6 @@
   display: flex;
   gap: 2px;
   align-items: center;
-}
-
-/* A ward's pieces as the fight counts them over a monster's life. */
-.rs-shows-pieces {
-  width: 42px;
-  height: 10px;
 }
 
 .rs-choice-line {
@@ -2802,10 +2806,36 @@
   font-size: 1.8rem;
 }
 
+/* The end for now, under the title, with the lock the next chapter wears. */
+.rs-end-later {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  color: var(--pixel-quiet);
+}
+
 .rs-end-panel p,
 .rs-end-found {
   margin: 0;
   font-size: var(--pixel-text-label);
+}
+
+/* What the heroes did: the thing it turned on, large, beside its words. */
+.rs-end-done {
+  display: flex;
+  gap: var(--space-3);
+  align-items: center;
+  text-align: start;
+}
+
+.rs-end-deed {
+  display: flex;
+  flex: none;
+}
+
+.rs-end-deed .rs-art {
+  image-rendering: pixelated;
 }
 
 .rs-end-treasures {
@@ -3359,10 +3389,12 @@ button.rs-shopper[aria-checked='true'] {
   box-shadow: none;
 }
 
+/* Alone, before a ware is picked, the way on spans the foot, plain on its plate, so it is found. */
 .rs-shop-leave:only-child {
+  flex: 1 1 auto;
   flex-direction: row;
   gap: var(--space-2);
-  margin-left: auto;
+  justify-content: center;
   padding: 0 var(--space-4);
 }
 
@@ -4003,7 +4035,7 @@ button.rs-shopper[aria-checked='true'] {
   visibility: hidden;
 }
 
-/* The big pale star the heroes catch, cut from the pack's sparkle; in the scene, at its scale. */
+/* The big pale star the heroes catch (`drawn/spark-star.png`); in the scene, at its scale. */
 .rs-spark-star {
   --unit: 2px;
 
@@ -4012,8 +4044,7 @@ button.rs-shopper[aria-checked='true'] {
   width: calc(var(--unit) * 15);
   height: calc(var(--unit) * 20);
   background-repeat: no-repeat;
-  background-position: calc(var(--unit) * -63) 0;
-  background-size: calc(var(--unit) * 270) calc(var(--unit) * 35);
+  background-size: 100% 100%;
   image-rendering: pixelated;
 }
 
@@ -4058,33 +4089,31 @@ button.rs-shopper[aria-checked='true'] {
 }
 
 /*
- * The ash where the cord has burnt, a thin dark trail along the floor from where it was lit, so
- * the whole way from the start to the rocket is seen, and how far the flame has come along it.
+ * The ash where the cord has burnt, a thin dark line along the floor from where it was lit, so
+ * the whole way from the start to the rocket is seen, and how far the flame has come along it;
+ * whole, never dashed, which read as a dotted path.
  */
 .rs-fuse::before {
   position: absolute;
   inset: auto 0 calc(var(--px) * 1);
   height: calc(var(--px) * 2);
   content: '';
-  background: linear-gradient(to right, var(--pixel-fuse-ash) calc(var(--px) * 2), transparent 0)
-    left / calc(var(--px) * 3) 100%;
+  background: var(--pixel-fuse-ash);
 }
 
 /*
- * A thick cord, twisted as a rope, a darker strand every third pixel, outlined in ink; the
- * strands lie from the rocket's end, so they stay put as it burns.
+ * A thick cord, our own tile of a twisted rope (`fusePicture`), outlined in ink; the strands lie
+ * from the rocket's end, so they stay put as it burns.
  */
 .rs-fuse-cord {
   position: absolute;
   inset: 0 0 0 auto;
   width: calc(var(--left) * 100%);
-  background: linear-gradient(
-      to right,
-      var(--pixel-fuse) calc(var(--px) * 2),
-      var(--pixel-fuse-twist) 0
-    )
-    right / calc(var(--px) * 3) 100%;
+  background-repeat: repeat-x;
+  background-position: right;
+  background-size: calc(var(--px) * 4) 100%;
   box-shadow: 0 0 0 var(--px) var(--pixel-ink);
+  image-rendering: pixelated;
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -4279,6 +4308,46 @@ button.rs-shopper[aria-checked='true'] {
   font-size: 1.6rem;
   font-weight: 800;
   color: var(--pixel-gold);
+}
+
+/*
+ * The sparks a run caught, a star for each in a row, popping in one after another once the
+ * rocket has burst; still with reduced motion.
+ */
+.rs-spark-caught {
+  display: flex;
+  gap: 2px;
+  align-items: center;
+}
+
+.rs-spark-big .rs-spark-caught .rs-spark-star {
+  --unit: 1.5px;
+}
+
+.rs-spark-count .rs-spark-face {
+  width: 36px;
+  height: 36px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .rs-spark-caught .rs-spark-star {
+    animation: rs-spark-pop var(--duration-spark-pop) var(--ease-spring)
+      calc(var(--i) * var(--duration-spark-apart)) backwards;
+  }
+}
+
+@keyframes rs-spark-pop {
+  from {
+    opacity: 0;
+    scale: 0.2;
+  }
+}
+
+/* The way on, with the next runner's face, or the jar after the last. */
+.rs-spark-onward {
+  width: 32px;
+  height: 32px;
+  image-rendering: pixelated;
 }
 
 .rs-spark-stamp {

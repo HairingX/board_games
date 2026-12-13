@@ -695,13 +695,14 @@ game builds on them, and everything must stay smooth on a phone.
   The weapons owned are kept on the profile (`owned`) for good; on the setup the player
   chooses among them only, in a row to scroll as the heroes are, never a grid, and the row
   ends at the shop. The shop (`Shop.tsx`, rules in `shop.ts`) opens whenever the players like,
-  as the owner asked: from a bag of money in the map scene's top right corner, as the team's plate is in its left
+  as the owner asked: from a bag of money (our own tied sack, `drawn/coin-bag.png`, as the pack's read as a pot) in the map scene's top right corner, as the team's plate is in its left
   (place `eventyr/butik`, the
   road's music, back to the map) and from the setup's row (place `butik/<player>`). Whoever
   shops is chosen by their hero with their purse; the weapons stand on the counter in two
   columns (F8), each laid on the diagonal in a pale square (our own copies of the pack's
   weapons turned, `drawn/counter-*.png`, the bow ours with an arrow on its string, as the pack's
-  lying flat read as a bowl, `counterArt` in `shop.ts`), as
+  lying flat read as a bowl, and the club ours, widening from a leather grip to a heavy head with
+  iron spikes, as the pack's knob read as a drumstick, `counterArt` in `shop.ts`), as
   large as a whole number of times fits it, so a thin blade reads and a dark one stands out, beside its price
   over its name at the reading size on one line, so "Flammesværd" never breaks, those owned when the shelf was opened first
   (`ownedFirst`), then the rest from the cheapest, the order holding while they shop, those the
@@ -735,10 +736,12 @@ game builds on them, and everything must stay smooth on a phone.
   fight's sheets. The shop has two shelves, "Våben" and "Kæledyr", tabs with a picture each,
   each pet on the counter its whole body, standing, as large as a weapon's square
   (`petOnCounter` and `PetStill` in `Shop.tsx`, `petStill` in `pets.ts`: the panda and the dino
-  facing us), at whole pixels, as a face alone could not be told apart; the donkey, the horse
-  and the panda are our own copies of the pack's (`drawn/pet-*.png`: the donkey with long ears
-  and a pale muzzle, the horse chestnut with a dark mane, the panda black and white), as the
-  pack's read as a dog, a cow and a bear;
+  facing us), at whole pixels, as a face alone could not be told apart; the hamster, the
+  donkey, the horse and the panda are our own (`drawn/pet-*.png`: the hamster a round golden ball
+  with white cheeks, small ears and no tail, as the pack's read as a mouse; the donkey our horse
+  grey, with long ears dark at their tips, a pale muzzle and belly and a tufted tail, as the
+  first one, hunched on short legs, read as a rabbit; the horse chestnut with a dark mane, the
+  panda black and white), as the pack's read as a dog, a cow and a bear;
   the wares and what buying and using do are one catalogue (`catalogue` in `shop.ts`:
   `standingOf`, `buy`, `use`), so gear can come as one kind more. The setup has a row of the
   pets owned, beginning with "Intet" and ending at the shop's pets (place
@@ -1250,13 +1253,16 @@ game builds on them, and everything must stay smooth on a phone.
     the pack's icon large (about 60 px, at a whole number of the phone's pixels to each of
     its own, `wholeSide`), at the row's side, what it does as pictures (with the chooser's own
     weapon as it lies on the counter: the power ring two ticks, an arrow and the weapon with a
-    bolt; the guard charm a cross monster, an arrow, and the chooser's own hero standing in the
+    bolt; the guard charm a cross monster, a blob of its goo flying (`blow`, never an arrow, which
+    read as the slime turning into the hero), and the chooser's own hero standing in the
     pale bubble the fight shows (our own `drawn/bubble-small.png`), the white star at its side
     where the blow bounces off; the red crystal one heart, an arrow, and three, every heart
-    whole; the green the cross monster, an arrow, and the copper dog standing between the star
-    of the blow and the hero; the purple crystal the ward of the boss ahead as it rises, over
-    its three pieces, an arrow, and as it rises with a piece fewer, over two (a dome cracked, a
-    wheel turned, a lantern out; `lessened` in `wards.ts`, `wardedAhead` in `journey.ts`;
+    whole; the green the cross monster, its goo flying, and the copper dog standing between the star
+    of the blow and the hero; the purple crystal the boss ahead (`FoeShown`: a story dog
+    standing, as its face alone could not be told from the others', any other its face), its ward
+    large as the fight draws it, and the piece it rises without, "−1" (a lantern already lit,
+    "+1"), never pieces as bars (a dome cracked, a wheel turned, a lantern out; `lessened` in
+    `wards.ts`, `wardedAhead` in `journey.ts`;
     `Shows.tsx`, which the rule book's cards use too), every figure, heart and ward in a story
     at least 48 px (`--pixel-story`, `storyScale`), beside the picture, as large as a row
     allows, and under both its name and what it does in words for the grown-ups, one run of
@@ -1319,10 +1325,9 @@ game builds on them, and everything must stay smooth on a phone.
     the hearts on the first line and, on a second, every treasure carried, then the belt's
     gems, small, still and never tapped. They come from the crystal rock: the main road's monster at each fork from
     chapter 2 (`crystal` on its step, `bæk` and `rede`, `buen` and `skakt`, marked on the map
-    with the small rock of crystals it leaves, in the gems' red, purple and green, smaller than
-    the monster (our own, `crystalArt` in `map.ts`, pointed
-    pillars of crystal on a grey stone, as the pack's read as a heap of earth; the same rock as
-    the one cracked open) in a balloon beside it, so it is never taken for a flower or for the crystals
+    with a crystal it leaves, one cut gem in the crystals' red, purple and green, smaller than
+    the monster (our own, `crystalArt.mark` in `map.ts`, as a heap of earth and then pillars of
+    crystal on a grey stone read as crayons in a pot) in a balloon beside it, so it is never taken for a flower or for the crystals
     on the floor, and named so, "der har en krystal"; as its fight opens the monster shows it
     again in a balloon beside its head, our own `drawn/want-crystal.png`, for two of a sign's
     whiles, `carryingCrystal` in `beats.ts`, and the stage says so to screen readers) and a
@@ -1349,7 +1354,9 @@ game builds on them, and everything must stay smooth on a phone.
     striking back (`strikes` in `beats.ts`): in the forest snakes that bite or spit, frogs
     raising a pillar of water, mushrooms shooting thorns (drawn twice their size, a seed lost
     on the grass at its own) and boars charging; in the cave bats,
-    moles, snails spitting slime, stone trolls stamping up rock spikes, and spiders that drop
+    moles, snails spitting slime (our own snail, `drawn/snail.png` and its face, a brown shell
+    with a spiral on a grey-green foot, eye stalks and no legs, as the pack's red striped shell
+    on orange legs read as a ladybird), stone trolls stamping up rock spikes, and spiders that drop
     on the hero. The hearts are carried from fight to fight through a chapter (the journey's
     `wounds`, shown on the map), so a campfire on the main road (`rest` steps, `restFilm`:
     the heroes and their dog lie down by it at night, deep night's light (`--scene-midnight`),
@@ -1368,7 +1375,7 @@ game builds on them, and everything must stay smooth on a phone.
     frame, and "Videre" goes on: quiet, on the plate's dark with no bevel, so the orange big
     button is plainly the one to tap; beside it once a ware is picked, narrow, its
     pixel arrow over its word as the shelves' pictures are over theirs, the big button's
-    longest words on two balanced lines, and alone at the panel's right before, so the whole
+    longest words on two balanced lines, and alone across the panel's foot before, where it is found; and the whole
     shop fits a 375 × 667 phone with four players (it scrolled about 55 px with the two
     stacked). Where the shop is low (under 728 px, a Galaxy S24's browser), its shelves lay
     their picture beside their word and the shoppers close up (`@container shop`), so four
@@ -1442,9 +1449,13 @@ game builds on them, and everything must stay smooth on a phone.
     (never the emoji, five pixels a cell, large enough to be seen, and what waits seen whole)
     while no chapter for it is built, and the treasure taken home riding the arrow in a place
     of its own, never on what waits (the chooser's picture of it the dog won, the arrow and
-    what waits, unlocked); then "Videre til kapitel 2"
-    with the arrow, and, quieter, side by side, "Til start" and the chapter again with a
-    turning arrow.
+    what waits, unlocked); beside the words of what was done the thing the chapter turned on
+    (`deed`: the hole at the tree's roots, the stick, a lantern lit); then "Videre til kapitel 2"
+    with the arrow, and, quieter, side by side, "Til start" with a house (`home` in
+    `PixelIcon.tsx`) and the chapter again with a turning arrow. While no chapter follows, the
+    end says so under its title with the same lock ("Kapitel 4 kommer senere"), and "Til start"
+    with its house is the big button, so it is never a dead end. A journey saved at its chapter's
+    end has cleared that chapter however it was saved (`reviveJourney`), so the way on is there.
   - Chapters, as the owner asked ("Lav kapitel 2 med
     sølvhunden"): each a journey of its own, begun with only the treasure taken home, the journey keeping its
     `chapter` and the last chapter the players have `cleared`; once one is cleared the next
@@ -1506,7 +1517,7 @@ game builds on them, and everything must stay smooth on a phone.
     behind it), its glow twice its size so it is seen,
     two great eyes blinking in it; a mouse squeaks, seen close first, at its own
     size, so it reads as a mouse, and the first fight begins. The
-    lands and who lives there: the old halls (mice, woodlice), the ember cavern (a salamander
+    lands and who lives there: the old halls (mice, grey with pink ears and tail, `drawn/mouse.png`, as the pack's brown one with its curled tail read as a squirrel; woodlice), the ember cavern (a salamander
     and a gold bat), a campfire and a pedlar, the underground river (an axolotl), the old mine
     (miner moles) and the treasury (a tougher salamander); two forks with a detour to a chest,
     and two "?" roads. The gold dog (ours, `drawn/dog-gold.png`, the copper dog's sheet, the
@@ -1717,7 +1728,13 @@ game builds on them, and everything must stay smooth on a phone.
   dimmed waits to be tapped, while
   the flame races along what is left of the cord to the rocket (`race`, as along the stretch a
   wrong answer burns), and the rocket stands fizzing a moment (`wait`, sparks every `fizz` in
-  `motionTokens.sparks`) before it goes up and bursts as fireworks; the sparks are counted ("Sikke et løb!"); no coins. Nothing of a run is
+  `motionTokens.sparks`) before it goes up and bursts as fireworks; the sparks are counted ("Sikke et løb!"), as pictures too: the runner's face, a row of up to
+  eight stars popping in one by one (`caughtShown`, `--duration-spark-pop`) and the number, said
+  in full to screen readers ("Ida fangede 5 gnister"); "Videre" shows the next runner's face, or
+  the filled jar after the last, and "Løb igen" a star; no coins. The cord is a twisted rope
+  (our own `drawn/fuse.png`, tiled along it, `fusePicture`), the burnt stretch plain ash, and
+  the sparks to catch are the pack's star alone (`drawn/spark-star.png`, without the stray
+  twinkle beside it on the pack's sheet). Nothing of a run is
   saved while it goes on; the moment the fuse is out, each player's quiet best per level of
   sums and their sparks in all are kept on their profile (`<player>/gnister`, `recordAfter`),
   "Ny rekord!" with the victory's jingle when beaten, else "Din bedste: 12" quietly; and the

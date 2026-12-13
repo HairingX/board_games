@@ -10,6 +10,8 @@ import { jarArt } from './tunnel';
 import { treasurePictures } from './treasures';
 import { weapons } from './weapons';
 import { chapters } from './chapters';
+import { monsters } from './monsters';
+import { petSheets } from './pets';
 
 /** The pixels of one of our own 8-bit RGBA pictures, row after row, four bytes each. */
 function pixelsOf(file: string): { width: number; height: number; data: Uint8Array } {
@@ -280,6 +282,50 @@ describe('the snail', () => {
   });
 });
 
+describe('the pictures that read as something else', () => {
+  /** Whether a picture holds a colour. */
+  const holds = (file: string, [r, g, b]: readonly number[]) => {
+    const { data } = pixelsOf(file.slice(1));
+    for (let at = 0; at < data.length; at += 4) {
+      if (data[at + 3] !== 0 && data[at] === r && data[at + 1] === g && data[at + 2] === b) {
+        return true;
+      }
+    }
+    return false;
+  };
+
+  it('draws the snail with a brown spiral shell on its foot, never a red shell on legs', () => {
+    // The pack's red striped shell on orange legs read as a ladybird.
+    for (const file of [clearingSheets.snail, monsters.snail.face.calm]) {
+      expect(holds(file, [224, 57, 76])).toBe(false);
+      expect(holds(file, [228, 109, 58])).toBe(false);
+      expect(holds(file, [120, 74, 52])).toBe(true);
+      expect(holds(file, [171, 194, 188])).toBe(true);
+    }
+  });
+
+  it('draws the mouse grey with pink ears and tail, never brown as a squirrel', () => {
+    expect(clearingSheets.mouse).toBe('/src/games/regnespil/drawn/mouse.png');
+    for (const file of [clearingSheets.mouse, monsters.mouse.face.calm]) {
+      expect(holds(file, [150, 83, 64])).toBe(false);
+      expect(holds(file, [236, 160, 170])).toBe(true);
+    }
+  });
+
+  it('draws the hamster round and golden with no tail, the donkey with long ears on long legs', () => {
+    expect(petSheets['pet-hamster']).toBe('/src/games/regnespil/drawn/pet-hamster.png');
+    expect(holds(petSheets['pet-hamster'], [222, 146, 74])).toBe(true);
+    // The donkey stands on the horse's long legs, its ears two pixels over the horse's.
+    const donkey = pixelsOf(petSheets['pet-æsel'].slice(1));
+    expect([donkey.width, donkey.height]).toEqual([46, 20]);
+  });
+
+  it('draws the club on the counter with a leather grip and iron spikes, never a drumstick', () => {
+    expect(holds(counterArt.kølle.picture, [171, 194, 188])).toBe(true);
+    expect(holds(counterArt.kølle.picture, [96, 58, 40])).toBe(true);
+  });
+});
+
 describe('the shield bubble', () => {
   it('is pale blue and see-through, never gold, which is coins', () => {
     const { width, height, data } = pixelsOf('src/games/regnespil/drawn/bubble.png');
@@ -479,7 +525,18 @@ describe('what the fight shows of our own', () => {
     }
   });
 
-  it('shows the crystal a monster leaves in a balloon, in the map’s crystal rock’s colours', () => {
+  it('draws the spark to catch as the pack’s star alone, with no stray twinkle beside it', () => {
+    const { width, height, data } = pixelsOf('src/games/regnespil/drawn/spark-star.png');
+    expect([width, height]).toEqual([15, 20]);
+    const seen = new Set<string>();
+    for (let at = 0; at < data.length; at += 4) {
+      if ((data[at + 3] ?? 0) > 0) seen.add(Array.from(data.subarray(at, at + 3)).join());
+    }
+    // Its pale body and gold edge only: never the pink twinkle in the pack's same box.
+    expect([...seen].sort()).toEqual(['241,196,113', '242,234,241']);
+  });
+
+  it('shows the crystal a monster leaves as one cut gem, never pillars in a pot', () => {
     const colours = (path: string) => {
       const { data } = pixelsOf(path);
       const seen = new Set<string>();
@@ -488,13 +545,28 @@ describe('what the fight shows of our own', () => {
       }
       return seen;
     };
+    const mark = 'src/games/regnespil/drawn/crystal-mark.png';
     const balloon = colours('src/games/regnespil/drawn/want-crystal.png');
-    // Its red, purple and green crystals and grey stone are the map's own, on the berry's paper.
-    for (const colour of ['240,96,80', '184,120,240', '104,214,84', '170,168,160']) {
-      expect(colours('src/games/regnespil/drawn/crystal-mark.png')).toContain(colour);
+    // The crystals' red, purple and green, on the berry's paper, and no grey stone under them,
+    // as three pillars on a stone read as crayons in a pot.
+    for (const colour of ['240,96,80', '184,120,240', '104,214,84']) {
+      expect(colours(mark)).toContain(colour);
       expect(balloon).toContain(colour);
     }
+    expect(colours(mark)).not.toContain('170,168,160');
+    expect(balloon).not.toContain('170,168,160');
     expect(balloon).toContain('252,226,202');
+    // A gem's shape: widest at its girdle, its pavilion narrowing to a point at its foot.
+    const { width, height, data } = pixelsOf(mark);
+    const widths = Array.from(
+      { length: height },
+      (_, y) =>
+        Array.from({ length: width }, (_, x) => data[(y * width + x) * 4 + 3] ?? 0).filter(
+          (alpha) => alpha > 0,
+        ).length,
+    ).filter((across) => across > 0);
+    expect(Math.max(...widths)).toBeGreaterThanOrEqual(10);
+    expect(widths.at(-1)).toBeLessThanOrEqual(2);
     const shape = pixelsOf('src/games/regnespil/drawn/want-crystal.png');
     const berry = pixelsOf('src/games/regnespil/drawn/want-berry.png');
     expect([shape.width, shape.height]).toEqual([berry.width, berry.height]);

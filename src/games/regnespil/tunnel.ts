@@ -10,6 +10,8 @@ import { heroSheets, type Hero } from './heroes';
 import type { Lighter } from './gnister';
 import rocket from './rocket.png';
 import tinderbox from './drawn/tinderbox-still.png';
+import fuseTile from './drawn/fuse.png';
+import sparkStar from './drawn/spark-star.png';
 import jar from './drawn/jar.png';
 import jarFull from './drawn/jar-full.png';
 import spark from './drawn/jar-spark.png';
@@ -38,6 +40,7 @@ export const tunnelSheets = {
   ...heroSheets,
   dog: clearingSheets.dog,
   sparkle: clearingSheets.sparkle,
+  star: sparkStar,
   ring: clearingSheets.ring,
   smoke: clearingSheets.smoke,
   spark: clearingSheets.spark,
@@ -59,6 +62,12 @@ export const tunnelSheets = {
  * lying side by side are each seen, never a fence of points.
  */
 export const jarPicture = jar;
+
+/**
+ * The fuse's cord, our own tile of a twisted rope, its strands leaning one way, lit on top and
+ * shaded below, so it reads as a cord at any length, never as a dotted path.
+ */
+export const fusePicture = fuseTile;
 export const jarFullPicture = jarFull;
 export const jarSparkPicture = spark;
 
@@ -159,8 +168,12 @@ const apart = 22;
 /** Where the hero stands at a spark: under it, by its place along the stretch. */
 export const heroAtSpark = (index: number): number => startX + apart * (index + 1);
 
-/** The big pale star of the pack's sparkle, cut out of its third frame, to be caught. */
-const star = { x: 63, y: 0, width: 15, height: 20 };
+/**
+ * The big pale star to be caught: our own cut of the pack's sparkle's third frame
+ * (`drawn/spark-star.png`), without the small pink twinkle in the same box, which showed as a
+ * stray pixel under the star.
+ */
+const star = { x: 0, y: 0, width: 15, height: 20 };
 const starCut = { x: star.x, y: star.y, width: star.width, height: star.height };
 
 /**
@@ -317,13 +330,13 @@ export function tunnel(view: TunnelView): Scene {
         : []),
       ...(view.still === true
         ? hanging.map((index): Thing => ({
-            sheet: 'sparkle',
+            sheet: 'star',
             cut: starCut,
             ...sparkAt(index),
           }))
         : []),
       ...(view.still === true && view.moment === 'caught'
-        ? [{ sheet: 'sparkle', cut: starCut, x: x + 8 - Math.ceil(star.width / 2), y: runY - 20 }]
+        ? [{ sheet: 'star', cut: starCut, x: x + 8 - Math.ceil(star.width / 2), y: runY - 20 }]
         : []),
       ...(view.still === true && view.moment === 'fizzled'
         ? [{ sheet: 'smoke', cut: puff, x: heroAtSpark(along) - 8, y: runY - 12 }]
@@ -364,7 +377,7 @@ export function tunnel(view: TunnelView): Scene {
     ],
     effects: [
       ...(view.still === true ? [] : hanging).map((index): Effect => ({
-        sheet: 'sparkle',
+        sheet: 'star',
         width: star.width,
         height: star.height,
         frames: 1,

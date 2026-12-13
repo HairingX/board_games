@@ -568,8 +568,9 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
  * The journey as saved, or null when none is, or what is saved is not one this game knows. One
  * saved before there were chapters goes through the first, none cleared; one saved on a chapter's
  * earlier, shorter map, at steps it no longer has, begins the chapter again, keeping the
- * chapters cleared; one saved as the stream washed the heroes back is as they are sent back; and
- * one holding a treasure taken out of the game, as the gold pouch, is read without it.
+ * chapters cleared; one saved as the stream washed the heroes back is as they are sent back;
+ * one at its chapter's end has cleared that chapter, however it was saved, so the way on is
+ * there; and one holding a treasure taken out of the game, as the gold pouch, is read without it.
  */
 export function reviveJourney(saved: unknown): Journey | null {
   if (!isRecord(saved)) return null;
@@ -627,7 +628,7 @@ export function reviveJourney(saved: unknown): Journey | null {
   const journey: Record<string, unknown> = {
     ...saved,
     chapter: number,
-    cleared,
+    cleared: scene === 'end' ? Math.max(cleared, number) : cleared,
     wounds,
     crystals,
     picks,

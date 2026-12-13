@@ -1,4 +1,5 @@
 import { dogs } from '../companions';
+import treePit from '../drawn/tree-pit.png';
 import { epilogue, prologue, tumbledBack } from '../film';
 import { music } from '../sounds';
 import { dogTeaser, type Chapter } from './chapter';
@@ -25,6 +26,8 @@ export const copperChapter: Chapter = {
   found: {},
   closing: 'fallen',
   teaser: dogTeaser(dogs.silver),
+  // Down the hole at the hollow tree's roots.
+  deed: { image: treePit, scale: 3 },
   steps: {
     hund: {
       kind: 'boss',
