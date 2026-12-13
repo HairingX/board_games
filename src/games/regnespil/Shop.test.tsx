@@ -455,7 +455,10 @@ describe('the pedlar’s shop on a phone of 375 by 667', () => {
     expect(leave).toContain('background: var(--pixel-plate);');
     expect(leave).toContain('box-shadow: none;');
     expect(leave).toContain('font-size: var(--pixel-text-label);');
-    expect(/\.rs-shop-leave:only-child \{[^}]*\}/.exec(css)?.[0]).toContain('margin-left: auto;');
+    // Alone, before a ware is picked, it spans the foot, so a child finds the way on.
+    const alone = /\.rs-shop-leave:only-child \{[^}]*\}/.exec(css)?.[0];
+    expect(alone).toContain('flex: 1 1 auto;');
+    expect(alone).not.toContain('margin-left: auto;');
   });
 
   it('closes up over the counter where the shop is low, so four shoppers see the swords whole', () => {

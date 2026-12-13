@@ -120,6 +120,10 @@ describe('the messages that are made from values', () => {
       'Your best: 9',
       'Together: 31',
     ]);
+    expect([sparks.caught('Ida', 1), sparks.caught('Ida', 5)]).toEqual([
+      'Ida caught 1 spark',
+      'Ida caught 5 sparks',
+    ]);
     expect(t.going('Mille and Oscar')).toBe(
       'A game is going for Mille and Oscar. It carries on where it left off.',
     );
@@ -296,6 +300,7 @@ describe('the messages that are made from values', () => {
     expect(r.adventure.start(2)).toBe('Start chapter 2');
     expect(r.end.title(2)).toBe('Chapter 2 is done!');
     expect(r.end.onward(2)).toBe('On to chapter 2');
+    expect(r.end.later(4)).toBe('Chapter 4 comes later');
     expect(r.chest.took(r.treasures.powerRing.name)).toBe('You took the power ring');
     expect(r.chest.take(r.treasures.heartJar.name)).toBe('Take the heart jar');
     expect(r.chooses('Mille')).toBe('Mille chooses');

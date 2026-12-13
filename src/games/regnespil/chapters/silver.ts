@@ -1,5 +1,6 @@
 import { waterfall } from '../cave';
 import { dogs } from '../companions';
+import twig from '../drawn/twig.png';
 import { caveEpilogue, cavePrologue, washedAway } from '../film';
 import { music } from '../sounds';
 import { dogTeaser, type Chapter } from './chapter';
@@ -28,6 +29,8 @@ export const silverChapter: Chapter = {
   found: { gåde: waterfall(146, 226, 4), kløft: waterfall(146, 54, 4) },
   closing: 'flooded',
   teaser: dogTeaser(dogs.gold),
+  // The silver dog's stick, out of the mill wheel.
+  deed: { image: twig, scale: 4 },
   steps: {
     gang: { kind: 'fight', foe: 'bat', toughness: 1, x: 72, y: 388, next: ['rødder'] },
     rødder: {

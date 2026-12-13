@@ -18,6 +18,7 @@ import { pipOf, storyChapters } from './TitleCard';
 import { text } from './text';
 import { treasurePictures, type Treasure } from './treasures';
 import { hud } from './art';
+import { ArtView } from './ArtView';
 import { PixelIcon } from './PixelIcon';
 import './regnespil.css';
 
@@ -273,7 +274,20 @@ export function JourneyEnd({
             />
           </div>
           <h2 className="rs-end-title">{t.end.title(chapter.number)}</h2>
-          <p>{t.chapters[chapter.id].done}</p>
+          {/* While no chapter follows, the lock says so in words too: the end, for now. */}
+          {locked && (
+            <p className="rs-end-later">
+              <PixelIcon icon="lock" />
+              {t.end.later(chapter.number + 1)}
+            </p>
+          )}
+          {/* What the heroes did, told by the thing it turned on beside its words. */}
+          <p className="rs-end-done">
+            <span className="rs-end-deed" aria-hidden="true">
+              <ArtView art={chapter.deed} />
+            </span>
+            {t.chapters[chapter.id].done}
+          </p>
           {home !== undefined ? (
             <>
               <h3 className="rs-end-found">{t.end.carried}</h3>
@@ -303,6 +317,7 @@ export function JourneyEnd({
         {/* Each way on with its picture: on to the next dog, home, or the chapter again. */}
         {locked ? (
           <button type="button" className="rs-button" onClick={onBack}>
+            <PixelIcon icon="home" />
             {t.end.home}
           </button>
         ) : (
@@ -314,6 +329,7 @@ export function JourneyEnd({
         <div className="rs-end-more">
           {!locked && (
             <button type="button" className="rs-skip" onClick={onBack}>
+              <PixelIcon icon="home" />
               {t.end.home}
             </button>
           )}

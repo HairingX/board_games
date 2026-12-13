@@ -1,5 +1,5 @@
-import hamster from '../../../assets/ninja-adventure/Actor/Animal/Hamster/SpriteSheet.png';
-import hamsterFace from '../../../assets/ninja-adventure/Actor/Animal/Hamster/Faceset.png';
+import hamster from './drawn/pet-hamster.png';
+import hamsterFace from './drawn/pet-hamster-face.png';
 import monkey from './drawn/pet-abekat.png';
 import monkeyFace from '../../../assets/ninja-adventure/Actor/Animal/Monkey/FacesetBrown.png';
 import donkey from './drawn/pet-aesel.png';

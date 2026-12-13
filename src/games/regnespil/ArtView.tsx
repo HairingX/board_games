@@ -201,7 +201,7 @@ function DrawnArt({ drawn }: { drawn: Drawn }) {
       return (
         <span
           className="rs-spark-star"
-          style={{ backgroundImage: `url("${tunnelSheets.sparkle}")` }}
+          style={{ backgroundImage: `url("${tunnelSheets.star}")` }}
         />
       );
   }
