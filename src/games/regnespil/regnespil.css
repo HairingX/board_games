@@ -2594,9 +2594,10 @@
 }
 
 /*
- * What waits in the next chapter, dimmed in the dark in its own colours (never a blot), and over
- * it the same picture cut to its eyes or flame, undimmed, so they shine; while there is no
- * chapter for it yet, a lock on a plate at its lower corner.
+ * What waits in the next chapter, as the films draw it, its picture already dimmed in its own
+ * colours and never darkened again to a blot, and over it the same picture cut to its eyes or
+ * flame, so they shine; while there is no chapter for it yet, a lock on a plate at its lower
+ * corner, large enough to be seen.
  */
 .rs-end-next {
   position: relative;
@@ -2611,12 +2612,8 @@
   image-rendering: pixelated;
 }
 
-.rs-end-next-dog {
-  filter: brightness(var(--pixel-teaser-dim)) saturate(var(--pixel-teaser-dim));
-}
-
 .rs-end-lock {
-  --pixel-icon-cell: 4px;
+  --pixel-icon-cell: 6px;
 
   grid-area: 1 / 1;
   align-self: end;
@@ -3004,6 +3001,17 @@ button.rs-shopper[aria-checked='true'] {
   gap: 4px;
   align-items: center;
   font-weight: 800;
+}
+
+/*
+ * On the big button, the price on a dark plate, as every price stands on the counter, so the
+ * orange coin is seen whole and filled, never a hollow ring on the button's own orange.
+ */
+.rs-shop-action .rs-shop-price {
+  padding: 2px var(--space-2) 2px var(--space-1);
+  text-shadow: none;
+  background: var(--pixel-ink);
+  border-radius: var(--radius-sm);
 }
 
 .rs-ware-tag {

@@ -1284,13 +1284,14 @@ game builds on them, and everything must stay smooth on a phone.
     the next dog to win and down is the way on; then the heroes take heart,
     diving down it one by one (the `dive` act, a leap slow enough to be seen) and the dog after
     them, the eyes shut while they go, so none lie over a hero, and the hole left glinting, and "Kapitel 1 er klaret!" (`JourneyEnd.tsx`) is told in pictures: the dog won,
-    its portrait with a heart, an arrow to what waits in the next chapter, drawn in the dark
-    in its own colours (`--pixel-teaser-dim`), never a blot, and over it the same picture cut to
+    its portrait with a heart, an arrow to what waits in the next chapter, drawn as the films
+    draw it, its picture already dimmed in its own colours and never darkened again to a blot
+    (which made the silver dog a black cat), and over it the same picture cut to
     what shines, undimmed, so a dog's eyes and the tinderbox's flame are lit (the chapter's
     `teaser`: its picture, size, `lit` parts and `zoom`; a dog's eyes in `dogEyes`, checked
     against its picture by `drawn.test.ts`; after the gold dog, the films' tinderbox, smaller
     than a dog, so it reads as a small box with a flame, never a chest), a pixel lock at its
-    corner (never the emoji) while no chapter for it is built; then the treasure taken home, "Videre til kapitel 2"
+    corner (never the emoji, six pixels a cell so it is seen) while no chapter for it is built; then the treasure taken home, "Videre til kapitel 2"
     with the arrow, and, quieter, side by side, "Til start" and the chapter again with a
     turning arrow.
   - Chapters, as the owner asked ("Lav kapitel 2 med

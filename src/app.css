@@ -385,8 +385,6 @@
    */
   --pixel-card-zoom: 2;
   --pixel-card-band: rgb(19 27 27 / 10%);
-  /* How bright what waits in the next chapter is drawn in the dark, its eyes or flame lit. */
-  --pixel-teaser-dim: 0.45;
   --pixel-switch: 24px;
   --pixel-said: 32px;
   /* A film's dialog box under the stage: its height, kept for the whole film. */
