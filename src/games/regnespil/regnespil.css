@@ -830,6 +830,23 @@
   image-rendering: pixelated;
 }
 
+/*
+ * A purse a coin has just flown into glows in gold, the coins' colour, ringed for a moment, so it
+ * is plain whose purse grew; its count gives a little bounce.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  .rs-purse[data-grew='true'] {
+    animation: rs-purse-glow var(--duration-purse-glow) ease-out;
+  }
+}
+
+@keyframes rs-purse-glow {
+  from {
+    box-shadow: 0 0 0 calc(var(--px) * 2) var(--pixel-gold);
+    transform: scale(1.15);
+  }
+}
+
 /* The count gives a little bounce each time it grows. */
 .rs-purse-count {
   display: inline-block;
@@ -845,14 +862,15 @@
 /* The lives a stroke took, floating up over the monster and fading. */
 .rs-damage {
   position: absolute;
+  padding: 0 calc(var(--px) * 2);
   font-size: calc(var(--px) * 12);
   font-weight: 800;
+  line-height: 1.1;
   color: var(--pixel-text);
-  text-shadow:
-    0 2px 0 var(--pixel-ink),
-    2px 0 0 var(--pixel-ink),
-    -2px 0 0 var(--pixel-ink),
-    0 -2px 0 var(--pixel-ink);
+
+  /* On a plate of ink, so it reads on any ground, the meadow's grass and the cave's floor alike. */
+  background: var(--pixel-ink);
+  border-radius: var(--radius-sm);
   pointer-events: none;
   transform: translateX(-50%);
   animation: rs-damage var(--duration-damage) ease-out var(--after, 0s) both;
@@ -912,15 +930,15 @@
   /* The sign and two hearts a row, so many hearts rise in a small heap, never a long row over
      those beside the hero. */
   width: calc(var(--px) * 36);
+  padding: calc(var(--px) * 1);
   font-size: calc(var(--px) * 12);
   font-weight: 800;
   line-height: 1;
   color: var(--pixel-bad);
-  text-shadow:
-    0 2px 0 var(--pixel-ink),
-    2px 0 0 var(--pixel-ink),
-    -2px 0 0 var(--pixel-ink),
-    0 -2px 0 var(--pixel-ink);
+
+  /* On a plate of ink, so it reads on any ground. */
+  background: var(--pixel-ink);
+  border-radius: var(--radius-sm);
   pointer-events: none;
   opacity: 0;
   transform: translate(-50%, -100%);
@@ -3732,7 +3750,11 @@ button.rs-shopper[aria-checked='true'] {
   pointer-events: none;
 }
 
-/* The dog's face on the answer's top corner, twice its size and half off it, never over a digit. */
+/*
+ * The dog's face on the answer's top corner, twice its size and half off it, never over a digit,
+ * a moment as it sniffs, then trotting off it and gone, so it plainly took the answer away and
+ * never reads as the one it chose; with motion reduced, the stroke through it alone says so.
+ */
 .task-gone-by {
   position: absolute;
   top: calc(-1 * var(--space-3));
@@ -3740,7 +3762,26 @@ button.rs-shopper[aria-checked='true'] {
   width: 32px;
   height: 32px;
   image-rendering: pixelated;
-  opacity: 0.85;
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .task-gone-by {
+    animation: rs-gone-by var(--duration-gone-by) ease-in both;
+  }
+}
+
+@keyframes rs-gone-by {
+  0%,
+  45% {
+    opacity: 0.9;
+    transform: none;
+  }
+
+  100% {
+    opacity: 0;
+    transform: translate(var(--space-6), calc(-1 * var(--space-4)));
+  }
 }
 
 @media (prefers-reduced-motion: no-preference) {

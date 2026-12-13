@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { games } from '../../lib/games';
 import { stageSize } from '../../lib/scene/scene';
-import { seatsAt, clearing, coinSpots, heroAt, slimeAt } from './clearing';
+import { lineAt, clearing, coinSpots, heroAt, slimeAt } from './clearing';
 import { companionsAt, dogs, friendOf as friendIn, widestPet } from './companions';
 import { chapterOf, startJourney, type Journey } from './journey';
 import { copperDog, goldDog, silverDog } from './monsters';
@@ -58,12 +58,11 @@ describe('the companions', () => {
   });
 
   it('stand by the hero, clear of each other, every hero, the coins that land and the flag', () => {
-    const { friend, pets: places } = companionsAt(heroAt);
+    const { friend, heels } = companionsAt(heroAt);
     const dog = box(friend, 18, 16);
-    // A place for every player's pet, each as wide as the widest pet.
-    expect(places).toHaveLength(maxPlayers);
+    // The pet of the player whose turn it is has a place as wide as the widest pet.
     expect(Math.max(...pets.map(petWidth))).toBeLessThanOrEqual(widestPet);
-    const all = [dog, ...places.map((place) => box(place, widestPet, 16))];
+    const all = [dog, box(heels, widestPet, 16)];
     const scene = clearing({}, { front: 'Knight', bench: [] }, { look: 'slime', bush: true });
     const { height } = stageSize(scene);
     all.forEach((one, index) => {
@@ -80,11 +79,10 @@ describe('the companions', () => {
       expect(apart(one, box(slimeAt, 16))).toBe(true);
       // Every hero waiting behind is seen, however many wait.
       for (let count = 1; count < maxPlayers; count++) {
-        for (const seat of seatsAt(count + 1)) expect(apart(one, box(seat, 16))).toBe(true);
+        for (const seat of lineAt(count)) expect(apart(one, box(seat, 16))).toBe(true);
       }
     });
     // The first pet at the heels of the hero whose turn it is, behind them.
-    const heels = places[0] as { x: number; y: number };
     expect(heels.x).toBeLessThan(heroAt.x);
     expect(heels.x + widestPet).toBeGreaterThan(heroAt.x);
   });

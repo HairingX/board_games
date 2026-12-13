@@ -11,7 +11,7 @@ import { voices } from '../../lib/sound/voices';
 import { motionTokens } from '../../ui/motion';
 import { faces, weaponPictures } from './art';
 import { eating, kindling, moments, phaseSeconds, restedAgain, shooting } from './beats';
-import { clearingSheets, handing, heroAt, slimeAt } from './clearing';
+import { clearingSheets, handingSeconds, heroAt, slimeAt } from './clearing';
 import { dogs } from './companions';
 import { giantSlime, goldDog, silverDog, type Foe } from './monsters';
 import { Fight } from './Fight';
@@ -270,7 +270,10 @@ describe('Fight', () => {
     expect(onCoins).toHaveBeenCalledWith([3]);
     const coins = screen.getAllByRole('button', { name: 'Saml mønten op' });
     expect(coins).toHaveLength(3);
-    expect(screen.getByRole('img', { name: 'Milles pung: 0 mønter' })).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: 'Milles pung: 0 mønter' })).toHaveAttribute(
+      'data-grew',
+      'false',
+    );
     fireEvent.click(coins[0] as HTMLElement);
     expect(coins[0]).toBeDisabled();
     expect(coins[0]).toHaveAttribute('data-taken', 'true');
@@ -281,7 +284,11 @@ describe('Fight', () => {
     });
     expect(screen.getByRole('img', { name: 'Milles pung: 0 mønter' })).toBeInTheDocument();
     flown();
-    expect(screen.getByRole('img', { name: 'Milles pung: 1 mønt' })).toBeInTheDocument();
+    // Whose purse grew glows, so it is plain whose it is.
+    expect(screen.getByRole('img', { name: 'Milles pung: 1 mønt' })).toHaveAttribute(
+      'data-grew',
+      'true',
+    );
     expect(played()).toContainEqual([sounds.coin.url, sounds.coin.gain, 0]);
     // A new fight is played again, the arrow going round, as the chapter is from its end.
     expect(
@@ -427,7 +434,7 @@ describe('Fight', () => {
     // As the turn passes, it comes once the next hero has stepped forward.
     expect(
       screen.getByText('Nu er det Milles tur').closest('p')?.style.getPropertyValue('--after'),
-    ).toBe(`${String(handing.back + handing.forth)}s`);
+    ).toBe(`${String(handingSeconds)}s`);
     expect(screen.getByRole('img', { name: '1 plus 1' })).toBeInTheDocument();
     await choose('3');
     expect(hearts('4')).toBeInTheDocument();
@@ -693,7 +700,11 @@ describe('Fight', () => {
     const coin = screen.getAllByRole('button', { name: 'Saml mønten op' })[0];
     fireEvent.click(coin as HTMLElement);
     flown();
-    expect(screen.getByRole('img', { name: 'Milles pung: 1 mønt' })).toBeInTheDocument();
+    // Whose purse grew glows, so it is plain whose it is.
+    expect(screen.getByRole('img', { name: 'Milles pung: 1 mønt' })).toHaveAttribute(
+      'data-grew',
+      'true',
+    );
   });
 
   it('lets the charm turn aside the blow of a monster that reaches the hero in time', async () => {
