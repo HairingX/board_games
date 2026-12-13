@@ -1124,17 +1124,7 @@ function plateProblems(
   players: number,
 ): void {
   const duelZoom = frameAt((stretches[0] as Stretch).scene, start, scale).zoom;
-  const kept = new Set([
-    'flag',
-    'coin',
-    'coinBag',
-    'gooDome',
-    'heart',
-    'bag',
-    'bubble',
-    'counter',
-    'cross',
-  ]);
+  const kept = new Set(['flag', 'coin', 'coinBag', 'gooDome', 'heart', 'bag', 'bubble', 'cross']);
   for (const stretch of stretches) {
     for (const at of moments(stretch)) {
       const purses = at >= (stretch.purses ?? Number.POSITIVE_INFINITY);

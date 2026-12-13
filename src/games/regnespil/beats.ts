@@ -604,7 +604,7 @@ export const attacks = {
         effects: [
           // The wheel turns its notch on the stage as the answer shows (`wards.ts`).
           stickGlint(shown + notch, shieldPieces - left),
-          ...(freed ? [stickFree(shown + moments.second, lengths(moment).front)] : []),
+          ...(freed ? [stickFree(shown + moments.second)] : []),
         ],
       },
       cues: [
@@ -1579,7 +1579,7 @@ export const firings: Readonly<
     return {
       staging: {
         ...beat.staging,
-        hero: { ...beat.staging.hero, sign: { sheet: 'heart', at: helped + firing.glow } },
+        hero: { ...beat.staging.hero, sign: { sheet: 'glad', at: helped + firing.glow } },
         effects: [
           ...(beat.staging.effects ?? []),
           ...gemBurst(gemOf.rescue, helped, firing.glow, gem.x, gem.y),
@@ -1709,7 +1709,7 @@ export function rested(at: number, others: readonly string[] = []): Beat {
           { kind: 'go', at: at + restedAgain.rise, from: { x: -push, y: 0 }, to: { x: 0, y: 0 } },
           cheer,
         ],
-        sign: { sheet: 'heart', at: at + restedAgain.rise },
+        sign: { sheet: 'glad', at: at + restedAgain.rise },
       },
       bench: Object.fromEntries(
         others.map((id) => [
@@ -2017,7 +2017,7 @@ export const phases = {
   /**
    * A shield: sparks of energy fly in from all round the stage and gather in the monster, at
    * its `middle`, it swells as they meet, `grows` pixels and `size` times as `rage` does, and
-   * the shield forms in a flash of light, with a clang and a roar.
+   * the shield forms in a flash of light, with a clang and a roar, the monster set on it.
    */
   shield: (at: number, grows: number, size: number, middle: number): Beat => {
     const formed = at + phasing.gather + phasing.apart * (energyFrom.length - 1);
@@ -2025,7 +2025,8 @@ export const phases = {
       staging: {
         monster: {
           acts: [{ kind: 'swell', at: formed - motionTokens.act.swell.up, reach: grows, size }],
-          sign: { sheet: 'alert', at },
+          // Set on it, never the "!", which means only that a blow is coming.
+          sign: { sheet: 'determined', at },
         },
         effects: [
           ...energyFrom.map((from, index) =>

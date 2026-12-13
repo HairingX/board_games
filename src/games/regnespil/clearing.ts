@@ -8,6 +8,7 @@ import alert from '../../../assets/ninja-adventure/Ui/Emote/emote22.png';
 import sleepy from '../../../assets/ninja-adventure/Ui/Emote/emote28.png';
 import heart from '../../../assets/ninja-adventure/Ui/Emote/emote27.png';
 import star from '../../../assets/ninja-adventure/Ui/Emote/emote29.png';
+import glad from '../../../assets/ninja-adventure/Ui/Emote/emote11.png';
 import bag from './drawn/coin-bag.png';
 import coin from './drawn/coin.png';
 import shield from '../../../assets/ninja-adventure/FX/Magic/Shield/SpriteSheetBlue.png';
@@ -76,7 +77,6 @@ import fireworkBlue from './drawn/firework-blue.png';
 import shade from './drawn/shade.png';
 import turnRingAttack from './drawn/turn-ring-attack.png';
 import twinkle from './drawn/twinkle.png';
-import counter from '../../../assets/ninja-adventure/Ui/Skill Icon/Spell/Counter.png';
 import turnRingDefend from './drawn/turn-ring-defend.png';
 import dustRing from '../../../assets/ninja-adventure/FX/Smoke/SmokeCircular/SpriteSheet.png';
 import wantStick from './drawn/want-stick.png';
@@ -131,6 +131,7 @@ export const clearingSheets = {
   sleepy,
   star,
   heart,
+  glad,
   /**
    * Our own copy of the pack's coin (`Coin2`), a square hole struck through its face, so it reads
    * as a coin and never a plain orange disc or a sweet.
@@ -202,7 +203,6 @@ export const clearingSheets = {
   shade,
   turnRingAttack,
   twinkle,
-  counter,
   turnRingDefend,
   dustRing,
   tinderbox,
@@ -254,6 +254,8 @@ export type Sign =
   | 'sleepy'
   | 'star'
   | 'heart'
+  /** A smile, as the films' gladness: a hero given hearts back, never a heart, which means love. */
+  | 'glad'
   | 'angry'
   | 'question'
   | 'worried'
@@ -1489,8 +1491,11 @@ export const shieldUp = (at: number): Effect => ({
 /** How long a shield or a charm glows about a figure, in seconds, so it is seen. */
 export const glowing = 0.8;
 
-/** How large our pale shield bubble is drawn, in pixels, round what it shields. */
-export const bubbleSize = 36;
+/**
+ * How large our pale shield bubble is drawn, in pixels, round what it shields: round a hero or
+ * the dog, its foot clear above the heads of those waiting in the row.
+ */
+export const bubbleSize = 30;
 
 /**
  * How the pale shield bubble rises against a blow: `before` seconds before the blow meets it,
@@ -1522,30 +1527,13 @@ const shieldBubble = (
   },
 ];
 
-/** How large the guard charm's picture shows over the hero as it turns a blow aside. */
-export const charmSize = 24;
-
 /**
  * Our pale shield bubble round the hero as a charm turns a blow aside, where the blow meets
- * them: at home, or `out` pixels on where they ran; and the charm's own picture, the one on the
- * team's plate, glowing just over their head as the bubble rises, a little towards the monster,
- * clear of the friend dog behind them, so it is plain the charm did it, never taken for the hero's
- * blue shield of "Forsvar".
+ * them: at home, or `out` pixels on where they ran; the bubble alone, as a picture floating over
+ * it read as a mirror, and the charm's icon by the hearts greys as it is used.
  */
-export const charmGlow = (at: number, out = 0): readonly Effect[] => [
-  ...shieldBubble(at, { x: heroAt.x + out, y: heroAt.y }, tile),
-  {
-    sheet: 'counter',
-    width: charmSize,
-    height: charmSize,
-    frames: 1,
-    x: heroAt.x + out + tile - charmSize / 2,
-    y: heroAt.y + tile / 2 - bubbleSize / 2 - charmSize,
-    at: at - shielding.before,
-    lasts: glowing,
-    glow: true,
-  },
-];
+export const charmGlow = (at: number, out = 0): readonly Effect[] =>
+  shieldBubble(at, { x: heroAt.x + out, y: heroAt.y }, tile);
 
 /**
  * A helper crystal firing where it helps, its middle at `x` and `y`, from `at`: its gem glowing
@@ -2519,8 +2507,17 @@ const stuckTwig = (turned: number, at = 0, moving = false): Effect => {
   };
 };
 
-/** The stick flying out of the wheel as it comes free, landing before the silver dog's `front`. */
-export const stickFree = (at: number, front: number = slimeAt.x): Effect => ({
+/**
+ * Where the stick lands as it comes free: on the ground past the wheel, by the silver dog's hind
+ * paws, clear of every head, never on the dog's head like a hat or an antler.
+ */
+export const stickLands = {
+  x: wheelAt.x + wheelLook.width + 24,
+  y: slimeAt.y + tile - twigLook.height,
+} as const;
+
+/** The stick flying out of the wheel as it comes free, high over the dog, to `stickLands`. */
+export const stickFree = (at: number): Effect => ({
   sheet: 'twig',
   width: twigLook.width,
   height: twigLook.height,
@@ -2528,8 +2525,8 @@ export const stickFree = (at: number, front: number = slimeAt.x): Effect => ({
   ...stickOut,
   at,
   arc: {
-    dx: front - stickOut.x - twigLook.width / 2,
-    dy: slimeAt.y + tile - twigLook.height - stickOut.y,
+    dx: stickLands.x - stickOut.x,
+    dy: stickLands.y - stickOut.y,
     height: 30,
     seconds: 0.8,
   },
@@ -2802,7 +2799,8 @@ export function clearing(
   // The place's own things stand back from the actors and are left out under the plates
   // (`clear`); what the ward set there stays as it is.
   const cast = [...castBoxes(foe, party), ...clear];
-  // In a place gone dark, those in the duel shine through it in their own colours.
+  // In a place gone dark, everyone on the stage shines through it in their own colours, the
+  // party waiting and their pets as the one in front, so none is a dark lump in it.
   const lit = setting.light === undefined ? {} : { lit: true };
   const things = setting.things.flatMap((thing) => {
     if (!place.things.includes(thing)) return [thing];
@@ -2824,6 +2822,7 @@ export function clearing(
         facing: 'right' as const,
         doing: 'standing' as const,
         shadow: shadowLook,
+        ...lit,
         ...dancer(staging.bench?.[one.id], places[index] as Place, row?.[index]?.hero, spreads),
       })),
       {
@@ -2869,6 +2868,7 @@ export function clearing(
           return {
             ...petFigure(pet, place, 'right'),
             shadow: shadowLook,
+            ...lit,
             ...doing,
             ...(out ? { appears: out.appears, acts: [...out.acts, ...(doing.acts ?? [])] } : {}),
           };

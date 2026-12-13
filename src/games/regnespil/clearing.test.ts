@@ -11,6 +11,8 @@ import {
   danceBand,
   danceReach,
   victorySpots,
+  stickFree,
+  stickLands,
   coinArc,
   handingSeconds,
   handingStands,
@@ -168,11 +170,12 @@ describe('the clearing', () => {
     expect(nameSign(9)).toEqual({ x: 1 + signToward, y: -signSize.height - 1 - 9 });
     // With no name over their head, their signs stand just over it, towards the monster.
     expect(front(clearing({}, party, { look: 'slime', bush: false }))?.signAt).toEqual(nameSign(0));
-    // In the gold hall gone dark, the hero whose turn it is, the monster and the friend dog
-    // stay in their own colours, so the gold dog is never taken for one of stone.
+    // In the gold hall gone dark, everyone on the stage stays in their own colours: the hero
+    // whose turn it is, the monster, so the gold dog is never taken for one of stone, the friend
+    // dog, and those waiting and the pets, so none is a dark lump.
     const dark = clearing(
       {},
-      { ...party, friend: dogs.copper },
+      { ...party, friend: dogs.copper, pet: 'hamster' },
       {
         look: 'goldDog',
         bush: false,
@@ -185,7 +188,8 @@ describe('the clearing', () => {
     expect(front(dark)?.lit).toBe(true);
     expect(dark.figures.find((figure) => figure.sheet === 'goldDog')?.lit).toBe(true);
     expect(dark.figures.find((figure) => figure.sheet === dogs.copper.sheet)?.lit).toBe(true);
-    expect(dark.figures.find((figure) => figure.sheet === 'Samurai')).not.toHaveProperty('lit');
+    expect(dark.figures.find((figure) => figure.sheet === 'Samurai')?.lit).toBe(true);
+    expect(dark.figures.find((figure) => figure.sheet === 'pet-hamster')?.lit).toBe(true);
     expect(front(clearing({}, party, { look: 'slime', bush: false }))).not.toHaveProperty('lit');
   });
 
@@ -823,6 +827,11 @@ describe('what lands where it happens', () => {
 
   it('stands the mill wheel clear of the hero, the friend dog, the life bar and the row', () => {
     const wheel = { ...wheelAt, width: wheelLook.width, height: wheelLook.height };
+    // Freed, the stick flies high and lands on the ground past the wheel, clear of every head.
+    const flown = stickFree(3);
+    expect(flown.x + (flown.arc?.dx ?? 0)).toBe(stickLands.x);
+    expect(flown.y + (flown.arc?.dy ?? 0) + flown.height).toBe(slimeAt.y + 16);
+    expect(stickLands.x).toBeGreaterThan(wheel.x + wheel.width);
     // In the duel's lane, over the dog's life bar and its ward's pieces under the dog's feet, and
     // over the row of those waiting as they hop, so it never stands among them.
     expect(wheel.y + wheel.height).toBeLessThanOrEqual(slimeAt.y + 16 + lifeBar.below);

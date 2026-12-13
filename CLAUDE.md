@@ -825,7 +825,7 @@ game builds on them, and everything must stay smooth on a phone.
   `motion.ts`), told in pictures too, the hero's face asleep, an arrow, and up with a heart, and
   "Prøv igen" with a heart; those waiting sit down to rest, the friend dog turned to the hero
   lying; tried again, the hero gets up where they lay, sitting up first (the `getUp` and `sit`
-  acts), with a heart over them, every heart rising over them as by the campfire, those waiting
+  acts), glad (a smile, never a heart, which means love), every heart rising over them as by the campfire, those waiting
   getting up too, and all cheer (`rested` in `beats.ts`); only then does the turn pass. A hero
   knocked over sits up a moment before walking home, so getting up is seen. Every
   outcome's button has its pixel sign, the arrow to go on. The players take turns (`src/lib/turns.ts`); whose turn it is shows as a
@@ -1098,7 +1098,8 @@ game builds on them, and everything must stay smooth on a phone.
   (`toWheel`), to the wheel's upper left side, and heave at
   it with their weapon (`atWheel`, the place's rocks left out there, `heaveBox`), and it
   turns a quarter round as the stroke meets it, the stick working out, until it is out and the wheel turns freely; the
-  stick flies free; the gold hall's floor is dark cobbles
+  stick flies free, high over the dog, landing on the ground past the wheel by its hind paws,
+  clear of every head, never on the dog's head like a hat (`stickLands`); the gold hall's floor is dark cobbles
   so the gold dog stands out on it. The meadow's poppies, heart-shaped where hearts mean lives,
   are daisies.
 - While a sum to attack is thought over, the monster walks slowly up to the hero, its life
@@ -1129,7 +1130,8 @@ game builds on them, and everything must stay smooth on a phone.
   `swellShift`; for that moment only the pixel art is drawn at sizes between whole pixels); as
   the shield comes, sparks of energy, twice their size and shining, fly in from around the
   stage and gather on it (`energy`), and the shield forms with a sparkle over its top, never a
-  ring of light over the monster's face, a clang and a roar, hidden until it has. A saved fight keeps
+  ring of light over the monster's face, a clang and a roar, hidden until it has, the monster
+  set on it (a determined balloon, never the "!", which only ever means a blow is coming). A saved fight keeps
   the monster it is against (`foe`), and one against another monster
   is begun afresh.
 - Monsters and bosses are generated, as the owner decided (section 5.7 of
@@ -1368,8 +1370,9 @@ game builds on them, and everything must stay smooth on a phone.
     pack's read as a padlock), the guard charm (the first blow in each fight that would cost hearts
     glances off a pale blue shield bubble of glass round the hero, never gold, which means coins, where the blow meets them, the hero
     never knocked over by a blow it takes (`blowLands`, `attacks.glanced` in `beats.ts`), our
-    own `drawn/bubble.png`, as a block, never a burst, up only a moment as the blow meets it
-    (`shielding`); for an answer far off the hero swings where they stand and the monster
+    own `drawn/bubble.png`, as a block, never a burst, the bubble alone, its foot clear over the
+    heads of those waiting (`bubbleSize`), no picture floating over it, which read as a mirror,
+    up only a moment as the blow meets it (`shielding`); for an answer far off the hero swings where they stand and the monster
     charges across at them, so the blow is seen coming, and bounces back off the bubble's edge
     (the `rebound` act) with a bump, only surprised (a "?"), never dizzy and with no star on it,
     as nothing hurt it, the hero glad, so it is seen protected, not attacked; its icon by the hearts lighting up as it greys once used; its picture the
@@ -1420,7 +1423,8 @@ game builds on them, and everything must stay smooth on a phone.
     `beats.ts`): the gem glows small just over where it helps and breaks in a sparkle, the
     red and the yellow over the hero they help, over the back of their head where they ran out
     to the monster, never over the monster, whose prize it would seem; never
-    hiding the moment it explains, which is the main act (hearts rising, the power stroke, the
+    hiding the moment it explains, which is the main act (hearts rising, the hero glad with a
+    smile, never a heart balloon, the power stroke, the
     dog running out in front of the hero with a bark, the blow bouncing off the pale bubble
     round it with a clang, with no heart, as a heart there had no owner, a piece
     of the ward knocked off as it forms), and the gem glows and fades in the HUD. The gems
@@ -1657,8 +1661,9 @@ game builds on them, and everything must stay smooth on a phone.
     a glint as it lands, the hall growing lighter from the next sum (counted where a shield's
     pieces are, in gloom); no light comes from the hero's hand; with the last the dog barks and
     leaps for joy, a heart over it, and the fight waits a moment more before the next sum (`fightPause.freed`), as after
-    any ward's last piece, so no blow is warned of in the middle of the joy. While the hall is dark the hero whose turn it is, the gold dog and the friend dog keep their own colours (`lit` on a
-    figure), so they are never lost in it. Its end's film
+    any ward's last piece, so no blow is warned of in the middle of the joy. While the hall is dark everyone on the stage keeps their own colours (`lit` on a
+    figure): the hero whose turn it is, the gold dog, the friend dog, and those waiting and
+    their pets, as a hamster in the dark read as a brown lump, so none is lost in it. Its end's film
     (`goldEpilogue`), framed on two lanterns whole, the dog and the heroes, the third left out
     of its films: every lantern burns, the dog hops with hearts just over its own head,
     never beside it over a lantern, and barks at a dark doorway

@@ -46,7 +46,6 @@ import {
   foeAt,
   foeMiddle,
   heldWeapons,
-  charmSize,
   crossing,
   heroAt,
   reach,
@@ -58,6 +57,7 @@ import {
   domeWorn,
   shielding,
   bubbleSize,
+  waitingRow,
   flicking,
   atWheel,
   toWheel,
@@ -70,7 +70,6 @@ import { copperDog, giantSlime, slime } from './monsters';
 import { motionTokens } from '../../ui/motion';
 import { sounds } from './sounds';
 import { crystals } from './crystals';
-import { dogs } from './companions';
 
 const moment: Moment = { at: 10, walked: 0, others: [], lost: false, middle: 108 };
 
@@ -318,6 +317,8 @@ describe('the fight’s beats', () => {
     const shield = phases.shield(moment.at, 0, 1.4, 120);
     expect(shield.staging.effects?.filter((effect) => effect.sheet === 'twinkle')).toHaveLength(6);
     expect(shield.cues).toContainEqual(expect.objectContaining({ sound: 'powerUp' }));
+    // Set on it, never the "!", which means only that a blow is coming.
+    expect(shield.staging.monster?.sign?.sheet).toBe('determined');
     // Each beginning ends before the next sum, after its last moment.
     for (const [which, beat] of [
       ['rage', rage],
@@ -719,21 +720,10 @@ describe('the fight’s beats', () => {
       expect(bubble).toMatchObject({ frames: 1 });
       expect(bubble?.size).toBeUndefined();
       expect(bubble?.at).toBe(moment.at + after - shielding.before);
-      // The charm's own picture glows over it as long as it does, so it is never taken for the
-      // hero's blue shield of "Forsvar".
-      expect(beat.staging.effects?.at(-1)).toMatchObject({
-        sheet: 'counter',
-        at: bubble?.at,
-        lasts: bubble?.lasts,
-        glow: true,
-      });
-      expect((beat.staging.effects?.at(-1)?.y ?? 0) + charmSize).toBeLessThanOrEqual(
-        bubble?.y ?? 0,
-      );
-      // Clear of the friend dog standing behind the hero, never over its face.
-      expect(beat.staging.effects?.at(-1)?.x).toBeGreaterThanOrEqual(
-        friendAt.x + dogs.copper.big.width,
-      );
+      // The bubble alone, no picture floating over it, which read as a mirror; and clear above
+      // the heads of those waiting in the row.
+      expect(beat.staging.effects?.some((effect) => effect.sheet === 'counter')).toBe(false);
+      expect((bubble?.y ?? 0) + bubbleSize).toBeLessThanOrEqual(waitingRow.y);
       expect(beat.cues).toContainEqual({ sound: 'clang', after });
       expect(beat.staging.hero?.acts?.some((act) => act.kind === 'knocked')).toBe(false);
     }
@@ -795,9 +785,10 @@ describe('the fight’s beats', () => {
         expect(played.cues.length).toBeGreaterThan(0);
       }
     }
-    // The red one's hearts rise over the hero; the green one's dog runs out with a bark, there
-    // as the blow comes, and back to its place a moment after.
-    expect(firings.rescue(plain, 10, reveal, 108).staging.hero?.sign?.sheet).toBe('heart');
+    // The red one's hearts rise over the hero, glad, never a heart balloon, which reads as love;
+    // the green one's dog runs out with a bark, there as the blow comes, and back to its place a
+    // moment after.
+    expect(firings.rescue(plain, 10, reveal, 108).staging.hero?.sign?.sheet).toBe('glad');
     const guarded = firings.guard(plain, 10, reveal, 108);
     const legs = guarded.staging.companions?.friend?.acts ?? [];
     // Out across its own ground behind the hero, its feet over their head, then down in front of
@@ -883,6 +874,8 @@ describe('the fight’s beats', () => {
     const together = aftermath({ ...startFight(2), health: 0, outcome: 'lost' }, 5, ['bo'], 108);
     expect(together.bench?.bo?.acts).toEqual([{ kind: 'sit', at: Number.NEGATIVE_INFINITY }]);
     const up = rested(9, ['bo']);
+    // Up again glad, never with a heart balloon, which reads as love.
+    expect(up.staging.hero?.sign?.sheet).toBe('glad');
     expect(up.staging.bench?.bo?.acts?.map((act) => act.kind)).toEqual(['sit', 'step']);
     expect(up.staging.hero?.acts?.[0]).toMatchObject({ kind: 'getUp', at: 9 });
   });
