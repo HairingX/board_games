@@ -1,5 +1,6 @@
 import { useId, useState } from 'react';
 import { useMessages } from '../i18n/I18n';
+import { Icon } from '../ui/Icon';
 import { common } from '../ui/text';
 import { isBirthday } from './age';
 import { profileColors, type Picture, type ProfileValues, type Role } from './family';
@@ -14,8 +15,9 @@ interface Props {
   onSave: (values: ProfileValues) => void;
   onCancel?: () => void;
   /**
-   * Whether the buttons stay at the foot of the screen while the form scrolls under them, as on
-   * the first screen, where the first grown-up is made under the start screen's hand of cards.
+   * Whether "Gem" stays at the foot of the screen, across its width, while the form scrolls under
+   * it, as every setup's start, on the first screen, where the first grown-up is made under the
+   * start screen's hand of cards and nothing can be cancelled.
    */
   pinned?: boolean;
 }
@@ -115,16 +117,25 @@ export function ProfileForm({ start, chooseRole, onSave, onCancel, pinned = fals
         {t.bornNote}
       </p>
 
-      <div className={pinned ? 'family-actions play-start' : 'family-actions'}>
-        {onCancel && (
-          <button type="button" className="btn btn-ghost" onClick={onCancel}>
-            {cancel}
+      {pinned ? (
+        <div className="play-actions play-start">
+          <button type="submit" className="btn btn-primary btn-block" disabled={trimmed === ''}>
+            <Icon name="check" />
+            {t.save}
           </button>
-        )}
-        <button type="submit" className="btn btn-primary" disabled={trimmed === ''}>
-          {t.save}
-        </button>
-      </div>
+        </div>
+      ) : (
+        <div className="family-actions">
+          {onCancel && (
+            <button type="button" className="btn btn-ghost" onClick={onCancel}>
+              {cancel}
+            </button>
+          )}
+          <button type="submit" className="btn btn-primary" disabled={trimmed === ''}>
+            {t.save}
+          </button>
+        </div>
+      )}
     </form>
   );
 }

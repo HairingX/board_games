@@ -269,6 +269,9 @@
     100dvh - var(--safe-top) - var(--safe-bottom) - var(--space-3) - var(--space-6)
   );
 
+  /* How far what scrolls under a setup's pinned start fades into it while more lies below. */
+  --more-fade: var(--space-7);
+
   /* The room the page keeps at its foot for the note of a new version (UpdateToast.css). */
   --update-room: calc(var(--touch) + var(--space-8));
 
@@ -644,6 +647,38 @@ a {
   padding: var(--space-3) 0 calc(var(--safe-bottom) + var(--space-3));
   background: var(--bg);
   box-shadow: 0 -1px 0 var(--surface-border);
+}
+
+/*
+ * While more of the page lies below, what scrolls under the start fades into it, so a row or a
+ * colour cut at its edge never looks cut off; it is gone at the page's end, and where nothing
+ * scrolls. A browser that cannot follow the page's scroll shows the plain edge.
+ */
+@supports (animation-timeline: scroll()) {
+  .play-start::before {
+    position: absolute;
+    right: 0;
+    bottom: 100%;
+    left: 0;
+    height: var(--more-fade);
+    pointer-events: none;
+    content: '';
+    background: linear-gradient(to bottom, transparent, var(--bg));
+    opacity: 0;
+    animation: more-below linear both;
+    animation-range: calc(100% - var(--more-fade)) 100%;
+    animation-timeline: scroll(root block);
+  }
+}
+
+@keyframes more-below {
+  from {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 0;
+  }
 }
 
 .btn-ghost {

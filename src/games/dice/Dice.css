@@ -57,7 +57,8 @@
   list-style: none;
   scroll-snap-type: x mandatory;
   scrollbar-width: none;
-  mask-image: linear-gradient(to right, #000 calc(100% - 24px), transparent);
+  /* Its fade, `chipsFade` in layout.ts, set on the row where the chosen chip is brought in. */
+  mask-image: linear-gradient(to right, #000 calc(100% - var(--chips-fade)), transparent);
 }
 
 .dice-set-chips li {

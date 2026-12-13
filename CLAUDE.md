@@ -308,9 +308,10 @@ game builds on them, and everything must stay smooth on a phone.
   once, without looking first, stays on the cup passed on, as the owner chose to keep it. While looking, the holder can cover the dice again ("Skjul") before laying
   the phone down; opened again, a shaken cup stands closed with "Kig" on the table. On a low
   table, under 361 px, the cup steps aside and the dice lie centred across it under "Skjul",
-  never under it, their name under them, at their size where it allows (96 px on a 360 × 780
-  phone installed); only a table too low for them to keep 72 px there, under 188 px, has them
-  beside "Skjul".
+  never under it, their name under them on a line no taller than it needs, at their size where
+  it allows (96 px on a 360 × 780 phone installed, 92 px with ten players in a 393 × 852 phone's
+  browser); only a table too low for them to keep 80 px there, under 188 px, has them beside
+  "Skjul".
 - Lifted: the dice large on the baize, named, "Rystet af …", and, where a Meyer costs two, a
   quiet "Der blev sagt Meyer" check on the table (folded into a square in its corner only on a
   table under 270 px high, too low for the dice beside it, so the dice keep their size, the
@@ -502,7 +503,8 @@ game builds on them, and everything must stay smooth on a phone.
   from 360 px wide, installed and in the browser (`cards` in `fit.ts`, the card's rooms as the
   phones' safe areas and bars leave them), and the whole car's card on 375 × 667 and 375 × 812
   installed too (`kept`), where it once scrolled under its faces to mark, which close up on a
-  play area under 665 px round their faces, which keep their 44 px there, each name on two lines
+  play area under 665 px round their faces, each face as large as its tile leaves it with a
+  little room round it, up to 44 px, never touching the tile's edge, each name on two lines
   as in the strip,
   with the bundled fonts' advance widths
   (`widths.json`, made once from the font files; `fit.ts`, whose measures of the card are taken
@@ -1735,8 +1737,9 @@ game builds on them, and everything must stay smooth on a phone.
   every phone the app is made for; a larger family scrolls, as a list does. The family is saved
   on the phone (`src/family/family.ts`, under the key `familie`). The first time, the first
   grown-up is made there, without being asked for a code: a form (name, colour, picture,
-  birthday) that scrolls under the hand, its "Gem" kept at the foot of the screen
-  (`play-start`, `pinned` on `ProfileForm`).
+  birthday) that scrolls under the hand, its six colours in one row, its "Gem" kept at the foot
+  of the screen across its width, as every setup's start (`play-start`, `pinned` on
+  `ProfileForm`).
 - The app remembers who is playing and where (`src/family/remembered.ts`, saved under `sted`).
   A reload or an update stays on the screen it was on; opened from its start address, the app
   shows the start screen, and "Fortsæt" goes back. The owner decided this: being asked again
@@ -1769,7 +1772,8 @@ game builds on them, and everything must stay smooth on a phone.
 - A family of more than four (`crowded` in `src/family/family.ts`) is shown three to a row of
   smaller tiles on "Hvem spiller?" and "Hvem er med?", a long name on two lines rather than
   cut; seven or more four to a row, so up to twelve lie in three rows and fit under the start
-  screen's hand of cards.
+  screen's hand of cards, each name kept a little from its tile's sides, breaking rather than
+  touching them.
 - Before a game, "Hvem er med?" (`src/family/ChoosePlayers.tsx`) chooses its players from the
   family, without codes, within the game's `players.min` and `players.max`; someone new can be
   added there, but a child can add only children, so no one gets a grown-up's profile that way.
@@ -1782,7 +1786,10 @@ game builds on them, and everything must stay smooth on a phone.
   "Start et nyt spil"; `going` in `src/lib/games.tsx`), as the owner found it unclear whether
   a new group went on with the game or began another. That button, as every setup's start,
   stays at the foot of the screen while the list above it scrolls (`play-start`), so a large
-  family never has to look for it.
+  family never has to look for it. While more lies below, what scrolls under every such start
+  fades into it over `--more-fade`, so a row or a colour cut at its edge reads as going on,
+  never as cut off; tied to the page's scroll in CSS, it is gone at the page's end, and a
+  browser that cannot follow the scroll shows the plain edge.
 - Guests, as the owner asked, for friends who play now and then without a profile on the
   phone: where a game takes them (`guests` in `src/lib/games.tsx`, Meyer so far; never where
   progress belongs to a profile, as Regnespil's levels and coins), "Hvem er med?" has a folded

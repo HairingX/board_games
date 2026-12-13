@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import {
+  chipsFrom,
   labelRow,
   labelSize,
   laneHeight,
@@ -177,5 +178,26 @@ describe('the advantage pills', () => {
     expect(2 * one.die + one.gap).toBeLessThanOrEqual(width - 28);
     // The dice, the words under them, the pills' row and the space above it.
     expect(one.die + labelRow(one.die) + 12 + touch).toBeLessThanOrEqual(height - 16);
+  });
+});
+
+describe('the row of sets’ chips', () => {
+  // Chips of 100, 90, 120 and 80 px, 8 px apart, in a row of 200 px before its fade.
+  const chips = [
+    { start: 0, end: 100 },
+    { start: 108, end: 198 },
+    { start: 206, end: 326 },
+    { start: 334, end: 414 },
+  ];
+
+  it('begins with a whole chip, the chosen one whole before the fade', () => {
+    // The chosen chip was centred, and the one before it cut at the left edge ("20").
+    expect(chipsFrom(chips, 2, 200)).toBe(206);
+    expect(chipsFrom(chips, 1, 200)).toBe(0);
+    expect(chipsFrom(chips, 3, 200)).toBe(334);
+  });
+
+  it('begins at the chosen chip where it is wider than the room', () => {
+    expect(chipsFrom(chips, 2, 100)).toBe(206);
   });
 });
