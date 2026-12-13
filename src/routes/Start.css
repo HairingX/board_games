@@ -98,16 +98,21 @@ body:has(.update-toast-room) .start[data-going='true'] {
 
 /*
  * The first time, the welcome form under the hand: the hand, the words over the form, its name
- * and its colours fill the screen over the pinned "Gem", the hand taking what they leave, so the
- * colours' upper half always stands clear over the fade, plainly more of the form to come, and
- * the fade never cuts through the name's field or a label, whatever the phone's height.
+ * and its colours fill the screen over the pinned "Gem" and its fade, the hand taking what they
+ * leave, so the colours stand whole a step over the fade, never faded, whatever the phone's
+ * height. The picture's heading lies a fade and a step under them, so on the first screen the
+ * fade falls on the room between and the heading lies wholly behind "Gem", never cut.
  */
 .profile-fold:has(.start-fan) {
   display: flex;
   flex-direction: column;
   min-height: calc(
-    var(--play-height) - 2 * var(--space-3) - var(--touch-lg) - var(--more-fade) + var(--touch) / 2
+    var(--play-height) - 2 * var(--space-3) - var(--touch-lg) - var(--more-fade) - var(--space-2)
   );
+}
+
+.profile-fold:has(.start-fan) + .picture-picker {
+  margin-top: calc(var(--more-fade) + var(--space-2));
 }
 
 /* Its spaces a step closer than on the other start screens, so a low phone keeps a fair hand. */

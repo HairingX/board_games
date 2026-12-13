@@ -135,11 +135,17 @@
   grid-area: 1 / 1;
 }
 
+/*
+ * The heart drawn across its whole box, as the icon's heart fills only three quarters of it, so
+ * the count sits inside the heart, never over its edge.
+ */
 .meyer-count .icon {
   width: 20px;
   height: 18px;
   fill: currentColor;
   stroke: var(--bg);
+  stroke-width: 1.5;
+  scale: 1.3;
 }
 
 /* A step over the least size, in the page's own colour, which keeps 4.5 : 1 on the heart. */
@@ -331,33 +337,33 @@
   }
 
   /*
-   * "Skjul" keeps its corner, and the dice lie centred across the table in the room under it,
-   * their name under them (its line and the gap over it, 38 px, and a space over the table's
-   * frame, 16 px, kept as a margin, so the name's figures stand clear of the frame), at their
-   * size where the table allows (a 264 px table on a 360 × 780 phone installed, and 85 px on the
-   * 199 px table of a 393 × 852 phone's browser with ten players), a little smaller only on a
-   * lower one.
+   * "Skjul" keeps its corner, and the dice lie centred across the table in the room a step under
+   * it, so no die is tucked under it, their name under them (its line and the gap over it, 38 px,
+   * and a space over the table's frame, 20 px, kept as a margin, so the name's letters, a "y"'s
+   * tail too, stand clear of the frame), at their size where the table allows (a 264 px table on
+   * a 360 × 780 phone installed), a little smaller only on a lower one.
    */
   .meyer-stage[data-mode='looking'] .meyer-roll {
     --die-size: min(
       96px,
       calc((100cqw - 64px) / 2),
-      calc(100cqh - var(--space-4) - var(--touch) - 38px - var(--space-4))
+      calc(100cqh - var(--space-4) - var(--touch) - var(--space-2) - 38px - var(--space-5))
     );
 
-    margin-top: calc(var(--space-4) + var(--touch));
-    margin-bottom: var(--space-4);
+    margin-top: calc(var(--space-4) + var(--touch) + var(--space-2));
+    margin-bottom: var(--space-5);
     translate: none;
   }
 }
 
 /*
- * Only a table too low for that, where they would be under about 80 px (375 × 667 installed, or
- * a browser's bars on a 375 px phone), has them beside "Skjul": centred, with their name, in the
- * room left of it (its 90 px and the space to the table's edge, `--peek-room`), as far from the
- * frame as from it, at 89 px there; and "Skjul" beside them, at the height of their middle.
+ * Only a table too low for that, where they would be under 80 px (375 × 667 installed, a
+ * browser's bars on a 375 px phone, and the 199 px table of ten players in an S24's or an iPhone
+ * 15's browser), has them beside "Skjul": centred, with their name, in the room left of it (its
+ * 90 px and the space to the table's edge, `--peek-room`), as far from the frame as from it, at
+ * 89 px on 375 × 667; and "Skjul" beside them, at the height of their middle.
  */
-@container (max-height: 187px) {
+@container (max-height: 205px) {
   .meyer-stage[data-mode='looking'] .meyer-roll {
     --peek-room: 98px;
     --die-size: min(
@@ -514,7 +520,7 @@
  * the gap over it above the table's, both while they are seen ("Skjul") and while the cup covers
  * them ("Kig"), so it never moves under the finger.
  */
-@container (max-height: 187px) {
+@container (max-height: 205px) {
   .meyer-stage .meyer-peek {
     top: calc(50% - 19px);
     translate: 0 -50%;

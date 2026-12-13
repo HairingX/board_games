@@ -27,6 +27,32 @@
   color: var(--text-muted);
 }
 
+/*
+ * A heading never shows cut by the start pinned at the foot of a setup: it stays out of sight
+ * while any of it lies in the start's fade or under it, and comes in as it rises whole over the
+ * fade, so the fade falls only on rows and cards, which read as going on. A browser that cannot
+ * follow the scroll shows it as it lies.
+ */
+@supports (animation-timeline: view()) {
+  .setup-section {
+    animation: heading-whole linear both;
+    animation-range: entry 100% entry calc(100% + var(--space-2));
+    animation-timeline: view(
+      block 0px calc(2 * var(--space-3) + var(--touch-lg) + var(--safe-bottom) + var(--more-fade))
+    );
+  }
+}
+
+@keyframes heading-whole {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
 /* How many each gets: an icon, the words and the total, and the stepper. */
 .setup-count {
   display: flex;
@@ -160,12 +186,24 @@
   justify-content: center;
 }
 
+/*
+ * The turn card reaches a little into the strip's padding round its seat, so its inner frame lies
+ * 2 px in from the seat's edge: the face, the badge and the marks clear of it.
+ */
+.turn-play-strip .turn-card {
+  inset: calc(var(--turn-card-out) * -1);
+}
+
+.turn-play-strip {
+  --turn-card-out: 2px;
+}
+
 /* The turn card points down at the card on the table. */
 .turn-play-strip .turn-card::before {
   content: '';
   position: absolute;
   left: 50%;
-  bottom: -12px;
+  bottom: calc(-12px + var(--turn-card-out));
   width: 14px;
   height: 8px;
   margin-left: -7px;
@@ -190,6 +228,19 @@
 /* Five or six players: the marks closer together, so they stay as large as can be. */
 .turn-play[data-many='true'] .turn-play-strip .marks {
   --mark-gap: 1px;
+}
+
+/*
+ * Five or six: the marks a little higher off the seat's foot, so the stars stay inside the turn
+ * card's inner frame: 5 + 28 + 2 × 14 + 14 + 5 in the seat's 80 px.
+ */
+.turn-play[data-many='true'] .turn-play-strip .turn-seat {
+  padding: 5px 2px;
+}
+
+.turn-play[data-many='true'] .turn-play-strip .marks,
+.turn-play[data-many='true'] .turn-play-strip .marks-count {
+  height: 14px;
 }
 
 /* ---------- The card on the table ---------- */
@@ -291,8 +342,8 @@
 
   /*
    * Five or six: a little more room for the strip, as each seat stacks face, name and marks:
-   * 5 + 22 + 2 × 13 + 15 in its 76 px, less its frame of 3 and its border, the face clear of
-   * the turn card's inner frame.
+   * 5 + 22 + 2 × 13 + 11 + 4 in its 76 px, less its frame of 3 and its border, the face and the
+   * marks clear of the turn card's inner frame.
    */
   .turn-play[data-many='true'] {
     grid-template-rows: auto 76px minmax(0, 1fr) 84px;
@@ -303,12 +354,12 @@
   }
 
   .turn-play[data-many='true'] .turn-play-strip .turn-seat {
-    padding: 5px 2px 0;
+    padding: 5px 2px 4px;
   }
 
   .turn-play[data-many='true'] .turn-play-strip .marks,
   .turn-play[data-many='true'] .turn-play-strip .marks-count {
-    height: 15px;
+    height: 11px;
   }
 
   .turn-play[data-many='true'] .turn-play-strip .marks[data-rows='2'] {
@@ -408,6 +459,6 @@
   }
 
   .turn-play-strip .turn-card::before {
-    bottom: -9px;
+    bottom: calc(-9px + var(--turn-card-out));
   }
 }
