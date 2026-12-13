@@ -205,7 +205,10 @@ game builds on them, and everything must stay smooth on a phone.
   see-through, the number always on a solid plate), a kind (d2 to d20 and d100, thrown as two
   ten-sided dice), how many, a plus or minus, and how it counts: the sum, the best or lowest
   few, or no sum (two d6 then read as Meyer reads them). One d20 may offer advantage and
-  disadvantage, two pills at the table; until one is lit, the second d20's place waits, empty. A natural highest is marked on any group keeping one
+  disadvantage, two pills at the table; until one is lit, the second d20's place waits, empty.
+  One group's two d20s lie side by side, centred with the pills in a row under them; in a lane
+  the pills lie one above the other beside the dice, each with a finger's room where the tray
+  lets the lane grow for them, else sharing the dice's (a low tray in a browser). A natural highest is marked on any group keeping one
   die, a natural lowest only on a d20, with a star and a word, never colour alone. A
   two-sided die is the app's brass coin (Krone/Plat), or a disc with Ja/Nej, 0/1 or 1/2.
 - A set (Meyer, Yatzy with three rolls a round, Ludo, a D&D attack, and the player's own) is
@@ -215,7 +218,10 @@ game builds on them, and everything must stay smooth on a phone.
   (`layout.ts`: one die size per set and phone, worked out from the tray's room, never in play;
   one group grows with a tall tray, up to a third larger, so a big phone's table is not half
   empty; lanes too many for a very low tray keep the rows the width holds and the tray scrolls,
-  a safety net only). Every die, lane head and "Slå" reaches `--touch` to the finger. A lane
+  a safety net only). Every die, lane head and "Slå" reaches `--touch` to the finger: a compact
+  lane keeps half a finger's room above and below its head, and a small die reaches below
+  itself, where a finger lands (`laneHeight`; the roll steps down to 64 px on a low play area
+  to make room for it). A lane
   under 320 px wide marks a natural in its head by the star alone, so the group's name stays
   whole.
   Each die wears its group's icon on its shoulder. Under the tray, one group's sum or word, or

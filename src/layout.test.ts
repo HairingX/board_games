@@ -1,4 +1,5 @@
-import { readFileSync, readdirSync } from 'node:fs';
+import { mkdtempSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
@@ -83,5 +84,137 @@ describe('the words that once were cut', () => {
 
   it('say all that a folded setting has set', () => {
     expect(rule('src/ui/Fold.css', '.fold-text small')).not.toContain('nowrap');
+  });
+});
+
+/** The app's tokens in pixels, by name, from app.css. */
+const tokens = new Map(
+  [...readFileSync('src/app.css', 'utf8').matchAll(/(--[\w-]+): (-?\d+)px;/g)].map(
+    ([, name, value]) => [name as string, Number(value)] as const,
+  ),
+);
+
+/**
+ * A length in a style sheet, in pixels: px, the app's tokens in px, and sums of them with
+ * `calc`, read as a browser reads them (+ and - before * and /, brackets first).
+ */
+function pixels(value: string): number {
+  const parts = value
+    .replace(/calc\(/g, '(')
+    .match(/var\(--[\w-]+\)|-?\d+(?:\.\d+)?(?:px)?|[()+\-*/]|\S+/g) as string[];
+  let at = 0;
+  const next = () => parts[at++] as string;
+  const term = (): number => {
+    const part = next();
+    if (part === '(') {
+      const inner = sum();
+      next();
+      return inner;
+    }
+    const token = /^var\((--[\w-]+)\)$/.exec(part);
+    if (token) {
+      const found = tokens.get(token[1] as string);
+      if (found === undefined) throw new Error(`no token ${part}`);
+      return found;
+    }
+    if (!/^-?\d+(\.\d+)?(px)?$/.test(part)) throw new Error(`cannot measure ${part}`);
+    return parseFloat(part);
+  };
+  const product = (): number => {
+    let found = term();
+    while (parts[at] === '*' || parts[at] === '/') {
+      found = next() === '*' ? found * term() : found / term();
+    }
+    return found;
+  };
+  const sum = (): number => {
+    let found = product();
+    while (parts[at] === '+' || parts[at] === '-') {
+      found = next() === '+' ? found + product() : found - product();
+    }
+    return found;
+  };
+  const found = sum();
+  if (at < parts.length) throw new Error(`cannot measure ${value}`);
+  return found;
+}
+
+/** One declaration among a rule's, or null. */
+function declared(rules: string, property: string): string | null {
+  const found = new RegExp(`(?:^|\\s)${property}: ([^;]+);`).exec(rules);
+  return found ? (found[1] as string) : null;
+}
+
+/**
+ * How high a pill reaches to the finger: its own height, or its ::after's, which is placed on
+ * the pill's padding box, inside its border, by its height or by its inset above and below.
+ */
+function reach(file: string, pill: readonly string[], after: string): number {
+  const own = pill.map((selector) => rule(file, selector)).join('\n');
+  const height = pixels(declared(own, 'height') ?? (declared(own, 'min-height') as string));
+  const border = pixels(/border: (\d+px) solid/.exec(own)?.[1] ?? '0px');
+  const extension = rule(file, after);
+  const tall = declared(extension, 'height');
+  if (tall !== null) return Math.max(height, pixels(tall));
+  // The inset's first value, above and below: up to the first space outside brackets.
+  const inset = declared(extension, 'inset') as string;
+  let depth = 0;
+  let end = 0;
+  while (end < inset.length && (inset.charAt(end) !== ' ' || depth > 0)) {
+    depth += inset.charAt(end) === '(' ? 1 : inset.charAt(end) === ')' ? -1 : 0;
+    end += 1;
+  }
+  return height - 2 * border - 2 * pixels(inset.slice(0, end));
+}
+
+describe('what is tapped in the game’s header', () => {
+  const after = '.game-header-change::after,\n.game-header-update::after';
+
+  it('reaches the finger’s room, its border taking nothing off', () => {
+    const header = 'src/ui/GameHeader.css';
+    const touch = pixels('var(--touch)');
+    expect(reach(header, ['.game-header-players', '.game-header-change'], after)).toBe(touch);
+    expect(reach(header, ['.game-header-update'], after)).toBe(touch);
+  });
+
+  it('is measured as a browser lays it out, inside the pill’s border', () => {
+    // As it was: the extension placed by its inset on a 34 px pill's padding box, 32 px inside
+    // its 1 px border, reached 42 px, not 44.
+    const folder = mkdtempSync(join(tmpdir(), 'header-'));
+    const file = join(folder, 'was.css');
+    writeFileSync(
+      file,
+      [
+        '.game-header-update {\n  height: var(--header-pill);\n  border: 1px solid red;\n}',
+        `${after} {\n  inset: calc((var(--header-pill) - var(--touch)) / 2) 0;\n}`,
+      ].join('\n'),
+    );
+    expect(reach(file, ['.game-header-update'], after)).toBe(42);
+    expect(pixels('2 * (3 + 4) - 10 / 2')).toBe(9);
+    expect(() => pixels('1em')).toThrow('cannot measure 1em');
+    expect(() => pixels('var(--nothing)')).toThrow('no token');
+  });
+});
+
+describe('the dice table', () => {
+  const dice = 'src/games/dice/Dice.css';
+
+  it('centres one group’s dice with their advantage pills, as wide as they are together', () => {
+    // A lane is an inline-size container for its narrow head, which made one group's lane, sized
+    // by its contents, as wide as nothing, its dice starting at the tray's middle.
+    expect(rule(dice, ".dice-lane[data-single='true']")).toContain('container-type: normal');
+    expect(rule(dice, ".dice-tray[data-single='true'] .dice-tray-in")).toContain(
+      'align-items: center',
+    );
+  });
+
+  it('gives a lane’s "Slå" the finger’s room, its border taking nothing off', () => {
+    expect(reach(dice, ['.dice-lane-roll'], '.dice-lane-roll::after')).toBe(pixels('var(--touch)'));
+  });
+
+  it('lets a small die reach to the finger below itself, never into the head above it', () => {
+    expect(rule(dice, '.dice-die::after')).toContain(
+      'inset: 0 min(0px, (var(--d) - var(--touch)) / 2) min(0px, var(--d) - var(--touch))',
+    );
   });
 });

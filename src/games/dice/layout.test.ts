@@ -1,5 +1,6 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { labelSize, laneHeight, layout, slotsOf, smallest } from './layout';
+import { labelRow, labelSize, laneHeight, layout, slotsOf, smallest, touch } from './layout';
 import { group } from './table';
 
 /** The tray on a tall phone, and on a short one. */
@@ -75,8 +76,10 @@ describe('the dice layout', () => {
     const tight = layout(four, 300, 230);
     expect(tight).toMatchObject({ die: smallest, compact: true, scrolls: true });
     expect(tight.perRow).toEqual([2, 5, 5, 5]);
+    // Four lanes, each head and die with a finger's room, fit the low trays of the phones it is
+    // made for: 333 px inside in Safari on an iPhone 15, the lowest.
     for (const width of [312, 336]) {
-      const fits = layout(four, width, 330);
+      const fits = layout(four, width, 333);
       expect(fits.scrolls, String(width)).toBe(false);
       expect(fits.die, String(width)).toBeGreaterThan(smallest);
     }
@@ -90,10 +93,68 @@ describe('the dice layout', () => {
 });
 
 describe('a lane’s height', () => {
+  const lone = { first: true, last: false, pill: null };
+  const middle = { first: false, last: false, pill: null };
+
   it('is measured as the styles lay it out', () => {
     // The head, the space above, one row of 60 px dice, the words under them, the space below.
-    expect(laneHeight(1, 60, false, true)).toBe(32 + 6 + 60 + 27 + 6);
-    expect(laneHeight(2, 60, false, false)).toBe(5 + 32 + 6 + 120 + 31 + 27 + 6);
-    expect(laneHeight(2, 40, true, false)).toBe(5 + 20 + 6 + 80 + 10 + 6 + 6);
+    expect(laneHeight(1, 60, false, lone)).toBe(32 + 6 + 60 + 27 + 6);
+    expect(laneHeight(2, 60, false, middle)).toBe(5 + 32 + 6 + 120 + 31 + 27 + 6);
+    // Compact: the head and half a finger below it, the dice and what a 40 px die reaches
+    // below itself, between the rows too, and the space to the next lane's head.
+    expect(laneHeight(2, 40, true, middle)).toBe(5 + 20 + 12 + 80 + 10 + 4 + 7);
+    expect(laneHeight(1, 50, true, middle)).toBe(5 + 20 + 12 + 50 + 7);
+  });
+
+  it('keeps a finger’s room round a compact head and each small die, from lane to lane', () => {
+    // A head of 20 px reaches 12 px above and below itself; a 36 px die 8 px below itself. So
+    // from one head's top to the next, nothing tapped shares room: 12 + 20 + 12 + 36 + 8 + 12.
+    const pitch = laneHeight(1, 36, true, middle);
+    expect(pitch).toBe(2 * touch);
+    // The last lane's dice reach into the tray's own margin, as the first head does above.
+    expect(laneHeight(1, 36, true, { first: false, last: true, pill: null })).toBe(
+      5 + 20 + 12 + 36,
+    );
+  });
+
+  it('is as tall as the advantage pills beside the dice, where those are taller', () => {
+    expect(laneHeight(1, 40, true, { ...middle, pill: touch })).toBe(5 + 20 + 12 + 2 * touch + 7);
+    expect(laneHeight(1, 60, false, { ...lone, pill: touch })).toBe(32 + 6 + 2 * touch + 6);
+    expect(laneHeight(1, 60, false, { ...lone, pill: 30 })).toBe(32 + 6 + 60 + 27 + 6);
+  });
+
+  it('takes the finger’s room from the app’s token', () => {
+    expect(readFileSync('src/app.css', 'utf8')).toContain(`--touch: ${String(touch)}px;`);
+  });
+});
+
+describe('the advantage pills', () => {
+  const four = [
+    group({ kind: 'd20', count: 1, advantage: true }),
+    group({ kind: 'd8', count: 3 }),
+    group({ count: 4 }),
+    group({ kind: 'd10', count: 3 }),
+  ];
+
+  it('give each pill a finger’s room where the tray lets its lane grow for them', () => {
+    // An iPhone 15 installed: a tray of 329 × 409 inside.
+    expect(layout(four, 329, 409)).toMatchObject({ pill: touch, scrolls: false });
+  });
+
+  it('share the dice’s room in a low tray, rather than the lanes scrolling', () => {
+    // An iPhone 15 in Safari: a tray of 329 × 333 inside.
+    const low = layout(four, 329, 333);
+    expect(low).toMatchObject({ scrolls: false, compact: true });
+    expect(low.pill).toBe(Math.floor(touch / 2));
+  });
+
+  it('lie under one d20, the two dice side by side and centred, all inside the tray', () => {
+    // A Galaxy S24 in Chrome: a tray of 305 × 334 inside.
+    const [width, height] = [305, 334];
+    const one = layout([group({ kind: 'd20', count: 1, advantage: true })], width, height);
+    expect(one).toMatchObject({ single: true, perRow: [2], pill: touch });
+    expect(2 * one.die + one.gap).toBeLessThanOrEqual(width - 28);
+    // The dice, the words under them, the pills' row and the space above it.
+    expect(one.die + labelRow(one.die) + 12 + touch).toBeLessThanOrEqual(height - 16);
   });
 });
