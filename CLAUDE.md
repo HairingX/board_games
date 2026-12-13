@@ -1210,8 +1210,8 @@ game builds on them, and everything must stay smooth on a phone.
     wheel turned, a lantern out; `lessened` in `wards.ts`, `wardedAhead` in `journey.ts`;
     `Shows.tsx`, which the rule book's cards use too), every figure, heart and ward in a story
     at least 48 px (`--pixel-story`, `storyScale`), beside the picture, as large as a row
-    allows, and under both one line of what it does in words for the grown-ups, its name said
-    to screen readers only, so a long row of pictures never squeezes them; each row with the bevel of the pack's chunky buttons, and until one is picked their
+    allows, and under both its name and what it does in words for the grown-ups, one run of
+    text across the row, so a long row of pictures never squeezes them; each row with the bevel of the pack's chunky buttons, and until one is picked their
     pictures hop in turn (`--duration-invite`), as whatever can be tapped shows itself; the
     first time a child meets a chest or a rock, the hand that pointed at it then points at
     each row's picture in turn, at its middle, never between two rows, a moment on each
@@ -1236,9 +1236,8 @@ game builds on them, and everything must stay smooth on a phone.
     (`shielding`); for an answer far off the hero swings where they stand and the monster
     charges across at them, so the blow is seen coming, and bounces back off the bubble's edge
     (the `rebound` act) with a bump, only surprised (a "?"), never dizzy and with no star on it,
-    as nothing hurt it, the hero glad, so it is seen protected, not attacked; its icon by the hearts lighting up as it greys once used; its picture our
-    own charm, a pale blue shield bubble on a gold cord, `drawn/charm-guard.png`, as the pack's
-    `Counter.png` read as a bomb) and, from chapter
+    as nothing hurt it, the hero glad, so it is seen protected, not attacked; its icon by the hearts lighting up as it greys once used; its picture the
+    pack's `Counter.png`, its own) and, from chapter
     3, the mending amulet (a heart back after each fight won); which chapter each joins the
     chests is data (`foundFrom`, `poolIn`). The gold pouch (each coin worth two) is out of the
     game for good, as coins come from fights only; a journey saved holding it, carrying it or

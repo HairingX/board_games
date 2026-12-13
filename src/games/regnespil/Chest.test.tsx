@@ -149,6 +149,11 @@ describe('Chest', () => {
     expect(screen.getByRole('img', { name: 'Ida vælger' })).toHaveAttribute('src', 'ida.png');
     const ring = screen.getByRole('button', { name: /Kraftringen/ });
     expect(ring).toHaveTextContent('Kraftslag allerede efter to rigtige i træk');
+    // Its name in words too, under the pictures, for the grown-ups (F9), never hidden.
+    expect(ring.querySelector('.rs-choice-words > .rs-choice-name')).toHaveTextContent(
+      'Kraftringen',
+    );
+    expect(ring.querySelector('.rs-choice-name')).not.toHaveClass('visually-hidden');
     // What the ring does, with the weapon of the one choosing.
     expect(ring.querySelector('.rs-choice-shows .rs-shows-weapon')).toHaveAttribute(
       'src',

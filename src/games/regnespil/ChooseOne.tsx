@@ -304,7 +304,7 @@ export function ChooseOne<Id extends string>({
                 </span>
                 {/* Its name and what it does in words, under both, for a grown-up. */}
                 <span className="rs-choice-words">
-                  <span className="rs-choice-name visually-hidden">{choice.name}</span>{' '}
+                  <span className="rs-choice-name">{choice.name}</span>{' '}
                   <span className="rs-choice-line">{choice.line}</span>
                 </span>
                 <PixelIcon icon="right" className="rs-choice-tick" />
