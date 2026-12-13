@@ -1133,7 +1133,8 @@
 
 /*
  * Each player's face over their name, the faces in one line and the names from under them: two
- * lines kept for every name, 6 + 24 + 3 + 26 + 4, and a third where six share a narrow card.
+ * lines kept for every name, 6 + 24 + 3 + 26 + 4; a single long name breaks once, in its middle
+ * ("Alex-ander", `breakable`), so even six on a narrow card keep two lines.
  */
 .yatzy-table thead th {
   height: 63px;
@@ -1162,11 +1163,9 @@
   padding: 0;
   line-height: 13px;
   overflow-wrap: anywhere;
-  hyphens: auto;
-  hyphenate-limit-chars: 6 3 3;
   text-wrap: balance;
   -webkit-box-orient: vertical;
-  -webkit-line-clamp: 3;
+  -webkit-line-clamp: 2;
 }
 
 .yatzy-table tbody th {

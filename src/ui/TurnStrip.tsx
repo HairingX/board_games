@@ -3,6 +3,7 @@ import type { CSSProperties, ReactNode } from 'react';
 import { Avatar } from '../family/Avatar';
 import type { Profile } from '../family/family';
 import { Icon } from './Icon';
+import { breakable } from './Name';
 import { motionTokens } from './motion';
 import './TurnStrip.css';
 
@@ -81,7 +82,7 @@ export function TurnStrip({ label, seats, active, badge, won = false, compact = 
               {corner}
             </span>
             <span className="turn-seat-name" aria-hidden="true">
-              <span>{player.name}</span>
+              <span>{breakable(player.name)}</span>
             </span>
             {under}
           </li>

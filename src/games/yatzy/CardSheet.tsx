@@ -4,6 +4,7 @@ import type { Profile } from '../../family/family';
 import { formatNumber } from '../../i18n/format';
 import { useLocale, useMessages } from '../../i18n/I18n';
 import { Icon } from '../../ui/Icon';
+import { breakable } from '../../ui/Name';
 import { Sheet } from '../../ui/Sheet';
 import { BoxArt } from './BoxArt';
 import {
@@ -84,7 +85,8 @@ export function CardSheet({ players, cards, active, round, onClose }: Props) {
               {players.map((player) => (
                 <th key={player.id} scope="col" data-active={player.id === active}>
                   <Avatar profile={player} size="tiny" />
-                  <span>{player.name}</span>
+                  <span aria-hidden="true">{breakable(player.name)}</span>
+                  <span className="visually-hidden">{player.name}</span>
                 </th>
               ))}
             </tr>

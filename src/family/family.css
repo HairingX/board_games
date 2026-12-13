@@ -106,10 +106,11 @@
   gap: var(--space-2);
 }
 
+/* Each tile as tall as its face and name need, its name on two lines where it must. */
 .family-grid[data-crowded='true'] .family-pick {
   gap: var(--space-1);
-  min-height: 112px;
-  padding: var(--space-3) var(--space-1);
+  min-height: 92px;
+  padding: var(--space-2) var(--space-1);
 }
 
 .family-grid[data-crowded='true'] .avatar-large {
@@ -123,28 +124,27 @@
 }
 
 /*
- * Ten or more: four to a row of smaller tiles still, so a family of ten fits the first screen
- * under the start screen's hand of cards; the faces as large as a finger, a long name on two
- * lines, broken where the language allows.
+ * Seven or more: four to a row of smaller tiles still, so a family of up to twelve lies in three
+ * rows and fits the first screen under the start screen's hand of cards; the faces as large as a
+ * finger, a long name on two lines, broken at its own hyphen or once in its middle.
  */
-.family-grid[data-crowded='true']:has(> li:nth-child(10)) {
+.family-grid[data-crowded='true']:has(> li:nth-child(7)) {
   grid-template-columns: repeat(4, minmax(0, 1fr));
 }
 
-.family-grid[data-crowded='true']:has(> li:nth-child(10)) .family-pick {
+.family-grid[data-crowded='true']:has(> li:nth-child(7)) .family-pick {
   min-height: 76px;
   padding: var(--space-1) 2px;
 }
 
-.family-grid[data-crowded='true']:has(> li:nth-child(10)) .avatar-large {
+.family-grid[data-crowded='true']:has(> li:nth-child(7)) .avatar-large {
   width: var(--touch);
   height: var(--touch);
   font-size: 1.35rem;
 }
 
-.family-grid[data-crowded='true']:has(> li:nth-child(10)) .family-pick-name {
+.family-grid[data-crowded='true']:has(> li:nth-child(7)) .family-pick-name {
   font-size: 1rem;
-  hyphens: auto;
 }
 
 .family-grid[data-crowded='true'] .family-pick-check {
