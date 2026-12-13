@@ -95,8 +95,8 @@
 
 /*
  * The players round the table, with their marks for this game; only the turn is marked. A seat
- * stacks its face, two lines for the name and the marks: 3 + 28 + 2 × 14 + 19 + 2 in the strip's
- * 90 px, less its frame of 4 and its border.
+ * stacks its face, two lines for the name and the marks: 5 + 28 + 2 × 14 + 17 + 2 in the strip's
+ * 90 px, less its frame of 4 and its border, the face clear of the turn card's inner frame.
  */
 .turn-play-strip .turn-strip {
   height: 100%;
@@ -105,7 +105,25 @@
 
 .turn-play-strip .turn-seat {
   gap: 0;
-  padding: 3px 2px 2px;
+  padding: 5px 2px 2px;
+}
+
+/*
+ * The game's badge on the face's rim at its foot, small, so it never hides the face, and inside
+ * the turn card's inner frame however narrow the seat (six on a 360 px phone).
+ */
+.turn-play-strip .turn-badge {
+  right: -5px;
+  bottom: -3px;
+  left: auto;
+  width: 15px;
+  height: 15px;
+  box-shadow: 0 0 0 1.5px var(--game);
+}
+
+.turn-play-strip .turn-badge .icon {
+  width: 10px;
+  height: 10px;
 }
 
 /* Many players: the strip's gaps narrower, so each seat has room for its marks. */
@@ -152,7 +170,16 @@
 
 /* The marks in the strip, clear of the turn card's inner frame at either side. */
 .turn-play-strip .marks {
-  padding-inline: 3px;
+  height: 17px;
+  padding-inline: 4px;
+}
+
+.turn-play-strip .marks-count {
+  height: 17px;
+}
+
+.turn-play-strip .marks[data-rows='2'] {
+  --mark-max: 8px;
 }
 
 /* Five or six players: the marks closer together, so they stay as large as can be. */
@@ -259,7 +286,8 @@
 
   /*
    * Five or six: a little more room for the strip, as each seat stacks face, name and marks:
-   * 2 + 22 + 2 × 13 + 17 + 1 in its 76 px, less its frame of 3 and its border.
+   * 5 + 22 + 2 × 13 + 15 in its 76 px, less its frame of 3 and its border, the face clear of
+   * the turn card's inner frame.
    */
   .turn-play[data-many='true'] {
     grid-template-rows: auto 76px minmax(0, 1fr) 84px;
@@ -270,7 +298,26 @@
   }
 
   .turn-play[data-many='true'] .turn-play-strip .turn-seat {
-    padding: 2px 2px 1px;
+    padding: 5px 2px 0;
+  }
+
+  .turn-play[data-many='true'] .turn-play-strip .marks,
+  .turn-play[data-many='true'] .turn-play-strip .marks-count {
+    height: 15px;
+  }
+
+  .turn-play[data-many='true'] .turn-play-strip .marks[data-rows='2'] {
+    --mark-max: 7px;
+  }
+
+  .turn-play[data-many='true'] .turn-play-strip .turn-badge {
+    width: 13px;
+    height: 13px;
+  }
+
+  .turn-play[data-many='true'] .turn-play-strip .turn-badge .icon {
+    width: 9px;
+    height: 9px;
   }
 
   .turn-play[data-many='true'] .turn-play-strip .turn-seat-name,

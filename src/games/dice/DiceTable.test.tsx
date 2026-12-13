@@ -351,6 +351,10 @@ describe('DiceTable', () => {
   it('makes a new set from the table as it lies, or from one the app comes with', () => {
     const player = newPlayer();
     const { onChange, onEditSet } = open(player);
+    // "Nyt" is the row's own action beside the pencil, never a chip scrolled under it.
+    const nyt = screen.getByRole('button', { name: 'Nyt' });
+    expect(nyt.closest('[role="radiogroup"]')).toBeNull();
+    expect(nyt.nextElementSibling).toHaveAccessibleName(/^Ret /);
     click('Nyt');
     const sheet = screen.getByRole('dialog', { name: 'Nyt sæt' });
     expect(within(sheet).getByText('1 bunke · 2 terninger')).toBeInTheDocument();

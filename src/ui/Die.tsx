@@ -139,6 +139,13 @@ const shapes: Readonly<Record<'d4' | 'd8' | 'd10' | 'd12' | 'd20', Shape>> = {
 /** Where pips lie across and down a d6's face. */
 const across = [27, 50, 73];
 
+/**
+ * A d6's shine: an arc about its top left corner's own centre, in the band between its edge (18
+ * from that centre) and its plate, so it never crosses a pip or the plate's line, with no glint
+ * that could be counted as a pip.
+ */
+const d6Shine: Shine = { d: 'M5.5 20 A14.5 14.5 0 0 1 20 5.5' };
+
 /** Flecks in stone, scattered. */
 const flecks: readonly Point[] = [
   [22, 30],
@@ -157,8 +164,23 @@ const flecks: readonly Point[] = [
 
 const see = (look: Look) => look === 'glass' || look === 'amber';
 
+/**
+ * A printed shine: a stroke and, where it cannot be taken for a pip, a glint beside it. A d6's is
+ * an arc along its rounded corner, between its edge and its plate, clear of every pip.
+ */
+interface Shine {
+  d: string;
+  glint?: Point;
+}
+
+/** A shine from one point to another, with a glint. */
+const shineFrom = ([from, to, glint]: readonly [Point, Point, Point]): Shine => ({
+  d: `M${from.join(' ')} L${to.join(' ')}`,
+  glint,
+});
+
 /** What a look adds over the body: a printed shine, stone's flecks, wood's grain. */
-function texture(look: Look, clip: string, shine: readonly [Point, Point, Point]): ReactNode {
+function texture(look: Look, clip: string, shine: Shine): ReactNode {
   if (look === 'stone') {
     return (
       <g clipPath={`url(#${clip})`} className="die-fleck">
@@ -182,9 +204,9 @@ function texture(look: Look, clip: string, shine: readonly [Point, Point, Point]
   }
   if (look === 'ivory') return null;
   return (
-    <g clipPath={`url(#${clip})`} className="die-shine">
-      <path d={`M${shine[0].join(' ')} L${shine[1].join(' ')}`} />
-      <circle cx={shine[2][0]} cy={shine[2][1]} r="2.6" />
+    <g clipPath={`url(#${clip})`} className="die-shine" data-rim={shine.glint === undefined}>
+      <path d={shine.d} />
+      {shine.glint && <circle cx={shine.glint[0]} cy={shine.glint[1]} r="2.6" />}
     </g>
   );
 }
@@ -238,11 +260,7 @@ export function DieFace({
         </defs>
         {ring && <rect className="die-ring" x="-3" y="-3" width="106" height="106" rx="23" />}
         <rect {...body} x="2" y="2" width="96" height="96" rx="18" />
-        {texture(look, clip, [
-          [13, 30],
-          [30, 13],
-          [12, 44],
-        ])}
+        {texture(look, clip, d6Shine)}
         {see(look) ? (
           <rect className="die-plate-line" x="9" y="9" width="82" height="82" rx="13" />
         ) : (
@@ -280,11 +298,15 @@ export function DieFace({
         </defs>
         {ring && <circle className="die-ring" cx="50" cy="50" r="52" />}
         <circle {...body} cx="50" cy="50" r="47" />
-        {texture(look, clip, [
-          [18, 34],
-          [34, 18],
-          [16, 48],
-        ])}
+        {texture(
+          look,
+          clip,
+          shineFrom([
+            [18, 34],
+            [34, 18],
+            [16, 48],
+          ]),
+        )}
         <circle className="die-plate" cx="50" cy="50" r="37" />
         {faces === 'janej' ? (
           <>
@@ -337,7 +359,7 @@ export function DieFace({
           />
         )}
         <polygon {...body} points={points(outline)} />
-        {texture(look, clip, shine)}
+        {texture(look, clip, shineFrom(shine))}
         {see(look) && (
           <g clipPath={`url(#${clip})`}>
             <polygon
