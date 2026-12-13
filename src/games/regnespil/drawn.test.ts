@@ -161,6 +161,38 @@ describe('the dogs still to come', () => {
     expect(new Set(red.map((at) => Math.floor(at / silver.width)))).toEqual(new Set([10]));
   });
 
+  it('draw the silver dog as one white dog everywhere: sprite, face, and its shape in the dark', () => {
+    // A judge saw a grey dog in the cave's film and on the title card and a white one at the
+    // chapter's end. Its sprite, its face and its dimmed shape (the title card's, the dialog
+    // boxes' and the film's in the dark) share one coat: the commonest colour of each that is
+    // not ink a cool white, the shape in the dark only a tenth less light than the sprite.
+    const light = ([red = 0, green = 0, blue = 0]: readonly number[]) =>
+      0.299 * red + 0.587 * green + 0.114 * blue;
+    const coat = (file: string) => {
+      const { data } = pixelsOf(`src/games/regnespil/drawn/${file}`);
+      const counts = new Map<string, number>();
+      for (let at = 0; at < data.length; at += 4) {
+        const colour = [data[at] ?? 0, data[at + 1] ?? 0, data[at + 2] ?? 0];
+        if ((data[at + 3] ?? 0) === 0 || light(colour) < 30) continue;
+        const key = colour.join(',');
+        counts.set(key, (counts.get(key) ?? 0) + 1);
+      }
+      const [commonest = ''] = [...counts].sort((a, b) => b[1] - a[1])[0] ?? [];
+      return commonest.split(',').map(Number);
+    };
+    const sprite = coat('dog-silver.png');
+    for (const file of ['dog-silver.png', 'face-silver.png', 'dog-silver-dim.png']) {
+      const [red = 0, green = 0, blue = 0] = coat(file);
+      expect(light([red, green, blue])).toBeGreaterThan(200);
+      expect(blue).toBeGreaterThanOrEqual(red);
+      expect(Math.max(red, green, blue) - Math.min(red, green, blue)).toBeLessThan(30);
+    }
+    expect(coat('face-silver.png')).toEqual(sprite);
+    const share = light(coat('dog-silver-dim.png')) / light(sprite);
+    expect(share).toBeGreaterThan(0.85);
+    expect(share).toBeLessThan(0.95);
+  });
+
   it('are dimmed only a little from their own sprites, so ear, snout, tail and legs still read', () => {
     // A dimmed dog is its own first frame, every pixel a little darker and cooler, the ink kept:
     // dimmed far, the gold dog read as a lion or a T. rex and the silver as a shark. Each pair of

@@ -1261,7 +1261,9 @@ game builds on them, and everything must stay smooth on a phone.
     it is seen from the side (`dogEyes`; two side by side made a face looking out, read as a
     cat's), as a blind review found the darker shapes read as a black cat, a bear or a ghost and
     lighter ones as the dogs themselves in full colour: so it reads as a dog of the copper dog's breed not
-    yet met, in the shadow, the gold one gold, never brown, and a dog's sprite, portrait and
+    yet met, in the shadow, the gold one gold, never brown, the silver one white, a tenth less
+    light than its sprite, so it is one white dog in the cave's film, on the title card and at
+    its chapter's end, never grey, as a judge saw two dogs, and a dog's sprite, portrait and
     dimmed shape are one outline, as at the chapters' ends; every hero is
     worried, and she shows how a dog is won: a treat, then a dog with a heart; she tosses
     the first hero a treat, a bone lying on its side as a dog's biscuit (`treat.png`, ours, so
