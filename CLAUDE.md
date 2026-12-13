@@ -1731,8 +1731,10 @@ game builds on them, and everything must stay smooth on a phone.
     the hill (`hillDog`); it lies on its side, a fallen tree (`drawn/fallen-tree.png`) (`tumbledBack`); in
     the cave a wave of our own (`drawn/wave.png`), curling over in foam, its back sloping down
     to the floor so it never shows a straight edge as a wall of water does, rolls in from the
-    right behind them, its foot just behind the heroes furthest back and drawn behind them all
-    (`waveBehind`), never over them, as one drawn on its body read as riding inside it, seen coming, whole, before it reaches them, slowly,
+    right behind them, its foot on the ground of the heroes furthest forward and drawn behind
+    them all (`waveBehind`), so it plainly reaches every one of them, never over a face, as a
+    judge saw it roll along over their heads and never touch them, and each on it only for the
+    moment it reaches them, never riding in it, seen coming, whole, before it reaches them, slowly,
     from just past the frame's edge (`sweep`), never sweeping in all at once, the camera
     taking in where it comes from, and as its front reaches each of them they tumble away
     out from under it and lie dizzy, in sight all the while, the way they came left one pool

@@ -3028,8 +3028,8 @@ const waveReaches = (x: number) => sweep.comes + (sweep.from - x) / waveSpeed;
 
 /**
  * The wave rolling over the stage from the right to the left, from `at`, its foot at `foot`:
- * along the floor just behind the heroes, behind all that stands, so it rolls past at their
- * backs and never lies over one of them, as one drawn on its body read as riding inside it.
+ * along the floor where the heroes furthest forward stand, drawn behind all that stands, so it
+ * reaches them at their backs and never lies over a face, and they tumble out from under it.
  */
 const wave = (at: number, foot: number): Effect => ({
   sheet: 'wave',
@@ -3042,8 +3042,12 @@ const wave = (at: number, foot: number): Effect => ({
   foot: 0,
 });
 
-/** How far the wave's foot comes over the top of the heroes furthest back: only their hair. */
-const waveBehind = 4;
+/**
+ * How far below the feet of the heroes furthest forward the wave's foot comes: on their ground,
+ * so it plainly reaches them and they are seen tumbling out of its foot, never rolling along over
+ * their heads, as a judge saw it pass at the top of the frame and the heroes fall anyway.
+ */
+const waveBehind = 1;
 
 /**
  * Water lying on the floor: a wide pool (ours, `drawn/flood.png`), from `at`; one pool, never
@@ -3166,8 +3170,10 @@ export const washedAway = (fork: Fork): readonly Shot[] => [
         const box = boxOf(one);
         return { ...box, x: box.x + tumbled.x, y: box.y + tumbled.y };
       });
-      // The wave rolls along just behind the heroes furthest back, and leaves its pool there.
-      const foot = Math.min(...cast.map((one) => boxOf(one).y)) + waveBehind;
+      // The wave rolls in on the ground of the heroes furthest forward, drawn behind them all, so
+      // it reaches every one of them and they tumble out from its foot; and it leaves its pool
+      // there.
+      const foot = Math.max(...cast.map((one) => boxOf(one).y + boxOf(one).height)) + waveBehind;
       // As they gasp, the frame holds the wave's whole height and the floor it rolls in over,
       // just beside them, so it is seen coming in from the side whole, never cut at its top or
       // suddenly over them; and the pool it leaves.

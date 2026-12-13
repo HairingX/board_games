@@ -1254,12 +1254,17 @@ describe('every film shot', () => {
 });
 
 describe('the wave in the cave', () => {
-  it('rolls past at the heroes’ backs, never over one of them, with one to four players', () => {
-    // One drawn on the wave's body read as riding inside it.
+  it('reaches each of them, who tumble out from under it at once, never riding in it, with one to four players', () => {
+    // A judge saw the wave roll along over their heads and never touch them, who fell anyway: it
+    // must reach them. One staying on the wave's body read as riding inside it, so each is on it
+    // only while it reaches them and they tumble out, at most `onWave` seconds.
+    const onWave = 1;
     const found = new Set<string>();
     for (const party of parties) {
       const shot = washedAway('flag')[0] as Shot;
       const scene = shot.scene(100, party);
+      const reached = new Set<string>();
+      const touching = new Map<string, number>();
       for (let step = 0; step <= Math.round(shot.seconds * 10); step += 1) {
         const at = 100 + step / 10;
         const wave = drawScene(scene, at).find((draw) => draw.sheet === 'wave');
@@ -1267,9 +1272,18 @@ describe('the wave in the cave', () => {
         for (const one of bodiesAt(scene, at)) {
           const body = inked(one.edges);
           if (shared(edgesOf(wave), body) > 0.15 * area(body)) {
-            found.add(`${String(party.length)}p ${one.figure.sheet}`);
+            reached.add(one.figure.sheet);
+            touching.set(one.figure.sheet, (touching.get(one.figure.sheet) ?? 0) + 0.1);
           }
         }
+      }
+      for (const [sheet, seconds] of touching) {
+        if (seconds > onWave + 1e-9)
+          found.add(`${String(party.length)}p ${sheet} on it ${seconds.toFixed(1)} s`);
+      }
+      // Every one of them reached, the dog too.
+      for (const sheet of [...party, dogs.copper.sheet]) {
+        if (!reached.has(sheet)) found.add(`${String(party.length)}p ${sheet} never reached`);
       }
     }
     expect([...found]).toEqual([]);
