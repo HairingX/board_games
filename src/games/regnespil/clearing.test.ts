@@ -20,6 +20,7 @@ import {
   skyBursts,
   impactAt,
   pebbleFlick,
+  slimeSplash,
   flicking,
   reach,
   shadowLook,
@@ -546,6 +547,11 @@ describe('what lands where it happens', () => {
     const [flying, bouncing] = pebbleFlick(5);
     // Small, and slow enough to follow, landing on the head as the half heart is lost.
     expect(flying).toMatchObject({ sheet: 'stone', width: flicking.size, at: 5 - flicking.flight });
+    // Drawn twice its size about its foot, so it is seen hitting the head.
+    expect(flying?.size).toBe(2);
+    expect(bouncing?.size).toBe(2);
+    // A splash of slime lets the hero show through it, never hiding them wholly.
+    expect(slimeSplash(1).opacity).toBeLessThanOrEqual(0.7);
     expect((flying?.at ?? 0) + (flying?.lasts ?? 0)).toBeCloseTo(5);
     const head = {
       x: (flying?.x ?? 0) + (flying?.arc?.dx ?? 0),

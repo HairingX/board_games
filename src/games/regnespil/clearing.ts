@@ -644,9 +644,10 @@ export const pebbleThrow = (at: number, inward = 0): Effect => ({
 /**
  * How a pebble the monster flicks flies, in seconds: up from it to the top of the hero's head
  * over `flight`, slow enough to follow, and then bouncing off onto the ground behind them over
- * `bounce`; and how large it is, our own small grey pebble, so it never hides the hero.
+ * `bounce`; and how large it is, our own small grey pebble (`size`), drawn twice its size
+ * (`scale`), so it is seen hitting the hero and never hides them.
  */
-export const flicking = { flight: 0.7, bounce: 0.45, size: 6 } as const;
+export const flicking = { flight: 0.7, bounce: 0.45, size: 6, scale: 2 } as const;
 
 /**
  * A pebble the monster flicks at the hero after it got out of the way of a stroke, landing on
@@ -658,7 +659,13 @@ export const pebbleFlick = (at: number, inward = 0): readonly Effect[] => {
   const from = { x: shotFrom - inward, y: slimeAt.y + 6 };
   const head = { x: heroAt.x + (tile - size) / 2, y: heroAt.y - size + 2 };
   const ground = { x: heroAt.x - 10, y: heroAt.y + tile - size };
-  const pebble = { sheet: 'stone', width: size, height: size, frames: 4 } as const;
+  const pebble = {
+    sheet: 'stone',
+    width: size,
+    height: size,
+    frames: 4,
+    size: flicking.scale,
+  } as const;
   return [
     {
       ...pebble,
@@ -1130,7 +1137,10 @@ export const treatThrown = (
 /** How much further than the monster a treat it dodges flies. */
 const treatPast = 1.5;
 
-/** The ball of slime splashing over the hero; frames side by side. */
+/**
+ * The ball of slime splashing over the hero; frames side by side. See-through, so the hero is
+ * always seen inside it, never hidden by a shape that reads as a dress.
+ */
 export const slimeSplash = (at: number): Effect => ({
   sheet: 'splash',
   width: 44,
@@ -1139,7 +1149,11 @@ export const slimeSplash = (at: number): Effect => ({
   x: heroAt.x - 14,
   y: heroAt.y - 14,
   at,
+  opacity: splashOpacity,
 });
+
+/** How much of the hero a splash of slime lets through. */
+export const splashOpacity = 0.6;
 
 /**
  * A power stroke: two cuts crossing over the monster, its `middle`, twice their size and shining,

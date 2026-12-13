@@ -60,11 +60,13 @@ describe('a lamp', () => {
   it('is lit by a warm spark flying slowly and low into its flame, catching with a glint', () => {
     const from = { x: 100, y: 4 };
     // Our own ember, its middle flying into the middle of the flame, shining through the dark,
-    // rising only a little, so it never crosses what stands over the lamps.
+    // rising only a little, so it never crosses what stands over the lamps; twice its size
+    // about its foot, so its middle is where its box's foot is.
     expect(lampSpark(2, at, 1.5, from)).toMatchObject({
       sheet: 'ember',
+      size: 2,
       x: 96,
-      y: 0,
+      y: 4,
       glow: true,
       at: 2,
       lasts: 1.5,
