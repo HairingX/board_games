@@ -387,6 +387,8 @@ describe('Fight', () => {
     expect(screen.getByRole('img', { name: '12 gange 2' })).toBeInTheDocument();
     await choose('12');
     expect(hearts('4')).toBeInTheDocument();
+    // While the answer plays, the hero leaves their place, so no name hangs over nothing.
+    expect(screen.queryByText('Nu er det Fars tur')).not.toBeInTheDocument();
     await pause(wrong);
     expect(screen.getByText('Nu er det Milles tur')).toBeInTheDocument();
     expect(screen.getByRole('img', { name: '1 plus 1' })).toBeInTheDocument();

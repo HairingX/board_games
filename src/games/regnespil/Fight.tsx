@@ -1543,7 +1543,8 @@ export function Fight({
           )}
         </span>
       )}
-      {players.length > 1 && shown.outcome === 'fighting' && (
+      {/* Only while the sum waits: as the answer plays the hero leaves their place. */}
+      {players.length > 1 && shown.outcome === 'fighting' && chosen === undefined && (
         <p
           // Drawn anew as the turn passes, so it comes once the hero has stepped forward.
           key={view.activeId}

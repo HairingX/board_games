@@ -784,7 +784,8 @@ game builds on them, and everything must stay smooth on a phone.
   outcome's button has its pixel sign, the arrow to go on. The players take turns (`src/lib/turns.ts`); whose turn it is shows as their
   name, small, right on their hero's head, coming once they have stepped forward, and their
   balloons rise over it (`named` on the party, the name's height as the camera draws it), never
-  in the air beside those waiting, said in full to screen readers ("Nu er det Idas tur"). The next sum comes by itself after a short pause (`fightPause`). The fight
+  in the air beside those waiting, and only while their sum waits, as the hero leaves their
+  place while an answer plays, said in full to screen readers ("Nu er det Idas tur"). The next sum comes by itself after a short pause (`fightPause`). The fight
   has its music (the pack's "17 - Fight"); victory is a fanfare, a puff of smoke, coins
   springing out in arcs, and the heroes cheering, a heart over the head of the one who struck,
   and then happy music. So it is plain the fight was won, the heroes then do a victory dance,
