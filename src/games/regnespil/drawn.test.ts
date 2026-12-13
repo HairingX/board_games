@@ -217,6 +217,31 @@ describe('the weapons on the shop’s counter', () => {
   });
 });
 
+describe('the old woman’s raccoon and the pedlar', () => {
+  /** The colours a picture is drawn in, but its ink. */
+  const coloursOf = (file: string) => {
+    const { data } = pixelsOf(`src/games/regnespil/drawn/${file}`);
+    return [...Array(data.length / 4).keys()]
+      .map((at) => Array.from(data.subarray(at * 4, at * 4 + 4)))
+      .filter(([red = 0, green = 0, blue = 0, alpha = 0]) => alpha > 0 && red + green + blue > 120);
+  };
+
+  it('draws the raccoon grey with its mask and ringed tail, never red, which read as a cat', () => {
+    for (const [red = 0, green = 0] of coloursOf('raccoon.png')) {
+      expect(red).toBeLessThan(green * 1.2);
+    }
+  });
+
+  it('dresses the pedlar in brown with a face of skin, never the orange and red of a crab', () => {
+    for (const colour of [
+      [239, 145, 79, 255],
+      [209, 75, 52, 255],
+    ]) {
+      expect(coloursOf('pedlar.png')).not.toContainEqual(colour);
+    }
+  });
+});
+
 describe('the tinderbox still to come', () => {
   it('is dimmed in its own colours with its flame lit, never a dark blot', () => {
     const { width, height, data } = pixelsOf('src/games/regnespil/drawn/tinderbox-dim.png');

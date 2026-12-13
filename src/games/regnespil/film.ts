@@ -18,7 +18,7 @@ import rays from '../../../assets/ninja-adventure/FX/Environment/Raylight.png';
 import fire from '../../../assets/ninja-adventure/FX/Particle/Fire.png';
 import camp from '../../../assets/ninja-adventure/Backgrounds/Tilesets/tileset_camp.png';
 import pit from '../../../assets/ninja-adventure/Backgrounds/Tilesets/TilesetHole.png';
-import raccoon from '../../../assets/ninja-adventure/Actor/Animal/Racoon/SpriteSheet.png';
+import raccoon from './drawn/raccoon.png';
 import stick from '../../../assets/ninja-adventure/Items/Weapons/Stick/SpriteInHand.png';
 import giggle from '../../../assets/ninja-adventure/Ui/Emote/emote6.png';
 import glad from '../../../assets/ninja-adventure/Ui/Emote/emote11.png';
@@ -1791,7 +1791,7 @@ const forkFlag: Effect = {
  * road on, just above the way shut, waving as they go on, well apart from the treasure set down
  * by the heroes, so the crate is never taken for it, and close enough to be framed with them. The
  * pack's old man in a traveller's brown hat and coat (ours, `drawn/pedlar.png`), as his big red
- * hat read as an octopus.
+ * hat read as an octopus, and his orange face and red coat as a crab: his face now of skin.
  */
 const pedlarAt = { x: 64, y: 56 };
 // His crate a little apart from him, never touching his head as he waves.

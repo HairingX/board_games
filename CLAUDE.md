@@ -1188,7 +1188,8 @@ game builds on them, and everything must stay smooth on a phone.
     kindest face the pack has for her, as the owner asked, where the `NinjaMageOrange` she was
     had a black mask a child could take for a bandit's; our copies, `drawn/crone.png` and
     `drawn/crone-face.png`, give her open eyes, as the pack's read as closed) waits by the real hollow tree, her
-    raccoon (the pack's `Racoon`, her animal) hidden behind her, peeking out with a giggle (a
+    raccoon (the pack's `Racoon`, her animal, recoloured by us to a raccoon's grey with its
+    dark mask and ringed tail, `drawn/raccoon.png`, as its red read as a cat or a devil) hidden behind her, peeking out with a giggle (a
     grin in a balloon, its own high babble) and hiding again; she smiles and nods, never
     standing still for long; the hole is at the tree's roots in every shot at the tree, the one
     hole the heroes drop into at the chapter's end (`drawn/tree-pit.png`), as the pack's hole in
@@ -1418,7 +1419,8 @@ game builds on them, and everything must stay smooth on a phone.
     over each read as love) matters, and a pedlar further on (`pedlar` steps) opens the shop on the road,
     with his face at its own size, smiling (our own `drawn/pedlar-face.png` from the pack's old
     man, as his scowl read as cross; in the films, the pack's old man in a traveller's brown
-    hat and coat, `drawn/pedlar.png`, as his big red hat read as an octopus), so his top bar is as low as the shop's, and the land's
+    hat and coat, his face of skin, `drawn/pedlar.png`, as his big red hat read as an octopus and
+    his orange face and red coat as a crab), so his top bar is as low as the shop's, and the land's
     frame, and "Videre" goes on: quiet, on the plate's dark with no bevel, so the orange big
     button is plainly the one to tap; beside it once a ware is picked, narrow, its
     pixel arrow over its word as the shelves' pictures are over theirs, the big button's
