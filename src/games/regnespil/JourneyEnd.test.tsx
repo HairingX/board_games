@@ -207,7 +207,7 @@ describe('JourneyEnd', () => {
     // Small, so it reads as a box with a flame, never a chest, and dimmed in the dark, its flame
     // drawn again over it undimmed, cut to the flame.
     const [box, ...flame] = Array.from(
-      next?.querySelectorAll('img.rs-end-next-lit, img.rs-end-next-dog') ?? [],
+      next?.querySelectorAll<HTMLImageElement>('img.rs-end-next-lit, img.rs-end-next-dog') ?? [],
     );
     expect(box).toHaveClass('rs-end-next-dog');
     expect(box?.style.zoom).toBe('5');

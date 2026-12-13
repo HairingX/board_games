@@ -4,7 +4,6 @@ import { useLocale } from '../../i18n/I18n';
 import { faces, weaponPictures } from './art';
 import { heroFaces } from './heroes';
 import { clearingSheets } from './clearing';
-import { monsters } from './monsters';
 import { PixelIcon } from './PixelIcon';
 import type { Art, Drawn } from './rules';
 import { tunnelSheets } from './tunnel';
@@ -75,10 +74,25 @@ function DrawnArt({ drawn }: { drawn: Drawn }) {
         </span>
       );
     case 'marker':
-      return <span className="rs-art-map rs-art-map-tab">{road()}</span>;
+      // The map's tab: the leader's pin, as on the map, over a dotted road on a square of grass,
+      // never a long bar with a tip, which a child takes for a battery.
+      return (
+        <span className="rs-art-map rs-art-map-tab">
+          <span className="rs-art-pin">
+            <img src={heroFaces.Knight} alt="" />
+          </span>
+          <span className="rs-art-pin-tail" />
+          <span className="rs-art-dots">
+            <span />
+            <span />
+            <span />
+          </span>
+        </span>
+      );
     case 'coins':
       // What a monster beaten leaves, as a little table, large: a monster one coin, and a
-      // chapter's last boss a bag of them, never more coins than the words say.
+      // chapter's last boss, the giant slime whole as the fight draws it (its face alone is one
+      // great eye), a bag of them, never more coins than the words say.
       return (
         <span className="rs-art-table">
           <span className="rs-art-row">
@@ -87,7 +101,10 @@ function DrawnArt({ drawn }: { drawn: Drawn }) {
             <span className="rs-art-coins">{coin}</span>
           </span>
           <span className="rs-art-row">
-            <img src={monsters.giantSlime.face.calm} alt="" className="rs-art-face rs-art-boss" />
+            <span
+              className="rs-art-boss"
+              style={{ backgroundImage: `url("${clearingSheets.giantSlime}")` }}
+            />
             <PixelIcon icon="to" />
             <img src={clearingSheets.bag} alt="" className="rs-art-bag" />
           </span>
@@ -145,10 +162,13 @@ function DrawnArt({ drawn }: { drawn: Drawn }) {
         </span>
       );
     case 'buy':
+      // Coins for a ware: the price paid, and the spear it buys.
       return (
         <span className="rs-art-buy">
           {coin}
           {formatNumber(locale, 20)}
+          <PixelIcon icon="to" />
+          <img src={weaponPictures.spyd} alt="" className="rs-art-ware" />
         </span>
       );
     case 'fuse':

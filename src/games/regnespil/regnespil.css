@@ -3250,7 +3250,7 @@ button.rs-shopper[aria-checked='true'] {
   flex-direction: column-reverse;
   gap: 2px;
   width: auto;
-  padding-inline: var(--space-3);
+  padding: var(--space-1) var(--space-3) var(--space-3);
   font-size: var(--pixel-text-label);
   line-height: 1.1;
 }
@@ -4711,21 +4711,21 @@ img.rs-art {
   border-radius: 3px;
 }
 
-/* On the tab, the road and the marker alone, at the tab's own size. */
+/* On the tab, the leader's pin over the road, upright, at the tab's own size. */
 .rs-art-map-tab {
-  gap: 4px;
-  padding: 5px 4px;
+  flex-direction: column;
+  gap: 0;
+  align-items: center;
+  padding: 3px 6px 0;
 }
 
-.rs-art-map-tab .rs-art-dots span {
-  width: 4px;
-  height: 4px;
-}
-
-.rs-art-map-tab .rs-art-arrow {
-  border-top-width: 9px;
-  border-right-width: 6px;
-  border-left-width: 6px;
+.rs-art-pin-tail {
+  width: 0;
+  height: 0;
+  margin-bottom: 2px;
+  border-top: 5px solid var(--pixel-text);
+  border-right: 4px solid transparent;
+  border-left: 4px solid transparent;
 }
 
 .rs-art-pin {
@@ -4785,8 +4785,11 @@ img.rs-art {
 }
 
 .rs-art-boss {
-  width: 28px;
-  height: 28px;
+  width: 62px;
+  height: 52px;
+  background-position: 0 0;
+  background-size: 310px 52px;
+  image-rendering: pixelated;
 }
 
 .rs-art-bag {
@@ -4843,6 +4846,12 @@ img.rs-art {
   align-items: center;
   font-size: var(--pixel-text-label);
   font-weight: 700;
+}
+
+.rs-art-ware {
+  width: 32px;
+  height: 32px;
+  image-rendering: pixelated;
 }
 
 /* The fuse: its flame at its burning end, the twisted cord, and the rocket at the far end. */
