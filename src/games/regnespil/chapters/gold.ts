@@ -1,7 +1,6 @@
 import { chute } from '../deep';
 import { goldEpilogue, goldPrologue, slidBack } from '../film';
 import tinderbox from '../drawn/tinderbox-dim.png';
-import croneFace from '../drawn/crone-face.png';
 import { music } from '../sounds';
 import type { Chapter } from './chapter';
 
@@ -39,7 +38,6 @@ export const goldChapter: Chapter = {
     // Its little flame and the sparks over it, on the lid of the small box.
     lit: [{ x: 4, y: 2, width: 7, height: 7 }],
     zoom: 5,
-    wantedBy: croneFace,
   },
   steps: {
     trappe: { kind: 'fight', foe: 'mouse', toughness: 1, x: 72, y: 388, next: ['søjler'] },

@@ -36,23 +36,19 @@ export const litClip = (spot: Spot, of: Teaser): string => {
 
 /**
  * What waits in the next chapter, as the films draw it: dimmed in its own colours, its eyes or
- * flame lit over it, whom it is wanted by at its top corner where the films show it so (the old
- * woman, for the tinderbox), the treasure carried into it at its lower corner once one is taken,
- * and a lock at its other lower corner while there is no chapter for it yet; at `zoom` of the
- * phone's pixels to each of its own.
+ * flame lit over it, and a lock at its lower corner while there is no chapter for it yet; at
+ * `zoom` of the phone's pixels to each of its own.
  */
 function NextUp({
   chapter,
   locked,
   zoom,
   label = '',
-  carried,
 }: {
   chapter: Chapter;
   locked: boolean;
   zoom: number;
   label?: string;
-  carried?: Treasure | undefined;
 }) {
   const next = chapter.teaser;
   return (
@@ -67,12 +63,18 @@ function NextUp({
           style={{ zoom, clipPath: litClip(spot, next) }}
         />
       ))}
-      {next.wantedBy !== undefined && <img src={next.wantedBy} alt="" className="rs-end-wanted" />}
-      {carried !== undefined && (
-        <img src={treasurePictures[carried]} alt="" className="rs-end-carried" />
-      )}
       {locked && <PixelIcon icon="lock" className="rs-end-lock" />}
     </figure>
+  );
+}
+
+/** The dog won over in the chapter, its portrait with a heart at its corner. */
+function Won({ chapter }: { chapter: Chapter }) {
+  return (
+    <span className="rs-end-won">
+      <img src={monsters[chapter.boss].face.calm} alt="" className="rs-end-friend" />
+      <img src={hud.heartIcon} alt="" className="rs-end-heart" />
+    </span>
   );
 }
 
@@ -228,8 +230,10 @@ export function JourneyEnd({
             chooser={chooser}
             take={t.end.take}
             took={t.end.took}
-            // The one picked goes into the next chapter, told in pictures: it flies into it.
-            into={<NextUp chapter={chapter} locked={locked} zoom={intoZoom(chapter.teaser)} />}
+            // The one picked goes into the next chapter, told in pictures as the end then tells
+            // it: from the dog won, riding the arrow, into what waits next, never locked here.
+            intoFrom={<Won chapter={chapter} />}
+            into={<NextUp chapter={chapter} locked={false} zoom={intoZoom(chapter.teaser)} />}
             onChoose={onHome}
             onTake={() => {
               setTaken(true);
@@ -249,21 +253,23 @@ export function JourneyEnd({
           {/*
            * The chapter told in pictures: the dog won over, a heart by it, and an arrow to what
            * waits in the next chapter, large, dimmed with its eyes or flame lit as the films show
-           * it, still in its own colours, the treasure taken home flying into it, and a lock at
-           * its corner while there is no chapter for it yet, so it reads as more to come.
+           * it, still in its own colours, and a lock at its corner while there is no chapter for
+           * it yet, so it reads as more to come; the treasure taken home rides the arrow, in a
+           * place of its own, never on what waits.
            */}
           <div className="rs-end-scene">
-            <span className="rs-end-won">
-              <img src={monsters[chapter.boss].face.calm} alt="" className="rs-end-friend" />
-              <img src={hud.heartIcon} alt="" className="rs-end-heart" />
+            <Won chapter={chapter} />
+            <span className="rs-end-carrier">
+              {home !== undefined && (
+                <img src={treasurePictures[home]} alt="" className="rs-end-carried" />
+              )}
+              <PixelIcon icon="to" className="rs-end-to" />
             </span>
-            <PixelIcon icon="to" className="rs-end-to" />
             <NextUp
               chapter={chapter}
               locked={locked}
               zoom={chapter.teaser.zoom}
               label={t.chapters[chapter.id].next}
-              carried={home}
             />
           </div>
           <h2 className="rs-end-title">{t.end.title(chapter.number)}</h2>

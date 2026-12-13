@@ -24,12 +24,12 @@ import './regnespil.css';
 
 /**
  * How large a chooser's pictures are drawn (`wholeSide`): a treasure's icon (24 pixels) and a
- * crystal's gem (15) in about 60 CSS px, so three rows fit a low phone, and a gem in the full
- * belt, smaller.
+ * crystal's gem (15) in about 48 CSS px, as tall as the story beside it (`--pixel-story`), so
+ * three rows fit a low phone, and a gem in the full belt, smaller.
  */
 export const pictureSizes = {
-  treasure: { art: 24, room: 64 },
-  crystal: { art: 15, room: 60 },
+  treasure: { art: 24, room: 48 },
+  crystal: { art: 15, room: 48 },
   belt: { art: 15, room: 45 },
 } as const satisfies Record<string, PictureSize>;
 

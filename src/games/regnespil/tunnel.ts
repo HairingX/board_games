@@ -152,9 +152,9 @@ export const startX = 22;
 /** How far behind the hero the copper dog runs, at their heels: its own width, so neither hides. */
 const dogBehind = dogs.copper.big.width;
 
-/** How many sparks hang along a stretch, and how far apart, in pixels. */
+/** How many sparks hang along a stretch, and how far apart, in pixels: the last clear of the rocket. */
 export const sparksAlong = 4;
-const apart = 24;
+const apart = 22;
 
 /** Where the hero stands at a spark: under it, by its place along the stretch. */
 export const heroAtSpark = (index: number): number => startX + apart * (index + 1);
@@ -553,7 +553,8 @@ export function launched(start: number, wait = 0): { hero: Doing; effects: reado
           ]
         : []),
       struck(at, fuse.to),
-      { sheet: 'smoke', width: 32, height: 32, frames: 6, x: foot.x - 16, y: foot.y - 28, at },
+      // A puff round its foot as it leaves the stick, never over its body, which it would hide.
+      { sheet: 'smoke', width: 32, height: 32, frames: 6, x: foot.x - 16, y: foot.y - 16, at },
       // The sparks it leaves behind, twice their size, where its foot was a moment before.
       ...Array.from({ length: trail }, (_, index): Effect => {
         const share = (index + 1) / (trail + 1);

@@ -4,12 +4,14 @@ import {
   useId,
   useRef,
   useState,
+  type CSSProperties,
   type KeyboardEvent,
   type ReactNode,
 } from 'react';
 import { useMessages } from '../../i18n/I18n';
 import { common } from '../../ui/text';
 import { useMoreBelow } from '../../ui/useMoreBelow';
+import { useWholeCut } from '../../ui/useWholeCut';
 import { difficultyPictures } from './art';
 import type { Difficulty } from './difficulty';
 import { ArtView } from './ArtView';
@@ -270,6 +272,13 @@ interface BookProps {
 }
 
 /**
+ * The parts of the book's page it may be cut off below as it scrolls, each whole: a card, its
+ * pictures, its heading and each of its lines' paragraphs, the page's heading and its last word.
+ */
+const wholeParts =
+  '.rs-card, .rs-card-pictures, .rs-card-words h3, .rs-card-words p, .rs-book-heading, .rs-book-more';
+
+/**
  * The rule book, opened by "?" over the game (`docs/regnespil-help-design.md`, section 4): its
  * own top bar in the land's frame (the way back, the book and "Regler", "Aa", the "?" lit, the
  * sound), a picture tab for each section, and paper cards to scroll, each a picture and a few
@@ -300,6 +309,8 @@ export function RuleBook({
   /** The page as it scrolls, its foot fading with an arrowhead while more of it lies below. */
   const [pageBox, setPageBox] = useState<HTMLDivElement | null>(null);
   const below = useMoreBelow(pageBox);
+  /** Where the page's foot fades, between whole cards, pictures or lines, never through one. */
+  const cut = useWholeCut(pageBox, wholeParts);
 
   // Shown as a modal over the game, its focus on the section's heading; opening notes one step
   // in the history, so the back gesture closes it, while the address stays as it was.
@@ -396,6 +407,7 @@ export function RuleBook({
           role="tabpanel"
           aria-label={r.sections[open]}
           data-more={below}
+          style={cut === undefined ? undefined : ({ '--cut': `${String(cut)}px` } as CSSProperties)}
         >
           <h2 className="rs-book-heading" ref={heading} tabIndex={-1}>
             {r.sections[open]}

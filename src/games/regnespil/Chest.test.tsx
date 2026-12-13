@@ -6,18 +6,20 @@ import { fakeSoundBrowser } from '../../../tests/audio';
 import { SoundEngine } from '../../lib/sound/engine';
 import { lands } from './lands';
 import { motionTokens } from '../../ui/motion';
-import { Chest, risingSeconds } from './Chest';
-import { CrystalShows, TreasureShows } from './Shows';
+import { Chest, pictureSizes, risingSeconds } from './Chest';
+import { CrystalShows, storyScale, TreasureShows } from './Shows';
 import { dogs } from './companions';
 import { ChooseOne, chosenFor, wholeSide } from './ChooseOne';
 import { sounds } from './sounds';
-import { treasurePictures } from './treasures';
+import { treasurePictures, treasures } from './treasures';
+import { crystals } from './crystals';
+import { weapons } from './weapons';
 import { hud } from './art';
 import { heroSheets } from './heroes';
 import { clearingSheets } from './clearing';
 import { monsters } from './monsters';
 import { crystalArt } from './map';
-import bubble from './drawn/bubble.png';
+import bubble from './drawn/bubble-small.png';
 
 beforeEach(() => {
   vi.useFakeTimers();
@@ -96,7 +98,11 @@ describe('Chest', () => {
       treasurePictures.powerRing,
       treasurePictures.guardCharm,
     ]);
-    expect(rising[0]).toHaveStyle({ width: '64px', '--index': '0', '--out': '1' });
+    expect(rising[0]).toHaveStyle({
+      width: `${String(wholeSide(pictureSizes.treasure))}px`,
+      '--index': '0',
+      '--out': '1',
+    });
     expect(rising[2]).toHaveStyle({ '--out': '-1' });
     await act(async () => {
       await vi.advanceTimersByTimeAsync(risingSeconds(3) * 1000 - 1);
@@ -125,30 +131,42 @@ describe('Chest', () => {
       treasurePictures.powerRing,
       treasurePictures.guardCharm,
     ]);
+    // As large as a story's figures beside it.
+    const side = wholeSide(pictureSizes.treasure);
+    expect(side).toBe(48);
     expect(flights[1]).toHaveStyle({
-      width: '64px',
-      height: '64px',
+      width: `${String(side)}px`,
+      height: `${String(side)}px`,
       '--from-x': '86px',
       '--from-y': '-70px',
-      '--from-scale': '1',
+      '--from-scale': String(64 / side),
     });
-    expect(container.querySelector('.rs-choice-picture')).toHaveStyle({ width: '64px' });
+    expect(container.querySelector('.rs-choice-picture')).toHaveStyle({
+      width: `${String(side)}px`,
+    });
     expect(screen.getByRole('heading', { name: 'Vælg én skat' })).toBeInTheDocument();
     // Whose turn it is to choose, by their hero's face.
     expect(screen.getByRole('img', { name: 'Ida vælger' })).toHaveAttribute('src', 'ida.png');
     const ring = screen.getByRole('button', { name: /Kraftringen/ });
     expect(ring).toHaveTextContent('Kraftslag allerede efter to rigtige i træk');
+    // Its name in words too, under the pictures, for the grown-ups (F9), never hidden.
+    expect(ring.querySelector('.rs-choice-words > .rs-choice-name')).toHaveTextContent(
+      'Kraftringen',
+    );
+    expect(ring.querySelector('.rs-choice-name')).not.toHaveClass('visually-hidden');
     // What the ring does, with the weapon of the one choosing.
-    expect(ring.querySelector('.rs-choice-shows img')).toHaveAttribute(
+    expect(ring.querySelector('.rs-choice-shows .rs-shows-weapon')).toHaveAttribute(
       'src',
       expect.stringContaining('counter-club'),
     );
-    // The power stroke's bolt is the game's own pixel sign, never an emoji.
-    expect(ring.querySelector('[data-icon="bolt"]')).toBeInTheDocument();
+    // The power stroke as the fight shows it: the weapon striking the cross slime, two lives
+    // gone, never an emoji's bolt.
+    expect(ring.querySelector('.rs-shows-struck .rs-shows-weapon')).toBeInTheDocument();
+    expect(ring.querySelector('.rs-shows-lost')).toHaveTextContent('−2');
     expect(ring).not.toHaveTextContent('⚡');
     expect(
-      screen.getByRole('button', { name: /Skjoldamuletten/ }).querySelector('[data-icon="right"]'),
-    ).toBeInTheDocument();
+      screen.getByRole('button', { name: /Skjoldamuletten/ }).querySelector('.rs-shows-stopped'),
+    ).toHaveAttribute('data-by', 'bubble');
     // Picked, it can be changed, until the tick takes it.
     fireEvent.click(screen.getByRole('button', { name: /^Hjertekrukken/ }));
     expect(screen.getByRole('button', { name: /^Hjertekrukken/ })).toHaveAttribute(
@@ -414,16 +432,51 @@ describe('Chest', () => {
     );
   });
 
+  it('draws every figure of a story large, never a small sign beside the words', () => {
+    // A story's figures are drawn at whole sizes in CSS pixels, the same on every phone; the
+    // rows they stand in fit the smallest target phone, as measured. Each hero, dog and weapon at
+    // least twice its pixels, and the cross slime, the hearts and a ward's picture as large.
+    const least = 32;
+    for (const weapon of weapons) {
+      const { container } = render(
+        <>
+          {treasures.map((treasure) => (
+            <TreasureShows key={treasure} treasure={treasure} weapon={weapon} hero="Knight" />
+          ))}
+          {crystals.map((crystal) => (
+            <CrystalShows key={crystal} crystal={crystal} weapon={weapon} hero="Knight" />
+          ))}
+        </>,
+      );
+      const drawn = container.querySelectorAll<HTMLElement>(
+        '.rs-shows-hero, .rs-shows-dog, .rs-shows-weapon, .rs-shows-ward > .rs-art',
+      );
+      expect(drawn.length).toBeGreaterThan(5);
+      for (const one of drawn) {
+        expect(
+          Math.max(parseFloat(one.style.width), parseFloat(one.style.height)),
+        ).toBeGreaterThanOrEqual(least);
+      }
+      container.remove();
+    }
+    const css = readFileSync('src/games/regnespil/regnespil.css', 'utf8');
+    expect(/\.rs-shows-hearts \.fight-heart \{[^}]*\}/.exec(css)?.[0]).toContain('--heart: 32px;');
+    expect(/\.rs-shows-foe \{[^}]*\}/.exec(css)?.[0]).toMatch(/width: (3[2-9]|[4-9]\d)px;/);
+  });
+
   it('shows the red crystal as when it comes: down to one heart, then the hearts filled', () => {
     const { container } = render(<CrystalShows crystal="rescue" weapon="kølle" hero="Knight" />);
-    // One full heart and two empty, the arrow, and three full: never a heart and a heart alike.
+    // One heart left, the arrow, and three: never a heart and a heart alike, nor a row of hearts
+    // cut at both ends.
     const rows = Array.from(container.querySelectorAll('.rs-shows-hearts'), (row) =>
       Array.from(row.querySelectorAll('.fight-heart'), (heart) => heart.getAttribute('data-fill')),
     );
-    expect(rows).toEqual([
-      ['2', '0', '0'],
-      ['2', '2', '2'],
-    ]);
+    expect(rows).toEqual([['2'], ['2', '2', '2']]);
+    // Each heart shown whole, at its own size and full, whatever the fight's hearts are drawn at.
+    const css = readFileSync('src/games/regnespil/regnespil.css', 'utf8');
+    expect(css).toMatch(
+      /\.rs-shows-hearts \.fight-heart\[data-fill='2'\] \{\s*background-position: calc\(var\(--heart\) \* -4\) 0;/,
+    );
     expect(
       container.querySelector('.rs-shows-hearts + [data-icon="to"] + .rs-shows-hearts'),
     ).not.toBeNull();
@@ -436,10 +489,13 @@ describe('Chest', () => {
     // The blow's star, the dog, then the hero behind it, both facing the blow.
     const parts = Array.from(stopped?.children ?? [], (part) => part.className);
     expect(parts).toEqual(['rs-art rs-art-cut', 'rs-shows-dog', 'rs-shows-hero']);
+    // The dog's own picture, never the sheet's name, which drew no dog at all.
     expect(stopped?.querySelector('.rs-shows-dog')?.getAttribute('style')).toContain(
-      dogs.copper.sheet,
+      clearingSheets[dogs.copper.sheet as keyof typeof clearingSheets],
     );
-    expect(stopped?.querySelector('.rs-shows-hero')).toHaveStyle({ backgroundPosition: '-64px 0' });
+    expect(stopped?.querySelector('.rs-shows-hero')).toHaveStyle({
+      backgroundPosition: `${String(-2 * 16 * storyScale.figure)}px 0`,
+    });
     expect(container.querySelector('img')).toHaveAttribute('src', monsters.slime.face.enraged);
   });
 
@@ -482,7 +538,7 @@ describe('Chest', () => {
     const standing = stopped?.querySelector('.rs-shows-guarded .rs-shows-hero');
     expect(standing).toHaveStyle({ width: '32px', height: '32px' });
     expect(standing?.getAttribute('style')).toContain(heroSheets.Knight);
-    expect(stopped?.querySelector('.rs-shows-hero + img')).toHaveAttribute('src', bubble);
+    expect(stopped?.querySelector('.rs-shows-guarded > img')).toHaveAttribute('src', bubble);
     expect(screen.getByTestId('charm').querySelector('[data-icon="to"]')).not.toBeNull();
     expect(container.querySelector(`img[src="${treasurePictures.guardCharm}"]`)).toBeNull();
   });
@@ -523,9 +579,11 @@ describe('Chest', () => {
     const wheel = screen.getByTestId('wheel');
     expect(wheel.querySelector('img')).toBeNull();
     const cuts = Array.from(wheel.querySelectorAll('.rs-art'), (art) => art.getAttribute('style'));
-    expect(cuts).toHaveLength(1);
-    expect(cuts[0]).toContain(clearingSheets.wheel);
-    expect(cuts[0]).toContain(`height: ${String(wholeSide({ art: 33, room: 40 }))}px`);
+    // The wheel as it rises with the stick, and as it rises a notch turned: two pictures, never
+    // one wheel twice alike.
+    expect(cuts).toHaveLength(2);
+    for (const cut of cuts) expect(cut).toContain(clearingSheets.wheel);
+    expect(cuts[0]).not.toEqual(cuts[1]);
     const left = (scope: HTMLElement) =>
       Array.from(scope.querySelectorAll('.rs-shows-pieces'), (bar) => [
         bar.querySelectorAll('[data-left="true"]').length,
@@ -569,12 +627,10 @@ describe('Chest', () => {
     await tapOpen('Åbn kisten');
     expect(onOpen).toHaveBeenCalledOnce();
     expect(container.querySelector('.rs-chest-hand')).toBeNull();
-    // The lesson is learnt as the chest is tapped open, yet the hand stays for the rows, one hand
-    // over them all, until one is picked.
+    // The lesson is learnt as the chest is tapped open, yet the hand stays for the rows, one to
+    // each row, at its picture, shown in turn, until one is picked.
     rerender(chest(false));
-    expect(
-      container.querySelectorAll('.rs-scroll > .rs-choose-hand-wait > .rs-choose-hand'),
-    ).toHaveLength(1);
+    expect(container.querySelectorAll('.rs-choices > li > .rs-choose-hand')).toHaveLength(1);
     expect(container.querySelector('.rs-choices')).toHaveAttribute('data-picked', 'false');
     fireEvent.click(screen.getByRole('button', { name: /Hjertekrukken/ }));
     expect(container.querySelector('.rs-choose-hand')).toBeNull();
@@ -618,16 +674,24 @@ describe('Chest', () => {
     expect(container.querySelector('.rs-choose-hand')).toBeNull();
   });
 
-  it("sweeps the hand up and down the rows' pictures, never resting on one, motion allowing", () => {
+  it("points the hand at each row's picture in turn, at its middle, never between two rows", () => {
     const css = readFileSync('src/games/regnespil/regnespil.css', 'utf8');
-    const motion = css.slice(css.indexOf('.rs-choose-hand {'));
-    // Over the rows' pictures, from the row's own corner, never at its right over the words; and
-    // sweeping, never tapping one row after another, which read as the game choosing one.
-    expect(/\.rs-choose-hand \{[^}]*\}/.exec(css)?.[0]).toContain('var(--picture-side) / 2');
-    expect(motion).toContain(
-      'rs-hand-rows var(--duration-hand-sweep) ease-in-out infinite alternate',
+    // At the middle of its own row's picture, never at its right over the words; never sweeping
+    // over all the rows, which stood between two rows and over a picture on its way.
+    const hand = /\.rs-choose-hand \{[^}]*\}/.exec(css)?.[0] ?? '';
+    expect(hand).toContain('var(--picture-side) / 2');
+    expect(hand).toContain('var(--pixel-story) / 2');
+    expect(css).not.toContain('rs-hand-rows');
+    // Each row's hand shown in its turn, moving at once from one to the next, for each number of
+    // rows the chooser offers.
+    expect(css).toMatch(
+      /animation: rs-hand-turn-1 calc\(var\(--duration-hand-row\) \* 1\) step-end\s+calc\(var\(--hand-wait\) \+ var\(--index\) \* var\(--duration-hand-row\)\) infinite;/,
     );
-    expect(css).not.toContain('rs-hand-turn');
+    for (const rows of [2, 3, 4]) {
+      expect(css).toContain(`.rs-choices[data-rows='${String(rows)}'] .rs-choose-hand {`);
+    }
+    for (const rows of [1, 2, 3, 4])
+      expect(css).toContain(`@keyframes rs-hand-turn-${String(rows)} {`);
     expect(css).toContain(".rs-choices[data-picked='false'] .rs-choice-picture {");
     expect(/\.rs-choice \{[^}]*\}/.exec(css)?.[0]).toContain('inset 0 -4px 0 var(--pixel-shade)');
     // Each row is whole as its picture lands, so a picture never vanishes on the way.

@@ -137,11 +137,11 @@ describe('the spark tunnel', () => {
   it('stages a dash, a stretch begun, a spark caught and one fizzling', () => {
     const { dash: seconds } = motionTokens.sparks;
     expect(dash(2).acts).toEqual([
-      { kind: 'step', at: 2, from: { x: -24, y: 0 }, lasts: seconds },
+      { kind: 'step', at: 2, from: { x: -22, y: 0 }, lasts: seconds },
       { kind: 'cheer', at: 2 + seconds },
     ]);
     expect(enter(3).acts).toEqual([
-      { kind: 'step', at: 3, from: { x: -24, y: 0 }, lasts: seconds },
+      { kind: 'step', at: 3, from: { x: -22, y: 0 }, lasts: seconds },
     ]);
     expect(caught(1, 2)).toMatchObject({ sheet: 'ring', at: 1, x: heroAtSpark(2) - 8 });
     expect(fizzled(1, 3)).toMatchObject({ sheet: 'smoke', at: 1, x: heroAtSpark(3) - 8 });
@@ -195,6 +195,11 @@ describe('the spark tunnel', () => {
     expect(Math.abs(rocket?.arc?.dx ?? 0)).toBeLessThan(Math.abs(rocket?.arc?.dy ?? 0) / 3);
     // It leaves in a puff, and sparks behind it one after another as it rises, all on the way.
     expect(flight.effects.filter((effect) => effect.sheet === 'smoke')).toMatchObject([{ at: 10 }]);
+    // The puff round its foot, its top under the middle of the rocket on its stick, so it never
+    // covers the rocket as it goes.
+    const puff = flight.effects.find((effect) => effect.sheet === 'smoke');
+    const middle = rocketAt.y + rocketAt.height - (rocketAt.height * rocketAt.size) / 2;
+    expect(puff?.y ?? 0).toBeGreaterThan(middle);
     const trail = flight.effects.filter((effect) => effect.sheet === 'spark' && effect.at > 10);
     expect(trail).toHaveLength(5);
     for (const [index, spark] of trail.entries()) {
@@ -380,6 +385,12 @@ describe('the spark tunnel', () => {
         (thing) => thing.sheet === 'sparkle',
       ),
     ).toEqual([]);
+  });
+
+  it('hangs the last spark clear of the rocket, never on its top as if part of it', () => {
+    // The rocket drawn twice its size about its foot; the last spark a little before it.
+    const rocketLeft = rocketAt.x + rocketAt.width / 2 - (rocketAt.width * rocketAt.size) / 2;
+    expect(sparkAt(sparksAlong - 1).x + sparkSize.width).toBeLessThanOrEqual(rocketLeft - 4);
   });
 
   it('hangs every spark clear above the flame of the fuse, wherever along the fuse it burns', () => {
