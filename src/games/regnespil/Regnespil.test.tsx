@@ -752,7 +752,7 @@ describe('Regnespil', () => {
     open([adventurePlace]);
     fireEvent.click(await screen.findByRole('button', { name: /Spring over/ }, { timeout: 4000 }));
     expect(screen.getByRole('heading', { name: 'Kapitel 2 er klaret!' })).toBeInTheDocument();
-    expect(screen.getByLabelText('Kapitel 3: guldhunden venter')).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: 'Kapitel 3: guldhunden venter' })).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: /Videre til kapitel 3/ }));
     await waitFor(async () => {
       expect(await saves.read(journeyKey)).toMatchObject({ chapter: 3, at: 'trappe' });

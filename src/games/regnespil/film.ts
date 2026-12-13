@@ -2227,17 +2227,20 @@ function byFire(camp: Camp, figures: readonly Figure[], effects: readonly Effect
   return { ...place, things: [...place.things, fire.thing] };
 }
 
-/** Hearts rising over a hero, from `at`. */
+/**
+ * A heart rising from a hero's chest to over their head, from `at`, so it stays in sight under
+ * the top of the camera's view by the fire, the heroes standing behind too.
+ */
 const risingHeart = (spot: Spot, at: number): Effect => ({
   sheet: 'heart',
   width: 14,
   height: 13,
   frames: 1,
   x: spot.x + 1,
-  y: spot.y - 18,
+  y: spot.y + 4,
   at,
   lasts: 1.6,
-  arc: { dx: 0, dy: -14, height: 0, seconds: 1.6 },
+  arc: { dx: 0, dy: -10, height: 0, seconds: 1.6 },
   glow: true,
 });
 

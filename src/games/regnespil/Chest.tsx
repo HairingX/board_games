@@ -346,7 +346,8 @@ export function Chest({
         />
         {hand && !open && <Hand className="rs-chest-hand" />}
       </div>
-      <div className="rs-panel">{open && choice()}</div>
+      {/* Until it is opened, the chest has the whole screen, never over an empty panel. */}
+      {open && <div className="rs-panel">{choice()}</div>}
     </section>
   );
 }

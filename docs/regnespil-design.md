@@ -696,8 +696,12 @@ time"), as the owner decided it in December 2026 with the whole design
    profile, and a jar the players fill together, shown at the end and kept with the group so
    the attic to come can show it.
 8. Built as proposed, for the owner to hear and see: the pack's "35 - Adventure" as its music;
-   our own pixel rocket in the pack's colours, as the pack has none; the jar the pack's empty
-   pot, full at 300 sparks.
+   our own pixel rocket in the pack's colours, as the pack has none, bursting large over the
+   middle of the tunnel; the jar our own glass jar in the pack's colours, every spark in it
+   seen, as a round of play found a sliver of fill at the pot's foot that no child could read:
+   fifty to a jar, this game's flying in from the hero, and the jars filled before standing
+   small beside it (three drawn, the rest counted). Fifty rather than 300, so a jar fills in a
+   few runs and each spark is large enough to see; the owner may choose otherwise.
 
 ## 11. The owner's ideas, as raised
 
