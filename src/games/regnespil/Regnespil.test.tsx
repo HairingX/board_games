@@ -372,7 +372,10 @@ describe('Regnespil', () => {
 
   it('begins the adventure from the setup, with its music from the tap', async () => {
     const { go, music } = open();
-    fireEvent.click(await screen.findByRole('button', { name: 'Start eventyret' }));
+    const start = await screen.findByRole('button', { name: 'Start eventyret' });
+    // At the foot as the rows scroll, as every setup's start; it was lost under an opened row.
+    expect(start.parentElement).toHaveClass('play-actions', 'play-start');
+    fireEvent.click(start);
     expect(go).toHaveBeenCalledWith([adventurePlace]);
     expect(music).toHaveBeenCalled();
     await waitFor(async () => {
@@ -457,7 +460,11 @@ describe('Regnespil', () => {
   it('goes on with the adventure, or asks before beginning it again', async () => {
     await saves.write(journeyKey, { ...startJourney(3), scene: 'map', done: ['hund'] });
     const { go } = open();
-    fireEvent.click(await screen.findByRole('button', { name: 'Start kapitlet forfra' }));
+    // Its way on stays at the foot as the players' rows scroll, as every setup's start does.
+    expect(
+      (await screen.findByRole('button', { name: 'Fortsæt eventyret' })).parentElement,
+    ).toHaveClass('play-start');
+    fireEvent.click(screen.getByRole('button', { name: 'Start kapitlet forfra' }));
     expect(screen.getByRole('alertdialog')).toHaveTextContent('mønterne i pungene bliver');
     fireEvent.click(screen.getByRole('button', { name: 'Annullér' }));
     fireEvent.click(screen.getByRole('button', { name: 'Fortsæt eventyret' }));

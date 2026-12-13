@@ -1,4 +1,5 @@
-import { readFileSync, readdirSync } from 'node:fs';
+import { mkdtempSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
@@ -83,5 +84,295 @@ describe('the words that once were cut', () => {
 
   it('say all that a folded setting has set', () => {
     expect(rule('src/ui/Fold.css', '.fold-text small')).not.toContain('nowrap');
+  });
+});
+
+/** The app's tokens in pixels, by name, from app.css. */
+const tokens = new Map(
+  [...readFileSync('src/app.css', 'utf8').matchAll(/(--[\w-]+): (-?\d+)px;/g)].map(
+    ([, name, value]) => [name as string, Number(value)] as const,
+  ),
+);
+
+/**
+ * A length in a style sheet, in pixels: px, the app's tokens in px, and sums of them with
+ * `calc`, read as a browser reads them (+ and - before * and /, brackets first).
+ */
+function pixels(value: string): number {
+  const parts = value
+    .replace(/calc\(/g, '(')
+    .match(/var\(--[\w-]+\)|-?\d+(?:\.\d+)?(?:px)?|[()+\-*/]|\S+/g) as string[];
+  let at = 0;
+  const next = () => parts[at++] as string;
+  const term = (): number => {
+    const part = next();
+    if (part === '(') {
+      const inner = sum();
+      next();
+      return inner;
+    }
+    const token = /^var\((--[\w-]+)\)$/.exec(part);
+    if (token) {
+      const found = tokens.get(token[1] as string);
+      if (found === undefined) throw new Error(`no token ${part}`);
+      return found;
+    }
+    if (!/^-?\d+(\.\d+)?(px)?$/.test(part)) throw new Error(`cannot measure ${part}`);
+    return parseFloat(part);
+  };
+  const product = (): number => {
+    let found = term();
+    while (parts[at] === '*' || parts[at] === '/') {
+      found = next() === '*' ? found * term() : found / term();
+    }
+    return found;
+  };
+  const sum = (): number => {
+    let found = product();
+    while (parts[at] === '+' || parts[at] === '-') {
+      found = next() === '+' ? found + product() : found - product();
+    }
+    return found;
+  };
+  const found = sum();
+  if (at < parts.length) throw new Error(`cannot measure ${value}`);
+  return found;
+}
+
+/** One declaration among a rule's, or null. */
+function declared(rules: string, property: string): string | null {
+  const found = new RegExp(`(?:^|\\s)${property}: ([^;]+);`).exec(rules);
+  return found ? (found[1] as string) : null;
+}
+
+/**
+ * How high a pill reaches to the finger: its own height, or its ::after's, which is placed on
+ * the pill's padding box, inside its border, by its height or by its inset above and below.
+ */
+function reach(file: string, pill: readonly string[], after: string): number {
+  const own = pill.map((selector) => rule(file, selector)).join('\n');
+  const height = pixels(declared(own, 'height') ?? (declared(own, 'min-height') as string));
+  const border = pixels(/border: (\d+px) solid/.exec(own)?.[1] ?? '0px');
+  const extension = rule(file, after);
+  const tall = declared(extension, 'height');
+  if (tall !== null) return Math.max(height, pixels(tall));
+  // The inset's first value, above and below: up to the first space outside brackets.
+  const inset = declared(extension, 'inset') as string;
+  let depth = 0;
+  let end = 0;
+  while (end < inset.length && (inset.charAt(end) !== ' ' || depth > 0)) {
+    depth += inset.charAt(end) === '(' ? 1 : inset.charAt(end) === ')' ? -1 : 0;
+    end += 1;
+  }
+  return height - 2 * border - 2 * pixels(inset.slice(0, end));
+}
+
+describe('what is tapped in the game’s header', () => {
+  const after = '.game-header-change::after,\n.game-header-update::after';
+
+  it('reaches the finger’s room, its border taking nothing off', () => {
+    const header = 'src/ui/GameHeader.css';
+    const touch = pixels('var(--touch)');
+    expect(reach(header, ['.game-header-players', '.game-header-change'], after)).toBe(touch);
+    expect(reach(header, ['.game-header-update'], after)).toBe(touch);
+  });
+
+  it('reaches up only as far as the gap above it, never over the sound’s button', () => {
+    // Centred on the pill, the update's 44 px reached 1 px into the sound's, leaving it 43.
+    const header = 'src/ui/GameHeader.css';
+    const gap = (declared(rule(header, '.game-header'), 'gap') as string).split(' ')[0] as string;
+    const top = declared(rule(header, after), 'top') as string;
+    expect(-pixels(top)).toBe(pixels(gap) + 1);
+  });
+
+  it('is measured as a browser lays it out, inside the pill’s border', () => {
+    // As it was: the extension placed by its inset on a 34 px pill's padding box, 32 px inside
+    // its 1 px border, reached 42 px, not 44.
+    const folder = mkdtempSync(join(tmpdir(), 'header-'));
+    const file = join(folder, 'was.css');
+    writeFileSync(
+      file,
+      [
+        '.game-header-update {\n  height: var(--header-pill);\n  border: 1px solid red;\n}',
+        `${after} {\n  inset: calc((var(--header-pill) - var(--touch)) / 2) 0;\n}`,
+      ].join('\n'),
+    );
+    expect(reach(file, ['.game-header-update'], after)).toBe(42);
+    expect(pixels('2 * (3 + 4) - 10 / 2')).toBe(9);
+    expect(() => pixels('1em')).toThrow('cannot measure 1em');
+    expect(() => pixels('var(--nothing)')).toThrow('no token');
+  });
+});
+
+describe('the dice table', () => {
+  const dice = 'src/games/dice/Dice.css';
+
+  it('centres one group’s dice with their advantage pills, as wide as they are together', () => {
+    // A lane is an inline-size container for its narrow head, which made one group's lane, sized
+    // by its contents, as wide as nothing, its dice starting at the tray's middle.
+    expect(rule(dice, ".dice-lane[data-single='true']")).toContain('container-type: normal');
+    expect(rule(dice, ".dice-tray[data-single='true'] .dice-tray-in")).toContain(
+      'align-items: center',
+    );
+  });
+
+  it('draws the second d20’s waiting place, so the one die is not seen set off to one side', () => {
+    // Hidden whole, the place left the lone d20 standing left of the tray's middle.
+    expect(rule(dice, ".dice-slot[data-waiting='true']")).not.toContain('visibility: hidden');
+    expect(rule(dice, ".dice-slot[data-waiting='true'] .dice-die")).toContain('visibility: hidden');
+    expect(rule(dice, ".dice-slot[data-waiting='true']::before")).toContain('dashed');
+  });
+
+  it('gives a lane’s "Slå" the finger’s room, its border taking nothing off', () => {
+    expect(reach(dice, ['.dice-lane-roll'], '.dice-lane-roll::after')).toBe(pixels('var(--touch)'));
+  });
+
+  it('lets a small die reach to the finger below itself, never into the head above it', () => {
+    expect(rule(dice, '.dice-die::after')).toContain(
+      'inset: 0 min(0px, (var(--d) - var(--touch)) / 2) min(0px, var(--d) - var(--touch))',
+    );
+  });
+});
+
+describe('the start screen', () => {
+  const start = 'src/routes/Start.css';
+
+  it('fills the phone’s height with someone to go on, the buttons at its foot', () => {
+    // It scrolled on seven of the phones in a browser, "Skift spiller" out of sight.
+    const going = rule(start, ".start[data-going='true']");
+    expect(going).toContain('min-height: var(--play-height)');
+    expect(going).toContain('flex-direction: column');
+    expect(rule(start, ".start[data-going='true'] .start-hero")).toContain('flex: 1 1 auto');
+  });
+
+  it('sizes the fan’s cards by the room the fan is given, never past the phone’s edge', () => {
+    const fan = rule(start, '.start-fan');
+    expect(fan).toContain('container-type: size');
+    expect(fan).toContain(
+      '--start-card-width: min(74px, 19cqw, (100cqh - var(--space-5)) * 7 / 12)',
+    );
+    expect(rule(start, ".start[data-going='true'] .start-fan")).toContain('flex: 1 1 0');
+  });
+
+  it('keeps the note of a new version off its last button', () => {
+    expect(rule(start, "body:has(.update-toast-room) .start[data-going='true']")).toContain(
+      'min-height: calc(var(--play-height) - var(--update-room))',
+    );
+    expect(rule('src/routes/UpdateToast.css', '.update-toast-room')).toContain(
+      'height: var(--update-room)',
+    );
+  });
+});
+
+describe('Meyer’s table', () => {
+  const meyer = 'src/games/meyer/Meyer.css';
+  const css = readFileSync(meyer, 'utf8');
+  /** The rules inside a container query, up to the next one. */
+  const inside = (query: string) => {
+    const at = css.indexOf(query);
+    return css.slice(at, css.indexOf('\n}\n', at));
+  };
+
+  it('folds the Meyer control only on a table too low for the dice beside it', () => {
+    // It folded at 360 px, on twenty of the twenty-two phones and browsers measured.
+    const fold = inside('@container (max-height: 269px)');
+    expect(fold).toContain(".meyer-stage[data-pill='true'][data-mode='lifted'] .meyer-roll");
+    expect(inside('@container (max-height: 360px)')).not.toContain('.meyer-said');
+  });
+
+  it('shows a Meyer’s dice on the folded square, never an empty box', () => {
+    // A rule for the mark alone, as specific as the one hiding it further down, was overruled.
+    const fold = inside('@container (max-height: 269px)');
+    expect(fold).toMatch(/\.meyer-said \.meyer-said-mark \{\s+display: flex;/);
+    expect(rule(meyer, '.meyer-said-mark')).toContain('display: none');
+  });
+
+  it('gives each seat of a crowded strip room for a name on two lines', () => {
+    // "Sofie Marie" was cut to "Sofie" in a strip of ten.
+    const strip = 'src/ui/TurnStrip.css';
+    const seat = rule(strip, ".turn-strip[data-compact='true'] .turn-seat");
+    const [top, , bottom] = (declared(seat, 'padding') as string).split(' ').map(pixels);
+    const face = pixels(
+      declared(rule(strip, ".turn-strip[data-compact='true'] .avatar"), 'height') as string,
+    );
+    const name = rule(strip, ".turn-strip[data-compact='true'] .turn-seat-name");
+    const lines = Number(declared(name, '-webkit-line-clamp'));
+    const row =
+      (top as number) +
+      face +
+      pixels(declared(seat, 'gap') as string) +
+      lines * pixels(declared(name, 'line-height') as string) +
+      (bottom as number);
+    const around = rule(strip, '.turn-strip');
+    const wanted =
+      2 * row +
+      pixels(declared(around, 'gap') as string) +
+      2 * pixels(declared(around, 'padding') as string) +
+      2;
+    expect(lines).toBe(2);
+    expect(declared(name, 'font-size')).toBe('var(--text-least)');
+    expect(
+      pixels(declared(rule(meyer, ".meyer-play[data-strip='compact']"), '--strip-h') as string),
+    ).toBe(wanted);
+  });
+});
+
+describe('the app’s smallest words', () => {
+  it('are never under the least size', () => {
+    // Set at 9.6 to 11.5 px, they were hard to read on a phone at arm's length.
+    expect(tokens.get('--text-least')).toBeGreaterThanOrEqual(12);
+    for (const [file, selector] of [
+      ['src/routes/Home.css', '.tile-pill'],
+      ['src/family/family.css', '.family-pick-tag'],
+      ['src/ui/TurnActions.css', '.turn-tile small'],
+      ['src/games/meyer/Meyer.css', '.meyer-count span'],
+      ['src/games/yatzy/Yatzy.css', ".yatzy-play[data-many='true'] .yatzy-strip .turn-seat-name"],
+    ] as const) {
+      expect(declared(rule(file, selector), 'font-size'), selector).toBe('var(--text-least)');
+    }
+  });
+
+  it('keep Parkort’s category and number at 10 px at least, its spacing closing up where it is small', () => {
+    const category = rule('src/games/parkort/CardFaces.css', '.pk-front-category');
+    expect(declared(category, 'font-size')).toBe('max(10px, 5cqw)');
+    expect(declared(category, 'letter-spacing')).toBe('min(0.2em, 1cqw)');
+    // The number and level were 9.6 px on an S24 in Chrome.
+    expect(declared(rule('src/games/parkort/CardFaces.css', '.pk-front-number'), 'font-size')).toBe(
+      'max(10px, 4.6cqw)',
+    );
+  });
+});
+
+describe('Yatzy with five or six on the lowest play areas', () => {
+  it('closes the strip up so the pad’s boxes keep the finger’s room', () => {
+    // On 375 × 667 installed the boxes reached 42 px under an 80 px strip; one player's 64 px
+    // strip leaves them 45.
+    const css = readFileSync('src/games/yatzy/Yatzy.css', 'utf8');
+    const at = css.indexOf('@container play (max-height: 619px)');
+    const low = css.slice(at, css.indexOf('\n}\n', at));
+    const many = ".yatzy-play[data-many='true']";
+    const inside = (selector: string) => {
+      const start = low.indexOf(`${selector} {`);
+      return low.slice(start, low.indexOf('}', start));
+    };
+    const row = /grid-template-rows: auto (\d+px)/.exec(inside(many))?.[1] as string;
+    const [top, , bottom] = (
+      declared(inside(`${many} .yatzy-strip .turn-seat`), 'padding') as string
+    )
+      .split(' ')
+      .map(pixels);
+    const seat =
+      (top as number) +
+      pixels(declared(inside(`${many} .yatzy-strip .avatar`), 'height') as string) +
+      // The name's line, as the low layout under 701 px sets it.
+      14 +
+      pixels(declared(inside(`${many} .yatzy-total`), 'line-height') as string) +
+      (bottom as number);
+    const strip =
+      seat +
+      2 * pixels(declared(inside(`${many} .yatzy-strip .turn-strip`), 'padding') as string) +
+      2;
+    expect(strip).toBeLessThanOrEqual(pixels(row));
+    expect(pixels(row)).toBeLessThanOrEqual(66);
   });
 });

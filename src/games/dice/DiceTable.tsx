@@ -212,6 +212,7 @@ export function DiceTable({
     '--gap': `${String(lay.gap)}px`,
     '--fs': `${String(labelSize(lay.die))}px`,
     '--label': `${String(labelRow(lay.die))}px`,
+    '--pill': `${String(lay.pill)}px`,
   } as CSSProperties;
 
   const lane = (g: Group, at: number) => {

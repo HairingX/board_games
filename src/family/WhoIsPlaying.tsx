@@ -4,6 +4,7 @@ import { useMessages } from '../i18n/I18n';
 import { Avatar } from './Avatar';
 import {
   addProfile,
+  crowded,
   isLocked,
   newProfile,
   nextColor,
@@ -116,7 +117,7 @@ export function WhoIsPlaying({ header }: { header?: ReactNode }) {
         <section className="family">
           {header}
           <h2 className="family-question">{t.whoIsPlaying}</h2>
-          <ul className="family-grid">
+          <ul className="family-grid" data-crowded={crowded(family.profiles.length)}>
             {family.profiles.map((profile) => {
               const locked = isLocked(family, profile);
               return (

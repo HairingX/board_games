@@ -168,11 +168,18 @@
   transform: scale(var(--press-scale));
 }
 
+/*
+ * 44 px to the finger, its border taking nothing off: from the gap above the pill (its 1 px
+ * border inside it) down, never over the sound's button on the line above.
+ */
 .game-header-change::after,
 .game-header-update::after {
   content: '';
   position: absolute;
-  inset: calc((var(--header-pill) - var(--touch)) / 2) 0;
+  top: calc(-1 * var(--space-1) - 1px);
+  right: 0;
+  left: 0;
+  height: var(--touch);
 }
 
 /*
@@ -208,7 +215,8 @@
 }
 
 .game-header-update[data-at='beside']::after {
-  inset: 0;
+  top: 0;
+  height: 100%;
 }
 
 .game-header-update .icon {

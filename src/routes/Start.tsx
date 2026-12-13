@@ -62,7 +62,7 @@ export function Start({ games }: Props) {
 
   return (
     <>
-      <section className="family">
+      <section className="family start" data-going="true">
         {header}
         <div className="start-continue">
           <Avatar profile={current} />

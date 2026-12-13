@@ -124,20 +124,35 @@
   stroke: var(--game);
 }
 
-/* Many players: two rows of larger faces. */
+/*
+ * Many players: two rows of faces, each seat from its top, so faces in a row line up whether
+ * a name takes one line or two.
+ */
 .turn-strip[data-compact='true'] .turn-seat {
-  gap: 2px;
-  padding: 4px 2px;
+  gap: 1px;
+  align-content: start;
+  padding: 4px 2px 2px;
 }
 
+/*
+ * Their names at the least size, a name too long for its seat on two balanced lines rather
+ * than cut ("Sofie / Marie"); the strip then keeps that height for the whole game.
+ */
 .turn-strip[data-compact='true'] .turn-seat-name {
+  display: -webkit-box;
   min-height: 14px;
-  font-size: 11.5px;
+  max-height: 28px;
+  font-size: var(--text-least);
   line-height: 14px;
+  text-align: center;
+  white-space: normal;
+  text-wrap: balance;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
 }
 
 .turn-strip[data-compact='true'] .avatar {
-  width: 34px;
-  height: 34px;
+  width: 32px;
+  height: 32px;
   font-size: 0.95rem;
 }

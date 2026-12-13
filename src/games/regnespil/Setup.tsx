@@ -361,39 +361,6 @@ export function Setup({
           }}
         />
       )}
-      <button type="button" className="btn btn-primary btn-block" onClick={onAdventure}>
-        {adventure ? t.adventure.resume : t.adventure.start(chapter)}
-      </button>
-      {adventure &&
-        (confirmRestart ? (
-          <div className="rs-confirm" role="alertdialog" aria-label={t.adventure.restart}>
-            <p>{t.adventure.restartQuestion}</p>
-            <div className="rs-confirm-actions">
-              <button
-                type="button"
-                className="btn btn-ghost"
-                onClick={() => {
-                  setConfirmRestart(false);
-                }}
-              >
-                {c.cancel}
-              </button>
-              <button type="button" className="btn btn-primary" onClick={onRestart}>
-                {t.adventure.yesRestart}
-              </button>
-            </div>
-          </div>
-        ) : (
-          <button
-            type="button"
-            className="btn btn-ghost btn-block"
-            onClick={() => {
-              setConfirmRestart(true);
-            }}
-          >
-            {t.adventure.restart}
-          </button>
-        ))}
       <button
         type="button"
         className="btn btn-ghost btn-block rs-sparks-open"
@@ -427,6 +394,41 @@ export function Setup({
           {t.listen.title}
         </button>
       </details>
+      {adventure &&
+        (confirmRestart ? (
+          <div className="rs-confirm" role="alertdialog" aria-label={t.adventure.restart}>
+            <p>{t.adventure.restartQuestion}</p>
+            <div className="rs-confirm-actions">
+              <button
+                type="button"
+                className="btn btn-ghost"
+                onClick={() => {
+                  setConfirmRestart(false);
+                }}
+              >
+                {c.cancel}
+              </button>
+              <button type="button" className="btn btn-primary" onClick={onRestart}>
+                {t.adventure.yesRestart}
+              </button>
+            </div>
+          </div>
+        ) : (
+          <button
+            type="button"
+            className="btn btn-ghost btn-block"
+            onClick={() => {
+              setConfirmRestart(true);
+            }}
+          >
+            {t.adventure.restart}
+          </button>
+        ))}
+      <div className="play-actions play-start">
+        <button type="button" className="btn btn-primary btn-block" onClick={onAdventure}>
+          {adventure ? t.adventure.resume : t.adventure.start(chapter)}
+        </button>
+      </div>
     </section>
   );
 }

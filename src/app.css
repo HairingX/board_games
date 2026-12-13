@@ -212,6 +212,8 @@
 
   /* Touch targets: the least a finger needs, and a main button. */
   --touch: 44px;
+  /* The smallest text the app's own words are set in, on every phone. */
+  --text-least: 12px;
   /* The players' pill under a game's name, and what stands beside it on that line. */
   --header-pill: 34px;
   /* The icons' sizes (src/ui/Icon.tsx): small beside text, as usual, and large on their own. */
@@ -265,6 +267,9 @@
   --play-height: calc(
     100dvh - var(--safe-top) - var(--safe-bottom) - var(--space-3) - var(--space-6)
   );
+
+  /* The room the page keeps at its foot for the note of a new version (UpdateToast.css). */
+  --update-room: calc(var(--touch) + var(--space-8));
 
   --content-width: 600px;
 

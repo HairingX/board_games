@@ -58,7 +58,7 @@
 }
 
 .yatzy-play[data-many='true'] .yatzy-strip .turn-seat-name {
-  font-size: 12px;
+  font-size: var(--text-least);
 }
 
 .yatzy-play[data-many='true'] .yatzy-strip .turn-seat[data-active='true'] .turn-seat-name {
@@ -1311,7 +1311,7 @@
   }
 
   .yatzy-play[data-many='true'] .yatzy-strip .turn-seat-name {
-    font-size: 11px;
+    font-size: var(--text-least);
     line-height: 14px;
   }
 
@@ -1439,5 +1439,35 @@
 
   .yatzy-table tr[data-total='true'] > * {
     height: 34px;
+  }
+}
+
+/*
+ * Five or six on the lowest play areas (375 × 667 installed, under 620 px): the strip closes up
+ * to 66 px, each face a little smaller and the points tight under the name, so the pad's boxes
+ * keep 44 px to the finger: 3 + 22 + 14 + 16 + 1 for a seat, 3 above and below, 2 of border.
+ */
+@container play (max-height: 619px) {
+  .yatzy-play[data-many='true'] {
+    grid-template-rows: auto 66px 94px minmax(0, 1fr) 56px;
+  }
+
+  .yatzy-play[data-many='true'] .yatzy-strip .turn-strip {
+    padding: 3px;
+  }
+
+  .yatzy-play[data-many='true'] .yatzy-strip .turn-seat {
+    gap: 0;
+    padding: 3px 2px 1px;
+  }
+
+  .yatzy-play[data-many='true'] .yatzy-strip .avatar {
+    width: 22px;
+    height: 22px;
+  }
+
+  .yatzy-play[data-many='true'] .yatzy-total {
+    font-size: 16px;
+    line-height: 16px;
   }
 }

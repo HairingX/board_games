@@ -7,7 +7,15 @@ import { GameName } from '../ui/GameName';
 import { Icon } from '../ui/Icon';
 import { common } from '../ui/text';
 import { Avatar } from './Avatar';
-import { addProfile, mayPlay, newProfile, nextColor, type Family, type Profile } from './family';
+import {
+  addProfile,
+  crowded,
+  mayPlay,
+  newProfile,
+  nextColor,
+  type Family,
+  type Profile,
+} from './family';
 import { guestNameLength, isGuest, newGuest } from './guests';
 import { ProfileForm } from './ProfileForm';
 import { familyText } from './text';
@@ -118,7 +126,7 @@ export function ChoosePlayers({
         <>
           <h2 className="players-title">{t.whoIsIn}</h2>
           <p className="family-intro">{t.howMany(min, max)}</p>
-          <ul className="family-grid">
+          <ul className="family-grid" data-crowded={crowded(candidates.length)}>
             {candidates.map((profile) => {
               const on = chosen.includes(profile.id);
               return (

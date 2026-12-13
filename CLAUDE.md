@@ -205,7 +205,10 @@ game builds on them, and everything must stay smooth on a phone.
   see-through, the number always on a solid plate), a kind (d2 to d20 and d100, thrown as two
   ten-sided dice), how many, a plus or minus, and how it counts: the sum, the best or lowest
   few, or no sum (two d6 then read as Meyer reads them). One d20 may offer advantage and
-  disadvantage, two pills at the table; until one is lit, the second d20's place waits, empty. A natural highest is marked on any group keeping one
+  disadvantage, two pills at the table; until one is lit, the second d20's place waits, empty, a faint dashed ring.
+  One group's two d20s lie side by side, centred with the pills in a row under them; in a lane
+  the pills lie one above the other beside the dice, each with a finger's room where the tray
+  lets the lane grow for them, else sharing the dice's (a low tray in a browser). A natural highest is marked on any group keeping one
   die, a natural lowest only on a d20, with a star and a word, never colour alone. A
   two-sided die is the app's brass coin (Krone/Plat), or a disc with Ja/Nej, 0/1 or 1/2.
 - A set (Meyer, Yatzy with three rolls a round, Ludo, a D&D attack, and the player's own) is
@@ -215,7 +218,10 @@ game builds on them, and everything must stay smooth on a phone.
   (`layout.ts`: one die size per set and phone, worked out from the tray's room, never in play;
   one group grows with a tall tray, up to a third larger, so a big phone's table is not half
   empty; lanes too many for a very low tray keep the rows the width holds and the tray scrolls,
-  a safety net only). Every die, lane head and "Slå" reaches `--touch` to the finger. A lane
+  a safety net only). Every die, lane head and "Slå" reaches `--touch` to the finger: a compact
+  lane keeps half a finger's room above and below its head, and a small die reaches below
+  itself, where a finger lands (`laneHeight`; the roll steps down to 64 px on a low play area
+  to make room for it). A lane
   under 320 px wide marks a natural in its head by the star alone, so the group's name stays
   whole.
   Each die wears its group's icon on its shoulder. Under the tray, one group's sum or word, or
@@ -262,7 +268,9 @@ game builds on them, and everything must stay smooth on a phone.
   over a sliding window of three: with five or six players, or more than six lives, the lives
   are "♥ 5" under each name, as Yatzy shows points, the faces smaller; only seven or more,
   whose names one line cannot hold, go compact: two rows of faces, lives a number in a heart
-  at the face's top corner (a "–" for those out) (`stripMode`). The winner's face wears a crown in place of the cup.
+  at the face's top corner (a "–" for those out) (`stripMode`), each name at the least size
+  (`--text-least`, 12 px) and one too long for its seat on two balanced lines, never cut
+  ("Sofie / Marie"). The winner's face wears a crown in place of the cup.
 - Before the game (`MeyerSetup.tsx`): the seats moved with arrows, the first marked
   "Begynder" with the cup; "Appen tæller liv" and how many each (six, as a die has, one to
   nine); and the house rules, folded to one line naming those on, as switches with icons, defaulting as the owner chose and Danish
@@ -289,8 +297,9 @@ game builds on them, and everything must stay smooth on a phone.
   once, without looking first, stays on the cup passed on, as the owner chose to keep it. While looking, the holder can cover the dice again ("Skjul") before laying
   the phone down; opened again, a shaken cup stands closed with "Kig" on the table.
 - Lifted: the dice large on the baize, named, "Rystet af …", and, where a Meyer costs two, a
-  quiet "Der blev sagt Meyer" check on the table (folded into a square in its corner on a low
-  table, so the dice keep their size; "Fortryd" keeps it as it was). The line asks "Havde Patrick det?"; the two
+  quiet "Der blev sagt Meyer" check on the table (folded into a square in its corner only on a
+  table under 270 px high, too low for the dice beside it, so the dice keep their size, the
+  square showing a Meyer's two dice, two and one, over its box; "Fortryd" keeps it as it was). The line asks "Havde Patrick det?"; the two
   answers lead with who loses, as the owner asked that no one marks the winner by mistake: "✓
   Ja" / "✕ Nej" in ink, only the marks coloured, the loser's face with one or two broken hearts,
   and "Bo mister et liv" (`judged`, `loserIf`, `costOf`), on two balanced lines where a
@@ -335,7 +344,8 @@ game builds on them, and everything must stay smooth on a phone.
   italic, never both sums, as the owner asked, and the +50 dashed where it would be won (struck
   through where it would be lost), so it is never taken for points written. The rule keeps its
   full length. Every box keeps 44 px to the finger on each phone from 360 px wide: Yatzy steps
-  to its low layout at a play area under 701 px, a little sooner than the other games. Up to
+  to its low layout at a play area under 701 px, a little sooner than the other games, and
+  with five or six under 620 px (375 × 667 installed) the strip closes up to 66 px. Up to
   six players sit in one row of the strip, never
   Meyer's two; with motion reduced the hand-over still waits, as the wait is for a second tap.
   The whole card is a sheet over the game
@@ -529,8 +539,10 @@ game builds on them, and everything must stay smooth on a phone.
   each a right answer and everyone else a missed one, counted once the table moves on.
   "Fortryd" hides the number again and clears the marks. Nothing of it is ticked on a profile.
 - Game modes, as the owner asked and chose (December 2026; `docs/quiz-design.md`): chosen side
-  by side at the top of the setup, each with its picture and a line saying what it is, where
-  more than one fits the players (`modesFor`); a mode that no longer fits is played in turn
+  by side at the top of the setup, each with its picture beside its name, in one card with a
+  line under them saying what the chosen one is, its heading said to screen readers only, so
+  six players' rows fit the first screen of an S24, where more than one fits the players
+  (`modesFor`); a mode that no longer fits is played in turn
   (`modeOf`). "På skift" is the game above. "Hurtigst", for two or more: one question for the
   whole car, from one level chosen for everyone on the setup ("Niveau for alle", the lowest
   played until chosen, `sharedLevelOf`), as the owner chose over taking turns between levels;
@@ -949,6 +961,8 @@ game builds on them, and everything must stay smooth on a phone.
   `regnespil/eventyr/rejse/…` after every step, its fights under `regnespil/eventyr/kamp/…`
   with the step they are at), and the setup then offers "Fortsæt eventyret" and "Start
   kapitlet forfra", which asks first; "En hurtig kamp" and the giant slime stay there to try.
+  "Start eventyret" or "Fortsæt eventyret" stays at the foot as the rows scroll, as every
+  setup's start (`play-start`), "Start kapitlet forfra" just above it.
   The adventure's steps share one address (`#/spil/regnespil/<players>/eventyr`): a story goes
   one way, so the back gesture leaves it for the setup, and it opens again where it stands.
   - First a film of about fifty seconds (`film.ts`, `Film.tsx`), told in shots on the puppet
@@ -1436,7 +1450,11 @@ game builds on them, and everything must stay smooth on a phone.
   asked: a hand, never every game the app will have),
   the language in the corner, and "Opdatér" when a new version waits, so updating never needs
   anyone chosen. Whoever played last is greeted there, with "Fortsæt", which goes back where
-  they were, and "Skift spiller". With no one to continue, "Hvem spiller?"
+  they were, and "Skift spiller". The fan is sized by the room left (`container-type: size`):
+  greeting someone, the screen fills the phone's height, installed and in the browser, "Fortsæt"
+  and "Skift spiller" at its foot, above the note of a new version when one waits, and the fan
+  takes what the words and buttons leave; over "Hvem spiller?" it is a smaller hand, so more of
+  the family is in view. With no one to continue, "Hvem spiller?"
   (`src/family/WhoIsPlaying.tsx`) is asked there instead. The family is saved on the phone
   (`src/family/family.ts`, under the key `familie`). The first time, the first grown-up is
   made there, without being asked for a code.
@@ -1469,6 +1487,9 @@ game builds on them, and everything must stay smooth on a phone.
   each person opens to change their name, colour and picture, or be taken out), the grown-ups'
   lock, the saved games and backups, "Om Småspil" (that it works offline, and the credits for
   the art and sound), and beta. Children never see the settings.
+- A family of more than four (`crowded` in `src/family/family.ts`) is shown three to a row of
+  smaller tiles on "Hvem spiller?" and "Hvem er med?", so all nine of a large family fit the
+  first screen of "Hvem er med?" on a 393 px phone, a long name on two lines rather than cut.
 - Before a game, "Hvem er med?" (`src/family/ChoosePlayers.tsx`) chooses its players from the
   family, without codes, within the game's `players.min` and `players.max`; someone new can be
   added there, but a child can add only children, so no one gets a grown-up's profile that way.
@@ -1749,6 +1770,9 @@ gradients, glow or glass.
   The adventure's own screens, such as the fight, are the exception: they are drawn as a game,
   with the players shown in the scene.
 - Large touch targets, no hover-only behaviour, and room for the phone's safe areas.
+- The app's own words are never set under `--text-least` (12 px), checked in `src/layout.test.ts`;
+  a printed card's small words, sized by the card, keep 10 px at least (Parkort's category and
+  number; its star is an ornament).
 - Every screen works on the phones families have now, as the owner decided (December 2026):
   "de nye iPhones og de nye Samsung-enheder, der ikke er super små", from Samsung's 360 px
   wide Galaxy S models to the 440 px Pro Max, installed and in the browser; the smallest

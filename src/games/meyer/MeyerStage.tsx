@@ -27,6 +27,8 @@ interface Props {
 
 /** The two dice lying on the table beside an empty cup, waiting to go in. */
 const waiting = [5, 2];
+/** A Meyer, drawn small on the folded control that says one was said. */
+const meyer = [2, 1];
 
 /**
  * The table in the middle of the screen: a printed green baize card with a brass frame, and on
@@ -179,6 +181,13 @@ export function MeyerStage({
             onMeyerSaid(!meyerSaid);
           }}
         >
+          <span className="meyer-said-mark" aria-hidden="true">
+            {meyer.map((value) => (
+              <span key={value}>
+                <DieFace value={value} />
+              </span>
+            ))}
+          </span>
           <span className="meyer-said-box" aria-hidden="true">
             {meyerSaid && <Icon name="check" size="small" />}
           </span>

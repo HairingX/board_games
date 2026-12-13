@@ -138,8 +138,14 @@
   flex-direction: column;
 }
 
-/* Lanes that do not fit even with the smallest dice scroll, from their top: a safety net only. */
+/*
+ * Lanes that do not fit even with the smallest dice scroll, from their top: a safety net only.
+ * The scroller then reaches the tray's edges, its margin inside it, so the first head's and the
+ * last dice's room to the finger is not cut off.
+ */
 .dice-tray[data-scrolls='true'] .dice-tray-in {
+  inset: 0 12px;
+  padding-block: 12px;
   overflow-y: auto;
   overscroll-behavior: contain;
 }
@@ -150,13 +156,20 @@
   justify-content: center;
 }
 
-/* Several groups: lanes, one under another. */
+/*
+ * Several groups: lanes, one under another. The head and its "Slå" keep half a finger's room
+ * above and below them, the dice keep what they reach below them, so every one of them, and
+ * each advantage pill, has --touch to itself; layout.ts measures the lanes so (`laneHeight`).
+ */
 .dice-lane {
+  --lane-head: 32px;
+  --above-dice: 6px;
+
   position: relative;
   display: grid;
   flex: 1 0 auto;
   grid-template-columns: minmax(0, 1fr) auto;
-  grid-template-rows: 32px auto;
+  grid-template-rows: var(--lane-head) auto;
   column-gap: var(--space-2);
   align-content: center;
   padding: 0 4px 6px;
@@ -166,6 +179,8 @@
   display: block;
   flex: none;
   padding: 0;
+  /* As wide as its dice and pills, so the tray centres them together. */
+  container-type: normal;
 }
 
 .dice-lane + .dice-lane {
@@ -260,11 +275,15 @@
   cursor: pointer;
 }
 
-/* 44 px to the finger. */
+/* 44 px to the finger, from its middle, whatever its border. */
 .dice-lane-roll::after {
   content: '';
   position: absolute;
-  inset: -7px -2px;
+  top: 50%;
+  right: -2px;
+  left: -2px;
+  height: var(--touch);
+  translate: 0 -50%;
 }
 
 .dice-lane-roll .icon {
@@ -291,7 +310,7 @@
   align-content: center;
   width: calc(var(--per-row) * var(--d) + (var(--per-row) - 1) * var(--gap));
   margin: 0;
-  padding: 6px 0 var(--label);
+  padding: var(--above-dice) 0 var(--label);
   list-style: none;
 }
 
@@ -301,9 +320,16 @@
   padding-top: 0;
 }
 
+/* Compact: no words under the dice, only the room a small die reaches below itself. */
 .dice-tray[data-compact='true'] .dice-row {
-  row-gap: 10px;
-  padding-bottom: 6px;
+  row-gap: max(10px, var(--touch) - var(--d));
+  padding-bottom: max(0px, var(--touch) - var(--d));
+}
+
+/* The last lane's dice reach into the tray's own margin. */
+.dice-tray[data-compact='true'] .dice-lane:last-child,
+.dice-tray[data-compact='true'] .dice-lane:last-child .dice-row {
+  padding-bottom: 0;
 }
 
 /*
@@ -326,7 +352,10 @@
 
 /* Compact lanes: a shorter head, no words under the dice. */
 .dice-tray[data-compact='true'] .dice-lane {
-  grid-template-rows: 20px auto;
+  --lane-head: 20px;
+  --above-dice: calc((var(--touch) - var(--lane-head)) / 2);
+
+  padding-bottom: 7px;
 }
 
 .dice-tray[data-compact='true'] .dice-lane-name {
@@ -365,19 +394,30 @@
   font-size: 28px;
 }
 
-/* Advantage: two pills in one place; the lit one again is normal. */
+/*
+ * Advantage: two pills in one place; the lit one again is normal. In a lane they lie one above
+ * the other beside the dice, each in a cell of its room to the finger (`--pill`, a finger's
+ * where the tray lets the lane grow for them); under one group's dice, side by side.
+ */
 .dice-edges {
-  display: flex;
+  display: grid;
   flex: none;
-  flex-direction: column;
-  gap: 6px;
+  grid-template-rows: repeat(2, var(--pill));
+  align-items: center;
   width: 88px;
-  margin-left: 10px;
-  padding-bottom: var(--label);
+  margin: var(--above-dice) 0 0 10px;
 }
 
-.dice-tray[data-compact='true'] .dice-edges {
-  padding-bottom: 6px;
+.dice-lane[data-single='true'] .dice-lane-body {
+  flex-direction: column;
+}
+
+.dice-lane[data-single='true'] .dice-edges {
+  grid-template-columns: repeat(2, auto);
+  grid-template-rows: var(--touch);
+  gap: var(--space-3);
+  width: auto;
+  margin: 12px 0 0;
 }
 
 .dice-edge {
@@ -385,7 +425,7 @@
   display: inline-flex;
   gap: 4px;
   align-items: center;
-  height: min(30px, calc((var(--d) - 6px) / 2));
+  height: min(32px, calc(var(--pill) - 4px));
   padding: 0 8px 0 6px;
   font: inherit;
   font-size: 12px;
@@ -398,11 +438,15 @@
   cursor: pointer;
 }
 
-/* The finger's room, the pills' halves of their column. */
+/* The finger's room: the pill's whole cell. */
 .dice-edge::after {
   content: '';
   position: absolute;
-  inset: -3px -4px;
+  top: 50%;
+  right: -4px;
+  left: -4px;
+  height: var(--pill);
+  translate: 0 -50%;
 }
 
 .dice-edge .icon {
@@ -430,9 +474,20 @@
   width: calc(var(--d) * 2 + var(--gap));
 }
 
-/* Advantage offered but not chosen: the second d20's place waits, empty. */
-.dice-slot[data-waiting='true'] {
+/*
+ * Advantage offered but not chosen: the second d20's place waits, empty, drawn as a faint
+ * dashed ring, so the one die beside it does not look set off to one side.
+ */
+.dice-slot[data-waiting='true'] .dice-die {
   visibility: hidden;
+}
+
+.dice-slot[data-waiting='true']::before {
+  content: '';
+  position: absolute;
+  inset: 10%;
+  border: 1.5px dashed var(--tray-rule);
+  border-radius: 50%;
 }
 
 .dice-die {
@@ -450,11 +505,14 @@
   cursor: default;
 }
 
-/* A die smaller than a finger still takes 44 px to it, into the gap round it. */
+/*
+ * A die smaller than a finger still takes 44 px to it: into the gap beside it, and below it,
+ * where a finger lands, so the head above keeps its own room.
+ */
 .dice-die::after {
   content: '';
   position: absolute;
-  inset: min(0px, (var(--d) - var(--touch)) / 2);
+  inset: 0 min(0px, (var(--d) - var(--touch)) / 2) min(0px, var(--d) - var(--touch));
 }
 
 .dice-die .die-face {
@@ -1170,8 +1228,13 @@
   outline-offset: 3px;
 }
 
+/*
+ * A low play area: closer zones and a lower roll, so four lanes keep every head, die and "Slå"
+ * a finger's room in Chrome on a 360 × 780 phone and in Safari on a 393 × 852 one.
+ */
 @container play (max-height: 664px) {
   .dice.play-screen:not(.dice-setup) {
+    grid-template-rows: auto 44px minmax(0, 1fr) 44px 64px;
     gap: var(--space-2);
   }
 }
