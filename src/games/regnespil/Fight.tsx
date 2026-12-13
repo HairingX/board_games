@@ -63,8 +63,9 @@ import {
   type Phase,
 } from './beats';
 import {
-  benchAt,
   clearing,
+  handOver,
+  handing,
   clearingSheets,
   fightView,
   victoryView,
@@ -81,7 +82,6 @@ import {
   slimeAt,
   heldWeapons,
   swellShift,
-  type Doing,
   type Party,
   type Staging,
 } from './clearing';
@@ -178,26 +178,9 @@ function walkFor(
     : undefined;
 }
 
-/**
- * The heroes changing places as the turn passes: the one whose turn it is now steps forward
- * from their place behind, their pet with them, and the one whose turn it was steps back into
- * theirs.
- */
-function changePlaces(ids: readonly string[], was: string, now: string, at: number): Staging {
-  const behind = (front: string) => ids.filter((id) => id !== front);
-  const places = benchAt(ids.length - 1);
-  const from = places[behind(was).indexOf(now)] as { x: number; y: number };
-  const to = places[behind(now).indexOf(was)] as { x: number; y: number };
-  const forward: Doing = {
-    acts: [{ kind: 'step', at, from: { x: from.x - heroAt.x, y: from.y - heroAt.y } }],
-  };
-  return {
-    hero: forward,
-    companions: { pet: forward },
-    bench: {
-      [was]: { acts: [{ kind: 'step', at, from: { x: heroAt.x - to.x, y: heroAt.y - to.y } }] },
-    },
-  };
+/** The others, waiting in the line, in the order their turns come after `active`'s. */
+function waitingAfter<T>(players: readonly T[], active: number): readonly T[] {
+  return players.map((_, step) => players[(active + step + 1) % players.length] as T).slice(0, -1);
 }
 
 /** The slime's walk as an act, up to the hero from a monster standing `inward` (`duel` in `clearing.ts`). */
@@ -489,7 +472,13 @@ export function Fight({
     aftermath(
       save.fight,
       now(),
-      players.filter((one) => one.id !== save.activeId).map((one) => one.id),
+      waitingAfter(
+        players.map((one) => one.id),
+        Math.max(
+          0,
+          players.findIndex((one) => one.id === save.activeId),
+        ),
+      ),
       middle,
       befriends,
       toHeroes,
@@ -718,11 +707,16 @@ export function Fight({
     setBurst(undefined);
     setWalk(walkFor(paces, save, now()));
     const at = now();
-    const ids = players.map((one) => one.id);
     // The heroes change places, and the monster announces its blow, a sign over its head
     // and a growl, or that it goes to eat, turning to the bush with a hum.
+    const comes = players.findIndex((one) => one.id === save.activeId);
     const places =
-      save.activeId === view.activeId ? {} : changePlaces(ids, view.activeId, save.activeId, at);
+      save.activeId === view.activeId
+        ? {}
+        : handOver(
+            waitingAfter(players, comes).map((one) => one.id),
+            at,
+          );
     if (save.fight.threat) {
       // It winds up for its blow, a large "!" beside its head for the whole sum.
       setStaging({ ...places, ...heraldOf(save.fight, at, herald) });
@@ -953,7 +947,10 @@ export function Fight({
     const at = now();
     // The slime, if it was on its way, hurries home as the hero runs at it.
     const walked = walkedAt(walk, at, inward);
-    const others = players.filter((one) => one.id !== view.activeId).map((one) => one.id);
+    const others = waitingAfter(
+      players.map((one) => one.id),
+      active,
+    );
     // How the monster acts at this turn, as the fight's seed has it, and the beat it plays.
     const ways = {
       strike: strikeFor(
@@ -1134,8 +1131,9 @@ export function Fight({
     // A monster won over is thrown treats, not struck.
     held: befriends ? undefined : heldWeapons[own(active).weapon],
     pet: own(active).pet,
-    bench: players.flatMap((one, index) =>
-      index === active ? [] : [{ id: one.id, hero: own(index).hero, pet: own(index).pet }],
+    bench: waitingAfter(
+      players.map((one, index) => ({ id: one.id, hero: own(index).hero, pet: own(index).pet })),
+      active,
     ),
     friend,
   };
@@ -1150,8 +1148,11 @@ export function Fight({
    */
   const party: Party = {
     ...gathered,
+    // Only while the name shows, over the one whose turn it is.
     named:
-      players.length > 1 && pixel > 0 ? Math.ceil(nameHeight / (pixel * duel.zoom)) : undefined,
+      players.length > 1 && pixel > 0 && shown.outcome === 'fighting'
+        ? Math.ceil(nameHeight / (pixel * duel.zoom))
+        : undefined,
   };
   /** Whether the monster's ward is up: once it has formed or been shown, not while it is. */
   const warded = shown.shield > 0 && phase !== ward;
@@ -1488,7 +1489,7 @@ export function Fight({
             {
               left: px(heroAt.x + tile / 2),
               top: px(heroAt.y + 1),
-              '--after': `${String(motionTokens.act.step.seconds)}s`,
+              '--after': `${String(handing.seconds)}s`,
             } as CSSProperties
           }
         >

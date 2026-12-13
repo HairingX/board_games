@@ -98,6 +98,16 @@ export const motionTokens = {
      * its side and as far down as one knocked over.
      */
     lie: { drop: 3 },
+    /**
+     * Sitting, as one tired, or a moment on the way up after lying down: upright, the lowest
+     * `tuck` pixels of the figure tucked under it; for `seconds` as it gets up.
+     */
+    sit: { seconds: 0.3, tuck: 4 },
+    /**
+     * Getting up after a rest: lying `lie` seconds more, then sitting up (`sit`), then standing,
+     * so it is seen getting up, never jumping from lying to standing.
+     */
+    getUp: { lie: 0.25 },
     /** Walking home from where the act's `reach` took the figure. */
     return: { seconds: 0.4 },
     /**

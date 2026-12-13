@@ -11,7 +11,7 @@ import { voices } from '../../lib/sound/voices';
 import { motionTokens } from '../../ui/motion';
 import { faces, weaponPictures } from './art';
 import { eating, kindling, moments, phaseSeconds, restedAgain, shooting } from './beats';
-import { heroAt, slimeAt } from './clearing';
+import { handing, heroAt, slimeAt } from './clearing';
 import { dogs } from './companions';
 import { giantSlime, goldDog, silverDog, type Foe } from './monsters';
 import { Fight } from './Fight';
@@ -364,9 +364,7 @@ describe('Fight', () => {
     const name = screen.getByText('Nu er det Fars tur').closest('p');
     expect(name?.style.top).toBe(`calc(var(--px) * ${String(heroAt.y + 1)})`);
     expect(name?.style.left).toBe(`calc(var(--px) * ${String(heroAt.x + tile / 2)})`);
-    expect(name?.style.getPropertyValue('--after')).toBe(
-      `${String(motionTokens.act.step.seconds)}s`,
-    );
+    expect(name?.style.getPropertyValue('--after')).toBe(`${String(handing.seconds)}s`);
     expect(screen.getByRole('img', { name: '12 gange 2' })).toBeInTheDocument();
     await choose('12');
     expect(hearts('4')).toBeInTheDocument();

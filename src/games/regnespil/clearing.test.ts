@@ -46,6 +46,8 @@ import {
   nameSign,
   swellShift,
   coinHand,
+  handOver,
+  handing,
   type Box,
   type Staging,
 } from './clearing';
@@ -561,7 +563,7 @@ describe('what lands where it happens', () => {
   });
 
   it('keeps three heroes waiting apart, a coin and a thorn large, and a dodge a shield', () => {
-    const [top, mid, low] = benchAt(3) as readonly { x: number; y: number }[];
+    const [low, mid, top] = benchAt(3) as readonly { x: number; y: number }[];
     expect((mid?.y ?? 0) - ((top?.y ?? 0) + 16)).toBeGreaterThanOrEqual(benchGap);
     expect((low?.y ?? 0) - ((mid?.y ?? 0) + 16)).toBeGreaterThanOrEqual(benchGap);
     // A coin lands twice its size, its middle where a coin's would be.
@@ -600,5 +602,64 @@ describe('what lands where it happens', () => {
     expect(inwardFor({ big: copperDog.big, size: copperDog.size }, party)).toBeLessThan(
       framing.inward,
     );
+  });
+});
+
+describe('the turn passing', () => {
+  const heroes = ['Knight', 'Samurai', 'NinjaGreen', 'Monkey'] as const;
+  /** What a hero's picture covers in its frame: the frame less its empty edges. */
+  const art = (draw: { x: number; y: number }) => ({
+    x: draw.x + 2,
+    y: draw.y + 1,
+    width: tile - 4,
+    height: tile - 1,
+  });
+  const meet = (a: Box, b: Box) =>
+    Math.max(0, Math.min(a.x + a.width, b.x + b.width) - Math.max(a.x, b.x)) *
+    Math.max(0, Math.min(a.y + a.height, b.y + b.height) - Math.max(a.y, b.y));
+
+  it('never walks one hero through another, however many play', () => {
+    for (let players = 2; players <= 4; players++) {
+      const ids = heroes.slice(0, players).map((_, index) => `p${String(index)}`);
+      // The second's turn now; the first, whose turn it was, last in the line.
+      const waiting = [...ids.slice(2), ids[0] as string];
+      const staging = handOver(waiting, 0);
+      const scene = clearing(
+        staging,
+        {
+          front: heroes[1],
+          pet: 'hamster',
+          friend: dogs.copper,
+          bench: waiting.map((id) => ({
+            id,
+            hero: heroes[ids.indexOf(id)] as (typeof heroes)[number],
+          })),
+        },
+        { look: 'slime', bush: true },
+      );
+      const sheets = new Set<string>(heroes);
+      for (let step = 0; step <= 40; step++) {
+        const seconds = (step / 40) * (handing.seconds + 0.1);
+        const drawn = drawScene(scene, seconds).filter((draw) => sheets.has(draw.sheet));
+        expect(drawn).toHaveLength(players);
+        drawn.forEach((one, index) => {
+          for (const other of drawn.slice(index + 1)) {
+            expect(meet(art(one), art(other)), `${String(players)} at ${String(seconds)}`).toBe(0);
+          }
+        });
+      }
+      // In the end each stands in their place: the one whose turn it is in front, the rest in
+      // the line in the order their turns come.
+      const end = drawScene(scene, handing.seconds + 1).filter((draw) => sheets.has(draw.sheet));
+      const front = end.find((draw) => draw.sheet === heroes[1]);
+      expect(front?.x).toBe(heroAt.x);
+      expect(front?.y).toBeGreaterThanOrEqual(heroAt.y - 1);
+      benchAt(waiting.length).forEach((seat, index) => {
+        const id = waiting[index] as string;
+        const drawnThere = end.find((draw) => draw.sheet === heroes[ids.indexOf(id)]);
+        expect(drawnThere?.x).toBe(seat.x);
+        expect(drawnThere?.y).toBeGreaterThanOrEqual(seat.y - 1);
+      });
+    }
   });
 });

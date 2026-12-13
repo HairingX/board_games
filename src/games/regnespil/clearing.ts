@@ -254,30 +254,136 @@ export type Sign =
 export const heroAt = { x: 44, y: 76 };
 export const slimeAt = { x: 100, y: 76 };
 
-/** How many of the stage's pixels lie between three heroes waiting, one over the other. */
-export const benchGap = 6;
+/** How many of the stage's pixels lie between two heroes waiting, one over the other. */
+export const benchGap = 4;
 
 /**
  * Where the other heroes wait behind the one whose turn it is, one, two or three of them, in
- * the order of the players; three a little apart (`benchGap`), so no face is half hidden by
- * the one in front, and the last clear of the pet at the hero's heels; a step back from the
- * hero in front, so the one whose turn it is stands apart, plainly the one in front.
+ * the order their turns come: the next first, lowest, nearest the one in front, and the one
+ * whose turn it just was last, at the top. They stand one over another in a line behind the
+ * hero in front (`benchGap` apart), so no face is hidden by another, the line's foot clear of
+ * the pet at the hero's heels; as the turn passes they move up the line like a queue
+ * (`handOver`), so no one ever walks through another.
  */
 export function benchAt(count: number): readonly { x: number; y: number }[] {
-  // Close behind, so the camera can stay close on the duel however many play.
-  const behind = heroAt.x - 20;
-  if (count === 1) return [{ x: behind, y: heroAt.y - 14 }];
-  if (count === 2) {
-    return [
-      { x: behind + 2, y: heroAt.y - 20 },
-      { x: behind - 2, y: heroAt.y },
-    ];
-  }
-  return [
-    { x: behind + 4, y: heroAt.y + 8 - 2 * (tile + benchGap) },
-    { x: behind - 2, y: heroAt.y + 8 - tile - benchGap },
-    { x: behind, y: heroAt.y + 8 },
-  ];
+  const behind = heroAt.x - 22;
+  if (count === 1) return [{ x: behind, y: heroAt.y - 18 }];
+  // The foot of the line, the next to play, stands just over the pet at the hero's heels.
+  const foot = (companionsAt(heroAt).pets[0] as { y: number }).y - tile;
+  return Array.from({ length: count }, (_, index) => ({
+    x: behind,
+    y: foot - index * (tile + benchGap),
+  }));
+}
+
+/**
+ * How the heroes change places as the turn passes, in seconds: the one whose turn it was steps
+ * up out of the way, while the next steps forward from the foot of the line; once the next has
+ * left it (`follow`), the others in the line move down a place, over `shift`, and a moment
+ * after the line began to move (`after`)
+ * the one whose turn it was goes round to the top of the line as it comes free. With one
+ * waiting, the two go round each other, one along the top and one along the bottom, so they
+ * never meet.
+ */
+export const handing = { seconds: 0.9, follow: 0.4, shift: 0.35, after: 0.15 } as const;
+
+/** A walk along `points`, from the first, each stretch as long in time as it is in pixels. */
+function walkAlong(
+  points: readonly { x: number; y: number }[],
+  at: number,
+  seconds: number,
+): readonly Act[] {
+  const stretches = points.slice(1).map((to, index) => {
+    const from = points[index] as { x: number; y: number };
+    return { from, to, length: Math.hypot(to.x - from.x, to.y - from.y) };
+  });
+  const whole = stretches.reduce((sum, one) => sum + one.length, 0);
+  let begins = at;
+  return stretches.map(({ from, to, length }) => {
+    const lasts = (seconds * length) / whole;
+    const act: Act = { kind: 'go', at: begins, from, to, lasts };
+    begins += lasts;
+    return act;
+  });
+}
+
+/**
+ * The heroes changing places as the turn passes from `was` to `now`, at `at`, with `others`
+ * waiting in the line after it has passed (in the order of their turns, the one whose turn it
+ * was last): the next steps forward from the foot of the line, their pet with them, stepping in
+ * from behind; the one whose turn it was goes up out of the way and round to the top of the
+ * line; and the rest move down a place, in pixels from where each now stands.
+ */
+export function handOver(waiting: readonly string[], at: number): Staging {
+  const count = waiting.length;
+  const seats = benchAt(count);
+  const top = seats[count - 1] as { x: number; y: number };
+  const foot = seats[0] as { x: number; y: number };
+  const from = (place: { x: number; y: number }, base: { x: number; y: number }) => ({
+    x: place.x - base.x,
+    y: place.y - base.y,
+  });
+  const { seconds, follow, shift, after } = handing;
+  // With one waiting the two go round each other; with more, the next comes straight on.
+  const forward = count === 1 ? [foot, { x: foot.x, y: heroAt.y }, heroAt] : [foot, heroAt];
+  const was = waiting[count - 1] as string;
+  // Up out of the way: as high as the top of the line, and clear over the one coming forward.
+  const up = from({ x: heroAt.x, y: Math.min(top.y, heroAt.y - tile - benchGap) }, top);
+  const back: readonly Act[] =
+    count === 1
+      ? walkAlong([from(heroAt, top), up, { x: 0, y: 0 }], at, seconds)
+      : [
+          // Up out of the way, a moment there, and round to the top of the line as it is free.
+          { kind: 'go', at, from: from(heroAt, top), to: up, lasts: follow },
+          { kind: 'go', at: at + follow, from: up, to: up, lasts: after },
+          {
+            kind: 'go',
+            at: at + follow + after,
+            from: up,
+            to: { x: 0, y: 0 },
+            lasts: seconds - follow - after,
+          },
+        ];
+  return {
+    hero: {
+      acts: walkAlong(
+        forward.map((place) => from(place, heroAt)),
+        at,
+        follow + shift,
+      ),
+    },
+    companions: {
+      pet: { acts: [{ kind: 'step', at, from: { x: -tile - benchGap, y: 0 }, lasts: seconds }] },
+    },
+    bench: Object.fromEntries([
+      [
+        was,
+        {
+          acts: back,
+        },
+      ],
+      ...waiting.slice(0, -1).map((id, index) => {
+        const seat = seats[index] as { x: number; y: number };
+        const above = from(seats[index + 1] as { x: number; y: number }, seat);
+        return [
+          id,
+          {
+            acts: [
+              // Waiting a moment where it was, till the place below is free.
+              { kind: 'go', at, from: above, to: above, lasts: follow },
+              {
+                kind: 'go',
+                at: at + follow,
+                from: above,
+                to: { x: 0, y: 0 },
+                lasts: shift,
+              },
+            ],
+          },
+        ];
+      }),
+    ]),
+  };
 }
 
 /**
