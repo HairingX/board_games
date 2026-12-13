@@ -344,7 +344,8 @@ game builds on them, and everything must stay smooth on a phone.
   italic, never both sums, as the owner asked, and the +50 dashed where it would be won (struck
   through where it would be lost), so it is never taken for points written. The rule keeps its
   full length. Every box keeps 44 px to the finger on each phone from 360 px wide: Yatzy steps
-  to its low layout at a play area under 701 px, a little sooner than the other games. Up to
+  to its low layout at a play area under 701 px, a little sooner than the other games, and
+  with five or six under 620 px (375 × 667 installed) the strip closes up to 66 px. Up to
   six players sit in one row of the strip, never
   Meyer's two; with motion reduced the hand-over still waits, as the wait is for a second tap.
   The whole card is a sheet over the game

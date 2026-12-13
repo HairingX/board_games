@@ -323,3 +323,37 @@ describe('the app’s smallest words', () => {
     expect(declared(category, 'letter-spacing')).toBe('min(0.2em, 1cqw)');
   });
 });
+
+describe('Yatzy with five or six on the lowest play areas', () => {
+  it('closes the strip up so the pad’s boxes keep the finger’s room', () => {
+    // On 375 × 667 installed the boxes reached 42 px under an 80 px strip; one player's 64 px
+    // strip leaves them 45.
+    const css = readFileSync('src/games/yatzy/Yatzy.css', 'utf8');
+    const at = css.indexOf('@container play (max-height: 619px)');
+    const low = css.slice(at, css.indexOf('\n}\n', at));
+    const many = ".yatzy-play[data-many='true']";
+    const inside = (selector: string) => {
+      const start = low.indexOf(`${selector} {`);
+      return low.slice(start, low.indexOf('}', start));
+    };
+    const row = /grid-template-rows: auto (\d+px)/.exec(inside(many))?.[1] as string;
+    const [top, , bottom] = (
+      declared(inside(`${many} .yatzy-strip .turn-seat`), 'padding') as string
+    )
+      .split(' ')
+      .map(pixels);
+    const seat =
+      (top as number) +
+      pixels(declared(inside(`${many} .yatzy-strip .avatar`), 'height') as string) +
+      // The name's line, as the low layout under 701 px sets it.
+      14 +
+      pixels(declared(inside(`${many} .yatzy-total`), 'line-height') as string) +
+      (bottom as number);
+    const strip =
+      seat +
+      2 * pixels(declared(inside(`${many} .yatzy-strip .turn-strip`), 'padding') as string) +
+      2;
+    expect(strip).toBeLessThanOrEqual(pixels(row));
+    expect(pixels(row)).toBeLessThanOrEqual(66);
+  });
+});
