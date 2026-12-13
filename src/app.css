@@ -397,7 +397,7 @@
    * least `widest` of the stage's pixels across (`filmFraming` in `film.ts`), so a shot framed
    * for the stage is seen whole.
    */
-  --pixel-film-tallest: 1.2;
+  --pixel-film-tallest: 1.15;
   /*
    * The room a fight's sum is given in the panel: a line of it at its size, so numbers with
    * their dots to count take no more than a sum without, and the panel keeps its height from

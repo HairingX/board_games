@@ -17,6 +17,7 @@ import {
   epilogue,
   goldEpilogue,
   goldPrologue,
+  lever,
   prologue,
   restFilm,
   slidBack,
@@ -106,11 +107,11 @@ const alone = (scene: Scene, figure: Figure): Scene => ({
  * the dialog box leaves least: a 375 × 667 installed and an iPhone 15 in Safari with its bars.
  */
 const canvases: readonly (readonly [number, number, number])[] = [
-  [1179, 1414, 3],
-  [1080, 1284, 3],
+  [1179, 1355, 3],
+  [1080, 1242, 3],
   [750, 814, 2],
-  [1320, 1584, 3],
-  [1125, 1350, 3],
+  [1320, 1518, 3],
+  [1125, 1293, 3],
   [1179, 1257, 3],
 ];
 
@@ -120,6 +121,15 @@ const canvases: readonly (readonly [number, number, number])[] = [
  * shot.
  */
 const leastTile = 48;
+
+/**
+ * The least on a phone 393 px wide or wider, as an iPhone 15, whose stage is drawn taller than
+ * the stage's own shape: a tile a little larger than the narrow phones' least, as no shot there
+ * shows more than `filmFraming.widest` of the stage across.
+ */
+const leastTileWide = { from: 393, least: 52 } as const;
+const leastTileOn = (across: number, density: number) =>
+  across / density >= leastTileWide.from ? leastTileWide.least : leastTile;
 
 /** How far past the frame's edge a figure may reach, in the stage's pixels: part of one. */
 const edge = 0.5;
@@ -154,7 +164,9 @@ function framingProblems(
       (move) => move.seconds === 0 && move.at > at - 0.1 && move.at <= at,
     );
     const { zoom, corner } = drawnView(scene, at, scale, false, shown);
-    if ((tile * scale * zoom) / density < leastTile - 0.01) add('figures drawn too small', at);
+    if ((tile * scale * zoom) / density < leastTileOn(across, density) - 0.01) {
+      add('figures drawn too small', at);
+    }
     const frame = {
       left: corner.x,
       top: corner.y,
@@ -316,6 +328,10 @@ const passing = new Set([
 /** Whether a figure has begun to dive into a hole, whose edge it goes under. */
 const diving = (figure: Figure, at: number) =>
   (figure.acts ?? []).some((act) => act.kind === 'dive' && act.at <= at);
+
+/** Whether one coming up out of a hole has yet to begin rising at `at`. */
+const yetToRise = (figure: Figure, at: number) =>
+  (figure.acts ?? []).some((act) => act.kind === 'emerge' && act.at > at);
 
 function facesCovered(shot: Shot, party: readonly Hero[]): string[] {
   const scene = shot.scene(100, party);
@@ -954,9 +970,10 @@ describe('every film', () => {
             const frame = frameAt(scene, at);
             const { zoom } = drawnView(scene, at, scale, false, shown);
             const drawn = drawScene(scene, at);
-            // The treasure goes with whoever carries it into a hole.
+            // The treasure goes with whoever carries it into a hole, and comes with them out of one.
             const carriedAway = scene.figures.some(
-              (figure) => figure.carried !== undefined && diving(figure, at),
+              (figure) =>
+                figure.carried !== undefined && (diving(figure, at) || yetToRise(figure, at)),
             );
             const seen = new Map<string, Edges>();
             for (const [what, is] of anchors[name] ?? []) {
@@ -1005,8 +1022,11 @@ function groupProblems(shot: Shot, party: readonly Hero[]): string[] {
     const seen = problems.get(problem);
     problems.set(problem, [seen?.[0] ?? at, at]);
   };
+  // Only those in sight: those still to come, waiting out of it, are seen by no one.
   const restingAt = (at: number) =>
-    bodiesAt(scene, at).filter((one) => ours.has(one.figure.sheet));
+    bodiesAt(scene, at).filter(
+      (one) => ours.has(one.figure.sheet) && overlaps(one.edges, frameAt(scene, at)),
+    );
   for (let step = 1; step < Math.round(shot.seconds * 10); step += 1) {
     const at = 100 + step / 10;
     const was = restingAt(at - 0.2);
@@ -1042,7 +1062,8 @@ function groupProblems(shot: Shot, party: readonly Hero[]): string[] {
     const heroes = still.filter((one) => party.includes(one.figure.sheet as Hero));
     if (heroes.length >= 3) {
       const all = heroes.map((one) => inked(one.edges));
-      const width = Math.max(...all.map((box) => box.right)) - Math.min(...all.map((box) => box.left));
+      const width =
+        Math.max(...all.map((box) => box.right)) - Math.min(...all.map((box) => box.left));
       const height =
         Math.max(...all.map((box) => box.bottom)) - Math.min(...all.map((box) => box.top));
       if (height > partyTallest * width) add('the party stands in a column', at);
@@ -1067,4 +1088,31 @@ describe('every film shot', () => {
       expect(found).toEqual([]);
     },
   );
+});
+
+describe('the pits that open under the heroes in the deep halls', () => {
+  it("are each seen whole, never cut at the frame's foot, with one to four players", () => {
+    const cut: string[] = [];
+    parties.forEach((party) => {
+      const scene = (slidBack('flag')[0] as Shot).scene(100, party);
+      const at = 100 + lever.open + 0.2;
+      canvases.forEach(([across, down]) => {
+        const { scale, shown } = filling(stageSize(scene), across, down);
+        const { zoom, corner } = drawnView(scene, at, scale, false, shown);
+        const frame = {
+          left: corner.x,
+          top: corner.y,
+          right: corner.x + shown.width / zoom,
+          bottom: corner.y + shown.height / zoom,
+        };
+        drawScene(scene, at)
+          .filter((draw) => draw.sheet === 'floorPit')
+          .forEach((pit) => {
+            if (!inside(edgesOf(pit), frame))
+              cut.push(`${String(party.length)}p ${String(across)}`);
+          });
+      });
+    });
+    expect(cut).toEqual([]);
+  });
 });
