@@ -11,8 +11,17 @@
 }
 
 /* The setup scrolls, and its sticky start never covers a focused control. */
+/*
+ * The setup a step closer than the other play screens, and its heading without the room over
+ * it, so six players' rows lie whole over the start's fade on an S24 installed.
+ */
 .quiz-setup {
+  gap: var(--space-3);
   scroll-padding-bottom: 96px;
+}
+
+.quiz-setup .setup-section {
+  margin-top: 0;
 }
 
 /*

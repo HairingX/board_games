@@ -603,6 +603,21 @@ describe('the first form on the start screen', () => {
   });
 });
 
+describe('the quiz’s setup', () => {
+  it('lies six players’ rows whole over the start’s fade on an S24 installed', () => {
+    // Measured in the built app at 360 × 724: the sixth row ended at 648 under the start at
+    // 646, its last line in the fade from 618; a step closer, the heading without the room over
+    // it and the rows a pixel less round their words, the row ends at 620 and its words at 614.
+    expect(declared(rule('src/games/koretur/Quiz.css', '.quiz-setup'), 'gap')).toBe(
+      'var(--space-3)',
+    );
+    expect(
+      declared(rule('src/games/koretur/Quiz.css', '.quiz-setup .setup-section'), 'margin-top'),
+    ).toBe('0');
+    expect(declared(rule('src/ui/PlayerLevelRow.css', '.level-row-head'), 'padding')).toBe('6px 0');
+  });
+});
+
 describe('Meyer’s crowded strip', () => {
   const css = 'src/games/meyer/Meyer.css';
 

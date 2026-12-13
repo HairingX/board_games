@@ -586,7 +586,9 @@ game builds on them, and everything must stay smooth on a phone.
   by side at the top of the setup, each with its picture beside its name, in one card with a
   line under them saying what the chosen one is, its heading said to screen readers only, so
   six players' rows fit the first screen of an S24, where more than one fits the players
-  (`modesFor`); a mode that no longer fits is played in turn
+  (`modesFor`), the setup a step closer than other play screens, its "Hvem svarer" without the
+  room over it, so the sixth row lies whole over the start's fade on an S24 installed (a
+  phone's browser, or a 375 × 667 installed, is too low for six and scrolls); a mode that no longer fits is played in turn
   (`modeOf`). "På skift" is the game above. "Hurtigst", for two or more: one question for the
   whole car, from one level chosen for everyone on the setup ("Niveau for alle", the lowest
   played until chosen, `sharedLevelOf`), as the owner chose over taking turns between levels;
