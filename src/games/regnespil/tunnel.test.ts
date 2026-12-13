@@ -215,34 +215,57 @@ describe('the spark tunnel', () => {
     }
   });
 
-  it("lays the jar's sparks as a heap from its floor, and the jars filled before beside it", () => {
-    // Six on the floor, five in their gaps over them, and so on up, each row in the middle.
-    expect(jarSparkAt(0)).toEqual({ x: 1, y: 35 });
-    expect(jarSparkAt(5)).toEqual({ x: 31, y: 35 });
-    expect(jarSparkAt(6)).toEqual({ x: 4, y: 32 });
-    expect(jarSparkAt(11)).toEqual({ x: 1, y: 29 });
-    // The rows hold the whole jar, and no more.
-    expect(jarSpark.rows.reduce((sum, count) => sum + count, 0)).toBeGreaterThanOrEqual(jarHolds);
-    // Every spark of a full jar inside its glass: its body, and, over its shoulders, its neck;
-    // each larger than the tunnel's, so a few in the jar are plain; side by side, never touching.
+  it("lays the jar's sparks from its floor, each seen whole, and the jars filled before beside it", () => {
+    // Four on the floor, four over them half a place over, a star's height up, so each is seen.
+    expect(jarSparkAt(0, 12)).toEqual({ x: 2, y: 35 });
+    expect(jarSparkAt(3, 12)).toEqual({ x: 26, y: 35 });
+    expect(jarSparkAt(4, 12)).toEqual({ x: 6, y: 28 });
+    expect(jarSparkAt(7, 12)).toEqual({ x: 30, y: 28 });
+    expect(jarSparkAt(11, 12)).toEqual({ x: 26, y: 21 });
+    // Up to sixteen lie apart, never one over another, each larger than the tunnel's sparks.
     expect(jarSpark.size).toBeGreaterThan(5);
-    expect(jarSpark.across).toBeLessThan(jarSpark.size);
-    for (let index = 0; index < jarHolds; index += 1) {
-      const spot = jarSparkAt(index);
-      // Its glass's inside: the neck's, the shoulders', or the body's from side to side.
-      const [left, right] = spot.y < 11 ? [9, 31] : spot.y < 14 ? [6, 34] : [1, jarArt.width - 1];
-      expect(spot.x).toBeGreaterThanOrEqual(left);
-      expect(spot.x + jarSpark.size).toBeLessThanOrEqual(right);
-      expect(spot.y).toBeGreaterThanOrEqual(8);
-      expect(spot.y + jarSpark.size).toBeLessThanOrEqual(jarArt.height - 2);
+    expect(jarSpark.across).toBeGreaterThan(jarSpark.size);
+    for (let index = 4; index < 16; index += 1) {
+      const below = jarSparkAt(index - 4, 16);
+      expect(below.y - jarSparkAt(index, 16).y).toBeGreaterThanOrEqual(jarSpark.size);
     }
-    // The jar drawn twice its size, in front, wholly on the stage and clear of the hero.
+    // A full jar heaps up closer, every spark inside its glass, under its shoulders.
+    for (const count of [1, 12, 30, jarHolds]) {
+      for (let index = 0; index < count; index += 1) {
+        const spot = jarSparkAt(index, count);
+        expect(spot.x).toBeGreaterThanOrEqual(2);
+        expect(spot.x + jarSpark.size).toBeLessThanOrEqual(jarArt.width - 2);
+        expect(spot.y).toBeGreaterThanOrEqual(jarSpark.top);
+        expect(spot.y + jarSpark.size).toBeLessThanOrEqual(jarArt.height - 2);
+      }
+    }
+    // The jar drawn twice its size, in front, wholly on the stage, its foot on the floor before
+    // the rocks along the near wall.
     const foot = jarArt.y + jarArt.height * jarArt.size;
     expect(jarArt.size).toBe(2);
-    // Its lid well under "Sammen" at the tunnel's top.
-    expect(jarArt.y).toBeGreaterThanOrEqual(40);
+    expect(jarArt.y).toBeGreaterThanOrEqual(0);
     expect(jarArt.x).toBeGreaterThanOrEqual(0);
-    expect(foot).toBeLessThanOrEqual(144);
+    const wall = Math.min(
+      ...(stretches[0] ?? [])
+        .filter((thing) => thing.sheet === 'nature' && thing.cut.width === 32 && thing.x < 0)
+        .map((thing) => thing.y),
+    );
+    expect(foot).toBeLessThanOrEqual(wall);
+    // On clear floor at the end: nothing of any stretch stands where its glass would show it.
+    stretches.forEach((things, stretch) => {
+      expect(things.length).toBeGreaterThan(0);
+      const end = tunnel({ ...view, stretch, party: ['Knight'] });
+      for (const thing of end.things) {
+        const apart =
+          thing.x >= jarArt.x + jarArt.width * jarArt.size ||
+          thing.x + thing.cut.width <= jarArt.x ||
+          thing.y >= foot ||
+          thing.y + thing.cut.height <= jarArt.y;
+        expect([thing.x, thing.y, apart]).toEqual([thing.x, thing.y, true]);
+      }
+      // While the run goes on, the stretch stands whole.
+      expect(tunnel({ ...view, stretch }).things.length).toBeGreaterThanOrEqual(things.length);
+    });
     // The jars filled before stacked from its foot up, beside it.
     const right = jarArt.x + jarArt.width * jarArt.size;
     expect(shelfAt(0)).toEqual({ x: right + 2, y: foot - 16 });

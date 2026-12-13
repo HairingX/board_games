@@ -1269,4 +1269,35 @@ describe('fading away', () => {
     };
     expect(drawScene(plain, 1.25)[0]?.opacity).toBeCloseTo(0.5);
   });
+
+  it('fades an effect away too, over the stage or standing among the things, then never again', () => {
+    const fades = { at: 1, seconds: 0.5 };
+    const flame = { sheet: 'fx', width: 8, height: 8, frames: 2, x: 0, y: 0, at: 0, lasts: 9 };
+    const fading: Scene = {
+      ...scene,
+      ground: [],
+      things: [],
+      figures: [],
+      effects: [
+        { ...flame, fades },
+        { ...flame, sheet: 'faint', opacity: 0.8, foot: 8, fades },
+        { ...flame, sheet: 'held', fades, steady: true },
+        { ...flame, sheet: 'stays' },
+      ],
+    };
+    const at = (seconds: number, still = false) =>
+      drawScene(fading, seconds, still).map((draw) => [draw.sheet, draw.opacity]);
+    expect(at(0.5)).toEqual([
+      ['faint', 0.8],
+      ['fx', undefined],
+      ['held', undefined],
+      ['stays', undefined],
+    ]);
+    const half = at(1.25);
+    expect(half[0]?.[1]).toBeCloseTo(0.4);
+    expect(half[1]?.[1]).toBeCloseTo(0.5);
+    expect(at(1.5)).toEqual([['stays', undefined]]);
+    // With motion reduced, a steady one fading is gone from the start.
+    expect(at(0, true)).toEqual([]);
+  });
 });

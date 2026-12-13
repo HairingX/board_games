@@ -314,9 +314,16 @@ describe('JourneyMap', () => {
     ).toBeInTheDocument();
     // Both of the chapter's: at this fork and at the next.
     expect(container.querySelectorAll('.rs-map-crystal')).toHaveLength(2);
+    expect(container.querySelectorAll('.rs-map-crystal[data-away="true"]')).toHaveLength(0);
     const belt = screen.getByRole('img', {
       name: 'Krystaller: Redningskrystallen og Hundekrystallen',
     });
     expect(belt.querySelectorAll('img')).toHaveLength(2);
+    // Setting out to meet it, the other monster's crystal goes with it; its own stays.
+    fireEvent.click(
+      screen.getByRole('button', { name: /^Gå videre og kæmp mod .+, der har en krystal$/ }),
+    );
+    expect(container.querySelectorAll('.rs-map-crystal[data-away="true"]')).toHaveLength(1);
+    expect(container.querySelectorAll('.rs-map-crystal[data-away="false"]')).toHaveLength(1);
   });
 });

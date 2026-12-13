@@ -10,11 +10,12 @@ import { saves } from '../../lib/saves';
 import { chimes } from '../../lib/sound/chimes';
 import { SoundEngine } from '../../lib/sound/engine';
 import { motionTokens } from '../../ui/motion';
+import { wholeSide } from './ChooseOne';
 import { fizzle, fuseSeconds, untimedSums } from './gnister';
 import { Gnister } from './Gnister';
 import type { PlayerSettings } from './players';
 import { sounds, sparkMusic, sparkSounds } from './sounds';
-import { lighterPictures } from './tunnel';
+import { lighterPictures, rocketAt, tunnelSheets } from './tunnel';
 import { economy } from './weapons';
 
 const recordOf = (player: Profile) => `regnespil/${player.id}/gnister`;
@@ -100,7 +101,7 @@ async function open({
   const music = vi.spyOn(engine, 'music').mockReturnValue(undefined);
   const prepare = vi.spyOn(engine, 'prepareEffects').mockResolvedValue(undefined);
   const onBack = vi.fn();
-  render(
+  const tree = () => (
     <MotionConfig reducedMotion={still ? 'always' : 'never'}>
       <Gnister
         players={players}
@@ -116,14 +117,19 @@ async function open({
         load={() => new Promise(() => undefined)}
         {...(book ? { book } : {})}
       />
-    </MotionConfig>,
+    </MotionConfig>
   );
+  const view = render(tree());
+  /** The tunnel drawn again, as anything round it may have it be. */
+  const again = () => {
+    view.rerender(tree());
+  };
   await screen.findByRole('heading', { name: 'Gnisttunnellen' });
   // Once its saves are read, the clock and its timers are the tests' own; the saves run on.
   vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] });
   const played = () => effect.mock.calls.map(([url, , after]) => [url, after ?? 0]);
   const chimed = () => chime.mock.calls.map(([made]) => made);
-  return { effect, played, chimed, music, prepare, onBack };
+  return { effect, played, chimed, music, prepare, onBack, again };
 }
 
 /** Lights the fuse, and lets it catch. */
@@ -246,9 +252,20 @@ describe('Gnister', () => {
     ]);
     expect(await saved(recordOf(far))).toEqual({ best: { 7: 1 }, total: 1 });
     expect(await saved(jarOf)).toBe(101);
-    // The sum and its answers are gone at once, the run counted, and the way on waits unseen.
+    // The sum and its answers are gone at once, the rocket lit in their place, lifting off, so it
+    // is plain the time is out; the run counted, and the way on waits unseen.
     expect(document.querySelector('.rs-spark-sum')).not.toBeInTheDocument();
-    expect(screen.getByText('Sikke et løb!')).toBeInTheDocument();
+    expect(screen.getByRole('status')).toHaveTextContent('Tiden er gået. Raketten letter!');
+    const off = document.querySelector<HTMLElement>('.rs-spark-off');
+    expect(off?.querySelector('img')).toHaveAttribute('src', tunnelSheets.rocket);
+    expect(off?.querySelector('.rs-spark-rocket-flame')).toBeInTheDocument();
+    expect(off?.style.getPropertyValue('--lift-after')).toBe('0s');
+    expect(off?.style.getPropertyValue('--lift')).toBe(`${String(wait)}s`);
+    // At a whole number of the phone's pixels to each of the rocket's, as tall as the room.
+    expect(Number(off?.style.getPropertyValue('--rocket-scale')) * rocketAt.height).toBe(
+      wholeSide({ art: rocketAt.height, room: 88 }),
+    );
+    expect(screen.queryByText('Sikke et løb!')).not.toBeInTheDocument();
     expect(screen.getByRole('button', { hidden: true, name: 'Videre' })).toHaveAttribute(
       'data-waiting',
       'true',
@@ -260,6 +277,9 @@ describe('Gnister', () => {
     await pass(wait);
     // Gone up, nothing of the fuse is left on the floor, not even its outline.
     expect(document.querySelector('.rs-fuse')).not.toBeInTheDocument();
+    // The rocket flown on the stage, the run is counted where it stood.
+    expect(document.querySelector('.rs-spark-off')).not.toBeInTheDocument();
+    expect(screen.getByText('Sikke et løb!')).toBeInTheDocument();
     effect.mockClear();
     await pass(result);
     expect(screen.getByText('Sikke et løb!')).toBeInTheDocument();
@@ -347,7 +367,11 @@ describe('Gnister', () => {
     // While it shows, the run goes on; one second left after it, too little for another sum.
     expect(screen.queryByText('Sikke et løb!')).not.toBeInTheDocument();
     await pass(wrong);
-    expect(screen.getByText('Sikke et løb!')).toBeInTheDocument();
+    // The rocket lit where the sum was, lifting off once the flame has raced to it.
+    expect(screen.getByText('Tiden er gået. Raketten letter!')).toBeInTheDocument();
+    expect(
+      document.querySelector<HTMLElement>('.rs-spark-off')?.style.getPropertyValue('--lift-after'),
+    ).toBe(`${String(race)}s`);
     expect(screen.getByRole('button', { hidden: true, name: 'Videre' })).toHaveAttribute(
       'data-waiting',
       'true',
@@ -490,6 +514,31 @@ describe('Gnister', () => {
     expect(played()).toContainEqual([sparkSounds.launch.url, wait]);
     await counted();
     expect(screen.getByText(`${String(untimedSums / 2)} gnister`)).toBeInTheDocument();
+  });
+
+  it('colours how an answer went the moment its words show, and lifts the rocket as time is out', () => {
+    const css = readFileSync('src/games/regnespil/regnespil.css', 'utf8');
+    expect(css).toMatch(
+      /task-choice\[data-state='far'\] \{\s*text-shadow: none;\s*transition: none;/,
+    );
+    expect(css).toMatch(
+      /\.rs-spark-rocket img \{\s*animation: rs-spark-lift var\(--lift\) ease-in var\(--lift-after\) both;/,
+    );
+    expect(css).toMatch(/rs-spark-flame-in var\(--lift-after\) step-end both/);
+  });
+
+  it('keeps the burning cord as it was lit however often the tunnel is drawn again', async () => {
+    const { again } = await open();
+    await light();
+    const cord = () => document.querySelector<HTMLElement>('.rs-fuse-cord');
+    expect(cord()?.style.getPropertyValue('--left')).toBe('1');
+    expect(cord()?.style.getPropertyValue('--burn')).toBe(`${String(fuseSeconds)}s`);
+    await pass(15);
+    again();
+    // Drawn again mid-burn, the running animation's start and time stay; it burns on as lit.
+    expect(cord()?.getAttribute('data-burning')).toBe('true');
+    expect(cord()?.style.getPropertyValue('--left')).toBe('1');
+    expect(cord()?.style.getPropertyValue('--burn')).toBe(`${String(fuseSeconds)}s`);
   });
 
   it('shortens the fuse a second at a time, never gliding, with motion reduced', async () => {

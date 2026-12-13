@@ -37,6 +37,7 @@ import {
   bracing,
   crystalArt,
   crystalMarkAt,
+  hasFoe,
   heroesAt,
   leaderAt,
   mapScene,
@@ -265,13 +266,15 @@ export function JourneyMap({
   /** The most hearts the heroes can have, with what they found, in half hearts. */
   const most = fullHealth + gearOf(journey.treasures).hearts;
   /** The monsters still to fight that leave a crystal, each marked with its gem. */
+  // Setting out to meet a monster, the others' crystals go with them, as they fade away.
+  const meets = walk !== undefined && hasFoe(stepAt(journey, walk.to));
   const carriers = Object.keys(chapter.steps).flatMap((id) => {
     const step = stepAt(journey, id);
     return step.kind === 'fight' &&
       step.crystal === true &&
       !journey.done.includes(id) &&
       isSeen(journey, id)
-      ? [crystalMarkAt(step)]
+      ? [{ ...crystalMarkAt(step), away: meets && walk.to !== id }]
       : [];
   });
   /** The rule book's "Lige nu" on the map: how far it is, how to go on, and the hearts left. */
@@ -287,12 +290,13 @@ export function JourneyMap({
   const overlay = (
     <div className="rs-hud">
       {carriers.map((mark) => (
-        // A blue crystal in a balloon by the monster, as what it will leave, so it is never
+        // The crystal rock in a balloon by the monster, as what it will leave, so it is never
         // taken for the crystals on the floor; still, as only what can be done now moves.
         <span
           key={`${String(mark.x)}/${String(mark.y)}`}
           className="rs-map-crystal"
           aria-hidden="true"
+          data-away={mark.away}
           style={{ left: px(mark.x), top: px(mark.y) }}
         >
           <img

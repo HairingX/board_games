@@ -15,6 +15,7 @@ import { useMoreBelow } from '../../ui/useMoreBelow';
 import { difficultyPictures, faces, weaponPictures } from './art';
 import { heroFaces } from './heroes';
 import { clearingSheets } from './clearing';
+import { monsters } from './monsters';
 import type { Difficulty } from './difficulty';
 import { PixelIcon } from './PixelIcon';
 import {
@@ -133,15 +134,19 @@ function DrawnArt({ drawn }: { drawn: Drawn }) {
     case 'marker':
       return <span className="rs-art-map rs-art-map-tab">{road()}</span>;
     case 'coins':
-      // A monster beaten, and the coins it leaves, large.
+      // What a monster beaten leaves, as a little table, large: a monster one coin, and a
+      // chapter's last boss a bag of them, never more coins than the words say.
       return (
-        <span className="rs-art-row">
-          <img src={faces.slime} alt="" className="rs-art-face" />
-          <PixelIcon icon="to" />
-          <span className="rs-art-coins">
-            {coin}
-            {coin}
-            {coin}
+        <span className="rs-art-table">
+          <span className="rs-art-row">
+            <img src={faces.slime} alt="" className="rs-art-face" />
+            <PixelIcon icon="to" />
+            <span className="rs-art-coins">{coin}</span>
+          </span>
+          <span className="rs-art-row">
+            <img src={monsters.giantSlime.face.calm} alt="" className="rs-art-face rs-art-boss" />
+            <PixelIcon icon="to" />
+            <img src={clearingSheets.bag} alt="" className="rs-art-bag" />
           </span>
         </span>
       );

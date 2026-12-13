@@ -28,6 +28,7 @@ import {
 } from './gnister';
 import { startJourney } from './journey';
 import { freshFor, sumKey } from './tasks';
+import { fuse, rocketAt } from './tunnel';
 
 /** A source of chance that goes round the same few numbers, so sums vary. */
 function turning(): () => number {
@@ -81,6 +82,13 @@ describe('the spark tunnel’s rules', () => {
       0,
     );
     expect(endsAfter(plain, 1e9)).toBe(false);
+  });
+
+  it('never brings a sum with the fuse’s flame already at the rocket’s foot', () => {
+    // The flame, twice its size, stands on what has burnt, reaching 3 pixels over the cord's end;
+    // with the least fuse left for a sum, it still stands clear of the rocket.
+    const end = fuse.to - ((fuse.to - fuse.from) * leastToAnswer) / fuseSeconds;
+    expect(end + 3).toBeLessThan(rocketAt.x);
   });
 
   it('burns a stretch of the fuse at once for a wrong answer, by difficulty', () => {

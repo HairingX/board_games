@@ -77,10 +77,11 @@ export interface WardSpec {
   /** How it is shown in the rule book, still: what the heroes see in the scene. */
   picture: Picture;
   /**
-   * How the purple crystal's row shows it weakened: the ward as it would rise, and as it rises
-   * with a piece fewer, each as the fight draws it.
+   * How the purple crystal's row shows it weakened: the ward as the fight draws it, large, and
+   * what a piece fewer is to the heroes, as the fight's own "−1" over a monster's life: a piece
+   * less of the dome or the wheel's notches (−1), a lantern more burning (+1).
    */
-  lessened: readonly [Picture, Picture];
+  lessened: { picture: Picture; by: -1 | 1 };
   /**
    * What the monster wears while it stands, going with it wherever it moves, for a monster of
    * frames `frame` big, if it is worn rather than set on the stage.
@@ -204,8 +205,8 @@ export const wards: Readonly<Record<Ward, WardSpec>> = {
     piece: '--pixel-goo',
     stake: dome,
     picture: dome,
-    // Whole, then with the crack of a piece broken off.
-    lessened: [dome, { ...dome, cut: { ...dome.cut, x: gooDomeLook.width } }],
+    // A piece of the dome less.
+    lessened: { picture: dome, by: -1 },
   },
   wheel: {
     answer: (moment, _, after) => attacks.wheel(moment, after),
@@ -230,8 +231,8 @@ export const wards: Readonly<Record<Ward, WardSpec>> = {
     piece: '--pixel-wood',
     stake: mill,
     picture: mill,
-    // The stick wedged in, then the wheel turned a notch with it working out.
-    lessened: [mill, { ...mill, cut: { ...mill.cut, x: wheelLook.notch * wheelLook.width } }],
+    // A notch less for the wheel to turn before the stick is out.
+    lessened: { picture: mill, by: -1 },
   },
   lights: {
     // The lanterns lit, by their places, as the pieces left go from `before` to `after`.
@@ -269,7 +270,7 @@ export const wards: Readonly<Record<Ward, WardSpec>> = {
     piece: '--pixel-gloom',
     stake: lit,
     picture: lit,
-    // A lantern gone out, then the one left burning.
-    lessened: [{ ...lit, cut: lantern.out }, lit],
+    // A lantern more burning.
+    lessened: { picture: lit, by: 1 },
   },
 };
