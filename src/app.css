@@ -548,6 +548,11 @@ a {
   white-space: nowrap;
 }
 
+/* A name kept whole on its line, never broken at its own hyphen (`WithName`). */
+.name-whole {
+  white-space: nowrap;
+}
+
 .status {
   margin-top: 40vh;
   text-align: center;

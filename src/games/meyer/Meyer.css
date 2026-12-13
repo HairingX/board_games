@@ -301,12 +301,33 @@
     visibility: hidden;
   }
 
-  /* "Skjul" keeps its corner, and the dice lie centred in the room beside it, never under it. */
+  /*
+   * "Skjul" keeps its corner, and the dice lie centred across the table in the room under it,
+   * their name under them, at their size where the table allows (a 264 px table on a 360 × 780
+   * phone installed), and a little smaller on a lower one (83 px on a 393 × 852 phone's browser).
+   */
+  .meyer-stage[data-mode='looking'] .meyer-roll {
+    --die-size: min(
+      96px,
+      calc((100cqw - 64px) / 2),
+      calc(100cqh - var(--space-4) - var(--touch) - 56px)
+    );
+
+    margin-top: calc(var(--space-4) + var(--touch));
+    translate: none;
+  }
+}
+
+/*
+ * Only a table too low for that, where they would be under 72 px (a browser's bars on a 375 px
+ * phone), has them beside "Skjul".
+ */
+@container (max-height: 187px) {
   .meyer-stage[data-mode='looking'] .meyer-roll {
     --die-size: min(96px, calc((100cqw - 152px) / 2), calc(100cqh - 72px));
 
+    margin-top: 0;
     margin-right: 112px;
-    translate: none;
   }
 }
 

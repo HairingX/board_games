@@ -280,6 +280,19 @@ describe('Meyer’s table', () => {
     expect(inside('@container (max-height: 360px)')).not.toContain('.meyer-said');
   });
 
+  it('lays the looking dice centred under "Skjul" on a low table, beside it only on a lower', () => {
+    // On a 264 px table (360 × 780 installed) they lay beside "Skjul", 84 px, against the left.
+    const low = inside('@container (max-height: 360px)');
+    const looking = low.slice(low.indexOf(".meyer-stage[data-mode='looking'] .meyer-roll {"));
+    expect(looking).toContain('margin-top: calc(var(--space-4) + var(--touch))');
+    expect(looking).not.toContain('margin-right');
+    expect(looking).toContain('calc(100cqh - var(--space-4) - var(--touch) - 56px)');
+    // So the dice keep 72 px at least wherever they lie under it.
+    const lower = inside('@container (max-height: 187px)');
+    expect(lower).toContain('margin-right: 112px');
+    expect(187 + 1 - 16 - (tokens.get('--touch') as number) - 56).toBeGreaterThanOrEqual(72);
+  });
+
   it('shows a Meyer’s dice on the folded square, never an empty box', () => {
     // A rule for the mark alone, as specific as the one hiding it further down, was overruled.
     const fold = inside('@container (max-height: 269px)');
@@ -349,6 +362,40 @@ describe('the players’ strip', () => {
     }
   });
 
+  it('leaves names to break as names do, never by the browser’s hyphenation', () => {
+    // "Alexander" broke over three lines on the whole card at 360 px, "Ale-xan-der".
+    for (const [file, selector] of [
+      ['src/ui/TurnStrip.css', '.turn-seat-name > span'],
+      ['src/games/yatzy/Yatzy.css', '.yatzy-table thead th > span'],
+      ['src/games/koretur/Quiz.css', '.quiz-nearest-name'],
+    ] as const) {
+      expect(rule(file, selector), selector).not.toMatch(/hyphens|hyphenate/);
+    }
+    expect(
+      declared(
+        rule('src/games/yatzy/Yatzy.css', '.yatzy-table thead th > span'),
+        '-webkit-line-clamp',
+      ),
+    ).toBe('2');
+  });
+
+  it('keeps the next player’s name whole on one line under "Næste ord" on a narrow phone', () => {
+    // "Sofie-Maries tur" broke at the name's own hyphen beside the face at 360 px.
+    const actions = readFileSync('src/ui/TurnActions.css', 'utf8');
+    const narrow = actions.slice(actions.indexOf('@container turn-wide (max-width: 230px)'));
+    expect(narrow.slice(0, narrow.indexOf('\n}\n'))).toMatch(
+      /\.turn-wide-two small \{\s+font-size: var\(--text-least\);/,
+    );
+    expect(rule('src/app.css', '.name-whole')).toContain('white-space: nowrap');
+  });
+
+  it('keeps the faces to mark on the whole car’s card their size on a low phone', () => {
+    // They shrank to 28 px on 375 × 667 installed, from 44.
+    const quiz = readFileSync('src/games/koretur/Quiz.css', 'utf8');
+    const low = quiz.slice(quiz.indexOf('@container play (max-height: 664px)'));
+    expect(low).not.toContain('.quiz-nearest-face .avatar');
+  });
+
   it('keeps two lines for a name on the whole car’s card too', () => {
     // "Sofie-Marie" was cut to "Sofie…" under her face, to be tapped when she was right.
     const name = rule('src/games/koretur/Quiz.css', '.quiz-nearest-name');
@@ -375,21 +422,36 @@ describe('the players’ strip', () => {
   });
 });
 
-describe('a family of ten on the start screen', () => {
-  it('lies four to a row under a smaller hand, each tile still more than a finger’s room', () => {
-    // Three to a row under the hand of cards, ten scrolled 192 px on a 360 × 780 phone.
-    const ten = ".family-grid[data-crowded='true']:has(> li:nth-child(10))";
+describe('a large family on the start screen', () => {
+  it('lies four to a row from seven, each tile still more than a finger’s room', () => {
+    // Three to a row under the hand of cards, nine scrolled 128 px on a 360 × 780 phone's
+    // browser, and ten 192 px.
+    const many = ".family-grid[data-crowded='true']:has(> li:nth-child(7))";
     const css = 'src/family/family.css';
-    expect(declared(rule(css, ten), 'grid-template-columns')).toBe('repeat(4, minmax(0, 1fr))');
+    expect(declared(rule(css, many), 'grid-template-columns')).toBe('repeat(4, minmax(0, 1fr))');
     expect(
-      pixels(declared(rule(css, `${ten} .family-pick`), 'min-height') as string),
+      pixels(declared(rule(css, `${many} .family-pick`), 'min-height') as string),
     ).toBeGreaterThan(tokens.get('--touch') as number);
-    expect(
-      declared(
-        rule('src/routes/Start.css', '.family:has(> .family-grid > li:nth-child(10)) .start-fan'),
-        'height',
-      ),
-    ).toBe('calc(var(--start-fan-room) * 0.5)');
+    expect(readFileSync(css, 'utf8')).not.toContain('nth-child(10)');
+  });
+
+  it('is the phone’s height under the hand, the hand taking what the family leaves', () => {
+    // The hand kept its size over "Hvem spiller?", so nine or six scrolled in a phone's browser.
+    const start = 'src/routes/Start.css';
+    const who = '.family:has(> .family-grid):has(.start-fan)';
+    expect(declared(rule(start, who), 'min-height')).toBe('var(--play-height)');
+    expect(declared(rule(start, `${who} .start-hero`), 'flex')).toBe('1 1 auto');
+    const fan = rule(
+      start,
+      ".family:has(> .family-grid) .start-fan,\n.start[data-going='true'] .start-fan",
+    );
+    expect(declared(fan, 'flex')).toBe('1 1 0');
+    expect(declared(fan, 'min-height')).toBe('calc(var(--start-fan-room) * 0.5)');
+  });
+
+  it('keeps each tile’s name off the browser’s hyphenation, broken only as a name may be', () => {
+    // "Alexander" broke as "Alexande-r" where the language's rules did not know the name.
+    expect(readFileSync('src/family/family.css', 'utf8')).not.toMatch(/hyphens: auto/);
   });
 });
 
@@ -433,6 +495,14 @@ describe('the app’s smallest words', () => {
     ] as const) {
       expect(declared(rule(file, selector), 'font-size'), selector).toBe('var(--text-least)');
     }
+  });
+
+  it('keep the name on Parkort’s back at 10 px at least on the smallest card shown', () => {
+    // It was 8.8 px on a 390 × 844 phone's browser, its card 205 px across of 350.
+    const name = pixels(
+      declared(rule('src/games/parkort/CardFaces.css', '.pk-back-name'), 'font-size') as string,
+    );
+    expect((name * 203) / 350).toBeGreaterThanOrEqual(10);
   });
 
   it('keep Parkort’s category and number at 10 px at least, its spacing closing up where it is small', () => {

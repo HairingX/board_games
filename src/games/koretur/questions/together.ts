@@ -162,7 +162,7 @@ export const together: readonly Guess[] = [
     answer: 180,
     unit: 'kilometer',
     near: 30,
-    fact: 'Fjorden går tværs gennem Jylland, så Vendsyssel og Thy i virkeligheden ligger på en ø.',
+    fact: 'Fjorden går tværs gennem Jylland, så Vendsyssel og Thy faktisk ligger på en ø.',
     source: 'lex.dk/Limfjorden; snl.no/Limfjorden; britannica.com',
   },
   {
@@ -295,7 +295,7 @@ export const together: readonly Guess[] = [
     answer: 25,
     unit: 'centimeter',
     near: 5,
-    fact: 'Så hurtigt vokser man aldrig igen, og året efter vokser de fleste omkring tolv centimeter.',
+    fact: 'Så hurtigt vokser man aldrig igen – året efter er det omkring tolv centimeter.',
     source: 'sundhed.dk, vækst hos barnet',
   },
   {
@@ -343,7 +343,7 @@ export const together: readonly Guess[] = [
     answer: 12,
     unit: 'måneder',
     near: 3,
-    fact: 'Nogle går allerede som ni måneder gamle, andre først som halvandet år gamle.',
+    fact: 'Nogle går allerede som ni måneder gamle, andre først som halvandet år.',
     source: 'sundhed.dk, børns udvikling, milepæle',
   },
   {
@@ -501,7 +501,7 @@ export const together: readonly Guess[] = [
     answer: 400,
     unit: 'trin',
     near: 50,
-    fact: 'Det sidste stykke går man uden på det snoede spir, helt op til en figur af Jesus på en kugle.',
+    fact: 'Det sidste stykke går man uden på det snoede spir, helt op til en figur af Jesus.',
     source: 'vorfrelserskirke.dk/taarn',
   },
   {
@@ -561,7 +561,7 @@ export const together: readonly Guess[] = [
     answer: 4,
     unit: 'kilometer',
     near: 1,
-    fact: 'Det er det smalleste sted i Øresund, og færgen sejler over på cirka tyve minutter.',
+    fact: 'Her er Øresund smallest, og færgen sejler over på cirka tyve minutter.',
     source: 'lex.dk/Øresund',
   },
   {
@@ -876,7 +876,7 @@ export const together: readonly Guess[] = [
     answer: 200,
     unit: 'prikker',
     near: 60,
-    fact: 'Hver prik er en lille nød med et frø indeni – selve bærret er blomstens opsvulmede bund.',
+    fact: 'Hver prik er en lille nød med et frø – selve bærret er blomstens opsvulmede bund.',
     source: 'lex.dk/jordbær; news.ncsu.edu, strawberry seeds',
   },
   {
@@ -1214,7 +1214,7 @@ export const together: readonly Guess[] = [
     answer: 10.8,
     unit: 'centimeter',
     near: 2,
-    fact: 'En golfbold er godt fire centimeter bred, så der er god plads, når den rammer rigtigt.',
+    fact: 'En golfbold er godt fire centimeter bred, så der er god plads til den.',
     source: 'randa.org, Rules of Golf, definitions, hole',
   },
 ];
