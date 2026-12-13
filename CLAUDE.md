@@ -214,11 +214,15 @@ game builds on them, and everything must stay smooth on a phone.
   two-sided die is the app's brass coin (Krone/Plat), or a disc with Ja/Nej, 0/1 or 1/2.
 - A set (Meyer, Yatzy with three rolls a round, Ludo, a D&D attack, and the player's own) is
   chosen with one tap from the chips under the header (a row that scrolls, the chosen chip
-  brought into view whole between its fades, `chipsFrom`, each edge fading only where more
+  brought into view whole, snapped with its start just past the left fade, so the chip before
+  it shows only its end there, never its words cut ("20" of "Én d20"), with room after the last
+  chip for it to lie so too, `chipsFrom` and `chipsRoom`, each edge fading only where more
   chips lie past it, `useMoreAside` in `src/ui/`), beside "+ Nyt" and the pencil, the row's own
   actions, both always whole, and lies as it was left; at most four
   groups and twelve dice. One group lies large in the middle; several lie in lanes, each with
-  its chip, name, notation ("1d20 + 5"), its own "Slå", and its total; crowded lanes go compact
+  its chip, name, notation ("1d20 + 5"), its own "Slå", and its total, every lane's total in
+  one column under its "Slå", so they never step left and right down the tray; crowded lanes
+  go compact
   (`layout.ts`: one die size per set and phone, worked out from the tray's room, never in play;
   one group grows with a tall tray, up to a third larger, so a big phone's table is not half
   empty; lanes too many for a very low tray keep the rows the width holds and the tray scrolls,
@@ -282,7 +286,10 @@ game builds on them, and everything must stay smooth on a phone.
   over a sliding window of three: with five or six players, or more than six lives, the lives
   are "♥ 5" under each name, as Yatzy shows points, the faces smaller; only seven or more,
   whose names one line cannot hold, go compact: two rows of faces, lives a number in a heart
-  at the face's top corner (a "–" for those out) (`stripMode`), whether the app counts lives
+  beside the face's top corner and the cup under it, the face stepping a little aside for them
+  so they cover only its rim, the number a step over the least size in the page's own colour,
+  which keeps 4.5 : 1 on the heart in both themes (a "–" for those out) (`stripMode`),
+  whether the app counts lives
   or not, each name at the least size (`--text-least`, 12 px). The winner's face wears a crown
   in place of the cup. In every game's strip (`src/ui/TurnStrip.css`) a name keeps two
   balanced lines, broken where the language allows and else anywhere, so a long one
@@ -429,8 +436,9 @@ game builds on them, and everything must stay smooth on a phone.
   right ("Ida vinder!", "2 af 2 rigtige"), and the sheet in order of place, each numbered,
   those sharing a place in seat order.
 - Play (`DiktatTable.tsx`, `Card.tsx`): four fixed zones, the header, the shared strip with each
-  player's marks under their name (the pencil badge small on the face's rim at its foot, the face
-  clear of the turn card's inner frame), the card, and the actions. The
+  player's marks under their name (the pencil badge small beside the face at its foot, over its
+  rim only, the face stepping a little aside for it in every seat alike, all clear of the turn
+  card's inner frame), the card, and the actions. The
   marks lie in a fixed grid with a place for every word the player was dealt, one row up to five and
   two even rows above, as large as the seat lets them be, each star drawn across its whole place
   (6–7 px for six players on a 360 px phone), clear of the turn card's inner frame, so the strip never grows or jumps; a new mark grows into its place
@@ -513,9 +521,10 @@ game builds on them, and everything must stay smooth on a phone.
   from 360 px wide, installed and in the browser (`cards` in `fit.ts`, the card's rooms as the
   phones' safe areas and bars leave them), and the whole car's card on 375 × 667 and 375 × 812
   installed too (`kept`), where it once scrolled under its faces to mark, which close up on a
-  play area under 665 px round their faces, each face as large as its tile leaves it with a
-  little room round it, up to 44 px, never touching the tile's edge, each name on two lines
-  as in the strip,
+  play area under 665 px round their faces, each face as large as its tile leaves it with
+  4 px round it, up to 44 px, never near the tile's edge, the tiles about 10 px clear of the
+  card's inner frame, each name on two lines as in the strip, the fact kept a little further
+  from the frame than the question, as its lines run full (`factInset`),
   with the bundled fonts' advance widths
   (`widths.json`, made once from the font files; `fit.ts`, whose measures of the card are taken
   from the built app and must be measured again when the card's layout changes), and fails
@@ -1923,7 +1932,10 @@ game builds on them, and everything must stay smooth on a phone.
   picture's rings kept whole inside it, the row of pictures fading at its end while more lie
   past it, and its "Gem" kept clear of its last words at the foot
   of the screen across its width, as every setup's start (`play-start`, `pinned` on
-  `ProfileForm`).
+  `ProfileForm`). The hand, the welcome, the name and the colours fill the screen over "Gem"
+  (`profile-fold`, its `lead` the hand and the welcome), the hand taking what they leave, so on
+  every phone the colours' upper half stands over the fade, plainly more of the form to come,
+  and the fade never cuts through the name's field or a label.
 - The app remembers who is playing and where (`src/family/remembered.ts`, saved under `sted`).
   A reload or an update stays on the screen it was on; opened from its start address, the app
   shows the start screen, and "Fortsæt" goes back. The owner decided this: being asked again
@@ -1957,7 +1969,7 @@ game builds on them, and everything must stay smooth on a phone.
   smaller tiles on "Hvem spiller?" and "Hvem er med?", a long name on two lines rather than
   cut; seven or more four to a row, so up to twelve lie in three rows and fit under the start
   screen's hand of cards, each name kept a little from its tile's sides, breaking rather than
-  touching them.
+  touching them, and the tiles of a row one height when one name breaks.
 - Before a game, "Hvem er med?" (`src/family/ChoosePlayers.tsx`) chooses its players from the
   family, without codes, within the game's `players.min` and `players.max`; someone new can be
   added there, but a child can add only children, so no one gets a grown-up's profile that way.

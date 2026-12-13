@@ -434,8 +434,10 @@
   color: var(--paper-ink);
 }
 
+/* The fact keeps a little more room from the card's frame than the question, as its lines run full. */
 .quiz-fact {
   margin: 0;
+  padding-inline: 4px;
   font-family: var(--font-display);
   font-size: 17.5px;
   font-style: italic;
@@ -743,13 +745,14 @@
 
 /* In a contest, a face for each player, all in one row, marked as the topics are. */
 /*
- * Its tiles keep clear of the card's inner frame at the sides and foot, the room under them
- * taken from over them, so the block keeps its height and the card's rooms theirs (`fit.ts`).
+ * Its tiles keep about 10 px clear of the card's inner frame at the sides and foot, the room
+ * under them taken from inside the tiles, so the block keeps its height and the card's rooms
+ * theirs (`fit.ts`).
  */
 .quiz-nearest {
   display: grid;
   gap: 5px;
-  padding-bottom: 3px;
+  padding-bottom: 8px;
 }
 
 .quiz-nearest-title {
@@ -765,26 +768,26 @@
 
 /*
  * Six tiles, each at least 44 px to the finger on a card 360 px wide, and each face as large as
- * its tile leaves it with a little room round it, up to 44 px: never touching the tile's edge.
+ * its tile leaves it with 4 px round it, up to 44 px: never near the tile's edge.
  */
 .quiz-nearest-faces {
   display: grid;
   grid-auto-columns: minmax(0, 76px);
   grid-auto-flow: column;
-  gap: 3px;
+  gap: 2px;
   justify-content: center;
-  padding-inline: 3px;
+  padding-inline: 5px;
 }
 
 .quiz-nearest-face {
   position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 4px;
+  gap: 3px;
   justify-items: center;
   min-width: 0;
-  min-height: 78px;
-  padding: 8px 1px 6px;
+  min-height: 74px;
+  padding: 6px 1px 4px;
   font: inherit;
   font-size: 13px;
   font-weight: 700;
@@ -795,7 +798,7 @@
 }
 
 .quiz-nearest-face .avatar {
-  width: min(var(--touch), 100% - 4px);
+  width: min(var(--touch), 100% - 8px);
   height: auto;
   aspect-ratio: 1;
 }
@@ -958,8 +961,8 @@
   }
 
   .quiz-nearest-face {
-    min-height: 68px;
-    padding-top: 6px;
+    min-height: 64px;
+    padding-top: 4px;
   }
 }
 
@@ -969,6 +972,7 @@
    * margin and the fact keep their room over "Hvem var inden for …?" on a low phone. */
   .quiz-nearest {
     gap: 1px;
+    padding-bottom: 6px;
   }
 
   .quiz-nearest-face {
