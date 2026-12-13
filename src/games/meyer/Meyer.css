@@ -19,12 +19,32 @@
   --strip-h: 154px;
 }
 
+/* One row of seats, each a 34 px face over two lines of name and its lives: 3 + 34 + 28 + 20 + 1 + 10. */
 .meyer-play[data-strip='count'] {
-  --strip-h: 96px;
+  --strip-h: 100px;
 }
 
+/* No lives: each seat a 40 px face over two lines of name, 3 + 40 + 28 + 1, its frame 4. */
 .meyer-play[data-strip='plain'] {
   --strip-h: 84px;
+}
+
+.meyer-play[data-strip='plain'] .turn-strip {
+  padding: 4px;
+}
+
+.meyer-play[data-strip='plain'] .turn-seat {
+  gap: 0;
+  padding: 3px 2px 1px;
+}
+
+.meyer-play[data-strip='plain'] .turn-seat .avatar {
+  width: 40px;
+  height: 40px;
+}
+
+.meyer-play[data-strip='plain'] .turn-seat-name {
+  line-height: 14px;
 }
 
 /* ---------- Lives in the players' strip ---------- */
@@ -112,19 +132,24 @@
 }
 
 /* Five or six on one line: smaller faces, so the names have room. */
+.meyer-play[data-strip='count'] .turn-strip {
+  padding: 4px;
+}
+
 .meyer-play[data-strip='count'] .turn-seat {
-  gap: 1px;
-  padding: 5px 2px 3px;
+  gap: 0;
+  padding: 3px 2px 1px;
 }
 
 .meyer-play[data-strip='count'] .turn-seat .avatar {
-  width: 36px;
-  height: 36px;
-  font-size: 1.05rem;
+  width: 34px;
+  height: 34px;
+  font-size: 1rem;
 }
 
 .meyer-play[data-strip='count'] .turn-seat-name {
   font-size: 12.5px;
+  line-height: 14px;
 }
 
 /* Lives as a number beside a heart, under the name, for five or six players or many lives. */
@@ -257,8 +282,9 @@
   justify-items: center;
 }
 
+/* Looking, the dice keep under them room for their name, and above for "Skjul" on a low table. */
 .meyer-stage[data-mode='looking'] .meyer-roll {
-  --die-size: min(96px, calc((100cqw - 64px) / 2));
+  --die-size: min(96px, calc((100cqw - 64px) / 2), calc(100cqh - 72px));
 
   translate: 0 calc(var(--cup-w) * 0.36);
 }
@@ -275,7 +301,11 @@
     visibility: hidden;
   }
 
+  /* "Skjul" keeps its corner, and the dice lie centred in the room beside it, never under it. */
   .meyer-stage[data-mode='looking'] .meyer-roll {
+    --die-size: min(96px, calc((100cqw - 152px) / 2), calc(100cqh - 72px));
+
+    margin-right: 112px;
     translate: none;
   }
 }

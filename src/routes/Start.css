@@ -68,6 +68,15 @@ body:has(.update-toast-room) .start[data-going='true'] {
   container-type: size;
 }
 
+/* Over a family of ten or more, the smallest hand and the question closer, so everyone fits. */
+.family:has(> .family-grid > li:nth-child(10)) .start-fan {
+  height: calc(var(--start-fan-room) * 0.5);
+}
+
+.family:has(> .family-grid > li:nth-child(10)) .family-question {
+  margin-top: var(--space-4);
+}
+
 .start[data-going='true'] .start-fan {
   flex: 1 1 0;
   height: auto;

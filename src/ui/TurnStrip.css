@@ -77,15 +77,32 @@
   stroke-width: 2.3;
 }
 
+/*
+ * The name, on up to two balanced lines, broken where the language allows, never two letters
+ * from either end ("So-fie"), and else anywhere, so a long name ("Sofie-Marie", "Alexander") is
+ * never cut. Both lines are always kept, a short name centred in them, so faces and what is
+ * under them line up from seat to seat and the strip never grows when a long name sits down.
+ */
 .turn-seat-name {
-  min-height: 16px;
+  display: grid;
+  align-content: center;
+  height: 2lh;
   max-width: 100%;
-  overflow: hidden;
   font-size: 13px;
   font-weight: 650;
   line-height: 16px;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  text-align: center;
+}
+
+.turn-seat-name > span {
+  display: -webkit-box;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  hyphens: auto;
+  hyphenate-limit-chars: 6 3 3;
+  text-wrap: balance;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
 }
 
 .turn-seat[data-active='true'] .turn-seat-name {
@@ -134,21 +151,10 @@
   padding: 4px 2px 2px;
 }
 
-/*
- * Their names at the least size, a name too long for its seat on two balanced lines rather
- * than cut ("Sofie / Marie"); the strip then keeps that height for the whole game.
- */
+/* Their names at the least size, still on two lines. */
 .turn-strip[data-compact='true'] .turn-seat-name {
-  display: -webkit-box;
-  min-height: 14px;
-  max-height: 28px;
   font-size: var(--text-least);
   line-height: 14px;
-  text-align: center;
-  white-space: normal;
-  text-wrap: balance;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
 }
 
 .turn-strip[data-compact='true'] .avatar {

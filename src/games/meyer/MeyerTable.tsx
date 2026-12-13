@@ -380,7 +380,7 @@ export function MeyerTable({
   return (
     <section
       className="meyer meyer-play play-screen play-fit"
-      data-strip={counts ? stripMode(game) : 'plain'}
+      data-strip={counts || stripMode(game) === 'compact' ? stripMode(game) : 'plain'}
     >
       {header}
       <TurnStrip game={game} players={players} active={active} won={won} />
