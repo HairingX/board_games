@@ -781,8 +781,8 @@ game builds on them, and everything must stay smooth on a phone.
   figure covers another (`partyFile` in `map.ts`, `band`); the band leans up the map where it
   would reach past its foot (`above`), and beside a boss too big for it to stand by, it closes
   into a narrow wedge (`narrow`), raised where the step is at the map's foot (`onMap`). In a fight only the pet of the player whose turn it is is out, at
-  their heels behind and below them, the friend dog beside them a step in front, never under
-  them (`friendBeside`), stepping forward with them as the turn passes, the pet leaving walking
+  their heels behind and below them, the friend dog behind them up on the grass, its feet
+  clear over every head (`friendBehind`), stepping forward with them as the turn passes, the pet leaving walking
   behind its hero and fading there, the next one coming out from behind theirs, never in a puff;
   at a victory, once the heart over the hero who struck is gone (`victory.petsOut`), every
   waiting player's pet fades into sight behind its own hero in the row at the back and steps
@@ -797,8 +797,11 @@ game builds on them, and everything must stay smooth on a phone.
   at Let), so guessing never pays. Every third turn the monster
   strikes back (`strikeBackEvery`), a rhythm a child can learn: the turn before, it rears back
   (a big one, as the dogs and the giant slime, only a little where it stands, `windUp`)
-  and growls, a "!" twice a sign's size held beside its head for the whole sum (`heraldOf` in
-  `beats.ts`, also when the fight is opened again), once the heroes have changed places as the
+  and growls, a "!" twice a sign's size held right over its head, its tail pointing down at
+  it, for the whole sum (`heraldOf` in `beats.ts`, `heraldAt` in `clearing.ts`, also when the
+  fight is opened again), one "!" at a time, as the round 9 judge found a "!" floating between
+  the monster and the hero read as no one's (the hero shows none of their own as a monster
+  rages, raises a ward or waves a spear), once the heroes have changed places as the
   turn passes (`afterHanding`), so it never stands by a hero walking past, the tab turns blue, "Forsvar" with the pack's shield, and a right answer dodges the
   blow, while any other lets it land, costing what far off does. The slime's blows are not all
   alike, as the owner asked: by the fight's seed it either charges, the hero jumping clear in a
@@ -819,7 +822,8 @@ game builds on them, and everything must stay smooth on a phone.
   answer strikes it first, any other lets it eat a life back, seen at the bush: turned to it,
   it reaches up into it as the stroke swishes past, a berry of the bush's own red (our own
   `drawn/berry.png`) dropping into its mouth (`berryFall`), chews it with a bob as the bush
-  glints, and comes home again, glad, the "+1" rising over its own life bar once it is home,
+  glints, and comes home again, glad, the "+1" rising hard by its own life bar's end, level
+  with it, once it is home, never drifting out towards the hero,
   never over the bush, never cut at the stage's edge and never a heart (`eating`), the piece
   it ate back filling only then, but costs no hearts, and
   the stakes show it. No death: out of hearts, the hero rests, and "Prøv igen" goes on with
@@ -900,8 +904,9 @@ game builds on them, and everything must stay smooth on a phone.
   (`friendBehind` in `companions.ts`), so the duel's camera stays close. The row is a queue
   (`benchPlaces`), the next up at its left end, nearest the hero in front's heels, the one who
   just played at its right end, and at a victory they dance where they stand, each one's pet
-  at their feet (`petBefore`). As the turn passes (`handing`), the next steps up out of the row
-  to the heels of the hero in front (`readyAt`) and waits there, while the others move a place
+  at their feet (`petBefore`). As the turn passes (`handing`), the pet of the hero in front first
+  goes behind them and fades, so the way is clear; then the next steps up out of the row to
+  the heels of the hero in front, on their ground (`readyAt`), and waits there, while the others move a place
   along; the hero in front waits until they have, then goes round the corner to the row's
   right end, never across anyone; and the next steps forward, their pet coming out from behind
   them; so no hero ever walks through another (`handOver` in `clearing.ts`, checked frame by
@@ -910,7 +915,8 @@ game builds on them, and everything must stay smooth on a phone.
   stands on its ring, whose each balloon is, that nothing lies under the plates or is cut, that
   nothing comes from nowhere and no pet goes in a puff, that no hero or pet lies over another
   player's by more than a small share, that no one knocked over or lying touches one waiting,
-  that no prop sits on a head like a hat, that no hero but the one striking ever stands on the
+  that no prop sits on a head like a hat, that no figure stands on or passes just over another's
+  head across a third of it (`headProblems`), that no two "!" show at once, that no hero but the one striking ever stands on the
   monster or its ward and that one only by its lunge, and that no phase stands still). A figure's shadow, the turn's ring too,
   goes along the ground with it as it walks or goes to strike (`groundOf` in `scene.ts`), so
   the ring is never left empty while the hero heaves at the mill wheel. At most four play (`players.max` 4 in `src/lib/games.tsx`), as
@@ -1060,9 +1066,11 @@ game builds on them, and everything must stay smooth on a phone.
   the stroke comes (`moments.duck`; stepping aside, it steps back into the stage, never past
   its edge, `stepAside`), and the monster flicks a small round grey pebble outlined in ink (our
   own `drawn/pebble.png`, twice its size, so a child sees it fly and hit) that
-  hits the hero's head and bounces off behind them, gone as it lands (`pebbleFlick`,
+  hits the hero's head and bounces off onto the ground in front of them, clear of the friend
+  dog and their pet, gone as it lands (`pebbleFlick`,
   `flicking`), as what costs the half heart;
-  the hearts a hero loses or wins rise beside them ("−" and hearts, `.rs-smart`, as wide as it holds, three to a row, right of the balloon over their head,
+  the hearts a hero loses or wins rise beside them ("−" and hearts, `.rs-smart`, as wide as it holds, three to a row, from just past their head at its top
+  (`smartAt`), over every head, the monster's charging at them too, never over a face,
   so five given back rise in two short rows, never out of the stage's top), and the plate's
   hearts change only then, never before the blow lands; a monster won over is given treats,
   not wounds, so the treats it ate rise over it, never a "−1"; and a hero out
@@ -1074,8 +1082,10 @@ game builds on them, and everything must stay smooth on a phone.
   `berries.png`), never two round spots a fresh eye takes for a monster's eyes, drawn twice its
   size; the giant slime's dome is its own goo with a crack for each piece broken off
   (`goo-dome.png`), never the hero's shield; in the silver dog's fight our own mill wheel (`drawn/wheel.png`, from the
-  pack's mill) stands in its pool before the dog, clear of the hero and the friend dog
-  (`wheelAt`), seen from the side so it reads as a wheel, water pouring onto it, the stick
+  pack's mill) stands in its pool in the duel's lane, between the hero and the dog, its foot over
+  the dog's life bar and the row of those waiting as they hop, so a hero heaving at it a step
+  from their own place never ends among them, clear of the hero and the friend dog
+  (`wheelAt`, `atWheel`), seen from the side so it reads as a wheel, water pouring onto it, the stick
   wedged in its spokes. The stick is one picture wherever it is seen, our own knobbly forked twig
   (`drawn/twig.png`, `twigLook`), as a pale stick read as a pencil or a candle: in the dog's
   balloon (`drawn/want-stick.png`, as the berry's is `drawn/want-berry.png`), flying free, and
@@ -1621,11 +1631,13 @@ game builds on them, and everything must stay smooth on a phone.
     the gold hall's three lanterns burn low by themselves, one after another, flickering back
     twice before each goes out, each with a curl of smoke (our own `drawn/wisp.png`), and the
     hall grows dark; afraid of the dark, the dog shivers (the `shiver` act) with a scared
-    balloon (our own `drawn/scared.png`, worried brows, wide eyes, a trembling wavy mouth, never a dark block a child takes for a skull's nose, and a tear) beside its head for every sum
+    balloon (our own `drawn/scared.png`, worried brows, wide eyes, a trembling wavy mouth, never a dark block a child takes for a skull's nose, and a tear) beside its head for every sum,
+    shining through the dark in its own colours as every sign in a hall gone dark does
+    (`signsShine`), as greyed by the dark it read as a skull,
     until the last lantern burns (`waits` on the ward, `heraldOf`); each right answer has the
     hero strike the tinderbox standing just in front of them, its foot a little behind theirs
     (`tinderboxAt`), so it is never a hat on a hero hopping in the row below, with a clang, so the answer is plainly
-    what lights it, and a small warm spark (our own `drawn/ember.png`, at its own size) leaves its little flame, which
+    what lights it, and a small warm spark (our own `drawn/ember.png`, twice its size, so a child sees it fly) leaves its little flame, which
     glints, and floats slowly and low along the ground into one lantern's flame (`kindling`,
     1.3 seconds, `sparkRise` in `lamp.ts`), never across the dog over them, which catches with
     a glint as it lands, the hall growing lighter from the next sum (counted where a shield's
@@ -2225,7 +2237,7 @@ game builds on them, and everything must stay smooth on a phone.
 - The pack has no standing animation, so a standing figure breathes by rising one pixel for
   part of each breath (`breath` in `src/ui/motion.ts`). A slime bounces through its sheet's
   four rows. Figures act one act after another (attack on the sheet's fifth row with a lunge,
-  hurt as a blink, cheer as a jump, vanish, turn to face another way from a moment on,
+  hurt as a flinch and a shake, solid, never faint as a ghost, cheer as a jump, vanish, turn to face another way from a moment on,
   `facedAt`), show signs over their heads (the pack's `Ui/Emote` balloons, going along with
   them as they move, going down with one lying or sitting, so it stays just over their head
   (`lowered`), and gone with them once they dive or vanish for good; one after another,

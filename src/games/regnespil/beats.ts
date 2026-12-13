@@ -1362,7 +1362,6 @@ export const teases = {
           ],
           sign: { sheet: 'angry', at: shown },
         },
-        hero: { sign: { sheet: 'alert', at: shown } },
         effects: [spearHeld(shown, inward)],
       },
       cues: [voice('monster', 3), voice('monster', 6, shown - at)],
@@ -1521,16 +1520,15 @@ interface Place {
 
 /**
  * How the friend dog runs out in front of the hero to take a blow, from its place behind them
- * to `spot` (from its place) as `out` comes, and home again as `home` comes: up over the hero's
- * head, never through them or over the ring at their feet, across, and down to its spot; home
- * the same way back.
+ * to `spot` (from its place) as `out` comes, and home again as `home` comes: along its own
+ * ground behind the hero, its feet over their head, never through them or over the ring at their
+ * feet, and down in front of them to its spot; home the same way back.
  */
 function guardRun(out: number, home: number, spot: Place): readonly Act[] {
-  const over = { x: 0, y: Math.min(0, heroAt.y - (friendAt.y + dogs.copper.big.height)) };
-  const across = { x: spot.x, y: over.y };
+  const across = { x: spot.x, y: 0 };
   return [
-    ...walkAlong([{ x: 0, y: 0 }, over, across, spot], out, firing.run),
-    ...walkAlong([spot, across, over, { x: 0, y: 0 }], home, firing.run),
+    ...walkAlong([{ x: 0, y: 0 }, across, spot], out, firing.run),
+    ...walkAlong([spot, across, { x: 0, y: 0 }], home, firing.run),
   ];
 }
 
@@ -1734,12 +1732,12 @@ const tired = (at: number): Act => ({ kind: 'sit', at });
 export const nuzzling = { walk: 0.8, back: 0.45, every: 2.4 } as const;
 
 /**
- * Where the friend dog stands by a hero resting at home, from its own place behind them: at
- * their side towards the monster, at their height as they lie, a little apart, so it never
- * touches them, the monster or the hero's balloon over them, and its own balloon is plainly by
- * it.
+ * Where the friend dog stands by a hero resting at home, from its own place behind them: close
+ * at their side, at their height as they lie, two pixels apart, so it plainly comforts them and
+ * never touches them, the monster or the hero's balloon over them, and its own balloon is
+ * plainly by it.
  */
-export const nuzzleAt = { x: 38, y: 18 } as const;
+export const nuzzleAt = { x: 38, y: 28 } as const;
 
 /**
  * The way the friend dog goes from its place behind the hero to their side (`nuzzleAt`), from
@@ -1869,6 +1867,7 @@ export const shivering = 1.4;
 export function heraldOf(fight: Fight, at: number, foe: Herald): Staging {
   const place = heraldAt(foe);
   if (fight.threat) {
+    const alert = heraldAt(foe, true);
     const { out, hold, back } = motionTokens.act.charge;
     return {
       monster: {
@@ -1877,7 +1876,7 @@ export function heraldOf(fight: Fight, at: number, foe: Herald): Staging {
           { kind: 'cheer', at: at + out + hold + back },
         ],
       },
-      effects: [heraldBalloon('alert', at, place, place.size)],
+      effects: [heraldBalloon('alert', at, alert, alert.size)],
     };
   }
   if (fight.hungry) {
@@ -1995,7 +1994,6 @@ export const phases = {
           ],
           sign: { sheet: 'angry', at: swelling },
         },
-        hero: { sign: { sheet: 'alert', at: swelling } },
       },
       cues: [
         voice('monster', 4),
@@ -2017,7 +2015,6 @@ export const phases = {
           acts: [{ kind: 'swell', at: formed - motionTokens.act.swell.up, reach: grows, size }],
           sign: { sheet: 'alert', at },
         },
-        hero: { sign: { sheet: 'alert', at: formed } },
         effects: [
           ...energyFrom.map((from, index) =>
             energy(at + index * phasing.apart, from, middle, phasing.gather),
