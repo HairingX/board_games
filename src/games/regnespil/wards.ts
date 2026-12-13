@@ -78,11 +78,13 @@ export interface WardSpec {
   /** How it is shown in the rule book, still: what the heroes see in the scene. */
   picture: Picture;
   /**
-   * How the purple crystal's row shows it weakened: the ward as the fight draws it, large, and
-   * what a piece fewer is to the heroes, as the fight's own "−1" over a monster's life: a piece
-   * less of the dome or the wheel's notches (−1), a lantern more burning (+1).
+   * How the purple crystal's row shows it weakened, as the fight draws it: the ward as it rises
+   * (`before`), and as it rises with a piece fewer (`after`): the dome with a crack in it, the
+   * wheel a notch on, a lantern burning; and what a piece fewer is to the heroes, as the fight's
+   * own "−1" over a monster's life: a piece less of the dome or the wheel's notches (−1), a
+   * lantern more burning (+1).
    */
-  lessened: { picture: Picture; by: -1 | 1 };
+  lessened: { before: Picture; after: Picture; by: -1 | 1 };
   /**
    * What the monster wears while it stands, going with it wherever it moves, for a monster of
    * frames `frame` big, if it is worn rather than set on the stage.
@@ -105,6 +107,9 @@ const dome: Picture = {
   scale: 1,
 };
 
+/** The dome with a crack in it, a piece of it broken off. */
+const cracked: Picture = { ...dome, cut: { ...dome.cut, x: gooDomeLook.width } };
+
 /** The mill wheel with the stick in its spokes, and a lantern burning, as the stakes show them. */
 const mill: Picture = {
   sheet: clearingSheets.wheel,
@@ -118,6 +123,12 @@ const lit: Picture = {
   cut: lantern.lit,
   scale: 2,
 };
+
+/** The mill wheel turned a notch on, as the fight turns it for each piece gone. */
+const turned: Picture = { ...mill, cut: { ...mill.cut, x: wheelLook.notch * wheelLook.width } };
+
+/** A lantern gone out, as the gold hall's are once the dark comes. */
+const out: Picture = { ...lit, cut: lantern.out };
 
 /**
  * A warm glow pulsing round a lantern burning, or the tinderbox, shining through the dark: its
@@ -207,7 +218,7 @@ export const wards: Readonly<Record<Ward, WardSpec>> = {
     stake: dome,
     picture: dome,
     // A piece of the dome less.
-    lessened: { picture: dome, by: -1 },
+    lessened: { before: dome, after: cracked, by: -1 },
   },
   wheel: {
     answer: (moment, _, after) => attacks.wheel(moment, after),
@@ -241,7 +252,7 @@ export const wards: Readonly<Record<Ward, WardSpec>> = {
     stake: mill,
     picture: mill,
     // A notch less for the wheel to turn before the stick is out.
-    lessened: { picture: mill, by: -1 },
+    lessened: { before: mill, after: turned, by: -1 },
   },
   lights: {
     // The lanterns lit, by their places, as the pieces left go from `before` to `after`.
@@ -280,6 +291,6 @@ export const wards: Readonly<Record<Ward, WardSpec>> = {
     stake: lit,
     picture: lit,
     // A lantern more burning.
-    lessened: { picture: lit, by: 1 },
+    lessened: { before: out, after: lit, by: 1 },
   },
 };

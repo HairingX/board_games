@@ -229,9 +229,9 @@ export const motionTokens = {
    * seconds; the camera closing in on them, how many times enlarged and over how many seconds;
    * how long after the first the monster hops up again, the heroes bracing again; and how quickly
    * every other monster, and what stands over a figure, fades away as the camera sets out, so
-   * none is ever seen see-through over the heroes.
+   * none is ever seen see-through over the heroes, nor lingers half faded as a ghost.
    */
-  meet: { seconds: 2.6, zoom: 2, closing: 0.7, again: 1.2, away: 0.2 },
+  meet: { seconds: 2.6, zoom: 2, closing: 0.7, again: 1.2, away: 0.125 },
   /**
    * Regnespil's chest and crystal rock, opened where they stand, in seconds: each choice rising
    * out of it to hover over it, and how long after one the next sets out; how long they hover,

@@ -250,11 +250,21 @@ describe('the wards', () => {
   });
 
   it('show the purple crystal weakening each as the fight draws it, a piece fewer', () => {
-    // The ward as the fight draws it, and what a piece fewer is: the dome and the wheel's
-    // notches one less, the lanterns one more burning, never two pictures alike side by side.
-    expect(wards.shield.lessened).toEqual({ picture: wards.shield.picture, by: -1 });
-    expect(wards.wheel.lessened).toEqual({ picture: wards.wheel.picture, by: -1 });
-    expect(wards.lights.lessened).toEqual({ picture: wards.lights.picture, by: 1 });
-    expect(wards.lights.lessened.picture.cut).toEqual(lantern.lit);
+    // The ward as it rises, and as it rises with a piece fewer, as the fight draws each: the
+    // dome whole and then cracked, the wheel a notch on, a lantern out and then burning, never
+    // two pictures alike side by side.
+    expect(wards.shield.lessened.before).toEqual(wards.shield.picture);
+    expect(wards.shield.lessened.after.cut.x).toBe(wards.shield.picture.cut.width);
+    expect(wards.wheel.lessened.before).toEqual(wards.wheel.picture);
+    expect(wards.wheel.lessened.after.cut.x).toBeGreaterThan(0);
+    expect(wards.lights.lessened.before.cut).toEqual(lantern.out);
+    expect(wards.lights.lessened.after.cut).toEqual(lantern.lit);
+    expect(Object.values(wards).map((ward) => ward.lessened.by)).toEqual([-1, -1, 1]);
+    for (const { lessened } of Object.values(wards)) {
+      expect(lessened.after).not.toEqual(lessened.before);
+      for (const { cut, size } of [lessened.before, lessened.after]) {
+        expect(cut.x + cut.width).toBeLessThanOrEqual(size.width);
+      }
+    }
   });
 });

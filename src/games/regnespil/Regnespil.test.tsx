@@ -607,7 +607,9 @@ describe('Regnespil', () => {
       await screen.findByRole('img', { name: `${mille.name} vælger` }, { timeout: 4000 }),
     ).toBeInTheDocument();
     expect(
-      screen.getByRole('button', { name: /Kraftringen/ }).querySelector('.rs-choice-shows img'),
+      screen
+        .getByRole('button', { name: /Kraftringen/ })
+        .querySelector('.rs-choice-shows .rs-shows-weapon'),
     ).toHaveAttribute('src', expect.stringContaining('counter-spear'));
   });
 
@@ -661,6 +663,43 @@ describe('Regnespil', () => {
       scene: 'film',
     });
   }, 15000);
+
+  it.each([
+    [
+      'the campfire’s',
+      { ...startJourney(3), at: 'bål', done: ['hund', 'eng', 'blomster', 'dam'] },
+      'rest',
+    ],
+    [
+      'the way back’s',
+      {
+        ...startJourney(2, 2, 1),
+        at: 'vandfaldet',
+        done: ['gang', 'rødder', 'gåde', 'dybet', 'vandfaldet'],
+      },
+      'back',
+    ],
+  ] as const)(
+    'begins %s first shot once, never over and over as its place is kept',
+    async (_, at, scene) => {
+      // These films were made anew at each drawing: keeping the shot drew the adventure again,
+      // which began the shot again, its sounds too, until the page gave up.
+      await saves.write(journeyKey, { ...at, scene });
+      const write = vi.spyOn(saves, 'write');
+      open([adventurePlace]);
+      await waitFor(
+        async () => {
+          expect(await saves.read(filmKey)).toEqual({
+            film: `${String(at.seed)}/${at.at}/${scene}`,
+            shot: 0,
+          });
+        },
+        { timeout: 3000 },
+      );
+      await new Promise((done) => setTimeout(done, 300));
+      expect(write.mock.calls.filter(([key]) => key === filmKey)).toHaveLength(1);
+    },
+  );
 
   it('rests the heroes by the campfire, every heart theirs again, and meets the pedlar', async () => {
     const road = ['hund', 'eng', 'blomster', 'dam'];
