@@ -1,6 +1,15 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { labelRow, labelSize, laneHeight, layout, slotsOf, smallest, touch } from './layout';
+import {
+  labelRow,
+  labelSize,
+  laneHeight,
+  layout,
+  pillWide,
+  slotsOf,
+  smallest,
+  touch,
+} from './layout';
 import { group } from './table';
 
 /** The tray on a tall phone, and on a short one. */
@@ -93,8 +102,8 @@ describe('the dice layout', () => {
 });
 
 describe('a lane’s height', () => {
-  const lone = { first: true, last: false, pill: null };
-  const middle = { first: false, last: false, pill: null };
+  const lone = { first: true, last: false, pills: false };
+  const middle = { first: false, last: false, pills: false };
 
   it('is measured as the styles lay it out', () => {
     // The head, the space above, one row of 60 px dice, the words under them, the space below.
@@ -112,15 +121,16 @@ describe('a lane’s height', () => {
     const pitch = laneHeight(1, 36, true, middle);
     expect(pitch).toBe(2 * touch);
     // The last lane's dice reach into the tray's own margin, as the first head does above.
-    expect(laneHeight(1, 36, true, { first: false, last: true, pill: null })).toBe(
+    expect(laneHeight(1, 36, true, { first: false, last: true, pills: false })).toBe(
       5 + 20 + 12 + 36,
     );
   });
 
   it('is as tall as the advantage pills beside the dice, where those are taller', () => {
-    expect(laneHeight(1, 40, true, { ...middle, pill: touch })).toBe(5 + 20 + 12 + 2 * touch + 7);
-    expect(laneHeight(1, 60, false, { ...lone, pill: touch })).toBe(32 + 6 + 2 * touch + 6);
-    expect(laneHeight(1, 60, false, { ...lone, pill: 30 })).toBe(32 + 6 + 60 + 27 + 6);
+    // Side by side, the pills are a finger's room high, never two.
+    expect(laneHeight(1, 30, true, { ...middle, pills: true })).toBe(5 + 20 + 12 + touch + 7);
+    expect(laneHeight(1, 40, true, { ...middle, pills: true })).toBe(5 + 20 + 12 + 40 + 4 + 7);
+    expect(laneHeight(1, 60, false, { ...lone, pills: true })).toBe(32 + 6 + 60 + 27 + 6);
   });
 
   it('takes the finger’s room from the app’s token', () => {
@@ -136,23 +146,34 @@ describe('the advantage pills', () => {
     group({ kind: 'd10', count: 3 }),
   ];
 
-  it('give each pill a finger’s room where the tray lets its lane grow for them', () => {
-    // An iPhone 15 installed: a tray of 329 × 409 inside.
-    expect(layout(four, 329, 409)).toMatchObject({ pill: touch, scrolls: false });
+  it('lie side by side, each a finger’s room high and as wide as the styles draw it', () => {
+    // One above the other, each had half the dice's room in a low tray: 22 px on an iPhone 15
+    // in Safari, too small for a finger.
+    const css = readFileSync('src/games/dice/Dice.css', 'utf8');
+    expect(css).toContain(`grid-template-columns: repeat(2, ${String(pillWide)}px);`);
+    expect(pillWide).toBeGreaterThanOrEqual(touch);
   });
 
-  it('share the dice’s room in a low tray, rather than the lanes scrolling', () => {
-    // An iPhone 15 in Safari: a tray of 329 × 333 inside.
-    const low = layout(four, 329, 333);
-    expect(low).toMatchObject({ scrolls: false, compact: true });
-    expect(low.pill).toBe(Math.floor(touch / 2));
+  it('keep four lanes whole in every low tray, the dice giving way rather than the pills', () => {
+    // The trays inside, from the phones' own: an iPhone 15 in Safari, a Galaxy S24 in Chrome,
+    // and 375 × 667 installed, the lowest.
+    for (const [width, height] of [
+      [329, 333],
+      [305, 342],
+      [311, 333],
+    ] as const) {
+      const low = layout(four, width, height);
+      expect(low.scrolls, `${String(width)} × ${String(height)}`).toBe(false);
+      expect(low.perRow[0], `${String(width)} × ${String(height)}`).toBe(2);
+      expect(low.die).toBeGreaterThan(smallest);
+    }
   });
 
   it('lie under one d20, the two dice side by side and centred, all inside the tray', () => {
     // A Galaxy S24 in Chrome: a tray of 305 × 334 inside.
     const [width, height] = [305, 334];
     const one = layout([group({ kind: 'd20', count: 1, advantage: true })], width, height);
-    expect(one).toMatchObject({ single: true, perRow: [2], pill: touch });
+    expect(one).toMatchObject({ single: true, perRow: [2] });
     expect(2 * one.die + one.gap).toBeLessThanOrEqual(width - 28);
     // The dice, the words under them, the pills' row and the space above it.
     expect(one.die + labelRow(one.die) + 12 + touch).toBeLessThanOrEqual(height - 16);

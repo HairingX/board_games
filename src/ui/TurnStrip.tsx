@@ -81,7 +81,7 @@ export function TurnStrip({ label, seats, active, badge, won = false, compact = 
               {corner}
             </span>
             <span className="turn-seat-name" aria-hidden="true">
-              {player.name}
+              <span>{player.name}</span>
             </span>
             {under}
           </li>

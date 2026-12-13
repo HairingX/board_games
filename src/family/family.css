@@ -122,6 +122,31 @@
   font-size: 1.15rem;
 }
 
+/*
+ * Ten or more: four to a row of smaller tiles still, so a family of ten fits the first screen
+ * under the start screen's hand of cards; the faces as large as a finger, a long name on two
+ * lines, broken where the language allows.
+ */
+.family-grid[data-crowded='true']:has(> li:nth-child(10)) {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.family-grid[data-crowded='true']:has(> li:nth-child(10)) .family-pick {
+  min-height: 76px;
+  padding: var(--space-1) 2px;
+}
+
+.family-grid[data-crowded='true']:has(> li:nth-child(10)) .avatar-large {
+  width: var(--touch);
+  height: var(--touch);
+  font-size: 1.35rem;
+}
+
+.family-grid[data-crowded='true']:has(> li:nth-child(10)) .family-pick-name {
+  font-size: 1rem;
+  hyphens: auto;
+}
+
 .family-grid[data-crowded='true'] .family-pick-check {
   top: var(--space-1);
   right: var(--space-1);
