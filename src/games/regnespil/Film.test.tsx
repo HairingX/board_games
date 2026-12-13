@@ -157,6 +157,9 @@ describe('Film', () => {
       'rs-bubble-picture',
     ]);
     expect(shown.map((one) => one.style.animationDelay)).toEqual(['0s', '0.9s', '1.8s']);
+    // Taking the place of the box before, its first picture is there at once, never the
+    // speaker's face alone for a moment between them.
+    expect(shown.map((one) => one.dataset.reveal)).toEqual(['false', 'true', 'true']);
     // The first hero, whoever plays, as the stage shows them, facing right, to the tinderbox: you
     // are to fetch it; never the pack's portrait, which for the knight is a helmet no one sees on
     // the stage.

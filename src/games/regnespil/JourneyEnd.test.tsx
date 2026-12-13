@@ -241,7 +241,7 @@ describe('JourneyEnd', () => {
     expect(flame).toHaveLength(1);
     expect(flame[0]).toHaveClass('rs-end-next-lit');
     expect(flame[0]).toHaveAttribute('alt', '');
-    expect(flame[0]?.style.clipPath).toBe('inset(12.5% 31.25% 43.75% 25%)');
+    expect(flame[0]?.style.clipPath).toBe('inset(6.25% 31.25% 37.5% 25%)');
     const css = readFileSync('src/games/regnespil/regnespil.css', 'utf8');
     expect(css).not.toMatch(/\.rs-end-next\[data-open='false'\][^{]*\{[^}]*filter/);
     // Its picture is drawn dimmed already, as the films show it, so it is never darkened again
