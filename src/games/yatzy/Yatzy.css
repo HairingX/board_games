@@ -16,7 +16,7 @@
 
 .yatzy-play {
   display: grid;
-  grid-template-rows: auto 90px 112px minmax(0, 1fr) 60px;
+  grid-template-rows: auto 96px 112px minmax(0, 1fr) 60px;
   gap: var(--space-3);
 }
 
@@ -31,13 +31,22 @@
   position: relative;
 }
 
+/*
+ * A seat stacks its face, two lines for the name and the points: 3 + 32 + 2 × 15 + 20 + 1 in the
+ * strip's 96 px, less its frame of 4 and its border.
+ */
 .yatzy-strip .turn-strip {
   height: 100%;
+  padding: 4px;
 }
 
 .yatzy-strip .turn-seat {
-  gap: 1px;
-  padding: 4px 2px 2px;
+  gap: 0;
+  padding: 3px 2px 1px;
+}
+
+.yatzy-strip .turn-seat-name {
+  line-height: 15px;
 }
 
 .yatzy-strip .avatar {
@@ -59,6 +68,7 @@
 
 .yatzy-play[data-many='true'] .yatzy-strip .turn-seat-name {
   font-size: var(--text-least);
+  line-height: 14px;
 }
 
 .yatzy-play[data-many='true'] .yatzy-strip .turn-seat[data-active='true'] .turn-seat-name {
@@ -74,6 +84,7 @@
 .yatzy-strip .turn-seat[data-active='true'] .turn-seat-name {
   font-family: var(--font-display);
   font-size: 16px;
+  line-height: 15px;
 }
 
 /* The turn card points down at the dice. */
@@ -1120,13 +1131,17 @@
   table-layout: fixed;
 }
 
+/*
+ * Each player's face over their name, the faces in one line and the names from under them: two
+ * lines kept for every name, 6 + 24 + 3 + 26 + 4, and a third where six share a narrow card.
+ */
 .yatzy-table thead th {
-  height: 52px;
+  height: 63px;
   padding: 6px 0 4px;
   font-size: 12px;
   font-weight: 650;
   line-height: 1.1;
-  vertical-align: bottom;
+  vertical-align: top;
 }
 
 .yatzy-table-names {
@@ -1140,12 +1155,18 @@
   font-size: 0.75rem;
 }
 
-.yatzy-table thead span {
-  display: block;
+.yatzy-table thead th > span {
+  display: -webkit-box;
   overflow: hidden;
+  min-height: 2lh;
   padding: 0 2px;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  line-height: 13px;
+  overflow-wrap: anywhere;
+  hyphens: auto;
+  hyphenate-limit-chars: 6 3 3;
+  text-wrap: balance;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
 }
 
 .yatzy-table tbody th {
@@ -1269,19 +1290,19 @@
     gap: var(--space-2);
   }
 
+  /* Five or six: 3 + 24 + 2 × 14 + 18 + 1 for a seat, its frame 4 and its border. */
   .yatzy-play[data-many='true'] {
-    grid-template-rows: auto 80px 94px minmax(0, 1fr) 56px;
+    grid-template-rows: auto 84px 94px minmax(0, 1fr) 56px;
   }
 
-  /* Up to four: each seat sideways, the face beside the name and points. */
+  /* Up to four: each seat sideways, the face beside the name's two lines and the points. */
   .yatzy-play:not([data-many='true']) .yatzy-strip .turn-strip {
     gap: 4px;
-    padding: 4px;
   }
 
   .yatzy-play:not([data-many='true']) .yatzy-strip .turn-seat {
     grid-template-columns: auto minmax(0, 1fr);
-    grid-template-rows: 15px 18px;
+    grid-template-rows: 28px 18px;
     column-gap: 5px;
     row-gap: 1px;
     justify-items: start;
@@ -1302,12 +1323,16 @@
 
   .yatzy-strip .turn-seat-name {
     font-size: 12px;
-    line-height: 15px;
+    line-height: 14px;
+  }
+
+  .yatzy-play:not([data-many='true']) .yatzy-strip .turn-seat-name {
+    text-align: start;
   }
 
   .yatzy-strip .turn-seat[data-active='true'] .turn-seat-name {
     font-size: 13.5px;
-    line-height: 15px;
+    line-height: 14px;
   }
 
   .yatzy-play[data-many='true'] .yatzy-strip .turn-seat-name {
@@ -1422,10 +1447,6 @@
     height: 34px;
   }
 
-  .yatzy-table thead th {
-    height: 46px;
-  }
-
   .yatzy-table tbody th {
     --art: 16px;
 
@@ -1443,13 +1464,23 @@
 }
 
 /*
- * Five or six on the lowest play areas (375 × 667 installed, under 620 px): the strip closes up
- * to 66 px, each face a little smaller and the points tight under the name, so the pad's boxes
- * keep 44 px to the finger: 3 + 22 + 14 + 16 + 1 for a seat, 3 above and below, 2 of border.
+ * Five or six on a low play area (375 × 667 installed, a 393 × 852 phone's browser, under
+ * 665 px): each face a little smaller and the points tight under the name's two lines,
+ * 3 + 22 + 2 × 13 + 16 + 1 for a seat, 3 above and below, 2 of border; the dice's felt closes up
+ * by as much as the strip needs over one line, so the pad's boxes keep 44 px to the finger.
  */
-@container play (max-height: 619px) {
+@container play (max-height: 664px) {
   .yatzy-play[data-many='true'] {
-    grid-template-rows: auto 66px 94px minmax(0, 1fr) 56px;
+    grid-template-rows: auto 76px 84px minmax(0, 1fr) 56px;
+  }
+
+  .yatzy-play[data-many='true'] .yatzy-dice {
+    top: 18px;
+  }
+
+  .yatzy-play[data-many='true'] .yatzy-strip .turn-seat-name,
+  .yatzy-play[data-many='true'] .yatzy-strip .turn-seat[data-active='true'] .turn-seat-name {
+    line-height: 13px;
   }
 
   .yatzy-play[data-many='true'] .yatzy-strip .turn-strip {

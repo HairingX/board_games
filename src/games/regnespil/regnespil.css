@@ -2377,6 +2377,24 @@
   text-align: start;
 }
 
+/*
+ * In a level's row the example is the example's own size, and its stacked and raised digits a
+ * step smaller only, never under the least size a grown-up reads: a power and a fraction were
+ * 7 px.
+ */
+.level-choice-text .sum-inline,
+.level-choice-text .sum-inline span {
+  font-size: inherit;
+}
+
+.level-choice-text .sum-inline .fraction {
+  font-size: 0.8em;
+}
+
+.level-choice-text .sum-inline .power {
+  font-size: max(var(--text-least), 0.55em);
+}
+
 .rs-step-difficulty {
   display: grid;
   gap: var(--space-2);

@@ -941,6 +941,24 @@
 
 /* ---------- A small phone: the actions' words a step smaller, as the table's ---------- */
 @container play (max-height: 664px) {
+  /* The faces to mark close up, still 44 px to the finger, so the number, its margin and the
+   * fact keep their room over "Hvem var inden for …?" on a low phone. */
+  .quiz-nearest {
+    gap: 4px;
+  }
+
+  .quiz-nearest-face {
+    gap: 1px;
+    min-height: var(--touch);
+    padding: 4px 2px 3px;
+  }
+
+  .quiz-nearest-face .avatar {
+    width: 30px;
+    height: 30px;
+    font-size: 0.95rem;
+  }
+
   .quiz .turn-wide-words {
     font-size: 21px;
   }

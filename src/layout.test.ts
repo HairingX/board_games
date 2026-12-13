@@ -296,7 +296,7 @@ describe('Meyer’s table', () => {
       declared(rule(strip, ".turn-strip[data-compact='true'] .avatar"), 'height') as string,
     );
     const name = rule(strip, ".turn-strip[data-compact='true'] .turn-seat-name");
-    const lines = Number(declared(name, '-webkit-line-clamp'));
+    const lines = Number(declared(rule(strip, '.turn-seat-name > span'), '-webkit-line-clamp'));
     const row =
       (top as number) +
       face +
@@ -317,6 +317,83 @@ describe('Meyer’s table', () => {
   });
 });
 
+describe('the players’ strip', () => {
+  it('keeps two lines for every name, so a long one is never cut', () => {
+    // With five or six at the table, "Sofie-Marie" and "Alexander" were cut to "Sofie-…" and
+    // "Alexa…" in Yatzy, Diktat, the quiz and Meyer.
+    const strip = 'src/ui/TurnStrip.css';
+    const name = rule(strip, '.turn-seat-name');
+    expect(declared(name, 'height')).toBe('2lh');
+    const words = rule(strip, '.turn-seat-name > span');
+    expect(declared(words, '-webkit-line-clamp')).toBe('2');
+    expect(declared(words, 'overflow-wrap')).toBe('anywhere');
+    expect(declared(words, 'text-wrap')).toBe('balance');
+    // No game puts the name back on one line or cuts it with an ellipsis.
+    for (const file of [
+      strip,
+      'src/ui/TurnTable.css',
+      'src/games/yatzy/Yatzy.css',
+      'src/games/meyer/Meyer.css',
+      'src/games/diktat/Diktat.css',
+      'src/games/koretur/Quiz.css',
+    ]) {
+      const css = readFileSync(file, 'utf8');
+      for (const [, selector, body] of css.matchAll(/([^{}]*turn-seat-name[^{]*)\{([^}]*)\}/g)) {
+        const base = ['.turn-seat-name', '.turn-seat-name > span'].includes(
+          (selector as string).split('*/').at(-1)?.trim() ?? '',
+        );
+        if (file === strip && base) continue;
+        expect(body, `${file} ${selector}`).not.toMatch(
+          /white-space|text-overflow|line-clamp|(^|[^-])height:/,
+        );
+      }
+    }
+  });
+
+  it('gives Meyer’s seats with their lives counted room for two lines of name', () => {
+    // Five or six with their lives as a count: 100 px for face, name and lives.
+    const css = 'src/games/meyer/Meyer.css';
+    const count = ".meyer-play[data-strip='count']";
+    const seat = rule(css, `${count} .turn-seat`);
+    const [top, , bottom] = (declared(seat, 'padding') as string).split(' ').map(pixels);
+    const row =
+      (top as number) +
+      pixels(declared(rule(css, `${count} .turn-seat .avatar`), 'height') as string) +
+      2 * pixels(declared(rule(css, `${count} .turn-seat-name`), 'line-height') as string) +
+      pixels(declared(rule(css, '.meyer-lives'), 'line-height') as string) +
+      (bottom as number);
+    const strip =
+      row + 2 * pixels(declared(rule(css, `${count} .turn-strip`), 'padding') as string) + 2;
+    expect(strip).toBeLessThanOrEqual(pixels(declared(rule(css, count), '--strip-h') as string));
+  });
+});
+
+describe('the level step’s example sums', () => {
+  it('keep their stacked and raised digits at the least size a grown-up reads', () => {
+    // A power in "2² − 6²" was 7 px, as a row's words made the sum 13 px and a power is 0.55 em.
+    const sums = 'src/games/regnespil/regnespil.css';
+    // The example's own rule, the last for it, after the one it shares with the level's name.
+    const example = pixels(
+      declared(
+        rule('src/ui/LevelStep.css', '.level-choice-text i')
+          .split('\n.level-choice-text i')
+          .at(-1) as string,
+        'font-size',
+      ) as string,
+    );
+    expect(declared(rule(sums, '.level-choice-text .sum-inline span'), 'font-size')).toBe(
+      'inherit',
+    );
+    const fraction = declared(rule(sums, '.level-choice-text .sum-inline .fraction'), 'font-size');
+    expect(example * Number.parseFloat(fraction as string)).toBeGreaterThanOrEqual(
+      tokens.get('--text-least') as number,
+    );
+    expect(declared(rule(sums, '.level-choice-text .sum-inline .power'), 'font-size')).toBe(
+      'max(var(--text-least), 0.55em)',
+    );
+  });
+});
+
 describe('the app’s smallest words', () => {
   it('are never under the least size', () => {
     // Set at 9.6 to 11.5 px, they were hard to read on a phone at arm's length.
@@ -326,6 +403,7 @@ describe('the app’s smallest words', () => {
       ['src/family/family.css', '.family-pick-tag'],
       ['src/ui/TurnActions.css', '.turn-tile small'],
       ['src/games/meyer/Meyer.css', '.meyer-count span'],
+      ['src/games/dice/Dice.css', '.dice-natural'],
       ['src/games/yatzy/Yatzy.css', ".yatzy-play[data-many='true'] .yatzy-strip .turn-seat-name"],
     ] as const) {
       expect(declared(rule(file, selector), 'font-size'), selector).toBe('var(--text-least)');
@@ -345,17 +423,20 @@ describe('the app’s smallest words', () => {
 
 describe('Yatzy with five or six on the lowest play areas', () => {
   it('closes the strip up so the pad’s boxes keep the finger’s room', () => {
-    // On 375 × 667 installed the boxes reached 42 px under an 80 px strip; one player's 64 px
-    // strip leaves them 45.
+    // On 375 × 667 installed the boxes reached 42 px under an 80 px strip, and on a 393 × 852
+    // phone's browser 43.5 px once the names kept two lines: the strip and the felt together
+    // keep to the 160 px they had when a name had one line.
     const css = readFileSync('src/games/yatzy/Yatzy.css', 'utf8');
-    const at = css.indexOf('@container play (max-height: 619px)');
+    const at = css.indexOf('@container play (max-height: 664px)');
     const low = css.slice(at, css.indexOf('\n}\n', at));
     const many = ".yatzy-play[data-many='true']";
     const inside = (selector: string) => {
       const start = low.indexOf(`${selector} {`);
       return low.slice(start, low.indexOf('}', start));
     };
-    const row = /grid-template-rows: auto (\d+px)/.exec(inside(many))?.[1] as string;
+    const [row, felt] = (/grid-template-rows: auto (\d+px) (\d+px)/.exec(inside(many)) ?? [])
+      .slice(1)
+      .map((value) => pixels(value as string));
     const [top, , bottom] = (
       declared(inside(`${many} .yatzy-strip .turn-seat`), 'padding') as string
     )
@@ -364,15 +445,20 @@ describe('Yatzy with five or six on the lowest play areas', () => {
     const seat =
       (top as number) +
       pixels(declared(inside(`${many} .yatzy-strip .avatar`), 'height') as string) +
-      // The name's line, as the low layout under 701 px sets it.
-      14 +
+      2 *
+        pixels(
+          declared(
+            inside(`${many} .yatzy-strip .turn-seat[data-active='true'] .turn-seat-name`),
+            'line-height',
+          ) as string,
+        ) +
       pixels(declared(inside(`${many} .yatzy-total`), 'line-height') as string) +
       (bottom as number);
     const strip =
       seat +
       2 * pixels(declared(inside(`${many} .yatzy-strip .turn-strip`), 'padding') as string) +
       2;
-    expect(strip).toBeLessThanOrEqual(pixels(row));
-    expect(pixels(row)).toBeLessThanOrEqual(66);
+    expect(strip).toBeLessThanOrEqual(row as number);
+    expect((row as number) + (felt as number)).toBeLessThanOrEqual(160);
   });
 });

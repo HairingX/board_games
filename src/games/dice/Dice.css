@@ -241,7 +241,7 @@
   align-items: center;
   height: 18px;
   padding: 0 7px 0 5px;
-  font-size: 11px;
+  font-size: var(--text-least);
   font-weight: 750;
   color: var(--coin-ink);
   white-space: nowrap;
@@ -395,17 +395,16 @@
 }
 
 /*
- * Advantage: two pills in one place; the lit one again is normal. In a lane they lie one above
- * the other beside the dice, each in a cell of its room to the finger (`--pill`, a finger's
- * where the tray lets the lane grow for them); under one group's dice, side by side.
+ * Advantage: two pills in one place; the lit one again is normal. In a lane they lie side by
+ * side beside the dice, each a tile of a finger's room, its arrow over its word, as wide as
+ * layout.ts measures (`pillWide`); under one group's dice, a pill each, side by side.
  */
 .dice-edges {
   display: grid;
   flex: none;
-  grid-template-rows: repeat(2, var(--pill));
-  align-items: center;
-  width: 88px;
-  margin: var(--above-dice) 0 0 10px;
+  grid-template-columns: repeat(2, 54px);
+  gap: 4px;
+  margin: var(--above-dice) 0 0 8px;
 }
 
 .dice-lane[data-single='true'] .dice-lane-body {
@@ -416,36 +415,51 @@
   grid-template-columns: repeat(2, auto);
   grid-template-rows: var(--touch);
   gap: var(--space-3);
-  width: auto;
+  align-items: center;
   margin: 12px 0 0;
 }
 
 .dice-edge {
   position: relative;
   display: inline-flex;
-  gap: 4px;
+  flex-direction: column;
+  gap: 1px;
   align-items: center;
-  height: min(32px, calc(var(--pill) - 4px));
-  padding: 0 8px 0 6px;
+  justify-content: center;
+  min-width: 0;
+  height: var(--touch);
+  padding: 0 2px;
   font: inherit;
-  font-size: 12px;
+  font-size: var(--text-least);
   font-weight: 700;
+  line-height: 13px;
   color: var(--tray-muted);
-  white-space: nowrap;
+  text-align: center;
+  overflow-wrap: anywhere;
+  hyphens: auto;
   background: transparent;
   border: 1px solid var(--frame-line);
-  border-radius: 999px;
+  border-radius: var(--radius-sm);
   cursor: pointer;
 }
 
-/* The finger's room: the pill's whole cell. */
-.dice-edge::after {
+.dice-lane[data-single='true'] .dice-edge {
+  flex-direction: row;
+  gap: 4px;
+  height: 32px;
+  padding: 0 8px 0 6px;
+  white-space: nowrap;
+  border-radius: 999px;
+}
+
+/* The finger's room: under one group's dice, the pill's whole cell. */
+.dice-lane[data-single='true'] .dice-edge::after {
   content: '';
   position: absolute;
   top: 50%;
   right: -4px;
   left: -4px;
-  height: var(--pill);
+  height: var(--touch);
   translate: 0 -50%;
 }
 
@@ -1035,10 +1049,11 @@
   grid-template-columns: auto minmax(0, 1fr) auto auto;
 }
 
+/* The group's die, large enough that the number on it keeps the least size (a d8's "8"). */
 .dice-setup-mini {
   display: grid;
-  width: 32px;
-  height: 32px;
+  width: 36px;
+  height: 36px;
 }
 
 .dice-setup-step {
@@ -1236,5 +1251,16 @@
   .dice.play-screen:not(.dice-setup) {
     grid-template-rows: auto 44px minmax(0, 1fr) 44px 64px;
     gap: var(--space-2);
+  }
+}
+
+/*
+ * The lowest, 375 × 667 installed: the result's line closer round its words, the history's
+ * button reaching into the space round it, and the roll at a finger's room and a little more,
+ * so four lanes fit the tray whole, never scrolling.
+ */
+@container play (max-height: 619px) {
+  .dice.play-screen:not(.dice-setup) {
+    grid-template-rows: auto 44px minmax(0, 1fr) 40px 56px;
   }
 }

@@ -8,6 +8,7 @@ import { GameName } from '../../ui/GameName';
 import { common } from '../../ui/text';
 import { about } from './about';
 import { CardBack, CardFront } from './CardFaces';
+import { Emblem } from './Emblem';
 import { cards } from './cards';
 import {
   flip,
@@ -58,7 +59,7 @@ export function Play({ deck, onChange, onBack }: Props) {
         <GameHeader title={<GameName about={about} />} onBack={onBack} />
         <section className="pk-done">
           <span className="pk-done-icon" aria-hidden="true">
-            🎉
+            <Emblem size={96} />
           </span>
           <h2>{t.doneTitle}</h2>
           <p>{t.doneAll(total)}</p>

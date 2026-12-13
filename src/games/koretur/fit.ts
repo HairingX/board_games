@@ -115,10 +115,10 @@ const measured = [
   ['Pixel 8, 412 × 915, installed', 'tall', 336, 261, 269, 305, 316, 327, 355],
   ['iPhone 16 Plus, 430 × 932, installed', 'tall', 354, 241, 287, 285, 334, 307, 335],
   ['iPhone 16 Pro Max, 440 × 956, installed', 'tall', 364, 262, 297, 306, 344, 328, 356],
-  ['Galaxy S24, 360 × 780, in the browser', 'low', 286, 148, 227, 188, 266, 188, 214],
-  ['iPhone 13, 390 × 844, in the browser', 'low', 316, 144, 257, 184, 296, 184, 210],
-  ['iPhone 15, 393 × 852, in the browser', 'low', 319, 139, 260, 179, 299, 179, 205],
-  ['iPhone 16 Pro, 402 × 874, in the browser', 'low', 328, 161, 269, 201, 308, 201, 227],
+  ['Galaxy S24, 360 × 780, in the browser', 'low', 286, 148, 227, 188, 266, 214, 214],
+  ['iPhone 13, 390 × 844, in the browser', 'low', 316, 144, 257, 184, 296, 210, 210],
+  ['iPhone 15, 393 × 852, in the browser', 'low', 319, 139, 260, 179, 299, 205, 205],
+  ['iPhone 16 Pro, 402 × 874, in the browser', 'low', 328, 161, 269, 201, 308, 227, 227],
   [
     'Galaxy S24+ and S24 Ultra, 384 × 832, in the browser',
     'low',
@@ -160,18 +160,32 @@ export interface Card {
   };
 }
 
+/**
+ * The two phones the quiz is kept no worse on, 375 × 667 and 375 × 812 installed, measured as
+ * above: the room beside the choices is too low there for every verdict, so only the whole car's
+ * card, which scrolled under its faces on the smaller, is held to them.
+ */
+const kept = [
+  ['iPhone SE, 375 × 667, installed', 'low', 301, 127, 242, 167, 281, 193, 193],
+  ['iPhone X and XS, 375 × 812, installed', 'low', 301, 176, 242, 216, 281, 216, 242],
+] as const;
+
+const cardOf = ([phone, size, width, height, choice, openHeight, openWidth, shared, asked]:
+  (typeof measured)[number] | (typeof kept)[number]): Card => ({
+  ...type[size],
+  phone,
+  size,
+  room: { width, height },
+  choice: { ...type[size].choice, width: choice },
+  open: { ...type[size].open, height: openHeight, width: openWidth },
+  shared: { ...type[size].shared, height: shared, asked },
+});
+
 /** The card on every phone the quiz is made for. */
-export const cards: readonly Card[] = measured.map(
-  ([phone, size, width, height, choice, openHeight, openWidth, shared, asked]) => ({
-    ...type[size],
-    phone,
-    size,
-    room: { width, height },
-    choice: { ...type[size].choice, width: choice },
-    open: { ...type[size].open, height: openHeight, width: openWidth },
-    shared: { ...type[size].shared, height: shared, asked },
-  }),
-);
+export const cards: readonly Card[] = measured.map(cardOf);
+
+/** The whole car's card on every phone the quiz is made for, and on those it is kept no worse on. */
+export const sharedCards: readonly Card[] = [...cards, ...kept.map(cardOf)];
 
 /** The level's example on the setup: one line beside the stepper's buttons, after "fx". */
 export const example = { width: 199, size: 15 } as const;
