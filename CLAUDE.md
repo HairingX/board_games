@@ -1620,7 +1620,9 @@ game builds on them, and everything must stay smooth on a phone.
     the gold hall's three lanterns burn low by themselves, one after another, flickering back
     twice before each goes out, each with a curl of smoke (our own `drawn/wisp.png`), and the
     hall grows dark; afraid of the dark, the dog shivers (the `shiver` act) with a scared
-    balloon (our own `drawn/scared.png`, worried brows, wide eyes, a trembling wavy mouth, never a dark block a child takes for a skull's nose, and a tear) beside its head for every sum
+    balloon (our own `drawn/scared.png`, worried brows, wide eyes, a trembling wavy mouth, never a dark block a child takes for a skull's nose, and a tear) beside its head for every sum,
+    shining through the dark in its own colours as every sign in a hall gone dark does
+    (`signsShine`), as greyed by the dark it read as a skull,
     until the last lantern burns (`waits` on the ward, `heraldOf`); each right answer has the
     hero strike the tinderbox standing just in front of them, its foot a little behind theirs
     (`tinderboxAt`), so it is never a hat on a hero hopping in the row below, with a clang, so the answer is plainly

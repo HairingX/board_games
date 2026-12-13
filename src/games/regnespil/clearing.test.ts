@@ -246,6 +246,8 @@ describe('the clearing', () => {
       'mill',
     );
     expect(scene.light).toBe('night');
+    // Its signs shine through the dark in their own colours, as the gold dog's scared balloon.
+    expect(scene.signsShine).toBe(true);
     expect(scene.effects).toEqual(sceneries.mill.effects);
   });
 

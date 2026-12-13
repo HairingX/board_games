@@ -2633,7 +2633,9 @@ export function clearing(
     ...forest,
     groundSheet: setting.groundSheet ?? forest.groundSheet,
     ground: setting.ground,
-    ...(setting.light === undefined ? {} : { light: setting.light }),
+    // A place gone dark has its signs shine through it in their own colours, as the gold dog's
+    // scared balloon, which greyed into a skull in the dark.
+    ...(setting.light === undefined ? {} : { light: setting.light, signsShine: true }),
     things: [...things, ...(foe.bush ? [berryBush] : [])],
     figures: [
       ...party.bench.map((one, index) => ({
