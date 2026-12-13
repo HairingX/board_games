@@ -17,6 +17,7 @@ import {
   epilogue,
   goldEpilogue,
   goldPrologue,
+  lever,
   prologue,
   restFilm,
   slidBack,
@@ -100,16 +101,18 @@ const alone = (scene: Scene, figure: Figure): Scene => ({
 });
 
 /**
- * The film's canvas on the phones it is made for, in their own pixels: as tall as the stage may be
- * for its width (`--pixel-film-tallest`, square) on an iPhone 15, a Galaxy S24, an iPhone SE and
- * a Pro Max, and a lower one, as where the dialog box leaves a low phone less.
+ * The film's canvas on the phones it is made for, in their own pixels, as measured in the built
+ * app: as tall as the stage may be for its width (`--pixel-film-tallest`) on an iPhone 15, a
+ * 375 × 812 and a Pro Max installed, the tallest; a Galaxy S24 in Chrome; and the lowest, where
+ * the dialog box leaves least: a 375 × 667 installed and an iPhone 15 in Safari with its bars.
  */
 const canvases: readonly (readonly [number, number, number])[] = [
-  [1179, 1061, 3],
-  [1080, 972, 3],
-  [750, 675, 2],
-  [1320, 1188, 3],
-  [1125, 1050, 3],
+  [1179, 1355, 3],
+  [1080, 1242, 3],
+  [750, 814, 2],
+  [1320, 1518, 3],
+  [1125, 1293, 3],
+  [1179, 1257, 3],
 ];
 
 /**
@@ -118,6 +121,15 @@ const canvases: readonly (readonly [number, number, number])[] = [
  * shot.
  */
 const leastTile = 48;
+
+/**
+ * The least on a phone 393 px wide or wider, as an iPhone 15, whose stage is drawn taller than
+ * the stage's own shape: a tile a little larger than the narrow phones' least, as no shot there
+ * shows more than `filmFraming.widest` of the stage across.
+ */
+const leastTileWide = { from: 393, least: 52 } as const;
+const leastTileOn = (across: number, density: number) =>
+  across / density >= leastTileWide.from ? leastTileWide.least : leastTile;
 
 /** How far past the frame's edge a figure may reach, in the stage's pixels: part of one. */
 const edge = 0.5;
@@ -152,7 +164,9 @@ function framingProblems(
       (move) => move.seconds === 0 && move.at > at - 0.1 && move.at <= at,
     );
     const { zoom, corner } = drawnView(scene, at, scale, false, shown);
-    if ((tile * scale * zoom) / density < leastTile - 0.01) add('figures drawn too small', at);
+    if ((tile * scale * zoom) / density < leastTileOn(across, density) - 0.01) {
+      add('figures drawn too small', at);
+    }
     const frame = {
       left: corner.x,
       top: corner.y,
@@ -314,6 +328,10 @@ const passing = new Set([
 /** Whether a figure has begun to dive into a hole, whose edge it goes under. */
 const diving = (figure: Figure, at: number) =>
   (figure.acts ?? []).some((act) => act.kind === 'dive' && act.at <= at);
+
+/** Whether one coming up out of a hole has yet to begin rising at `at`. */
+const yetToRise = (figure: Figure, at: number) =>
+  (figure.acts ?? []).some((act) => act.kind === 'emerge' && act.at > at);
 
 function facesCovered(shot: Shot, party: readonly Hero[]): string[] {
   const scene = shot.scene(100, party);
@@ -952,9 +970,10 @@ describe('every film', () => {
             const frame = frameAt(scene, at);
             const { zoom } = drawnView(scene, at, scale, false, shown);
             const drawn = drawScene(scene, at);
-            // The treasure goes with whoever carries it into a hole.
+            // The treasure goes with whoever carries it into a hole, and comes with them out of one.
             const carriedAway = scene.figures.some(
-              (figure) => figure.carried !== undefined && diving(figure, at),
+              (figure) =>
+                figure.carried !== undefined && (diving(figure, at) || yetToRise(figure, at)),
             );
             const seen = new Map<string, Edges>();
             for (const [what, is] of anchors[name] ?? []) {
@@ -979,4 +998,121 @@ describe('every film', () => {
       expect([...found]).toEqual([]);
     },
   );
+});
+
+/** How far apart the inked bodies of two of the party stay at rest, in the stage's pixels. */
+const partyGap = 2;
+/** How much taller than wide a party of three or four may stand together, at the most. */
+const partyTallest = 2;
+
+/** The campfire's ring of stones, as drawn: a thing on the camp's sheet. */
+const isFire = (draw: Draw) => draw.sheet === 'camp';
+
+/**
+ * What is wrong with how a shot groups the party at rest, a tenth of a second apart: two heroes
+ * touching, so they read as one shape; one touching the campfire's
+ * stones; or three or four standing or lying in a tall column, more than twice as tall as wide,
+ * read as a pile.
+ */
+function groupProblems(shot: Shot, party: readonly Hero[]): string[] {
+  const scene = shot.scene(100, party);
+  const ours = new Set<string>([...party, dogs.copper.sheet]);
+  const problems = new Map<string, [number, number]>();
+  const add = (problem: string, at: number) => {
+    const seen = problems.get(problem);
+    problems.set(problem, [seen?.[0] ?? at, at]);
+  };
+  // Only those in sight: those still to come, waiting out of it, are seen by no one.
+  const restingAt = (at: number) =>
+    bodiesAt(scene, at).filter(
+      (one) => ours.has(one.figure.sheet) && overlaps(one.edges, frameAt(scene, at)),
+    );
+  for (let step = 1; step < Math.round(shot.seconds * 10); step += 1) {
+    const at = 100 + step / 10;
+    const was = restingAt(at - 0.2);
+    const will = restingAt(at + 0.2);
+    // Only those at rest, neither coming nor going, nor diving, nor turned between.
+    const still = restingAt(at).filter((one) =>
+      [was, will].every((then) =>
+        then.some(
+          (other) =>
+            other.figure === one.figure &&
+            Math.abs(other.edges.left - one.edges.left) < 2 &&
+            Math.abs(other.edges.top - one.edges.top) < 2 &&
+            other.body.cut.height === one.body.cut.height,
+        ),
+      ),
+    );
+    const fire = drawScene(scene, at).filter(isFire).map(edgesOf);
+    for (const [index, one] of still.entries()) {
+      const body = inked(one.edges);
+      // Their dog at the first one's feet goes with them, as a dog does.
+      for (const other of still.slice(index + 1)) {
+        if (one.figure.sheet === dogs.copper.sheet || other.figure.sheet === dogs.copper.sheet) {
+          continue;
+        }
+        if (overlaps(body, inked(other.edges), -partyGap)) {
+          add(`${one.figure.sheet} touches ${other.figure.sheet}`, at);
+        }
+      }
+      if (fire.some((stones) => overlaps(body, inked(stones), -partyGap))) {
+        add(`${one.figure.sheet} touches the fire`, at);
+      }
+    }
+    const heroes = still.filter((one) => party.includes(one.figure.sheet as Hero));
+    if (heroes.length >= 3) {
+      const all = heroes.map((one) => inked(one.edges));
+      const width =
+        Math.max(...all.map((box) => box.right)) - Math.min(...all.map((box) => box.left));
+      const height =
+        Math.max(...all.map((box) => box.bottom)) - Math.min(...all.map((box) => box.top));
+      if (height > partyTallest * width) add('the party stands in a column', at);
+    }
+  }
+  return [...problems].map(
+    ([problem, [from, to]]) => `${problem} ${(from - 100).toFixed(1)}–${(to - 100).toFixed(1)} s`,
+  );
+}
+
+describe('every film shot', () => {
+  it.each(Object.keys(films))(
+    'keeps the party in %s apart at rest, as people one tells apart, never a pile or a column',
+    (name) => {
+      const found = (films[name] ?? []).flatMap((shot, index) =>
+        parties.flatMap((party) =>
+          groupProblems(shot, party).map(
+            (problem) => `${name}[${String(index)}] ${String(party.length)}p ${problem}`,
+          ),
+        ),
+      );
+      expect(found).toEqual([]);
+    },
+  );
+});
+
+describe('the pits that open under the heroes in the deep halls', () => {
+  it("are each seen whole, never cut at the frame's foot, with one to four players", () => {
+    const cut: string[] = [];
+    parties.forEach((party) => {
+      const scene = (slidBack('flag')[0] as Shot).scene(100, party);
+      const at = 100 + lever.open + 0.2;
+      canvases.forEach(([across, down]) => {
+        const { scale, shown } = filling(stageSize(scene), across, down);
+        const { zoom, corner } = drawnView(scene, at, scale, false, shown);
+        const frame = {
+          left: corner.x,
+          top: corner.y,
+          right: corner.x + shown.width / zoom,
+          bottom: corner.y + shown.height / zoom,
+        };
+        drawScene(scene, at)
+          .filter((draw) => draw.sheet === 'floorPit')
+          .forEach((pit) => {
+            if (!inside(edgesOf(pit), frame))
+              cut.push(`${String(party.length)}p ${String(across)}`);
+          });
+      });
+    });
+    expect(cut).toEqual([]);
+  });
 });

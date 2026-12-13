@@ -10,6 +10,7 @@ import {
   lantern,
   litLamp,
   sparkRise,
+  steadyFrames,
   outLamp,
   type LampLook,
 } from './lamp';
@@ -34,6 +35,11 @@ describe('a lamp', () => {
       thing: { sheet: 'town', cut: street.lit, x: 40, y: 20 },
       effects: [expect.objectContaining({ x: 44, y: 22, at: -0.5 })],
     });
+  });
+
+  it('burns only through the full frames of the fire, never dying down as if going out', () => {
+    expect(steadyFrames).toBe(8);
+    expect(litLamp(at).effects).toEqual([expect.objectContaining({ frames: steadyFrames })]);
   });
 
   it('gone out, has an ember glinting in it now and then', () => {

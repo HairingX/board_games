@@ -442,7 +442,11 @@ export function Film({
   const face = faceScale(motionTokens.film.face, room.height, density) * faceSize;
   const dialog = speaks && (
     <div className="rs-dialog" aria-hidden="true" data-showing={!titled && showing !== undefined}>
-      <span className="rs-dialog-face" style={{ width: face, height: face }}>
+      <span
+        className="rs-dialog-face"
+        hidden={showing?.faceless === true}
+        style={{ width: face, height: face }}
+      >
         {showing && (
           <img key={`${String(playing.index)}-${String(showing.at)}`} src={showing.speaks} alt="" />
         )}
