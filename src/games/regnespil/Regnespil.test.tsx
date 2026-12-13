@@ -25,6 +25,14 @@ beforeEach(async () => {
   await saves.write('regnespil/far', { level: 13, difficulty: 'svær' });
   await saves.write('regnespil/mille', { level: 1, difficulty: 'let' });
   vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
+  // jsdom loads no pictures; here each loads at once, so a film's clock begins as in a browser.
+  vi.spyOn(HTMLImageElement.prototype, 'src', 'set').mockImplementation(function loaded(
+    this: HTMLImageElement,
+  ) {
+    queueMicrotask(() => {
+      this.dispatchEvent(new Event('load'));
+    });
+  });
   // The app's own sound needs the browser's Web Audio, which the tests have not.
   vi.spyOn(sound, 'prepareEffects').mockResolvedValue(undefined);
   vi.spyOn(sound, 'prepareMusic').mockResolvedValue(undefined);
@@ -437,7 +445,7 @@ describe('Regnespil', () => {
     const { music } = open([adventurePlace]);
     expect(await screen.findByText(/Det rasler i græsset/)).toBeInTheDocument();
     expect(
-      await screen.findByText(/Kobberhunden med øjne/, {}, { timeout: 3000 }),
+      await screen.findByText(/Kobberhunden med øjne/, {}, { timeout: 4000 }),
     ).toBeInTheDocument();
     await waitFor(() => {
       expect(music.mock.calls).toEqual([

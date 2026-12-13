@@ -10,7 +10,7 @@ import { useMessages } from '../../i18n/I18n';
 import { sound as defaultSound, type SoundEngine } from '../../lib/sound/engine';
 import { voices } from '../../lib/sound/voices';
 import { useWakeLock } from '../../lib/wakeLock';
-import { SceneCanvas, type LoadPicture } from '../../ui/SceneCanvas';
+import { loadPicture, SceneCanvas, type LoadPicture } from '../../ui/SceneCanvas';
 import { motionTokens } from '../../ui/motion';
 import { useBoxSize } from '../../ui/useBoxSize';
 import { common } from '../../ui/text';
@@ -54,6 +54,11 @@ interface Props {
   /** The page's clock in seconds; the tests give their own. */
   now?: () => number;
   load?: LoadPicture;
+  /**
+   * The pictures of the screen the film gives way to, as the map's: fetched while it plays, so
+   * that screen is drawn whole from its first moment.
+   */
+  then?: readonly string[];
 }
 
 const pageClock = () => performance.now() / 1000;
@@ -156,12 +161,31 @@ export function Film({
   sound = defaultSound,
   now = pageClock,
   load,
+  then = [],
 }: Props) {
   const t = useMessages(text);
   const c = useMessages(common);
   /** The chapter whose title card shows, if one does: only before a film begun from its start. */
   const [title, setTitle] = useState(() => (from === undefined ? chapter : undefined));
   const titled = title !== undefined;
+  /**
+   * Whether every picture the film shows is loaded: until then its clock waits, so it never
+   * opens on a dark stage with its first moments played unseen.
+   */
+  const [ready, setReady] = useState(false);
+  function drawable(): void {
+    if (ready) return;
+    setReady(true);
+    setPlaying((was) => ({ ...was, at: now() }));
+  }
+  // Once the film is drawn, what follows it is fetched meanwhile, once; one that cannot be
+  // fetched is left for its own screen to try.
+  const fetchFollowing = useEffectEvent(() => {
+    for (const url of then) void (load ?? loadPicture)(url).catch(() => undefined);
+  });
+  useEffect(() => {
+    if (ready) fetchFollowing();
+  }, [ready]);
   /** Which shot plays, from when on the page's clock, and how far into it the bubbles are. */
   const [playing, setPlaying] = useState(() => ({ index: from ?? 0, at: now() }));
   const [into, setInto] = useState(0);
@@ -200,13 +224,13 @@ export function Film({
 
   // The title card shows for a moment with its sting, and gives way to the first shot.
   useEffect(() => {
-    if (!titled) return;
+    if (!titled || !ready) return;
     void sound.effect(sounds.sting.url, sounds.sting.gain);
     const timer = setTimeout(titleDone, titleSeconds * 1000);
     return () => {
       clearTimeout(timer);
     };
-  }, [titled, sound]);
+  }, [titled, ready, sound]);
 
   /** A shot has begun: said, so where the film is can be kept. */
   const begun = useEffectEvent((index: number) => {
@@ -241,7 +265,7 @@ export function Film({
   // Each shot plays its sounds, shows its bubbles as they come and go, and gives way to the
   // next, or ends the film; once, however often the screen is drawn meanwhile.
   useEffect(() => {
-    if (titled) return;
+    if (titled || !ready) return;
     const played = shots[playing.index] as Shot;
     begun(playing.index);
     cue(played);
@@ -260,7 +284,7 @@ export function Film({
       timers.forEach(clearTimeout);
       shakes.forEach(clearTimeout);
     };
-  }, [playing, shots, titled]);
+  }, [playing, shots, titled, ready]);
 
   /** How long the shot lasts: as it is, or, with words on, at least as long as its line takes. */
   const lasts = useEffectEvent((played: Shot) =>
@@ -271,7 +295,7 @@ export function Film({
   // once its line has been read too, holding its last moment meanwhile; turning the words on
   // or off part-way counts from when the shot began.
   useEffect(() => {
-    if (titled) return;
+    if (titled || !ready) return;
     const played = shots[playing.index] as Shot;
     const gone = now() - playing.at;
     const hold = setTimeout(
@@ -290,7 +314,7 @@ export function Film({
       clearTimeout(hold);
       clearTimeout(next);
     };
-  }, [playing, shots, titled, words, now]);
+  }, [playing, shots, titled, ready, words, now]);
 
   const scene = useMemo(() => shot.scene(playing.at, heroes), [shot, playing.at, heroes]);
   const showing = shot.bubbles.find(
@@ -371,6 +395,7 @@ export function Film({
                 className="rs-bubble-part"
                 data-frames={part.frames ?? picture.frames ?? 1}
                 data-reveal={after > 0}
+                data-flip={part.flip === true}
                 style={
                   {
                     left: zoomed(part.x),
@@ -415,10 +440,10 @@ export function Film({
       </p>
     </div>
   );
-  const front = title ? <TitleCard chapter={title} cleared={cleared} /> : undefined;
+  const front = title && ready ? <TitleCard chapter={title} cleared={cleared} /> : undefined;
 
   return (
-    <section className="rs-fight rs-film">
+    <section className="rs-fight rs-film" data-ready={ready}>
       <header className="rs-topbar" style={{ borderImageSource: `url("${lands[land].frame}")` }}>
         <button type="button" className="game-header-button" aria-label={c.back} onClick={onBack}>
           <span aria-hidden="true">‹</span>
@@ -452,6 +477,7 @@ export function Film({
           label={t.film.label}
           front={front}
           fit="fill"
+          onReady={drawable}
           {...(load ? { load } : {})}
         />
       </div>
