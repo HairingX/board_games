@@ -1189,15 +1189,22 @@ game builds on them, and everything must stay smooth on a phone.
     picture, or two with an arrow, the box whole on the screen at least two and a half seconds
     once its last picture has popped up (`takeIn`, `shownAfter`), as large as the room
     allows in whole pixels of the phone (`pictureScale`, `faceScale`; boxes shown one after
-    another keep their sizes, `span`), popping up one after another (`reveal`) with a tap;
+    another keep their sizes, `span`), popping up one after another (`reveal`) with a tap, a
+    box taking another's place showing its first picture at once, so the speaker's face is
+    never seen alone between them;
     babble and sound, each shot told in words to screen readers. The heroes march in ("én,
     to!"), already in sight; a kind old woman (the pack's `OldWoman`, figure and portrait, the
     kindest face the pack has for her, as the owner asked, where the `NinjaMageOrange` she was
     had a black mask a child could take for a bandit's; our copies, `drawn/crone.png` and
     `drawn/crone-face.png`, give her open eyes, as the pack's read as closed) waits by the real hollow tree, her
-    raccoon (the pack's `Racoon`, her animal) hidden behind her, peeking out with a giggle (a
+    raccoon (the pack's `Racoon`, her animal, recoloured by us to a raccoon's grey with its
+    dark mask and ringed tail, `drawn/raccoon.png`, as its red read as a cat or a devil) hidden behind her, peeking out with a giggle (a
     grin in a balloon, its own high babble) and hiding again; she smiles and nods, never
-    standing still for long; she points her stick at the hole, the camera pushes in on it, a
+    standing still for long; the hole is at the tree's roots in every shot at the tree, the one
+    hole the heroes drop into at the chapter's end (`drawn/tree-pit.png`), as the pack's hole in
+    the trunk beside her head was left out there as a hat; she points her stick at the hole,
+    sloping down to its rim (our own `drawn/cane-point.png`), never held level like a weapon,
+    the camera pushes in on it, a
     warm glow rises in it (`glow`, our own, `holeLight`) with a sparkle, only as she points,
     so the hole stays a dark hole in every other shot, and nothing more on the stage, as a
     box drawn in the hole read as a fireball; she turns her face to
@@ -1205,7 +1212,10 @@ game builds on them, and everything must stay smooth on a phone.
     what lies far down it, the hollow tree, an arrow down and the tinderbox, the films' one
     picture of it (`tinderboxArt`, a small red
     box, its lid shut, with a little low flame of our own on its top, drawn by us in `drawn/`,
-    as a box with the pack's tall flame read as a chest on fire), the same on the title card, at the
+    as a box with the pack's tall flame read as a chest on fire; its lid a pixel wider than it,
+    brass at its corners, never a band across it with a clasp, which read as a present, and the
+    flame rising out of a glowing slot in the lid, wide at its foot, never a candle's flame
+    standing on the box), the same on the title card, at the
     gold dog's end, as the lighter Gnister shows from chapter 4, and as the next chapter's
     teaser; she is sad, and shows why: a house of the town dark and cold, then the tinderbox
     and the house lit and warm (`house-dark.png`, `house-lit.png`, ours from the pack's house);
@@ -1412,12 +1422,14 @@ game builds on them, and everything must stay smooth on a phone.
     shining through the dark (`signsShine`), its flames twice their size and shining
     through the dark, the moon over them where the land has sky (`sky` on the land's camp),
     the dog clear of the fire, and wake in the morning in the land's own light, the fire burnt
-    low, each seen getting up from lying, sitting up first, one after another (`getUp`,
+    low, one small flame and a wisp of smoke curling up (`burntLow`), never burning as brightly
+    as at night, each seen getting up from lying, sitting up first, one after another (`getUp`,
     `waking`), with every heart, a row of the team's hearts over them filling one by one, as a heart
     over each read as love) matters, and a pedlar further on (`pedlar` steps) opens the shop on the road,
     with his face at its own size, smiling (our own `drawn/pedlar-face.png` from the pack's old
     man, as his scowl read as cross; in the films, the pack's old man in a traveller's brown
-    hat and coat, `drawn/pedlar.png`, as his big red hat read as an octopus), so his top bar is as low as the shop's, and the land's
+    hat and coat, his face of skin, `drawn/pedlar.png`, as his big red hat read as an octopus and
+    his orange face and red coat as a crab), so his top bar is as low as the shop's, and the land's
     frame, and "Videre" goes on: quiet, on the plate's dark with no bevel, so the orange big
     button is plainly the one to tap; beside it once a ware is picked, narrow, its
     pixel arrow over its word as the shelves' pictures are over theirs, the big button's
@@ -1523,21 +1535,27 @@ game builds on them, and everything must stay smooth on a phone.
     dog drop one after another through the hole in the cave's roof, the hole and where they land
     in sight together, and land with a bump in a beam of warm light falling from it onto them
     (ours, `drawn/beam.png`, glowing through the dark), lit by it; the hole is ours
-    (`drawn/roof-hole.png`), the sky in it pale, nearly white, with a little cloud, earth all
-    round it with roots hanging, never a ring of grass, so it reads as a hole to the sky and
-    never a lamp or a pond, drawn over the rocks along the wall so its sky is seen; they see, framed with them, the mill wheel turning (the fight's own wheel, side on
+    (`drawn/roof-hole.png`), a ragged opening cut by the stage's top, never a whole ring, which
+    read as a pond, a mirror or a portal, the sky in it bright, nearly white, shining through
+    the dark untinted (`glow`), with a little cloud, earth round it with a few tufts of grass at
+    its rim and roots hanging, so it reads as a hole to the sky, drawn over the rocks along the
+    wall so its sky is seen; every hero drops out of it, never beside it, and lands in its
+    beam; they see, framed with them, the mill wheel turning (the fight's own wheel, side on
     with its spokes, as the pack's read as a barrel, water pouring onto it from its own chute, never the pack's
     waterfall, which read as a barrel too, so it reads as a mill and never a ship's wheel),
-    filling the frame first and then seen with them, and beside it the silver dog dimmed in the
-    dark, coming into sight with its eyes blinking, and two small eyes open in the dark under
-    the roof over the heroes, and a bat (our own, `drawn/bat.png` and its face, as the pack's
+    filling the frame first and then seen with them, and beside it, on its left facing it, the
+    silver dog dimmed in the dark, kept whole in the frame, coming into sight with its one
+    eye lit, never a pair of eyes over it, which made a face looking out, and still there as two small eyes open in the dark under the roof, right of it
+    and well away from it, so the dog is never seen turning into the bat, and a bat (our own, `drawn/bat.png` and its face, as the pack's
     `BlueBat` read as a crab, the same bat in the fights; twice its size, facing us with its
     wings beating), woken, flies down from there and starts the first fight; a map past bats
     (a fairy's voice) and moles
     (`Mole`), a fork with a detour past a tougher mole to a chest and the "?" road (below), up
     to the silver hall, where the silver dog (the pack's running dog, `DogOrange`, recoloured
-    by us to a pale silver, nearly white with grey ears, `drawn/dog-silver.png` and its face, floppy-eared so it is
-    never taken for a big cat, and never with a dark back, which read as a shark, three times its size, a
+    by us to silver, a mid grey coat on white, as much darker than its white as the copper
+    dog's orange, its floppy ears darker still (`drawn/dog-silver.png` and its face), so it is
+    never taken for a big cat, nor, too pale, for a seal or a ghost, and never with so dark a
+    back as read as a shark, three times its size, a
     troll's voice, two and a half times as tough, at least seven treats) is won over by the mill wheel, as the copper dog was,
     its chest opening. Midway its stick is stuck in the mill wheel, as the owner chose, a phase
     of its own (`ward: 'wheel'` in `monsters.ts`, on the shield's rules): the wheel stands
@@ -1550,11 +1568,13 @@ game builds on them, and everything must stay smooth on a phone.
     pencil, the dog turns and dashes a short way after it, where it lands in sight, and trots back with it in its mouth (`return`
     over its own `lasts`), seen close, a heart over its head; then it barks at the
     stairs down, in the hall's back wall left of the wheel (`stairsDown`), kept clear of rocks
-    (`clear`) and framed with the wheel, their steps going away from us into the dark between stone walls (ours,
-    `drawn/stairs-down.png`, each step further down darker, between straight sides, the floor's
-    near rim lying over the top step, so it reads as a stairwell sunk in the floor, as steps
+    (`clear`, the floor before them and the wall over them too) and framed with the wheel, their steps going away from us into the dark (ours,
+    `drawn/stairs-down.png`, wider than it is deep, each step further down darker, to the foot of a far wall of
+    bricks, between straight sides, the floor's rim all round and lying over the top step, so it
+    reads as a stairwell sunk in the floor, the heroes walking up to it and down it into the
+    dark at the far wall's foot, as steps
     narrowing away read as stairs going up, and the pack's stairs seen from above as a statue, and a flat dark opening as a door or a box), where a faint golden glow and two small eyes
-    blink deep below, never a glow over the steps, and, in sight with the heroes, shows the gold dog
+    blink deep in the dark at the far wall's foot, never a glow over the steps, and, in sight with the heroes, shows the gold dog
     further down, dimmed with its eyes lit, and only that, so each chapter shows the next step; "Kapitel 2 er klaret!" with the gold dog locked.
   - Chapter 3, "Guldhunden", as the owner asked ("Vi skal have flere kapitler. Bare gå i gang
     med at lave det hele."), as rich as the others: the deep halls below the silver hall
@@ -1577,7 +1597,9 @@ game builds on them, and everything must stay smooth on a phone.
     and a gold bat), a campfire and a pedlar, the underground river (an axolotl), the old mine
     (miner moles) and the treasury (a tougher salamander); two forks with a detour to a chest,
     and two "?" roads. The gold dog (ours, `drawn/dog-gold.png`, the copper dog's sheet, the
-    pack's `DogOrange`, recoloured gold, as the silver dog is silver, so the three are plainly
+    pack's `DogOrange`, recoloured gold, a deep gold coat as much darker than its cream as the
+    copper dog's orange, its ears darker still, as yellow on cream read as a lion, as the
+    silver dog is silver, so the three are plainly
     one breed and never read as a fox, a goldfish or a lion; its face and dimmed shape made
     from it too; three times its size, so the
     camera keeps the heroes large beside it and its lanterns, toughness 3,
@@ -1627,7 +1649,7 @@ game builds on them, and everything must stay smooth on a phone.
     larger as it lands, on the ground beside the first hero, just past their dog (`chestSetDown`, `carried`'s `until`), glinting as they go on, so it is plainly
     found and kept. Each mishap is seen as it
     happens: in the forest an old tree on the hill (ours, `drawn/old-tree.png`, the pack's
-    round tree on a long trunk), seen with the heroes standing under it, creaks and shakes, the heroes look up, and it is seen tipping
+    round tree on a long trunk, its roots brown, as orange ones read as flames), seen with the heroes standing under it, creaks and shakes, the heroes look up, and it is seen tipping
     over onto its side, turning about its roots step by step (ours, `drawn/old-tree-tipping.png`,
     four frames, `fallingTree`), never floating down whole, as they roll clear down the slope
     with their dog, over the hill's grassy edge (ours,
@@ -1636,7 +1658,8 @@ game builds on them, and everything must stay smooth on a phone.
     lower rolling first, in sight (`rolledTo`); it lies on its side, a fallen tree (`drawn/fallen-tree.png`) (`tumbledBack`); in
     the cave a wave of our own (`drawn/wave.png`), curling over in foam, its back sloping down
     to the floor so it never shows a straight edge as a wall of water does, rolls in from the
-    right behind them, never over them, seen coming, whole, before it reaches them, the camera
+    right behind them, never over them, seen coming, whole, before it reaches them, slowly,
+    from just past the frame's edge (`sweep`), never sweeping in all at once, the camera
     taking in where it comes from, and as its front reaches each of them they tumble away
     out from under it and lie dizzy, in sight all the while, the way they came left one pool
     of water in the waterfalls' blue (`drawn/flood.png`), never long puddles, which read as
@@ -1653,15 +1676,20 @@ game builds on them, and everything must stay smooth on a phone.
     turned upright, the pool under its waterfall, a slab, one picture on both, `mapSheets`), and what stands at the fork on the map, the flag
     where they beat its monster or the pedlar by his crate; the camera holds it all at once
     (`backAgainAt`), the flag or the pedlar well inside it, never at its edge (`flagAt`,
-    `pedlarAt`): they stand across the road below what shuts it in two staggered rows of two,
-    the dog at the front row's end nearest the way shut and the treasure just past it
-    (`forkSpots`, `forkRows`, `forkDog`), so four are plainly four and the frame stays close; they roll back in from the right along that row, under what shuts the way,
+    `pedlarAt`), and the fork itself in every frame, one hero or four (`forkBox`): the road they
+    came along from the bottom left, where it splits and the road on going up, so what shuts the
+    way lies plainly across the branch they went, never something that followed them; they
+    stand at the split in two staggered rows of two, with road between them and what shuts the
+    way, further along it, the dog at the lower row's end nearer the way shut and the treasure
+    just past it (`forkSpots`, `forkRows`, `forkDog`), so four are plainly four and the frame
+    stays close; they roll back in from the right along that row, under what shuts the way,
     never over it, each a moment after the one before, so none rolls over another
     (`rollingIn`), or come up out of the slide's mouth, a pit in the road's branch itself, one
     after another, the head first, the one whose place is furthest first and the first hero,
     holding the treasure, last of the heroes, so none walks past another (`emerge`,
     `chuteOut`), clear of the pedlar's crate, two slabs side by side, as the map draws the way
-    shut, sliding across it behind them (`slabLook`, `slabAcross`), in the same frame; dizzy,
+    shut, lying beside its mouth from the first moment and then sliding across it behind them,
+    never appearing all at once (`slabLook`, `slabAcross`), in the same frame; dizzy,
     once the treasure is set down where its carrier came up (`settled`),
     they turn and look back at the way shut and shake their heads (`headShake`), never a sign a
     child must read; then they turn to the road on, glad, the others hopping, the treasure

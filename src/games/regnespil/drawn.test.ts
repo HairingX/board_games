@@ -120,6 +120,37 @@ describe('the dogs still to come', () => {
     }
   });
 
+  it('wear their coat as plainly darker than their white as the copper dog does, ears darker still', () => {
+    // A pale grey coat on white read as a seal or a ghost, and yellow on cream as a lion: the
+    // coat, where the copper dog is orange, as much darker than the muzzle and chest as the
+    // copper dog's, so the ears, back and tail read as a dog's; the ears darker than the coat.
+    const pack = pixelsOf('assets/ninja-adventure/Actor/Animal/DogOrange/SpriteSheet.png');
+    const light = (data: Uint8Array | Uint8ClampedArray, at: number) =>
+      0.299 * (data[at] ?? 0) + 0.587 * (data[at + 1] ?? 0) + 0.114 * (data[at + 2] ?? 0);
+    const where = (red: number, green: number, blue: number) =>
+      [...Array(pack.data.length / 4).keys()]
+        .map((at) => at * 4)
+        .filter(
+          (at) =>
+            pack.data[at] === red && pack.data[at + 1] === green && pack.data[at + 2] === blue,
+        );
+    const coat = where(239, 145, 79);
+    const white = where(242, 234, 241);
+    const mean = (data: Uint8Array | Uint8ClampedArray, places: readonly number[]) =>
+      places.reduce((sum, at) => sum + light(data, at), 0) / places.length;
+    for (const sheet of ['dog-silver.png', 'dog-gold.png']) {
+      const { data, width } = pixelsOf(`src/games/regnespil/drawn/${sheet}`);
+      expect(mean(data, coat) / mean(data, white)).toBeLessThan(0.76);
+      const ears = coat.filter((at) => {
+        const x = (at / 4) % width;
+        const y = Math.floor(at / 4 / width);
+        return x % 18 >= 8 && x % 18 <= 9 && y >= 4 && y <= 9;
+      });
+      expect(ears.length).toBeGreaterThan(0);
+      for (const at of ears) expect(light(data, at)).toBeLessThan(mean(data, coat));
+    }
+  });
+
   it('are dogs in the shadow, inked as the copper dog is, their coat dimmed towards their metal', () => {
     // The outline stays ink, as on every dog, so the breed's ears, legs and tail read.
     for (const dim of ['dog-copper-dim.png', 'dog-silver-dim.png', 'dog-gold-dim.png']) {
@@ -182,6 +213,31 @@ describe('the weapons on the shop’s counter', () => {
       // As large as a whole scale allows: one more would not fit.
       expect(Math.max(width, height) * (art.scale + 1)).toBeGreaterThan(counterRoom);
       expect(longer).toBeGreaterThanOrEqual(52);
+    }
+  });
+});
+
+describe('the old woman’s raccoon and the pedlar', () => {
+  /** The colours a picture is drawn in, but its ink. */
+  const coloursOf = (file: string) => {
+    const { data } = pixelsOf(`src/games/regnespil/drawn/${file}`);
+    return [...Array(data.length / 4).keys()]
+      .map((at) => Array.from(data.subarray(at * 4, at * 4 + 4)))
+      .filter(([red = 0, green = 0, blue = 0, alpha = 0]) => alpha > 0 && red + green + blue > 120);
+  };
+
+  it('draws the raccoon grey with its mask and ringed tail, never red, which read as a cat', () => {
+    for (const [red = 0, green = 0] of coloursOf('raccoon.png')) {
+      expect(red).toBeLessThan(green * 1.2);
+    }
+  });
+
+  it('dresses the pedlar in brown with a face of skin, never the orange and red of a crab', () => {
+    for (const colour of [
+      [239, 145, 79, 255],
+      [209, 75, 52, 255],
+    ]) {
+      expect(coloursOf('pedlar.png')).not.toContainEqual(colour);
     }
   });
 });
