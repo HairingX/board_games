@@ -72,7 +72,7 @@ import {
   framing,
   handOver,
   afterHanding,
-  handing,
+  handingSeconds,
   clearingSheets,
   fightView,
   underPlates,
@@ -426,10 +426,11 @@ export function Fight({
   /** How far it runs to the heroes once won over: less if it stands nearer them. */
   const toHeroes = toHeroesOf(figure, inward);
   /**
-   * Where its coins land: clear of it, where it stands and where a friend runs to, of the flag
-   * planted where a beaten one stood, and of what its ward set on the stage.
+   * Where its coins land: clear of one won over, where it stands and where it runs to as a
+   * friend, as it stays; a beaten one is gone in its puff before they land, so they may land
+   * where it stood, clear of the flag planted there; and clear of what its ward set on the stage.
    */
-  const spots = spotsClearOf(figure, befriends ? toHeroes : 0, [
+  const spots = spotsClearOf(befriends ? figure : {}, befriends ? toHeroes : 0, [
     ...(befriends ? [] : [flagBox(middle)]),
     ...(guarding.keep ?? []),
   ]);
@@ -1389,10 +1390,12 @@ export function Fight({
                 .reduce((sum, coin) => sum + (drops[coin] as Drop).worth, 0);
             return (
               <li
-                key={player.id}
+                // Drawn anew as it grows, so the whole purse glows once: plainly whose it is.
+                key={`${player.id}/${String(count)}`}
                 className="rs-purse"
                 role="img"
                 aria-label={t.purse(player.name, count)}
+                data-grew={count > (loot.before[index] as number)}
                 style={{ top: px(purseTop(index)) }}
               >
                 <img src={heroFaces[own(index).hero]} alt="" className="rs-purse-face" />
@@ -1400,8 +1403,7 @@ export function Fight({
                   className="rs-purse-coin"
                   style={{ backgroundImage: `url("${clearingSheets.coin}")` }}
                 />
-                {/* Drawn anew as it grows, so it gives a little bounce. */}
-                <span key={count} className="rs-purse-count" aria-hidden="true">
+                <span className="rs-purse-count" aria-hidden="true">
                   {formatNumber(locale, count)}
                 </span>
               </li>
@@ -1620,7 +1622,7 @@ export function Fight({
             {
               left: px(heroAt.x + tile / 2),
               top: px(heroAt.y + 1),
-              '--after': `${String(handed ? handing.back + handing.forth : 0)}s`,
+              '--after': `${String(handed ? handingSeconds : 0)}s`,
             } as CSSProperties
           }
         >
