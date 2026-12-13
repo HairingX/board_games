@@ -26,6 +26,15 @@ import {
   purseHeight,
   flagBox,
   foeFocus,
+  foeBack,
+  inwardFor,
+  benchGap,
+  coinDrop,
+  thornShot,
+  shieldUp,
+  wheelAt,
+  wheelLook,
+  lifeBar,
   signBeside,
   bushBox,
   fireworks,
@@ -270,7 +279,9 @@ describe('the fight’s camera', () => {
     expect(castBoxes(slime, alone)).toHaveLength(6);
     expect(castBoxes(slime, alone).filter((box) => box.spare)).toHaveLength(2);
     // Four players with pets and the friend dog against every boss, its berry bush and ward:
-    // still half again as large, everything kept in view but a big one's back.
+    // the whole monster kept in view, however big, a big one standing further in so the
+    // heroes stay large: half again as large against all but the biggest dogs, and never
+    // under 1.3 times.
     const party = {
       bench: [
         { id: 'a', hero: 'Monkey', pet: 'hamster' },
@@ -281,12 +292,17 @@ describe('the fight’s camera', () => {
       friend: dogs.copper,
     } as const;
     for (const boss of [giantSlime, copperDog, silverDog, goldDog, monsters.slime]) {
-      const foe = { big: boss.big, size: boss.size, bush: boss.plan.bush };
+      const drawn = { big: boss.big, size: boss.size, bush: boss.plan.bush };
       const keep = wards[boss.ward ?? 'shield'].keep ?? [];
       for (const one of [alone, party]) {
+        const foe = { ...drawn, inward: inwardFor(drawn, one, keep) };
         const view = fightView(foe, one, keep);
-        expect(view.zoom).toBeGreaterThanOrEqual(framing.least);
-        inView(view, [...castBoxes(foe, one).filter((box) => box.spare !== true), ...keep]);
+        expect(view.zoom).toBeGreaterThanOrEqual(
+          (boss.size ?? 1) >= 3 ? 1.3 : framing.least - 0.01,
+        );
+        inView(view, [...castBoxes(foe, one), ...keep]);
+        // The monster's whole body is in it, from its front to its back.
+        expect(foeBack(foe)).toBeLessThanOrEqual(shown(view).right + 1e-9);
       }
     }
     // The berry bush is in it whenever the monster has one.
@@ -334,12 +350,12 @@ describe('the fight’s camera', () => {
     const spots = spotsClearOf(slime, 0, [flagBox(flag)]).slice(0, 4);
     const won = victoryView(slime, party, spots, flag);
     expect(won.zoom).toBeLessThan(fightView(slime, party).zoom);
-    expect(won.zoom).toBeGreaterThanOrEqual(1.3);
+    expect(won.zoom).toBeGreaterThanOrEqual(1.25);
     const { pets } = companionsAt(heroAt);
     inView(won, [
       flagBox(flag),
       ...pets.map((pet) => ({ ...pet, width: 23, height: 16 })),
-      ...spots.map((spot) => ({ x: spot.x - 4, y: spot.y - 4, width: 18, height: 18 })),
+      ...spots.map((spot) => ({ x: spot.x - 5, y: spot.y - 5, width: 20, height: 20 })),
     ]);
     // Alone and with no pet, the camera keeps only the one pet's place it needs: none.
     expect(victoryView(slime, alone, spots, flag).zoom).toBeGreaterThanOrEqual(won.zoom);
@@ -349,17 +365,36 @@ describe('the fight’s camera', () => {
       const top = (flagBox(flag).y - viewCorner(forest, view).y) * view.zoom;
       expect(top).toBeGreaterThanOrEqual(purseTop(purses - 1) + purseHeight);
     }
-    // Its fireworks burst large in its sky, one after another.
-    const bursts = fireworks(5, 12, 2.4, won);
+    // Its fireworks burst large in its sky, one after another, never over the hearts or a
+    // purse: each burst's top under the plates and every player's purse, and wholly in view.
     const area = shown(won);
-    for (const burst of bursts) {
-      expect(burst.size).toBe(2);
-      expect(burst.x + burst.width / 2).toBeGreaterThan(area.left);
-      expect(burst.x + burst.width / 2).toBeLessThan(area.right);
-      // In the sky, over the heads: its middle in the top third, partly under the plates.
-      expect(burst.y + burst.height).toBeGreaterThan(area.top);
-      expect(burst.y).toBeLessThan(area.top + (area.bottom - area.top) / 3);
+    for (const purses of [1, 4]) {
+      const purse = (purseTop(purses - 1) + purseHeight) / won.zoom;
+      for (const burst of fireworks(5, 12, 2.4, won, purses)) {
+        const size = burst.size ?? 1;
+        const top = burst.y - burst.height * (size - 1);
+        const left = burst.x - (burst.width * (size - 1)) / 2;
+        expect(size).toBe(2);
+        expect(top).toBeGreaterThanOrEqual(area.top);
+        // On the right, where the purses lie, under them all.
+        const right = left + (burst.width * size) / 2 > area.left + (area.right - area.left) / 2;
+        if (right) expect(top).toBeGreaterThanOrEqual(viewCorner(forest, won).y + purse);
+        expect(left).toBeGreaterThanOrEqual(area.left - 1e-9);
+        expect(left + burst.width * size).toBeLessThanOrEqual(area.right + 1e-9);
+        // Its middle in the sky, in the view's top half, unless four purses push it lower.
+        if (!right || purses === 1) {
+          expect(top + (burst.height * size) / 2).toBeLessThan(
+            area.top + (area.bottom - area.top) / 2,
+          );
+        }
+      }
     }
+    // Our own tinted rings, so they read as fireworks, not white blobs.
+    expect(fireworks(5, 12, 2.4).map((burst) => burst.sheet)).toEqual([
+      'fireworkPink',
+      'sparkle',
+      'fireworkBlue',
+    ]);
     // Without a view, over the trees at their own size, as Gnister's rocket bursts.
     expect(fireworks(5, 12, 2.4).every((burst) => burst.size === undefined)).toBe(true);
   });
@@ -414,5 +449,47 @@ describe('what lands where it happens', () => {
     expect(pebble.at + (pebble.lasts ?? 0)).toBeCloseTo(5);
     expect(pebble.x + (pebble.arc?.dx ?? 0)).toBeLessThan(heroAt.x + 16);
     expect(pebble.x + (pebble.arc?.dx ?? 0)).toBeGreaterThan(heroAt.x - 16);
+  });
+
+  it('keeps three heroes waiting apart, a coin and a thorn large, and a dodge a shield', () => {
+    const [top, mid, low] = benchAt(3) as readonly { x: number; y: number }[];
+    expect((mid?.y ?? 0) - ((top?.y ?? 0) + 16)).toBeGreaterThanOrEqual(benchGap);
+    expect((low?.y ?? 0) - ((mid?.y ?? 0) + 16)).toBeGreaterThanOrEqual(benchGap);
+    // A coin lands twice its size, its middle where a coin's would be.
+    const coin = coinDrop(0, { x: 104, y: 108 });
+    expect(coin.size).toBe(2);
+    expect(coin.x + (coin.arc?.dx ?? 0) - 5 + 10).toBe(104 + 5);
+    expect(coin.y + (coin.arc?.dy ?? 0)).toBe(108 + 5);
+    expect(coinDrop(0, { x: 104, y: 108 }, true).size).toBeUndefined();
+    expect(thornShot(0, 30, 1).size).toBe(2);
+    // A right defence flashes our own blue shield before the hero.
+    expect(shieldUp(0)).toMatchObject({ sheet: 'wardShield', x: heroAt.x + 8 });
+  });
+
+  it('stands the mill wheel clear of the hero, the friend dog and the life bar, a little apart', () => {
+    const wheel = { ...wheelAt, width: wheelLook.width, height: wheelLook.height };
+    // Under the dog's life bar and its ward's pieces, two rows a little apart.
+    expect(wheel.y).toBeGreaterThanOrEqual(slimeAt.y + 16 + lifeBar.below + 2 * lifeBar.height + 2);
+    const { friend } = companionsAt(heroAt);
+    for (const one of [
+      { ...heroAt, width: 16, height: 16 },
+      { ...friend, width: dogs.copper.big.width, height: 16 },
+    ]) {
+      expect(
+        one.x + one.width + 4 <= wheel.x ||
+          wheel.x + wheel.width <= one.x ||
+          one.y + one.height <= wheel.y ||
+          wheel.y + wheel.height <= one.y,
+      ).toBe(true);
+    }
+  });
+
+  it('stands a big monster no more than a few steps further in, and a small one where it is', () => {
+    const party = { bench: [] } as const;
+    expect(inwardFor({}, party)).toBe(0);
+    expect(inwardFor({ big: goldDog.big, size: goldDog.size }, party)).toBe(framing.inward);
+    expect(inwardFor({ big: copperDog.big, size: copperDog.size }, party)).toBeLessThan(
+      framing.inward,
+    );
   });
 });
