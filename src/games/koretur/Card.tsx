@@ -389,7 +389,9 @@ export function SharedCard({
                   }}
                 >
                   <Avatar profile={player} size="small" />
-                  <span aria-hidden="true">{player.name}</span>
+                  <span className="quiz-nearest-name" aria-hidden="true">
+                    {player.name}
+                  </span>
                   {marked && (
                     <span className="quiz-topic-tick" aria-hidden="true">
                       <Icon name="check" />

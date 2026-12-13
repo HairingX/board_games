@@ -294,6 +294,10 @@ describe('Parkort play', () => {
     click('Fortsæt hvor I slap');
 
     expect(screen.getByRole('heading', { name: 'Godt snakket!' })).toBeInTheDocument();
+    // The game's own rings, never an emoji, which looks different on every phone.
+    const mark = document.querySelector('.pk-done-icon');
+    expect(mark?.querySelector('svg.emblem')).not.toBeNull();
+    expect(mark?.textContent).toBe('');
     expect(
       screen.getByText(
         `I har været alle ${String(minder.length)} kort i de valgte kategorier igennem.`,
