@@ -24,7 +24,7 @@ import {
 } from './clearing';
 import { litLamps } from './deep';
 import { sceneries } from './lands';
-import { wards } from './wards';
+import { stickShown, wards } from './wards';
 
 const moment = {
   at: 10,
@@ -253,7 +253,7 @@ describe('the wards', () => {
 
   it('show the purple crystal weakening each as the fight draws it, a piece fewer', () => {
     // The ward as it rises, and as it rises with a piece fewer, as the fight draws each: the
-    // dome whole and then cracked, the wheel a notch on with its stick turned with it, a lantern
+    // dome whole and then cracked, the stick stuck fast and then coming loose, a lantern
     // out and then burning, never two pictures alike side by side.
     expect(wards.shield.lessened.before).toEqual(wards.shield.picture);
     expect(wards.shield.lessened.after.cut.x).toBe(wards.shield.picture.cut.width);
@@ -262,8 +262,13 @@ describe('the wards', () => {
     expect(after.cut.x).toBeGreaterThan(0);
     // Its stick stuck in it, never a bare wheel, which read as a cobweb; the wheel's pool left
     // out, so the wheel is drawn larger.
-    expect(before.stuck).toMatchObject({ sheet: clearingSheets.twigLit, turn: 0 });
-    expect(after.stuck).toMatchObject({ ...stickIn[1], turn: 1 });
+    expect(before.stuck).toMatchObject({ sheet: clearingSheets.twigLit, ...stickIn[0], turn: 0 });
+    // A notch less to turn: the stick coming loose, half out past the wheel's rim, drawn large,
+    // so stuck and loose are told apart at a glance, never a stick turned a notch, which looked
+    // the same.
+    expect(after.stuck).toMatchObject(stickShown.loose);
+    expect(after.stuck?.grow).toBeGreaterThanOrEqual(2);
+    expect(stickShown.loose.x).toBeGreaterThan(after.cut.width - (after.stuck?.width ?? 0) / 2);
     expect(before.cut.height).toBe(wheelLook.height - wheelLook.pool);
     expect(wards.lights.lessened.before.cut).toEqual(lantern.out);
     expect(wards.lights.lessened.after.cut).toEqual(lantern.lit);

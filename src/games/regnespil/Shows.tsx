@@ -249,10 +249,10 @@ function WardShown({ picture, ratio }: { picture: Lessened; ratio: number }) {
           alt=""
           className="rs-shows-stuck"
           style={{
-            left: (stuck.x - stuck.width / 2) * scale,
-            top: (stuck.y - stuck.height / 2) * scale,
-            width: stuck.width * scale,
-            height: stuck.height * scale,
+            left: (stuck.x - (stuck.width * stuck.grow) / 2) * scale,
+            top: (stuck.y - (stuck.height * stuck.grow) / 2) * scale,
+            width: stuck.width * stuck.grow * scale,
+            height: stuck.height * stuck.grow * scale,
             rotate: `${String(stuck.turn * 90)}deg`,
           }}
         />
@@ -263,7 +263,7 @@ function WardShown({ picture, ratio }: { picture: Lessened; ratio: number }) {
 
 /**
  * A ward weakened by the purple crystal: as it rises, and, after an arrow, as it rises with a
- * piece fewer: the dome cracked, the wheel a notch on, a lantern burning.
+ * piece fewer: the dome cracked, the stick coming loose from the wheel, a lantern burning.
  */
 function WardLessened({
   ward,

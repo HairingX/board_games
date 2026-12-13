@@ -597,9 +597,10 @@ function atStep(
                 { sheet: 'angry', at: met },
                 { sheet: 'angry', at: met + motionTokens.meet.again },
               ],
-              // Its cross sign as high over its head as it hops, and a pixel more, so it never
-              // sits on its head as it hops up, where a small one read as a face under a frown.
-              signAt: signOverHop(token, grown ?? 1),
+              // Its cross sign just over its head, hopping with it, so it never floats apart from
+              // it, where one high over it read as a face on the wall or the plant beside it.
+              signAt: signOverHead(token, grown ?? 1),
+              signHops: true,
             }),
       },
     ],
@@ -854,34 +855,30 @@ export const leaderAt = (
 /** The height of a sign over a head, with the pixel between it and the head. */
 const signRoom = tile + 1;
 
-/** How far a met monster's sign stands over where a sign would, clear of its hop. */
+/** How high a met monster hops, and its sign with it, over where it stands. */
 const hopRoom = motionTokens.act.cheer.height + 1;
 
 /**
  * Where a met monster's sign stands, from its token's top left as the stage draws it (`signAt`):
- * centred over it, grown `size` times about its feet, and `hopRoom` higher than a sign would.
+ * centred just over its head, grown `size` times about its feet, rising and falling with it as
+ * it hops (`signHops`), so it is plainly its own, never a face floating over the land.
  */
-function signOverHop(token: Token, size: number): { x: number; y: number } {
+function signOverHead(token: Token, size: number): { x: number; y: number } {
   const width = token.big?.width ?? tile;
   const height = token.big?.height ?? tile;
   return {
     x: Math.round((width - tile) / 2),
-    y: height - height * size - signRoom - hopRoom,
+    y: height - height * size - signRoom,
   };
 }
 
 /**
  * The box round a party meeting a monster (`step`): every hero in their line, their pets, the
  * dog and the monster, however large it is drawn, with the signs over the leader's and the
- * monster's heads and the balloon of the crystal it leaves.
+ * monster's heads; the balloon of the crystal it leaves is gone while its cross sign shows.
  */
 export function meetingBox(step: FoeStep, party: Formation): Box {
-  const boxes: Box[] = [
-    ...meetingSpots(step, party),
-    ...(step.kind === 'fight' && step.crystal === true
-      ? [{ ...crystalMarkAt(step, true), ...crystalBalloon }]
-      : []),
-  ];
+  const boxes = meetingSpots(step, party);
   const left = Math.min(...boxes.map((box) => box.x));
   const right = Math.max(...boxes.map((box) => box.x + box.width));
   const top = Math.min(...boxes.map((box) => box.y));

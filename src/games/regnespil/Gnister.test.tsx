@@ -17,6 +17,7 @@ import { Gnister, onwardRoom } from './Gnister';
 import type { PlayerSettings } from './players';
 import { sounds, sparkMusic, sparkSounds } from './sounds';
 import {
+  fuseAshPicture,
   fusePicture,
   jarArt,
   jarFullPicture,
@@ -181,8 +182,16 @@ describe('Gnister', () => {
     // Our own rope's strands tiled from the rocket's end, the end that does not burn away.
     expect(rule('.rs-fuse-cord')).toContain('background-position: right;');
     expect(rule('.rs-fuse-cord')).toContain('background-repeat: repeat-x;');
-    // The ash a whole line, never dashed, which read as a dotted path along the floor.
-    expect(css).toMatch(/\.rs-fuse::before \{[^}]*background: var\(--pixel-fuse-ash\);/);
+    // The ash a whole line, never dashed, which read as a dotted path along the floor, nor a
+    // thin dark line, which read as a crack: our own charred twist, a pixel inside the cord.
+    expect(rule('.rs-fuse::before')).toContain('inset: calc(var(--px) * 1) 0;');
+    expect(rule('.rs-fuse::before')).toContain(
+      'background: var(--pixel-fuse-ash) var(--ash) repeat-x left / calc(var(--px) * 4) 100%;',
+    );
+    // The flame burns through the fire's full frames, never its first, a tall pale bar.
+    expect(css).toMatch(
+      /@keyframes rs-fuse-flicker \{\s*from \{\s*background-position-x: calc\(var\(--px\) \* -32\);/,
+    );
   });
 
   it('strikes the flint, and the first sum burns the fuse only once it catches', async () => {
@@ -201,6 +210,7 @@ describe('Gnister', () => {
     expect(screen.getByRole('button', { name: '24' })).toBeInTheDocument();
     expect(document.querySelector('.rs-fuse-cord')).toHaveAttribute('data-burning', 'true');
     expect(document.querySelector('.rs-fuse-cord')?.getAttribute('style')).toContain(fusePicture);
+    expect(document.querySelector('.rs-fuse')?.getAttribute('style')).toContain(fuseAshPicture);
   });
 
   it('lights it with the tinderbox once it is found', async () => {
@@ -305,6 +315,14 @@ describe('Gnister', () => {
     // the way on shows the next runner's face, so it is plain whose turn comes.
     const count = document.querySelector('.rs-spark-count');
     expect(count?.querySelectorAll('.rs-spark-caught .rs-spark-star')).toHaveLength(1);
+    // Their number pops in after the last star, never before, so the two always agree.
+    expect(count?.querySelector('.rs-spark-sum')).toHaveTextContent('1');
+    expect(
+      count?.querySelector<HTMLElement>('.rs-spark-sum')?.style.getPropertyValue('--count'),
+    ).toBe('1');
+    expect(readFileSync('src/games/regnespil/regnespil.css', 'utf8')).toMatch(
+      /\.rs-spark-sum \{\s*animation: rs-spark-pop var\(--duration-spark-pop\) var\(--ease-spring\)\s*calc\(var\(--count\) \* var\(--duration-spark-apart\)\) backwards;/,
+    );
     expect(count?.querySelector('img')).toHaveAttribute('src', heroFaces.Knight);
     expect(screen.getByRole('button', { name: 'Videre' }).querySelector('img')).toHaveAttribute(
       'src',
@@ -565,7 +583,9 @@ describe('Gnister', () => {
       /task-choice\[data-state='far'\] \{\s*text-shadow: none;\s*transition: none;/,
     );
     // The whole way from where the fuse was lit to the rocket is seen, the burnt part as ash.
-    expect(css).toMatch(/\.rs-fuse::before \{[^}]*inset: auto 0 [^}]*var\(--pixel-fuse-ash\)/);
+    expect(css).toMatch(
+      /\.rs-fuse::before \{[^}]*inset: [^}]*var\(--pixel-fuse-ash\) var\(--ash\)/,
+    );
     expect(css).not.toMatch(/rs-spark-rocket/);
   });
 

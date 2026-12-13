@@ -498,8 +498,9 @@ describe('Chest', () => {
       </>,
     );
     // The silver dog standing, three times its size, as a hooded face read; then its mill wheel
-    // with the stick in its spokes, large, an arrow, and the wheel a notch on, its stick turned
-    // with it: never a small bare wheel, which read as a cobweb, nor a count.
+    // with the stick in its spokes, large, an arrow, and the wheel a notch on, its stick coming
+    // loose, tilted out past its rim: never a small bare wheel, which read as a cobweb, nor a
+    // count, nor a stick only turned a notch, which looked the same.
     const wheel = screen.getByTestId('wheel');
     expect(wheel.querySelector('.rs-shows-figure')?.getAttribute('style')).toContain(
       clearingSheets.silverDog,
@@ -515,7 +516,9 @@ describe('Chest', () => {
       clearingSheets.twigLit,
       clearingSheets.twigLit,
     ]);
-    expect(sticks.map((stick) => stick.style.rotate)).toEqual(['0deg', '90deg']);
+    expect(sticks.map((stick) => stick.style.rotate)).toEqual(['0deg', '-45deg']);
+    // Twice the wheel's own stick, so stuck and loose are seen at a glance.
+    expect(sticks[0]).toHaveStyle({ width: '48px', height: '36px' });
     expect(
       wheel.querySelector('.rs-shows-ward + [data-icon="to"] + .rs-shows-ward'),
     ).not.toBeNull();
@@ -699,13 +702,24 @@ describe('Chest', () => {
     expect(container.querySelector('.rs-choose-hand')).toBeNull();
   });
 
-  it("points the hand at each row's picture in turn, at its middle, never between two rows", () => {
+  it("points the hand up at each row's picture in turn, from its foot, never between two rows", () => {
     const css = readFileSync('src/games/regnespil/regnespil.css', 'utf8');
-    // At the middle of its own row's picture, never at its right over the words; never sweeping
-    // over all the rows, which stood between two rows and over a picture on its way.
+    // Its fingertip at the foot of its own row's picture, under its middle, so it never covers
+    // the picture it points at, as on its middle it did; never sweeping over all the rows,
+    // which stood between two rows and over a picture on its way.
     const hand = /\.rs-choose-hand \{[^}]*\}/.exec(css)?.[0] ?? '';
-    expect(hand).toContain('var(--picture-side) / 2');
-    expect(hand).toContain('var(--pixel-story) / 2');
+    expect(hand).toContain('left: calc(3px + var(--space-3) + var(--picture-side) / 2');
+    expect(hand.replace(/\s+/g, ' ')).toContain(
+      'max(var(--picture-side), var(--pixel-story)) / 2 + var(--picture-side) / 2',
+    );
+    // The tick on the one picked inside its ring, never across its border.
+    const tick = /\.rs-choice-tick \{[^}]*\}/.exec(css)?.[0] ?? '';
+    expect(tick).toContain('top: var(--space-1);');
+    expect(tick).not.toContain('* -1');
+    // A row's words and story come only once the pictures have landed, so none flies over a word.
+    expect(css).toContain(
+      ".rs-choose[data-rising='true'] :is(.rs-choice-words, .rs-choice-shows) {\n    animation: rs-fade calc(var(--chest-fly) * 0.3) ease var(--chest-fly) backwards;",
+    );
     expect(css).not.toContain('rs-hand-rows');
     // Each row's hand shown in its turn, moving at once from one to the next, for each number of
     // rows the chooser offers.
