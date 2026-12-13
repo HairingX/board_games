@@ -12,7 +12,7 @@ import {
 } from '../../lib/scene/scene';
 import { motionTokens } from '../../ui/motion';
 import type { Chapter } from './chapters';
-import { clearingSheets } from './clearing';
+import { clearingSheets, shadowLook } from './clearing';
 import { dogs } from './companions';
 import { rocks, slab } from './deep';
 import { filmSheets } from './film';
@@ -31,6 +31,8 @@ import { lands } from './lands';
 import { boarFrames, frogFrames, type Foe } from './monsters';
 import { petFigure, petWidth, type Pet } from './pets';
 import logs from './logs.png';
+import crystalRock from './drawn/crystal-rock.png';
+import crystalMark from './drawn/crystal-mark.png';
 import { mapRows, natureCuts } from './tiles';
 
 /*
@@ -57,14 +59,15 @@ const cut = (x: number, y: number, width: number, height: number): Cut => ({ x, 
 const at = (sheet: string, part: Cut, x: number, y: number): Thing => ({ sheet, cut: part, x, y });
 
 /**
- * The rock of blue crystals a monster leaves, from the nature tiles: large where it is cracked
- * open, and small in the balloon marking the monster on the map, the same rock, so it reads as
- * what the monster leaves and never as a plant; blue, as no gem is, so neither says which
- * crystal it will be, and only these, so the maps' crystals about the roads are orange and pink.
+ * The crystal rock a monster leaves, our own, as the pack's read as a heap of earth or a biscuit:
+ * blue crystals, each a pillar with a pointed tip, growing out of a grey stone; large where it
+ * is cracked open, and small in the balloon marking the monster on the map, the same rock, so
+ * it reads as what the monster has. Blue, as no gem is, so neither says which crystal it will
+ * be, and only these, so the maps' crystals about the roads are orange and pink.
  */
-export const crystalCuts = {
-  mark: cut(64, 240, 16, 16),
-  rock: natureCuts.blueCrystalRock,
+export const crystalArt = {
+  rock: { picture: crystalRock, size: 32 },
+  mark: { picture: crystalMark, size: 16 },
 } as const;
 
 /**
@@ -411,6 +414,7 @@ function atStep(
         ...place,
         facing: 'down',
         doing: 'bouncing',
+        shadow: mapShadow,
         ...token,
         ...(next ? { acts: [{ kind: 'cheer', at: 0, repeat: beckoning }] } : {}),
         // Met, it hops up cross at the heroes come to fight it, and again, growling.
@@ -434,41 +438,115 @@ function atStep(
 
 /**
  * The heroes and a monster meeting where they walked to, from the moment `at`: the camera closes
- * in on them, the monster hops up cross and the heroes, a moment later, turn to it and brace
- * with a "!" and a hop; then it hops up again, and they brace again, before its fight begins.
+ * in on them, the monster hops up cross and the heroes, a moment later, turn to it and brace,
+ * the leader with a "!" for the whole party, and the others with a hop; then it hops up again,
+ * and they brace again, before its fight begins. What of the map is in sight (`sight`), as it
+ * is scrolled, keeps every one of them in view.
  */
 export interface Meeting {
   at: number;
+  sight?: Sight;
 }
+
+/**
+ * The part of the map in sight in its scroller, in the map's pixels from its top, and how many
+ * of the phone's own pixels one of the map's is drawn at.
+ */
+export interface Sight {
+  top: number;
+  height: number;
+  pixel: number;
+}
+
+/**
+ * A shadow under each one on the map, the fight's own but darker, so a hero, a pet or a small
+ * monster stands out on every land's ground, the deep halls' dark floor too.
+ */
+export const mapShadow = { ...shadowLook, opacity: 0.5 } as const;
 
 /** How long after the monster hops up the heroes brace, in seconds. */
 export const bracing = 0.3;
 
+/** A box on the map, in its pixels. */
+export interface Box {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
+/** How much room the camera leaves round the party at a meeting, in the map's pixels. */
+const meetingMargin = 6;
+
 /**
- * The camera at a meeting: from the whole map, closing in on the point between the leading hero
- * and the monster, enlarged about it, so it stays where it was on the page, in the middle of
- * the map as it is scrolled to the heroes.
+ * The camera at a meeting: from the whole map, closing in on the box round the heroes, their
+ * pets and dog and the monster, with the signs over their heads (`party`), at most as close as
+ * a meeting comes and never so close that any of them is cut off, at an enlargement that draws
+ * the map's pixels at whole pixels of the phone; the box in the middle of the part of the map
+ * in sight (`sight`), and never past the map's edges.
  */
-export function meetingCamera(step: Step, at: number, columns: number): Camera {
+export function meetingCamera(party: Box, at: number, columns: number, sight?: Sight): Camera {
   const width = columns * 16;
   const height = mapRows * 16;
-  const lead = heroesAt(step);
-  const point = { x: (lead.x + step.x) / 2 + 8, y: (lead.y + step.y) / 2 + 8 };
-  const { zoom, closing } = motionTokens.meet;
+  const seen = sight ?? { top: 0, height, pixel: 1 };
+  const room = {
+    width: width / (party.width + 2 * meetingMargin),
+    height: seen.height / (party.height + 2 * meetingMargin),
+  };
+  const { zoom: closest, closing } = motionTokens.meet;
+  const fits = Math.min(closest, room.width, room.height);
+  // At whole pixels of the phone once at rest, as every pixel picture is.
+  const zoom = Math.max(1, Math.floor(fits * seen.pixel) / seen.pixel);
+  const middle = { x: party.x + party.width / 2, y: party.y + party.height / 2 };
+  const looking = seen.top + seen.height / 2;
+  const within = (value: number, least: number, most: number) =>
+    Math.min(Math.max(value, least), Math.max(least, most));
   return {
     start: { x: width / 2, y: height / 2, zoom: 1 },
     moves: [
       {
         at,
         to: {
-          x: point.x * (1 - 1 / zoom) + width / (2 * zoom),
-          y: point.y * (1 - 1 / zoom) + height / (2 * zoom),
+          x: within(middle.x, width / (2 * zoom), width - width / (2 * zoom)),
+          // The point drawn in the middle of the canvas, so the party lands in the middle of
+          // what is in sight, with none of the map past its top or bottom brought into it.
+          y: within(
+            middle.y - (looking - height / 2) / zoom,
+            (height / 2 - seen.top) / zoom,
+            height - (seen.top + seen.height - height / 2) / zoom,
+          ),
           zoom,
         },
         seconds: closing,
       },
     ],
   };
+}
+
+/**
+ * The box round a party at a step met (`step`): every hero in their file, their pets, the dog
+ * at the leader's side and the monster, however large it is drawn, with the signs over the
+ * leader's and the monster's heads.
+ */
+export function partyBox(step: Step, file: ReturnType<typeof partyFile>): Box {
+  const lead = heroesAt(step);
+  const dog = friendAt(step);
+  const top = markOver(step);
+  const size =
+    isPeaceful(step) || step.kind === 'unknown'
+      ? 1
+      : (tokens[step.foe][isTough(step) ? 'tough' : 'calm'].size ?? 1);
+  const sign = 16;
+  const spots = [
+    ...file.heroes.map((spot) => ({ x: lead.x + spot.x, y: lead.y + spot.y })),
+    ...file.pets.map((spot) => ({ x: lead.x + spot.x, y: lead.y + spot.y })),
+    dog,
+  ];
+  const left = Math.min(...spots.map((spot) => spot.x), top.x - 8 * size);
+  const right = Math.max(...spots.map((spot) => spot.x + 16), top.x + 8 * size, dog.x + 24);
+  const over = Math.min(lead.y - sign, top.y - sign);
+  const under = Math.max(...spots.map((spot) => spot.y + 16), step.y + 16);
+  return { x: left, y: over, width: right - left, height: under - over };
 }
 
 /**
@@ -521,7 +599,9 @@ export function mapScene(
   return {
     columns: 10,
     rows: mapRows,
-    ...(meeting ? { camera: meetingCamera(there, meeting.at, 10) } : {}),
+    ...(meeting
+      ? { camera: meetingCamera(partyBox(there, file), meeting.at, 10, meeting.sight) }
+      : {}),
     groundSheet: land.groundSheet ?? 'floor',
     ground: land.ground,
     things: [
@@ -545,6 +625,7 @@ export function mapScene(
         facing: 'right',
         doing: 'standing',
         big: dogs.copper.big,
+        shadow: mapShadow,
         acts: from(friendAt),
       },
       // Each player's pet along, right behind their hero.
@@ -553,7 +634,7 @@ export function mapScene(
           const lead = heroesAt(step);
           return { x: lead.x + spot.x, y: lead.y + spot.y };
         };
-        return petFigure(spot.pet, place(there), 'right', from(place));
+        return { ...petFigure(spot.pet, place(there), 'right', from(place)), shadow: mapShadow };
       }),
       ...heroes.map((hero, index): Figure => {
         const offset = file.heroes[index] as { x: number; y: number };
@@ -566,11 +647,15 @@ export function mapScene(
         return {
           sheet: hero,
           ...place(there),
+          shadow: mapShadow,
           // Meeting a monster, they turn to it.
           facing: brace === undefined ? 'up' : 'right',
           doing: 'standing',
           acts: [...from(place), ...braces.map((at) => ({ kind: 'cheer' as const, at }))],
-          ...(brace === undefined ? {} : { signs: braces.map((at) => ({ sheet: 'alert', at })) }),
+          // One "!" for the whole party, over the leader, so it never stacks up over each.
+          ...(brace === undefined || index > 0
+            ? {}
+            : { signs: braces.map((at) => ({ sheet: 'alert', at })) }),
         };
       }),
     ],

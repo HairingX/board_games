@@ -138,6 +138,27 @@ describe('the spark tunnel', () => {
     expect(lighterPictures.tinderbox).not.toBe(tunnelSheets.flame);
   });
 
+  it('lets the rocket stand fizzing a moment where the flame reached it, before it goes up', () => {
+    const { launch, fizz } = motionTokens.sparks;
+    const flight = launched(10, 0.9);
+    // It stands on its stick, as it did, until it goes up.
+    expect(flight.effects.find((effect) => effect.sheet === 'rocket')).toMatchObject({
+      at: 10,
+      lasts: 0.9,
+      x: rocketAt.x,
+      y: rocketAt.y,
+    });
+    expect(flight.effects.filter((effect) => effect.sheet === 'rocket')[1]).toMatchObject({
+      at: 10.9,
+      lasts: launch,
+    });
+    // Sparks fly from its foot all the while, one after another.
+    const fizzing = flight.effects.filter((effect) => effect.sheet === 'spark' && effect.at < 10.9);
+    expect(fizzing.map((effect) => effect.at)).toEqual([10, 10 + fizz, 10 + 2 * fizz]);
+    for (const effect of fizzing) expect(effect.x).toBe(fuse.to - 5);
+    expect(flight.hero.acts).toEqual([{ kind: 'cheer', at: 10.9 + launch, repeat: 1.2 }]);
+  });
+
   it('sends the rocket up from its stick to the top of the tunnel, sparks behind it, and bursts it', () => {
     const { launch } = motionTokens.sparks;
     const flight = launched(10);
@@ -162,12 +183,16 @@ describe('the spark tunnel', () => {
       if (index > 0) expect(spark.y).toBeLessThan((trail[index - 1] as typeof spark).y);
     }
     const burstAt = { x: 126, y: 36 };
-    // It bursts there at once in a ring and a sparkle, large, and fireworks follow, over again.
+    // It bursts there at once, large, and fireworks follow, over again: our own, rays spreading
+    // from a bright core, never the pack's ring with a bar, which reads as a target.
     const bursts = flight.effects.filter((effect) => effect.at >= 10 + launch);
     expect(bursts.filter((effect) => effect.at === 10 + launch)).toMatchObject([
-      { sheet: 'ring', size: 2, x: burstAt.x - 16, y: burstAt.y },
-      { sheet: 'sparkle', size: 2, x: burstAt.x - 15, y: burstAt.y },
+      { sheet: 'burstGold', size: 2, frames: 8, x: burstAt.x - 16, y: burstAt.y },
     ]);
+    expect(bursts.map((effect) => effect.sheet)).not.toContain('ring');
+    expect(new Set(bursts.map((effect) => effect.sheet))).toEqual(
+      new Set(['burstGold', 'burstPink', 'burstBlue']),
+    );
     expect(bursts.filter((effect) => effect.repeat !== undefined)).toHaveLength(4);
     // Each drawn twice its size about its foot, wholly on the stage.
     const { width, height } = { width: 160, height: 144 };
@@ -182,10 +207,10 @@ describe('the spark tunnel', () => {
 
   it("lays the jar's sparks as a heap from its floor, and the jars filled before beside it", () => {
     // Eight on the bottom row, seven in the gaps over them, and so on up.
-    expect(jarSparkAt(0)).toEqual({ x: 4, y: 52 });
-    expect(jarSparkAt(7)).toEqual({ x: 39, y: 52 });
-    expect(jarSparkAt(8)).toEqual({ x: 7, y: 47 });
-    expect(jarSparkAt(15)).toEqual({ x: 4, y: 42 });
+    expect(jarSparkAt(0)).toEqual({ x: 4, y: 40 });
+    expect(jarSparkAt(7)).toEqual({ x: 39, y: 40 });
+    expect(jarSparkAt(8)).toEqual({ x: 7, y: 35 });
+    expect(jarSparkAt(15)).toEqual({ x: 4, y: 30 });
     // Every spark of a full jar inside its glass.
     for (let index = 0; index < jarHolds; index += 1) {
       const spot = jarSparkAt(index);
@@ -196,6 +221,10 @@ describe('the spark tunnel', () => {
     // The jar drawn twice its size, in front, wholly on the stage and clear of the hero.
     const foot = jarArt.y + jarArt.height * jarArt.size;
     expect(jarArt.size).toBe(2);
+    // As low as a full jar fills, its top sparks just under its shoulder, and its lid well
+    // under "Sammen" at the tunnel's top.
+    expect(jarSparkAt(jarHolds - 1).y).toBeLessThanOrEqual(12);
+    expect(jarArt.y).toBeGreaterThanOrEqual(40);
     expect(jarArt.x).toBeGreaterThanOrEqual(0);
     expect(foot).toBeLessThanOrEqual(144);
     expect(jarArt.x + jarArt.width * jarArt.size).toBeLessThanOrEqual(heroAtSpark(sparksAlong - 1));

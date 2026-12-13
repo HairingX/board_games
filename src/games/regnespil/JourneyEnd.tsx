@@ -145,8 +145,8 @@ export function JourneyEnd({
         aside={aside}
         open={bookOpen}
         onOpen={setBookOpen}
-        // Once the treasure is taken, the chooser gives way a moment later.
-        disabled={taken}
+        // Once the treasure is taken, the chooser gives way a moment later; then it opens again.
+        disabled={taken && choosing !== undefined}
       />
     </header>
   );

@@ -3,13 +3,19 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fakeSoundBrowser } from '../../../tests/audio';
 import { SoundEngine } from '../../lib/sound/engine';
 import { startJourney, stepAt, type Journey } from './journey';
-import { bracing, heroesAt, markOver, walkSeconds } from './map';
+import { bracing, heroesAt, mapScene, markOver, walkSeconds } from './map';
 import { monsters } from './monsters';
 import { voices } from '../../lib/sound/voices';
 import { motionTokens } from '../../ui/motion';
 import { heroFaces } from './heroes';
 import { sounds } from './sounds';
 import { JourneyMap } from './JourneyMap';
+
+// The map's scene as it is, watched, to see what of the map the camera is told is in sight.
+vi.mock('./map', async (importOriginal) => {
+  const real = await importOriginal<typeof import('./map')>();
+  return { ...real, mapScene: vi.fn(real.mapScene) };
+});
 
 beforeEach(() => {
   vi.useFakeTimers();
@@ -19,6 +25,7 @@ beforeEach(() => {
 afterEach(() => {
   vi.useRealTimers();
   vi.restoreAllMocks();
+  vi.unstubAllGlobals();
 });
 
 function open(journey: Journey, hand = false) {
@@ -98,6 +105,30 @@ describe('JourneyMap', () => {
     expect(screen.queryByRole('button', { name: /skilt/ })).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Tilbage' }));
     expect(onBack).toHaveBeenCalledOnce();
+  });
+
+  it('tells the camera at a meeting what of the map is in sight as it is scrolled', async () => {
+    // A phone of two pixels to the CSS px, the map scrolled 300 of its pixels down, 400 in sight.
+    vi.stubGlobal('devicePixelRatio', 2);
+    vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(400);
+    vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (
+      this: Element,
+    ) {
+      return new DOMRect(0, this.classList.contains('rs-map-stage') ? -240 : 60, 160, 400);
+    });
+    open(atFork);
+    fireEvent.click(screen.getByRole('button', { name: toDetour }));
+    const walk = walkSeconds(heroesAt(stepAt(atFork, 'bål')), heroesAt(stepAt(atFork, 'krat')));
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(walk * 1000);
+    });
+    // In the map's pixels, each drawn at `--px` CSS px.
+    const px = parseFloat(
+      document.querySelector<HTMLElement>('.rs-map-view')?.style.getPropertyValue('--px') ?? '',
+    );
+    expect(vi.mocked(mapScene).mock.lastCall?.[5]).toMatchObject({
+      sight: { top: 300 / px, height: 400 / px, pixel: px * 2 },
+    });
   });
 
   it('walks the heroes to the step tapped, meets the monster there a moment, and only then goes on', async () => {

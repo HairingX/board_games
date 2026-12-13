@@ -132,7 +132,12 @@ async function light(): Promise<void> {
   await pass(motionTokens.sparks.light);
 }
 
-const { right, wrong, result } = motionTokens.sparks;
+const { right, wrong, result, race, wait } = motionTokens.sparks;
+/** From the fuse burnt out to the sparks counted: the rocket fizzing, then flying and bursting. */
+async function counted(): Promise<void> {
+  await pass(wait);
+  await pass(result);
+}
 
 describe('Gnister', () => {
   it('waits by the fuse, with the player’s own best, quietly, until it is lit', async () => {
@@ -214,7 +219,7 @@ describe('Gnister', () => {
     // The dog cheers with the hero as the rocket goes up.
     effect.mockClear();
     await pass(fuseSeconds);
-    expect(played()[0]).toEqual([sparkSounds.launch.url, 0]);
+    expect(played()[0]).toEqual([sparkSounds.launch.url, wait]);
   });
 
   it('sends the rocket up when the fuse is out, keeping the record at once, then counts', async () => {
@@ -227,17 +232,22 @@ describe('Gnister', () => {
     // A sum left waiting burns the fuse to the rocket.
     await pass(fuseSeconds);
     const { launch } = motionTokens.sparks;
+    // The flame at the rocket, it stands fizzing a moment, and only then goes up.
     expect(played()).toEqual([
-      [sparkSounds.launch.url, 0],
-      [sparkSounds.pop.url, launch],
-      [sparkSounds.pop.url, launch + 0.4],
-      [sparkSounds.pop.url, launch + 0.8],
+      [sparkSounds.launch.url, wait],
+      [sparkSounds.pop.url, wait + launch],
+      [sparkSounds.pop.url, wait + launch + 0.4],
+      [sparkSounds.pop.url, wait + launch + 0.8],
     ]);
     expect(await saved(recordOf(far))).toEqual({ best: { 7: 1 }, total: 1 });
     expect(await saved(jarOf)).toBe(101);
     // The sum fades and can no longer be answered.
     expect(document.querySelector('.rs-spark-sum')).toHaveAttribute('data-faded', 'true');
-    // Burnt to the rocket, nothing of the fuse is left on the floor, not even its outline.
+    // The fuse burnt to the rocket, its flame there, until the rocket goes up.
+    expect(document.querySelector('.rs-fuse-cord')).toHaveAttribute('data-racing', 'false');
+    expect(document.querySelector('.rs-fuse-flame')).toBeInTheDocument();
+    await pass(wait);
+    // Gone up, nothing of the fuse is left on the floor, not even its outline.
     expect(document.querySelector('.rs-fuse')).not.toBeInTheDocument();
     effect.mockClear();
     await pass(result);
@@ -256,7 +266,7 @@ describe('Gnister', () => {
     click('2');
     await pass(right);
     await pass(fuseSeconds);
-    await pass(result);
+    await counted();
     expect(screen.getByText('Ny rekord!')).toBeInTheDocument();
     click('Videre');
     // The end: everyone in seat order, and the jar the players fill together.
@@ -286,7 +296,7 @@ describe('Gnister', () => {
     await light();
     await pass(fuseSeconds);
     effect.mockClear();
-    await pass(result);
+    await counted();
     expect(screen.getByText('Din bedste: 12')).toBeInTheDocument();
     expect(screen.queryByText('Ny rekord!')).not.toBeInTheDocument();
     expect(played()).toEqual([]);
@@ -304,7 +314,7 @@ describe('Gnister', () => {
     click('Løb igen');
     await light();
     await pass(fuseSeconds);
-    await pass(result);
+    await counted();
     expect(screen.queryByText(/Din bedste/)).toBeInTheDocument();
   });
 
@@ -312,7 +322,7 @@ describe('Gnister', () => {
     await open();
     await light();
     await pass(fuseSeconds);
-    await pass(result);
+    await counted();
     expect(screen.getByText('0 gnister')).toBeInTheDocument();
     expect(screen.queryByText(/Din bedste|Ny rekord/)).not.toBeInTheDocument();
   });
@@ -327,18 +337,48 @@ describe('Gnister', () => {
     // One second left, and the fuse burns out with the next sum.
     expect(screen.queryByText('Sikke et løb!')).not.toBeInTheDocument();
     await pass(1);
+    await counted();
+    expect(screen.getByText('Sikke et løb!')).toBeInTheDocument();
+  });
+
+  it('sends the rocket up after the answer that burnt the last of the fuse, never while it shows', async () => {
+    const { played, effect } = await open();
+    await light();
+    await pass(fuseSeconds - 2);
+    effect.mockClear();
+    click('36');
+    // While the answer shows how it went, the fuse is held where it was and the rocket stands.
+    const cord = () => document.querySelector<HTMLElement>('.rs-fuse-cord');
+    expect(screen.getByRole('button', { name: '36' })).toHaveAttribute('data-state', 'far');
+    expect(Number(cord()?.style.getPropertyValue('--left'))).toBeCloseTo(2 / 60);
+    expect(cord()).toHaveAttribute('data-racing', 'false');
+    expect(played().map(([url]) => url)).not.toContain(sparkSounds.launch.url);
+    await pass(wrong);
+    // Then no answer is coloured any more, and the flame races along the rest to the rocket,
+    // which fizzes a moment and goes up.
+    expect(screen.getByRole('button', { name: '36' })).not.toHaveAttribute('data-state');
+    expect(document.querySelector('.rs-spark-sum')).toHaveAttribute('data-faded', 'true');
+    expect(cord()).toHaveAttribute('data-racing', 'true');
+    expect(Number(cord()?.style.getPropertyValue('--from'))).toBeCloseTo(2 / 60);
+    expect(cord()?.style.getPropertyValue('--left')).toBe('0');
+    expect(played()).toContainEqual([sparkSounds.launch.url, race + wait]);
+    await pass(race + wait);
+    expect(document.querySelector('.rs-fuse')).not.toBeInTheDocument();
     await pass(result);
     expect(screen.getByText('Sikke et løb!')).toBeInTheDocument();
   });
 
-  it('sends the rocket up after the answer that burnt the last of the fuse', async () => {
+  it('races the flame along the stretch a wrong answer burns, as it shows', async () => {
     await open();
     await light();
-    await pass(fuseSeconds - 2);
+    await pass(30);
     click('36');
-    await pass(wrong);
-    await pass(result);
-    expect(screen.getByText('Sikke et løb!')).toBeInTheDocument();
+    const cord = document.querySelector<HTMLElement>('.rs-fuse-cord');
+    expect(cord).toHaveAttribute('data-racing', 'true');
+    expect(Number(cord?.style.getPropertyValue('--from'))).toBeCloseTo(30 / 60);
+    expect(Number(cord?.style.getPropertyValue('--left'))).toBeCloseTo(24 / 60);
+    const css = readFileSync('src/games/regnespil/regnespil.css', 'utf8');
+    expect(css).toMatch(/\[data-racing='true'\] \{\s*animation: rs-fuse-race var\(--race\)/);
   });
 
   it('counts nothing for an answer tapped once the fuse is out', async () => {
@@ -348,8 +388,8 @@ describe('Gnister', () => {
     // The clock has passed the fuse's end before its timer has run.
     vi.setSystemTime(Date.now() + (fuseSeconds + 1) * 1000);
     click('24');
-    expect(played()[0]).toEqual([sparkSounds.launch.url, 0]);
-    await pass(result);
+    expect(played()[0]).toEqual([sparkSounds.launch.url, wait]);
+    await counted();
     expect(screen.getByText('0 gnister')).toBeInTheDocument();
   });
 
@@ -370,7 +410,7 @@ describe('Gnister', () => {
     sight('visible');
     expect(document.querySelector('.rs-fuse-cord')).toHaveAttribute('data-burning', 'true');
     await pass(fuseSeconds);
-    await pass(result);
+    await counted();
     expect(screen.getByText('1 gnist')).toBeInTheDocument();
   });
 
@@ -392,8 +432,8 @@ describe('Gnister', () => {
       click(sum % 2 === 0 ? '3' : '2');
       await pass(sum % 2 === 0 ? wrong : right);
     }
-    expect(played()).toContainEqual([sparkSounds.launch.url, 0]);
-    await pass(result);
+    expect(played()).toContainEqual([sparkSounds.launch.url, wait]);
+    await counted();
     expect(screen.getByText(`${String(untimedSums / 2)} gnister`)).toBeInTheDocument();
   });
 
@@ -441,7 +481,7 @@ describe('Gnister', () => {
       await pass(fuseSeconds - 10 - 1);
       expect(screen.queryByText('Sikke et løb!')).not.toBeInTheDocument();
       await pass(1);
-      await pass(result);
+      await counted();
       expect(screen.getByText('Sikke et løb!')).toBeInTheDocument();
     });
 
@@ -470,7 +510,7 @@ describe('Gnister', () => {
         click('2');
         await pass(right);
       }
-      await pass(result);
+      await counted();
       click('Videre');
       click('Sådan spiller I');
       expect(now()).toContain('Alle har løbet. Gnisterne er i krukken.');

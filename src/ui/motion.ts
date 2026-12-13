@@ -156,8 +156,11 @@ export const motionTokens = {
   /**
    * Regnespil's spark tunnel, Gnister, in seconds: the flint struck before the fuse burns; a
    * dash to the next spark; the pause after a right and a wrong answer, which the fuse does not
-   * burn, long enough to read the right answer; the rocket's rise, and its fireworks; how
-   * long after the fuse is out the run's sparks are counted; and, at the end, how far apart the
+   * burn, long enough to read the right answer; how long the flame races along the stretch of
+   * fuse a wrong answer burns, and at the end along what is left of it to the rocket, once the
+   * last answer is no longer shown; how long the rocket then stands fizzing before it goes up,
+   * and how often sparks fly from its foot meanwhile; the rocket's rise, and its fireworks; how
+   * long after it goes up the run's sparks are counted; and, at the end, how far apart the
    * game's sparks fly into the jar, one after another, all of them `within` seconds.
    */
   sparks: {
@@ -165,6 +168,9 @@ export const motionTokens = {
     dash: 0.25,
     right: 0.7,
     wrong: 1.8,
+    race: 0.9,
+    wait: 0.9,
+    fizz: 0.3,
     launch: 1.4,
     fireworks: 3.6,
     result: 2,

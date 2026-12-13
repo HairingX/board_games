@@ -151,6 +151,7 @@ describe('the adventure’s colours', () => {
     ['--pixel-ink', '--pixel-good'],
     ['--pixel-ink', '--pixel-close'],
     ['--pixel-ink', '--pixel-bad'],
+    ['--pixel-quiet', '--pixel-dear'],
     ['--pixel-text', '--pixel-panel-spark'],
     ['--pixel-text', '--pixel-spark'],
     ['--pixel-gold', '--pixel-panel-spark'],

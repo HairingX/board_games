@@ -62,6 +62,23 @@ describe('the rule book', () => {
     expect(within(book).queryByRole('button', { name: 'Tekst i spillet' })).toBeNull();
   });
 
+  it('fades the page’s foot with an arrow while more cards lie below, never a card cut to a strip', () => {
+    let top = 0;
+    vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockImplementation(() => 300);
+    vi.spyOn(HTMLElement.prototype, 'scrollHeight', 'get').mockImplementation(() => 500);
+    vi.spyOn(HTMLElement.prototype, 'scrollTop', 'get').mockImplementation(() => top);
+    render(<Bar book={{ reach: everywhere }} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Sådan spiller I' }));
+    const page = screen.getByRole('tabpanel');
+    expect(page).toHaveAttribute('data-more', 'true');
+    expect(page.parentElement?.querySelector('.rs-more')).toBeInTheDocument();
+    top = 200;
+    fireEvent.scroll(page);
+    expect(page).toHaveAttribute('data-more', 'false');
+    expect(document.querySelector('.rs-book .rs-more')).toBeNull();
+    vi.restoreAllMocks();
+  });
+
   it('shows every section’s cards on its tab, "Lige nu" on the screen’s own alone', () => {
     render(<Bar book={{ reach: everywhere }} />);
     fireEvent.click(screen.getByRole('button', { name: 'Sådan spiller I' }));

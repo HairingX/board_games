@@ -1,7 +1,11 @@
 import { readFileSync } from 'node:fs';
 import { inflateSync } from 'node:zlib';
 import { describe, expect, it } from 'vitest';
+import { crystalPicture, crystals, type Crystal } from './crystals';
+import { crystalArt } from './map';
 import { counterArt, counterRoom } from './shop';
+import { jarArt } from './tunnel';
+import { treasurePictures } from './treasures';
 import { weapons } from './weapons';
 
 /** The pixels of one of our own 8-bit RGBA pictures, row after row, four bytes each. */
@@ -72,11 +76,11 @@ describe('the weapons on the shop’s counter', () => {
   it('lie as large as fits their square, so even the thinnest fills it, the files as said', () => {
     for (const weapon of weapons) {
       const art = counterArt[weapon];
-      const file = art.picture.startsWith('/src/')
-        ? art.picture.slice(1)
-        : `assets/ninja-adventure/Items/Weapons/Bow/Sprite.png`;
-      const { width, height } = pixelsOf(file);
+      // Every one our own, on the diagonal: none lying flat, as the pack's bow read as a bowl.
+      expect(art.picture).toMatch(/^\/src\/games\/regnespil\/drawn\/counter-/);
+      const { width, height } = pixelsOf(art.picture.slice(1));
       expect([width, height]).toEqual([art.width, art.height]);
+      expect(height).toBeGreaterThanOrEqual(width * 0.8);
       const longer = Math.max(width, height) * art.scale;
       expect(longer).toBeLessThanOrEqual(counterRoom);
       // As large as a whole scale allows: one more would not fit.
@@ -101,5 +105,57 @@ describe('the tinderbox still to come', () => {
     expect(data[at]).toBeLessThan(120);
     expect(data[at] ?? 0).toBeGreaterThan(2 * (data[at + 2] ?? 0));
     expect(height).toBe(16);
+  });
+});
+
+describe('the crystals and the crystal rock', () => {
+  it('are our own cut gems, each plainly its colour, never the pack’s round stones', () => {
+    const hues: Record<Crystal, (mean: readonly number[]) => boolean> = {
+      rescue: ([red = 0, green = 0, blue = 0]) => red > 1.5 * green && red > 1.5 * blue,
+      power: ([red = 0, green = 0, blue = 0]) => red > 1.5 * blue && green > 1.5 * blue,
+      guard: ([red = 0, green = 0, blue = 0]) => green > 1.2 * red && green > 1.2 * blue,
+      breaker: ([red = 0, green = 0, blue = 0]) => blue > 1.2 * green && red > 1.2 * green,
+    };
+    for (const crystal of crystals) {
+      const picture = crystalPicture(crystal);
+      expect(picture).toMatch(/^\/src\/games\/regnespil\/drawn\/gem-/);
+      expect(hues[crystal](bodyOf(picture.slice(1)))).toBe(true);
+    }
+  });
+
+  it('is a rock of blue crystals, on the map’s balloon too', () => {
+    for (const { picture, size } of [crystalArt.rock, crystalArt.mark]) {
+      expect(picture).toMatch(/^\/src\/games\/regnespil\/drawn\/crystal-/);
+      expect(pixelsOf(picture.slice(1)).width).toBe(size);
+      const [red = 0, , blue = 0] = bodyOf(picture.slice(1));
+      expect(blue).toBeGreaterThan(red);
+    }
+  });
+});
+
+describe('the power ring', () => {
+  it('is our own gold ring with a gem, never the pack’s ring that read as a padlock', () => {
+    const picture = treasurePictures.powerRing;
+    expect(picture).toMatch(/^\/src\/games\/regnespil\/drawn\/ring-power/);
+    const { width, height, data } = pixelsOf(picture.slice(1));
+    let gold = 0;
+    for (let at = 0; at < width * height * 4; at += 4) {
+      const [red = 0, green = 0, blue = 0, alpha = 0] = data.subarray(at, at + 4);
+      if (alpha > 0 && red > 180 && green > 120 && blue < 90) gold += 1;
+    }
+    expect(gold).toBeGreaterThan(20);
+  });
+});
+
+describe('the spark jar', () => {
+  it('is light glass the tunnel shows through, tinted so pale sparks stand out, never a dark box', () => {
+    const { width, height, data } = pixelsOf('src/games/regnespil/drawn/jar.png');
+    expect([width, height]).toEqual([jarArt.width, jarArt.height]);
+    const middle = (24 * width + 24) * 4;
+    const [red = 0, green = 0, blue = 0, alpha = 0] = data.slice(middle, middle + 4);
+    expect(alpha).toBeLessThanOrEqual(120);
+    expect(red + green + blue).toBeGreaterThan(420);
+    expect(red + green + blue).toBeLessThan(600);
+    expect(blue).toBeGreaterThan(red);
   });
 });
