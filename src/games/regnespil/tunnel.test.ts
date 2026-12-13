@@ -20,6 +20,7 @@ import {
   lit,
   partyAt,
   partySize,
+  dogSize,
   burstsReach,
   shelfArt,
   rocketAt,
@@ -305,18 +306,18 @@ describe('the spark tunnel', () => {
   });
 
   it("lays the jar's sparks from its floor, each seen whole, and the jars filled before beside it", () => {
-    // Four on the floor, four over them half a place over, a star's height up, so each is seen.
-    expect(jarSparkAt(0, 12)).toEqual({ x: 2, y: 35 });
-    expect(jarSparkAt(3, 12)).toEqual({ x: 26, y: 35 });
-    expect(jarSparkAt(4, 12)).toEqual({ x: 6, y: 28 });
-    expect(jarSparkAt(7, 12)).toEqual({ x: 30, y: 28 });
-    expect(jarSparkAt(11, 12)).toEqual({ x: 26, y: 21 });
-    // Up to sixteen lie apart, never one over another, each larger than the tunnel's sparks.
+    // Three on the floor, three over them half a place over, a star's height up, so each is seen.
+    expect(jarSparkAt(0, 9)).toEqual({ x: 2, y: 35 });
+    expect(jarSparkAt(2, 9)).toEqual({ x: 18, y: 35 });
+    expect(jarSparkAt(3, 9)).toEqual({ x: 6, y: 28 });
+    expect(jarSparkAt(5, 9)).toEqual({ x: 22, y: 28 });
+    expect(jarSparkAt(8, 9)).toEqual({ x: 18, y: 21 });
+    // Up to nine lie apart, never one over another, each larger than the tunnel's sparks.
     expect(jarSpark.size).toBeGreaterThan(5);
     expect(jarSpark.across).toBeGreaterThan(jarSpark.size);
-    for (let index = 4; index < 16; index += 1) {
-      const below = jarSparkAt(index - 4, 16);
-      expect(below.y - jarSparkAt(index, 16).y).toBeGreaterThanOrEqual(jarSpark.size);
+    for (let index = 3; index < 9; index += 1) {
+      const below = jarSparkAt(index - 3, 9);
+      expect(below.y - jarSparkAt(index, 9).y).toBeGreaterThanOrEqual(jarSpark.size);
     }
     // A full jar heaps up closer, every spark inside its glass, under its shoulders.
     for (const count of [1, 12, 30, jarHolds]) {
@@ -364,7 +365,7 @@ describe('the spark tunnel', () => {
     expect(shelfArt.x + shelfArt.width).toBeLessThanOrEqual(160);
   });
 
-  it('stands every player beside the jar at the end, as large as it, the dog before them', () => {
+  it('stands every player beside the jar at the end, as large as it, half a place apart, the dog before them as large', () => {
     const right = jarArt.x + jarArt.width * jarArt.size;
     // A hero's frame drawn twice its size about its feet: its box on the stage.
     const drawn = ({ x, y }: { x: number; y: number }) => ({
@@ -401,22 +402,40 @@ describe('the spark tunnel', () => {
         });
       }
       const ys = [...rows.keys()].sort((a, b) => a - b);
-      // The row behind a whole head higher, so every hero is seen whole, never a heap.
-      if (ys.length > 1)
+      // The row behind a whole head higher, its feet clear over the heads in front, and set
+      // half a place over, as bricks lie, so no one stands straight behind another, never a
+      // column or a heap.
+      if (ys.length > 1) {
         expect((ys[1] as number) - (ys[0] as number)).toBeGreaterThanOrEqual(16 * partySize);
+        for (const behind of rows.get(ys[0] as number) ?? []) {
+          for (const before of rows.get(ys[1] as number) ?? []) {
+            const shared =
+              Math.min(body(behind).right, body(before).right) -
+              Math.max(body(behind).left, body(before).left);
+            expect(shared).toBeLessThanOrEqual(12 * partySize - 12);
+          }
+        }
+      }
       // The front row the first two, in seat order.
       expect(party.heroes[0]?.y).toBe(Math.max(...ys));
-      // The dog in front of them, its feet before theirs and before the near wall's rocks.
+      // The dog in front of them, as large as they are, its feet before theirs and before the
+      // near wall's rocks, beside the jar.
       const feet = Math.max(...party.heroes.map((hero) => drawn(hero).foot));
-      expect(party.dog.y + dogs.copper.big.height).toBeGreaterThan(feet);
-      expect(party.dog.y + dogs.copper.big.height).toBeLessThanOrEqual(112);
-      expect(party.dog.x).toBeGreaterThanOrEqual(right);
-      // Never over anyone's legs: at most the empty edge of its frame by a body's side.
-      for (const hero of party.heroes.filter((one) => one.y === Math.max(...ys))) {
+      const dogFoot = party.dog.y + dogs.copper.big.height;
+      expect(dogFoot).toBeGreaterThan(feet);
+      expect(dogFoot).toBeLessThanOrEqual(112);
+      expect(dogSize).toBe(partySize);
+      // Its body, its frame enlarged about its feet less the two empty columns at its start.
+      const half = (dogs.copper.big.width * dogSize) / 2;
+      const middle = party.dog.x + dogs.copper.big.width / 2;
+      const dogBody = { left: middle - half + 2 * dogSize, right: middle + half };
+      expect(dogBody.left).toBeGreaterThanOrEqual(right);
+      // Never over anyone's legs: at most the empty edge of a body's side, and over no one behind.
+      for (const hero of party.heroes) {
         const over =
-          Math.min(body(hero).right, party.dog.x + dogs.copper.big.width) -
-          Math.max(body(hero).left, party.dog.x);
-        expect(over).toBeLessThanOrEqual(2);
+          Math.min(body(hero).right, dogBody.right) - Math.max(body(hero).left, dogBody.left);
+        const under = dogFoot - 16 * dogSize < drawn(hero).foot;
+        if (under) expect(over).toBeLessThanOrEqual(2);
       }
       // The sparks set out over their heads: drawn 28 across there, their foot over them.
       const top = Math.min(...party.heroes.map((hero) => drawn(hero).top));
@@ -447,6 +466,7 @@ describe('the spark tunnel', () => {
     ]);
     expect(scene.figures.slice(1).every((figure) => figure.size === partySize)).toBe(true);
     expect(scene.figures.slice(1).every((figure) => figure.facing === 'down')).toBe(true);
+    expect(scene.figures[0]).toMatchObject({ ...partyAt(4).dog, size: dogSize });
   });
 
   it('bursts the fireworks over bare floor, never over a rock or a crystal they would blow up', () => {

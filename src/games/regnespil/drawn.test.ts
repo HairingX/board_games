@@ -538,7 +538,7 @@ describe('the power ring', () => {
 });
 
 describe('the spark jar', () => {
-  it('is a rounded glass jar, open at its mouth, its glass pale and see-through with shines', () => {
+  it('is a rounded glass jar, its mouth an open oval, its glass pale and see-through with shines', () => {
     const { width, height, data } = pixelsOf('src/games/regnespil/drawn/jar.png');
     expect([width, height]).toEqual([jarArt.width, jarArt.height]);
     const at = (x: number, y: number) => [
@@ -552,14 +552,34 @@ describe('the spark jar', () => {
     expect(alpha).toBeLessThan(180);
     expect(blue).toBeGreaterThan(red + 80);
     expect(red + green + blue).toBeGreaterThan(400);
-    // No lid: its lip pale glass, the opening seen along its top, so the sparks fly in there.
-    const [lipRed = 0, , lipBlue = 0] = at(8, 2);
-    expect(lipBlue).toBeGreaterThan(lipRed);
-    expect(lipBlue).toBeGreaterThan(200);
-    const [openRed = 0, openGreen = 0, openBlue = 0] = at(width / 2, 1);
-    expect(openRed + openGreen + openBlue).toBeLessThan(300);
+    // No lid: its mouth an oval seen from a little above, a pale rim of glass all round the
+    // dark inside, above it, below it and at its sides, never a flat lip or a dark band across
+    // its top, which read as a closed lid; so the sparks fly in there.
+    const pale = (x: number, y: number) => {
+      const [red = 0, , blue = 0] = at(x, y);
+      return blue > red && blue > 200;
+    };
+    const dark = (x: number, y: number) => {
+      const [red = 0, green = 0, blue = 0, seen = 0] = at(x, y);
+      return seen === 255 && red + green + blue < 300;
+    };
+    expect([pale(width / 2, 1), dark(width / 2, 3), pale(width / 2, 6)]).toEqual([
+      true,
+      true,
+      true,
+    ]);
+    expect([pale(5, 4), dark(7, 4), dark(width - 8, 4), pale(width - 6, 4)]).toEqual([
+      true,
+      true,
+      true,
+      true,
+    ]);
+    // An oval, rounded at its ends: the opening narrower on its top row than across its middle.
+    const opening = (y: number) =>
+      Array.from({ length: width }, (_, x) => dark(x, y)).filter(Boolean).length;
+    expect(opening(2)).toBeLessThan(opening(4));
     // A neck narrower than its body, and its foot rounded, never a box's square corners.
-    expect(across(6)).toBeLessThan(across(30) * 0.7);
+    expect(across(9)).toBeLessThan(across(30) * 0.7);
     expect(at(0, height - 1)[3]).toBe(0);
     expect(at(width - 1, height - 1)[3]).toBe(0);
     // Shines down both its sides.
@@ -568,7 +588,7 @@ describe('the spark jar', () => {
         ([r = 0, g = 0, b = 0]) => r + g + b > 700,
       );
     expect(shines(0, 10)).toBe(true);
-    expect(shines(30, width)).toBe(true);
+    expect(shines(width - 10, width)).toBe(true);
   });
 });
 
@@ -762,39 +782,48 @@ describe('what the fight shows of our own', () => {
     }
   });
 
-  it('cracks the crystal rock into two grey halves with pale crystal inside, as a geode', () => {
+  it('cracks the crystal rock open as a geode: crystal inside one half, the other on its back', () => {
     const { width, height, data } = pixelsOf('src/games/regnespil/drawn/crystal-rock-cracked.png');
     expect([width, height]).toEqual([32, 32]);
-    let stone = 0;
-    let quartz = 0;
-    let colour = 0;
-    for (let index = 0; index < data.length; index += 4) {
-      if ((data[index + 3] ?? 0) === 0) continue;
-      const [red = 0, green = 0, blue = 0] = data.subarray(index, index + 3);
+    const at = (x: number, y: number) => [
+      ...data.subarray((y * width + x) * 4, (y * width + x) * 4 + 4),
+    ];
+    const kind = (x: number, y: number) => {
+      const [red = 0, green = 0, blue = 0, alpha = 0] = at(x, y);
+      if (alpha === 0) return 'none';
       const spread = Math.max(red, green, blue) - Math.min(red, green, blue);
-      // Grey stone, about as red as it is blue.
-      if (spread < 16 && red > 80 && red < 200) stone += 1;
-      // The crystal inside: pale, a touch lilac, never a gem's strong colour.
-      else if (red + green + blue > 500 && blue >= red) quartz += 1;
-      if (spread > 60) colour += 1;
-    }
-    expect(stone).toBeGreaterThan(150);
-    expect(quartz).toBeGreaterThan(30);
-    expect(colour).toBe(0);
-    // Split in two: a column down its middle, under the chips over it, with nothing grey in it.
-    const grey = (x: number, y: number) => {
-      const [red = 0, green = 0, blue = 0, alpha = 0] = data.subarray(
-        (y * width + x) * 4,
-        (y * width + x) * 4 + 4,
-      );
-      return (
-        alpha > 0 &&
-        Math.max(red, green, blue) - Math.min(red, green, blue) < 16 &&
-        red > 80 &&
-        red < 200
-      );
+      if (spread < 16 && red > 80 && red < 200) return 'stone';
+      if (red + green + blue > 690) return 'band';
+      if (blue > red && red > green + 40) return 'crystal';
+      if (red + green + blue < 140 && blue > green) return 'hollow';
+      return 'other';
     };
-    expect(Array.from({ length: 10 }, (_, row) => grey(15, 16 + row)).some(Boolean)).toBe(false);
+    const count = (wanted: string, xs: readonly number[]) =>
+      xs
+        .flatMap((x) => Array.from({ length: height }, (_, y) => kind(x, y)))
+        .filter((each) => each === wanted).length;
+    const left = Array.from({ length: 16 }, (_, x) => x + 2);
+    const right = Array.from({ length: 10 }, (_, x) => x + 21);
+    // The near half faces us: its broken face crystal points round a dark hollow, inside a pale
+    // band and the grey rind, as a geode, never a white zip or a row of teeth down a loaf.
+    expect(count('crystal', left)).toBeGreaterThan(60);
+    expect(count('hollow', left)).toBeGreaterThan(4);
+    expect(count('band', left)).toBeGreaterThan(20);
+    expect(count('stone', left)).toBeGreaterThan(40);
+    // Its hollow in the middle of its face, crystal all round it.
+    expect(kind(12, 17)).toBe('hollow');
+    for (const [x, y] of [
+      [8, 17],
+      [16, 17],
+      [12, 11],
+      [12, 23],
+    ] as const) {
+      expect(kind(x, y)).toBe('crystal');
+    }
+    // The other half lies beside it on its back: grey stone outside, crystal only on its edge.
+    expect(count('stone', right)).toBeGreaterThan(50);
+    expect(count('crystal', right)).toBeLessThan(count('stone', right) / 2);
+    expect(kind(25, 27)).toBe('stone');
   });
 
   it('shows the crystal a monster leaves as one cut gem, never pillars in a pot', () => {

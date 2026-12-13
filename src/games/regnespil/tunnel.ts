@@ -55,8 +55,9 @@ export const tunnelSheets = {
 
 /**
  * The jar the players fill with sparks together, drawn large at the end of a game: our own glass
- * jar, rounded, with shoulders, a neck and a thick lip round its open mouth, so the sparks fly in
- * through it; its glass pale blue and see-through, lighter at its edges, with shines down both
+ * jar, rounded, with shoulders and a neck, its open mouth an oval seen from a little above, a
+ * pale rim round the dark inside, never a flat lip, which read as a closed lid, so the sparks
+ * fly in through it; narrow enough that the party stands beside it with the dog in front; its glass pale blue and see-through, lighter at its edges, with shines down both
  * sides, so it reads as glass and the pale sparks stand out in it;
  * a small full jar for each one filled before, beside it; and the spark as it lies in the jar,
  * our own five-pointed star of seven pixels, pale with a warm shade on its lower edges, so stars
@@ -86,17 +87,17 @@ export const jarSparkPicture = spark;
  * many lie in a row and how far apart, every other row set half a place over; and the jars
  * filled before, their size, stacked at the jar's foot, and how many are drawn, the rest counted.
  */
-export const jarArt = { x: 4, y: 24, width: 40, height: 44, size: 2 } as const;
+export const jarArt = { x: 4, y: 24, width: 32, height: 44, size: 2 } as const;
 export const jarSpark = {
   size: 7,
   floor: 35,
-  top: 13,
-  row: 4,
+  top: 15,
+  row: 3,
   across: 8,
   left: 2,
 } as const;
 export const shelfArt = {
-  x: 146,
+  x: 148,
   width: 12,
   height: 16,
   shows: 3,
@@ -104,7 +105,7 @@ export const shelfArt = {
 
 /**
  * Where the `index`th of the `count` sparks in the jar lies, from its top left corner, in its
- * pixels: from the floor up, four to a row, a pixel apart, every other row half a place over, so
+ * pixels: from the floor up, three to a row, a pixel apart, every other row half a place over, so
  * each star is seen whole and a few can be counted; the rows a star's height apart while they
  * fit under the shoulders, and closer, a heap of stars, only once the jar fills further.
  */
@@ -135,25 +136,25 @@ export const shelfAt = (index: number): { x: number; y: number } => ({
 /**
  * Where the party stands at the end, beside the jar, in the stage's pixels: every player's hero
  * drawn twice their size (`partySize`), as the jar is, so they are never small beside it; the
- * first two side by side in front, their feet on the jar's floor, and the others a whole head
- * higher behind them, between them, so every hero is seen whole and four read as four, never a
- * heap; all between the jar and the jars filled before; the copper dog in front of them, at their
- * feet, between the two in front or, with one, beside them, never over anyone's legs; and where
- * this game's sparks fly into the jar from: over the heroes' heads, so a spark drawn large as it
- * sets out never covers a hero. Each place is a hero's frame as the stage draws it before it is
+ * first two side by side in front, the others behind them a whole head higher and half a place over,
+ * one left of the first and one between the two in front, as bricks lie, so each face is seen and
+ * four read as four, never a heap or a column; all between the jar and the jars filled before;
+ * the copper dog drawn twice its size too (`dogSize`), at the front by the jar's foot, lower than
+ * everyone, so it reads as their dog, never a toy half hidden among their legs; and where this
+ * game's sparks fly into the jar from: over the heroes' heads, so a spark drawn large as it sets
+ * out never covers a hero. Each place is a hero's frame as the stage draws it before it is
  * enlarged about its feet.
  */
 export const partySize = 2;
+export const dogSize = 2;
 const partyRows = {
-  front: { y: 92, xs: [88, 126] },
-  back: { y: 58, xs: [96, 124] },
-  one: 118,
-  middle: 106,
+  front: { y: 84, xs: [102, 128] },
+  back: { y: 52, xs: [82, 115] },
+  one: 108,
+  middle: 115,
 } as const;
-/** How far in front of the front row's feet the dog's feet are, before the near wall's rocks. */
-const dogBefore = 4;
-/** Where the dog stands beside one hero alone: between them and the jar. */
-const dogBeside = 92;
+/** Where the dog's frame stands: by the jar's foot, its feet on the jar's floor. */
+const dogAt = { x: 73, foot: jarArt.y + jarArt.height * jarArt.size } as const;
 /**
  * How far over the heroes' heads the sparks set out, in pixels: a spark in the jar, seven
  * pixels drawn twice the jar's size as it sets out, is 28 across, so its foot is still over them.
@@ -179,10 +180,7 @@ export function partyAt(count: number): {
     count === 1 ? partyRows.one + tile / 2 : Math.round((front.xs[0] + front.xs[1] + tile) / 2);
   return {
     heroes,
-    dog: {
-      x: count === 1 ? dogBeside : middle - Math.floor(dogs.copper.big.width / 2),
-      y: front.y + tile - dogs.copper.big.height + dogBefore,
-    },
+    dog: { x: dogAt.x, y: dogAt.foot - dogs.copper.big.height },
     over: { x: middle - 4, y: top - overHeads },
   };
 }
@@ -448,7 +446,9 @@ export function tunnel(view: TunnelView): Scene {
             {
               sheet: dogs.copper.sheet,
               big: dogs.copper.big,
-              ...(together ? together.dog : { x: x - dogBehind, y: runY + 2 }),
+              ...(together
+                ? { ...together.dog, size: dogSize }
+                : { x: x - dogBehind, y: runY + 2 }),
               facing: 'right' as const,
               doing: 'standing' as const,
               ...runUp(view.staging.dog),

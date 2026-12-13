@@ -339,7 +339,7 @@ describe('JourneyMap', () => {
     expect(container.querySelectorAll('.rs-map-crystal[data-away="false"]')).toHaveLength(1);
   });
 
-  it('keeps the crystal beside the monster met as it grows to its fight size', async () => {
+  it('moves the crystal beside the monster met as it grows, and hides it while its angry sign shows', async () => {
     const journey = {
       ...startJourney(2, 2, 1),
       at: 'rødder',
@@ -364,11 +364,13 @@ describe('JourneyMap', () => {
     });
     expect(document.querySelector('.rs-map-view')).toHaveAttribute('data-meeting', 'true');
     expect(mark()?.style.top).toBe(top(true));
-    // Met, its balloon stays beside its head, the one picture of what it will leave, on the map
-    // and in its fight, never a crystal lying on the ground that reads as loot or food.
+    // Met, its balloon gives way while the angry sign shows, so the monster shows one sign at a
+    // time, and its fight shows it again; never a crystal lying on the ground that reads as loot.
     expect(mark()).toHaveAttribute('data-met', 'true');
     const css = readFileSync('src/games/regnespil/regnespil.css', 'utf8');
-    expect(css).not.toMatch(/data-met='true'/);
+    expect(
+      /\.rs-map-crystal:is\(\[data-away='true'\], \[data-met='true'\]\) \{[^}]*\}/.exec(css)?.[0],
+    ).toContain('opacity: 0;');
     expect(container.querySelector('.rs-map-crystal-lying')).toBeNull();
     // The camera keeps it in view.
     const at = crystalMarkAt(step as Parameters<typeof crystalMarkAt>[0], true);

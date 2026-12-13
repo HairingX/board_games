@@ -7,7 +7,7 @@ import { heroFaces, heroSheets } from './heroes';
 import { clearingSheets } from './clearing';
 import { PixelIcon } from './PixelIcon';
 import type { Art, Drawn } from './rules';
-import { tunnelSheets } from './tunnel';
+import { fuseAshPicture, fusePicture, tunnelSheets } from './tunnel';
 import './regnespil.css';
 
 /*
@@ -181,14 +181,16 @@ function DrawnArt({ drawn }: { drawn: Drawn }) {
         </span>
       );
     case 'fuse':
-      // The cord burning from its flame towards the rocket at its end, as in the tunnel.
+      // The cord burning towards the rocket at its end, as in the tunnel: its ash where it has
+      // burnt, the flame on its burning end, and the twisted rope still to burn.
       return (
         <span className="rs-art-row rs-art-fuse">
+          <span className="rs-art-ash" style={{ backgroundImage: `url("${fuseAshPicture}")` }} />
           <span
             className="rs-art-flame"
             style={{ backgroundImage: `url("${tunnelSheets.flame}")` }}
           />
-          <span className="rs-art-cord" />
+          <span className="rs-art-cord" style={{ backgroundImage: `url("${fusePicture}")` }} />
           <img src={tunnelSheets.rocket} alt="" className="rs-art-rocket" />
         </span>
       );

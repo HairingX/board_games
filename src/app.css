@@ -326,6 +326,11 @@
    * list (checked in `Chest.test.tsx`).
    */
   --pixel-more-fade: 28px;
+  /*
+   * The dog won at a chapter's end on a low panel: its portrait's 38 pixels twice over, within
+   * its border, so each of its pixels is whole.
+   */
+  --pixel-end-friend-low: 82px;
   --pixel-more-room: 32px;
   /* How far a page cut between whole lines fades, in the gap under the last line in sight. */
   --pixel-cut-fade: 6px;
@@ -397,6 +402,8 @@
   --pixel-icon-cell: 3px;
   /* The shade on the hand that points the way, the first time, and the shadow it casts. */
   --pixel-hand-shade: #c4ae96;
+  /* The teaching hand's pixel, in CSS px, at its full size. */
+  --pixel-hand-px: 3px;
   --pixel-hand-drop: rgb(0 0 0 / 35%);
   /*
    * The rule book's tiles: a tab's and a card's picture column, the width of a switch for "Aa"

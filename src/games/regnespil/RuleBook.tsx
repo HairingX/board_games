@@ -479,14 +479,7 @@ export function RuleBook({
           aria-label={r.sections[open]}
           data-more={below}
           style={
-            cut === undefined
-              ? undefined
-              : ({
-                  '--cut': `${String(cut.at)}px`,
-                  ...(cut.through === undefined
-                    ? {}
-                    : { '--cut-fade': `${String(cut.through)}px` }),
-                } as CSSProperties)
+            cut === undefined ? undefined : ({ '--cut': `${String(cut.at)}px` } as CSSProperties)
           }
         >
           <h2 className="rs-book-heading" ref={heading} tabIndex={-1}>

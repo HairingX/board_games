@@ -1962,8 +1962,11 @@
   image-rendering: pixelated;
 }
 
-/* Gone with its monster as the heroes set out to meet another. */
-.rs-map-crystal[data-away='true'] {
+/*
+ * Gone with its monster as the heroes set out to meet another; and, met, giving way while its
+ * monster's angry sign shows, so it shows one sign at a time, its fight showing it again.
+ */
+.rs-map-crystal:is([data-away='true'], [data-met='true']) {
   opacity: 0;
   transition: opacity var(--duration-press) ease;
 }
@@ -2322,6 +2325,11 @@
   margin-top: auto;
 }
 
+/* The rows' box takes all the chooser leaves them, so the room under the rows can be measured. */
+.rs-choose > .rs-scroll {
+  flex-grow: 1;
+}
+
 .rs-choose:not(:has(> .rs-button))::after {
   content: '';
   min-height: var(--touch-lg);
@@ -2653,9 +2661,10 @@
 }
 
 /*
- * Where the chooser has the room, as on a tall phone where three rows left half the screen empty,
- * every row's picture and story are drawn a whole time larger, two times where there is more
- * still; never the crystals already in the belt, which share the screen with the new one.
+ * Where the chooser has the room under its rows, as on a tall phone where three rows left half
+ * the screen empty, every row's picture and story are drawn a whole time larger, two times where
+ * there is more still (`data-scale`, `nextFit` in `ChooseOne.tsx`); never the crystals already
+ * in the belt, which share the screen with the new one.
  */
 .rs-choose > * {
   --story-scale: 3;
@@ -2665,23 +2674,33 @@
   --picture-side: var(--picture-side-3);
 }
 
-@container choose (min-height: 600px) {
-  .rs-choose:not([data-compact='true']) > * {
-    --story-scale: 4;
-  }
-
-  .rs-choose:not([data-compact='true']) .rs-choices li {
-    --picture-side: var(--picture-side-4);
-  }
+.rs-choose[data-scale='4'] > * {
+  --story-scale: 4;
 }
 
-@container choose (min-height: 720px) {
-  .rs-choose:not([data-compact='true']) > * {
-    --story-scale: 5;
+.rs-choose[data-scale='4'] .rs-choices li {
+  --picture-side: var(--picture-side-4);
+}
+
+.rs-choose[data-scale='5'] > * {
+  --story-scale: 5;
+}
+
+.rs-choose[data-scale='5'] .rs-choices li {
+  --picture-side: var(--picture-side-5);
+}
+
+/*
+ * In a low chooser, as a Galaxy S24's browser leaves it, the strip of where the one taken goes
+ * is a little smaller and the rows a little closer under it, so three fit whole.
+ */
+@container choose (height < 600px) {
+  .rs-choose-into {
+    --into-side: 56px;
   }
 
-  .rs-choose:not([data-compact='true']) .rs-choices li {
-    --picture-side: var(--picture-side-5);
+  .rs-choices {
+    padding-top: var(--space-1);
   }
 }
 
@@ -2734,6 +2753,11 @@
 
 .rs-shows-lost {
   color: var(--pixel-attack-light);
+}
+
+/* The purple crystal's ward, drawn larger than a story's height: its row as tall as it needs. */
+.rs-choice-shows:has(.rs-shows-ward) {
+  height: auto;
 }
 
 /*
@@ -2840,12 +2864,17 @@
   display: inline;
 }
 
-/* Rows of crystals already in the belt: the picture and its story, the name under them alone. */
+/*
+ * Rows of crystals already in the belt: the picture and its story, the name under them alone;
+ * and any rows that would not all fit with their lines (`data-terse`), so none is cut through
+ * its words at the foot.
+ */
 .rs-choose[data-compact='true'] .rs-choice {
   padding-block: var(--space-1);
 }
 
-.rs-choose[data-compact='true'] .rs-choice-line {
+.rs-choose[data-compact='true'] .rs-choice-line,
+.rs-choices[data-terse='true'] .rs-choice-line {
   display: none;
 }
 
@@ -2873,6 +2902,8 @@
   gap: var(--space-3);
   align-items: center;
   text-align: center;
+  /* Its height, as the screen leaves it, says whether what was done is drawn closer (`end`). */
+  container: end / size;
 }
 
 .rs-end-scroll {
@@ -3067,6 +3098,35 @@
   from {
     opacity: 0;
     translate: -150% 0;
+  }
+}
+
+/*
+ * On a low panel, as a Galaxy S24's browser leaves it, what was done closes up, so the treasure
+ * taken home is whole over the ways on, never under the fade: the dog won a little smaller,
+ * twice its portrait's 38 pixels, its heart twice its own, the title a step smaller and the parts
+ * closer together.
+ */
+@container end (height < 640px) {
+  .rs-end-body,
+  .rs-end-more {
+    gap: var(--space-2);
+  }
+
+  .rs-end-scene .rs-end-friend {
+    width: var(--pixel-end-friend-low);
+    height: var(--pixel-end-friend-low);
+  }
+
+  .rs-end-scene .rs-end-heart {
+    top: -8px;
+    right: -10px;
+    width: 28px;
+    height: 24px;
+  }
+
+  .rs-end-title {
+    font-size: 1.5rem;
   }
 }
 
@@ -3298,16 +3358,16 @@ button.rs-shopper[aria-checked='true'] {
 
 /*
  * The rule book's page fades at its foot through a picture as any list does, so the next card
- * shows as coming; where a line of words would be cut or faded, it is cut under the last whole
- * part above it instead (`--cut`, `useWholeCut`), and what lies under it comes into sight whole
- * as the page scrolls; a picture reaching past the foot fades away from just inside its band's
- * top all the way to the foot (`--cut-fade`), never an empty strip or a hard slice.
+ * shows as coming, its pictures plain down to the fade, never dimmed from its band's top into a
+ * smudge; where a line of words would be cut or faded, it is cut under the last whole part above
+ * it instead (`--cut`, `useWholeCut`), and what lies under it comes into sight whole as the page
+ * scrolls.
  */
 .rs-book-page[data-more='true'] {
   mask-image: linear-gradient(
     to bottom,
     var(--pixel-ink) var(--cut, calc(100% - var(--pixel-more-fade))),
-    transparent calc(var(--cut, 100%) + var(--cut-fade, var(--pixel-cut-fade)))
+    transparent calc(var(--cut, 100%) + var(--pixel-cut-fade))
   );
 }
 
@@ -3652,7 +3712,7 @@ button.rs-shopper[aria-checked='true'] {
  * seconds without one, so a child who knows what to do is never interrupted.
  */
 .rs-hand {
-  --hand-px: 3px;
+  --hand-px: var(--pixel-hand-px);
 
   position: absolute;
   z-index: 1;
@@ -3759,26 +3819,31 @@ button.rs-shopper[aria-checked='true'] {
 
 /*
  * The first time a child chooses, a hand at each row's picture in turn, at the hand's full size,
- * its fingertip on the picture's middle, a while on each (`--duration-hand-row`), until one is
- * picked, as a phone's games point at what to tap; inside its own row, never between two rows,
- * and never on the row's name only, where a small one at the picture's foot was taken for a mark
- * in the words. Still on the first row, with motion reduced. It waits, as every hand does,
- * before it comes, and comes after the pictures have flown into their rows.
+ * a while on each (`--duration-hand-row`), until one is picked, as a phone's games point at what
+ * to tap: beside the picture, pointing at its middle from its left, its fingertip at its edge, in
+ * room kept for it there for the whole of that chooser (`data-hand`), so it never covers the
+ * picture it points at, the row's name under it, nor its story, and nothing moves as it goes.
+ * Inside its own row, never between two rows. Still on the first row, with motion reduced. It
+ * waits, as every hand does, before it comes, and comes after the pictures have flown into their
+ * rows.
  */
-.rs-choices li {
-  position: relative;
+.rs-choose[data-hand='true'] .rs-choice-picture {
+  margin-left: calc(var(--pixel-hand-px) * 15 + var(--space-1));
 }
 
+/*
+ * In the picture's place in the row, at its start, the hand turned a quarter to point right: its
+ * fingertip, two pixels above its middle as it stood, then lies at the middle of its right side.
+ */
 .rs-choose-hand {
   --hand-wait: var(--duration-hand-wait);
 
-  /*
-   * The row's border and padding, then the picture's middle (the picture centred in the row's
-   * first line, as tall as the larger of it and the story); across, the middle of the picture,
-   * less the fingertip's place in the hand.
-   */
-  top: calc(3px + var(--space-1) + max(var(--picture-side), var(--pixel-story)) / 2);
-  left: calc(3px + var(--space-3) + var(--picture-side) / 2 - var(--hand-px) * 5);
+  position: relative;
+  grid-area: picture;
+  align-self: center;
+  justify-self: start;
+  margin-left: calc(var(--hand-px) * 2);
+  rotate: 90deg;
 }
 
 .rs-choose[data-rising='true'] .rs-choose-hand {
@@ -5344,22 +5409,41 @@ img.rs-art {
   align-items: end;
 }
 
-/* Each half again its own size, so three of the card's pixels to each of the pack's. */
+/*
+ * Each half again its own size, so three of the card's pixels to each of the pack's: the ash, the
+ * flame on the cord's burning end, its foot in the cord, in one of the fire's full frames, never
+ * its first, a tall pale bar that read as a candle, and the cord a twisted rope as thick as the
+ * tunnel's, never a thin plank that read as a ruler.
+ */
+.rs-art-ash {
+  width: 18px;
+  height: 4.5px;
+  margin-bottom: 3px;
+  background-repeat: repeat-x;
+  background-size: 6px 100%;
+  image-rendering: pixelated;
+}
+
 .rs-art-flame {
+  position: relative;
+  z-index: 1;
   width: 12px;
   height: 18px;
-  margin-right: -5px;
+  margin: 0 -6px 4.5px;
+  background-position-x: -24px;
   background-size: 144px 18px;
   image-rendering: pixelated;
 }
 
 .rs-art-cord {
-  width: 45px;
-  height: 3px;
+  width: 42px;
+  height: 7.5px;
   margin-bottom: 1.5px;
-  background: linear-gradient(to right, var(--pixel-fuse) 2px, var(--pixel-fuse-twist) 0) left / 3px
-    100%;
-  box-shadow: 0 0 0 1px var(--pixel-ink);
+  background-repeat: repeat-x;
+  background-position: right;
+  background-size: 6px 100%;
+  box-shadow: 0 0 0 1.5px var(--pixel-ink);
+  image-rendering: pixelated;
 }
 
 .rs-art-rocket {

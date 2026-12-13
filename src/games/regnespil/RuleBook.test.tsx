@@ -15,6 +15,7 @@ import {
 import { chapters } from './chapters';
 import { image, sections, type Reach } from './rules';
 import { clearingSheets } from './clearing';
+import { fuseAshPicture, fusePicture } from './tunnel';
 import { faces, weaponPictures } from './art';
 import mapPaper from './drawn/map-paper.png';
 import { rewards } from './battle';
@@ -78,7 +79,7 @@ describe('the rule book', () => {
     expect(within(book).queryByRole('button', { name: 'Tekst i spillet' })).toBeNull();
   });
 
-  it('fades a picture reaching past the foot away to the foot, never an empty strip of it', () => {
+  it('shows a picture reaching past the foot plain down to the foot’s fade, never a smudge', () => {
     vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockImplementation(() => 300);
     vi.spyOn(HTMLElement.prototype, 'scrollHeight', 'get').mockImplementation(() => 500);
     vi.spyOn(HTMLElement.prototype, 'scrollTop', 'get').mockImplementation(() => 0);
@@ -91,12 +92,13 @@ describe('the rule book', () => {
     render(<Bar book={{ reach: everywhere }} />);
     fireEvent.click(screen.getByRole('button', { name: 'Sådan spiller I' }));
     const page = screen.getByRole('tabpanel');
-    expect(page.style.getPropertyValue('--cut')).toBe('250px');
-    expect(page.style.getPropertyValue('--cut-fade')).toBe('50px');
+    // No cut: the page's foot fades as any list's does, the band plain above the fade, where it
+    // once faded from its top into a dark smudge on a Galaxy S24.
+    expect(page).toHaveAttribute('data-more', 'true');
+    expect(page.style.getPropertyValue('--cut')).toBe('');
     const css = readFileSync('src/games/regnespil/regnespil.css', 'utf8');
-    expect(css).toContain(
-      'transparent calc(var(--cut, 100%) + var(--cut-fade, var(--pixel-cut-fade)))',
-    );
+    expect(css).not.toContain('--cut-fade');
+    expect(css).toContain('var(--pixel-ink) var(--cut, calc(100% - var(--pixel-more-fade)))');
   });
 
   it('fades the page’s foot with an arrow while more cards lie below, never a card cut to a strip', () => {
@@ -116,7 +118,6 @@ describe('the rule book', () => {
     const page = screen.getByRole('tabpanel');
     expect(page).toHaveAttribute('data-more', 'true');
     expect(page.style.getPropertyValue('--cut')).toBe('290px');
-    expect(page.style.getPropertyValue('--cut-fade')).toBe('');
     expect(page.parentElement?.querySelector('.rs-more')).toBeInTheDocument();
     top = 200;
     fireEvent.scroll(page);
@@ -272,10 +273,22 @@ describe('the rule book', () => {
     // The next as plainly there as the first, never faded, which read as a ghost.
     expect(css).not.toMatch(/\.rs-art-turn\[data-now='false'\] \{[^}]*opacity/);
     fireEvent.click(within(book).getByRole('tab', { name: 'Gnister' }));
-    // The fuse: its flame, the cord, and the rocket at its end, never a stick with a stone.
+    // The fuse: its ash, its flame on the burning end, the cord, and the rocket at its end, never
+    // a stick with a stone; the cord the tunnel's twisted rope and the flame in a full frame,
+    // never a candle by a ruler.
     expect(
-      card('Lunten').querySelector('.rs-art-flame + .rs-art-cord + .rs-art-rocket'),
+      card('Lunten').querySelector('.rs-art-ash + .rs-art-flame + .rs-art-cord + .rs-art-rocket'),
     ).not.toBeNull();
+    expect(card('Lunten').querySelector<HTMLElement>('.rs-art-cord')?.style.backgroundImage).toBe(
+      `url("${fusePicture}")`,
+    );
+    expect(card('Lunten').querySelector<HTMLElement>('.rs-art-ash')?.style.backgroundImage).toBe(
+      `url("${fuseAshPicture}")`,
+    );
+    const flame = /\.rs-art-flame \{[^}]*\}/.exec(css)?.[0] ?? '';
+    expect(flame).toContain('background-position-x: -24px;');
+    expect(flame).toContain('margin: 0 -6px 4.5px;');
+    expect(/\.rs-art-cord \{[^}]*\}/.exec(css)?.[0]).toContain('height: 7.5px;');
     expect(card('Lunten').querySelectorAll('img')).toHaveLength(1);
   });
 

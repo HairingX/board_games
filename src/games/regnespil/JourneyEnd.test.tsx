@@ -76,6 +76,20 @@ describe('JourneyEnd', () => {
     );
   });
 
+  it('draws what was done closer on a low end, as a Galaxy S24 leaves it, so the plate taken home is whole', () => {
+    // The end is a size container, and under 640 px (a Galaxy S24's browser leaves 579 px) the
+    // dog won, its heart and the title are a little smaller and the parts closer, so the plate
+    // of the treasure taken home is seen whole over the buttons, as it was cut at its foot.
+    const css = readFileSync('src/games/regnespil/regnespil.css', 'utf8');
+    expect(/\.rs-end-panel \{[^}]*\}/.exec(css)?.[0]).toContain('container: end / size;');
+    const low = /@container end \(height < 640px\) \{[\s\S]*?\n\}/.exec(css)?.[0] ?? '';
+    expect(low).toContain('width: var(--pixel-end-friend-low);');
+    expect(low).toContain('gap: var(--space-2);');
+    expect(low).toMatch(/\.rs-end-title \{\s+font-size: 1\.5rem;/);
+    const app = readFileSync('src/app.css', 'utf8');
+    expect(app).toContain('--pixel-end-friend-low: 82px;');
+  });
+
   it('plays the end’s film, then shows the chapter done, the treasures found, and to play again', async () => {
     const { onAgain } = open(['heartJar', 'guardCharm']);
     expect(screen.getByRole('img', { name: 'Eventyrets film' })).toBeInTheDocument();
