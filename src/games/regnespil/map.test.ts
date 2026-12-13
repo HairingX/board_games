@@ -25,12 +25,10 @@ import {
   bodyOf,
   crystalBalloon,
   crystalMarkAt,
-  crystalLyingAt,
-  crystalArt,
   type Box,
   leaderAt,
-  lineAt,
-  meetingLine,
+  teamAt,
+  meetingTeam,
   partyFile,
   bandMost,
   roads,
@@ -290,7 +288,8 @@ describe('the map', () => {
     const wrong: string[] = [];
     for (const chapter of chapters) {
       for (const [id, step] of Object.entries(chapter.steps)) {
-        if (isPeaceful(step) || step.kind === 'unknown') continue;
+        // A chapter's first monster is met in its film, never walked to on the map.
+        if (isPeaceful(step) || step.kind === 'unknown' || id === chapter.first) continue;
         const body = bodyOf(step);
         const party = meetingAt(step, 4, pets);
         const lead = party.heroes[0] as { x: number; y: number };
@@ -301,7 +300,10 @@ describe('the map', () => {
         // or the dog on any hero.
         const heroBoxes = party.heroes.map((hero) => ({ ...hero, width: 16, height: 16 }));
         heroBoxes.forEach((hero, index) => {
-          if (left ? hero.x > lead.x : hero.x < lead.x)
+          // None nearer the monster than the leader, but a step where the map's edge leaves the
+          // row no room, as by a boss half the map wide, and it steps in under its feet.
+          const before = meetingTeam.reach + (body.width > 48 ? 16 : 0);
+          if (left ? hero.x > lead.x + before : hero.x < lead.x - before)
             wrong.push(`${chapter.id} ${id}: hero ${String(index)} stands before the leader`);
           for (const other of heroBoxes.slice(index + 1)) {
             if (touching(hero, other)) wrong.push(`${chapter.id} ${id}: two heroes touch`);
@@ -441,6 +443,27 @@ describe('the map', () => {
               }
             });
             if (signs.length > 2) wrong.add(`${chapter.id} ${id}: more than one sign each`);
+            // Every hero seen whole, nothing over any of them, nor over the ring under the
+            // leader, whose turn it is first, but the leader standing on it.
+            const ring = drawScene(scene, meeting.at + tenth / 10).find(
+              (draw) => draw.sheet === turnRing.attack.sheet,
+            );
+            if (ring === undefined) wrong.add(`${chapter.id} ${id}: no ring under the leader`);
+            const ringBox = {
+              x: ring?.x ?? 0,
+              y: ring?.y ?? 0,
+              width: turnRing.attack.width,
+              height: turnRing.attack.height,
+            };
+            for (const one of ones) {
+              if (one.sheet !== heroes[0] && shared(one.box, ringBox) > 0)
+                wrong.add(`${chapter.id} ${id} ${String(count)}: ${one.sheet} on the ring`);
+              if (!heroes.includes(one.sheet as Hero)) continue;
+              for (const other of ones) {
+                if (other !== one && shared(one.box, other.box) > 0)
+                  wrong.add(`${chapter.id} ${id} ${String(count)}: ${other.sheet} on ${one.sheet}`);
+              }
+            }
           }
         }
       }
@@ -547,12 +570,10 @@ describe('the map', () => {
     const edge = { ...(carriers[0] as Extract<Step, { foe: unknown }>), x: 0 };
     expect(leaderAt(edge).x).toBeGreaterThan(bodyOf(edge).x);
     expect(crystalMarkAt(edge).x + crystalBalloon.width).toBeLessThan(bodyOf(edge).x);
-    // Met there, it lies at the monster's feet on its left too, away from the heroes.
-    const met = bodyOf(edge, true);
-    expect(crystalLyingAt(edge)).toEqual({
-      x: met.x - crystalArt.mark.size,
-      y: met.y + met.height - crystalArt.mark.size,
-    });
+    // Met there, its balloon stays beside its head on its left, and the camera keeps it.
+    const lead = meetingAt(edge, 4);
+    const box = meetingBox(edge, lead);
+    expect(box.x).toBeLessThanOrEqual(crystalMarkAt(edge, true).x);
   });
 
   it('never brings the map’s edge into sight', () => {
@@ -630,12 +651,17 @@ describe('the map', () => {
     const hamster = scene.figures.at(-5);
     const dino = scene.figures.at(-4);
     const samurai = scene.figures.at(-1);
-    // Meeting a monster from its left, the hamster right behind the leader, its feet on their
-    // ground (15 pixels wide and high); the third hero two lines down the line, a little further
-    // back, the dino right behind them, as wide and high as it is drawn (22 by 18), all facing it.
-    expect(hamster).toMatchObject({ x: lead.x - 15, y: lead.y + 16 - 15, facing: 'right' });
-    expect(samurai).toMatchObject({ x: lead.x - 4, y: lead.y + 40 });
-    expect(dino).toMatchObject({ x: lead.x - 4 - 22, y: lead.y + 40 + 16 - 18, facing: 'right' });
+    // Meeting a monster from its left, the hamster at the leader's heels, behind them on their
+    // ground (15 pixels wide and high), clear of their ring; the third hero second in the row in
+    // front of the leader, the dino at their feet, as wide and high as it is drawn (22 by 18),
+    // all facing it.
+    expect(hamster).toMatchObject({ x: lead.x - 3 - 15, y: lead.y + 16 - 15, facing: 'right' });
+    expect(samurai).toMatchObject({ x: lead.x + 6 - 21, y: lead.y + 28 });
+    expect(dino).toMatchObject({
+      x: lead.x + 6 - 21 - 3,
+      y: lead.y + 28 + 20 + 16 - 18,
+      facing: 'right',
+    });
     // Setting out from where they stood, with their heroes.
     const before = mapScene(atFork, ['Knight', 'Monkey', 'Samurai'], undefined, undefined, [
       'hamster',
@@ -674,7 +700,6 @@ describe('the map', () => {
     expect(bandMost).toBe(games.find((game) => game.id === 'regnespil')?.players.max);
     // The dog with them at the back, below the last.
     expect(four.dog).toEqual({ x: -40 - 1, y: 40 });
-    expect(meetingLine.row).toBeGreaterThanOrEqual(petHeight('æsel'));
     // With two, the dog a step behind and a row higher, where the third would stand.
     expect(partyFile(2).dog).toEqual({ x: -21 - 1, y: -20 });
     // Reaching right, the band is the same turned about the leader; with no room below, those
@@ -689,40 +714,57 @@ describe('the map', () => {
     });
   });
 
-  it('meets a monster as a team: the heroes in a line facing it, their pets and the dog behind', () => {
-    // A line down the map, the leader at its top under the one "!", each a little further back,
-    // so it reads as a team facing the monster together, never a crowd of creatures.
-    const four = lineAt(4, ['æsel', 'hamster', undefined, 'dino']);
+  it('meets a monster as its fight shows the team: the leader facing it, the others in a row', () => {
+    // The leader facing the monster, their pet at their heels behind them and the dog over their
+    // shoulder; the others side by side in a row across in front of them, lower on the map, each
+    // pet at its own hero's feet: so four read as four people together, never a column.
+    const four = teamAt(4, ['æsel', 'hamster', undefined, 'dino']);
     expect(four.heroes).toEqual([
       { x: 0, y: 0 },
-      { x: -2, y: 20 },
-      { x: -4, y: 40 },
-      { x: -6, y: 60 },
+      { x: 6, y: 28 },
+      { x: -15, y: 28 },
+      { x: -36, y: 28 },
     ]);
-    // Each pet right behind its own hero, on their ground, never before or among them.
     expect(four.pets).toEqual([
-      { pet: 'æsel', x: -23, y: 0 },
-      { pet: 'hamster', x: -2 - 15, y: 20 },
-      { pet: 'dino', x: -6 - 22, y: 60 },
+      { pet: 'æsel', hero: 0, x: -3 - 23, y: 0 },
+      { pet: 'hamster', hero: 1, x: 6, y: 48 },
+      { pet: 'dino', hero: 3, x: -36 - 3, y: 48 },
     ]);
-    // The dog behind the leader, a line higher, its feet on that line's ground.
-    expect(four.dog).toEqual({ x: -18, y: 16 - 16 - 20 });
+    expect(four.dog).toEqual(meetingTeam.dog);
+    // Never a column: less than half as tall again as it is wide, where the line was four times.
+    const boxes = [
+      ...four.heroes.map((one) => ({ ...one, width: 16, height: 16 })),
+      ...four.pets.map((one) => ({
+        x: one.x,
+        y: one.y + 16 - petHeight(one.pet),
+        width: petWidth(one.pet),
+        height: petHeight(one.pet),
+      })),
+      { ...four.dog, width: dogs.copper.big.width, height: dogs.copper.big.height },
+    ];
+    const width =
+      Math.max(...boxes.map((box) => box.x + box.width)) - Math.min(...boxes.map((box) => box.x));
+    const height =
+      Math.max(...boxes.map((box) => box.y + box.height)) - Math.min(...boxes.map((box) => box.y));
+    expect(height).toBeLessThan(1.4 * width);
     // Reaching right, the same turned about the leader.
-    expect(lineAt(2, ['hamster'], 1)).toEqual({
+    expect(teamAt(2, ['hamster', 'panda'], 1)).toEqual({
       heroes: [
         { x: 0, y: 0 },
-        { x: 2, y: 20 },
+        { x: 16 - 6 - 16, y: 28 },
       ],
-      pets: [{ pet: 'hamster', x: 16, y: 0 }],
-      dog: { x: 16, y: -20 },
+      pets: [
+        { pet: 'hamster', hero: 0, x: 16 + 3, y: 0 },
+        { pet: 'panda', hero: 1, x: -6 - 3, y: 48 },
+      ],
+      dog: { x: 16 + 20 - dogs.copper.big.width, y: meetingTeam.dog.y },
     });
-    // Met beside the first monster, the line's middle at the monster's middle, clear ground of
-    // more than half a tile between them.
+    // Met beside the first monster, the leader's feet on its ground, clear ground between them.
     const step = steps.blomster as Extract<Step, { foe: unknown }>;
     const party = meetingAt(step, 4, ['æsel', 'hamster', undefined, 'dino']);
     const body = bodyOf(step, true);
-    expect(body.x - (party.lead.x + 16)).toBeGreaterThan(8);
-    expect(party.lead.y + 38).toBeCloseTo(body.y + body.height / 2, 0);
+    expect(body.x - (party.lead.x + 16)).toBeGreaterThanOrEqual(8);
+    expect(party.lead.y + 16).toBe(body.y + body.height);
   });
 
   it('dots the roads on the ground, clear of the steps: open ones white, walked ones sand', () => {
