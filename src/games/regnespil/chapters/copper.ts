@@ -72,7 +72,9 @@ export const copperChapter: Chapter = {
       foe: 'slime',
       toughness: 1,
       scenery: 'meadow',
-      x: 64,
+      // Far enough from the map's left edge that the slime, met twice its size, is met from its
+      // left, as its fight stands the heroes.
+      x: 72,
       y: 316,
       next: ['dam'],
     },

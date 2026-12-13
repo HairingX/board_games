@@ -137,10 +137,8 @@ describe('the map', () => {
       ]),
     ).toEqual([
       [
-        // Twice its size met, the slime leaves the band no room on its left, so it is met from
-        // its right.
         'slime',
-        'right',
+        'left',
         [
           ['angry', 7],
           ['angry', 8.2],
@@ -149,7 +147,7 @@ describe('the map', () => {
       ],
       [
         'Knight',
-        'left',
+        'right',
         [
           ['alert', 7.3],
           ['alert', 8.5],
@@ -176,9 +174,9 @@ describe('the map', () => {
       meetingAt(step as Extract<Step, { foe: unknown }>, 2),
     );
     expect(viewAt(scene, 7)).toEqual(wholeStage(scene));
-    // The box 80 pixels wide, and 6 of room either side, more than half the map's 160: on a
+    // The box 76 pixels wide, and 6 of room either side, more than half the map's 160: on a
     // phone of three of its pixels to the map's, five thirds enlarged, the most at whole pixels.
-    expect(box.width).toBe(80);
+    expect(box.width).toBe(76);
     const whole = { top: 0, height: mapRows * 16, pixel: 3 };
     const phone = mapScene(atFork, ['Knight', 'Monkey'], walk, undefined, [], {
       at: 7,
@@ -623,15 +621,15 @@ describe('the map', () => {
     const hamster = scene.figures.at(-5);
     const dino = scene.figures.at(-4);
     const samurai = scene.figures.at(-1);
-    // Meeting a monster from its right, the hamster at the leader's feet, in front of them, its
+    // Meeting a monster from its left, the hamster at the leader's feet, in front of them, its
     // feet just under theirs (15 pixels high, 19 below their place); the third hero a step
     // behind and a row higher, the dino at their feet, as wide and high as it is drawn (22 by 18).
-    expect(hamster).toMatchObject({ x: lead.x, y: lead.y + 19 + 16 - 15, facing: 'left' });
-    expect(samurai).toMatchObject({ x: lead.x + 19, y: lead.y - 20 });
+    expect(hamster).toMatchObject({ x: lead.x, y: lead.y + 19 + 16 - 15, facing: 'right' });
+    expect(samurai).toMatchObject({ x: lead.x - 19, y: lead.y - 20 });
     expect(dino).toMatchObject({
-      x: lead.x + 19 - 3,
+      x: lead.x - 19 - 3,
       y: lead.y - 20 + 19 + 16 - 18,
-      facing: 'left',
+      facing: 'right',
     });
     // Setting out from where they stood, with their heroes.
     const before = mapScene(atFork, ['Knight', 'Monkey', 'Samurai'], undefined, undefined, [
