@@ -20,6 +20,7 @@ import { guestNameLength, isGuest, newGuest } from './guests';
 import { ProfileForm } from './ProfileForm';
 import { familyText } from './text';
 import './family.css';
+import { breakable } from '../ui/Name';
 
 interface Props {
   game: GameInfo;
@@ -146,7 +147,10 @@ export function ChoosePlayers({
                       </span>
                     )}
                     <Avatar profile={profile} />
-                    <span className="family-pick-name">{profile.name}</span>
+                    <span className="family-pick-name" aria-hidden="true">
+                      {breakable(profile.name)}
+                    </span>
+                    <span className="visually-hidden">{profile.name}</span>
                     {isGuest(profile.id) && <span className="family-pick-tag">{t.guest}</span>}
                   </button>
                 </li>

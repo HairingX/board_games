@@ -17,6 +17,7 @@ import { motionTokens } from '../../ui/motion';
 import { Sheet } from '../../ui/Sheet';
 import { SoundMenu } from '../../ui/SoundMenu';
 import { useBoxSize } from '../../ui/useBoxSize';
+import { useFitLine } from '../../ui/useFitLine';
 import { useLater } from '../../ui/useLater';
 import { labelRow, labelSize, layout } from './layout';
 import {
@@ -245,7 +246,7 @@ export function DiceTable({
               <span className="dice-chip" aria-hidden="true">
                 <Icon name={g.icon} />
               </span>
-              <span className="dice-lane-name">{groupName(g)}</span>
+              <LaneName name={groupName(g)} />
               <span className="dice-lane-note">{notation(g, t)}</span>
               {lay.compact && result.natural !== null && !rolling && (
                 <span className="dice-natural" data-kind={result.natural}>
@@ -766,6 +767,16 @@ export function DiceTable({
         </Sheet>
       )}
     </section>
+  );
+}
+
+/** A lane's name, set smaller where it is long, so it is never cut ("Bevægelse langt navn"). */
+function LaneName({ name }: { name: string }) {
+  const ref = useFitLine<HTMLSpanElement>(name);
+  return (
+    <span ref={ref} className="dice-lane-name">
+      {name}
+    </span>
   );
 }
 

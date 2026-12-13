@@ -98,8 +98,6 @@
   display: -webkit-box;
   overflow: hidden;
   overflow-wrap: anywhere;
-  hyphens: auto;
-  hyphenate-limit-chars: 6 3 3;
   text-wrap: balance;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
