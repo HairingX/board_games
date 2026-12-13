@@ -21,7 +21,7 @@ import { lands, type Land } from './lands';
 import { reading, WordsSwitch, type Book } from './RuleBook';
 import { sounds } from './sounds';
 import { text } from './text';
-import { TitleCard, titleSeconds } from './TitleCard';
+import { TitleCard, titleLeaves, titleSeconds } from './TitleCard';
 import './regnespil.css';
 
 interface Props {
@@ -167,7 +167,12 @@ export function Film({
   const c = useMessages(common);
   /** The chapter whose title card shows, if one does: only before a film begun from its start. */
   const [title, setTitle] = useState(() => (from === undefined ? chapter : undefined));
-  const titled = title !== undefined;
+  /**
+   * Whether the title card is fading away over the first shot, which has begun under it, so the
+   * film never shows a dark moment between them.
+   */
+  const [leaving, setLeaving] = useState(false);
+  const titled = title !== undefined && !leaving;
   /**
    * Whether every picture the film shows is loaded: until then its clock waits, so it never
    * opens on a dark stage with its first moments played unseen.
@@ -216,21 +221,31 @@ export function Film({
     void sound.prepareEffects(Object.values(sounds).map(({ url }) => url));
   }, [sound]);
 
-  /** After the title card, the first shot begins. */
-  const titleDone = useEffectEvent(() => {
+  /** As the title card begins to fade, the first shot begins under it. */
+  const titleGoes = useEffectEvent(() => {
     setPlaying({ index: 0, at: now() });
-    setTitle(undefined);
+    setLeaving(true);
   });
 
-  // The title card shows for a moment with its sting, and gives way to the first shot.
+  // The title card shows for a moment with its sting, and gives way to the first shot, fading
+  // away over it as it begins.
   useEffect(() => {
     if (!titled || !ready) return;
     void sound.effect(sounds.sting.url, sounds.sting.gain);
-    const timer = setTimeout(titleDone, titleSeconds * 1000);
+    const timer = setTimeout(titleGoes, (titleSeconds - titleLeaves) * 1000);
     return () => {
       clearTimeout(timer);
     };
   }, [titled, ready, sound]);
+  useEffect(() => {
+    if (!leaving) return;
+    const timer = setTimeout(() => {
+      setTitle(undefined);
+    }, titleLeaves * 1000);
+    return () => {
+      clearTimeout(timer);
+    };
+  }, [leaving]);
 
   /** A shot has begun: said, so where the film is can be kept. */
   const begun = useEffectEvent((index: number) => {
@@ -440,7 +455,8 @@ export function Film({
       </p>
     </div>
   );
-  const front = title && ready ? <TitleCard chapter={title} cleared={cleared} /> : undefined;
+  const front =
+    title && ready ? <TitleCard chapter={title} cleared={cleared} leaving={leaving} /> : undefined;
 
   return (
     <section className="rs-fight rs-film" data-ready={ready}>
@@ -491,7 +507,9 @@ export function Film({
         )}
       </div>
       <p className="visually-hidden" aria-live="polite">
-        {title ? t.film.titled(title.number, t.chapters[title.id].name) : t.film.shots[shot.tells]}
+        {title && titled
+          ? t.film.titled(title.number, t.chapters[title.id].name)
+          : t.film.shots[shot.tells]}
       </p>
     </section>
   );

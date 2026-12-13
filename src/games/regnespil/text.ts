@@ -509,10 +509,10 @@ const da = {
       gold: 'Sølvhunden gør ved trappen ned. Langt nede ad trinene lyser et svagt gyldent skær med to blinkende øjne. Sølvhunden viser, hvem det er: guldhunden, den største af dem alle. Heltene tager mod til sig. Fortsættes …',
       washed:
         'Bækken stiger med et brøl. En bølge skyller ind fra siden over heltene og hunden og ruller dem af sted.',
-      back: 'Plask! Heltene og hunden ruller ind tilbage ved vejkrydset, svimle, forbi vejen, der nu står under vand. Helten holder skattekisten op: skatten er i behold.',
+      back: 'Plask! Heltene og hunden ruller ind tilbage ved vejkrydset, svimle, med skattekisten i behold. De ser tilbage på vejen, der nu står under vand, og ryster på hovedet. Så vender de sig glade mod vejen videre.',
       fall: 'På bakken knager et gammelt træ. Heltene springer til side og triller ned ad bakken med hunden, og træet vælter i en sky af støv.',
       tumbled:
-        'Bump! Heltene og hunden triller ind tilbage ved vejkrydset, svimle. Træet ligger nu over vejen bag dem. Helten holder skattekisten op: skatten er i behold.',
+        'Bump! Heltene og hunden triller ind tilbage ved vejkrydset, svimle, med skattekisten i behold. Træet ligger nu over vejen, de gik ad, og de ryster på hovedet. Så vender de sig glade mod vejen videre.',
       rest: 'Det er nat. Heltene og hunden lægger sig ved bålet og falder i søvn, mens flammerne knitrer.',
       rested:
         'Om morgenen er det lyst, og bålet er brændt ned. Heltene vågner udhvilede, og hjerterne stiger op over dem: de har alle deres hjerter igen.',
@@ -528,7 +528,7 @@ const da = {
         'Guldhunden gør ad en mørk døråbning. Langt derinde lyser fyrtøjet, den lille kasse med flammen. Heltene tager mod til sig. Fortsættes …',
       lever:
         'Kobberhunden snuser rundt og træder på et håndtag i gulvet. Huller åbner sig under heltene, og de suser grinende ned ad en lang rutsjebane.',
-      slid: 'Bump! Heltene og hunden glider ud igen ved vejkrydset, støvede, men glade. Bag dem glider en stenplade stille for rutsjebanen. Helten holder skattekisten op: skatten er i behold.',
+      slid: 'Heltene og hunden kravler op af rutsjebanens hul ved vejkrydset, en efter en, med skattekisten i behold. Bag dem glider en stenplade stille for hullet, og de ryster på hovedet. Så vender de sig glade mod vejen videre.',
     } satisfies Record<Telling, string>,
     /**
      * Each shot in one short line, for the words under the stage when "Aa" is on: what happens
@@ -1517,10 +1517,10 @@ export const text: Translations<typeof da> = {
         gold: 'The silver dog barks by the stairs down. Far down the steps a faint golden light glows, with two blinking eyes. The silver dog shows who it is: the gold dog, the biggest of them all. The heroes take heart. To be continued …',
         washed:
           'The stream rises with a roar. A wave sweeps in from the side over the heroes and the dog and rolls them away.',
-        back: 'Splash! The heroes and the dog roll in back at the fork, dizzy, past the way that is now under water. The hero holds up the treasure chest: the treasure is safe.',
+        back: 'Splash! The heroes and the dog roll in back at the fork, dizzy, the treasure chest safe. They look back at the way now under water and shake their heads. Then they turn, glad, to the road on.',
         fall: 'On the hill an old tree creaks. The heroes leap aside and tumble down the hill with the dog, and the tree falls in a cloud of dust.',
         tumbled:
-          'Bump! The heroes and the dog tumble in back at the fork, dizzy. The tree now lies across the road behind them. The hero holds up the treasure chest: the treasure is safe.',
+          'Bump! The heroes and the dog tumble in back at the fork, dizzy, the treasure chest safe. The tree now lies across the way they went, and they shake their heads. Then they turn, glad, to the road on.',
         rest: 'It is night. The heroes and the dog lie down by the campfire and fall asleep as the flames crackle.',
         rested:
           'In the morning it is light, and the campfire has burnt low. The heroes wake up rested, and hearts rise over them: they have all their hearts again.',
@@ -1536,7 +1536,7 @@ export const text: Translations<typeof da> = {
           'The gold dog barks at a dark doorway. Far inside glows the tinderbox, the little box with the flame. The heroes take heart. To be continued …',
         lever:
           'The copper dog sniffs about and steps on a lever in the floor. Holes open under the heroes, and they whoosh down a long slide, laughing.',
-        slid: 'Bump! The heroes and the dog slide out again at the fork, dusty but glad. Behind them, a slab of stone slides quietly across the slide. The hero holds up the treasure chest: the treasure is safe.',
+        slid: 'The heroes and the dog climb up out of the slide’s hole at the fork, one by one, the treasure chest safe. Behind them a slab of stone slides quietly across it, and they shake their heads. Then they turn, glad, to the road on.',
       },
       lines: {
         road: 'The heroes meet a kind old woman by the hollow tree.',

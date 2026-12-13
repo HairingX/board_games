@@ -1,6 +1,6 @@
 import type { Effect } from '../../../lib/scene/scene';
 import type { Companion } from '../companions';
-import { dimDogs, type Shot } from '../film';
+import { dimDogs, type Fork, type Shot } from '../film';
 import type { Step } from '../journey';
 import type { Land, Scenery } from '../lands';
 import type { Foe } from '../monsters';
@@ -86,7 +86,11 @@ export interface Chapter {
    * Its films: the one before it, the one that sends the heroes back from a stretch's end, and
    * the one at its end.
    */
-  films: { prologue: readonly Shot[]; back: readonly Shot[]; epilogue: readonly Shot[] };
+  films: {
+    prologue: readonly Shot[];
+    back: (fork: Fork) => readonly Shot[];
+    epilogue: readonly Shot[];
+  };
   /** The music of its film before it begins. */
   music: Mixed;
   /**
