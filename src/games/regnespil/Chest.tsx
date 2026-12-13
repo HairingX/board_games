@@ -213,12 +213,13 @@ export function Chest({
         }));
   /** Whether the chooser shows, once what is in it has risen out of it, if anything does. */
   const choosing = phase === 'open' && coming.length > 0;
-  const { rise, apart, fly } = motionTokens.chest;
+  const { rise, apart, fly, landed } = motionTokens.chest;
   /** The times rising and flying take, for the styles, each set once in `motionTokens.chest`. */
   const timing = {
     '--chest-rise': `${String(rise)}s`,
     '--chest-apart': `${String(apart)}s`,
     '--chest-fly': `${String(fly)}s`,
+    '--chest-landed': `${String(fly + landed)}s`,
   } as CSSProperties;
 
   // Once all have risen and hovered a moment, the chooser comes, from where they were.

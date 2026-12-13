@@ -1969,6 +1969,38 @@
   transition: opacity var(--duration-press) ease;
 }
 
+/*
+ * Met, the crystal it leaves lies at its feet, away from the heroes, coming as its balloon goes,
+ * and glinting now and then, so it stays in sight with the monster through the meeting.
+ */
+.rs-map-crystal-lying {
+  position: absolute;
+  pointer-events: none;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 var(--px) 0 var(--pixel-ink));
+  animation: rs-fade var(--duration-press) ease both;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .rs-map-crystal-lying {
+    animation:
+      rs-fade var(--duration-press) ease both,
+      rs-glint var(--duration-invite) ease-in-out var(--duration-press) infinite;
+  }
+}
+
+@keyframes rs-glint {
+  0%,
+  80%,
+  100% {
+    filter: drop-shadow(0 var(--px) 0 var(--pixel-ink));
+  }
+
+  90% {
+    filter: drop-shadow(0 var(--px) 0 var(--pixel-ink)) brightness(1.6);
+  }
+}
+
 /* A step the heroes can go to: what stands there can be tapped, a marker over it. */
 .rs-step {
   position: absolute;
@@ -2374,11 +2406,12 @@
 
 /*
  * What the choices came out of gliding from where it stood, large, to its place by the heading,
- * as each picture flies from where it hovered over it down into its row, all at once, the row's
- * own picture showing as it lands; each row fades in only as its picture lands, so a picture on
- * its way never covers a row's words. The pictures fly over what they came out of, which is at
- * its place before the rows come, so it never covers a treasure or a row's words.
- * With reduced motion, the rows are simply there.
+ * as each picture flies from where it hovered over it down into its row, all at once; the rows
+ * come only as the pictures land, each whole, its picture, story and words at once, so no row is
+ * ever seen empty or without its picture, and a picture on its way never covers a row's words.
+ * Each picture stays where it landed until its row is fully there under it, and only then goes,
+ * so nothing vanishes in between. The pictures fly over what they came out of, which is at its
+ * place before the rows come. With reduced motion, the rows are simply there.
  */
 .rs-flights {
   position: absolute;
@@ -2405,24 +2438,14 @@
   }
 
   .rs-flight {
-    animation: rs-flight var(--chest-fly) ease-in-out both;
+    animation:
+      rs-flight var(--chest-fly) ease-in-out both,
+      rs-gone 1ms var(--chest-landed) forwards;
   }
 
-  /* Each row full by the time its picture lands, so the picture never vanishes in between. */
+  /* Each row whole as its picture lands, fading in under it. */
   .rs-choose[data-rising='true'] .rs-choices li {
-    animation: rs-fade calc(var(--chest-fly) * 0.4) ease calc(var(--chest-fly) * 0.6) backwards;
-  }
-
-  /*
-   * A row's words and story come once every picture has landed, so a picture on its way down
-   * to a lower row only ever crosses the rows' empty plates, never a word.
-   */
-  .rs-choose[data-rising='true'] :is(.rs-choice-words, .rs-choice-shows) {
-    animation: rs-fade calc(var(--chest-fly) * 0.3) ease var(--chest-fly) backwards;
-  }
-
-  .rs-choose[data-rising='true'] .rs-choice-picture {
-    animation: rs-landed 1ms var(--chest-fly) backwards;
+    animation: rs-fade calc(var(--chest-landed) - var(--chest-fly)) ease var(--chest-fly) backwards;
   }
 
   /* The sign that more lies below comes once the rows have, never over an empty panel. */
@@ -2450,14 +2473,15 @@
     scale: var(--from-scale);
   }
 
-  99% {
-    opacity: 1;
-  }
-
   to {
-    opacity: 0;
     translate: 0 0;
     scale: 1;
+  }
+}
+
+@keyframes rs-gone {
+  to {
+    visibility: hidden;
   }
 }
 
@@ -2552,10 +2576,8 @@
   }
 
   .rs-choose[data-rising='true'] .rs-choices[data-picked='false'] .rs-choice-picture {
-    animation:
-      rs-landed 1ms var(--chest-fly) backwards,
-      rs-invite var(--duration-invite) ease-in-out
-        calc(var(--chest-fly) + var(--index) * var(--duration-invite) / 3) infinite;
+    animation: rs-invite var(--duration-invite) ease-in-out
+      calc(var(--chest-landed) + var(--index) * var(--duration-invite) / 3) infinite;
   }
 }
 
@@ -2647,7 +2669,10 @@
   height: 38px;
 }
 
-/* A power stroke: the weapon laid over the slime's face as it strikes, and the lives it takes. */
+/*
+ * A power stroke, one picture: the weapon laid over the slime's face as it strikes, the two big
+ * cuts crossing over it, and the lives it takes.
+ */
 .rs-shows-struck {
   display: grid;
   place-items: center;
@@ -2679,20 +2704,17 @@
   position: absolute;
 }
 
+/* The white star where a piece of a ward breaks, centred on where it breaks. */
+.rs-story .rs-shows-burst {
+  position: absolute;
+  z-index: 1;
+  translate: -50% -50%;
+}
+
 /*
  * A monster's blow stopped before the chooser's hero: the white star where it lands, overlapping
  * the front of what stops it, the friend dog or the pale bubble round the hero standing in it.
  */
-/* The monster lunging, its speed lines behind it, the slime's back over their ends. */
-.rs-shows-rush {
-  display: flex;
-  align-items: center;
-}
-
-.rs-shows-rush > img:first-child {
-  margin-right: -8px;
-}
-
 .rs-shows-stopped {
   display: flex;
   align-items: center;
@@ -2757,6 +2779,12 @@
   background-position: calc(var(--heart) * -4) 0;
 }
 
+/* The hero beside the won fight's flag, a heart back at their head. */
+.rs-shows-mended {
+  display: flex;
+  align-items: flex-start;
+}
+
 .rs-shows-more {
   display: flex;
   gap: 2px;
@@ -2802,6 +2830,11 @@
   text-align: center;
 }
 
+.rs-end-scroll {
+  width: 100%;
+  margin-bottom: auto;
+}
+
 .rs-end-body {
   display: flex;
   flex: 0 1 auto;
@@ -2810,7 +2843,6 @@
   align-items: center;
   width: 100%;
   min-height: 0;
-  margin-bottom: auto;
   overflow-y: auto;
 }
 
@@ -3210,7 +3242,7 @@ button.rs-shopper[aria-checked='true'] {
   min-height: 0;
 }
 
-:is(.rs-counter, .rs-choices, .rs-book-page)[data-more='true'] {
+:is(.rs-counter, .rs-choices, .rs-book-page, .rs-end-body)[data-more='true'] {
   /* A mask reads only how opaque its colour is: the ink, opaque, keeps what lies under it. */
   mask-image: linear-gradient(
     to bottom,
@@ -3681,11 +3713,12 @@ button.rs-shopper[aria-checked='true'] {
 }
 
 /*
- * The first time a child chooses, a hand at each row's picture in turn, pointing up at it from
- * under it, its fingertip at the picture's foot, a while on each (`--duration-hand-row`), until
- * one is picked, so it shows where to tap, not what, never covering the picture it points at and
- * never between two rows; still on the first row, with motion reduced. It waits, as every hand
- * does, before it comes, and comes after the pictures have flown into their rows.
+ * The first time a child chooses, a hand at each row's picture in turn, at the hand's full size,
+ * its fingertip on the picture's middle, a while on each (`--duration-hand-row`), until one is
+ * picked, as a phone's games point at what to tap; inside its own row, never between two rows,
+ * and never on the row's name only, where a small one at the picture's foot was taken for a mark
+ * in the words. Still on the first row, with motion reduced. It waits, as every hand does,
+ * before it comes, and comes after the pictures have flown into their rows.
  */
 .rs-choices li {
   position: relative;
@@ -3693,23 +3726,18 @@ button.rs-shopper[aria-checked='true'] {
 
 .rs-choose-hand {
   --hand-wait: var(--duration-hand-wait);
-  /* A little smaller than elsewhere, so it stays inside its own row. */
-  --hand-px: 2px;
 
   /*
-   * The row's border and padding, then the picture's foot (the picture centred in the row's
-   * first line, as tall as the larger of it and the story), less a fingertip; across, the middle
-   * of the picture.
+   * The row's border and padding, then the picture's middle (the picture centred in the row's
+   * first line, as tall as the larger of it and the story); across, the middle of the picture,
+   * less the fingertip's place in the hand.
    */
-  top: calc(
-    3px + var(--space-1) + max(var(--picture-side), var(--pixel-story)) / 2 + var(--picture-side) /
-      2 - var(--hand-px) * 2
-  );
-  left: calc(3px + var(--space-3) + var(--picture-side) / 2 - var(--hand-px) * 5);
+  top: calc(3px + var(--space-1) + max(var(--picture-side), var(--pixel-story)) / 2);
+  left: calc(3px + var(--space-3) + var(--picture-side) / 2 - var(--hand-px) * 5.5);
 }
 
 .rs-choose[data-rising='true'] .rs-choose-hand {
-  --hand-wait: calc(var(--duration-hand-wait) + var(--chest-fly));
+  --hand-wait: calc(var(--duration-hand-wait) + var(--chest-landed));
 
   animation-delay: var(--hand-wait);
 }

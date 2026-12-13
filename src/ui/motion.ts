@@ -235,11 +235,12 @@ export const motionTokens = {
   /**
    * Regnespil's chest and crystal rock, opened where they stand, in seconds: each choice rising
    * out of it to hover over it, and how long after one the next sets out; how long they hover,
-   * all out, before the chooser comes; and how long the chest or rock then glides to its place
-   * by the heading while every choice flies down into its row; slowly enough that a child
-   * sees each come out and follows it down.
+   * all out, before the chooser comes; how long the chest or rock then glides to its place
+   * by the heading while every choice flies down into its row; and how long each row then takes
+   * to come whole under its landed picture; slowly enough that a child sees each come out and
+   * follows it down.
    */
-  chest: { rise: 0.6, apart: 0.6, hover: 0.5, fly: 1 },
+  chest: { rise: 0.6, apart: 0.6, hover: 0.5, fly: 1, landed: 0.3 },
   /**
    * Regnespil's films with words on: a shot lasts at least as long as its line takes to read,
    * `base` seconds and `word` seconds a word, about what a reader of eight manages; and how tall
