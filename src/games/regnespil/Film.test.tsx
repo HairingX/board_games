@@ -328,6 +328,18 @@ describe('Film', () => {
     ).toBe(2);
   });
 
+  it('shows the first picture of a box that takes another’s place at once, so the face is never alone', async () => {
+    // Two boxes, one after the other, each with its pictures popping up in turn.
+    const why = prologue[2] as (typeof prologue)[number];
+    const first = { ...(why.bubbles[0] as (typeof why.bubbles)[number]), lasts: 3 };
+    const second = { ...first, at: first.at + first.lasts };
+    await open([{ ...why, bubbles: [first, second] }]);
+    await pass(first.at + 0.1);
+    expect(pictures().map((one) => one.dataset.reveal)).toEqual(['true', 'true', 'true']);
+    await pass(first.lasts);
+    expect(pictures().map((one) => one.dataset.reveal)).toEqual(['false', 'true', 'true']);
+  });
+
   it('draws the dogs guarding the tinderbox a whole CSS pixel to each of theirs on a phone 360 px wide', () => {
     // The room a dialog box has for its pictures, measured in the built app on a Galaxy S24
     // (360 px wide, three pixels to a CSS pixel), the narrowest phone the films are made for: so
