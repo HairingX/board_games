@@ -251,32 +251,27 @@ describe('the wards', () => {
     }
   });
 
-  it('show the purple crystal weakening each as the fight draws it, a piece fewer', () => {
-    // The ward as it rises, and as it rises with a piece fewer, as the fight draws each: the
-    // dome whole and then cracked, the stick stuck fast and then coming loose, a lantern
-    // out and then burning, never two pictures alike side by side.
-    expect(wards.shield.lessened.before).toEqual(wards.shield.picture);
-    expect(wards.shield.lessened.after.cut.x).toBe(wards.shield.picture.cut.width);
-    const { before, after } = wards.wheel.lessened;
-    expect(before.sheet).toBe(wards.wheel.picture.sheet);
-    expect(after.cut.x).toBeGreaterThan(0);
-    // Its stick stuck in it, never a bare wheel, which read as a cobweb; the wheel's pool left
-    // out, so the wheel is drawn larger.
-    expect(before.stuck).toMatchObject({ sheet: clearingSheets.twigLit, ...stickIn[0], turn: 0 });
-    // A notch less to turn: the stick coming loose, half out past the wheel's rim, drawn large,
-    // so stuck and loose are told apart at a glance, never a stick turned a notch, which looked
-    // the same.
-    expect(after.stuck).toMatchObject(stickShown.loose);
-    expect(after.stuck?.grow).toBeGreaterThanOrEqual(2);
-    expect(stickShown.loose.x).toBeGreaterThan(after.cut.width - (after.stuck?.width ?? 0) / 2);
-    expect(before.cut.height).toBe(wheelLook.height - wheelLook.pool);
-    expect(wards.lights.lessened.before.cut).toEqual(lantern.out);
-    expect(wards.lights.lessened.after.cut).toEqual(lantern.lit);
+  it('show the purple crystal weakening each as the fight draws it, at the moment a piece breaks', () => {
+    // One picture each, never before and after side by side, which a child could not tell
+    // apart: the dome cracked with the white star on its crack, the stick flying free of the
+    // wheel with the star where it broke out, a lantern burning.
+    expect(wards.shield.lessened.cut.x).toBe(wards.shield.picture.cut.width);
+    expect(wards.shield.lessened.burst?.y).toBeLessThan(wards.shield.lessened.cut.height / 4);
+    const wheel = wards.wheel.lessened;
+    expect(wheel.sheet).toBe(wards.wheel.picture.sheet);
+    expect(wheel.cut.x).toBeGreaterThan(0);
+    // The wheel's pool left out, so the wheel is drawn larger.
+    expect(wheel.cut.height).toBe(wheelLook.height - wheelLook.pool);
+    // The stick twice its own size and wholly out past the wheel's rim, so it plainly flies free.
+    expect(wheel.stuck).toMatchObject({ sheet: clearingSheets.twigLit, ...stickShown.free });
+    const stick = wheel.stuck ?? { x: 0, width: 0, grow: 0 };
+    expect(stick.grow).toBeGreaterThanOrEqual(2);
+    expect(stick.x - (stick.width * stick.grow) / 2).toBeGreaterThanOrEqual(wheel.cut.width - 6);
+    expect(wheel.burst).toEqual(stickShown.burst);
+    expect(wards.lights.lessened.cut).toEqual(lantern.lit);
+    expect(wards.lights.lessened.burst).toBeUndefined();
     for (const { lessened } of Object.values(wards)) {
-      expect(lessened.after).not.toEqual(lessened.before);
-      for (const { cut, size } of [lessened.before, lessened.after]) {
-        expect(cut.x + cut.width).toBeLessThanOrEqual(size.width);
-      }
+      expect(lessened.cut.x + lessened.cut.width).toBeLessThanOrEqual(lessened.size.width);
     }
   });
 });

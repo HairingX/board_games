@@ -163,13 +163,17 @@ function FirstGrownUp({
   const t = useMessages(familyText);
   return (
     <section className="family">
-      {header}
-      <h2 className="family-question">{t.welcome(appMeta.name)}</h2>
-      <p className="family-intro">{t.firstIntro}</p>
       <ProfileForm
         start={{ name: '', role: 'voksen', color: nextColor(family) }}
         chooseRole={false}
         pinned
+        lead={
+          <>
+            {header}
+            <h2 className="family-question">{t.welcome(appMeta.name)}</h2>
+            <p className="family-intro">{t.firstIntro}</p>
+          </>
+        }
         onSave={(values) => {
           onDone(newProfile(values));
         }}

@@ -671,16 +671,6 @@ export function Gnister({
               );
             })}
           </span>
-          {players.length > 1 && (
-            // At the top of the tunnel, over the party, beside the jar and never over its lip.
-            <p
-              className="rs-jar-together"
-              style={{ top: px(4), left: px(shelfArt.x), right: px(2) }}
-            >
-              <Star />
-              {s.together(sum)}
-            </p>
-          )}
         </div>
       )}
     </div>
@@ -810,6 +800,13 @@ export function Gnister({
 
   const end = (
     <div className="rs-spark-result">
+      {players.length > 1 && (
+        // What the party caught together heads the panel, never laid over the scene.
+        <p className="rs-spark-together">
+          <Star />
+          {s.together(sum)}
+        </p>
+      )}
       <div className="rs-spark-room">
         <ul className="rs-spark-lines">
           {players.map((one, index) => (

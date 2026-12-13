@@ -2,6 +2,7 @@ import { mkdtempSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { factInset } from './games/koretur/fit';
 
 /*
  * What keeps the games' screens whole on every phone they are made for, read from their styles,
@@ -311,11 +312,13 @@ describe('Meyer’s table', () => {
     const looking = low.slice(low.indexOf(".meyer-stage[data-mode='looking'] .meyer-roll {"));
     expect(looking).toContain('margin-top: calc(var(--space-4) + var(--touch))');
     expect(looking).not.toContain('margin-right');
-    expect(looking).toContain('calc(100cqh - var(--space-4) - var(--touch) - 46px)');
+    expect(looking).toContain(
+      'calc(100cqh - var(--space-4) - var(--touch) - 38px - var(--space-4))',
+    );
     // So the dice keep 80 px at least wherever they lie under it.
     const lower = inside('@container (max-height: 187px)');
     expect(lower).toContain('margin: 0 var(--peek-room) 0 0');
-    expect(187 + 1 - 16 - (tokens.get('--touch') as number) - 46).toBeGreaterThanOrEqual(80);
+    expect(187 + 1 - 16 - (tokens.get('--touch') as number) - 38 - 16).toBeGreaterThanOrEqual(74);
   });
 
   it('centres the dice beside "Skjul" on the lowest table, "Skjul" at their middle', () => {
@@ -342,21 +345,22 @@ describe('Meyer’s table', () => {
     expect(peek).toMatch(/ {2}\.meyer-stage \.meyer-peek \{/);
   });
 
-  it('keeps the looking dice 92 px under "Skjul" on a 199 px table, their name under them', () => {
+  it('keeps the looking dice 85 px under "Skjul" on a 199 px table, their name under them', () => {
     // With ten players in a 393 × 852 phone's browser they were 83 px, the name's line 44 px.
     const called = rule(meyer, ".meyer-stage[data-mode='looking'] .meyer-called");
     const line = pixels(declared(called, 'line-height') as string);
     expect(pixels(declared(called, 'height') as string)).toBe(line);
     const gap = pixels(declared(rule(meyer, '.meyer-roll'), 'gap') as string);
-    expect(gap + line + 8).toBe(46);
-    expect(199 - 16 - (tokens.get('--touch') as number) - 46).toBeGreaterThanOrEqual(92);
-    // The 8 px under the name kept as a margin, so the dice and their name, centred on the
-    // table, never put the name on its frame (it sat 2 px over it in a browser).
+    expect(gap + line).toBe(38);
+    expect(199 - 16 - (tokens.get('--touch') as number) - 38 - 16).toBeGreaterThanOrEqual(85);
+    // A space kept under the name as a margin, so the dice and their name, centred on the
+    // table, keep the name's figures clear of its frame (they sat 6 px over it in a browser,
+    // with 8 px kept).
     const low = inside('@container (max-height: 360px)');
     expect(low.slice(low.indexOf(".meyer-stage[data-mode='looking'] .meyer-roll {"))).toContain(
-      'margin-bottom: var(--space-2)',
+      'margin-bottom: var(--space-4)',
     );
-    expect(pixels('var(--space-2)')).toBe(8);
+    expect(pixels('var(--space-4)')).toBe(16);
   });
 
   it('shows a Meyer’s dice on the folded square, never an empty box', () => {
@@ -471,9 +475,39 @@ describe('the players’ strip', () => {
     expect(declared(rule(quiz, '.quiz-nearest-face'), 'grid-template-columns')).toBe(
       'minmax(0, 1fr)',
     );
+    // Then 2 px from it on each side on a 360 px phone: now 4 px clear, and the tiles 8 px clear
+    // of the card's foot over its frame, where they stood 3 px off it.
     expect(declared(rule(quiz, '.quiz-nearest-face .avatar'), 'width')).toBe(
-      'min(var(--touch), 100% - 4px)',
+      'min(var(--touch), 100% - 8px)',
     );
+    expect(pixels(declared(rule(quiz, '.quiz-nearest'), 'padding-bottom') as string)).toBe(8);
+    expect(
+      pixels(declared(rule(quiz, '.quiz-nearest-faces'), 'padding-inline') as string),
+    ).toBeGreaterThanOrEqual(5);
+  });
+
+  it('keeps the fact a little further from the card’s frame, as its lines run full', () => {
+    // On an iPhone 15 in Safari it ran within 5 px of the frame on both sides.
+    const quiz = 'src/games/koretur/Quiz.css';
+    expect(declared(rule(quiz, '.quiz-fact'), 'padding-inline')).toBe(`${String(factInset)}px`);
+  });
+
+  it('keeps the game’s badge beside the face, over its rim only, inside the turn card', () => {
+    // Diktat's pencil covered the face's foot, 8 px into the face of 28 px.
+    const table = 'src/ui/TurnTable.css';
+    const aside = pixels(
+      declared(rule(table, '.turn-play-strip .turn-face'), 'margin-right') as string,
+    );
+    const badge = rule(table, '.turn-play-strip .turn-badge');
+    const out = -pixels(declared(badge, 'right') as string);
+    const size = pixels(declared(badge, 'width') as string);
+    const face = 28;
+    // Six seats of 49 px on a 360 px phone, the turn card's inner frame 4 px in.
+    const room = (49 - face - aside) / 2 + aside - 4;
+    expect(out).toBeLessThanOrEqual(room);
+    // How far the badge's ring reaches into the face, at its foot and side.
+    const centre = Math.hypot(face / 2 + out - size / 2, face / 2 + 3 - size / 2);
+    expect(face / 2 + size / 2 + 1.5 - centre).toBeLessThanOrEqual(4);
   });
 
   it('keeps two lines for a name on the whole car’s card too', () => {
@@ -523,22 +557,87 @@ describe('a large family on the start screen', () => {
     expect(declared(rule(start, `${who} .start-hero`), 'flex')).toBe('1 1 auto');
     const fan = rule(
       start,
-      ".family:has(> .family-grid) .start-fan,\n.start[data-going='true'] .start-fan",
+      ".family:has(> .family-grid) .start-fan,\n.profile-fold .start-fan,\n.start[data-going='true'] .start-fan",
     );
     expect(declared(fan, 'flex')).toBe('1 1 0');
     expect(declared(fan, 'min-height')).toBe('calc(var(--start-fan-room) * 0.5)');
   });
 
   it('keeps each name a little from its tile’s sides, four to a row', () => {
-    // "Alexander" and "Sofie-Marie" lay flush against their tiles' sides, 2 px in.
+    // "Alexander" and "Sofie-Marie" lay flush against their tiles' sides, 2 px in; then, with
+    // 6 px, "Alexander" ran to within a few pixels of them on an iPhone 15.
     const many = ".family-grid[data-crowded='true']:has(> li:nth-child(7))";
     const padding = declared(rule('src/family/family.css', `${many} .family-pick`), 'padding');
-    expect(pixels((padding as string).split(' ')[1] as string)).toBeGreaterThanOrEqual(6);
+    expect(pixels((padding as string).split(' ')[1] as string)).toBeGreaterThanOrEqual(8);
+  });
+
+  it('keeps the tiles of a row one height when one name breaks', () => {
+    // "Sofie-Marie" on two lines beside "Alexander" on one: two tiles of a row, two heights.
+    expect(declared(rule('src/family/family.css', '.family-pick'), 'height')).toBe('100%');
   });
 
   it('keeps each tile’s name off the browser’s hyphenation, broken only as a name may be', () => {
     // "Alexander" broke as "Alexande-r" where the language's rules did not know the name.
     expect(readFileSync('src/family/family.css', 'utf8')).not.toMatch(/hyphens: auto/);
+  });
+});
+
+describe('the first form on the start screen', () => {
+  it('fills the screen over "Gem", so its colours always peek out over the fade', () => {
+    // On 375 × 667 installed only the name showed, the fade over its field's border, nothing
+    // of the colours, and on 375 × 812 the fade cut through "Billede".
+    const fold = rule('src/routes/Start.css', '.profile-fold:has(.start-fan)');
+    expect(declared(fold, 'display')).toBe('flex');
+    // The fold's foot, the colours' foot, lies half the colours over the fade on "Gem": the
+    // screen less "Gem" (its button and space round it) and the fade, and half a colour.
+    const height = (declared(fold, 'min-height') as string).replace(/\s+/g, ' ');
+    expect(height).toBe(
+      'calc( var(--play-height) - 2 * var(--space-3) - var(--touch-lg) - var(--more-fade) + var(--touch) / 2 )',
+    );
+    expect(declared(rule('src/app.css', '.play-start'), 'padding')).toBe(
+      'var(--space-3) 0 calc(var(--safe-bottom) + var(--space-3))',
+    );
+    expect(declared(rule('src/family/family.css', '.profile-color'), 'height')).toBe(
+      'var(--touch)',
+    );
+  });
+});
+
+describe('the quiz’s setup', () => {
+  it('lies six players’ rows whole over the start’s fade on an S24 installed', () => {
+    // Measured in the built app at 360 × 724: the sixth row ended at 648 under the start at
+    // 646, its last line in the fade from 618; a step closer, the heading without the room over
+    // it and the rows a pixel less round their words, the row ends at 620 and its words at 614.
+    expect(declared(rule('src/games/koretur/Quiz.css', '.quiz-setup'), 'gap')).toBe(
+      'var(--space-3)',
+    );
+    expect(
+      declared(rule('src/games/koretur/Quiz.css', '.quiz-setup .setup-section'), 'margin-top'),
+    ).toBe('0');
+    expect(declared(rule('src/ui/PlayerLevelRow.css', '.level-row-head'), 'padding')).toBe('6px 0');
+  });
+});
+
+describe('Meyer’s crowded strip', () => {
+  const css = 'src/games/meyer/Meyer.css';
+
+  it('sets the lives a step over the least size, in a colour that keeps to the heart', () => {
+    // A white "6" at the least size, 8 px high on the red heart, hard to read.
+    const count = rule(css, '.meyer-count span');
+    expect(pixels(declared(count, 'font-size') as string)).toBeGreaterThan(
+      tokens.get('--text-least') as number,
+    );
+    expect(declared(count, 'color')).toBe('var(--bg)');
+  });
+
+  it('keeps the heart and the cup beside the face, over its rim only', () => {
+    // Over the face's right side, the two together hid much of the face of whose turn it was.
+    const aside = rule(css, ".meyer-play[data-strip='compact'] .turn-face");
+    expect(declared(aside, 'margin-right')).toBe('var(--meyer-beside)');
+    expect(declared(rule(css, '.meyer-count'), 'right')).toBe('calc(-1 * var(--meyer-beside))');
+    expect(declared(rule(css, ".meyer-play[data-strip='compact'] .turn-badge"), 'right')).toBe(
+      'calc(-1 * var(--meyer-beside))',
+    );
   });
 });
 
@@ -576,7 +675,6 @@ describe('the app’s smallest words', () => {
       ['src/routes/Home.css', '.tile-pill'],
       ['src/family/family.css', '.family-pick-tag'],
       ['src/ui/TurnActions.css', '.turn-tile small'],
-      ['src/games/meyer/Meyer.css', '.meyer-count span'],
       ['src/games/dice/Dice.css', '.dice-natural'],
       ['src/games/yatzy/Yatzy.css', ".yatzy-play[data-many='true'] .yatzy-strip .turn-seat-name"],
     ] as const) {

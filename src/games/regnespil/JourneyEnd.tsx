@@ -3,6 +3,7 @@ import { useMessages } from '../../i18n/I18n';
 import type { SoundEngine } from '../../lib/sound/engine';
 import type { LoadPicture } from '../../ui/SceneCanvas';
 import { common } from '../../ui/text';
+import { useMoreBelow } from '../../ui/useMoreBelow';
 import { pictureSizes, type Chooser } from './Chest';
 import { TreasureShows } from './Shows';
 import { ChooseOne } from './ChooseOne';
@@ -152,6 +153,9 @@ export function JourneyEnd({
   /** Whether the rule book is open, and whether the treasure taken home has been taken. */
   const [bookOpen, setBookOpen] = useState(false);
   const [taken, setTaken] = useState(false);
+  /** What was done, scrolling on a low phone, and whether more of it lies below. */
+  const [body, setBody] = useState<HTMLDivElement | null>(null);
+  const more = useMoreBelow(body);
   const { land } = chapter;
   /** Whether what waits next is still to come, with no chapter for it yet: locked. */
   const locked = onOnward === undefined;
@@ -252,66 +256,73 @@ export function JourneyEnd({
     <section className="rs-fight rs-end">
       {header}
       <div className="rs-panel rs-end-panel">
-        {/* What was done scrolls on a low phone; the way on stays at the foot, at the thumb. */}
-        <div className="rs-end-body">
-          {/*
-           * The chapter told in pictures: the dog won over, a heart by it, and an arrow to what
-           * waits in the next chapter, large, dimmed with its eyes or flame lit as the films show
-           * it, still in its own colours, and a lock at its corner while there is no chapter for
-           * it yet, so it reads as more to come. The treasure taken home has a plate of its own
-           * further down, never on the arrow, where it read as part of the dogs' story.
-           */}
-          <div className="rs-end-scene">
-            <Won chapter={chapter} />
-            <PixelIcon icon="to" className="rs-end-to" />
-            <NextUp
-              chapter={chapter}
-              locked={locked}
-              zoom={chapter.teaser.zoom}
-              label={t.chapters[chapter.id].next}
-            />
-          </div>
-          <h2 className="rs-end-title">{t.end.title(chapter.number)}</h2>
-          {/* While no chapter follows, the lock says so in words too: the end, for now. */}
-          {locked && (
-            <p className="rs-end-later">
-              <PixelIcon icon="lock" />
-              {t.end.later(chapter.number + 1)}
+        {/*
+         * What was done scrolls on a low phone, its foot fading with an arrow while more lies
+         * below, so what is cut there never looks as if it ran under the way on, which stays at
+         * the foot, at the thumb.
+         */}
+        <div className="rs-scroll rs-end-scroll">
+          <div ref={setBody} className="rs-end-body" data-more={more}>
+            {/*
+             * The chapter told in pictures: the dog won over, a heart by it, and an arrow to what
+             * waits in the next chapter, large, dimmed with its eyes or flame lit as the films show
+             * it, still in its own colours, and a lock at its corner while there is no chapter for
+             * it yet, so it reads as more to come. The treasure taken home has a plate of its own
+             * further down, never on the arrow, where it read as part of the dogs' story.
+             */}
+            <div className="rs-end-scene">
+              <Won chapter={chapter} />
+              <PixelIcon icon="to" className="rs-end-to" />
+              <NextUp
+                chapter={chapter}
+                locked={locked}
+                zoom={chapter.teaser.zoom}
+                label={t.chapters[chapter.id].next}
+              />
+            </div>
+            <h2 className="rs-end-title">{t.end.title(chapter.number)}</h2>
+            {/* While no chapter follows, the lock says so in words too: the end, for now. */}
+            {locked && (
+              <p className="rs-end-later">
+                <PixelIcon icon="lock" />
+                {t.end.later(chapter.number + 1)}
+              </p>
+            )}
+            {/* What the heroes did, told by the thing it turned on beside its words. */}
+            <p className="rs-end-done">
+              <span className="rs-end-deed" aria-hidden="true">
+                <ArtView art={chapter.deed} />
+              </span>
+              {t.chapters[chapter.id].done}
             </p>
-          )}
-          {/* What the heroes did, told by the thing it turned on beside its words. */}
-          <p className="rs-end-done">
-            <span className="rs-end-deed" aria-hidden="true">
-              <ArtView art={chapter.deed} />
-            </span>
-            {t.chapters[chapter.id].done}
-          </p>
-          {home !== undefined ? (
-            <>
-              {/* The treasure taken home on a plate of its own, large, under its heading. */}
-              <div className="rs-end-carry">
-                <h3 className="rs-end-found">{t.end.carried}</h3>
-                <p className="rs-end-carry-row">
-                  <img src={treasurePictures[home]} alt="" className="rs-end-carried" />
-                  {t.treasures[home].name}
-                </p>
-              </div>
-            </>
-          ) : (
-            treasures.length > 0 && (
+            {home !== undefined ? (
               <>
-                <h3 className="rs-end-found">{t.end.found}</h3>
-                <ul className="rs-end-treasures">
-                  {treasures.map((treasure) => (
-                    <li key={treasure}>
-                      <img src={treasurePictures[treasure]} alt="" />
-                      {t.treasures[treasure].name}
-                    </li>
-                  ))}
-                </ul>
+                {/* The treasure taken home on a plate of its own, large, under its heading. */}
+                <div className="rs-end-carry">
+                  <h3 className="rs-end-found">{t.end.carried}</h3>
+                  <p className="rs-end-carry-row">
+                    <img src={treasurePictures[home]} alt="" className="rs-end-carried" />
+                    {t.treasures[home].name}
+                  </p>
+                </div>
               </>
-            )
-          )}
+            ) : (
+              treasures.length > 0 && (
+                <>
+                  <h3 className="rs-end-found">{t.end.found}</h3>
+                  <ul className="rs-end-treasures">
+                    {treasures.map((treasure) => (
+                      <li key={treasure}>
+                        <img src={treasurePictures[treasure]} alt="" />
+                        {t.treasures[treasure].name}
+                      </li>
+                    ))}
+                  </ul>
+                </>
+              )
+            )}
+          </div>
+          {more && <PixelIcon icon="more" className="rs-more" />}
         </div>
         {/* Each way on with its picture: on to the next dog, home, or the chapter again. */}
         {locked ? (

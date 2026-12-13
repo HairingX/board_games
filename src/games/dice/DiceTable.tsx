@@ -20,7 +20,7 @@ import { useBoxSize } from '../../ui/useBoxSize';
 import { useFitLine } from '../../ui/useFitLine';
 import { useLater } from '../../ui/useLater';
 import { useMoreAside } from '../../ui/useMoreAside';
-import { chipsFade, chipsFrom, labelRow, labelSize, layout } from './layout';
+import { chipsFade, chipsFrom, chipsRoom, labelRow, labelSize, layout } from './layout';
 import {
   addSet,
   anyMarked,
@@ -123,7 +123,7 @@ export function DiceTable({
   const lay = layout(set.groups, room.width - 24, room.height - 24);
 
   // The chosen set's chip is brought into view, wherever the row of chips was scrolled, whole
-  // between the row's fades.
+  // between the row's fades, with room after the last chip for it to come just past the left one.
   const chosenId = set.id;
   useEffect(() => {
     // The chosen set always has its chip.
@@ -137,6 +137,7 @@ export function DiceTable({
         return { start: box.left - left, end: box.right - left };
       });
       const chosen = items.indexOf(chip.closest('li') as HTMLLIElement);
+      row.style.setProperty('--chips-room', `${String(chipsRoom(spans, row.clientWidth))}px`);
       row.scrollLeft = chipsFrom(spans, chosen, row.clientWidth);
     };
     place();

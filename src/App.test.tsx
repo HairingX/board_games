@@ -176,7 +176,9 @@ describe('App', () => {
   it('gives a game its players in the order they were chosen, just chosen until they leave', async () => {
     await startAs('Far', [{ ...fakeGame, players: { min: 1, max: 3, progress: 'sammen' } }]);
     goTo('#/spil/testspil');
-    click(/^Mille/);
+    // The game's address renders once the editions, beta and guests are read: under load that
+    // is after the hash changes, so wait for the players before choosing.
+    fireEvent.click(await screen.findByRole('button', { name: /^Mille/ }));
     click(/^Mor/);
     click('Start');
     expect(await screen.findByText(/Spillere: Far, Mille, Mor/)).toBeInTheDocument();
