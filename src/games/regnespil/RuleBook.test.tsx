@@ -6,7 +6,8 @@ import { BarEnd, noBook, reading, RuleBook, WordsSwitch, type Book, type Reader 
 import { chapters } from './chapters';
 import { image, sections, type Reach } from './rules';
 import { clearingSheets } from './clearing';
-import { weaponPictures } from './art';
+import { faces, weaponPictures } from './art';
+import mapPaper from './drawn/map-paper.png';
 import { rewards } from './battle';
 
 const everywhere: Reach = { chapter: chapters.length, dog: true };
@@ -166,33 +167,39 @@ describe('the rule book', () => {
     expect(solve.querySelector('[data-picked="true"]')).toHaveAttribute('data-verdict', 'right');
     expect(solve.querySelector('.rs-art-answers + [data-icon="to"] + .rs-art-face')).not.toBeNull();
     expect(solve.querySelector('.rs-art-lost')).toHaveTextContent('−1');
-    // The three answers in their colours.
+    // The three answers in their colours, the same three as on the first card, 12 right on
+    // both: never 12 right on one and 11 on the next.
+    const verdicts = card('Tre svar at vælge imellem').querySelectorAll('.rs-art-answer');
+    expect(Array.from(verdicts, (answer) => answer.getAttribute('data-verdict'))).toEqual([
+      'close',
+      'right',
+      'far',
+    ]);
+    const values = (answers: Iterable<Element>) => Array.from(answers, (one) => one.textContent);
+    expect(values(verdicts)).toEqual(values(solve.querySelectorAll('.rs-art-answer')));
+    expect(solve.querySelector('[data-picked="true"]')).toHaveTextContent('12');
     expect(
-      Array.from(card('Tre svar at vælge imellem').querySelectorAll('.rs-art-answer'), (answer) =>
-        answer.getAttribute('data-verdict'),
-      ),
-    ).toEqual(['right', 'close', 'far']);
+      card('Tre svar at vælge imellem').querySelector('[data-verdict="right"]'),
+    ).toHaveTextContent('12');
     // What a monster leaves, as the words say: one coin for a monster, a bag for the boss,
     // never three coins for one monster.
     const coins = card('Mønter');
     expect(coins.querySelectorAll('.rs-art-coins .rs-purse-coin')).toHaveLength(1);
-    // The boss drawn whole from its sheet, never its face alone, which is one great eye.
-    expect(coins.querySelector<HTMLElement>('.rs-art-boss')?.style.backgroundImage).toContain(
-      clearingSheets.giantSlime,
-    );
+    // The boss a monster twice as big and cross, never the giant slime's one great eye, which
+    // read as an eye or a flying saucer.
+    expect(coins.querySelector('.rs-art-boss')).toHaveAttribute('src', faces.slimeRage);
+    expect(coins.innerHTML).not.toContain(clearingSheets.giantSlime);
     expect(coins.querySelector('.rs-art-bag')).toHaveAttribute('src', clearingSheets.bag);
     // Each with how many, as the shop writes a price beside its coin: never a lone orange ball.
     expect(
       Array.from(coins.querySelectorAll('.rs-art-count'), (count) => count.textContent),
     ).toEqual([String(rewards.monster), String(rewards.last)]);
     fireEvent.click(within(book).getByRole('tab', { name: 'Kortet' }));
-    // The map's tab: the leader standing under the pin with their face, as the map shows where
-    // the heroes are, never a green box.
+    // The map's tab: a folded paper map, never the leader under their pin, which read as the
+    // player, nor a green box.
     const tab = within(book).getByRole('tab', { name: 'Kortet' });
-    expect(
-      tab.querySelector('.rs-art-mark > .rs-art-leader > .rs-art-pin + .rs-art-figure'),
-    ).not.toBeNull();
-    expect(tab.querySelector('.rs-art-arrow')).toBeNull();
+    expect(tab.querySelector('img')).toHaveAttribute('src', mapPaper);
+    expect(tab.querySelector('.rs-art-pin')).toBeNull();
     // A piece of the map, on the map's own ground: the leader under the pin, the white dots,
     // and the gold marker over the monster standing at the road's end, whole as the map draws it.
     const road = card('Vælg en vej');

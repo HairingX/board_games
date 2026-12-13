@@ -255,17 +255,12 @@ export function JourneyEnd({
            * The chapter told in pictures: the dog won over, a heart by it, and an arrow to what
            * waits in the next chapter, large, dimmed with its eyes or flame lit as the films show
            * it, still in its own colours, and a lock at its corner while there is no chapter for
-           * it yet, so it reads as more to come; the treasure taken home rides the arrow, in a
-           * place of its own, never on what waits.
+           * it yet, so it reads as more to come. The treasure taken home has a plate of its own
+           * further down, never on the arrow, where it read as part of the dogs' story.
            */}
           <div className="rs-end-scene">
             <Won chapter={chapter} />
-            <span className="rs-end-carrier">
-              {home !== undefined && (
-                <img src={treasurePictures[home]} alt="" className="rs-end-carried" />
-              )}
-              <PixelIcon icon="to" className="rs-end-to" />
-            </span>
+            <PixelIcon icon="to" className="rs-end-to" />
             <NextUp
               chapter={chapter}
               locked={locked}
@@ -290,13 +285,14 @@ export function JourneyEnd({
           </p>
           {home !== undefined ? (
             <>
-              <h3 className="rs-end-found">{t.end.carried}</h3>
-              <ul className="rs-end-treasures">
-                <li>
-                  <img src={treasurePictures[home]} alt="" />
+              {/* The treasure taken home on a plate of its own, large, under its heading. */}
+              <div className="rs-end-carry">
+                <h3 className="rs-end-found">{t.end.carried}</h3>
+                <p className="rs-end-carry-row">
+                  <img src={treasurePictures[home]} alt="" className="rs-end-carried" />
                   {t.treasures[home].name}
-                </li>
-              </ul>
+                </p>
+              </div>
             </>
           ) : (
             treasures.length > 0 && (

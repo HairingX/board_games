@@ -320,6 +320,30 @@ describe('the pictures that read as something else', () => {
     expect([donkey.width, donkey.height]).toEqual([46, 20]);
   });
 
+  it('draws the donkey’s long ears laid back, never standing up as a deer’s antlers', () => {
+    const { width, data } = pixelsOf(petSheets['pet-æsel'].slice(1));
+    /** The leftmost pixel drawn in a row of the first frame, its top being the ears' tips. */
+    const left = (y: number) => {
+      for (let x = 0; x < 23; x += 1) if ((data[(y * width + x) * 4 + 3] ?? 0) > 0) return x;
+      return 23;
+    };
+    // The tips lie further back, towards the tail, than where the ears leave the head.
+    expect(left(0)).toBeLessThan(left(3));
+    expect(holds(petSheets['pet-æsel'], [196, 146, 146])).toBe(true);
+  });
+
+  it('draws the panda from the side on all fours, black and white, never a face as a skull', () => {
+    const panda = pixelsOf(petSheets['pet-panda'].slice(1));
+    expect([panda.width, panda.height]).toEqual([44, 17]);
+    expect(holds(petSheets['pet-panda'], [238, 236, 228])).toBe(true);
+    expect(holds(petSheets['pet-panda'], [44, 44, 54])).toBe(true);
+  });
+
+  it('draws the wand with a pink star at its head, never the spear’s twin', () => {
+    expect(holds(counterArt.tryllestav.picture, [240, 112, 176])).toBe(true);
+    expect(holds(counterArt.spyd.picture, [240, 112, 176])).toBe(false);
+  });
+
   it('draws the club on the counter with a leather grip and iron spikes, never a drumstick', () => {
     expect(holds(counterArt.kølle.picture, [171, 194, 188])).toBe(true);
     expect(holds(counterArt.kølle.picture, [96, 58, 40])).toBe(true);

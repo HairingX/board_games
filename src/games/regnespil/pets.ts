@@ -32,9 +32,9 @@ export function isPet(value: unknown): value is Pet {
 
 /**
  * Each pet's portrait, as the setup shows it. Its body is drawn as `looks` says: the donkey our
- * own from the pack's, with long ears and a pale muzzle (`drawn/pet-aesel.png`), as the pack's
- * read as a hippo; and the panda black and white, as a panda is (`drawn/pet-panda.png` and its
- * portrait), as the pack's green one read as a raccoon.
+ * own from the pack's, with long ears laid back and a pale muzzle (`drawn/pet-aesel.png`), as
+ * the pack's read as a hippo and ears standing up as antlers; and the panda black and white, as a
+ * panda is (`drawn/pet-panda.png` and its portrait), as the pack's green one read as a raccoon.
  */
 export const petFaces: Readonly<Record<Pet, string>> = {
   hamster: hamsterFace,
@@ -60,30 +60,31 @@ export const petSheets: Readonly<Record<ReturnType<typeof sheetOf>, string>> = {
 
 /**
  * How each pet is drawn: as two frames side by side, sitting or standing and on the move, facing
- * right (`big`); the panda as the pack's 16-pixel figures, a column for each way it faces. Three
- * are our own, drawn in the pack's style and ink, as the pack's were not known at a pet's size:
- * the monkey facing us with its pale face, big ears and curled tail (`drawn/pet-abekat.png`), the
- * horse from the side with its legs, dark mane and tail (`drawn/pet-hest.png`), and the dinosaur
- * a T. rex from the side, its big head, small arm and long tail (`drawn/pet-dino.png`), the same
- * picture in the shop, on the map and in a fight.
+ * right (`big`). All are our own, drawn in the pack's style and ink, as the pack's were not known
+ * at a pet's size: the monkey facing us with its pale face, big ears and curled tail
+ * (`drawn/pet-abekat.png`), the horse from the side with its legs, dark mane and tail
+ * (`drawn/pet-hest.png`), the dinosaur a T. rex from the side, its big head, small arm and long
+ * tail (`drawn/pet-dino.png`), and the panda from the side on all fours, its round white head
+ * with round black ears and a patch round its eye, its shoulders and legs black
+ * (`drawn/pet-panda.png`), as one facing us read as a skull; the same picture in the shop, on
+ * the map and in a fight.
  */
-const looks: Readonly<Record<Pet, Figure['big']>> = {
+const looks: Readonly<Record<Pet, NonNullable<Figure['big']>>> = {
   hamster: { width: 15, height: 15, frames: 2, faces: 'right' },
   abekat: { width: 16, height: 16, frames: 2, faces: 'right' },
   æsel: { width: 23, height: 20, frames: 2, faces: 'right' },
-  panda: undefined,
+  panda: { width: 22, height: 17, frames: 2, faces: 'right' },
   hest: { width: 23, height: 18, frames: 2, faces: 'right' },
   dino: { width: 22, height: 18, frames: 2, faces: 'right' },
 };
 
 /** How wide and how tall a pet stands, in pixels. */
-export const petWidth = (pet: Pet): number => looks[pet]?.width ?? tile;
-export const petHeight = (pet: Pet): number => looks[pet]?.height ?? tile;
+export const petWidth = (pet: Pet): number => looks[pet].width;
+export const petHeight = (pet: Pet): number => looks[pet].height;
 
 /**
  * A pet standing still, as the shop shows it, so a child knows the animal by its whole body:
- * its sheet, and its first frame there, standing, facing right, or facing us for the small
- * monsters; and the sheet's size, in pixels.
+ * its sheet, and its first frame there, standing, facing right; and the sheet's size, in pixels.
  */
 export function petStill(pet: Pet): {
   sheet: string;
@@ -93,21 +94,13 @@ export function petStill(pet: Pet): {
   sheetHeight: number;
 } {
   const big = looks[pet];
-  return big
-    ? {
-        sheet: petSheets[sheetOf(pet)],
-        width: big.width,
-        height: big.height,
-        sheetWidth: big.width * big.frames,
-        sheetHeight: big.height,
-      }
-    : {
-        sheet: petSheets[sheetOf(pet)],
-        width: tile,
-        height: tile,
-        sheetWidth: tile * 4,
-        sheetHeight: tile * 4,
-      };
+  return {
+    sheet: petSheets[sheetOf(pet)],
+    width: big.width,
+    height: big.height,
+    sheetWidth: big.width * big.frames,
+    sheetHeight: big.height,
+  };
 }
 
 /**
@@ -124,10 +117,10 @@ export function petFigure(
   return {
     sheet: sheetOf(pet),
     x: place.x,
-    y: place.y + tile - (big?.height ?? tile),
+    y: place.y + tile - big.height,
     facing,
     doing: 'standing',
-    ...(big ? { big } : {}),
+    big,
     ...(acts.length > 0 ? { acts } : {}),
   };
 }

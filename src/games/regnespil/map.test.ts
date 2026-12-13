@@ -1,14 +1,16 @@
 import { describe, expect, it } from 'vitest';
-import { drawScene, viewAt, wholeStage, type Draw } from '../../lib/scene/scene';
+import { drawScene, viewAt, wholeStage, type Draw, type Thing } from '../../lib/scene/scene';
 import type { Hero } from './heroes';
 import { motionTokens } from '../../ui/motion';
 import { petWidth, type Pet } from './pets';
 import { isPeaceful, isTough, startJourney, walkTo, type Journey, type Step } from './journey';
 import { chapters, copperChapter } from './chapters';
-import { mapRows } from './tiles';
+import { mapRows, natureCuts } from './tiles';
+import { forestMap } from './forest';
 import { monsters } from './monsters';
 import { dogs } from './companions';
 import { filmSheets } from './film';
+import { turnRing } from './clearing';
 import { games } from '../../lib/games';
 import {
   emptied,
@@ -135,8 +137,10 @@ describe('the map', () => {
       ]),
     ).toEqual([
       [
+        // Twice its size met, the slime leaves the band no room on its left, so it is met from
+        // its right.
         'slime',
-        'left',
+        'right',
         [
           ['angry', 7],
           ['angry', 8.2],
@@ -145,7 +149,7 @@ describe('the map', () => {
       ],
       [
         'Knight',
-        'right',
+        'left',
         [
           ['alert', 7.3],
           ['alert', 8.5],
@@ -156,19 +160,32 @@ describe('the map', () => {
     // One "!" for the party, over the leader; the one behind only hops with them.
     const monkey = scene.figures.find((figure) => figure.sheet === 'Monkey');
     expect(monkey?.signs).toBeUndefined();
+    // The leader, who fights first, stands on the fight's ring of whose turn it is, so they
+    // stand out from the band; the others on their shadows.
+    expect(scene.figures.find((figure) => figure.sheet === 'Knight')?.shadow).toBe(turnRing.attack);
+    expect(monkey?.shadow).toBe(mapShadow);
     expect(
       monkey?.acts?.filter((act) => act.kind === 'cheer').map((act) => tenths(act.at)),
     ).toEqual([7.4, 8.6]);
-    // The camera closes in from the whole map, twice enlarged on the box round the party and
-    // the monster, in the middle of the map, or as near as the map's foot lets it be.
+    // The camera closes in from the whole map on the box round the party and the monster, as
+    // close as the map's width lets the box be seen whole, at most twice enlarged and at whole
+    // pixels, in the middle of the map, or as near as the map's foot lets it be.
     const step = steps.blomster as Step;
     const box = meetingBox(
       step as Extract<Step, { foe: unknown }>,
       meetingAt(step as Extract<Step, { foe: unknown }>, 2),
     );
     expect(viewAt(scene, 7)).toEqual(wholeStage(scene));
-    const close = viewAt(scene, 7 + motionTokens.meet.closing);
-    expect(close.zoom).toBe(motionTokens.meet.zoom);
+    // The box 80 pixels wide, and 6 of room either side, more than half the map's 160: on a
+    // phone of three of its pixels to the map's, five thirds enlarged, the most at whole pixels.
+    expect(box.width).toBe(80);
+    const whole = { top: 0, height: mapRows * 16, pixel: 3 };
+    const phone = mapScene(atFork, ['Knight', 'Monkey'], walk, undefined, [], {
+      at: 7,
+      sight: whole,
+    });
+    const close = viewAt(phone, 7 + motionTokens.meet.closing);
+    expect(close.zoom).toBeCloseTo(5 / 3);
     expect(close.x).toBeCloseTo(box.x + box.width / 2);
     const height = mapRows * 16;
     expect(close.y).toBeCloseTo(
@@ -234,7 +251,8 @@ describe('the map', () => {
       for (const figure of waiting) expect(['left', 'right']).toContain(figure.facing);
     }
     // Met, a small one puffs up as it hops up cross, as large beside the heroes as its fight
-    // draws it, so the mouse met is the mouse fought; one as large as its fight draws it stays.
+    // draws it, so the mouse met is the mouse fought; and any other to twice its size at least,
+    // so the slime met is never smaller than a pet at a hero's heels.
     const deep = chapters[2] as (typeof chapters)[number];
     const first: Journey = { ...startJourney(1, 3, 2), scene: 'map' };
     const [mouseAt] = Object.entries(deep.steps).find(
@@ -247,7 +265,20 @@ describe('the map', () => {
     const slime = mapScene(atFork, ['Knight'], { to: 'blomster', at: 0, lasts: 1 }, undefined, [], {
       at: 1,
     }).figures.find((figure) => figure.sheet === 'slime' && figure.signs !== undefined);
-    expect(slime?.grows).toBeUndefined();
+    expect(slime?.grows).toEqual({ at: 1, size: 2 });
+    // Its cross sign as high over it as it hops, and a pixel more, centred over it grown twice
+    // its size about its feet, so the sign never sits on its head as it hops.
+    expect(slime?.signAt).toEqual({
+      x: 0,
+      y: 16 - 32 - 17 - (motionTokens.act.cheer.height + 1),
+    });
+    const hopped = drawScene(
+      mapScene(atFork, ['Knight'], { to: 'blomster', at: 0, lasts: 1 }, undefined, [], { at: 1 }),
+      1 + motionTokens.act.cheer.seconds / 2,
+    );
+    const body = hopped.find((draw) => draw.sheet === 'slime');
+    const sign = hopped.find((draw) => draw.sheet === 'angry');
+    expect((sign?.y ?? 0) + 16).toBeLessThan(body?.y ?? 0);
   });
 
   it('gives the monster met clear room, the heroes in a band behind, none cut off and no sign on another', () => {
@@ -530,6 +561,37 @@ describe('the map', () => {
     expect(to?.y).toBeCloseTo((mapRows * 16) / 2 / 2);
   });
 
+  it('draws whoever stands on a daisy over it, never half hidden behind it', () => {
+    const daisies = forestMap.things.filter((thing) => thing.cut === natureCuts.daisy);
+    expect(daisies).toHaveLength(4);
+    for (const daisy of daisies) expect(daisy.foot).toBe(daisy.y);
+    const [daisy] = daisies as [Thing];
+    // The dog standing with its feet in the daisy's top half, drawn after it, over it.
+    const draws = drawScene(
+      {
+        columns: 10,
+        rows: mapRows,
+        groundSheet: 'floor',
+        ground: [],
+        things: [daisy],
+        figures: [
+          {
+            sheet: dogs.copper.sheet,
+            x: daisy.x,
+            y: daisy.y + 6 - dogs.copper.big.height,
+            facing: 'right',
+            doing: 'standing',
+            big: dogs.copper.big,
+          },
+        ],
+      },
+      0,
+    );
+    expect(draws.findIndex((draw) => draw.sheet === dogs.copper.sheet)).toBeGreaterThan(
+      draws.findIndex((draw) => draw.sheet === 'nature'),
+    );
+  });
+
   it('puts a shadow under every one on the map, darker than in a fight', () => {
     const scene = mapScene(atFork, ['Knight'], undefined, undefined, ['hamster']);
     const party = scene.figures.slice(-3);
@@ -561,15 +623,15 @@ describe('the map', () => {
     const hamster = scene.figures.at(-5);
     const dino = scene.figures.at(-4);
     const samurai = scene.figures.at(-1);
-    // Meeting a monster from its left, the hamster at the leader's feet, in front of them, its
+    // Meeting a monster from its right, the hamster at the leader's feet, in front of them, its
     // feet just under theirs (15 pixels high, 19 below their place); the third hero a step
     // behind and a row higher, the dino at their feet, as wide and high as it is drawn (22 by 18).
-    expect(hamster).toMatchObject({ x: lead.x, y: lead.y + 19 + 16 - 15, facing: 'right' });
-    expect(samurai).toMatchObject({ x: lead.x - 19, y: lead.y - 20 });
+    expect(hamster).toMatchObject({ x: lead.x, y: lead.y + 19 + 16 - 15, facing: 'left' });
+    expect(samurai).toMatchObject({ x: lead.x + 19, y: lead.y - 20 });
     expect(dino).toMatchObject({
-      x: lead.x - 19 - 3,
+      x: lead.x + 19 - 3,
       y: lead.y - 20 + 19 + 16 - 18,
-      facing: 'right',
+      facing: 'left',
     });
     // Setting out from where they stood, with their heroes.
     const before = mapScene(atFork, ['Knight', 'Monkey', 'Samurai'], undefined, undefined, [

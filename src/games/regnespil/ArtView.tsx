@@ -21,10 +21,13 @@ function DrawnArt({ drawn }: { drawn: Drawn }) {
   const coin = (
     <span className="rs-purse-coin" style={{ backgroundImage: `url("${clearingSheets.coin}")` }} />
   );
-  /** Three answers, as the panel shows them, each in its colour if it has one. */
+  /**
+   * Three answers, as the panel shows them, each in its colour if it has one: the same three on
+   * every card, 12 right, 11 close and 19 far off, as the game judges them.
+   */
   const answers = (verdicts: readonly (string | undefined)[], picked?: number) => (
     <span className="rs-art-answers">
-      {[11, 12, 13].map((value, index) => (
+      {[11, 12, 19].map((value, index) => (
         <span
           key={value}
           className="rs-art-answer"
@@ -71,7 +74,7 @@ function DrawnArt({ drawn }: { drawn: Drawn }) {
         </span>
       );
     case 'verdicts':
-      return answers(['right', 'close', 'far']);
+      return answers(['close', 'right', 'far']);
     case 'road':
       // A piece of the map as the map draws it: the heroes' leader standing under the pin with
       // their face, the road the heroes can take in white dots, and the gold marker over the
@@ -87,14 +90,11 @@ function DrawnArt({ drawn }: { drawn: Drawn }) {
           {waiting}
         </span>
       );
-    case 'marker':
-      // The map's tab: the leader under their pin, as the map shows where the heroes are.
-      return <span className="rs-art-mark">{leader}</span>;
     case 'coins':
       // What a monster beaten leaves, as a little table, large: a monster one coin, and a
-      // chapter's last boss, the giant slime whole as the fight draws it (its face alone is one
-      // great eye), a bag of them, never more coins than the words say, each with its count,
-      // as the shop writes a price beside its coin.
+      // chapter's last boss, a monster twice as big and cross, a bag of them (the giant slime,
+      // with its one great eye, read as an eye or a flying saucer), never more coins than the
+      // words say, each with its count, as the shop writes a price beside its coin.
       return (
         <span className="rs-art-table">
           <span className="rs-art-row">
@@ -104,10 +104,7 @@ function DrawnArt({ drawn }: { drawn: Drawn }) {
             <span className="rs-art-count">{formatNumber(locale, rewards.monster)}</span>
           </span>
           <span className="rs-art-row">
-            <span
-              className="rs-art-boss"
-              style={{ backgroundImage: `url("${clearingSheets.giantSlime}")` }}
-            />
+            <img src={faces.slimeRage} alt="" className="rs-art-boss" />
             <PixelIcon icon="to" />
             <img src={clearingSheets.bag} alt="" className="rs-art-bag" />
             <span className="rs-art-count">{formatNumber(locale, rewards.last)}</span>
