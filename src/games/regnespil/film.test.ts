@@ -902,11 +902,11 @@ describe('the films', () => {
           // Lowered from the first hero's hands to the ground at their side, a step at most, so it
           // is plainly put down by them, never a chest that flies off by itself to beside the dog.
           const [set] = chest;
-          const first = drawScene(scene, down).find((draw) => draw.sheet === party[0]);
+          const carrier = drawScene(scene, down).find((draw) => draw.sheet === party[0]);
           expect(Math.abs((set?.x ?? 0) - (held?.x ?? 0))).toBeLessThanOrEqual(tile / 2);
           expect(Math.abs((set?.y ?? 0) - (held?.y ?? 0))).toBeLessThanOrEqual(4);
           // On the ground: its foot on the first hero's.
-          expect((set?.y ?? 0) + (set?.cut.height ?? 0)).toBe((first?.y ?? 0) + tile);
+          expect((set?.y ?? 0) + (set?.cut.height ?? 0)).toBe((carrier?.y ?? 0) + tile);
           expect(
             drawScene(scene, 100 + backAgainAt.down - 0.1).filter(
               (draw) => draw.sheet === 'heldChest',
