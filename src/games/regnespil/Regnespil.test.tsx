@@ -517,6 +517,19 @@ describe('Regnespil', () => {
     });
   });
 
+  it('begins the last chapter again from the setup once it has ended, as none follows yet', async () => {
+    await saves.write(journeyKey, {
+      ...startJourney(3, 3, 3),
+      scene: 'end',
+      at: 'guldsalen',
+    });
+    open();
+    fireEvent.click(await screen.findByRole('button', { name: 'Start kapitel 3' }));
+    await waitFor(async () => {
+      expect(await saves.read(journeyKey)).toMatchObject({ scene: 'film', chapter: 3 });
+    });
+  });
+
   it('opens the chest after the copper dog, and walks on from the map to the next fight', async () => {
     await saves.write(journeyKey, { ...startJourney(3), scene: 'chest', done: ['hund'] });
     const { container } = render(

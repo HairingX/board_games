@@ -517,6 +517,12 @@ describe('Chest', () => {
     expect(dome).toContain(clearingSheets.gooDome);
     expect(dome).not.toContain(hud.guard);
     expect(container.querySelector('.rs-life-piece')).toBeNull();
+    // A monster drawn at a tile's size, as the slime, is shown by its face.
+    const { container: small } = render(
+      <CrystalShows crystal="breaker" weapon="kølle" hero="Knight" boss="slime" />,
+    );
+    expect(small.querySelector('img')).toHaveAttribute('src', monsters.slime.face.calm);
+    expect(small.querySelector('.rs-shows-figure')).toBeNull();
   });
 
   it('shows the green crystal as the friend dog in front of the hero, taking the blow', () => {

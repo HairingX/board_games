@@ -212,7 +212,7 @@ const storyRoom = 48;
  */
 function FoeShown({ foe }: { foe: Foe }) {
   const { big, look, face } = monsters[foe];
-  const scale = big === undefined ? 0 : Math.floor(storyRoom / big.height);
+  const scale = Math.floor(storyRoom / (big?.height ?? storyRoom));
   if (big === undefined || scale < 2)
     return <img src={face.calm} alt="" className="rs-shows-foe" />;
   return (
