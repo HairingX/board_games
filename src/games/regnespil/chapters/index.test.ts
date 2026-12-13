@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { dogs } from '../companions';
-import { dimDogs, filmLength } from '../film';
+import { dimDogs, filmLength, type Fork } from '../film';
 import type { Step } from '../journey';
 import { lands, sceneries } from '../lands';
 import { monsters } from '../monsters';
@@ -8,6 +8,9 @@ import { text } from '../text';
 import { wards } from '../wards';
 import { chapterIds, chapters } from '.';
 import { dogEyes, dogTeaser } from './chapter';
+
+/** The forks a road can leave from: a beaten monster's flag, or the pedlar. */
+const forks: readonly Fork[] = ['flag', 'pedlar'];
 
 /*
  * The checklist a chapter must pass to be whole (`docs/regnespil-whole.md`, J1): a new id in
@@ -92,7 +95,7 @@ describe('every chapter', () => {
 
       it('has its films: before it, sending the heroes back, and at its end', () => {
         expect(filmLength(chapter.films.prologue)).toBeGreaterThan(0);
-        expect(filmLength(chapter.films.back)).toBeGreaterThan(0);
+        for (const fork of forks) expect(filmLength(chapter.films.back(fork))).toBeGreaterThan(0);
         expect(filmLength(chapter.films.epilogue)).toBeGreaterThan(0);
       });
 
@@ -106,7 +109,7 @@ describe('every chapter', () => {
 
       it('gives "Aa" a line of words for every shot of its films, in every language', () => {
         const { prologue, back, epilogue } = chapter.films;
-        for (const shot of [...prologue, ...back, ...epilogue]) {
+        for (const shot of [...prologue, ...forks.flatMap((fork) => back(fork)), ...epilogue]) {
           for (const language of [text.da, text.en]) {
             // At most twelve words; `words.test.ts` sets them on two lines on a phone.
             const line = language.film.lines[shot.tells];

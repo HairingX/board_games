@@ -6,7 +6,7 @@ import { voices } from '../../lib/sound/voices';
 import { filmSheets, prologue, tumbledBack } from './film';
 import { heroSheets } from './heroes';
 import { faceScale, Film, pictureScale, readSeconds, skipAfter } from './Film';
-import { titleSeconds } from './TitleCard';
+import { titleLeaves, titleSeconds } from './TitleCard';
 import { copperChapter, silverChapter } from './chapters';
 import { sounds } from './sounds';
 import { text } from './text';
@@ -164,46 +164,40 @@ describe('Film', () => {
     const hero = pictures()[0]?.querySelector<HTMLElement>('.rs-bubble-hero');
     expect(hero?.style.backgroundImage).toContain(heroSheets.Knight);
     expect(hero?.style.backgroundPosition).toBe('');
-    // Then the three dogs round the box they keep, in one picture, dimmed from the start and each
-    // won over in turn, lit with its heart; those left of the box mirrored to face out.
+    // Then the three dogs coming one after another to the box they keep, in one picture, each
+    // scowling; those left of the box mirrored to face out.
     await at(3, 4.8);
     const parts = [...(pictures()[0]?.querySelectorAll<HTMLElement>('.rs-bubble-part') ?? [])];
-    expect(parts).toHaveLength(10);
+    expect(parts).toHaveLength(7);
     expect(parts.map((part) => part.dataset.reveal)).toEqual([
       'false',
       'true',
       'true',
-      'false',
       'true',
       'true',
-      'false',
       'true',
       'true',
-      'false',
     ]);
     expect(parts.map((part) => part.style.animationDelay).filter(Boolean)).toEqual([
-      '2s',
-      '2s',
-      '1.2s',
-      '1.2s',
-      '2.8s',
-      '2.8s',
+      '0.9s',
+      '0.9s',
+      '1.7s',
+      '1.7s',
+      '2.5s',
+      '2.5s',
     ]);
     expect(parts.map((part) => part.dataset.flip)).toEqual([
-      'true',
+      'false',
       'true',
       'false',
       'true',
-      'true',
-      'false',
-      'false',
       'false',
       'false',
       'false',
     ]);
-    expect(parts[0]?.style.backgroundImage).toContain(filmSheets.silverDim);
-    expect(parts[6]?.style.backgroundImage).toContain(filmSheets.goldDim);
-    expect(parts[9]).toHaveAttribute('data-frames', '6');
+    expect(parts[3]?.style.backgroundImage).toContain(filmSheets.silverDim);
+    expect(parts[5]?.style.backgroundImage).toContain(filmSheets.goldDim);
+    expect(parts[0]).toHaveAttribute('data-frames', '6');
     await at(4, 0.05);
     expect(told()).toBe(text.da.film.shots.treats);
     // She hobbles off, and her raccoon giggles after her.
@@ -228,7 +222,7 @@ describe('Film', () => {
   });
 
   it('keeps no dialog box for a film that has none', async () => {
-    await open(tumbledBack);
+    await open(tumbledBack('flag'));
     expect(dialog()).toBeNull();
     expect(document.querySelector('.rs-film-room')).toHaveAttribute('data-speaks', 'false');
   });
@@ -246,13 +240,27 @@ describe('Film', () => {
     expect(onShot).not.toHaveBeenCalled();
     // The dialog box's room is kept under the card, hidden, so the stage never moves as it goes.
     expect(dialog()).toHaveAttribute('data-showing', 'false');
-    await pass(titleSeconds);
+    await pass(titleSeconds - titleLeaves);
+    await pass(titleLeaves);
     expect(document.querySelector('.rs-title')).toBeNull();
     expect(told()).toBe(text.da.film.shots.road);
     expect(babble).toHaveBeenCalledWith(voices.hero, 2, undefined, 0.2);
     expect(onShot).toHaveBeenLastCalledWith(0);
     await pass(prologue[0]?.seconds ?? 0);
     expect(onShot).toHaveBeenLastCalledWith(1);
+  });
+
+  it('begins the first shot under the title card as it fades, never a dark moment between', async () => {
+    const onShot = vi.fn();
+    await open(prologue, { chapter: copperChapter, onShot });
+    await pass(titleSeconds - titleLeaves);
+    // The card still lies over the stage, fading, while the first shot has begun under it.
+    expect(document.querySelector('.rs-title')).toHaveAttribute('data-leaving', 'true');
+    expect(told()).toBe(text.da.film.shots.road);
+    expect(onShot).toHaveBeenLastCalledWith(0);
+    await pass(titleLeaves);
+    expect(document.querySelector('.rs-title')).toBeNull();
+    expect(onShot).toHaveBeenCalledTimes(1);
   });
 
   it('names every chapter on its title card from the chapter’s own number and name', async () => {
@@ -274,7 +282,7 @@ describe('Film', () => {
   });
 
   it('can be skipped after its first moments, or left', async () => {
-    const { onDone, onBack } = await open(tumbledBack);
+    const { onDone, onBack } = await open(tumbledBack('flag'));
     expect(screen.queryByRole('button', { name: /Spring over/ })).not.toBeInTheDocument();
     await pass(skipAfter);
     fireEvent.click(screen.getByRole('button', { name: /Spring over/ }));
