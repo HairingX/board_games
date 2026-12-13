@@ -927,9 +927,11 @@
   align-items: center;
   justify-content: center;
 
-  /* The sign and up to three hearts a row, so five hearts given back rise in two short rows,
-     never a tall heap cut at the stage's top, nor a long row over the monster. */
-  width: calc(var(--px) * 48);
+  /* As wide as what it holds, the sign and up to three hearts a row, so half a heart is a small
+     plate and five hearts given back rise in two short rows, never a tall heap cut at the stage's
+     top, nor a long row over the monster. */
+  width: fit-content;
+  max-width: calc(var(--px) * 48);
   padding: calc(var(--px) * 1);
   font-size: calc(var(--px) * 12);
   font-weight: 800;

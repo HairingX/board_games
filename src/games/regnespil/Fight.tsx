@@ -162,9 +162,10 @@ const halfOf = (drop: Drop) => (drop.bag ? bagSize.width / 2 : 5);
 
 /**
  * How far in front of the hero the middle of the hearts they lose or win rises, in the stage's
- * pixels: between them and the monster, in rows of three, clear of both and of those waiting.
+ * pixels: between them and the monster, in rows of three, clear of both, of the balloon over
+ * the hero's head and of those waiting.
  */
-const smartBeside = 18;
+const smartBeside = 24;
 
 /**
  * How far left of the monster's life bar the middle of the treats a monster won over ate rise,

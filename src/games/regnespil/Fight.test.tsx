@@ -893,14 +893,15 @@ describe('Fight', () => {
     expect(healed?.textContent).toBe('+');
     // In front of the hero, between them and the monster, never over the heads beside them.
     expect(healed?.getAttribute('style')).toContain(
-      `left: calc(var(--px) * ${String(heroAt.x + 16 + 18)})`,
+      `left: calc(var(--px) * ${String(heroAt.x + 16 + 24)})`,
     );
     expect(healed?.querySelector('.fight-heart')).toHaveAttribute('data-fill', '2');
     // Five hearts given back rise in two short rows of three, never a tall heap that rises out
     // of the stage's top.
     const styles = readFileSync('src/games/regnespil/regnespil.css', 'utf8');
     const smart = /\n\.rs-smart \{([^}]*)\}/.exec(styles)?.[1] ?? '';
-    expect(smart).toContain('width: calc(var(--px) * 48);');
+    expect(smart).toContain('width: fit-content;');
+    expect(smart).toContain('max-width: calc(var(--px) * 48);');
     const risen = /@keyframes rs-smart \{[\s\S]*?100% \{([^}]*)\}/.exec(styles)?.[1] ?? '';
     expect(risen).toContain('translate(-50%, -150%)');
   });

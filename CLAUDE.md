@@ -1042,7 +1042,7 @@ game builds on them, and everything must stay smooth on a phone.
   own `drawn/pebble.png`, twice its size, so a child sees it fly and hit) that
   hits the hero's head and bounces off behind them, gone as it lands (`pebbleFlick`,
   `flicking`), as what costs the half heart;
-  the hearts a hero loses or wins rise beside them ("−" and hearts, `.rs-smart`, three to a row,
+  the hearts a hero loses or wins rise beside them ("−" and hearts, `.rs-smart`, as wide as it holds, three to a row, right of the balloon over their head,
   so five given back rise in two short rows, never out of the stage's top), and the plate's
   hearts change only then, never before the blow lands; a monster won over is given treats,
   not wounds, so the treats it ate rise over it, never a "−1"; and a hero out
