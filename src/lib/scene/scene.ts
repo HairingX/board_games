@@ -124,7 +124,8 @@ export interface Figure {
   /**
    * What it carries wherever it goes, as the old woman's stick: drawn just after it, over it,
    * with its top left corner at `x`, `y` from the figure's own; cut from `from` in its sheet, if
-   * not its top left corner, as one of a picture's states side by side.
+   * not its top left corner, as one of a picture's states side by side; until `until`, if it
+   * is set down then, as a treasure put on the ground.
    */
   carried?: {
     sheet: string;
@@ -133,6 +134,7 @@ export interface Figure {
     x: number;
     y: number;
     from?: { x: number; y: number };
+    until?: number;
   };
 }
 
@@ -767,9 +769,10 @@ function drawShadow(figure: Figure, drawn: Draw | undefined): Draw | undefined {
 }
 
 /** What a figure carries, where the figure is drawn (`drawn`), so it goes and hides with it. */
-function drawCarried(figure: Figure, drawn: Draw | undefined): Draw | undefined {
+function drawCarried(figure: Figure, drawn: Draw | undefined, seconds: number): Draw | undefined {
   const { carried } = figure;
-  if (!carried || !drawn) return undefined;
+  if (!carried || !drawn || seconds >= (carried.until ?? Number.POSITIVE_INFINITY))
+    return undefined;
   const { sheet, width, height, from = { x: 0, y: 0 } } = carried;
   return {
     sheet,
@@ -938,7 +941,7 @@ export function drawScene(scene: Scene, seconds: number, still = false): Draw[] 
         { draw: drawShadow(figure, draw), foot: foot - 0.5 },
         { draw, foot },
         { draw: drawHeld(figure, draw), foot },
-        { draw: drawCarried(figure, draw), foot },
+        { draw: drawCarried(figure, draw, seconds), foot },
       ];
     }),
   ].sort((a, b) => a.foot - b.foot);
