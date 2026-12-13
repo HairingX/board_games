@@ -685,7 +685,15 @@ describe('the films', () => {
     const wave = swept.effects?.filter((effect) => effect.sheet === 'wave') ?? [];
     expect(wave).toHaveLength(1);
     expect(sweep.seconds).toBeGreaterThanOrEqual(2);
-    expect(swept.effects?.filter((effect) => effect.sheet === 'flood')).toHaveLength(1);
+    // The pool left behind the wave strip by strip as it passes, one pool in all: its strips
+    // side by side on one line, each laid down as the wave's front reaches it, right first.
+    const strips = swept.effects?.filter((effect) => effect.sheet === 'flood') ?? [];
+    expect(strips.length).toBeGreaterThan(1);
+    for (const [one, next] of strips.slice(1).map((strip, index) => [strips[index], strip])) {
+      expect(next?.y).toBe(one?.y);
+      expect(next?.x).toBe((one?.x ?? 0) + (one?.width ?? 0));
+      expect(next?.at).toBeLessThan(one?.at ?? 0);
+    }
     expect(swept.effects?.some((effect) => effect.sheet === 'fallMiddle' && effect.arc)).toBe(
       false,
     );
@@ -903,15 +911,18 @@ describe('the films', () => {
           // is plainly put down by them, never a chest that flies off by itself to beside the dog.
           const [set] = chest;
           const carrier = drawScene(scene, down).find((draw) => draw.sheet === party[0]);
-          expect(Math.abs((set?.x ?? 0) - (held?.x ?? 0))).toBeLessThanOrEqual(tile / 2);
-          expect(Math.abs((set?.y ?? 0) - (held?.y ?? 0))).toBeLessThanOrEqual(4);
+          expect(set?.x).toBeGreaterThanOrEqual((carrier?.x ?? 0) + tile / 2);
+          expect(set?.x).toBeLessThanOrEqual((carrier?.x ?? 0) + tile);
+          const lowered = scene.effects?.find((one) => one.sheet === 'heldChest');
+          expect(Math.abs(lowered?.arc?.dx ?? 0)).toBeLessThanOrEqual(tile / 2);
           // On the ground: its foot on the first hero's.
           expect((set?.y ?? 0) + (set?.cut.height ?? 0)).toBe((carrier?.y ?? 0) + tile);
+          // Never two at once: the one carried, if its carrier is out yet, and none set down.
           expect(
             drawScene(scene, 100 + backAgainAt.down - 0.1).filter(
               (draw) => draw.sheet === 'heldChest',
-            ),
-          ).toHaveLength(1);
+            ).length,
+          ).toBeLessThanOrEqual(1);
         }
       }
   });

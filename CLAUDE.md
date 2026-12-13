@@ -1607,8 +1607,10 @@ game builds on them, and everything must stay smooth on a phone.
     feet up behind the floor's rim and fading (the `descend` act, `down`), never sinking
     smoothly into the floor, the copper dog last, while it stays wagging, a smaller party
     waving a little longer first, so the shot ends as the dog takes its last steps down, its
-    head still seen, never on the silver dog alone; close on the stairs as the first comes up
-    them at the old halls, so that shot never opens on an empty hall of small figures; at the stairs' foot in the old halls they come out of the dark one after
+    head still seen, the camera closing on the stairs (`onStairs`), never on the silver dog
+    alone; close on the stairs as the first comes up them at the old halls, so that shot never
+    opens on an empty hall of small figures, and close on them again as they wonder at the hall,
+    its wall behind them; at the stairs' foot in the old halls they come out of the dark one after
     another, those going furthest first (the `emerge` act), the stairs, at the hall's left, and
     the hall's wall and pillars in sight with them, the far doorway not yet, no statue or rock below the stairs, and every close shot against the wall
     (`hallWall`), never bare floor,

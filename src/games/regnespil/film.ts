@@ -2812,6 +2812,12 @@ const downAlong = { x: stairsLook.along, y: 0 } as const;
  * down into the dark (`descend`), the copper dog last, slowly enough to see each go.
  */
 const goingDown = { apart: 1.1 } as const;
+/**
+ * The silver dog's farewell: when the first sets off for the stairs, in seconds into the shot,
+ * once they have waved; and how long after the dog, last, sets off the shot ends, as it takes its
+ * last steps down, its head still seen.
+ */
+const farewell = { leave: 3.6, last: 2 } as const;
 const goldBelow = (at: number): readonly Effect[] => [
   { ...warmGlow(deepDown, at), opacity: 0.5 },
   blinking(plus(deepDown, -5, 1), at + 0.4),
@@ -3300,7 +3306,7 @@ export const goldPrologue: readonly Shot[] = [
   {
     // Ending as the dog, last, takes its last steps down, its head still seen, never on the
     // silver dog alone.
-    seconds: 4.2 + partyRoom.most * goingDown.apart + motionTokens.act.descend.seconds - 0.3,
+    seconds: farewell.leave + partyRoom.most * goingDown.apart + farewell.last,
     tells: 'farewell',
     scene: (at, party) => {
       // The heroes wave back, turn and walk off to the stairs down, and go down them one after
@@ -3318,16 +3324,16 @@ export const goldPrologue: readonly Shot[] = [
           : spots.filter((other) => other.y < spot.y || (other.y === spot.y && other.x < spot.x))
               .length;
       const leave = (index: number, spot: Spot): readonly Act[] => [
-        ...[2.8, 3.4].map((after) => ({ kind: 'cheer' as const, at: at + after + index * 0.15 })),
-        { kind: 'turn', at: at + 4 + late, facing: 'left' },
+        ...[2.2, 2.8].map((after) => ({ kind: 'cheer' as const, at: at + after + index * 0.15 })),
+        { kind: 'turn', at: at + farewell.leave - 0.2 + late, facing: 'left' },
         {
           kind: 'descend',
-          at: at + 4.2 + late + turnOf(spot) * goingDown.apart,
+          at: at + farewell.leave + late + turnOf(spot) * goingDown.apart,
           to: { x: stairsTop.x - spot.x, y: stairsTop.y - spot.y },
           down: downAlong,
         },
       ];
-      const cast = inSilverHall(party, leave, everyone(['glad', at + 2.4]), {
+      const cast = inSilverHall(party, leave, everyone(['glad', at + 1.95]), {
         acts: leave(party.length, palOf(silverHallAt)),
       });
       const dog = silver({
@@ -3335,14 +3341,17 @@ export const goldPrologue: readonly Shot[] = [
           kind: 'cheer' as const,
           at: at + after,
         })),
-        ...signsOf(['heart', at + 0.5], ['heart', at + 4.6]),
+        ...signsOf(['heart', at + 0.3], ['heart', at + 4.6]),
       });
       return inCave(
         [...cast, dog],
         [stairs(stairsDown)],
         // The silver dog wagging with the heroes before it, and the stairs they go down, all
-        // at once, throughout.
-        shoot(framed([...cast, dog], [stairsBox])),
+        // at once; then, as the copper dog goes down last, close on the stairs, so the shot
+        // ends on it going down them, never on the silver dog alone.
+        shoot(framed([...cast, dog], [stairsBox]), [
+          { at: at + farewell.leave + partyRoom.most * goingDown.apart, to: onStairs, seconds: 1 },
+        ]),
         wonHall,
       );
     },
@@ -3350,7 +3359,7 @@ export const goldPrologue: readonly Shot[] = [
     cues: [
       { sound: 'bark', after: 0.4 },
       { voice: 'silverDog', syllables: 3, after: 0.6 },
-      { voice: 'hero', syllables: 3, after: 2.8 },
+      { voice: 'hero', syllables: 3, after: 2.2 },
       { voice: 'silverDog', syllables: 2, after: 4.4 },
     ],
   },
@@ -3380,6 +3389,8 @@ export const goldPrologue: readonly Shot[] = [
         // kept whole.
         shoot(framed([], [{ ...hallStairsBox, height: hallStairsBox.height + tile }]), [
           { at: at + comingDown.walk, to: framed(cast, [hallStairsBox]) },
+          // Close on them as they wonder at the hall, its wall behind them.
+          { at: at + comingDown.wonder - 0.8, to: framed(cast, [hallWall]), seconds: 0.8 },
         ]),
         { light: hallLight, things: stairsOnly },
       );
