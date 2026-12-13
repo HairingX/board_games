@@ -14,13 +14,13 @@ import './regnespil.css';
 export const titleSeconds = 2.6;
 
 /** How many times its size the tinderbox is drawn on the title card. */
-const tinderboxZoom = 2;
+const tinderboxZoom = 3;
 
 /** How many chapters the story has, one pip each on the title card (`docs/regnespil-whole.md`, C). */
 export const storyChapters = 7;
 
-/** How tall the boss is drawn, at most, in the stage's pixels. */
-const bossHeight = 48;
+/** How tall the boss is drawn, at most, in the stage's pixels: nearly half the stage, so it reads. */
+const bossHeight = 64;
 
 /** How a pip on the title card shows: a chapter cleared, this one, or one still to come. */
 export const pipOf = (index: number, number: number, cleared: number) =>

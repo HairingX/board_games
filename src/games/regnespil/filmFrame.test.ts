@@ -2,10 +2,10 @@ import { describe, expect, it } from 'vitest';
 import {
   cameraMoving,
   drawScene,
+  drawnView,
+  filling,
   signSize,
   stageSize,
-  viewAt,
-  viewCorner,
   type Draw,
   type Figure,
   type Scene,
@@ -78,13 +78,33 @@ const alone = (scene: Scene, figure: Figure): Scene => ({
 });
 
 /**
- * What is wrong with how a shot frames its cast, a tenth of a second apart while the camera is
- * at rest: anyone standing still cut at the frame's edge, a sign over a head cut by it, a sign
- * over another's face or another sign, or a rising heart cut at the top.
+ * The film's canvas on the phones it is made for, in their own pixels: as tall as the stage may be
+ * for its width (`--pixel-film-tallest`, square) on an iPhone 15, a Galaxy S24, an iPhone SE and
+ * a Pro Max, and a lower one, as where the dialog box leaves a low phone less.
  */
-function framingProblems(shot: Shot, party: readonly Hero[]): string[] {
+const canvases: readonly (readonly [number, number])[] = [
+  [1179, 1061],
+  [1080, 972],
+  [750, 675],
+  [1320, 1188],
+  [1125, 1050],
+];
+
+/** How far past the frame's edge a figure may reach, in the stage's pixels: part of one. */
+const edge = 0.5;
+
+/**
+ * What is wrong with how a shot frames its cast on a canvas, a tenth of a second apart while the
+ * camera is at rest: anyone standing still cut at the frame's edge, a sign over a head cut by it,
+ * a sign over another's face or another sign, or a rising heart cut at the top.
+ */
+function framingProblems(
+  shot: Shot,
+  party: readonly Hero[],
+  [across, down]: readonly [number, number],
+): string[] {
   const scene = shot.scene(100, party);
-  const stage = stageSize(scene);
+  const { scale, shown } = filling(stageSize(scene), across, down);
   /** Each problem, and the first and last moment it is seen. */
   const problems = new Map<string, [number, number]>();
   const add = (problem: string, at: number) => {
@@ -94,13 +114,12 @@ function framingProblems(shot: Shot, party: readonly Hero[]): string[] {
   for (let step = 0; step <= Math.round(shot.seconds * 10); step += 1) {
     const at = 100 + step / 10;
     if (cameraMoving(scene, at)) continue;
-    const view = viewAt(scene, at);
-    const corner = viewCorner(scene, view);
+    const { zoom, corner } = drawnView(scene, at, scale, false, shown);
     const frame = {
       left: corner.x,
       top: corner.y,
-      right: corner.x + stage.width / view.zoom,
-      bottom: corner.y + stage.height / view.zoom,
+      right: corner.x + shown.width / zoom,
+      bottom: corner.y + shown.height / zoom,
     };
     const cast = scene.figures.flatMap((figure) => {
       const now = drawScene(alone(scene, figure), at);
@@ -122,11 +141,12 @@ function framingProblems(shot: Shot, party: readonly Hero[]): string[] {
     });
     for (const one of cast) {
       const { sheet } = one.figure;
-      if (one.still && overlaps(one.body, frame) && !inside(one.body, frame, 0)) {
+      // Within the canvas's last pixel, which a phone's width shows only part of.
+      if (one.still && overlaps(one.body, frame) && !inside(one.body, frame, edge)) {
         add(`${sheet} cut at the frame's edge`, at);
       }
       if (one.sign && overlaps(one.body, frame)) {
-        if (!inside(one.sign, frame, 0)) add(`${sheet}'s sign cut`, at);
+        if (!inside(one.sign, frame, edge)) add(`${sheet}'s sign cut`, at);
         for (const other of cast) {
           if (other === one) continue;
           const face = { ...other.body, bottom: (other.body.top + other.body.bottom) / 2 };
@@ -159,16 +179,20 @@ const parties: readonly (readonly Hero[])[] = [
 ];
 
 describe('every film shot', () => {
-  it('frames everyone whole, with one to four players, their signs in view and over no face', () => {
-    const found = Object.entries(films).flatMap(([name, shots]) =>
-      shots.flatMap((shot, index) =>
+  it.each(Object.keys(films))(
+    'frames everyone whole in %s, with one to four players, their signs in view and over no face',
+    (name) => {
+      const found = (films[name] ?? []).flatMap((shot, index) =>
         parties.flatMap((party) =>
-          framingProblems(shot, party).map(
-            (problem) => `${name}[${String(index)}] ${String(party.length)}p ${problem}`,
+          canvases.flatMap((canvas) =>
+            framingProblems(shot, party, canvas).map(
+              (problem) =>
+                `${name}[${String(index)}] ${String(party.length)}p ${canvas.join('×')} ${problem}`,
+            ),
           ),
         ),
-      ),
-    );
-    expect(found).toEqual([]);
-  });
+      );
+      expect(found).toEqual([]);
+    },
+  );
 });
