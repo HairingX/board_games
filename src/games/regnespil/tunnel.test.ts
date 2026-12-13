@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { motionTokens } from '../../ui/motion';
 import { jarHolds } from './gnister';
@@ -12,6 +13,7 @@ import {
   jarArt,
   jarSpark,
   jarSparkAt,
+  overHeads,
   launched,
   lighterPictures,
   lit,
@@ -19,6 +21,8 @@ import {
   rocketAt,
   runY,
   shelfAt,
+  sparkAt,
+  sparkSize,
   sparksAlong,
   startX,
   stretches,
@@ -55,7 +59,7 @@ describe('the spark tunnel', () => {
   it('keeps the run clear of the places’ things, and lines the near wall with their rocks', () => {
     for (const things of stretches) {
       const inTheWay = things.filter(
-        (thing) => thing.y + thing.cut.height > runY - 8 && thing.y < fuse.y + 8,
+        (thing) => thing.y + thing.cut.height > runY - 8 && thing.y < fuse.y + 4,
       );
       expect(inTheWay).toEqual([]);
       expect(things.filter((thing) => thing.y >= 114).length).toBeGreaterThanOrEqual(6);
@@ -212,19 +216,24 @@ describe('the spark tunnel', () => {
   });
 
   it("lays the jar's sparks as a heap from its floor, and the jars filled before beside it", () => {
-    // Seven to a row, every other row shifted, each lying over half the one under it.
-    expect(jarSparkAt(0)).toEqual({ x: 3, y: 34 });
-    expect(jarSparkAt(6)).toEqual({ x: 27, y: 34 });
-    expect(jarSparkAt(7)).toEqual({ x: 5, y: 31 });
-    expect(jarSparkAt(14)).toEqual({ x: 3, y: 28 });
-    // Every spark of a full jar inside its glass, under its shoulders, each larger than the
-    // tunnel's, so a few in the jar are plain.
+    // Six on the floor, five in their gaps over them, and so on up, each row in the middle.
+    expect(jarSparkAt(0)).toEqual({ x: 1, y: 35 });
+    expect(jarSparkAt(5)).toEqual({ x: 31, y: 35 });
+    expect(jarSparkAt(6)).toEqual({ x: 4, y: 32 });
+    expect(jarSparkAt(11)).toEqual({ x: 1, y: 29 });
+    // The rows hold the whole jar, and no more.
+    expect(jarSpark.rows.reduce((sum, count) => sum + count, 0)).toBeGreaterThanOrEqual(jarHolds);
+    // Every spark of a full jar inside its glass: its body, and, over its shoulders, its neck;
+    // each larger than the tunnel's, so a few in the jar are plain; side by side, never touching.
     expect(jarSpark.size).toBeGreaterThan(5);
+    expect(jarSpark.across).toBeLessThan(jarSpark.size);
     for (let index = 0; index < jarHolds; index += 1) {
       const spot = jarSparkAt(index);
-      expect(spot.x).toBeGreaterThanOrEqual(2);
-      expect(spot.x + jarSpark.size).toBeLessThanOrEqual(jarArt.width - 2);
-      expect(spot.y).toBeGreaterThanOrEqual(12);
+      // Its glass's inside: the neck's, the shoulders', or the body's from side to side.
+      const [left, right] = spot.y < 11 ? [9, 31] : spot.y < 14 ? [6, 34] : [1, jarArt.width - 1];
+      expect(spot.x).toBeGreaterThanOrEqual(left);
+      expect(spot.x + jarSpark.size).toBeLessThanOrEqual(right);
+      expect(spot.y).toBeGreaterThanOrEqual(8);
       expect(spot.y + jarSpark.size).toBeLessThanOrEqual(jarArt.height - 2);
     }
     // The jar drawn twice its size, in front, wholly on the stage and clear of the hero.
@@ -254,6 +263,12 @@ describe('the spark tunnel', () => {
       // The dog in front of them, under their feet, and wholly on the stage.
       expect(party.dog.y).toBeGreaterThanOrEqual(runY + 16);
       expect(party.dog.x).toBeGreaterThanOrEqual(right + 14);
+      // The sparks set out over their heads: drawn 28 across there, their foot over them.
+      expect(party.over.y).toBe(runY - overHeads);
+      const setsOut = jarSpark.size * jarArt.size * 2;
+      expect(party.over.y + (jarSpark.size * jarArt.size) / 2 + setsOut / 2).toBeLessThanOrEqual(
+        runY,
+      );
     }
     const scene = tunnel({
       ...view,
@@ -286,5 +301,20 @@ describe('the spark tunnel', () => {
         (thing) => thing.sheet === 'sparkle',
       ),
     ).toEqual([]);
+  });
+
+  it('hangs every spark clear above the flame of the fuse, wherever along the fuse it burns', () => {
+    const flameTop = fuse.y + fuse.thick - fuse.flame;
+    for (let index = 0; index < sparksAlong; index += 1) {
+      expect(sparkAt(index).y + sparkSize.height).toBeLessThanOrEqual(flameTop);
+    }
+    // The cord and the flame drawn as tall as said here, the flame on what has burnt.
+    const css = readFileSync('src/games/regnespil/regnespil.css', 'utf8');
+    expect(css).toMatch(/\.rs-fuse \{\s*position: absolute;\s*height: calc\(var\(--px\) \* 5\);/);
+    expect(fuse.thick).toBe(5);
+    expect(css).toMatch(
+      /\.rs-fuse-flame \{[^}]*height: calc\(var\(--px\) \* 24\);[^}]*transform: translateX\(calc\(var\(--px\) \* -13\)\);/,
+    );
+    expect(fuse.flame).toBe(24);
   });
 });

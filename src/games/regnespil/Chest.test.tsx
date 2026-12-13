@@ -356,7 +356,7 @@ describe('Chest', () => {
   it('shows what every treasure and crystal does as pictures', () => {
     const { container } = render(
       <>
-        <TreasureShows treasure="mendingAmulet" weapon="kølle" />
+        <TreasureShows treasure="mendingAmulet" weapon="kølle" face="ida.png" />
         <CrystalShows crystal="rescue" weapon="kølle" />
         <CrystalShows crystal="power" weapon="kølle" />
         <CrystalShows crystal="breaker" weapon="kølle" />
@@ -405,13 +405,13 @@ describe('Chest', () => {
     const { container } = render(
       <>
         <span data-testid="ring">
-          <TreasureShows treasure="powerRing" weapon="kølle" />
+          <TreasureShows treasure="powerRing" weapon="kølle" face="ida.png" />
         </span>
         <span data-testid="power">
           <CrystalShows crystal="power" weapon="kølle" />
         </span>
         <span data-testid="charm">
-          <TreasureShows treasure="guardCharm" weapon="kølle" />
+          <TreasureShows treasure="guardCharm" weapon="kølle" face="ida.png" />
         </span>
       </>,
     );
@@ -424,12 +424,18 @@ describe('Chest', () => {
     const power = screen.getByTestId('power');
     expect(power.querySelectorAll('[data-icon="right"]')).toHaveLength(1);
     expect(power.querySelector('[data-icon="to"]')).not.toBeNull();
-    // The charm: a monster's blow meeting the golden bubble the fight shows round the hero, the
-    // heart kept; never the charm's own picture again, nor the HUD's small shield.
+    // The charm: a monster's blow bouncing off the golden bubble round the chooser's own hero,
+    // the white star where they meet, the hero unhurt and the heart kept; never the charm's own
+    // picture again, nor the HUD's small shield.
     const charm = Array.from(screen.getByTestId('charm').querySelectorAll('img'), (img) =>
       img.getAttribute('src'),
     );
-    expect(charm).toEqual([monsters.slime.face.calm, bubble, hud.heartIcon]);
+    expect(charm).toEqual([monsters.slime.face.enraged, 'ida.png', bubble, hud.heartIcon]);
+    const guarded = screen.getByTestId('charm').querySelector('.rs-shows-guarded');
+    expect(guarded?.querySelector('.rs-art')?.getAttribute('style')).toContain(
+      clearingSheets.impact,
+    );
+    expect(guarded?.querySelector('img + img')).toHaveAttribute('src', bubble);
     expect(screen.getByTestId('charm').querySelector('[data-icon="to"]')).not.toBeNull();
     expect(container.querySelector(`img[src="${treasurePictures.guardCharm}"]`)).toBeNull();
   });
@@ -466,18 +472,17 @@ describe('Chest', () => {
     const wheel = screen.getByTestId('wheel');
     expect(wheel.querySelector('img')).toHaveAttribute('src', monsters.silverDog.face.calm);
     expect(wheel.querySelector('.rs-art')?.getAttribute('style')).toContain(clearingSheets.wheel);
-    // A piece fewer as pictures, never a number: its pieces as the fight shows them, three, an
-    // arrow, two, in the ward's own colour.
+    // A piece fewer as the fight draws it, never a number nor bars: the wheel with the stick
+    // wedged in, an arrow, and the wheel turned a notch, the stick working out.
     expect(wheel).not.toHaveTextContent(/\d/);
-    expect(
-      Array.from(
-        wheel.querySelectorAll('.rs-shows-pieces'),
-        (pieces) => pieces.querySelectorAll('[data-left="true"]').length,
-      ),
-    ).toEqual([3, 2]);
-    expect(wheel.querySelector('.rs-shows-ward')?.getAttribute('style')).toContain(
-      wards.wheel.piece,
+    expect(wheel.querySelector('.rs-shows-pieces')).toBeNull();
+    const cuts = Array.from(wheel.querySelectorAll('.rs-art'), (art) => art.getAttribute('style'));
+    expect(cuts).toHaveLength(2);
+    expect(cuts[0]).toContain('background-position: 0px 0px');
+    expect(cuts[1]).toContain(
+      `background-position: ${String(-wards.wheel.lessened[1].cut.x)}px 0px`,
     );
+    expect(wheel.querySelector('.rs-art + [data-icon="to"] + .rs-art')).not.toBeNull();
     // With no monster known, a monster's ward alone: the dome of goo, never the heroes' shield.
     const none = screen.getByTestId('none');
     expect(none.querySelector('img:not(.rs-art)')).toBeNull();
@@ -486,21 +491,22 @@ describe('Chest', () => {
     expect(dome).not.toContain(hud.guard);
   });
 
-  it('points a hand at the chest the first time, gone once it is tapped open', async () => {
+  it('points a hand at the chest the first time, then over its rows until one is picked', async () => {
     const onOpen = vi.fn();
     const engine = new SoundEngine(fakeSoundBrowser().browser);
-    const { container } = render(
+    const chest = (hand: boolean) => (
       <Chest
         offers={['heartJar']}
         onChoose={vi.fn()}
         onBack={vi.fn()}
         chooser={ida}
         land="deep"
-        hand
+        hand={hand}
         onOpen={onOpen}
         sound={engine}
-      />,
+      />
     );
+    const { container, rerender } = render(chest(true));
     // In the deep halls of chapter 3, the top bar is framed in the halls' gilded metal.
     expect(container.querySelector('.rs-topbar')?.getAttribute('style')).toContain(
       lands.deep.frame,
@@ -509,6 +515,43 @@ describe('Chest', () => {
     await tapOpen('Åbn kisten');
     expect(onOpen).toHaveBeenCalledOnce();
     expect(container.querySelector('.rs-chest-hand')).toBeNull();
+    // The lesson is learnt as the chest is tapped open, yet the hand stays for the rows, going
+    // up and down over them, while the rows' pictures hop in turn, until one is picked.
+    rerender(chest(false));
+    expect(container.querySelector('.rs-scroll > .rs-choose-hand')).not.toBeNull();
+    expect(container.querySelector('.rs-choices')).toHaveAttribute('data-picked', 'false');
+    fireEvent.click(screen.getByRole('button', { name: /Hjertekrukken/ }));
+    expect(container.querySelector('.rs-choose-hand')).toBeNull();
+    expect(container.querySelector('.rs-choices')).toHaveAttribute('data-picked', 'true');
+  });
+
+  it('lets three treasures rise and hover only a moment, so no child is left waiting', () => {
+    // Out one after another, then still over the chest for at most a third of a second.
+    expect(risingSeconds(3)).toBeLessThanOrEqual(1.6);
+  });
+
+  it('never shows the rows a hand when the chest was not the first', async () => {
+    const { container } = render(
+      <Chest
+        offers={['heartJar']}
+        onChoose={vi.fn()}
+        onBack={vi.fn()}
+        chooser={ida}
+        land="forest"
+        sound={new SoundEngine(fakeSoundBrowser().browser)}
+      />,
+    );
+    await tapOpen('Åbn kisten');
+    expect(container.querySelector('.rs-choices')).not.toBeNull();
+    expect(container.querySelector('.rs-choose-hand')).toBeNull();
+  });
+
+  it('lets the hand go up and down over the rows, and the rows invite a tap, motion allowing', () => {
+    const css = readFileSync('src/games/regnespil/regnespil.css', 'utf8');
+    const motion = css.slice(css.indexOf('.rs-choose-hand {'));
+    expect(motion).toContain('rs-hand-rows var(--duration-hand-sweep)');
+    expect(css).toContain(".rs-choices[data-picked='false'] .rs-choice-picture {");
+    expect(/\.rs-choice \{[^}]*\}/.exec(css)?.[0]).toContain('inset 0 -4px 0 var(--pixel-shade)');
   });
 
   describe('with the rule book', () => {
