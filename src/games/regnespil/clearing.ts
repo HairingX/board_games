@@ -11,7 +11,6 @@ import star from '../../../assets/ninja-adventure/Ui/Emote/emote29.png';
 import coin from '../../../assets/ninja-adventure/Items/Treasure/Coin2.png';
 import bag from './drawn/coin-bag.png';
 import shield from '../../../assets/ninja-adventure/FX/Magic/Shield/SpriteSheetBlue.png';
-import cross from '../../../assets/ninja-adventure/FX/Attack/CutX/SpriteSheet.png';
 import splash from '../../../assets/ninja-adventure/FX/Elemental/Water/SpriteSheet.png';
 import pebble from '../../../assets/ninja-adventure/FX/Projectile/SpriteSheetRock.png';
 import grass from '../../../assets/ninja-adventure/FX/Particle/Grass.png';
@@ -59,6 +58,8 @@ import goldBat from '../../../assets/ninja-adventure/Actor/Monster/YellowsBat/Sp
 import shadow from '../../../assets/ninja-adventure/Actor/Character/Shadow.png';
 import impact from './impact.png';
 import berries from './berries.png';
+import berry from './drawn/berry.png';
+import cross from './drawn/cut-x.png';
 import spikes from './spikes.png';
 import wardShield from './shield.png';
 import twig from './drawn/twig.png';
@@ -73,8 +74,13 @@ import fireworkRed from './drawn/firework-red.png';
 import fireworkGreen from './drawn/firework-green.png';
 import fireworkBlue from './drawn/firework-blue.png';
 import shade from './drawn/shade.png';
+import turnRingAttack from './drawn/turn-ring-attack.png';
+import twinkle from './drawn/twinkle.png';
+import counter from '../../../assets/ninja-adventure/Ui/Skill Icon/Spell/Counter.png';
+import turnRingDefend from './drawn/turn-ring-defend.png';
 import dustRing from '../../../assets/ninja-adventure/FX/Smoke/SmokeCircular/SpriteSheet.png';
 import wantStick from './drawn/want-stick.png';
+import wantCrystal from './drawn/want-crystal.png';
 import gooDome from './drawn/goo-dome.png';
 import goo from './drawn/goo.png';
 import ember from './drawn/ember.png';
@@ -85,12 +91,14 @@ import silverDog from './drawn/dog-silver.png';
 import goldDog from './drawn/dog-gold.png';
 import {
   signSize,
+  stageSize,
   tile,
   viewCorner,
   type Act,
   type Cut,
   type Effect,
   type Facing,
+  type Fading,
   type Held,
   type Scene,
   type View,
@@ -179,6 +187,7 @@ export const clearingSheets = {
   shadow,
   impact,
   berries,
+  berry,
   wardShield,
   twig,
   twigLit,
@@ -187,11 +196,16 @@ export const clearingSheets = {
   fireworkGreen,
   fireworkBlue,
   shade,
+  turnRingAttack,
+  twinkle,
+  counter,
+  turnRingDefend,
   dustRing,
   tinderbox,
   glow,
   wantBerry,
   wantStick,
+  wantCrystal,
   gooDome,
   goo,
   ember,
@@ -246,6 +260,8 @@ export type Sign =
   /** Our own: a berry, as the monster wants the bush's; and a stick, as the silver dog wants its. */
   | 'wantBerry'
   | 'wantStick'
+  /** Our own: the crystal rock a monster leaves, as the map shows it in a balloon beside it. */
+  | 'wantCrystal'
   /** Our own: a scared face with wide eyes and a tear, as the gold dog afraid of the dark. */
   | 'scared';
 
@@ -257,37 +273,61 @@ export const heroAt = { x: 44, y: 76 };
 export const slimeAt = { x: 100, y: 76 };
 
 /** How many of the stage's pixels lie between two heroes waiting, one over the other. */
-export const benchGap = 4;
+export const benchGap = 2;
 
 /**
- * Where the other heroes wait behind the one whose turn it is, one, two or three of them, in
- * the order their turns come: the next first, lowest, nearest the one in front, and the one
- * whose turn it just was last, at the top. They stand one over another in a line behind the
- * hero in front (`benchGap` apart), so no face is hidden by another, the line's foot clear of
- * the pet at the hero's heels; as the turn passes they move up the line like a queue
- * (`handOver`), so no one ever walks through another.
+ * How many of the stage's pixels lie between four players' places in the line, one over the
+ * other: less than none, the feet of each a row behind the head of the one below, never their
+ * face, so the line of four reaches no higher than a big monster's hop and the camera keeps
+ * everyone as large as with three.
+ * At a victory every other one dances a step aside (`danceAside` in `beats.ts`), so their hops
+ * never run into each other.
  */
-export function benchAt(count: number): readonly { x: number; y: number }[] {
-  const behind = heroAt.x - 22;
-  if (count === 1) return [{ x: behind, y: heroAt.y - 18 }];
-  // The foot of the line, the next to play, stands just over the pet at the hero's heels.
+export const crowdedGap = -1;
+
+/**
+ * How a monster winds up as it announces a blow: it backs off `back` pixels for a run-up and
+ * hops, growling; a big one (drawn from a big sheet, as the dogs and the giant slime) only `big`,
+ * rearing where it stands, so it never backs off the stage's edge and the camera need not pull
+ * back for it.
+ */
+export const windUp = { back: 8, big: 2 } as const;
+
+/**
+ * Where each player's hero has their own place in the line behind the hero in front, for
+ * `count` players, in their seats' order round the table from the top: one over another
+ * (`benchGap` apart), so no face is hidden by another, the line's foot clear of the pet at the
+ * heels of the one in front. Whoever plays steps forward out of their own place, which waits for
+ * them empty, and steps back into it when their turn is done, so only those two ever move
+ * (`handOver`), and a child sees one hero go back and the next come forward. None for one.
+ */
+export function seatsAt(count: number): readonly { x: number; y: number }[] {
+  if (count <= 1) return [];
+  // The foot of the line stands just over the pet at the heels of the one in front.
   const foot = (companionsAt(heroAt).pets[0] as { y: number }).y - tile;
+  const apart = tile + (count >= 4 ? crowdedGap : benchGap);
   return Array.from({ length: count }, (_, index) => ({
-    x: behind,
-    y: foot - index * (tile + benchGap),
+    x: heroAt.x - 22,
+    y: foot - (count - 1 - index) * apart,
   }));
 }
 
 /**
- * How the heroes change places as the turn passes, in seconds: the one whose turn it was steps
- * up out of the way, while the next steps forward from the foot of the line; once the next has
- * left it (`follow`), the others in the line move down a place, over `shift`, and a moment
- * after the line began to move (`after`)
- * the one whose turn it was goes round to the top of the line as it comes free. With one
- * waiting, the two go round each other, one along the top and one along the bottom, so they
- * never meet.
+ * How the turn passes, in seconds: the hero whose turn it was walks `back` to their own place
+ * in the line, out along the way beside it and into it; only then does the next walk out of
+ * theirs and `forth` to the front, so the two never meet; each pet a step behind its hero
+ * (`lag`), slipping behind them into their place, or out from behind them, as it fades
+ * (`fade`).
  */
-export const handing = { seconds: 0.9, follow: 0.4, shift: 0.35, after: 0.15 } as const;
+export const handing = { back: 0.6, forth: 0.6, lag: 0.12, fade: 0.25 } as const;
+
+/**
+ * When what the monster shows for a sum begins, as the sum shows at `at`: once the heroes have
+ * changed places if the turn `passes` (`handing`), so no balloon of its stands by a hero walking
+ * past it on the way into the line.
+ */
+export const afterHanding = (at: number, passes: boolean): number =>
+  passes ? at + handing.back + handing.forth : at;
 
 /** A walk along `points`, from the first, each stretch as long in time as it is in pixels. */
 function walkAlong(
@@ -295,10 +335,14 @@ function walkAlong(
   at: number,
   seconds: number,
 ): readonly Act[] {
-  const stretches = points.slice(1).map((to, index) => {
-    const from = points[index] as { x: number; y: number };
-    return { from, to, length: Math.hypot(to.x - from.x, to.y - from.y) };
-  });
+  // A stretch of no length takes no time, and is left out.
+  const stretches = points
+    .slice(1)
+    .map((to, index) => {
+      const from = points[index] as { x: number; y: number };
+      return { from, to, length: Math.hypot(to.x - from.x, to.y - from.y) };
+    })
+    .filter((one) => one.length > 0);
   const whole = stretches.reduce((sum, one) => sum + one.length, 0);
   let begins = at;
   return stretches.map(({ from, to, length }) => {
@@ -309,77 +353,79 @@ function walkAlong(
   });
 }
 
+/** One player round the table, as the line has them: their id and the pet along, if any. */
+interface Seated {
+  id: string;
+  pet?: Pet | undefined;
+}
+
 /**
- * The heroes changing places as the turn passes from `was` to `now`, at `at`, with `others`
- * waiting in the line after it has passed (in the order of their turns, the one whose turn it
- * was last): the next steps forward from the foot of the line, their pet with them, stepping in
- * from behind; the one whose turn it was goes up out of the way and round to the top of the
- * line; and the rest move down a place, in pixels from where each now stands.
+ * The heroes changing places as the turn passes, at `at`, from the player in seat `was` to the
+ * one in seat `now` (`seated` round the table): the one whose turn it was walks back to their own
+ * place, out along the way beside the line and into it, while the rest stand still; then the next
+ * walks out of theirs, along the same way, to the front. Each pet goes a step behind its hero,
+ * the one leaving slipping behind them into their place and fading, the one coming fading in
+ * from behind theirs, so none goes from nowhere or to nowhere.
  */
-export function handOver(waiting: readonly string[], at: number): Staging {
-  const count = waiting.length;
-  const seats = benchAt(count);
-  const top = seats[count - 1] as { x: number; y: number };
-  const foot = seats[0] as { x: number; y: number };
-  const from = (place: { x: number; y: number }, base: { x: number; y: number }) => ({
+export function handOver(seated: readonly Seated[], was: number, now: number, at: number): Staging {
+  const seats = seatsAt(seated.length);
+  const home = seats[was] as { x: number; y: number };
+  const leaves = seats[now] as { x: number; y: number };
+  const { back, forth, lag, fade } = handing;
+  const heels = companionsAt(heroAt).pets[0] as { x: number; y: number };
+  const offset = (base: { x: number; y: number }) => (place: { x: number; y: number }) => ({
     x: place.x - base.x,
     y: place.y - base.y,
   });
-  const { seconds, follow, shift, after } = handing;
-  // With one waiting the two go round each other; with more, the next comes straight on.
-  const forward = count === 1 ? [foot, { x: foot.x, y: heroAt.y }, heroAt] : [foot, heroAt];
-  const was = waiting[count - 1] as string;
-  // Up out of the way: as high as the top of the line, and clear over the one coming forward.
-  const up = from({ x: heroAt.x, y: Math.min(top.y, heroAt.y - tile - benchGap) }, top);
-  const back: readonly Act[] =
-    count === 1
-      ? walkAlong([from(heroAt, top), up, { x: 0, y: 0 }], at, seconds)
-      : [
-          // Up out of the way, a moment there, and round to the top of the line as it is free.
-          { kind: 'go', at, from: from(heroAt, top), to: up, lasts: follow },
-          { kind: 'go', at: at + follow, from: up, to: up, lasts: after },
-          {
-            kind: 'go',
-            at: at + follow + after,
-            from: up,
-            to: { x: 0, y: 0 },
-            lasts: seconds - follow - after,
-          },
-        ];
+  // The way out of the line and along it, beside it, to the front, and back.
+  const going = [heroAt, { x: heroAt.x, y: home.y }, home];
+  const coming = [leaves, { x: heroAt.x, y: leaves.y }, heroAt];
+  // A pet goes with its hero along the way beside the line, as far as the hero in front stands,
+  // fading as its hero goes on into the line, and comes out of it there as its hero comes.
+  const beside = (place: { x: number; y: number }) => ({
+    x: heroAt.x,
+    y: Math.max(place.y, heroAt.y),
+  });
+  const petGoing = [heels, beside(home)];
+  const petComing = [beside(leaves), heels];
+  const out = seated[was] as Seated;
+  const into = seated[now] as Seated;
   return {
     hero: {
-      acts: walkAlong(
-        forward.map((place) => from(place, heroAt)),
-        at,
-        follow + shift,
-      ),
+      acts: [
+        { kind: 'go', at, from: offset(heroAt)(leaves), to: offset(heroAt)(leaves), lasts: back },
+        ...walkAlong(coming.map(offset(heroAt)), at + back, forth),
+      ],
     },
+    bench: { [out.id]: { acts: walkAlong(going.map(offset(home)), at, back) } },
     companions: {
-      pet: { acts: [{ kind: 'step', at, from: { x: -tile - benchGap, y: 0 }, lasts: seconds }] },
+      ...(into.pet
+        ? {
+            pet: {
+              appears: { at: at + back - fade, seconds: fade },
+              acts: [
+                {
+                  kind: 'go',
+                  at,
+                  from: offset(heels)(petComing[0] as { x: number; y: number }),
+                  to: offset(heels)(petComing[0] as { x: number; y: number }),
+                  lasts: back + lag,
+                },
+                ...walkAlong(petComing.map(offset(heels)), at + back + lag, forth),
+              ],
+            },
+          }
+        : {}),
+      ...(out.pet
+        ? {
+            [out.id]: {
+              standsAt: heels,
+              fades: { at: at + back + lag - fade, seconds: fade },
+              acts: walkAlong(petGoing.map(offset(heels)), at + lag, back),
+            },
+          }
+        : {}),
     },
-    bench: Object.fromEntries<Doing>([
-      [was, { acts: back }],
-      ...waiting.slice(0, -1).map((id, index): [string, Doing] => {
-        const seat = seats[index] as { x: number; y: number };
-        const above = from(seats[index + 1] as { x: number; y: number }, seat);
-        return [
-          id,
-          {
-            acts: [
-              // Waiting a moment where it was, till the place below is free.
-              { kind: 'go', at, from: above, to: above, lasts: follow },
-              {
-                kind: 'go',
-                at: at + follow,
-                from: above,
-                to: { x: 0, y: 0 },
-                lasts: shift,
-              },
-            ],
-          },
-        ];
-      }),
-    ]),
   };
 }
 
@@ -424,9 +470,34 @@ export const bushBox: Box = {
   height: tile * bushSize,
 };
 
+/** How large a bunch of berries is, in its own pixels. */
+const berrySize = 6;
+
+/**
+ * A bunch of the bush's berries falling from it into the monster gone up to eat, from `at` over
+ * `seconds`: our own bunch in the bush's colours, drawn as large as the bush's, from where the
+ * bush's last bunch hung (the one it loses as the monster eats) onto the monster's top, so the
+ * eating is seen, never only told by the life it gets back.
+ */
+export const berryFall = (at: number, seconds: number, reach: number): Effect => {
+  const from = { x: bushBox.x + 20 + berrySize, y: bushBox.y + 16 + 2 * berrySize - 2 };
+  const to = { x: slimeAt.x + tile / 2 - berrySize / 2, y: slimeAt.y - reach + tile / 2 - 2 };
+  return {
+    sheet: 'berry',
+    width: berrySize,
+    height: berrySize,
+    frames: 1,
+    size: bushSize,
+    ...from,
+    at,
+    lasts: seconds,
+    arc: { dx: to.x - from.x, dy: to.y - from.y, height: 4, seconds },
+  };
+};
+
 /** A glint on the berry bush's berries from `at`, as a hungry monster eyes them. */
 export const berryGlint = (at: number): Effect => ({
-  sheet: 'spark',
+  sheet: 'twinkle',
   width: 10,
   height: 8,
   frames: 7,
@@ -480,6 +551,12 @@ const coinFrom = { x: slimeAt.x + 3, y: slimeAt.y + 6 };
 const coinsGather = { x: slimeAt.x, y: slimeAt.y + 24 };
 
 /**
+ * How much more a row further down or up counts than as far along the row, as the coins land:
+ * so they fill a row before the next, and the camera need not pull back far for them.
+ */
+const coinsRow = 3;
+
+/**
  * Where the coins of a victory land, in the order they fall: on a grid around where the slime
  * was, nearest under the flag first, so the camera need not pull back far for them, far enough
  * apart for a child's finger to pick each one up, and clear of the hero, the friend dog and
@@ -487,8 +564,8 @@ const coinsGather = { x: slimeAt.x, y: slimeAt.y + 24 };
  * room (`spotsClearOf`).
  */
 export const coinSpots: readonly { x: number; y: number }[] = Array.from(
-  { length: 20 },
-  (_, index) => ({ x: 64 + (index % 5) * coinWidth, y: 68 + Math.floor(index / 5) * coinWidth }),
+  { length: 25 },
+  (_, index) => ({ x: 60 + (index % 5) * coinWidth, y: 60 + Math.floor(index / 5) * coinWidth }),
 )
   .filter((spot) =>
     [
@@ -499,8 +576,8 @@ export const coinSpots: readonly { x: number; y: number }[] = Array.from(
   )
   .sort(
     (a, b) =>
-      Math.hypot(a.x - coinsGather.x, a.y - coinsGather.y) -
-      Math.hypot(b.x - coinsGather.x, b.y - coinsGather.y),
+      Math.hypot(a.x - coinsGather.x, (a.y - coinsGather.y) * coinsRow) -
+      Math.hypot(b.x - coinsGather.x, (b.y - coinsGather.y) * coinsRow),
   );
 
 /**
@@ -639,10 +716,11 @@ export const pebbleThrow = (at: number, inward = 0): Effect => ({
 /**
  * How a pebble the monster flicks flies, in seconds: up from it to the top of the hero's head
  * over `flight`, slow enough to follow, and then bouncing off onto the ground behind them over
- * `bounce`; and how large it is, our own small grey pebble (`size`), drawn twice its size
- * (`scale`), so it is seen hitting the hero and never hides them.
+ * `bounce`; and how large it is, our own small round grey pebble outlined in ink (`size`),
+ * drawn at its own size (`scale`), so it is seen hitting the hero, never hides them and never
+ * reads as a block falling on them.
  */
-export const flicking = { flight: 0.7, bounce: 0.45, size: 6, scale: 2 } as const;
+export const flicking = { flight: 0.7, bounce: 0.45, size: 6, scale: 1 } as const;
 
 /**
  * A pebble the monster flicks at the hero after it got out of the way of a stroke, landing on
@@ -855,7 +933,7 @@ export const tinderSpark = {
 
 /** A glint where the tinderbox's flame burns, as it sends a spark, from `at`. */
 export const tinderGlint = (at: number): Effect => ({
-  sheet: 'spark',
+  sheet: 'twinkle',
   width: 10,
   height: 8,
   frames: 7,
@@ -1002,7 +1080,7 @@ export const energy = (
   middle: number,
   seconds: number,
 ): Effect => ({
-  sheet: 'spark',
+  sheet: 'twinkle',
   width: 10,
   height: 8,
   frames: 7,
@@ -1064,8 +1142,9 @@ export const skyBursts = { size: 1, gap: 2, room: 38 } as const;
  * Fireworks over the trees from `at`, for `lasts` seconds: each burst over and over, every
  * `every` seconds, one after another; in the sky at the top of a view (`over`), if one is
  * given, at their size (`skyBursts`), each this far across the room the view has for it
- * (`across`), wholly in view, and its top under the plates, and on the right under the
- * players' purses (`purses`) too, never over them.
+ * (`across`), wholly in view, its top under the plates, between the heroes waiting in their
+ * line at the left, if any (`purses`, one for each player), and the players' purses at the
+ * right, never over either.
  */
 export const fireworks = (
   at: number,
@@ -1077,16 +1156,16 @@ export const fireworks = (
   const inSky = (across: number, width: number, height: number) => {
     if (over === undefined) return {};
     const corner = viewCorner(forest, over);
-    // The purses lie down the view's right side, so only a burst on that side keeps under them.
-    const plates =
-      across > 0.5 ? Math.max(framing.plates, purseTop(purses - 1) + purseHeight) : framing.plates;
+    const line = seatsAt(purses)[0];
+    const left = Math.max(corner.x, line === undefined ? 0 : line.x + tile + framing.margin);
+    const right = corner.x + purseX / over.zoom;
     const drawn = height * skyBursts.size;
     const half = (width * skyBursts.size) / 2;
     return {
-      // Drawn larger about its foot: its middle as far across the room the view leaves it,
+      // Drawn larger about its foot: its middle as far across the room the sky leaves it,
       // and its foot where its top under the plates leaves it.
-      x: corner.x + half + (stage.width / over.zoom - 2 * half) * across - width / 2,
-      y: corner.y + plates / over.zoom + skyBursts.gap + drawn - height,
+      x: left + half + (right - left - 2 * half) * across - width / 2,
+      y: corner.y + framing.plates / over.zoom + skyBursts.gap + drawn - height,
       size: skyBursts.size,
     };
   };
@@ -1151,25 +1230,38 @@ export const slimeSplash = (at: number): Effect => ({
 export const splashOpacity = 0.6;
 
 /**
- * A power stroke: two cuts crossing over the monster, its `middle`, twice their size and shining,
- * played twice over, so the big X is held a moment; frames side by side.
+ * How large a power stroke's crossing cuts are drawn, and where their middle lies in their
+ * 32-pixel frame: our own copy of the pack's, without its first frame, two dashes at its foot
+ * that read as sticks on the ground; at their own size, about twice a small monster's width, as
+ * any larger is cut at the camera's edge.
  */
-export const smash = (at: number, middle: number): Effect => ({
-  sheet: 'cross',
-  width: 32,
-  height: 32,
-  frames: 4,
-  size: 2,
-  x: middle - 16,
-  y: slimeAt.y + 6,
-  at,
-  lasts: (4 / motionTokens.effect.framesPerSecond) * 2,
-  glow: true,
-});
+export const crossing = { size: 1, middle: { x: 16, y: 15 }, frames: 3 } as const;
+
+/**
+ * A power stroke: two cuts crossing over the monster's body, its `middle` across and a small
+ * one's body's middle up and down, large and shining, played twice over, so the big X is held a
+ * moment; frames side by side.
+ */
+export const smash = (at: number, middle: number): Effect => {
+  const { size, frames } = crossing;
+  const grown = 32 * (size - 1);
+  return {
+    sheet: 'cross',
+    width: 32,
+    height: 32,
+    frames,
+    size,
+    x: middle - crossing.middle.x * size + grown / 2,
+    y: slimeAt.y + tile / 2 - crossing.middle.y * size + grown,
+    at,
+    lasts: (frames / motionTokens.effect.framesPerSecond) * 2,
+    glow: true,
+  };
+};
 
 /** Sparks flying from the hero's weapon as they set off at the monster for a power stroke. */
 export const powerGlow = (at: number): Effect => ({
-  sheet: 'spark',
+  sheet: 'twinkle',
   width: 10,
   height: 8,
   frames: 7,
@@ -1243,12 +1335,29 @@ const shieldBubble = (
   },
 ];
 
+/** How large the guard charm's picture shows over the hero as it turns a blow aside. */
+export const charmSize = 24;
+
 /**
  * Our pale shield bubble round the hero as a charm turns a blow aside, where the blow meets
- * them: at home, or `out` pixels on where they ran.
+ * them: at home, or `out` pixels on where they ran; and the charm's own picture, the one on the
+ * team's plate, glowing just over their head as the bubble rises, so it is plain the charm did
+ * it, never taken for the hero's blue shield of "Forsvar".
  */
-export const charmGlow = (at: number, out = 0): readonly Effect[] =>
-  shieldBubble(at, { x: heroAt.x + out, y: heroAt.y }, tile);
+export const charmGlow = (at: number, out = 0): readonly Effect[] => [
+  ...shieldBubble(at, { x: heroAt.x + out, y: heroAt.y }, tile),
+  {
+    sheet: 'counter',
+    width: charmSize,
+    height: charmSize,
+    frames: 1,
+    x: heroAt.x + out + tile / 2 - charmSize / 2,
+    y: heroAt.y + tile / 2 - bubbleSize / 2 - charmSize,
+    at: at - shielding.before,
+    lasts: glowing,
+    glow: true,
+  },
+];
 
 /**
  * A helper crystal firing where it helps, its middle at `x` and `y`, from `at`: its gem glowing
@@ -1314,6 +1423,16 @@ export interface Doing {
   facing?: Facing;
   /** Where it stands instead, this far from its place, as a friend gone to a hero's side. */
   moved?: { x: number; y: number };
+  /** Where a pet stands instead of its place for the victory, as one leaving with its hero. */
+  standsAt?: { x: number; y: number };
+  /** When it fades into sight, as a pet coming out from behind its hero, or out of it. */
+  appears?: Fading;
+  fades?: Fading;
+  /**
+   * When a waiting player's pet comes out from behind its hero in their place in the line,
+   * fading into sight there and walking to its place for the victory dance (`comingOut`).
+   */
+  comesOut?: number;
 }
 
 /**
@@ -1342,8 +1461,16 @@ export interface Party {
   held?: Held | undefined;
   /** The pet along with the player whose turn it is, if they have one. */
   pet?: Pet | undefined;
-  /** The others, each with the pet along with them, if they have one. */
-  bench: readonly { id: string; hero: Hero; pet?: Pet | undefined }[];
+  /**
+   * The others, each with the pet along with them, if they have one, and their seat round the
+   * table, whose place in the line is theirs (`seatsAt`); in the line's order if not said.
+   */
+  bench: readonly { id: string; hero: Hero; pet?: Pet | undefined; seat?: number }[];
+  /**
+   * What the one whose turn it is does, which the ring under their feet shows in the battle
+   * panel's colour: to attack, unless to defend.
+   */
+  turn?: 'attack' | 'defend' | undefined;
   /** Their friend the dog, if one is with them (`friendOf` in `companions.ts`). */
   friend?: Companion | undefined;
   /**
@@ -1450,8 +1577,15 @@ export function foeFocus(foe: Pick<Foe, 'big' | 'size' | 'inward'>): number {
  */
 export function swellShift(foe: Pick<Foe, 'big' | 'size'>): number {
   if (!foe.big) return 0;
-  return Math.ceil((foe.big.width * (foe.size ?? 1) * (motionTokens.act.swell.size - 1)) / 2);
+  return Math.ceil((foe.big.width * (foe.size ?? 1) * (swellSize(foe) - 1)) / 2);
 }
+
+/**
+ * How many times its size a monster swells to as it enters a new phase: a big one less than a
+ * small one, so its head stays clear of the plates over the stage.
+ */
+export const swellSize = (foe: Pick<Foe, 'big'>): number =>
+  foe.big ? motionTokens.act.swell.big : motionTokens.act.swell.size;
 
 /** How tall a monster is drawn, in the stage's pixels. */
 const foeHeight = (foe: Pick<Foe, 'big' | 'size'>) => (foe.big?.height ?? tile) * (foe.size ?? 1);
@@ -1473,19 +1607,40 @@ export function signBeside(foe: Stand): { x: number; y: number } | undefined {
 
 /**
  * Where what a monster shows the whole of a sum stands, as a blow it is about to strike or the
- * berries it wants: beside its head on the heroes' side, in the way between them, so it covers
- * neither the monster nor its berry bush; the top left corner, in the stage's pixels.
+ * berries it wants, and how many times the size of a sign: beside its head on the heroes' side,
+ * in the way between them, above their heads, so it covers neither the monster, its berry bush,
+ * nor any hero's face; for a tall monster, where its own signs show beside its head
+ * (`signBeside`), a sign's size, as it is big enough to be seen; the top left corner, in the
+ * stage's pixels.
  */
-export function heraldAt(foe: Stand): { x: number; y: number } {
-  const top = slimeAt.y + tile - Math.min(foeHeight(foe), framing.tall);
-  return { x: foeFront(foe) - heralding.across, y: top - heralding.over };
+export function heraldAt(foe: Stand): { x: number; y: number; size: number } {
+  const beside = signBeside(foe);
+  if (beside) {
+    const at = foeAt(foe);
+    return { x: at.x + beside.x, y: at.y + beside.y, size: 1 };
+  }
+  const top = slimeAt.y + tile - foeHeight(foe);
+  return {
+    x: foeFront(foe) - heralding.across,
+    y: top - heralding.over,
+    size: heralding.strike,
+  };
 }
 
 /**
- * How what a monster shows for a whole sum stands: this far before its front and above its
- * head, in pixels, and a blow coming shown this many times the size of a sign.
+ * How what a small monster shows for a whole sum stands: this far before its front and above
+ * its head, in pixels, so the hero's head and the friend dog's are clear under it, and a blow
+ * coming shown this many times the size of a sign.
  */
-export const heralding = { across: 30, over: 6, strike: 2 } as const;
+export const heralding = { across: 26, over: 14, strike: 2 } as const;
+
+/** Where a balloon held beside a monster's head lies, `size` times a sign, as drawn. */
+export const heraldBox = (place: { x: number; y: number }, size = 1): Box => ({
+  x: place.x,
+  y: place.y,
+  width: signSize.width * size,
+  height: signSize.height * size,
+});
 
 /**
  * A balloon held beside a monster's head for the rest of a sum, from `at`, its top left corner
@@ -1541,7 +1696,7 @@ export const framing = {
   margin: 2,
   plates: 18,
   carrying: 30,
-  inward: 20,
+  inward: 25,
   tall: 40,
 } as const;
 
@@ -1550,6 +1705,33 @@ export const lifeBar = { width: 24, height: 4, below: 1 } as const;
 
 /** The stage's size in its pixels. */
 const stage = { width: forest.columns * tile, height: forest.rows * tile };
+
+/**
+ * The band of the stage under the plates at the top of a view (`room` of the screen's pixels
+ * at the stage's own size, as `framing.plates`), across all the view shows from `from` of them
+ * in: what of the place stands there is left out of the fight (`clearing`'s `clear`), so
+ * nothing is half hidden under the hearts, the combo or a purse.
+ */
+export function underPlates(view: View, room: number = framing.plates, from = 0): Box {
+  const corner = viewCorner(forest, view);
+  return {
+    x: corner.x + from / view.zoom,
+    y: corner.y,
+    width: (stageSize(forest).width - from) / view.zoom,
+    height: room / view.zoom,
+  };
+}
+
+/**
+ * What of a victory's view lies under the plates and the purses (one a player, `players`), as
+ * `underPlates` says, for `clearing`'s `clear`.
+ */
+export function underVictoryPlates(view: View, players: number): readonly Box[] {
+  return [
+    underPlates(view),
+    underPlates(view, purseTop(players - 1) + purseHeight, stageSize(forest).width - purseReach),
+  ];
+}
 
 /**
  * Where the camera looks to frame `boxes` as close as it can, under the plates; boxes it may
@@ -1629,6 +1811,25 @@ export function inwardFor(
 }
 
 /**
+ * Where a monster's body begins and ends across the stage: a big one from its front to its back;
+ * a small one drawn larger grows about its feet, so its body begins before its place.
+ */
+function foeSpan(foe: Stand): { body: number; back: number } {
+  const width = (foe.big?.width ?? tile) * (foe.size ?? 1);
+  const body = foe.big ? foeFront(foe) : foeMiddle(foe) - width / 2;
+  return { body, back: foe.big ? foeBack(foe) : body + width };
+}
+
+/**
+ * How far a monster goes back from where it stands, in pixels: the push back of a stroke that
+ * lands or its run-up for a blow (`windUp`), whichever is further, a big one's both shorter.
+ */
+export function backsOff(foe: Pick<Stand, 'big'>): number {
+  const { recoil } = motionTokens.act;
+  return foe.big ? Math.max(recoil.big, windUp.big) : Math.max(recoil.push, windUp.back);
+}
+
+/**
  * Where the fight's figures stand and act, in boxes: the hero whose turn it is, as far as they
  * step back from a blow, with a sign over their head; the way between them and the monster,
  * which it walks and runs; the whole monster however big it is drawn, as it swells, a sign over
@@ -1645,16 +1846,14 @@ export function castBoxes(
   const feet = slimeAt.y + tile;
   const { overHead } = framing;
   const front = foeFront(foe);
-  // A small one drawn larger grows about its feet, so its body begins before its place.
-  const body = foe.big ? front : foeMiddle(foe) - width / 2;
-  const back = foe.big ? foeBack(foe) : body + width;
+  const { body, back } = foeSpan(foe);
   const focus = foeFocus(foe);
   const beside = signBeside(foe);
   // A small monster swells about its feet as it grows enraged; a big one grows towards the
   // heroes, away from the stage's edge (`swellShift`), so its back stays where it was.
   const swell = foe.big ? 0 : (width * (motionTokens.act.swell.size - 1)) / 2;
   const grown = foe.big ? swellShift(foe) * 2 : 0;
-  const swollen = height * motionTokens.act.swell.size;
+  const swollen = height * swellSize(foe);
   const anyPet = party.pet !== undefined || party.bench.some((one) => one.pet !== undefined);
   return [
     {
@@ -1664,12 +1863,13 @@ export function castBoxes(
       height: tile + overHead,
     },
     { x: heroAt.x, y: heroAt.y, width: front - heroAt.x, height: tile },
-    // The whole monster, with room for its sign over it or beside it.
+    // The whole monster, with room for its sign over it or for a hop with one beside it, and
+    // behind it for the push back of a stroke that lands or its run-up for a blow.
     {
       x: body,
-      y: feet - height - (beside ? 0 : overHead),
-      width: back - body,
-      height: height + (beside ? 0 : overHead),
+      y: feet - height - (beside ? motionTokens.act.cheer.height : overHead),
+      width: back - body + backsOff(foe),
+      height: height + (beside ? motionTokens.act.cheer.height : overHead),
     },
     // A big one as it swells, for a moment, towards the heroes and up, kept if there is room.
     ...(grown > 0
@@ -1712,6 +1912,8 @@ export function castBoxes(
           },
         ]
       : []),
+    // What it shows for a whole sum, beside its head in the way between it and the heroes.
+    ...(beside ? [] : [heraldBox(heraldAt(foe), heralding.strike)]),
     {
       x: focus - lifeBar.width / 2,
       y: feet + lifeBar.below,
@@ -1719,9 +1921,7 @@ export function castBoxes(
       height: lifeBar.height * 2,
     },
     ...(foe.bush === true ? [bushBox] : []),
-    ...benchAt(party.bench.length)
-      .slice(0, party.bench.length)
-      .map((seat) => ({ ...seat, width: tile, height: tile })),
+    ...seatsAt(party.bench.length + 1).map((seat) => ({ ...seat, width: tile, height: tile })),
     ...(anyPet ? [{ ...(pets[0] as Box), width: widestPet, height: tile }] : []),
     ...(party.friend
       ? [{ ...friend, width: party.friend.big.width, height: party.friend.big.height }]
@@ -1743,20 +1943,43 @@ export const backdrop = { opacity: 0.6 } as const;
 export const shadowLook = { sheet: 'shade', width: 12, height: 5, opacity: 0.5 } as const;
 
 /**
+ * The ring on the ground under the hero whose turn it is, in place of their shadow: our own
+ * oval (`drawn/turn-ring-*.png`), an ink edge and a bright rim round a faint shadow, in the
+ * battle panel's colour, orange to attack and blue to defend, so a child who cannot read their
+ * name sees whose turn it is and what to do, and it goes with them as they step forward.
+ */
+export const turnRing = {
+  attack: { sheet: 'turnRingAttack', width: 22, height: 9 },
+  defend: { sheet: 'turnRingDefend', width: 22, height: 9 },
+} as const;
+
+/**
  * Where each player's purse stands at a victory, one under another at the stage's top right,
  * as the plates do, in the stage's pixels at its own size: its top, and how tall each is.
  */
 export const purseTop = (index: number) => 4 + index * 14;
 export const purseHeight = 12;
 
+/** Where the purses begin at the right of the stage, in its pixels at its own size. */
+export const purseX = 128;
+
 /**
- * Where the fight's camera looks at a victory: pulled back just enough for everyone who
- * dances there (the heroes, the friend dog and every pet out), the monster or
- * the flag where it stood (`flag`, its middle, if it is beaten), the coins where they land
- * (`spots`), so everything is still drawn large, and the sky over them all, where the
- * fireworks burst. The flag stands clear under the players' purses (`purses`, one each), which
- * lie over its corner. While a child is still to be shown how to pick a coin up (`handed`), the
- * hand under the first coin is kept in view too (`coinHand`), so it is never cut at the foot.
+ * How far in from the stage's right edge the purses reach, in its pixels at its own size, as
+ * the built app draws them (`.rs-purse`): their margin, padding, face, coin and a count of up to
+ * three digits at the label's size on the smallest target's stage.
+ */
+export const purseReach = 46;
+
+/**
+ * Where the fight's camera looks at a victory: pulled back no further than everyone who dances
+ * there needs, so they are still drawn large: the heroes, each with room to hop, the one whose
+ * turn it was with the heart over their head, the friend dog and every pet out, the monster won
+ * over or the flag where it stood (`flag`, its middle, if it is beaten), the coins where they
+ * land (`spots`), and the sky over the hero and the flag, where the fireworks burst
+ * (`fireworks`). Nothing of the monster's fight is kept: its signs, its life bar, its swell. The
+ * flag stands clear under the players' purses (`purses`, one each), which lie over its corner.
+ * While a child is still to be shown how to pick a coin up (`handed`), the hand under the first
+ * coin is kept in view too (`coinHand`), so it is never cut at the foot.
  */
 export function victoryView(
   foe: Stand & { bush?: boolean },
@@ -1766,23 +1989,54 @@ export function victoryView(
   purses = 1,
   handed = false,
 ): View {
-  const pets = [party.pet, ...party.bench.map((one) => one.pet)].filter(Boolean).length;
-  const places = companionsAt(heroAt).pets.slice(0, pets);
-  // As many of the stage's pixels as the purses reach under the plates, kept over the flag.
-  const under = Math.max(0, purseTop(purses - 1) + purseHeight - framing.plates);
-  const flagged = (box: Box) => ({ ...box, y: box.y - under, height: box.height + under });
+  const hop = motionTokens.act.cheer.height;
+  const { overHead } = framing;
+  const { friend, pets } = companionsAt(heroAt);
+  const out = [party.pet, ...party.bench.map((one) => one.pet)].filter(Boolean).length;
+  const dancing = (place: { x: number; y: number }, width: number, height: number = tile) => ({
+    x: place.x,
+    y: place.y - hop,
+    width,
+    height: height + hop,
+  });
+  const feet = slimeAt.y + tile;
+  const { body, back } = foeSpan(foe);
+  // What dances under the fireworks, which burst between the heroes waiting in their line and
+  // the purses: the hero whose turn it was, the pets and the friend dog, and the flag or the
+  // monster won over.
+  // The flag where the monster stood, or the monster won over, hopping for joy with a sign over
+  // it, or beside its head if it is tall.
+  const above = signBeside(foe) ? hop : overHead;
+  const stood =
+    flag === undefined
+      ? {
+          x: body,
+          y: feet - foeHeight(foe) - above,
+          width: back - body,
+          height: foeHeight(foe) + above,
+        }
+      : flagBox(flag);
+  const under = [
+    { x: heroAt.x, y: heroAt.y - overHead, width: tile, height: tile + overHead },
+    ...pets.slice(0, out).map((place) => dancing(place, widestPet)),
+    ...(party.friend ? [dancing(friend, party.friend.big.width, party.friend.big.height)] : []),
+    stood,
+  ];
+  // As many of the stage's pixels as the purses reach under the plates, kept over what stood
+  // where the monster stood, at the right under them.
+  const purse = Math.max(0, purseTop(purses - 1) + purseHeight - framing.plates);
   const boxes = [
-    ...castBoxes(foe, party),
-    ...places.map((place) => ({ ...place, width: widestPet, height: tile })),
-    ...(flag === undefined ? [] : [flagged(flagBox(flag))]),
+    ...under,
+    { ...stood, y: stood.y - purse, height: purse },
+    ...seatsAt(party.bench.length + 1).map((seat) => dancing(seat, tile)),
     ...spots.map(coinButton),
     ...spots
       .slice(0, handed ? 1 : 0)
       .map((spot) => ({ x: spot.x, y: spot.y, width: coinWidth, height: coinHand.room })),
   ];
-  // The sky over all of it, for the fireworks, as far as the stage has one.
-  const top = Math.min(...boxes.map((box) => box.y));
-  const room = Math.min(top, skyBursts.room + under);
+  // The sky over them, for the fireworks, as far as the stage has one.
+  const top = Math.min(...under.map((box) => box.y));
+  const room = Math.min(top, rocket.height * skyBursts.size + skyBursts.gap);
   return framed([...boxes, { x: heroAt.x, y: top - room, width: 1, height: room }]);
 }
 
@@ -1810,13 +2064,14 @@ export const domeWorn = (left: number, frame: { width: number; height: number })
  * camera keeps it whole with the duel. The films keep the pack's wheel at the hall's back
  * (`millAt` in `cave.ts`).
  */
-export const wheelAt = { x: 72, y: 104 };
+export const wheelAt = { x: 78, y: 104 };
 
 /**
  * Where the hero stands to heave at the mill wheel with their weapon: at its left, facing it,
- * so their stroke meets its spokes; their top left corner.
+ * so their stroke meets its spokes, below the friend dog, never on it; their top left corner.
+ * The place's own things there are left out (`heaveBox`), so no rock hides them.
  */
-export const atWheel = { x: wheelAt.x - 14, y: wheelAt.y + 2 };
+export const atWheel = { x: wheelAt.x - 16, y: wheelAt.y + 8 };
 
 /**
  * Our own mill wheel, seen from the side so it reads as a wheel: wooden, with spokes and eight
@@ -1824,8 +2079,24 @@ export const atWheel = { x: wheelAt.x - 14, y: wheelAt.y + 2 };
  * it a little each: `notch` of them turn it a quarter round, one a piece (`shieldPieces`), and
  * the last `spin` frames turn it freely round its paddles; `frames` in all. The stick wedged in
  * its spokes is the twig drawn over it (`stuckTwig`), never in its frames, so it is one stick.
+ * The lowest `pool` rows are the far rim of its pool, which may run on past the view's foot.
  */
-export const wheelLook = { width: 40, height: 33, notch: 12, spin: 6, frames: 43 } as const;
+export const wheelLook = {
+  width: 40,
+  height: 33,
+  pool: 3,
+  notch: 12,
+  spin: 6,
+  frames: 43,
+} as const;
+
+/** Where the hero heaves at the mill wheel, the wheel and all, kept clear of the place's things. */
+export const heaveBox: Box = {
+  x: atWheel.x,
+  y: wheelAt.y,
+  width: wheelAt.x - atWheel.x + wheelLook.width,
+  height: Math.max(atWheel.y + tile, wheelAt.y + wheelLook.height) - wheelAt.y,
+};
 
 /** The stick wedged in the wheel's spokes at the end of the turning, where it flies out from. */
 const stickOut = { x: wheelAt.x + 4, y: wheelAt.y + 4 };
@@ -1887,11 +2158,15 @@ export function fightWheel(turned: number, turning?: number, free = false): read
   ];
 }
 
-/** What of the stage the silver dog's fight keeps in view for the wheel. */
+/**
+ * What of the stage the silver dog's fight keeps in view for the wheel: all of it and the water
+ * round it, its pool's far rim allowed to run on past the view's foot (`pool`), so the camera
+ * need not pull back for it.
+ */
 export const wheelBox: Box = {
   ...wheelAt,
   width: wheelLook.width,
-  height: wheelLook.height,
+  height: wheelLook.height - wheelLook.pool,
 };
 
 /**
@@ -1912,7 +2187,7 @@ export const stickIn: readonly { x: number; y: number }[] = [
 export const stickGlint = (at: number, turned = 0): Effect => {
   const middle = stickIn[Math.min(turned, stickIn.length - 1)] as { x: number; y: number };
   return {
-    sheet: 'spark',
+    sheet: 'twinkle',
     width: 10,
     height: 8,
     frames: 7,
@@ -1986,14 +2261,52 @@ export const stickFree = (at: number, front: number = slimeAt.x): Effect => ({
 function petsOut(
   staging: Staging,
   party: Party,
-): readonly { pet: Pet; doing: Doing | undefined }[] {
+): readonly { pet: Pet; doing: Doing | undefined; seat?: number }[] {
   const { companions = {} } = staging;
   return [
     ...(party.pet ? [{ pet: party.pet, doing: companions.pet }] : []),
-    ...party.bench.flatMap((one) =>
-      one.pet && companions[one.id] ? [{ pet: one.pet, doing: companions[one.id] }] : [],
+    ...party.bench.flatMap((one, index) =>
+      one.pet && companions[one.id]
+        ? [{ pet: one.pet, doing: companions[one.id], seat: one.seat ?? index }]
+        : [],
     ),
   ];
+}
+
+/**
+ * How a waiting player's pet comes out from behind its hero for the victory dance: how long, in
+ * seconds, it takes to walk to its place, and how far past the hero in front it goes down to the
+ * ground the heroes stand on, clear of the sign over their head.
+ */
+export const comingOut = { lasts: 1.2, past: 24 } as const;
+
+/**
+ * How a waiting player's pet comes out for the victory dance: fading into sight behind its hero
+ * in their place in the line (`seat`), a pixel behind them, and walking to its own place from
+ * `at`, along the line's row past the hero in front, down to the ground they stand on and along
+ * it; from a place in the line beside the head of the hero in front, over it first, so it never
+ * passes under the sign over their head.
+ */
+function comeOut(
+  at: number,
+  seat: { x: number; y: number },
+  place: { x: number; y: number },
+): { appears: Fading; acts: readonly Act[] } {
+  const over = heroAt.y - framing.overHead - tile;
+  const row = Math.min(seat.y, over);
+  // Down past the hero in front, then along the ground to its place.
+  const bend = heroAt.x + comingOut.past;
+  const points = [
+    { x: seat.x, y: seat.y - 1 },
+    ...(row < seat.y ? [{ x: seat.x, y: row }] : []),
+    { x: bend, y: row },
+    { x: bend, y: place.y },
+    place,
+  ].map((point) => ({ x: point.x - place.x, y: point.y - place.y }));
+  return {
+    appears: { at, seconds: handing.fade },
+    acts: walkAlong(points, at, comingOut.lasts),
+  };
 }
 
 /**
@@ -2003,13 +2316,19 @@ function petsOut(
 export const friendSign = { x: tile, y: -12 } as const;
 
 /**
- * Where the signs of the hero whose turn it is show when their name is over their head, `room`
- * of the stage's pixels tall: over the name, in the middle over them.
+ * Where the signs of the hero whose turn it is show: over their head, a little towards the
+ * monster, and over their name while it shows, `room` of the stage's pixels tall.
  */
 export const nameSign = (room: number) => ({
-  x: Math.round((tile - signSize.width) / 2),
+  x: Math.round((tile - signSize.width) / 2) + signToward,
   y: -signSize.height - 1 - room,
 });
+
+/**
+ * How far towards the monster the signs of the hero whose turn it is stand from the middle over
+ * their head, in pixels, so a balloon is plainly theirs, never one of those waiting behind.
+ */
+export const signToward = 4;
 
 /** The heroes' friend the dog by the hero in front, as staged, where it has gone if it moved. */
 function friendFigure(friend: Companion, { moved, ...doing }: Doing = {}) {
@@ -2032,7 +2351,8 @@ function friendFigure(friend: Companion, { moved, ...doing }: Doing = {}) {
  * it is in front with their pet at their heels, the others behind, and their friend the dog by
  * them if one is with them; the other players' pets as they come out for a victory; the
  * monster as it looks now (a sheet's name); the berry bush with the berries it has; in the
- * clearing, or another place, as the monster's ward has it now (`wards.ts`).
+ * clearing, or another place, as the monster's ward has it now (`wards.ts`); the place's own
+ * things left out where the actors act and under the plates (`clear`, `underPlates`).
  */
 export function clearing(
   staging: Staging,
@@ -2040,8 +2360,9 @@ export function clearing(
   foe: Foe,
   berries = 2,
   scenery: Scenery = 'clearing',
+  clear: readonly Box[] = [],
 ): Scene {
-  const places = benchAt(party.bench.length);
+  const places = seatsAt(party.bench.length + 1);
   const { pets } = companionsAt(heroAt);
   // The bush holds from two berries to none, each with a cut, in the sheet's order.
   const berryBush = {
@@ -2062,8 +2383,11 @@ export function clearing(
   });
   const place = sceneries[scenery];
   const setting = foe.ward ? foe.ward.stage(foe.ward.state, place, foeFront(foe)) : place;
-  // The place's own things stand back from the actors; what the ward set there stays as it is.
-  const cast = castBoxes(foe, party);
+  // The place's own things stand back from the actors and are left out under the plates
+  // (`clear`); what the ward set there stays as it is.
+  const cast = [...castBoxes(foe, party), ...clear];
+  // In a place gone dark, those in the duel shine through it in their own colours.
+  const lit = setting.light === undefined ? {} : { lit: true };
   const things = setting.things.flatMap((thing) => {
     if (!place.things.includes(thing)) return [thing];
     const box = { x: thing.x, y: thing.y, width: thing.cut.width, height: thing.cut.height };
@@ -2078,7 +2402,7 @@ export function clearing(
     figures: [
       ...party.bench.map((one, index) => ({
         sheet: one.hero,
-        ...(places[index] as { x: number; y: number }),
+        ...(places[one.seat ?? index] as { x: number; y: number }),
         facing: 'right' as const,
         doing: 'standing' as const,
         shadow: shadowLook,
@@ -2089,12 +2413,13 @@ export function clearing(
         ...heroAt,
         facing: 'right',
         doing: 'standing',
-        shadow: shadowLook,
+        shadow: turnRing[party.turn ?? 'attack'],
         ...(party.held ? { held: party.held } : {}),
-        // Their signs over the name over their head.
-        ...(party.named ? { signAt: nameSign(party.named) } : {}),
+        // Their signs over their head, a little towards the monster, clear of the line behind
+        // them, and over the name over their head while it shows.
+        signAt: nameSign(party.named ?? 0),
         // In a place gone dark, the one whose turn it is stays in their own colours.
-        ...(setting.light === undefined ? {} : { lit: true }),
+        ...lit,
         ...staging.hero,
       },
       {
@@ -2105,16 +2430,29 @@ export function clearing(
         shadow: shadowLook,
         ...(beside ? { signAt: beside } : {}),
         ...(worn ? { carried: worn } : {}),
+        // In a place gone dark, the monster stays in its own colours too, so it is seen afraid
+        // in the dark, never taken for a dog of stone.
+        ...lit,
         ...staging.monster,
       },
       ...(party.friend !== undefined
-        ? [friendFigure(party.friend, staging.companions?.friend)]
+        ? [{ ...friendFigure(party.friend, staging.companions?.friend), ...lit }]
         : []),
-      ...petsOut(staging, party).map(({ pet, doing }, index) => ({
-        ...petFigure(pet, pets[index] as { x: number; y: number }, 'right'),
-        shadow: shadowLook,
-        ...doing,
-      })),
+      ...petsOut(staging, party).map(
+        ({ pet, seat, doing: { standsAt, comesOut, ...doing } = {} }, index) => {
+          const place = (standsAt ?? pets[index]) as { x: number; y: number };
+          const out =
+            comesOut === undefined
+              ? undefined
+              : comeOut(comesOut, places[seat ?? 0] as { x: number; y: number }, place);
+          return {
+            ...petFigure(pet, place, 'right'),
+            shadow: shadowLook,
+            ...doing,
+            ...(out ? { appears: out.appears, acts: [...out.acts, ...(doing.acts ?? [])] } : {}),
+          };
+        },
+      ),
     ],
     effects: [...setting.effects, ...(staging.effects ?? [])],
   };

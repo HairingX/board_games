@@ -380,6 +380,7 @@ export default function Regnespil({ players, saveKey, place, go }: GameProps) {
             treasures={current.treasures}
             belt={current.crystals}
             mega={screen.mega}
+            crystal={screen.crystal}
             reward={screen.reward}
             step={fightPlaceOf(current)}
             onSave={saveJourneyFight}
