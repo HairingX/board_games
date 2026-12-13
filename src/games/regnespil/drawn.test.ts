@@ -148,13 +148,14 @@ describe('the power ring', () => {
 });
 
 describe('the spark jar', () => {
-  it('is clear glass the tunnel shows through, never a dark box, its size the art’s', () => {
+  it('is light glass the tunnel shows through, tinted so pale sparks stand out, never a dark box', () => {
     const { width, height, data } = pixelsOf('src/games/regnespil/drawn/jar.png');
     expect([width, height]).toEqual([jarArt.width, jarArt.height]);
     const middle = (24 * width + 24) * 4;
-    expect(data[middle + 3]).toBeLessThan(110);
-    expect((data[middle] ?? 0) + (data[middle + 1] ?? 0) + (data[middle + 2] ?? 0)).toBeGreaterThan(
-      500,
-    );
+    const [red = 0, green = 0, blue = 0, alpha = 0] = data.slice(middle, middle + 4);
+    expect(alpha).toBeLessThanOrEqual(120);
+    expect(red + green + blue).toBeGreaterThan(420);
+    expect(red + green + blue).toBeLessThan(600);
+    expect(blue).toBeGreaterThan(red);
   });
 });

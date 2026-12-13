@@ -335,10 +335,12 @@ describe('Chest', () => {
     expect(wheel.querySelector('img')).toHaveAttribute('src', monsters.silverDog.face.calm);
     expect(wheel.querySelector('.rs-art')?.getAttribute('style')).toContain(clearingSheets.wheel);
     expect(wheel).toHaveTextContent('−1');
-    // With no monster known, the shield alone.
+    // With no monster known, a monster's ward alone: the dome of goo, never the heroes' shield.
     const none = screen.getByTestId('none');
     expect(none.querySelector('img:not(.rs-art)')).toBeNull();
-    expect(none.querySelector('.rs-art')?.getAttribute('style')).toContain(hud.guard);
+    const dome = none.querySelector('.rs-art')?.getAttribute('style');
+    expect(dome).toContain(clearingSheets.gooDome);
+    expect(dome).not.toContain(hud.guard);
   });
 
   it('points a hand at the chest the first time, gone once it is tapped open', () => {

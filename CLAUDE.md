@@ -1416,8 +1416,8 @@ game builds on them, and everything must stay smooth on a phone.
   sparks go in a jar kept with the group (`gnister/krukke/<players>`, so the attic to come can
   show it), drawn at the end twice its size in front of the tunnel, on its floor left of the
   hero, its lid well under "Sammen" (our own glass jar, `drawn/jar.png`, in the pack's colours,
-  `jarArt`, as low as fifty sparks fill, and clear, the tunnel showing through, so it never
-  reads as an empty dark box) with every spark in it seen
+  `jarArt`, as low as fifty sparks fill, its glass a light blue-grey, the tunnel showing
+  through and the pale sparks standing out on it, so it never reads as an empty dark box) with every spark in it seen
   and large, a heap of stars from its floor, this game's
   flying in one after another from the hero through its mouth; it holds fifty (`jarHolds`,
   `jarsOf`), and the jars filled before stand small, stacked beside the hero, three drawn and
