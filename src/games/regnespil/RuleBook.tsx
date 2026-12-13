@@ -1,4 +1,5 @@
 import {
+  Fragment,
   useEffect,
   useEffectEvent,
   useId,
@@ -12,6 +13,7 @@ import { useLocale, useMessages } from '../../i18n/I18n';
 import { common } from '../../ui/text';
 import { useMoreBelow } from '../../ui/useMoreBelow';
 import { difficultyPictures, faces, weaponPictures } from './art';
+import { heroFaces } from './heroes';
 import { clearingSheets } from './clearing';
 import type { Difficulty } from './difficulty';
 import { PixelIcon } from './PixelIcon';
@@ -75,18 +77,87 @@ function DrawnArt({ drawn }: { drawn: Drawn }) {
   const coin = (
     <span className="rs-purse-coin" style={{ backgroundImage: `url("${clearingSheets.coin}")` }} />
   );
+  /** Three answers, as the panel shows them, each in its colour if it has one. */
+  const answers = (verdicts: readonly (string | undefined)[], picked?: number) => (
+    <span className="rs-art-answers">
+      {[11, 12, 13].map((value, index) => (
+        <span
+          key={value}
+          className="rs-art-answer"
+          data-verdict={verdicts[index]}
+          data-picked={index === picked}
+        >
+          {formatNumber(locale, value)}
+        </span>
+      ))}
+    </span>
+  );
+  /** A road's white dots on the map's grass, to the gold marker over what waits at its end. */
+  const road = (end?: ReactNode) => (
+    <>
+      <span className="rs-art-dots">
+        <span />
+        <span />
+        <span />
+      </span>
+      <span className="rs-art-end">
+        <span className="rs-art-arrow" />
+        {end}
+      </span>
+    </>
+  );
   switch (drawn) {
-    case 'answer':
-      return <span className="rs-art-answer">{formatNumber(locale, 12)}</span>;
-    case 'marker':
+    case 'solve':
+      // The right one of three picked, and the monster losing a life for it.
       return (
-        <span className="rs-art-marker">
-          <span className="rs-art-arrow" />
-          <span className="rs-art-dots">
-            <span />
-            <span />
-            <span />
+        <span className="rs-art-row">
+          {answers([undefined, 'right', undefined], 1)}
+          <PixelIcon icon="to" />
+          <img src={faces.slime} alt="" className="rs-art-face" />
+          <span className="rs-art-lost">−{formatNumber(locale, 1)}</span>
+        </span>
+      );
+    case 'verdicts':
+      return answers(['right', 'close', 'far']);
+    case 'road':
+      // A piece of the map: the leader's pin, the road the heroes can take, the marker over the
+      // monster waiting at its end.
+      return (
+        <span className="rs-art-map">
+          <span className="rs-art-pin">
+            <img src={heroFaces.Knight} alt="" />
           </span>
+          {road(<img src={faces.slime} alt="" className="rs-art-face" />)}
+        </span>
+      );
+    case 'marker':
+      return <span className="rs-art-map rs-art-map-tab">{road()}</span>;
+    case 'coins':
+      // A monster beaten, and the coins it leaves, large.
+      return (
+        <span className="rs-art-row">
+          <img src={faces.slime} alt="" className="rs-art-face" />
+          <PixelIcon icon="to" />
+          <span className="rs-art-coins">
+            {coin}
+            {coin}
+            {coin}
+          </span>
+        </span>
+      );
+    case 'turns':
+      // The players numbered in turn, as the setup numbers them: the first now, then the next.
+      return (
+        <span className="rs-art-row">
+          {[heroFaces.Knight, heroFaces.NinjaBlue2].map((face, index) => (
+            <Fragment key={face}>
+              {index > 0 && <PixelIcon icon="to" />}
+              <span className="rs-art-turn" data-now={index === 0}>
+                <span className="rs-art-tag">{formatNumber(locale, index + 1)}</span>
+                <img src={face} alt="" className="rs-art-face" />
+              </span>
+            </Fragment>
+          ))}
         </span>
       );
     case 'pips':
@@ -133,7 +204,17 @@ function DrawnArt({ drawn }: { drawn: Drawn }) {
         </span>
       );
     case 'fuse':
-      return <span className="rs-art-fuse" />;
+      // The cord burning from its flame towards the rocket at its end, as in the tunnel.
+      return (
+        <span className="rs-art-row rs-art-fuse">
+          <span
+            className="rs-art-flame"
+            style={{ backgroundImage: `url("${tunnelSheets.flame}")` }}
+          />
+          <span className="rs-art-cord" />
+          <img src={tunnelSheets.rocket} alt="" className="rs-art-rocket" />
+        </span>
+      );
     case 'easier':
       return <span className="rs-art-easier">−{formatNumber(locale, 1)}</span>;
     case 'emptyBelt':

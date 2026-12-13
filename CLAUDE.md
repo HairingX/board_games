@@ -1450,7 +1450,12 @@ game builds on them, and everything must stay smooth on a phone.
     wait; Gnister's fuse stops; on the map "?" waits while the heroes walk, and at a chest or the
     chapter's end once a choice is taken.
   - The book is data (`rules.ts`): the sections, each card a picture (an image, a cut of a
-    sheet, a pixel sign or one the game draws) and its words in `text.ts`, a card shown from a
+    sheet, a pixel sign or one the game draws, `Drawn`, each saying its rule on its own and never
+    taken for a button: three small answers, the right one picked, and the monster's "−1"; the
+    answers in their colours; a piece of the map, the pin on white dots to the gold marker over a
+    monster, and the road and marker alone on the tab; a monster and its coins, large; the
+    players numbered 1 and 2 in turn; the fuse's flame, its cord and the rocket; the gems never
+    led by the yellow one) and its words in `text.ts`, a card shown from a
     chapter or once the dog is won; treasures, crystals and the wards come from their own
     tables, so a new chapter, crystal or ward adds its card without touching the book's screen.
     The numbers in the cards (what an answer costs at each difficulty, the fuse's fizzle) are
