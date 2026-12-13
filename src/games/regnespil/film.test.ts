@@ -723,11 +723,11 @@ describe('the films', () => {
       'Spirit',
     ]);
     const lying = four?.figures.filter((figure) => figure.sheet !== 'dog') ?? [];
-    // Every other one a little further from the fire, so standing up they are never a totem.
-    expect(new Set(lying.map((one) => one.x)).size).toBe(2);
-    const levels = lying.map((one) => one.y).sort((a, b) => a - b);
-    for (const [index, y] of levels.slice(1).entries())
-      expect(y - (levels[index] ?? 0)).toBeGreaterThanOrEqual(tile);
+    // Round the fire, two on each side of it, so four are never a pile or a column.
+    const middle = (fire?.x ?? 0) + (fire?.cut.width ?? 0) / 2;
+    expect(lying.filter((one) => one.x + tile / 2 < middle)).toHaveLength(2);
+    expect(lying.filter((one) => one.x + tile / 2 > middle)).toHaveLength(2);
+    expect(new Set(lying.map((one) => one.y)).size).toBe(2);
     expect(lying.every((one) => one.facing === 'down' && one.lit === true)).toBe(true);
     expect(four?.signsShine).toBe(true);
     expect(four?.effects?.some((effect) => effect.sheet === 'glow' && effect.foot === 0)).toBe(
@@ -798,12 +798,16 @@ describe('the films', () => {
           for (const draw of closed) {
             expect(draw.x).toBeLessThan(corner.x + stage.width / view.zoom - tile / 2);
           }
-          // The treasure set down once they are back, on the ground beside them, large, no longer
-          // in the first one's hand, and in the frame, once all of them have come to their places.
+          // The treasure set down once they are back, on the ground beside them, no longer in the
+          // first one's hand, and in the frame, once all of them have come to their places: at
+          // the size it was carried, never one that jumps to twice its size as it lands.
           const down = 100 + backAgainAt.onward - 0.2;
           const chest = drawScene(scene, down).filter((draw) => draw.sheet === 'heldChest');
           expect(chest).toHaveLength(1);
-          expect(chest[0]?.grow).toBe(2);
+          const held = drawScene(scene, 100 + backAgainAt.down - 0.1).find(
+            (draw) => draw.sheet === 'heldChest',
+          );
+          expect(chest[0]?.grow ?? 1).toBe(held?.grow ?? 1);
           expect(chest[0]?.x).toBeGreaterThanOrEqual(corner.x);
           // Standing on the ground with the dog beside the first hero, never at head height
           // over the dog.

@@ -59,6 +59,42 @@ function bodyOf(file: string): readonly number[] {
   );
 }
 
+/**
+ * A dimmed dog's pixels, but its lit eyes: those at its edge, beside a pixel not drawn (`rim`),
+ * or the rest inside it.
+ */
+function pixelsIn(file: string, rim: boolean): readonly (readonly number[])[] {
+  const { width, height, data } = pixelsOf(`src/games/regnespil/drawn/${file}`);
+  const alphaAt = (x: number, y: number) =>
+    x < 0 || y < 0 || x >= width || y >= height ? 0 : (data[(y * width + x) * 4 + 3] ?? 0);
+  const found: number[][] = [];
+  for (let y = 0; y < height; y += 1) {
+    for (let x = 0; x < width; x += 1) {
+      const [red = 0, green = 0, blue = 0, alpha = 0] = data.subarray(
+        (y * width + x) * 4,
+        (y * width + x) * 4 + 4,
+      );
+      const eye = red === 255 && green === 225 && blue === 141;
+      const edge = [
+        [1, 0],
+        [-1, 0],
+        [0, 1],
+        [0, -1],
+      ].some(([dx = 0, dy = 0]) => alphaAt(x + dx, y + dy) === 0);
+      if (alpha > 0 && !eye && edge === rim) found.push([red, green, blue]);
+    }
+  }
+  return found;
+}
+
+/** The mean colour of a dimmed dog's edge. */
+const rimOf = (file: string): readonly number[] => {
+  const rim = pixelsIn(file, true);
+  return [0, 1, 2].map((channel) =>
+    Math.round(rim.reduce((sum, one) => sum + (one[channel] ?? 0), 0) / rim.length),
+  );
+};
+
 describe('the dogs still to come', () => {
   it('are one breed with the copper dog, in sprite, portrait and dimmed shape, each its metal', () => {
     // Where a picture is drawn, as a mask: the same shape, whatever its colours.
@@ -84,33 +120,30 @@ describe('the dogs still to come', () => {
     }
   });
 
-  it('are dimmed in their own colours, so the gold dog reads as gold, never brown', () => {
-    const [red = 0, green = 0, blue = 0] = bodyOf('src/games/regnespil/drawn/dog-gold-dim.png');
+  it('are dark shapes, their edge in their own metal, so the gold dog reads as gold', () => {
+    // The edge: every pixel drawn beside one not drawn, so the gold dog's is gold, never brown.
+    const [red = 0, green = 0, blue = 0] = rimOf('dog-gold-dim.png');
     expect(red).toBeGreaterThanOrEqual(140);
     expect(green).toBeGreaterThan(red * 0.65);
     expect(blue).toBeLessThan(red * 0.6);
-    // The silver dog stays cool and the copper dog warm, each in its own hue.
-    const [silverRed = 0, , silverBlue = 0] = bodyOf(
-      'src/games/regnespil/drawn/dog-silver-dim.png',
-    );
+    // The silver dog's stays cool and the copper dog's warm, each in its own hue.
+    const [silverRed = 0, , silverBlue = 0] = rimOf('dog-silver-dim.png');
     expect(silverBlue).toBeGreaterThan(silverRed);
-    const [copperRed = 0, , copperBlue = 0] = bodyOf(
-      'src/games/regnespil/drawn/dog-copper-dim.png',
-    );
+    const [copperRed = 0, , copperBlue = 0] = rimOf('dog-copper-dim.png');
     expect(copperRed).toBeGreaterThan(copperBlue);
+    // Inside, dark: a dog not yet met, never a bright dog read as a ghost or a polar bear.
+    for (const dim of ['dog-copper-dim.png', 'dog-silver-dim.png', 'dog-gold-dim.png']) {
+      const inside = pixelsIn(dim, false);
+      const light = inside.reduce((sum, [r = 0, g = 0, b = 0]) => sum + (r + g + b) / 3, 0);
+      expect(light / inside.length).toBeLessThan(64);
+    }
   });
 });
 
 describe('the copper dog dimmed', () => {
-  it('keeps its own colours, its white patches too, so it is the same dog as on the road', () => {
-    const { width, height, data } = pixelsOf('src/games/regnespil/drawn/dog-copper-dim.png');
-    let light = 0;
-    for (let at = 0; at < width * height * 4; at += 4) {
-      const [red = 0, green = 0, blue = 0, alpha = 0] = data.subarray(at, at + 4);
-      const eye = red === 255 && green === 225 && blue === 141;
-      if (alpha > 0 && !eye && Math.min(red, green, blue) >= 130) light += 1;
-    }
-    expect(light).toBeGreaterThan(10);
+  it('keeps the pattern of its coat inside, its pale patches lighter, so it is the same dog', () => {
+    const inside = pixelsIn('dog-copper-dim.png', false).map(([r = 0, g = 0, b = 0]) => r + g + b);
+    expect(Math.max(...inside)).toBeGreaterThan(2 * Math.min(...inside));
   });
 });
 
