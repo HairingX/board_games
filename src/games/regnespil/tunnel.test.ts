@@ -207,10 +207,10 @@ describe('the spark tunnel', () => {
 
   it("lays the jar's sparks as a heap from its floor, and the jars filled before beside it", () => {
     // Eight on the bottom row, seven in the gaps over them, and so on up.
-    expect(jarSparkAt(0)).toEqual({ x: 4, y: 52 });
-    expect(jarSparkAt(7)).toEqual({ x: 39, y: 52 });
-    expect(jarSparkAt(8)).toEqual({ x: 7, y: 47 });
-    expect(jarSparkAt(15)).toEqual({ x: 4, y: 42 });
+    expect(jarSparkAt(0)).toEqual({ x: 4, y: 40 });
+    expect(jarSparkAt(7)).toEqual({ x: 39, y: 40 });
+    expect(jarSparkAt(8)).toEqual({ x: 7, y: 35 });
+    expect(jarSparkAt(15)).toEqual({ x: 4, y: 30 });
     // Every spark of a full jar inside its glass.
     for (let index = 0; index < jarHolds; index += 1) {
       const spot = jarSparkAt(index);
@@ -221,6 +221,10 @@ describe('the spark tunnel', () => {
     // The jar drawn twice its size, in front, wholly on the stage and clear of the hero.
     const foot = jarArt.y + jarArt.height * jarArt.size;
     expect(jarArt.size).toBe(2);
+    // As low as a full jar fills, its top sparks just under its shoulder, and its lid well
+    // under "Sammen" at the tunnel's top.
+    expect(jarSparkAt(jarHolds - 1).y).toBeLessThanOrEqual(12);
+    expect(jarArt.y).toBeGreaterThanOrEqual(40);
     expect(jarArt.x).toBeGreaterThanOrEqual(0);
     expect(foot).toBeLessThanOrEqual(144);
     expect(jarArt.x + jarArt.width * jarArt.size).toBeLessThanOrEqual(heroAtSpark(sparksAlong - 1));

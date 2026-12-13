@@ -1331,8 +1331,9 @@ game builds on them, and everything must stay smooth on a phone.
     `BarEnd` (`RuleBook.tsx`). It opens the book, a `<dialog>` over the game in the land's frame:
     picture tabs for its six sections (Kampen, Kortet, Skatte, Krystaller, Butikken, Gnister),
     opened at the screen's own (the pedlar's at Butikken, as his is the shop), a "Lige nu" card first that says in words what is on the screen
-    (each screen builds its own `Now`), then the cards, and the way back at the thumb with the
-    screen's picture ("Tilbage til kampen"). It shows only what the party has reached
+    (each screen builds its own `Now`), then the cards, the page's foot fading with an
+    arrowhead while more lies below, as the chooser's rows, so a card cut there never shows as
+    a strip, and the way back at the thumb with the screen's picture ("Tilbage til kampen"). It shows only what the party has reached
     (`reachOf` the journey: the chapter, and whether the copper dog is won), "Flere regler
     kommer, når I når længere" where more waits. The back gesture and Escape close it (it puts
     an entry in the history), a reload closes it, and focus goes back to "?".
@@ -1392,8 +1393,10 @@ game builds on them, and everything must stay smooth on a phone.
   sums and their sparks in all are kept on their profile (`<player>/gnister`, `recordAfter`),
   "Ny rekord!" with the victory's jingle when beaten, else "Din bedste: 12" quietly; and the
   sparks go in a jar kept with the group (`gnister/krukke/<players>`, so the attic to come can
-  show it), drawn at the end twice its size in front of the tunnel, left of the hero (our own
-  glass jar, `drawn/jar.png`, in the pack's colours, `jarArt`) with every spark in it seen
+  show it), drawn at the end twice its size in front of the tunnel, on its floor left of the
+  hero, its lid well under "Sammen" (our own glass jar, `drawn/jar.png`, in the pack's colours,
+  `jarArt`, as low as fifty sparks fill, and clear, the tunnel showing through, so it never
+  reads as an empty dark box) with every spark in it seen
   and large, a heap of stars from its floor, this game's
   flying in one after another from the hero through its mouth; it holds fifty (`jarHolds`,
   `jarsOf`), and the jars filled before stand small, stacked beside the hero, three drawn and
@@ -1401,7 +1404,8 @@ game builds on them, and everything must stay smooth on a phone.
   each, a new best stamped beside the name and the sparks as a star and a number, never
   ranked, and "Løb igen". The rocket leaves its stick in a puff and rises nearly straight up to
   the top of the tunnel, sparks twice their size behind it (`motionTokens.sparks.launch`), and
-  bursts there large in gold, then in pink, blue and gold about the tunnel's top, each our own
+  bursts there large in gold, then in pink, blue and gold about it over the tunnel's right
+  half, never behind the jar at the end, each our own
   firework twice its size (`drawn/burst-*.png`: rays bursting from a core, drooping and
   fading), each wholly on the stage (`launched` in `tunnel.ts`). The panel is violet
   (`--pixel-panel-spark`, `--pixel-spark*`), so yellow means only "close".

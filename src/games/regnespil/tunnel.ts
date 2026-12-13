@@ -61,12 +61,14 @@ export const jarSparkPicture = spark;
 
 /**
  * Where the jar stands in the tunnel at the end, in the stage's pixels, in front, left of the
- * hero, drawn twice its size (`size`), so each spark in it is plain; its art's size; where its
- * sparks lie in the art, a spark's size and how far apart; and the jars filled before, their
- * size, stacked beside the hero, and how many are drawn, the rest counted.
+ * hero, on the floor, drawn twice its size (`size`), so each spark in it is plain; its art's
+ * size, as low as its fifty sparks fill, clear glass the tunnel shows through, so it never reads
+ * as an empty dark box, and its lid well under "Sammen" at the tunnel's top; where its sparks
+ * lie in the art, a spark's size and how far apart; and the jars filled before, their size,
+ * stacked beside the hero, and how many are drawn, the rest counted.
  */
-export const jarArt = { x: 6, y: 22, width: 48, height: 60, size: 2 } as const;
-const jarSpark = { size: 5, floor: 52, left: 4 } as const;
+export const jarArt = { x: 6, y: 46, width: 48, height: 48, size: 2 } as const;
+const jarSpark = { size: 5, floor: 40, left: 4 } as const;
 export const shelfArt = { x: 142, width: 12, height: 16, shows: 3 } as const;
 
 /**
@@ -356,11 +358,13 @@ const burstAt = { x: flownTo.x, y: 36 } as const;
 const trail = 5;
 /** The fireworks, our own, in three colours. */
 export type Firework = 'burstGold' | 'burstPink' | 'burstBlue';
+// About the rocket's burst over the tunnel's right half, so none goes on behind the jar that
+// stands in front at the left at the end.
 const bursts: readonly { sheet: Firework; x: number; y: number }[] = [
-  { sheet: 'burstPink', x: 40, y: 38 },
-  { sheet: 'burstBlue', x: 110, y: 32 },
-  { sheet: 'burstGold', x: 76, y: 34 },
-  { sheet: 'burstPink', x: 100, y: 40 },
+  { sheet: 'burstPink', x: 96, y: 36 },
+  { sheet: 'burstBlue', x: 124, y: 32 },
+  { sheet: 'burstGold', x: 108, y: 40 },
+  { sheet: 'burstPink', x: 126, y: 42 },
 ];
 
 /** A firework twice its size, its middle at `x`, `y`, from `at`, over and over if `every` says. */

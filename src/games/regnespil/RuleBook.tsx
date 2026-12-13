@@ -10,6 +10,7 @@ import {
 import { formatNumber } from '../../i18n/format';
 import { useLocale, useMessages } from '../../i18n/I18n';
 import { common } from '../../ui/text';
+import { useMoreBelow } from '../../ui/useMoreBelow';
 import { difficultyPictures, faces, weaponPictures } from './art';
 import { clearingSheets } from './clearing';
 import type { Difficulty } from './difficulty';
@@ -384,6 +385,9 @@ export function RuleBook({
   const tabList = useRef<HTMLDivElement>(null);
   const page = useId();
   const { shown, more } = cardsAt(open, book.reach);
+  /** The page as it scrolls, its foot fading with an arrowhead while more of it lies below. */
+  const [pageBox, setPageBox] = useState<HTMLDivElement | null>(null);
+  const below = useMoreBelow(pageBox);
 
   // Shown as a modal over the game, its focus on the section's heading; opening notes one step
   // in the history, so the back gesture closes it, while the address stays as it was.
@@ -472,34 +476,44 @@ export function RuleBook({
           </button>
         ))}
       </div>
-      <div id={page} className="rs-book-page" role="tabpanel" aria-label={r.sections[open]}>
-        <h2 className="rs-book-heading" ref={heading} tabIndex={-1}>
-          {r.sections[open]}
-        </h2>
-        <ul className="rs-cards">
-          {now && open === section && (
-            <li className="rs-card rs-now">
-              <aside aria-label={r.now}>
-                <span className="rs-now-label" aria-hidden="true">
-                  {r.now}
-                </span>
-                <span className="rs-card-pictures" aria-hidden="true">
-                  <ArtView art={now.picture} />
-                </span>
-                <div className="rs-card-words">
-                  <h3>{now.title}</h3>
-                  {now.lines.map((line, index) => (
-                    <p key={index}>{line}</p>
-                  ))}
-                </div>
-              </aside>
-            </li>
-          )}
-          {shown.map((card, index) => (
-            <CardView key={`${open}-${String(index)}`} card={card} />
-          ))}
-        </ul>
-        {more && <p className="rs-book-more">{r.more}</p>}
+      <div className="rs-scroll rs-book-scroll">
+        <div
+          ref={setPageBox}
+          id={page}
+          className="rs-book-page"
+          role="tabpanel"
+          aria-label={r.sections[open]}
+          data-more={below}
+        >
+          <h2 className="rs-book-heading" ref={heading} tabIndex={-1}>
+            {r.sections[open]}
+          </h2>
+          <ul className="rs-cards">
+            {now && open === section && (
+              <li className="rs-card rs-now">
+                <aside aria-label={r.now}>
+                  <span className="rs-now-label" aria-hidden="true">
+                    {r.now}
+                  </span>
+                  <span className="rs-card-pictures" aria-hidden="true">
+                    <ArtView art={now.picture} />
+                  </span>
+                  <div className="rs-card-words">
+                    <h3>{now.title}</h3>
+                    {now.lines.map((line, index) => (
+                      <p key={index}>{line}</p>
+                    ))}
+                  </div>
+                </aside>
+              </li>
+            )}
+            {shown.map((card, index) => (
+              <CardView key={`${open}-${String(index)}`} card={card} />
+            ))}
+          </ul>
+          {more && <p className="rs-book-more">{r.more}</p>}
+        </div>
+        {below && <PixelIcon icon="more" className="rs-more" />}
       </div>
       <button type="button" className="rs-button rs-book-back" onClick={close}>
         <ArtView art={backPicture} />

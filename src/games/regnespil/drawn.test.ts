@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { crystalPicture, crystals, type Crystal } from './crystals';
 import { crystalArt } from './map';
 import { counterArt, counterRoom } from './shop';
+import { jarArt } from './tunnel';
 import { treasurePictures } from './treasures';
 import { weapons } from './weapons';
 
@@ -143,5 +144,17 @@ describe('the power ring', () => {
       if (alpha > 0 && red > 180 && green > 120 && blue < 90) gold += 1;
     }
     expect(gold).toBeGreaterThan(20);
+  });
+});
+
+describe('the spark jar', () => {
+  it('is clear glass the tunnel shows through, never a dark box, its size the art’s', () => {
+    const { width, height, data } = pixelsOf('src/games/regnespil/drawn/jar.png');
+    expect([width, height]).toEqual([jarArt.width, jarArt.height]);
+    const middle = (24 * width + 24) * 4;
+    expect(data[middle + 3]).toBeLessThan(110);
+    expect((data[middle] ?? 0) + (data[middle + 1] ?? 0) + (data[middle + 2] ?? 0)).toBeGreaterThan(
+      500,
+    );
   });
 });

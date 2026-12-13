@@ -2662,7 +2662,7 @@ button.rs-shopper[aria-checked='true'] {
 }
 
 /*
- * Where the counter or a chooser's rows scroll, their foot fades while more lies below
+ * Where the counter, a chooser's rows or the rule book's page scroll, their foot fades while more lies below
  * (`useMoreBelow`), so the row cut there peeks out faded and never looks like the last, and
  * an arrowhead points down over the fade, also where the foot falls between two rows.
  */
@@ -2674,7 +2674,7 @@ button.rs-shopper[aria-checked='true'] {
   min-height: 0;
 }
 
-:is(.rs-counter, .rs-choices)[data-more='true'] {
+:is(.rs-counter, .rs-choices, .rs-book-page)[data-more='true'] {
   /* A mask reads only how opaque its colour is: the ink, opaque, keeps what lies under it. */
   mask-image: linear-gradient(
     to bottom,
@@ -3962,6 +3962,12 @@ button.rs-shopper[aria-checked='true'] {
   right: -6px;
   bottom: -6px;
   --pixel-icon-cell: 2px;
+}
+
+/* The page scrolls between the tabs and the way back, filling what is between them. */
+.rs-book-scroll {
+  flex: 1 1 auto;
+  width: 100%;
 }
 
 .rs-book-page {
