@@ -65,8 +65,8 @@ export interface Picture {
 export interface WardSpec {
   /** The beat a right answer plays against it, from how many pieces were left before and after. */
   answer: Warded;
-  /** The place the fight is in, as the ward has it now. */
-  stage: (state: WardState, setting: Setting) => Setting;
+  /** The place the fight is in, as the ward has it now, the monster's body beginning at `front`. */
+  stage: (state: WardState, setting: Setting, front: number) => Setting;
   /** The colour token its pieces are drawn in over the life bar. */
   piece: string;
   /** What a right answer is shown hitting in the battle panel's stakes. */
@@ -75,6 +75,11 @@ export interface WardSpec {
   picture: Picture;
   /** What of the stage the fight's camera keeps in view for it, beside the duel. */
   keep?: readonly Box[];
+  /**
+   * Whether it stands before the monster while any of it is left, so what the monster shows for
+   * a sum (`heraldOf`) goes over its head, clear of it.
+   */
+  before?: boolean;
 }
 
 /** The mill wheel with the stick in its spokes, and a lantern burning, as the stakes show them. */
@@ -141,11 +146,12 @@ function goldHallLit(setting: Setting, out: number, going?: number): Setting {
 /** Each ward by its name. */
 export const wards: Readonly<Record<Ward, WardSpec>> = {
   shield: {
+    before: true,
     answer: (moment, _, after) => attacks.shielded(moment, after === 0),
     // The shield held up before the monster, once it has formed, while any of it is left.
-    stage: (state, setting) =>
+    stage: (state, setting, front) =>
       state.left > 0 && state.forming === undefined
-        ? { ...setting, effects: [...setting.effects, shieldHeld(state.left)] }
+        ? { ...setting, effects: [...setting.effects, shieldHeld(state.left, front)] }
         : setting,
     piece: '--pixel-defend',
     stake: {
@@ -163,7 +169,7 @@ export const wards: Readonly<Record<Ward, WardSpec>> = {
     },
   },
   wheel: {
-    answer: (moment, _, after) => attacks.wheel(moment, after === 0),
+    answer: (moment, _, after) => attacks.wheel(moment, after),
     // Our own wheel stands in its pool before the dog, still, with the stick in its spokes,
     // turned a notch further for each piece gone, the last answer's notch turning as it shows,
     // until the stick is out, and then it turns there for good.

@@ -30,15 +30,15 @@ const moment = {
 describe('the wards', () => {
   it('hold a shield up before the monster once it has formed, while any of it is left', () => {
     const place = sceneries.clearing;
-    expect(wards.shield.stage({ left: 2, raised: true }, place).effects).toContainEqual(
+    expect(wards.shield.stage({ left: 2, raised: true }, place, 100).effects).toContainEqual(
       shieldHeld(2),
     );
     // Our own shield, a crack in it for each piece broken off.
     expect(shieldHeld(3).from).toEqual({ x: 0, y: 0 });
     expect(shieldHeld(1).from).toEqual({ x: 40, y: 0 });
     expect(shieldHeld(0)).toEqual(shieldHeld(1));
-    expect(wards.shield.stage({ left: 2, raised: true, forming: 3 }, place)).toBe(place);
-    expect(wards.shield.stage({ left: 0, raised: true }, place)).toBe(place);
+    expect(wards.shield.stage({ left: 2, raised: true, forming: 3 }, place, 100)).toBe(place);
+    expect(wards.shield.stage({ left: 0, raised: true }, place, 100)).toBe(place);
     expect(wards.shield.answer(moment, 2, 1).cues).toContainEqual(
       expect.objectContaining({ sound: 'clang' }),
     );
@@ -47,7 +47,7 @@ describe('the wards', () => {
   it('jam the mill wheel with the stick, turning it a notch at each piece gone, and then free', () => {
     const mill = sceneries.mill;
     const wheels = (state: Parameters<typeof wards.wheel.stage>[0]) =>
-      wards.wheel.stage(state, mill).effects.filter((effect) => effect.sheet === 'wheel');
+      wards.wheel.stage(state, mill, 100).effects.filter((effect) => effect.sheet === 'wheel');
     // Before its phase and as it begins, still, the stick wedged in its spokes.
     expect(wheels({ left: 0, raised: false })).toEqual(fightWheel(0));
     expect(fightWheel(0)).toMatchObject([{ frames: 1, from: { x: 0, y: 0 }, ...wheelAt }]);
@@ -66,9 +66,13 @@ describe('the wards', () => {
     expect(wheelAt.y).toBeGreaterThan(framing.plates + 40);
     expect(wards.wheel.keep).toEqual([wheelBox]);
     // Where there is no wheel, nothing changes.
-    expect(wards.wheel.stage({ left: 2, raised: true }, sceneries.clearing).effects).toEqual([]);
+    expect(wards.wheel.stage({ left: 2, raised: true }, sceneries.clearing, 100).effects).toEqual(
+      [],
+    );
     const embers = sceneries.embers;
-    expect(wards.wheel.stage({ left: 2, raised: true }, embers).effects).toEqual(embers.effects);
+    expect(wards.wheel.stage({ left: 2, raised: true }, embers, 100).effects).toEqual(
+      embers.effects,
+    );
     const freed = wards.wheel.answer(moment, 1, 0);
     expect(freed.cues).toContainEqual(expect.objectContaining({ sound: 'bark' }));
   });
@@ -76,7 +80,7 @@ describe('the wards', () => {
   it('put the gold hall’s lanterns out, and light them again from the tinderbox', () => {
     const hall = sceneries.goldHall;
     // All burning, where the fight stands them, the tinderbox at the back.
-    const lit = wards.lights.stage({ left: 0, raised: true }, hall);
+    const lit = wards.lights.stage({ left: 0, raised: true }, hall, 100);
     expect(lit.light).toBeUndefined();
     expect(lit.things.filter((thing) => litLamps.things.includes(thing))).toEqual([]);
     expect(
@@ -85,7 +89,7 @@ describe('the wards', () => {
     expect(lit.effects).toContain(tinderboxStands);
     expect(lit.effects.some((effect) => effect.sheet === 'glow')).toBe(false);
     // All out: dark, each glinting with an ember, only the tinderbox glowing.
-    const dark = wards.lights.stage({ left: 3, raised: true }, hall);
+    const dark = wards.lights.stage({ left: 3, raised: true }, hall, 100);
     expect(dark.light).toBe('night');
     expect(dark.things.filter((thing) => thing.sheet === 'dungeon')).toHaveLength(
       lanternsAt.length,
@@ -93,7 +97,7 @@ describe('the wards', () => {
     expect(dark.effects.some((effect) => effect.sheet === 'fire')).toBe(false);
     expect(dark.effects.filter((effect) => effect.sheet === 'glow')).toHaveLength(1);
     // One out: warm in the light of the two burning, each with a glow round it.
-    const one = wards.lights.stage({ left: 1, raised: true }, hall);
+    const one = wards.lights.stage({ left: 1, raised: true }, hall, 100);
     expect(one.light).toBe('evening');
     expect(one.effects.filter((effect) => effect.sheet === 'glow')).toHaveLength(3);
     expect(one.effects.filter((effect) => effect.sheet === 'fire').every((fire) => fire.glow)).toBe(

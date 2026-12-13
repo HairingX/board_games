@@ -136,7 +136,7 @@ export const giantSlime: Monster = {
   kind: 'giantSlime',
   look: { calm: 'giantSlime', enraged: 'giantSlime' },
   face: { calm: giantFace, enraged: giantFace },
-  big: { width: 62, height: 52, frames: 5, front: 11 },
+  big: { width: 62, height: 52, frames: 5, front: 11, back: 55 },
   voice: voices.giant,
   toughness: 2.5,
   least: 6,

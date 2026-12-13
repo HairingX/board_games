@@ -190,6 +190,11 @@ export interface Effect {
    * glinting in the dark or a fire at night.
    */
   glow?: boolean;
+  /**
+   * Whether it is drawn while the scene stands still too, as when motion is reduced: a picture
+   * held still that tells something, as a balloon warning of a blow, never one that moves.
+   */
+  steady?: boolean;
 }
 
 /** What the camera shows: the stage's point at its middle, and how many times enlarged. */
@@ -770,7 +775,7 @@ export const signSize: Cut = { x: 0, y: 0, width: 14, height: 13 };
  * Everything to draw at a moment, in order: the ground, then things and figures from the back
  * of the stage to the front, so what stands nearer covers what stands behind it, then the signs
  * over heads and the effects on top. With `still`, as when motion is reduced, nothing moves and
- * no effects play.
+ * no effects play but those held `steady`.
  */
 export function drawScene(scene: Scene, seconds: number, still = false): Draw[] {
   const ground = scene.ground.flatMap((row, y) =>
@@ -807,7 +812,9 @@ export function drawScene(scene: Scene, seconds: number, still = false): Draw[] 
       ? undefined
       : drawSign(figure, seconds, signSize, draw ? draw.x - figure.x : 0),
   );
-  const effects = still ? [] : (scene.effects ?? []).map((effect) => drawEffect(effect, seconds));
+  const effects = (scene.effects ?? [])
+    .filter((effect) => !still || effect.steady === true)
+    .map((effect) => drawEffect(effect, seconds));
   return [
     ...ground,
     ...[...standing.map(({ draw }) => draw), ...signs, ...effects].filter(

@@ -720,11 +720,12 @@ game builds on them, and everything must stay smooth on a phone.
   stroke that takes one of the monster's lives; a close answer is parried and costs half a
   heart (nothing at Let); an answer far off lets the monster bump the hero for a heart (half
   at Let), so guessing never pays. Every third turn the monster
-  strikes back (`strikeBackEvery`), a rhythm a child can learn: it shows "!" and growls the turn
-  before, the tab turns blue, "Forsvar" with the pack's shield, and a right answer dodges the
+  strikes back (`strikeBackEvery`), a rhythm a child can learn: the turn before, it rears back
+  and growls, a "!" twice a sign's size held beside its head for the whole sum (`heraldOf` in
+  `beats.ts`, also when the fight is opened again), the tab turns blue, "Forsvar" with the pack's shield, and a right answer dodges the
   blow, while any other lets it land, costing what far off does. The slime's blows are not all
   alike, as the owner asked: by the fight's seed it either charges, the hero jumping clear in a
-  flash of the pack's blue shield or knocked over, or spits a ball of slime (the pack's
+  flash of our blue shield (`shield.png`, the giant slime's) held up before them, or knocked over, or spits a ball of slime (the pack's
   `EnergyBall`, with "Bubble2"), skimming the ground for the hero to jump over, or lobbed to
   splash over them ("Water2"). The slime takes the strokes of every player's difficulty
   added together (2, 3 or 4 each), over the square root of how many play. Halfway, down to half its lives (`rageAt`), the
@@ -734,7 +735,9 @@ game builds on them, and everything must stay smooth on a phone.
   picture, the monster turning to it to eat (`bushAt`, two
   berries, one growing back every fourth turn), the owner's own example of a monster that
   weighs its moves (utility scoring, `appetite` in `battle.ts`): wounded, it may turn to the
-  bush the turn before, the more likely the more it is hurt, never twice in a row; a right
+  bush the turn before, the more likely the more it is hurt, never twice in a row, hopping
+  towards it with a balloon of a berry beside its head, never over the bush, and the berries
+  glinting (`heraldOf`, also when the fight is opened again); a right
   answer strikes it first, any other lets it eat a life back ("+1") but costs no hearts, and
   the stakes show it. No death: out of hearts, the hero rests, and "Prøv igen" goes on with
   every heart, as the owner decided (December 2026): the monster keeps the lives it lost, its
@@ -752,11 +755,13 @@ game builds on them, and everything must stay smooth on a phone.
   other (a repeating act), while the pack's red flag drops from the sky and lands, in a puff of
   dust, where the monster stood, waving there for good (`flagPlanted` in `clearing.ts`), as
   the owner chose over a gold cup that looked like a mug, and fireworks (the pack's
-  `Magic/Circle` and `Magic/Spark`) burst over the trees for a while (`celebration` in
-  `beats.ts`); no flag in the hand, which looked stiff held still, and no gravestone, not for
+  `Magic/Spark`, and its `Magic/Circle` in pink and in blue, our own tinted copies
+  `drawn/firework-*.png`) burst over the trees for a while, under the plates and the purses,
+  never over them (`celebration` in `beats.ts`); no flag in the hand, which looked stiff held still, and no gravestone, not for
   the youngest. The coins are picked up, as the owner asked, since children love
-  taking money: each lands as a button (`coinSpots`, gathered under the flag, clear of it and
-  of every pet's place), its hit area at least `--touch` and
+  taking money: each lands twice the pack's size, so a child sees it, as a button
+  (`coinSpots`, gathered under the flag, clear of it, of the hero, the friend dog and every
+  pet's place), its hit area at least `--touch` and
   allowed to overlap its neighbours', as each coin is shared out whoever taps it, and,
   tapped, flashes and flies up into its player's purse with the pack's "Coin2", the purse's
   count bouncing as it grows. Each player has a purse of their own, kept for good on their
@@ -854,12 +859,14 @@ game builds on them, and everything must stay smooth on a phone.
     whose turn it is, clear of each other, the coins and the flag; on the stage
     `Party.friend` and `Staging.companions`). The copper dog, once won over, is the one that
     travels: it stands by the hero in every journey fight but its own, cheers and dances at a
-    victory, and nuzzles a hero who rests, hopping with a heart. Each player may let it sniff
+    victory, and comes to a hero who rests where they lie, nuzzling them with a gentle hop,
+    worried. Each player may let it sniff
     once a fight, before answering a sum to attack, by its face at the right of the panel's
     tab (`SniffButton.tsx`, the face alone, its word only for screen readers, smaller than an
     answer, never orange or blue, shown only while it may, and hidden in a child's very first
     fight until they have attacked once): it barks, and the wrong answer furthest from the
-    right one is greyed at once with the dog's face over it (`sniffAway`), so the near
+    right one is greyed at once with the dog's face on its top corner, never over a digit
+    (`sniffAway`), so the near
     mistake stays to be told apart; nothing moves on the stage while the sum waits. The
     fight's helps are one `Aids` (`battle.ts`), given at the start with
     `startFight(lives, plan, { gear, wounds, aids })`, and back after "Prøv igen"; the answer
@@ -884,11 +891,15 @@ game builds on them, and everything must stay smooth on a phone.
   it is drawn, a sign over each head, and what a ward keeps in view (its `keep`, as the mill
   wheel or the gold hall's lanterns), its life bar, its rage's swell and its berry bush, under
   the plates at the top, at most twice enlarged and at least one and a half times
-  (`framing.least`), whatever the boss and however many play, at whole pixels at rest
-  (`drawnView` in `scene.ts`), as the play review found the heroes too small with a boss or
-  four players. So it can, those waiting stand close behind (`benchAt`), a big monster's back
-  is left out where it must be, its front always kept (`spare` boxes, `foeFocus`, where the life bar and the strokes aim), and a tall one
-  shows its sign beside its head (`signBeside`). It stands still for the whole fight, so
+  (`framing.least`), at whole pixels at rest (`drawnView` in `scene.ts`), as the play review
+  found the heroes too small with a boss or four players. A child must see the whole boss, so
+  a monster is always kept whole: in a fight a big one stands up to `framing.inward` pixels
+  further in towards the heroes (`inwardFor`, its reaches, shots and what it holds shortened
+  by as much, `duel`), and only where even that is not enough, as for the silver and gold
+  dogs, the camera pulls back under one and a half times, never under 1.3. So it can, those
+  waiting stand close behind (`benchAt`), three of them `benchGap` apart, and a tall one
+  shows its sign beside its head (`signBeside`); the strokes and the life bar aim at its
+  body's middle (`foeFocus`). It stands still for the whole fight, so
   nothing moves while a sum waits but the monster walking up, always in view; at a victory it
   pulls back only as far as the heroes, every pet dancing, the flag (clear under every
   player's purse) and the coins need (`victoryView`), the fireworks bursting twice their size in its sky (`fightCamera` in
@@ -901,16 +912,22 @@ game builds on them, and everything must stay smooth on a phone.
   `impact.png`), the monster pushed back blinking (the `recoil` act), and the moment held a
   little before the next sum (`fightPause`); the "−1" is large; a close answer swishes through
   the air, and the monster flicks a pebble that lands on the hero, as what costs the half heart;
-  the hearts a hero loses or wins rise beside them ("−" and hearts, `.rs-smart`), and a hero out
+  the hearts a hero loses or wins rise beside them ("−" and hearts, `.rs-smart`), and the plate's
+  hearts change only then, never before the blow lands; a monster won over is given treats,
+  not wounds, so the treats it ate rise over it, never a "−1"; and a hero out
   of hearts after any answer lies down. What comes up out of the ground (the frog's pillar, the
   troll's spikes, now grey stone, our own `spikes.png`) runs along the ground from the monster
   to the hero first (`groundWave`), and the hero steps back clear of it (`reach.clear`); a
   dodged rock lands just in front of them (`rockShort`), never on them as they walk home. The
-  berry bush is the pack's round bush with red berries (our own `berries.png`), drawn twice its
+  berry bush is the pack's round bush with each berry a bunch of three small red ones (our own
+  `berries.png`), never two round spots a fresh eye takes for a monster's eyes, drawn twice its
   size; the giant slime's shield is our own blue shield with a crack for each piece broken off
   (`shield.png`); in the silver dog's fight our own mill wheel (`drawn/wheel.png`, from the
-  pack's mill) stands in its pool before the dog, seen from the side so it reads as a wheel,
-  water pouring onto it, the stick wedged in its spokes; each right answer turns it a quarter
+  pack's mill) stands in its pool before the dog, clear of the hero and the friend dog
+  (`wheelAt`), seen from the side so it reads as a wheel, water pouring onto it, the stick
+  wedged in its spokes, light wood outlined in ink with a fleck of shine and glinting where it
+  sits as it turns (`stickGlint`), the dog showing what it wants in a balloon with the stick
+  (our own `drawn/want-stick.png`, as the berry's is `drawn/want-berry.png`); each right answer turns it a quarter
   round as it shows, the stick working out, until it is out and the wheel turns freely; the
   stick that flies free is our own bright one (`stick.png`); the gold hall's floor is dark cobbles
   so the gold dog stands out on it. The meadow's poppies, heart-shaped where hearts mean lives,
@@ -1062,8 +1079,9 @@ game builds on them, and everything must stay smooth on a phone.
     the treasure taken home), so each choice is the next player's. The treasures
     (`treasures.ts`): the heart jar (a heart more), the power ring (a power stroke after two
     right in a row), the guard charm (the first blow in each fight that would cost hearts
-    glances off a golden shield bubble round the hero, our own `drawn/bubble.png`, as a block,
-    never a burst; its icon by the hearts lighting up as it greys once used; its picture the
+    glances off a golden shield bubble round the hero where the blow meets them, at the
+    monster if they ran at it, the hero never knocked over by a blow it takes (`blowLands`,
+    `attacks.glanced` in `beats.ts`), our own `drawn/bubble.png`, as a block, never a burst; its icon by the hearts lighting up as it greys once used; its picture the
     pack's `Counter.png`, its own) and, from chapter
     3, the mending amulet (a heart back after each fight won); which chapter each joins the
     chests is data (`foundFrom`, `poolIn`). The gold pouch (each coin worth two) is out of the
@@ -1082,7 +1100,8 @@ game builds on them, and everything must stay smooth on a phone.
     four, each used once and firing by itself, never tapped: red rescue (a blow that would
     leave the team at one heart or none gives two back), yellow power (the first right answer
     in the next fight is a power stroke), green dog's guard (the next blow that would cost
-    hearts, the copper dog leaps in front of and it glances off, after the guard charm) and
+    hearts, the copper dog leaps in front of where it meets the hero and it glances off, after
+    the guard charm) and
     purple breaker (the next shield or trouble rises with a piece less, offered only while a
     boss with one is ahead). A belt of three at most (`beltHolds`), the same crystal more than
     once allowed, carried through a chapter with the journey (`crystals`, an older journey
@@ -1111,7 +1130,8 @@ game builds on them, and everything must stay smooth on a phone.
     the underground lake, the spider's nest and the silver hall), and the monsters live where
     they belong ("forskellige monstre lever i deres miljø"), each kind with its own way of
     striking back (`strikes` in `beats.ts`): in the forest snakes that bite or spit, frogs
-    raising a pillar of water, mushrooms shooting thorns and boars charging; in the cave bats,
+    raising a pillar of water, mushrooms shooting thorns (drawn twice their size, a seed lost
+    on the grass at its own) and boars charging; in the cave bats,
     moles, snails spitting slime, stone trolls stamping up rock spikes, and spiders that drop
     on the hero. The hearts are carried from fight to fight through a chapter (the journey's
     `wounds`, shown on the map), so a campfire on the main road (`rest` steps, `restFilm`:
@@ -1657,7 +1677,8 @@ game builds on them, and everything must stay smooth on a phone.
   campfire's flames), or shine through the light in their own colours (`glow`, as eyes in the
   dark, drawn on a canvas of their own over the light).
   Times are on the page's clock, so a screen starts an act the moment it happens; with
-  reduced motion nothing moves, but what vanished stays gone.
+  reduced motion nothing moves, but what vanished stays gone, and an effect held `steady`, as
+  the fight's "!" warning of a blow, is still shown.
 
 ## Saving
 
