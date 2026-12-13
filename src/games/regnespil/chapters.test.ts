@@ -72,6 +72,7 @@ describe('the chapters', () => {
       scenery: 'cave',
       reward: rewards.monster,
       mega: false,
+      crystal: false,
     });
   });
 
@@ -100,6 +101,7 @@ describe('the chapters', () => {
       scenery: 'halls',
       reward: rewards.monster,
       mega: false,
+      crystal: false,
     });
   });
 
@@ -189,6 +191,7 @@ describe('the unknown road', () => {
       toughness: 1.5,
       reward: rewards.tough,
       mega: false,
+      crystal: true,
     });
     // Found behind a "?", it leaves a crystal rock, and the road goes on after it.
     const won = fightWon(there, 0);
@@ -206,6 +209,7 @@ describe('the unknown road', () => {
       scenery: 'cave',
       reward: rewards.mega,
       mega: true,
+      crystal: true,
     });
     expect(rewardOf(stepAt(mole, 'gåde'))).toBe(rewards.mega);
     expect(unknownAt(atUnknown(10), 'gåde')).toEqual({ found: 'mega', foe: 'snail' });

@@ -35,7 +35,10 @@ const full = { treasures: ['heartJar', 'powerRing', 'guardCharm'] } as const;
 
 describe('the crystal rock', () => {
   it('is left by the marked monster at the second chapter’s fork, three crystals in it', () => {
-    const won = fightWon(at(4, 2, 'bæk', ['gang', 'rødder'], { scene: 'fight' }), 0);
+    const fight = at(4, 2, 'bæk', ['gang', 'rødder'], { scene: 'fight' });
+    // Its fight knows it leaves one, so the monster shows it in a balloon as the map did.
+    expect(screenOf(fight)).toMatchObject({ kind: 'fight', crystal: true });
+    const won = fightWon(fight, 0);
     expect(won.scene).toBe('crystal');
     const screen = screenOf(won);
     expect(screen.kind).toBe('crystal');

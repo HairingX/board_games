@@ -9,6 +9,7 @@ import {
   lanternsAt,
   tinderboxAt,
   tinderboxStands,
+  heaveBox,
   wheelBox,
   wheelLook,
   type Box,
@@ -229,6 +230,14 @@ export const wards: Readonly<Record<Ward, WardSpec>> = {
       const free = state.raised && state.left === 0;
       return {
         ...setting,
+        // Nothing of the place stands where the hero heaves at the wheel, so nothing hides them.
+        things: setting.things.filter(
+          (thing) =>
+            thing.x >= heaveBox.x + heaveBox.width ||
+            thing.x + thing.cut.width <= heaveBox.x ||
+            thing.y >= heaveBox.y + heaveBox.height ||
+            thing.y + thing.cut.height <= heaveBox.y,
+        ),
         effects: setting.effects.flatMap((effect) =>
           effect !== millWheel
             ? [effect]

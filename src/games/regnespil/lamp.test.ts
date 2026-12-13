@@ -39,7 +39,9 @@ describe('a lamp', () => {
   it('gone out, has an ember glinting in it now and then', () => {
     expect(outLamp(at, 1, street)).toEqual({
       thing: { sheet: 'town', cut: street.out, x: 40, y: 20 },
-      effects: [expect.objectContaining({ sheet: 'spark', x: 44, y: 26, at: 1, repeat: glinting })],
+      effects: [
+        expect.objectContaining({ sheet: 'twinkle', x: 44, y: 26, at: 1, repeat: glinting }),
+      ],
     });
     expect(outLamp(at).thing.cut).toBe(lantern.out);
   });
@@ -53,20 +55,21 @@ describe('a lamp', () => {
     expect(effects).toContainEqual(
       expect.objectContaining({ sheet: 'town', from: { x: 16, y: 0 }, at: 10 }),
     );
-    expect(effects.at(-1)).toMatchObject({ sheet: 'spark', at: 10 + glinting / 2 });
+    expect(effects.at(-1)).toMatchObject({ sheet: 'twinkle', at: 10 + glinting / 2 });
     expect(goingOut(at, 0, 10).thing.cut).toBe(lantern.lit);
   });
 
   it('is lit by a warm spark flying slowly and low into its flame, catching with a glint', () => {
     const from = { x: 100, y: 4 };
     // Our own ember, its middle flying into the middle of the flame, shining through the dark,
-    // rising only a little, so it never crosses what stands over the lamps; twice its size
-    // about its foot, so its middle is where its box's foot is.
-    expect(lampSpark(2, at, 1.5, from)).toMatchObject({
+    // rising only a little, so it never crosses what stands over the lamps; a small spark at
+    // its own size, never a ball of fire.
+    const spark = lampSpark(2, at, 1.5, from);
+    expect(spark.size).toBeUndefined();
+    expect(spark).toMatchObject({
       sheet: 'ember',
-      size: 2,
       x: 96,
-      y: 4,
+      y: 0,
       glow: true,
       at: 2,
       lasts: 1.5,
@@ -75,7 +78,7 @@ describe('a lamp', () => {
     expect(sparkRise).toBeLessThanOrEqual(lantern.flame.y);
     // A small glint just over the lamp, never a ring of light over the faces near it.
     const glint = lampLit(3, at);
-    expect(glint).toMatchObject({ sheet: 'spark', x: 43, y: 12, at: 3, glow: true });
+    expect(glint).toMatchObject({ sheet: 'twinkle', x: 43, y: 12, at: 3, glow: true });
     expect(glint.size).toBeUndefined();
     // Lit again, it is drawn burning from then, its flame flickering.
     const [lamp, flame] = kindled(at, 4, 0.3);

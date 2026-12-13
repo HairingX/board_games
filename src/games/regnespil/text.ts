@@ -255,6 +255,8 @@ const da = {
   stakeWrong: (hearts: number) =>
     `Forkert: ${formatNumber('da', hearts)} ${plural('da', hearts, { one: 'hjerte', other: 'hjerter' })} mindre`,
   fightLabel: (facing: string, where: string) => `Helten står over for ${facing} ${where}.`,
+  /** Said after it, of a monster that leaves a crystal rock, as the map shows it. */
+  fightCrystal: 'Den har en krystal.',
   /** Where a fight takes place, said to whoever cannot see it. */
   where: {
     clearing: 'i skovens lysning',
@@ -1305,6 +1307,7 @@ export const text: Translations<typeof da> = {
     stakeWrong: (hearts) =>
       `Wrong: ${formatNumber('en', hearts)} ${plural('en', hearts, { one: 'heart', other: 'hearts' })} less`,
     fightLabel: (facing, where) => `The hero faces ${facing} ${where}.`,
+    fightCrystal: 'It has a crystal.',
     where: {
       clearing: 'in the forest clearing',
       tree: 'by the hollow tree',

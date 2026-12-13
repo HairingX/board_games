@@ -32,6 +32,15 @@ export interface Fading {
   seconds: number;
 }
 
+/**
+ * How much of something coming into sight shows at a moment, from 0 to 1, fading in from `at`
+ * over `seconds`; whole with motion reduced, and whole if it does not fade in.
+ */
+export function fadedIn(appears: Fading | undefined, seconds: number, still = false): number {
+  if (appears === undefined || still) return 1;
+  return Math.min(1, Math.max(0, (seconds - appears.at) / appears.seconds));
+}
+
 /** How much of something fading shows at a moment, from 1 to 0, and 0 once it is gone. */
 export function fadedBy(fades: Fading | undefined, seconds: number, still = false): number {
   if (fades === undefined) return 1;
@@ -86,6 +95,8 @@ export interface Act {
   repeat?: number;
   /** Which way a figure turning faces from then on. */
   facing?: Facing;
+  /** How many times its size a figure swelling grows to, if not as much as `swell.size`. */
+  size?: number;
   /**
    * How high a dive leaps, in pixels, if lower than its usual leap, as into a hole at a tree's
    * foot, where a high leap would be seen against the trunk as climbing it.
@@ -125,6 +136,8 @@ export interface Figure {
   opacity?: number;
   /** When it fades away, gone for good, as the monsters in sight of a meeting on the map. */
   fades?: Fading;
+  /** When it fades into sight, unseen before, as a pet coming out from behind its hero. */
+  appears?: Fading;
   /** A sign over its head, from a sheet of its own, shown for a while from `at`. */
   sign?: Shown;
   /**
@@ -363,7 +376,7 @@ const since = (seconds: number, at: number) => seconds - at;
  */
 function drawFigure(figure: Figure, seconds: number, still: boolean): Draw | undefined {
   const draw = pose(figure, seconds, still);
-  const shows = fadedBy(figure.fades, seconds, still);
+  const shows = fadedBy(figure.fades, seconds, still) * fadedIn(figure.appears, seconds, still);
   if (!draw || shows === 0) return undefined;
   // A sheet facing one way, drawn facing the other, is mirrored, and a spin mirrors it again.
   const sideways = figure.facing === 'left' || figure.facing === 'right';
@@ -518,18 +531,20 @@ function pose(figure: Figure, seconds: number, still: boolean): Draw | undefined
     y -= Math.round(height * Math.sin(Math.PI * Math.min(1, flying)));
   }
   if (kind === 'knocked') {
-    const { push, fall, down, rise, drop } = act.knocked;
+    const { push, fall, down, rise, drop, walk } = act.knocked;
     const reach = acting?.reach ?? 0;
     const lying = into >= fall && into < fall + down;
     const lowest = reach - push;
-    // Up, it sits a moment where it fell, then walks home over what is left of `rise`.
+    // Up, it sits a moment where it fell, then walks home over what is left of `rise`, or
+    // longer from far out, at its walking pace.
     const sat = fall + down + act.sit.seconds;
+    const home = Math.max(rise - act.sit.seconds, Math.abs(lowest) / walk);
     const offset =
       into < fall
         ? reach - push * (into / fall)
         : into < sat
           ? lowest
-          : lowest * Math.max(0, 1 - (into - sat) / (rise - act.sit.seconds));
+          : lowest * Math.max(0, 1 - (into - sat) / home);
     x += toward * Math.round(offset);
     if (lying) {
       return {
@@ -571,7 +586,7 @@ function pose(figure: Figure, seconds: number, still: boolean): Draw | undefined
   if (kind === 'recoil' && into < act.recoil.seconds) {
     // Knocked back by a stroke, and easing home again, blinking as one hurt does.
     const share = 1 - into / act.recoil.seconds;
-    x -= toward * Math.round(act.recoil.push * share);
+    x -= toward * Math.round((big ? act.recoil.big : act.recoil.push) * share);
     // Blinking faint, never gone, so it is still seen where the stroke landed.
     if (Math.floor(into / act.hurt.blink) % 2 === 0 && into < act.recoil.blinks) {
       return { sheet: figure.sheet, cut: cutOf(row), x, y, opacity: act.recoil.faint };
@@ -662,12 +677,17 @@ function pose(figure: Figure, seconds: number, still: boolean): Draw | undefined
       cut: cutOf(row),
       x: shifted + (trembling ? (Math.floor(into * 30) % 2 === 0 ? shake : -shake) : 0),
       y,
-      grow: 1 + (size - 1) * share,
+      grow: 1 + ((acting?.size ?? size) - 1) * share,
     };
   }
   if (kind === 'shiver' && into < act.shiver.seconds) {
     // Shivering where it stands, as one afraid: a pixel to and fro, quickly.
     x += Math.floor(into / act.shiver.every) % 2 === 0 ? act.shiver.shake : -act.shiver.shake;
+  }
+  if (kind === 'cheer') {
+    // Cheering where it went to, if it went somewhere first, as a dance a step aside.
+    x += acting?.to?.x ?? 0;
+    y += acting?.to?.y ?? 0;
   }
   if (kind === 'cheer' && into < act.cheer.seconds) {
     y -= Math.round(Math.sin((into / act.cheer.seconds) * Math.PI) * act.cheer.height);
