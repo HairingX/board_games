@@ -51,6 +51,12 @@ interface Props<Id extends string> {
   /** Shown small between the heading and the choices, as the crystal coming into a full belt. */
   lead?: ReactNode;
   /**
+   * Where the one taken goes, as a picture (the next chapter's, for the treasure taken home):
+   * under the heading, after an arrow, the one picked standing before the arrow and, once taken,
+   * flying into it, so it is told in pictures where it goes.
+   */
+  into?: ReactNode;
+  /**
    * What the choices came out of, beside the heading, as the chest opened or the rock cracked;
    * the part of it marked `data-from` is what stood where `risen` measured it, if not all of it.
    */
@@ -144,6 +150,7 @@ export function ChooseOne<Id extends string>({
   onTake,
   compact = false,
   lead,
+  into,
   from,
   risen,
   hand = false,
@@ -236,6 +243,15 @@ export function ChooseOne<Id extends string>({
         <h2 className="rs-choose-title">{title}</h2>
       </div>
       {lead}
+      {into !== undefined && (
+        <div className="rs-choose-into" aria-hidden="true" data-taken={chosen !== undefined}>
+          <span className="rs-choose-slot">
+            {picked && <img key={picked.id} src={picked.picture} alt="" />}
+          </span>
+          <PixelIcon icon="to" />
+          {into}
+        </div>
+      )}
       {/* The rows, scrolling where the phone is low, with a sign while more lies below. */}
       <div className="rs-scroll">
         <ul
@@ -284,20 +300,27 @@ export function ChooseOne<Id extends string>({
                 <span className="rs-choice-line">{choice.line}</span>
                 <PixelIcon icon="right" className="rs-choice-tick" />
               </button>
-              {/*
-               * The first time, until one is picked, a hand on each row's picture in turn, as
-               * the picture hops, so it shows where to tap, not what; on the first, with motion
-               * reduced.
-               */}
-              {hand && picked === undefined && (
-                <span className="rs-choose-hand-wait">
-                  <Hand className="rs-choose-hand" />
-                </span>
-              )}
             </li>
           ))}
         </ul>
         {more && <PixelIcon icon="more" className="rs-more" />}
+        {/*
+         * The first time, until one is picked, a hand sweeping slowly up and down the rows'
+         * pictures, never resting on one, so it shows where to tap, not which; still at the
+         * first, with motion reduced.
+         */}
+        {hand && picked === undefined && (
+          <span
+            className="rs-choose-hand-wait"
+            style={
+              {
+                '--picture-side': `${String(wholeSide((choices[0] as Choice<Id>).size))}px`,
+              } as CSSProperties
+            }
+          >
+            <Hand className="rs-choose-hand" />
+          </span>
+        )}
       </div>
       {/*
        * Each picture flying from where it hovered over what they came out of down into its row,

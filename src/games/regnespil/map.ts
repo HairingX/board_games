@@ -3,6 +3,7 @@ import pedlar from '../../../assets/ninja-adventure/Actor/Character/OldMan2/Spri
 import crate from '../../../assets/ninja-adventure/Items/Object/CrateEmpty.png';
 import {
   tile,
+  type Act,
   type Camera,
   type Cut,
   type Effect,
@@ -223,13 +224,19 @@ const mapMost = 3;
  * the way it faces, `monsters.ts`), so a child knows it again when they meet it; its own size,
  * as the heroes are drawn theirs, and a tougher one, or a mega monster, cross and twice its size,
  * so the players see what a detour costs; a boss as large as its fight draws it, up to three
- * times, so the steps' markers stay clear of each other.
+ * times, so the steps' markers stay clear of each other. Met (`met`), it is as large beside the
+ * heroes as its fight draws it, a small one twice its size (`smallSize`), a tougher one twice
+ * that, up to three times, so the mouse met is never a speck that turns into a big beast as the
+ * fight begins.
  */
-function tokenOf(step: FoeStep): Token {
+function tokenOf(step: FoeStep, met = false): Token {
   const monster = monsters[step.foe];
   const tough = isTough(step);
+  const own = met ? (monster.size ?? 1) : 1;
   const size =
-    step.kind === 'boss' ? Math.min(mapMost, monster.size ?? 1) : tough || step.mega ? 2 : 1;
+    step.kind === 'boss'
+      ? Math.min(mapMost, monster.size ?? 1)
+      : Math.min(mapMost, tough || step.mega ? own * 2 : own);
   return {
     sheet: tough ? monster.look.enraged : monster.look.calm,
     ...(monster.big ? { big: monster.big } : {}),
@@ -242,8 +249,8 @@ function tokenOf(step: FoeStep): Token {
  * Where a monster is drawn on the map, in its pixels: in the middle of its step, its feet on
  * the step's ground however large it is drawn, as a 16-pixel figure's are.
  */
-export function bodyOf(step: FoeStep): Box {
-  const { big, size = 1 } = tokenOf(step);
+export function bodyOf(step: FoeStep, met = false): Box {
+  const { big, size = 1 } = tokenOf(step, met);
   const width = big?.width ?? tile;
   const height = big?.height ?? tile;
   return {
@@ -263,57 +270,61 @@ export function bodyOf(step: FoeStep): Box {
 export const heroesAt = (step: { x: number; y: number }) => ({ x: step.x - 14, y: step.y + 6 });
 
 /**
- * How the party stands, from the leading hero, in pixels: the heroes two to a row, the leader in
- * front and the second beside them, further away (`away`, -1 to the left or 1 to the right),
- * and the next two a row behind, a little further away again; each pet sitting at its own hero's
- * feet, in front of them, a little to the side away from the front; and the friend dog last, at
- * the front of the row behind them all. So four heroes, their pets and the dog stand as a little
- * band, each seen whole, never a heap and never a long column. A hero with no pet stands alone.
+ * How the party stands, from the leading hero, in pixels: in single file, each hero behind the
+ * one before, a row lower (`down` 1) or, where the map's foot leaves no room, a row higher
+ * (`down` -1) and a little further away (`away`, -1 to the left or 1 to the right); each pet
+ * beside its own hero on the side away from the front, its feet on their ground, so it is never
+ * drawn over a hero as if carried; and the friend dog last, at the file's end. Going up, the one
+ * behind the leader stands clear of the "!" and the pin over the leader's head. So four heroes,
+ * their pets and the dog stand in a line a child can count, each seen whole, never a heap.
  */
 export function partyFile(
   heroes: number,
   pets: readonly (Pet | undefined)[] = [],
   away: -1 | 1 = -1,
+  down: -1 | 1 = 1,
 ): {
   heroes: readonly { x: number; y: number }[];
   pets: readonly { pet: Pet; x: number; y: number }[];
   dog: { x: number; y: number };
 } {
-  const file = Array.from({ length: heroes }, (_, index) => {
-    const row = Math.floor(index / band.across);
-    const column = index % band.across;
-    const out = column * band.apart + row * band.shift;
-    return { x: away < 0 ? 0 - out : out, y: row * band.behind };
-  });
-  const rows = Math.ceil(heroes / band.across);
+  const spot = (index: number) =>
+    index === 0
+      ? { x: 0, y: 0 }
+      : {
+          x: away * index * file.shift,
+          y: down > 0 ? index * file.row : -(index * file.row + file.clear),
+        };
+  const line = Array.from({ length: heroes }, (_, index) => spot(index));
+  const end = spot(heroes);
   return {
-    heroes: file,
-    pets: file.flatMap((hero, index) => {
+    heroes: line,
+    pets: line.flatMap((hero, index) => {
       const pet = pets[index];
       if (pet === undefined) return [];
-      const x = hero.x + Math.floor((tile - petWidth(pet)) / 2) + away * band.petAside;
-      return [{ pet, x, y: hero.y + band.petBelow }];
+      const x = away < 0 ? hero.x - petWidth(pet) + file.tuck : hero.x + tile - file.tuck;
+      return [{ pet, x, y: hero.y + file.drop }];
     }),
-    dog: {
-      x: away < 0 ? -2 : tile - dogs.copper.big.width + 2,
-      y: rows * band.behind,
-    },
+    dog: { x: end.x + Math.floor((tile - dogs.copper.big.width) / 2), y: end.y },
   };
 }
 
 /**
- * The band the party stands in, in pixels: how many heroes to a row; how far apart they stand
- * across, and how much further away each row behind stands; how far behind each row is, a hero
- * and their pet at their feet; and where a pet sits, below its hero's head and to the side.
+ * The file the party stands in, in pixels: how much further away each hero behind stands, and
+ * how much lower (or higher); how far a pet's side reaches in over its hero's, no more than the
+ * clear margin round the pack's figures; how much lower its feet are, so it stands in front;
+ * and, going up, how much more room the one behind the leader leaves for the leader's sign.
  */
-const band = {
-  across: 2,
-  apart: tile + 4,
-  shift: 6,
-  behind: 28,
-  petBelow: 12,
-  petAside: 3,
+const file = {
+  shift: 3,
+  row: 20,
+  tuck: 2,
+  drop: 1,
+  clear: 13,
 } as const;
+
+/** How far a file of `count` reaches down from its leader's place, the dog at its end. */
+const fileDepth = (count: number): number => count * file.row + tile;
 
 /** How fast the heroes walk the road, in pixels a second, and the shortest walk, in seconds. */
 export const walking = { speed: 45, least: 0.6 } as const;
@@ -348,10 +359,11 @@ export const crystalBalloon = { width: 14, height: 17 } as const;
 
 /**
  * Where the balloon with the crystal a monster leaves stands: beside its head, on the side away
- * from where the heroes meet it, so it never touches their "!" or its own cross sign over it.
+ * from where the heroes meet it, so it never touches their "!" or its own cross sign over it;
+ * met (`met`), beside it as large as it then grows.
  */
-export function crystalMarkAt(step: FoeStep): { x: number; y: number } {
-  const body = bodyOf(step);
+export function crystalMarkAt(step: FoeStep, met = false): { x: number; y: number } {
+  const body = bodyOf(step, met);
   return {
     x: sideOf(step) === 'left' ? body.x + body.width + 1 : body.x - crystalBalloon.width - 1,
     y: body.y - 2,
@@ -490,6 +502,7 @@ function atStep(
         };
   }
   const token = tokenOf(step);
+  const grown = tokenOf(step, true).size;
   return {
     things: [],
     figures: [
@@ -505,10 +518,14 @@ function atStep(
           ? { shadow: mapShadow }
           : { fades: { at: fades, seconds: motionTokens.meet.away } }),
         ...(next ? { acts: [{ kind: 'cheer', at: 0, repeat: beckoning }] } : {}),
-        // Met, it hops up cross at the heroes come to fight it, and again, growling.
+        // Met, it hops up cross at the heroes come to fight it, and again, growling, puffed up
+        // as large as its fight draws it.
         ...(met === undefined
           ? {}
           : {
+              ...(grown !== undefined && grown !== token.size
+                ? { grows: { at: met, size: grown } }
+                : {}),
               acts: [
                 { kind: 'cheer', at: met },
                 { kind: 'cheer', at: met + motionTokens.meet.again },
@@ -552,8 +569,9 @@ export interface Sight {
  */
 export const mapShadow = { ...shadowLook, opacity: 0.5 } as const;
 
-/** How long after the monster hops up the heroes brace, in seconds. */
+/** How long after the monster hops up the heroes brace, in seconds, and each after the one before. */
 export const bracing = 0.3;
+const braceApart = 0.1;
 
 /** A box on the map, in its pixels. */
 export interface Box {
@@ -638,10 +656,7 @@ export const bandMost = 4;
 
 /** How far the band reaches past its leader's side, in pixels, the pets at heel and the dog. */
 const bandReach = (count: number): number =>
-  (count > 1 ? band.apart : 0) +
-  (count > band.across ? band.shift : 0) +
-  Math.ceil((Math.max(...allPets.map(petWidth)) - tile) / 2) +
-  band.petAside;
+  (count - 1) * file.shift + Math.max(...allPets.map(petWidth)) - file.tuck;
 
 /** The band as it stands, its leader at `lead`, reaching `away`. */
 function bandAt(
@@ -650,18 +665,20 @@ function bandAt(
   pets: readonly (Pet | undefined)[],
   away: -1 | 1,
 ): Pick<Formation, 'heroes' | 'pets' | 'dog'> {
-  const file = partyFile(count, pets, away);
+  // Down from the leader, unless the map's foot leaves the file no room there.
+  const down = lead.y + fileDepth(count) <= mapRows * tile ? 1 : -1;
+  const line = partyFile(count, pets, away, down);
   // The heroes with a pet along, in order, as the file has their pets.
   const owners = pets.slice(0, count).flatMap((pet, index) => (pet === undefined ? [] : [index]));
   return {
-    heroes: file.heroes.map((spot) => ({ x: lead.x + spot.x, y: lead.y + spot.y })),
-    pets: file.pets.map((spot, index) => ({
+    heroes: line.heroes.map((spot) => ({ x: lead.x + spot.x, y: lead.y + spot.y })),
+    pets: line.pets.map((spot, index) => ({
       ...spot,
       hero: owners[index] as number,
       x: lead.x + spot.x,
       y: lead.y + spot.y,
     })),
-    dog: { x: lead.x + file.dog.x, y: lead.y + file.dog.y },
+    dog: { x: lead.x + line.dog.x, y: lead.y + line.dog.y },
   };
 }
 
@@ -686,7 +703,7 @@ const meetingDrop = 8;
  * map turned the way it is met.
  */
 function meetingSide(step: FoeStep): { side: 'left' | 'right'; gap: number } {
-  const body = bodyOf(step);
+  const body = bodyOf(step, true);
   const needs = tile + bandReach(bandMost);
   const leftRoom = body.x - needs;
   const rightRoom = 10 * tile - (body.x + body.width) - needs;
@@ -704,14 +721,14 @@ const sideOf = (step: FoeStep): 'left' | 'right' => meetingSide(step).side;
 /**
  * How the party stands meeting a monster (`step`), so the monster has clear room before them:
  * the leader beside it, facing it, their feet a little lower than its own, and the rest of the
- * band behind and beside them, away from the monster, the dog at the front of the row behind.
+ * file behind them, away from the monster, the dog at its end.
  */
 export function meetingAt(
   step: FoeStep,
   count: number,
   pets: readonly (Pet | undefined)[] = [],
 ): Formation {
-  const body = bodyOf(step);
+  const body = bodyOf(step, true);
   const { side, gap } = meetingSide(step);
   const left = side === 'left';
   const lead = {
@@ -745,7 +762,7 @@ export function meetingBox(step: FoeStep, party: Formation): Box {
   const boxes: Box[] = [
     ...meetingSpots(step, party),
     ...(step.kind === 'fight' && step.crystal === true
-      ? [{ ...crystalMarkAt(step), ...crystalBalloon }]
+      ? [{ ...crystalMarkAt(step, true), ...crystalBalloon }]
       : []),
   ];
   const left = Math.min(...boxes.map((box) => box.x));
@@ -764,7 +781,7 @@ const touching = (a: Box, b: Box): boolean =>
  * and the signs over the leader's and the monster's heads, each as a box on the map.
  */
 function meetingSpots(step: FoeStep, party: Formation): readonly Box[] {
-  const body = bodyOf(step);
+  const body = bodyOf(step, true);
   return [
     body,
     { x: body.x + body.width / 2 - tile / 2, y: body.y - signRoom, width: tile, height: tile },
@@ -832,6 +849,15 @@ export function mapScene(
           },
         ]
       : [];
+  // Meeting a monster, each in the file braces in turn, a hop, as it hops up cross, and again.
+  const bracesOf = (index: number): Act[] => {
+    if (meeting === undefined) return [];
+    const brace = meeting.at + bracing + index * braceApart;
+    return [
+      { kind: 'cheer', at: brace },
+      { kind: 'cheer', at: brace + motionTokens.meet.again },
+    ];
+  };
   const met = meeting && hasFoe(there) ? meetingBox(there, party) : undefined;
   const spots = meeting && hasFoe(there) ? meetingSpots(there, party) : undefined;
   return {
@@ -877,7 +903,8 @@ export function mapScene(
         doing: 'standing',
         big: dogs.copper.big,
         shadow: mapShadow,
-        acts: from(before.dog, party.dog),
+        // Meeting a monster, it braces with the heroes, last in the file.
+        acts: [...from(before.dog, party.dog), ...bracesOf(heroes.length)],
       },
       // Each player's pet along, right beside their hero.
       ...party.pets.map((spot) => {
@@ -890,20 +917,19 @@ export function mapScene(
       ...heroes.map((hero, index): Figure => {
         const place = party.heroes[index] as { x: number; y: number };
         const start = before.heroes[index] as { x: number; y: number };
-        const brace = meeting && meeting.at + bracing + index * 0.1;
-        const braces = brace === undefined ? [] : [brace, brace + motionTokens.meet.again];
+        const braces = bracesOf(index);
         return {
           sheet: hero,
           ...place,
           shadow: mapShadow,
           // Meeting a monster, they turn to it.
-          facing: brace === undefined ? 'up' : party.facing,
+          facing: meeting === undefined ? 'up' : party.facing,
           doing: 'standing',
-          acts: [...from(start, place), ...braces.map((at) => ({ kind: 'cheer' as const, at }))],
+          acts: [...from(start, place), ...braces],
           // One "!" for the whole party, over the leader, so it never stacks up over each.
-          ...(brace === undefined || index > 0
+          ...(meeting === undefined || index > 0
             ? {}
-            : { signs: braces.map((at) => ({ sheet: 'alert', at })) }),
+            : { signs: braces.map(({ at }) => ({ sheet: 'alert', at })) }),
         };
       }),
     ],

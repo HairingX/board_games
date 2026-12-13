@@ -365,6 +365,12 @@ describe('figures acting', () => {
     expect(drawn(dog)[1]).toMatchObject({ sheet: 'heart', y: 40 - 16 - signSize.height - 1 });
     expect(drawn({ ...dog, facing: 'right' })[0]?.flip).toBeUndefined();
     expect(drawn({ ...dog, facing: 'down' })[0]?.flip).toBeUndefined();
+    // Grown from a moment on, as a monster met on the map puffing up to its fight's size, its
+    // sign over its grown head.
+    const growing: Figure = { ...dog, size: 1, grows: { at: at + 1, size: 3 } };
+    expect(drawn(growing)[0]?.grow).toBeUndefined();
+    expect(drawn(growing, at + 1)[0]?.grow).toBe(3);
+    expect(drawn(growing, at + 1)[1]).toMatchObject({ y: 40 - 32 - signSize.height - 1 });
     // Spinning, it shows its other side: the sheet's own.
     const spinning = { ...dog, acts: [{ kind: 'spin', at }] } as const;
     const sides = Array.from(

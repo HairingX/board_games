@@ -1,6 +1,6 @@
 import flint from '../../../assets/ninja-adventure/Items/Resource/Rock.png';
 import flame from '../../../assets/ninja-adventure/FX/Particle/Fire.png';
-import { tile, type Effect, type Scene, type Thing } from '../../lib/scene/scene';
+import { tile, wholeStage, type Effect, type Scene, type Thing } from '../../lib/scene/scene';
 import { motionTokens } from '../../ui/motion';
 import { clearingSheets, type Doing } from './clearing';
 import { dogs } from './companions';
@@ -229,6 +229,11 @@ export interface TunnelView {
   rocket: boolean;
   /** Whether the run is out: no spark hangs ahead any more, the last fizzled out as it ended. */
   spent?: boolean;
+  /**
+   * When the run went out, on the page's clock: the hero and the dog then run up the tunnel to
+   * watch the rocket go up, and the camera closes in on them, the rocket and where it bursts.
+   */
+  out?: number;
   /** At the end, every player's hero, standing together beside the jar. */
   party?: readonly Hero[];
   staging: TunnelStaging;
@@ -254,10 +259,37 @@ const behindJar = (thing: Thing): boolean =>
   thing.y < jarArt.y + jarArt.height * jarArt.size &&
   thing.y + thing.cut.height > jarArt.y;
 
+/**
+ * Where the hero stands to watch the rocket once the run is out: up the tunnel, left of the
+ * rocket and clear of where it bursts, the dog at their heels; and the camera's view then, its
+ * middle in the stage's pixels, so the dog, the hero, the rocket on its stick, the end of the
+ * fuse and every burst over them are in it whole, half again as large (`motionTokens.sparks`).
+ */
+export const watchAt = 72;
+export const closeView = { x: 107, y: 50 } as const;
+
 /** The tunnel as staged: the stretch's ground and rocks, the sparks ahead, the hero and the rocket. */
 export function tunnel(view: TunnelView): Scene {
-  const { along } = view;
-  const x = along === 0 ? startX : heroAtSpark(along - 1);
+  const { along, out } = view;
+  const ran = along === 0 ? startX : heroAtSpark(along - 1);
+  const x = out === undefined ? ran : watchAt;
+  const { close } = motionTokens.sparks;
+  // Run out, they run up from where they stood as the flame races to the rocket.
+  const runUp = (doing: Doing | undefined): Doing =>
+    out === undefined
+      ? (doing ?? {})
+      : {
+          ...doing,
+          acts: [
+            {
+              kind: 'step',
+              at: out,
+              from: { x: ran - watchAt, y: 0 },
+              lasts: motionTokens.sparks.race,
+            },
+            ...(doing?.acts ?? []),
+          ],
+        };
   const hanging =
     view.spent === true
       ? []
@@ -306,7 +338,7 @@ export function tunnel(view: TunnelView): Scene {
               ...(together ? together.dog : { x: x - dogBehind, y: runY + 2 }),
               facing: 'right' as const,
               doing: 'standing' as const,
-              ...view.staging.dog,
+              ...runUp(view.staging.dog),
             },
           ]
         : []),
@@ -326,7 +358,7 @@ export function tunnel(view: TunnelView): Scene {
               y: runY,
               facing: 'right' as const,
               doing: 'standing' as const,
-              ...view.staging.hero,
+              ...runUp(view.staging.hero),
             },
           ]),
     ],
@@ -344,6 +376,14 @@ export function tunnel(view: TunnelView): Scene {
       })),
       ...(view.staging.effects ?? []),
     ],
+    ...(out === undefined
+      ? {}
+      : {
+          camera: {
+            start: view.still === true ? { ...closeView, zoom: close.zoom } : wholeStage(forest),
+            moves: [{ at: out, to: { ...closeView, zoom: close.zoom }, seconds: close.seconds }],
+          },
+        }),
   };
 }
 
@@ -428,10 +468,11 @@ export function lit(
 }
 
 /**
- * How high the fireworks' middles are: as high as a firework twice its size stays wholly on the
- * stage, in its frames that show, so it never bursts over a hero's head, even one cheering.
+ * How high the fireworks' middles are: as high as a firework twice its size stays wholly in the
+ * camera's close view at the end, in its frames that show, with room over it; they burst over
+ * the rocket's end of the tunnel, never over the hero watching from further back.
  */
-export const high = 28;
+export const high = 38;
 
 /**
  * Where the rocket flies to, its top at the top of the stage, rising nearly straight up from its
@@ -439,19 +480,19 @@ export const high = 28;
  * fireworks after it burst, each twice its size, so they are large and plain, their middles in
  * the stage's pixels, each wholly on the stage.
  */
-const flownTo = { x: 126, top: 2 } as const;
+const flownTo = { x: 128, top: high - 24 } as const;
 const burstAt = { x: flownTo.x, y: high } as const;
 /** How many puffs of sparks the rocket leaves behind it as it rises. */
 const trail = 5;
 /** The fireworks, our own, in three colours. */
 export type Firework = 'burstGold' | 'burstPink' | 'burstBlue';
-// About the rocket's burst over the tunnel's right half, so none goes on behind the jar that
-// stands in front at the left at the end.
+// About the rocket's burst over the tunnel's right end, clear of the hero watching, so none goes
+// on behind the jar that stands in front at the left at the end.
 const bursts: readonly { sheet: Firework; x: number; y: number }[] = [
-  { sheet: 'burstPink', x: 96, y: high },
-  { sheet: 'burstBlue', x: 124, y: high },
-  { sheet: 'burstGold', x: 108, y: high },
-  { sheet: 'burstPink', x: 126, y: high },
+  { sheet: 'burstPink', x: 122, y: high },
+  { sheet: 'burstBlue', x: 127, y: high - 4 },
+  { sheet: 'burstGold', x: 120, y: high + 2 },
+  { sheet: 'burstPink', x: 125, y: high - 2 },
 ];
 
 /** A firework twice its size, its middle at `x`, `y`, from `at`, over and over if `every` says. */

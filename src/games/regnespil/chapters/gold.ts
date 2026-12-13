@@ -1,6 +1,7 @@
 import { chute } from '../deep';
 import { goldEpilogue, goldPrologue, slidBack } from '../film';
 import tinderbox from '../drawn/tinderbox-dim.png';
+import croneFace from '../drawn/crone-face.png';
 import { music } from '../sounds';
 import type { Chapter } from './chapter';
 
@@ -29,7 +30,8 @@ export const goldChapter: Chapter = {
   found: { port: [chute(146, 262)], dyb: [chute(146, 90)] },
   closing: 'slab',
   // The tinderbox, the films' box, dimmed with its flame lit, as it waits in the chapter after:
-  // as large as the dogs are drawn, so the small lock at its corner leaves it whole.
+  // as large as the dogs are drawn, so the lock at its corner leaves it whole; the old woman's
+  // face at its top corner, as her dialog box in the films shows it, so it reads as hers.
   teaser: {
     picture: tinderbox,
     width: 16,
@@ -42,6 +44,7 @@ export const goldChapter: Chapter = {
       { x: 5, y: 7, width: 6, height: 3 },
     ],
     zoom: 5,
+    wantedBy: croneFace,
   },
   steps: {
     trappe: { kind: 'fight', foe: 'mouse', toughness: 1, x: 72, y: 388, next: ['søjler'] },

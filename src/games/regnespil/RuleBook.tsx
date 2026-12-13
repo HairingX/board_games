@@ -1,5 +1,4 @@
 import {
-  Fragment,
   useEffect,
   useEffectEvent,
   useId,
@@ -8,15 +7,15 @@ import {
   type KeyboardEvent,
   type ReactNode,
 } from 'react';
-import { formatNumber } from '../../i18n/format';
-import { useLocale, useMessages } from '../../i18n/I18n';
+import { useMessages } from '../../i18n/I18n';
 import { common } from '../../ui/text';
 import { useMoreBelow } from '../../ui/useMoreBelow';
-import { difficultyPictures, faces, weaponPictures } from './art';
-import { heroFaces } from './heroes';
-import { clearingSheets } from './clearing';
-import { monsters } from './monsters';
+import { difficultyPictures } from './art';
 import type { Difficulty } from './difficulty';
+import { ArtView } from './ArtView';
+import { chapters, type Chapter } from './chapters';
+import type { Foe } from './monsters';
+import { CrystalShows, TreasureShows } from './Shows';
 import { PixelIcon } from './PixelIcon';
 import {
   bookPicture,
@@ -27,13 +26,11 @@ import {
   type Art,
   type BackTo,
   type Card,
-  type Drawn,
   type Line,
   type Reach,
   type Section,
 } from './rules';
 import { text } from './text';
-import { tunnelSheets } from './tunnel';
 import './regnespil.css';
 
 /** A player as "Aa" knows them: their name, their hero's face, and whether their words are on. */
@@ -72,207 +69,6 @@ export interface Now {
   lines: readonly string[];
 }
 
-/** A picture the game draws itself, in the book. */
-function DrawnArt({ drawn }: { drawn: Drawn }) {
-  const locale = useLocale();
-  const coin = (
-    <span className="rs-purse-coin" style={{ backgroundImage: `url("${clearingSheets.coin}")` }} />
-  );
-  /** Three answers, as the panel shows them, each in its colour if it has one. */
-  const answers = (verdicts: readonly (string | undefined)[], picked?: number) => (
-    <span className="rs-art-answers">
-      {[11, 12, 13].map((value, index) => (
-        <span
-          key={value}
-          className="rs-art-answer"
-          data-verdict={verdicts[index]}
-          data-picked={index === picked}
-        >
-          {formatNumber(locale, value)}
-        </span>
-      ))}
-    </span>
-  );
-  /** A road's white dots on the map's grass, to the gold marker over what waits at its end. */
-  const road = (end?: ReactNode) => (
-    <>
-      <span className="rs-art-dots">
-        <span />
-        <span />
-        <span />
-      </span>
-      <span className="rs-art-end">
-        <span className="rs-art-arrow" />
-        {end}
-      </span>
-    </>
-  );
-  switch (drawn) {
-    case 'solve':
-      // The right one of three picked, and the monster losing a life for it.
-      return (
-        <span className="rs-art-row">
-          {answers([undefined, 'right', undefined], 1)}
-          <PixelIcon icon="to" />
-          <img src={faces.slime} alt="" className="rs-art-face" />
-          <span className="rs-art-lost">−{formatNumber(locale, 1)}</span>
-        </span>
-      );
-    case 'verdicts':
-      return answers(['right', 'close', 'far']);
-    case 'road':
-      // A piece of the map: the leader's pin, the road the heroes can take, the marker over the
-      // monster waiting at its end.
-      return (
-        <span className="rs-art-map">
-          <span className="rs-art-pin">
-            <img src={heroFaces.Knight} alt="" />
-          </span>
-          {road(<img src={faces.slime} alt="" className="rs-art-face" />)}
-        </span>
-      );
-    case 'marker':
-      return <span className="rs-art-map rs-art-map-tab">{road()}</span>;
-    case 'coins':
-      // What a monster beaten leaves, as a little table, large: a monster one coin, and a
-      // chapter's last boss a bag of them, never more coins than the words say.
-      return (
-        <span className="rs-art-table">
-          <span className="rs-art-row">
-            <img src={faces.slime} alt="" className="rs-art-face" />
-            <PixelIcon icon="to" />
-            <span className="rs-art-coins">{coin}</span>
-          </span>
-          <span className="rs-art-row">
-            <img src={monsters.giantSlime.face.calm} alt="" className="rs-art-face rs-art-boss" />
-            <PixelIcon icon="to" />
-            <img src={clearingSheets.bag} alt="" className="rs-art-bag" />
-          </span>
-        </span>
-      );
-    case 'turns':
-      // The players numbered in turn, as the setup numbers them: the first now, then the next.
-      return (
-        <span className="rs-art-row">
-          {[heroFaces.Knight, heroFaces.NinjaBlue2].map((face, index) => (
-            <Fragment key={face}>
-              {index > 0 && <PixelIcon icon="to" />}
-              <span className="rs-art-turn" data-now={index === 0}>
-                <span className="rs-art-tag">{formatNumber(locale, index + 1)}</span>
-                <img src={face} alt="" className="rs-art-face" />
-              </span>
-            </Fragment>
-          ))}
-        </span>
-      );
-    case 'pips':
-      return (
-        <span className="rs-art-pips">
-          <span className="rs-progress-pip" data-done="true" />
-          <span className="rs-progress-pip" data-done="true" />
-          <span className="rs-progress-pip" />
-          <img src={faces.slime} alt="" className="rs-progress-boss" />
-        </span>
-      );
-    case 'combo':
-      return (
-        <span className="rs-art-combo">
-          {[true, true, false].map((lit, index) => (
-            <img
-              key={index}
-              src={weaponPictures.kølle}
-              alt=""
-              className="rs-combo-pip"
-              data-lit={lit}
-            />
-          ))}
-        </span>
-      );
-    case 'savings':
-      // Coins piling up, one, then two, then three, as a purse fills fight by fight.
-      return (
-        <span className="rs-art-savings">
-          {[1, 2, 3].map((count) => (
-            <span key={count} className="rs-art-pile">
-              {Array.from({ length: count }, (_, index) => (
-                <span key={index}>{coin}</span>
-              ))}
-            </span>
-          ))}
-        </span>
-      );
-    case 'buy':
-      return (
-        <span className="rs-art-buy">
-          {coin}
-          {formatNumber(locale, 20)}
-        </span>
-      );
-    case 'fuse':
-      // The cord burning from its flame towards the rocket at its end, as in the tunnel.
-      return (
-        <span className="rs-art-row rs-art-fuse">
-          <span
-            className="rs-art-flame"
-            style={{ backgroundImage: `url("${tunnelSheets.flame}")` }}
-          />
-          <span className="rs-art-cord" />
-          <img src={tunnelSheets.rocket} alt="" className="rs-art-rocket" />
-        </span>
-      );
-    case 'easier':
-      return <span className="rs-art-easier">−{formatNumber(locale, 1)}</span>;
-    case 'emptyBelt':
-      return (
-        <span className="rs-art-belt">
-          <span />
-          <span />
-          <span />
-        </span>
-      );
-    case 'spark':
-      return (
-        <span
-          className="rs-spark-star"
-          style={{ backgroundImage: `url("${tunnelSheets.sparkle}")` }}
-        />
-      );
-  }
-}
-
-/** A picture on a card or a tab, at its whole scale. */
-export function ArtView({ art }: { art: Art }) {
-  const scale = art.scale ?? 1;
-  if ('image' in art) {
-    return (
-      <img
-        src={art.image}
-        alt=""
-        className="rs-art"
-        data-plate={art.plate}
-        style={{ zoom: scale }}
-      />
-    );
-  }
-  if ('sheet' in art) {
-    const { sheet, size, cut } = art;
-    return (
-      <span
-        className="rs-art rs-art-cut"
-        style={{
-          width: cut.width * scale,
-          height: cut.height * scale,
-          backgroundImage: `url("${sheet}")`,
-          backgroundPosition: `${String(-cut.x * scale)}px ${String(-cut.y * scale)}px`,
-          backgroundSize: `${String(size.width * scale)}px ${String(size.height * scale)}px`,
-        }}
-      />
-    );
-  }
-  if ('sign' in art) return <PixelIcon icon={art.sign} />;
-  return <DrawnArt drawn={art.drawn} />;
-}
-
 /** A line of a card: plain, or led by an answer's colour, or by a difficulty's face. */
 function LineView({ line, led }: { line: Line; led?: Difficulty | undefined }) {
   const words =
@@ -309,7 +105,14 @@ function useCardWords(card: Card): { title: string; lines: readonly Line[] } {
   return t.rules.cards[card.rule];
 }
 
-function CardView({ card }: { card: Card }) {
+/**
+ * The monster whose ward the purple crystal's card shows: the boss of the chapter reached (a
+ * monster's dome of goo if it raises none).
+ */
+const bossAt = (reach: Reach): Foe =>
+  (chapters[Math.min(reach.chapter, chapters.length) - 1] as Chapter).boss;
+
+function CardView({ card, reach }: { card: Card; reach: Reach }) {
   const { title, lines } = useCardWords(card);
   return (
     <li className="rs-card">
@@ -319,6 +122,21 @@ function CardView({ card }: { card: Card }) {
             <ArtView art={art} />
           </span>
         ))}
+        {/* What a treasure or a crystal does, as the chest's and the rock's rows show it. */}
+        {('treasure' in card || 'crystal' in card) && (
+          <span className="rs-card-shows rs-choice-shows">
+            {'treasure' in card ? (
+              <TreasureShows treasure={card.treasure} weapon="kølle" hero="Knight" />
+            ) : (
+              <CrystalShows
+                crystal={card.crystal}
+                weapon="kølle"
+                hero="Knight"
+                boss={bossAt(reach)}
+              />
+            )}
+          </span>
+        )}
       </span>
       <div className="rs-card-words">
         <h3>{title}</h3>
@@ -604,7 +422,7 @@ export function RuleBook({
               </li>
             )}
             {shown.map((card, index) => (
-              <CardView key={`${open}-${String(index)}`} card={card} />
+              <CardView key={`${open}-${String(index)}`} card={card} reach={book.reach} />
             ))}
           </ul>
           {more && <p className="rs-book-more">{r.more}</p>}
