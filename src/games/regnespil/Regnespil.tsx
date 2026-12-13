@@ -48,6 +48,7 @@ import { chapters, type Chapter } from './chapters';
 import { lands } from './lands';
 import { JourneyEnd } from './JourneyEnd';
 import { JourneyMap } from './JourneyMap';
+import { mapSheets } from './map';
 import { Listening } from './Listening';
 import { friendOf } from './companions';
 import type { Foe } from './monsters';
@@ -100,6 +101,9 @@ export const petsPlace = 'kaeledyr';
  * button, never offered by the game, and left by the back gesture for the setup.
  */
 export const sparksPlace = 'gnister';
+
+/** The map's pictures, fetched while a film that gives way to it plays, so it opens drawn. */
+const mapPictures: readonly string[] = Object.values(mapSheets);
 
 /** A new journey's seed, from which its fights and chests are drawn. */
 const newSeed = () => Math.floor(Math.random() * seeds);
@@ -428,6 +432,7 @@ export default function Regnespil({ players, saveKey, place, go }: GameProps) {
             shots={restFilm(lands[land].camp)}
             land={land}
             heroes={heroes}
+            then={mapPictures}
             {...resumedFilm(restFilm(lands[land].camp))}
             onDone={() => {
               saveJourney(rested(current));
@@ -447,6 +452,7 @@ export default function Regnespil({ players, saveKey, place, go }: GameProps) {
             shots={chapter.films.back}
             land={land}
             heroes={heroes}
+            then={mapPictures}
             {...resumedFilm(chapter.films.back)}
             onDone={() => {
               saveJourney(sentBack(current));

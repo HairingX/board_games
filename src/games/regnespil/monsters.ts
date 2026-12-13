@@ -488,8 +488,11 @@ export const goldBat: Monster = {
   teases: ['taunt'],
 };
 
-/** The pack's yellow dog: two frames side by side, facing right, its nose at the front. */
-export const goldFrames: Big = { width: 21, height: 17, frames: 2, faces: 'right', front: 1 };
+/**
+ * The gold dog's frames: the copper dog's sheet recoloured gold (`drawn/dog-gold.png`), as the
+ * silver dog's is recoloured silver, so the three dogs are one breed with floppy ears.
+ */
+export const goldFrames: Big = dogFrames;
 
 /**
  * How many times its size the gold dog is drawn: the biggest dog, as the tale has it, and still
