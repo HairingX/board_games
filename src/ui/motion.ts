@@ -98,7 +98,7 @@ export const motionTokens = {
      * its side and as far down as one knocked over.
      */
     lie: { drop: 3 },
-    /** Walking home from where the act's `reach` took the figure. */
+    /** Walking home from where the act's `reach` took the figure, over the act's own `lasts` or this long. */
     return: { seconds: 0.4 },
     /**
      * Walking slowly the act's `reach` toward another figure, over the act's own `lasts`, as a
@@ -153,10 +153,10 @@ export const motionTokens = {
     emerge: { up: 0.5, walk: 0.8 },
     /**
      * Walking down steps into the dark: towards where the act says (`to`), over the act's own
-     * `lasts` or this long, going down from the feet up, a pixel at a time, and fading to
-     * `faded` as it goes into the dark, until it is gone for good.
+     * `lasts` or this long, the last `down` of the way going down them from the feet up, a pixel
+     * at a time, and fading to `faded` as it goes into the dark, until it is gone for good.
      */
-    descend: { seconds: 1.4, faded: 0.4 },
+    descend: { seconds: 2, down: 0.55, faded: 0.4 },
   },
   /** How long a sign over a figure's head shows, in seconds. */
   sign: { seconds: 1.6 },

@@ -394,7 +394,7 @@ function pose(figure: Figure, seconds: number, still: boolean): Draw | undefined
     }
   };
   if (kind === 'return') {
-    const left = Math.max(0, 1 - into / act.return.seconds);
+    const left = Math.max(0, 1 - into / (current?.lasts ?? act.return.seconds));
     x += toward * Math.round((current?.reach ?? 0) * left);
     walking(left > 0);
   }
@@ -547,11 +547,13 @@ function pose(figure: Figure, seconds: number, still: boolean): Draw | undefined
     walking(left > 0);
   }
   if (kind === 'descend') {
-    // Down the steps, a pixel at a time from the feet up, into the dark, and gone.
-    const lasts = current?.lasts ?? act.descend.seconds;
-    const share = Math.min(1, into / lasts);
+    // Walking to the steps and on down them, into the dark, a pixel at a time from the feet up
+    // over the last of the way, fading as it goes, and gone.
+    const { seconds: whole, down, faded } = act.descend;
+    const share = Math.min(1, into / (current?.lasts ?? whole));
+    const sunk = Math.max(0, (share - (1 - down)) / down);
     const to = current?.to ?? { x: 0, y: 0 };
-    const shown = Math.round(tall * (1 - share));
+    const shown = Math.round(tall * (1 - sunk));
     if (shown <= 0) return undefined;
     walking(true);
     return {
@@ -559,7 +561,7 @@ function pose(figure: Figure, seconds: number, still: boolean): Draw | undefined
       cut: { ...cutOf(row), height: shown },
       x: x + Math.round(to.x * share),
       y: y + Math.round(to.y * share) + tall - shown,
-      opacity: 1 - (1 - act.descend.faded) * share,
+      opacity: 1 - (1 - faded) * sunk,
     };
   }
   if (kind === 'spin' && into < act.spin.seconds) {

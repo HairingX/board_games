@@ -6,7 +6,6 @@ import {
   stageSize,
   viewAt,
   viewCorner,
-  type Draw,
   type Figure,
   type Scene,
 } from '../../lib/scene/scene';
@@ -465,14 +464,21 @@ describe('the films', () => {
     expect(
       caveEpilogue.flatMap((shot) => shot.bubbles.map((bubble) => bubble.pictures.length)),
     ).toEqual([2]);
-    // The hero throws the stick, freed from the wheel in the fight, for the silver dog to fetch.
+    // The hero throws the stick, freed from the wheel in the fight, for the silver dog to fetch:
+    // our own short forked twig with a leaf, never a spear.
     const fetch = (caveEpilogue[0] as Shot).scene(100, ['Knight']);
-    expect(fetch.effects?.some((effect) => effect.sheet === 'stick' && effect.arc)).toBe(true);
+    expect(fetch.effects?.some((effect) => effect.sheet === 'twig' && effect.arc)).toBe(true);
+    // The dog is seen running out to it, and trotting home again.
+    const dogAt = (at: number) =>
+      drawScene(fetch, at).find((draw) => draw.sheet === 'silverDog')?.x ?? 0;
+    expect(dogAt(103.5)).toBeLessThan(dogAt(100.1) - 20);
+    expect(dogAt(104.3)).toBeGreaterThan(dogAt(103.5) + 8);
+    expect(dogAt(104.3)).toBeLessThan(dogAt(100.1));
     // It tumbles end over end as it flies, so it reads as a stick tossed and not a spear thrown.
     const turns = new Set(
       through(caveEpilogue[0] as Shot).flatMap((at) =>
         drawScene(fetch, at)
-          .filter((draw) => draw.sheet === 'stick')
+          .filter((draw) => draw.sheet === 'twig')
           .map((draw) => draw.turn ?? 0),
       ),
     );
@@ -500,7 +506,8 @@ describe('the films', () => {
     expect(
       goldEpilogue.flatMap((shot) => shot.bubbles.map((bubble) => bubble.pictures.length)),
     ).toEqual([3]);
-    expect(calm.effects?.some((effect) => effect.sheet === 'tinderbox')).toBe(true);
+    // The tinderbox waits for the next shot, so it is never seen cut at the top of this one.
+    expect(calm.effects?.some((effect) => effect.sheet === 'tinderbox')).toBe(false);
     // Its heart is its own, just over its head, never off beside it over a lantern.
     const gold = calm.figures.find((figure) => figure.sheet === dogs.gold.sheet);
     const heart = gold?.signs?.find((shown) => shown.sheet === 'heart') ?? gold?.sign;
@@ -741,37 +748,68 @@ describe('the films', () => {
       }
   });
 
+  it('show the heroes going down: into the pit at the tree’s roots, through the roof, down the stairs', () => {
+    const party = ['Knight', 'Samurai', 'Monkey', 'Spirit'] as const;
+    // At the hollow tree they drop down into the pit in front of it, never up into its crown.
+    const dive = (epilogue[1] as Shot).scene(100, party);
+    expect(dive.effects?.some((effect) => effect.sheet === 'treePit')).toBe(true);
+    for (const one of dive.figures) {
+      const jump = one.acts?.find((act) => act.kind === 'dive');
+      expect(one.y + (jump?.to?.y ?? 0)).toBeGreaterThan(holeAt.y + 8);
+    }
+    // In the cave the hole in the roof, the sky in it, behind them as they fall through it, and
+    // where they land are in sight together from the first moment.
+    const land = (cavePrologue[0] as Shot).scene(100, party);
+    const roof = land.effects?.find((effect) => effect.sheet === 'roofHole');
+    expect(roof?.glow).toBeUndefined();
+    expect(roof?.foot).toBe(0);
+    for (const one of land.figures) expect(inFrame(land, one, 100 + 3)).toBe(true);
+    const first = land.camera?.start;
+    expect(land.camera?.moves?.[0]?.at).toBeGreaterThan(100 + 2);
+    expect(first?.zoom).toBeLessThan(land.camera?.moves?.[0]?.to.zoom ?? 0);
+    // In the silver hall they walk down the stairs into the dark, and in the old halls come out
+    // of the dark at their foot, head first.
+    const kinds = (scene: Scene) =>
+      scene.figures.flatMap((one) => (one.acts ?? []).map((act) => act.kind));
+    expect(kinds((goldPrologue[0] as Shot).scene(100, party))).toContain('descend');
+    expect(kinds((goldPrologue[0] as Shot).scene(100, party))).not.toContain('dive');
+    expect(kinds((goldPrologue[1] as Shot).scene(100, party))).toContain('emerge');
+  });
+
   it('tell a fork by what its step is on the map', () => {
     expect(forkOf('pedlar')).toBe('pedlar');
     expect(forkOf('fight')).toBe('flag');
   });
 
   it('draw the stairs down as steps going into the dark, something far down them', () => {
-    // Steps each darker than the last, ours, never the pack's stairs seen from above, which read
-    // as a block or a statue with eyes; the glow and the eyes deep at their foot.
+    // Steps going away from us, each narrower and darker than the last, ours, never the pack's
+    // stairs seen from above, which read as a block or a statue with eyes; the glow and the eyes
+    // deep at their far end.
     const gold = (caveEpilogue[1] as Shot).scene(100, ['Knight']);
     const steps = gold.effects?.find((effect) => effect.sheet === 'stairsDown');
     expect(steps).toBeTruthy();
     const eyes = gold.effects?.find((effect) => effect.sheet === 'eyes');
-    expect((eyes?.y ?? 0) - (steps?.y ?? 0)).toBeGreaterThanOrEqual((steps?.height ?? 0) * 0.75);
+    expect((eyes?.y ?? 0) - (steps?.y ?? 0)).toBeLessThanOrEqual((steps?.height ?? 0) * 0.25);
     for (const shot of [...caveEpilogue, ...goldPrologue]) {
       const effects = shot.scene(100, ['Knight']).effects ?? [];
       expect(effects.some((effect) => effect.sheet === 'element')).toBe(false);
     }
   });
 
-  it('let the gold dog show its heart beside its head, never over the doorway behind it', () => {
-    const calm = (goldEpilogue[0] as Shot).scene(100, ['Knight']);
-    const drawn = drawScene(calm, 101.6);
-    const heart = drawn.find((draw) => draw.sheet === 'heart');
-    const box = drawn.find((draw) => draw.sheet === 'tinderbox');
-    expect(heart && box).toBeTruthy();
-    const apart = (a?: Draw, b?: Draw) =>
-      (a?.x ?? 0) + (a?.cut.width ?? 0) <= (b?.x ?? 0) ||
-      (b?.x ?? 0) + (b?.cut.width ?? 0) <= (a?.x ?? 0) ||
-      (a?.y ?? 0) + (a?.cut.height ?? 0) <= (b?.y ?? 0) ||
-      (b?.y ?? 0) + (b?.cut.height ?? 0) <= (a?.y ?? 0);
-    expect(apart(heart, box)).toBe(true);
+  it('show the tinderbox whole in the far doorway, small, its flame on top', () => {
+    const shot = goldEpilogue[1] as Shot;
+    const scene = shot.scene(100, ['Knight']);
+    const box = drawScene(scene, 100 + shot.seconds - 0.1).find(
+      (draw) => draw.sheet === 'tinderbox',
+    );
+    expect(box?.grow).toBeUndefined();
+    expect(box?.y).toBeGreaterThanOrEqual(0);
+    const view = viewAt(scene, 100 + shot.seconds - 0.1);
+    const corner = viewCorner(scene, view);
+    expect(box?.y).toBeGreaterThanOrEqual(corner.y);
+    expect((box?.x ?? 0) + (box?.cut.width ?? 0)).toBeLessThanOrEqual(
+      corner.x + stageSize(scene).width / view.zoom,
+    );
     // The golden glow in the old halls' doorway shines plainly, as the gold dog's chapter is
     // about light.
     const glow = (goldPrologue[2] as Shot).scene(100, ['Knight']);
