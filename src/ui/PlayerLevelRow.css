@@ -1,5 +1,8 @@
 /* Before a game played at levels: the players in one group, numbered, a compact row each. */
 .seat-order.level-rows {
+  /* The order's arrow's column: its touch target reaches into the gap and the row's edge. */
+  --level-row-move: calc(var(--touch) - var(--space-3));
+
   gap: 0;
   padding: 0 var(--space-1);
   background: var(--surface);
@@ -8,7 +11,7 @@
 }
 
 .level-rows .seat-order-seat {
-  grid-template-columns: 14px minmax(0, 1fr);
+  grid-template-columns: 14px minmax(0, 1fr) var(--level-row-move);
   row-gap: 0;
   column-gap: 10px;
   padding: 0 4px 0 6px;
@@ -33,11 +36,14 @@
   font-variant-numeric: lining-nums;
 }
 
-/* The row itself, the whole of it a button: face, name, level, progress and a chevron. */
+/*
+ * The row itself, the whole of it a button: face, name with a chevron after it, level and
+ * progress, so the order's arrow beside it leaves the words their room.
+ */
 .level-row-head {
   display: grid;
-  grid-column: 2 / -1;
-  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-column: 2;
+  grid-template-columns: auto minmax(0, 1fr);
   gap: 12px;
   align-items: center;
   min-height: 64px;
@@ -62,6 +68,9 @@
 }
 
 .level-row-text b {
+  display: flex;
+  gap: var(--space-1);
+  align-items: center;
   font-size: 16px;
   font-weight: 650;
 }
@@ -96,24 +105,65 @@
 
 .level-row-chevron {
   display: grid;
+  flex: none;
   place-items: center;
-  width: 28px;
-  height: 28px;
+  width: 20px;
+  height: 20px;
   color: var(--tile-ink);
   rotate: 90deg;
   transition: rotate var(--duration-press) ease;
 }
 
-.level-row-chevron .icon {
-  width: 20px;
-  height: 20px;
+.level-row-text .level-row-chevron .icon {
+  width: 16px;
+  height: 16px;
 }
 
 .seat-order-seat[data-open='true'] .level-row-chevron {
   rotate: -90deg;
 }
 
-/* Opened: the level's stepper, the order's arrows and the reset. */
+/*
+ * The turn order's arrow, in sight on every row but the first: a ring round an arrow, the whole
+ * touch target moving the player one place earlier, reaching a little into the gap before it
+ * and the row's edge after it, so the words keep their room.
+ */
+.level-row-earlier {
+  position: relative;
+  display: grid;
+  grid-row: 1;
+  grid-column: 3;
+  place-items: center;
+  align-self: center;
+  width: var(--touch);
+  height: var(--touch);
+  margin-inline: calc(-1 * var(--space-1)) calc(-1 * var(--space-2));
+  padding: 0;
+  color: var(--tile-ink);
+  background: none;
+  border: 0;
+  cursor: pointer;
+  transition: transform var(--duration-press) var(--ease-spring);
+}
+
+.level-row-earlier::before {
+  position: absolute;
+  inset: var(--space-1);
+  content: '';
+  border: 1px solid var(--surface-border);
+  border-radius: 50%;
+}
+
+.level-row-earlier:active {
+  transform: scale(var(--press-scale));
+}
+
+.level-row-earlier .icon {
+  width: 20px;
+  height: 20px;
+}
+
+/* Opened: the level's stepper and the reset. */
 .level-row-open {
   display: grid;
   grid-column: 1 / -1;
@@ -162,18 +212,7 @@
 
 .level-row-tools {
   display: flex;
-  gap: var(--space-2);
-  align-items: center;
-  justify-content: space-between;
-}
-
-.level-row-move {
-  display: flex;
-  gap: var(--space-1);
-  align-items: center;
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--text-muted);
+  justify-content: flex-end;
 }
 
 /* The reset, once anything is ticked: a plain word with the turning arrow, a full touch target. */

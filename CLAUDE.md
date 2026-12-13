@@ -405,8 +405,9 @@ game builds on them, and everything must stay smooth on a phone.
   dependency): each word there, with no second spelling.
 - Setup (`DiktatSetup.tsx`): who spells, numbered, each one compact row that says it all at once
   (level, grade, how far through it), so every player fits the first screen, as the quiz's
-  usability review found; tapped, a row opens its level with grade and examples, the order's
-  arrows and the reset, one row at a time (the shared `src/ui/PlayerLevelRow.tsx`, which the
+  usability review found, each with an arrow up in sight that moves it a place earlier in the
+  turn (`MoveEarlier`, none on the first); tapped, a row opens its level with grade and
+  examples and the reset, one row at a time (the shared `src/ui/PlayerLevelRow.tsx`, which the
   quiz uses too); and "Antal ord", words each, 3–10, 5 by default, said as "På
   skift, ét ord ad gangen · 10 ord i alt", as the owner found "Runden" unclear (the card's back
   says "Ord 2 af 5"). Everyone chosen spells, and who reads aloud is never asked, as the owner
@@ -528,7 +529,7 @@ game builds on them, and everything must stay smooth on a phone.
   different, a fact with a dash and never a colon, and the right answer not the longest choice
   in more than 40 % of a level's choice questions, counted once a level has twenty.
 - Setup (`Setup.tsx`): who answers, numbered, the shared compact rows that open
-  (`PlayerLevelRow`); questions each, 3–20, 10 by default; "Konkurrence" for two or more, off by
+  (`PlayerLevelRow`), each with its arrow up in sight to move it earlier in the turn; questions each, 3–20, 10 by default; "Konkurrence" for two or more, off by
   default; and the topics folded to one line ("Alle emner", "8 af 10 emner") that opens to
   chips (`Topics.tsx`), all on by default, "Vælg alle" while any is off, the last one on
   staying on with a shake and "Mindst ét emne".
@@ -676,9 +677,11 @@ game builds on them, and everything must stay smooth on a phone.
   one compact row there (`PlayerRow`), as the quiz's and Diktat's (`PlayerLevelRow.css`),
   numbered in the turn order, saying it all at once: their hero with the weapon in hand and the
   pet along, their name and purse, their level and difficulty, an hourglass at Svær (F10 in
-  `docs/regnespil-whole.md`); tapped, one at a time, it opens to the heroes, the weapons owned
-  and the pets owned to scroll, each ending at the shop, then the level and the difficulty, so
-  four players fit the first screen.
+  `docs/regnespil-whole.md`), and an arrow up in sight that moves them earlier in the turn
+  (`MoveEarlier`), the order kept for the group under `regnespil/orden/<group>` (`order.ts`),
+  begun in the order just chosen unless a journey is under way; tapped, one at a time, it
+  opens to the heroes, the weapons owned and the pets owned to scroll, each ending at the
+  shop, then the level and the difficulty, so four players fit the first screen.
 - Difficulty is chosen apart from the level and apart from the weapon (`difficulty.ts`): Let,
   Mellem and Svær, each a monster's portrait (a sweet slime, a cross bear, a fierce flame, as
   the owner suggested) with one to three stars and its word. It sets what a wrong answer costs
@@ -2002,7 +2005,19 @@ game builds on them, and everything must stay smooth on a phone.
   they left off. Once players are chosen, it says whether they have a game going, which goes on
   where it left off, or a new one begins, and the button says which ("Fortsæt spillet" or
   "Start et nyt spil"; `going` in `src/lib/games.tsx`), as the owner found it unclear whether
-  a new group went on with the game or began another. That button, as every setup's start,
+  a new group went on with the game or began another.
+  The order the players are tapped in is the turn order, as the owner decided (December 2026:
+  "når man vælger flere spillere, så er det vigtigt, at vi kan vælge ved rækkefølge"): for a
+  game of more than one, "I skiftes i den rækkefølge, I vælger" stands under the question, each
+  chosen tile wears its place in the turn as a number on its badge (to screen readers "nummer 2
+  i turen"), taking one out moves those after it up, and those chosen already begin in the
+  order given. The game's address names them in that order, and the game is told they were
+  just chosen (`justChosen` on `GameProps`, until they leave it; not when "Skift" leaves the
+  same players as they were), so a game not going begins seated in that order (`seatedAnew` in
+  each game's `game.ts`, read with `useSeatedGame` in `src/lib/useSeated.ts`), while a game
+  going keeps its own order, so "Fortsæt spillet" never reshuffles it. Every setup with a turn
+  order (Diktat, the quiz, Regnespil, Meyer, Yatzy) lets it be changed in sight, without
+  opening a row. That button, as every setup's start,
   stays at the foot of the screen while the list above it scrolls (`play-start`), so a large
   family never has to look for it. While more lies below, what scrolls under every such start
   fades into it over `--more-fade`, so a row or a colour cut at its edge reads as going on,

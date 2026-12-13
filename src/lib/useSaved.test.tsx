@@ -89,6 +89,28 @@ describe('useSaved', () => {
     });
     expect(screen.getByRole('button', { name: '9' })).toBeInTheDocument();
   });
+
+  it('saves what is revived at once when asked to keep it, as a game begun anew', async () => {
+    const saves = { ...fakeSaves(4), write: vi.fn(() => Promise.resolve()) };
+    function Kept() {
+      const [value] = useSaved('tæller', revive, saves, true);
+      return <p>{value ?? 'Henter'}</p>;
+    }
+    render(<Kept />);
+    expect(await screen.findByText('4')).toBeInTheDocument();
+    expect(saves.write).toHaveBeenCalledWith('tæller', 4);
+  });
+
+  it('survives a failed write of what it keeps', async () => {
+    const saves = fakeSaves(2);
+    function Kept() {
+      const [value] = useSaved('tæller', revive, saves, true);
+      return <p>{value ?? 'Henter'}</p>;
+    }
+    render(<Kept />);
+    expect(await screen.findByText('2')).toBeInTheDocument();
+    expect(saves.write).toHaveBeenCalledWith('tæller', 2);
+  });
 });
 
 describe('useSavedEach', () => {
@@ -143,6 +165,21 @@ describe('useSavedEach', () => {
     rerender(<Scores keys={['c']} saves={saves} />);
     expect(screen.getByText('Henter')).toBeInTheDocument();
     expect(await screen.findByRole('button', { name: '3' })).toBeInTheDocument();
+  });
+
+  it('gives the same keys in another order in that order, never reading them again', async () => {
+    const saves = savesOf({ a: 1, b: 2 });
+    const { rerender } = render(<Scores keys={['a', 'b']} saves={saves} />);
+    await screen.findByRole('button', { name: '1 2' });
+    rerender(<Scores keys={['b', 'a']} saves={saves} />);
+    const button = screen.getByRole('button', { name: '2 1' });
+    expect(saves.read).toHaveBeenCalledTimes(2);
+    // A change to the first is a change to the key now first.
+    act(() => {
+      button.click();
+    });
+    expect(screen.getByRole('button', { name: '3 1' })).toBeInTheDocument();
+    expect(saves.write).toHaveBeenCalledWith('b', 3);
   });
 
   it('keeps a change made before the keys were read, and survives a failed write', async () => {

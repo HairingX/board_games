@@ -8,6 +8,7 @@ import { seeded } from '../../lib/random';
 import { GameHeader } from '../../ui/GameHeader';
 import { GameName } from '../../ui/GameName';
 import { Icon } from '../../ui/Icon';
+import { MoveEarlier } from '../../ui/PlayerLevelRow';
 import { about } from './about';
 import { weaponPictures } from './art';
 import { clearingSheets } from './clearing';
@@ -95,7 +96,8 @@ export function RegnespilLevelStep({
 /**
  * One player's row on the setup, as the quiz's and Diktat's (`PlayerLevelRow`): their number in
  * the turn order and, all at once, their hero with the weapon in hand and the pet along, their
- * name and purse, their level and difficulty, with an hourglass at Svær, where time counts.
+ * name and purse, their level and difficulty, with an hourglass at Svær, where time counts, and
+ * beside it the order's arrow, which moves them one place earlier (`MoveEarlier`).
  * Tapped, it opens to the owner's rows to scroll, the heroes, the weapons owned and the pets
  * owned, each weapon's and pet's row ending at the shop, and the level and the difficulty.
  */
@@ -107,6 +109,7 @@ function PlayerRow({
   onOpen,
   onChange,
   onShop,
+  onEarlier,
 }: {
   player: Profile;
   index: number;
@@ -115,6 +118,8 @@ function PlayerRow({
   onOpen: () => void;
   onChange: (settings: PlayerSettings) => void;
   onShop: (shelf: Shelf) => void;
+  /** Moves the player one place earlier in the turn order, from the arrow on their row. */
+  onEarlier: () => void;
 }) {
   const t = useMessages(text);
   const locale = useLocale();
@@ -150,6 +155,9 @@ function PlayerRow({
               />
               {formatNumber(locale, own.coins)}
             </span>
+            <span className="level-row-chevron">
+              <Icon name="chevron" />
+            </span>
           </b>
           <span>
             {level} · {t.difficulties[own.difficulty]}
@@ -160,10 +168,8 @@ function PlayerRow({
           <img src={weaponPictures[own.weapon]} alt="" className="rs-row-weapon" />
           {own.pet !== undefined && <img src={petFaces[own.pet]} alt="" className="rs-row-pet" />}
         </span>
-        <span className="level-row-chevron" aria-hidden="true">
-          <Icon name="chevron" />
-        </span>
       </button>
+      <MoveEarlier name={player.name} first={index === 0} onMove={onEarlier} />
       {opened && (
         <div className="level-row-open rs-row-open">
           <HeroPicker
@@ -237,6 +243,8 @@ interface Props {
   /** Each player's level, difficulty, weapon and hero, in the players' order. */
   settings: readonly PlayerSettings[];
   onChange: (index: number, settings: PlayerSettings) => void;
+  /** A player moved one place in the turn order, from the arrow on their row. */
+  onMove: (id: string, by: -1 | 1) => void;
   /** Whether an adventure is under way, to go on with. */
   adventure: boolean;
   /** The chapter the adventure goes on with, or begins. */
@@ -272,6 +280,7 @@ export function Setup({
   players,
   settings,
   onChange,
+  onMove,
   adventure,
   chapter,
   onAdventure,
@@ -314,6 +323,9 @@ export function Setup({
             }}
             onShop={(shelf) => {
               onShop(player, shelf);
+            }}
+            onEarlier={() => {
+              onMove(player.id, -1);
             }}
           />
         ))}

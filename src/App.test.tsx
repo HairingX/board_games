@@ -173,6 +173,35 @@ describe('App', () => {
     await saves.remove('testspil-i-gang/far+mille');
   });
 
+  it('gives a game its players in the order they were chosen, just chosen until they leave', async () => {
+    await startAs('Far', [{ ...fakeGame, players: { min: 1, max: 3, progress: 'sammen' } }]);
+    goTo('#/spil/testspil');
+    click(/^Mille/);
+    click(/^Mor/);
+    click('Start');
+    expect(await screen.findByText(/Spillere: Far, Mille, Mor/)).toBeInTheDocument();
+    expect(window.location.hash).toBe('#/spil/testspil/far+mille+mor');
+    // Just chosen, so a game not going begins in this order; still so further in.
+    expect(screen.getByText('Lige valgt')).toBeInTheDocument();
+    click('Videre');
+    expect(await screen.findByText(/· videre$/)).toBeInTheDocument();
+    expect(screen.getByText('Lige valgt')).toBeInTheDocument();
+    // Once they have left, coming back to it is no longer a choice just made.
+    goTo('#/');
+    await screen.findByRole('button', { name: 'Far, skift spiller' });
+    goTo('#/spil/testspil/far+mille+mor');
+    expect(await screen.findByText(/Spillere: Far, Mille, Mor/)).toBeInTheDocument();
+    expect(screen.queryByText('Lige valgt')).not.toBeInTheDocument();
+    // Asked to change, and started as they were given, they chose no new order.
+    click(/^Skift spillere/);
+    expect(
+      await screen.findByRole('button', { name: 'Mille, nummer 2 i turen' }),
+    ).toBeInTheDocument();
+    click('Start');
+    expect(await screen.findByText(/Spillere: Far, Mille, Mor/)).toBeInTheDocument();
+    expect(screen.queryByText('Lige valgt')).not.toBeInTheDocument();
+  });
+
   it('lets guests play by name, and keeps them only for the game', async () => {
     const withGuests: GameInfo = {
       ...fakeGame,

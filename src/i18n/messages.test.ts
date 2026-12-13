@@ -75,10 +75,8 @@ describe('the messages that are made from values', () => {
       'niveau 4',
       'Jonas’ niveau',
     ]);
-    expect([t.moveUp('Ida'), t.moveDown('Ida')]).toEqual([
-      'Flyt Ida en plads frem',
-      'Flyt Ida en plads tilbage',
-    ]);
+    expect(t.moveUp('Ida')).toBe('Flyt Ida en plads frem');
+    expect(t.inTurn(2)).toBe('nummer 2 i turen');
   });
 
   it('fill in the values in English', () => {
@@ -94,10 +92,8 @@ describe('the messages that are made from values', () => {
       'level 4',
       'Ida’s level',
     ]);
-    expect([t.moveUp('Ida'), t.moveDown('Ida')]).toEqual([
-      'Move Ida one place earlier',
-      'Move Ida one place later',
-    ]);
+    expect(t.moveUp('Ida')).toBe('Move Ida one place earlier');
+    expect(t.inTurn(2)).toBe('number 2 in turn');
     expect(t.forgotSum(17, 23)).toBe('What is 17 × 23?');
     expect(t.remove('Mille')).toBe('Remove Mille');
     expect(t.editProfile('Mille')).toBe('Edit Mille');
