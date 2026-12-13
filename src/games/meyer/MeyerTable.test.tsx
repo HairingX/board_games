@@ -247,7 +247,11 @@ describe('MeyerTable', () => {
     // Each answer says who loses.
     expect(screen.getByRole('button', { name: 'Ja: Mor mister et liv' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Nej: Far mister et liv' })).toBeInTheDocument();
-    // A Meyer said costs two.
+    // A Meyer said costs two; folded on a low table, its square shows a Meyer's dice, two and one.
+    const said = screen.getByRole('button', { name: 'Der blev sagt Meyer' });
+    const mark = said.querySelector('.meyer-said-mark');
+    expect(mark).toHaveAttribute('aria-hidden', 'true');
+    expect(mark?.querySelectorAll('.die-face')).toHaveLength(2);
     click('Der blev sagt Meyer');
     expect(screen.getByRole('button', { name: 'Ja: Mor mister to liv' })).toBeInTheDocument();
     click('Der blev sagt Meyer');

@@ -87,12 +87,16 @@
   stroke: var(--game-accent-ink);
 }
 
+/*
+ * The category in small caps, never under 10 px, as the card is sized by the screen's height and
+ * is small in a browser's bars; there its spacing closes up, so "Taknemmelighed" keeps its line.
+ */
 .pk-front-category {
   margin: 0;
   font-family: var(--font-small-caps);
   font-weight: 600;
-  font-size: 5cqw;
-  letter-spacing: 0.2em;
+  font-size: max(10px, 5cqw);
+  letter-spacing: min(0.2em, 1cqw);
   color: var(--game-accent-ink);
 }
 

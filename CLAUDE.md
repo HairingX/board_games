@@ -268,7 +268,9 @@ game builds on them, and everything must stay smooth on a phone.
   over a sliding window of three: with five or six players, or more than six lives, the lives
   are "♥ 5" under each name, as Yatzy shows points, the faces smaller; only seven or more,
   whose names one line cannot hold, go compact: two rows of faces, lives a number in a heart
-  at the face's top corner (a "–" for those out) (`stripMode`). The winner's face wears a crown in place of the cup.
+  at the face's top corner (a "–" for those out) (`stripMode`), each name at the least size
+  (`--text-least`, 12 px) and one too long for its seat on two balanced lines, never cut
+  ("Sofie / Marie"). The winner's face wears a crown in place of the cup.
 - Before the game (`MeyerSetup.tsx`): the seats moved with arrows, the first marked
   "Begynder" with the cup; "Appen tæller liv" and how many each (six, as a die has, one to
   nine); and the house rules, folded to one line naming those on, as switches with icons, defaulting as the owner chose and Danish
@@ -295,8 +297,9 @@ game builds on them, and everything must stay smooth on a phone.
   once, without looking first, stays on the cup passed on, as the owner chose to keep it. While looking, the holder can cover the dice again ("Skjul") before laying
   the phone down; opened again, a shaken cup stands closed with "Kig" on the table.
 - Lifted: the dice large on the baize, named, "Rystet af …", and, where a Meyer costs two, a
-  quiet "Der blev sagt Meyer" check on the table (folded into a square in its corner on a low
-  table, so the dice keep their size; "Fortryd" keeps it as it was). The line asks "Havde Patrick det?"; the two
+  quiet "Der blev sagt Meyer" check on the table (folded into a square in its corner only on a
+  table under 270 px high, too low for the dice beside it, so the dice keep their size, the
+  square showing a Meyer's two dice, two and one, over its box; "Fortryd" keeps it as it was). The line asks "Havde Patrick det?"; the two
   answers lead with who loses, as the owner asked that no one marks the winner by mistake: "✓
   Ja" / "✕ Nej" in ink, only the marks coloured, the loser's face with one or two broken hearts,
   and "Bo mister et liv" (`judged`, `loserIf`, `costOf`), on two balanced lines where a
@@ -1695,6 +1698,8 @@ gradients, glow or glass.
   The adventure's own screens, such as the fight, are the exception: they are drawn as a game,
   with the players shown in the scene.
 - Large touch targets, no hover-only behaviour, and room for the phone's safe areas.
+- The app's own words are never set under `--text-least` (12 px), checked in `src/layout.test.ts`;
+  a printed card's small caps, sized by the card, keep 10 px at least (Parkort's category).
 - Every screen works on the phones families have now, as the owner decided (December 2026):
   "de nye iPhones og de nye Samsung-enheder, der ikke er super små", from Samsung's 360 px
   wide Galaxy S models to the 440 px Pro Max, installed and in the browser; the smallest

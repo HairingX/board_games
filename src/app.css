@@ -212,6 +212,8 @@
 
   /* Touch targets: the least a finger needs, and a main button. */
   --touch: 44px;
+  /* The smallest text the app's own words are set in, on every phone. */
+  --text-least: 12px;
   /* The players' pill under a game's name, and what stands beside it on that line. */
   --header-pill: 34px;
   /* The icons' sizes (src/ui/Icon.tsx): small beside text, as usual, and large on their own. */

@@ -248,3 +248,78 @@ describe('the start screen', () => {
     );
   });
 });
+
+describe('Meyer’s table', () => {
+  const meyer = 'src/games/meyer/Meyer.css';
+  const css = readFileSync(meyer, 'utf8');
+  /** The rules inside a container query, up to the next one. */
+  const inside = (query: string) => {
+    const at = css.indexOf(query);
+    return css.slice(at, css.indexOf('\n}\n', at));
+  };
+
+  it('folds the Meyer control only on a table too low for the dice beside it', () => {
+    // It folded at 360 px, on twenty of the twenty-two phones and browsers measured.
+    const fold = inside('@container (max-height: 269px)');
+    expect(fold).toContain(".meyer-stage[data-pill='true'][data-mode='lifted'] .meyer-roll");
+    expect(inside('@container (max-height: 360px)')).not.toContain('.meyer-said');
+  });
+
+  it('shows a Meyer’s dice on the folded square, never an empty box', () => {
+    // A rule for the mark alone, as specific as the one hiding it further down, was overruled.
+    const fold = inside('@container (max-height: 269px)');
+    expect(fold).toMatch(/\.meyer-said \.meyer-said-mark \{\s+display: flex;/);
+    expect(rule(meyer, '.meyer-said-mark')).toContain('display: none');
+  });
+
+  it('gives each seat of a crowded strip room for a name on two lines', () => {
+    // "Sofie Marie" was cut to "Sofie" in a strip of ten.
+    const strip = 'src/ui/TurnStrip.css';
+    const seat = rule(strip, ".turn-strip[data-compact='true'] .turn-seat");
+    const [top, , bottom] = (declared(seat, 'padding') as string).split(' ').map(pixels);
+    const face = pixels(
+      declared(rule(strip, ".turn-strip[data-compact='true'] .avatar"), 'height') as string,
+    );
+    const name = rule(strip, ".turn-strip[data-compact='true'] .turn-seat-name");
+    const lines = Number(declared(name, '-webkit-line-clamp'));
+    const row =
+      (top as number) +
+      face +
+      pixels(declared(seat, 'gap') as string) +
+      lines * pixels(declared(name, 'line-height') as string) +
+      (bottom as number);
+    const around = rule(strip, '.turn-strip');
+    const wanted =
+      2 * row +
+      pixels(declared(around, 'gap') as string) +
+      2 * pixels(declared(around, 'padding') as string) +
+      2;
+    expect(lines).toBe(2);
+    expect(declared(name, 'font-size')).toBe('var(--text-least)');
+    expect(
+      pixels(declared(rule(meyer, ".meyer-play[data-strip='compact']"), '--strip-h') as string),
+    ).toBe(wanted);
+  });
+});
+
+describe('the app’s smallest words', () => {
+  it('are never under the least size', () => {
+    // Set at 9.6 to 11.5 px, they were hard to read on a phone at arm's length.
+    expect(tokens.get('--text-least')).toBeGreaterThanOrEqual(12);
+    for (const [file, selector] of [
+      ['src/routes/Home.css', '.tile-pill'],
+      ['src/family/family.css', '.family-pick-tag'],
+      ['src/ui/TurnActions.css', '.turn-tile small'],
+      ['src/games/meyer/Meyer.css', '.meyer-count span'],
+      ['src/games/yatzy/Yatzy.css', ".yatzy-play[data-many='true'] .yatzy-strip .turn-seat-name"],
+    ] as const) {
+      expect(declared(rule(file, selector), 'font-size'), selector).toBe('var(--text-least)');
+    }
+  });
+
+  it('keep Parkort’s category at 10 px at least, its spacing closing up where it is small', () => {
+    const category = rule('src/games/parkort/CardFaces.css', '.pk-front-category');
+    expect(declared(category, 'font-size')).toBe('max(10px, 5cqw)');
+    expect(declared(category, 'letter-spacing')).toBe('min(0.2em, 1cqw)');
+  });
+});

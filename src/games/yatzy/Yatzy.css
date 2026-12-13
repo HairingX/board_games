@@ -58,7 +58,7 @@
 }
 
 .yatzy-play[data-many='true'] .yatzy-strip .turn-seat-name {
-  font-size: 12px;
+  font-size: var(--text-least);
 }
 
 .yatzy-play[data-many='true'] .yatzy-strip .turn-seat[data-active='true'] .turn-seat-name {
@@ -1311,7 +1311,7 @@
   }
 
   .yatzy-play[data-many='true'] .yatzy-strip .turn-seat-name {
-    font-size: 11px;
+    font-size: var(--text-least);
     line-height: 14px;
   }
 

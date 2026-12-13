@@ -14,8 +14,9 @@
   gap: var(--space-3);
 }
 
+/* Two rows of seats, each a 32 px face over two lines of name: 2 × 67 + 6 + 12 + 2. */
 .meyer-play[data-strip='compact'] {
-  --strip-h: 140px;
+  --strip-h: 154px;
 }
 
 .meyer-play[data-strip='count'] {
@@ -95,7 +96,7 @@
 }
 
 .meyer-count span {
-  font-size: 11px;
+  font-size: var(--text-least);
   font-weight: 800;
   color: var(--paper);
   font-variant-numeric: tabular-nums;
@@ -268,11 +269,24 @@
   margin-bottom: 56px;
 }
 
-/*
- * On a low table the Meyer control folds into a square in its corner, its words said to
- * screen readers only, so the dice keep their size.
- */
+/* While its holder looks on a low table, the dice take it alone; the cup steps aside. */
 @container (max-height: 360px) {
+  .meyer-stage[data-mode='looking'] .meyer-cup {
+    visibility: hidden;
+  }
+
+  .meyer-stage[data-mode='looking'] .meyer-roll {
+    translate: none;
+  }
+}
+
+/*
+ * Only on a table too low for the dice to keep their size beside the Meyer control, under
+ * 270 px (where they would be under about 100 px with it), does it fold into a square in the
+ * table's corner, so the dice keep theirs: the Meyer's own dice, two and one, drawn small over
+ * its box, its words said to screen readers only.
+ */
+@container (max-height: 269px) {
   .meyer-stage[data-pill='true'][data-mode='lifted'] .meyer-roll {
     --die-size: min(148px, calc((100cqw - 136px) / 2), calc(100cqh - 112px));
 
@@ -284,19 +298,23 @@
     right: var(--space-4);
     bottom: auto;
     left: auto;
+    flex-direction: column;
+    gap: var(--space-1);
     justify-content: center;
     width: var(--touch);
-    padding: 0;
+    padding: var(--space-1) 0;
+    border-radius: var(--radius-md);
     translate: none;
   }
 
-  /* While its holder looks, the dice take the low table alone; the cup steps aside. */
-  .meyer-stage[data-mode='looking'] .meyer-cup {
-    visibility: hidden;
+  .meyer-said .meyer-said-mark {
+    display: flex;
   }
 
-  .meyer-stage[data-mode='looking'] .meyer-roll {
-    translate: none;
+  .meyer-said .meyer-said-box {
+    width: 18px;
+    height: 18px;
+    border-radius: 5px;
   }
 
   .meyer-said-words {
@@ -307,6 +325,21 @@
     clip-path: inset(50%);
     white-space: nowrap;
   }
+}
+
+/* The Meyer's dice in the folded control, shown only when it is folded. */
+.meyer-said-mark {
+  display: none;
+  gap: 3px;
+}
+
+/* Outlined in the box's ink, as ivory dice on paper would vanish. */
+.meyer-said-mark > span {
+  display: grid;
+  width: 16px;
+  aspect-ratio: 1;
+  border-radius: 4px;
+  box-shadow: 0 0 0 1px color-mix(in oklab, var(--paper-ink) 55%, transparent);
 }
 
 .meyer-dice {
