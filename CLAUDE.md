@@ -1024,14 +1024,16 @@ game builds on them, and everything must stay smooth on a phone.
     stays their friend. No flag falls.
   - Its chest (`Chest.tsx`), its top bar in the land's frame as the map's and the shop's,
     standing on a patch of the land's ground (`ground` in `lands.ts`), as the crystal rock does:
-    tapped, it springs open with a jingle and stands smaller, at the pack's own size, so the
+    until it is tapped it has the whole screen, large and bouncing, never over an empty panel;
+    tapped, it springs open with a jingle and stands small, at twice the pack's size, so the
     choice fits a low phone, and offers the treasures the heroes do not have, the same from the
     journey's seed, on the game's one chooser (`ChooseOne.tsx`, which the crystal rock and the
     chapter's take-home are to use too, `docs/regnespil-whole.md` F9): the chooser's hero's face
-    over a column of full-width rows, each the pack's icon, its name, what it does as pictures
-    (with the chooser's own weapon) and what it does in words (on a narrow phone the pictures
-    beside the words, under the name; the rows scroll inside the panel, and "Tag …" stays at
-    its foot, on the chest, the crystal rock and the chapter's end alike); one is picked,
+    over a column of full-width rows, each told first in pictures for a child who cannot read:
+    the pack's icon large, what it does as pictures under it (with the chooser's own weapon),
+    then its name and what it does in words for the grown-ups (three rows fit a 360 × 668
+    phone in the browser; the rows scroll inside the panel, and "Tag …" stays at its foot, on
+    the chest, the crystal rock and the chapter's end alike); one is picked,
     ringed in white with a tick (`--pixel-pick`), and can be changed, until "Tag …" with a
     tick takes it, kept
     for the rest of the chapter. Choices go round the players, as the owner accepted
@@ -1067,8 +1069,9 @@ game builds on them, and everything must stay smooth on a phone.
     the hearts on the first line and, on a second, every treasure carried, then the belt's
     gems, small, still and never tapped. They come from the crystal rock: the main road's monster at each fork from
     chapter 2 (`crystal` on its step, `bæk` and `rede`, `buen` and `skakt`, marked on the map
-    with a blue crystal in a balloon beside it, so it is never taken for the crystals on the
-    floor, and named so, "der har en krystal") and a monster found behind a "?"
+    with the small rock of blue crystals it leaves (the pack's, the same rock as the one
+    cracked open) in a balloon beside it, so it is never taken for a flower or for the crystals
+    on the floor, and named so, "der har en krystal") and a monster found behind a "?"
     leave one, cracked open with a clang (the journey's `crystal` scene, on `Chest.tsx`),
     offering three on the chooser; with the belt full, the one taken (its gem and name small
     over the belt's rows, "Ny: Kraftkrystallen") swaps with one in it, or the belt is kept
@@ -1100,15 +1103,19 @@ game builds on them, and everything must stay smooth on a phone.
   - Then the map (`map.ts`, `JourneyMap.tsx`), as the owner asked, so it is plain the
     adventure is under way, where it goes and how far it is: the forest from the road up to
     the hollow tree, taller than the screen, scrolling and kept centred on the heroes as they
-    walk (`centre`, the map alone scrolling, never the scene inside it), a monster waiting at
+    walk and whenever the map is drawn wider or only its height changes, as a browser's bars
+    come and go (`centre`, the map alone scrolling, never the scene inside it), a monster waiting at
     each step, roads dotted on the ground between them,
     under all that stands there, a flag where a monster was beaten, every player's hero and
     their friend the dog walking from step to step, a pin with the leader's face over them, so
     the players always see where they are (drawn twice their size the heroes were too big, the
     owner found), and pips over it for the steps done and left, the last the boss's portrait. As the owner asked, the roads the heroes can take now stand out,
     dotted larger in white (earth further on, light sand where they walked), and what waits at
-    their ends hops, under a gold marker pointing down at it (`markOver`); tapped, with a
-    sound, the heroes walk there. No ring marks a step, which the owner took for where the
+    their ends hops, under a gold marker pointing down at it (`markOver`), each marker clear of
+    what stands at every other step; tapped, with a sound, the heroes walk there, and where a
+    monster waits they meet it a moment first (`motionTokens.meet`, `Meeting` in `map.ts`), so
+    its fight never just cuts in: it hops up cross with an angry sign and its voice, and the
+    heroes brace, each with a "!" and a hop, before the fight's screen. No ring marks a step, which the owner took for where the
     heroes stood. At a fork the main road goes on to one fight, and a detour leads past a
     tougher monster (drawn twice its size) to a chest, seen on the map at its end, and
     loops back to the main road. No sign stands at the fork, the owner decided: the map shows
@@ -1123,9 +1130,12 @@ game builds on them, and everything must stay smooth on a phone.
     dark, and the dog's box showing what they are (down, the silver dog dimmed), so the eyes are
     the next dog to win and down is the way on; then the heroes take heart,
     diving down it one by one (the `dive` act) and the dog after them, the hole left
-    glinting, and "Kapitel 1 er klaret!" shows the treasure taken home, the next chapter's silver
-    dog in the open, "Videre til kapitel 2", "Til start", and, quieter, the chapter again
-    (`JourneyEnd.tsx`).
+    glinting, and "Kapitel 1 er klaret!" (`JourneyEnd.tsx`) is told in pictures: the dog won,
+    its portrait with a heart, an arrow to what waits in the next chapter, dimmed with its eyes
+    lit as the films show it (the chapter's `teaser`), or, with no chapter for it yet, dark
+    with a pixel lock (never the emoji); then the treasure taken home, "Videre til kapitel 2"
+    with the arrow, and, quieter, side by side, "Til start" and the chapter again with a
+    turning arrow.
   - Chapters, as the owner asked ("Lav kapitel 2 med
     sølvhunden"): each a journey of its own, begun with only the treasure taken home, the journey keeping its
     `chapter` and the last chapter the players have `cleared`; once one is cleared the next
@@ -1288,8 +1298,15 @@ game builds on them, and everything must stay smooth on a phone.
   sums and their sparks in all are kept on their profile (`<player>/gnister`, `recordAfter`),
   "Ny rekord!" with the victory's jingle when beaten, else "Din bedste: 12" quietly; and the
   sparks go in a jar kept with the group (`gnister/krukke/<players>`, so the attic to come can
-  show it), drawn at the end over the tunnel with "Sammen" for more than one, everyone's
-  count in seat order, never ranked, and "Løb igen". The panel is violet
+  show it), drawn at the end large in the tunnel (our own glass jar, `drawn/jar.png`, in the
+  pack's colours) with every spark in it seen, a heap of stars from its floor, this game's
+  flying in one after another from the hero through its mouth; it holds fifty (`jarHolds`,
+  `jarsOf`), and the jars filled before stand small beside it, three drawn and the rest
+  counted ("+2"); "Sammen" under it for more than one, everyone in seat order on one line
+  each, a new best stamped beside the name and the sparks as a star and a number, never
+  ranked, and "Løb igen". The rocket rises to over the middle of the tunnel and bursts there
+  large, a ring and a sparkle twice their size at once, then fireworks, each wholly on the
+  stage (`launched` in `tunnel.ts`). The panel is violet
   (`--pixel-panel-spark`, `--pixel-spark*`), so yellow means only "close".
 - The stage is the forest clearing (`forest.ts`, `clearing.ts`), ten tiles by nine. A big
   monster stands with its front where the slime's is and its feet on the same ground, however

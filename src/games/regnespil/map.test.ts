@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { drawScene } from '../../lib/scene/scene';
 import { petWidth, type Pet } from './pets';
-import { isTough, startJourney, walkTo, type Journey } from './journey';
-import { copperChapter } from './chapters';
+import { isPeaceful, isTough, startJourney, walkTo, type Journey, type Step } from './journey';
+import { chapters, copperChapter } from './chapters';
 import { mapRows } from './tiles';
 import {
   emptied,
@@ -92,6 +92,31 @@ describe('the map', () => {
     expect(drawScene(scene, 5).find((draw) => draw.sheet === 'Knight')).toMatchObject(
       heroesAt(from),
     );
+  });
+
+  it('meets the monster where the heroes walked: it hops up cross, then they brace', () => {
+    const walk = { to: 'blomster', at: 5, lasts: 1 };
+    const quiet = mapScene(atFork, ['Knight', 'Monkey'], walk);
+    expect(quiet.figures.filter((figure) => figure.sign !== undefined)).toEqual([]);
+    const scene = mapScene(atFork, ['Knight', 'Monkey'], walk, undefined, [], { at: 7 });
+    const signed = scene.figures.filter((figure) => figure.sign !== undefined);
+    const tenths = (at = 0) => Math.round(at * 10) / 10;
+    expect(
+      signed.map((figure) => {
+        const act = figure.acts?.at(-1);
+        return [
+          figure.sheet,
+          figure.sign?.sheet,
+          tenths(figure.sign?.at),
+          act?.kind,
+          tenths(act?.at),
+        ];
+      }),
+    ).toEqual([
+      ['slime', 'angry', 7, 'cheer', 7],
+      ['Knight', 'alert', 7.3, 'cheer', 7.3],
+      ['Monkey', 'alert', 7.4, 'cheer', 7.4],
+    ]);
   });
 
   it('walks each player’s pet right behind their own hero, those with none alone', () => {
@@ -197,8 +222,8 @@ describe('the map', () => {
     for (const [step, top] of [
       [steps.eng, 352],
       [steps.krat, 214 - 16],
-      [steps.kiste, 176],
-      [steps.bål, 246 - 6],
+      [steps.kiste, 164],
+      [steps.bål, 246 - 4],
       [steps.kræmmer, 172],
       [steps.bakke, 330],
       [steps.træet, 58 - 32],
@@ -211,6 +236,38 @@ describe('the map', () => {
       kind: 'cheer',
     });
     expect(shop.things.some((thing) => thing.sheet === 'crate')).toBe(true);
+  });
+
+  it('points each marker at its own step, clear of what stands at every other', () => {
+    // What a step shows, in the map's pixels: a chest a little lower, a tougher monster twice its
+    // size about its feet, anything else its sixteen pixels.
+    const box = (step: Step) => {
+      if (step.kind === 'chest') return { x: step.x, y: step.y + 2, width: 16, height: 14 };
+      if (!isPeaceful(step) && step.kind !== 'unknown' && isTough(step)) {
+        return { x: step.x - 8, y: step.y - 16, width: 32, height: 32 };
+      }
+      return { x: step.x, y: step.y, width: 16, height: 16 };
+    };
+    const lying: string[] = [];
+    for (const chapter of chapters) {
+      const all = Object.entries(chapter.steps);
+      for (const [id, step] of all) {
+        const mark = markOver(step);
+        // The marker, ten pixels across, bobbing between two and fourteen pixels over its point.
+        const marker = { x: mark.x - 5, y: mark.y - 14, width: 10, height: 12 };
+        for (const [other, there] of all) {
+          if (other === id || step.kind === 'boss') continue;
+          const thing = box(there);
+          const overlaps =
+            marker.x < thing.x + thing.width &&
+            thing.x < marker.x + marker.width &&
+            marker.y < thing.y + thing.height &&
+            thing.y < marker.y + marker.height;
+          if (overlaps) lying.push(`${chapter.id}: the marker over ${id} lies on ${other}`);
+        }
+      }
+    }
+    expect(lying).toEqual([]);
   });
 
   it('tells a tougher fight from the others', () => {

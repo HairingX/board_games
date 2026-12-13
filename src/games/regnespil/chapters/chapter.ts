@@ -1,7 +1,6 @@
 import type { Effect } from '../../../lib/scene/scene';
-import { sheetOf } from '../clearing';
 import type { Companion } from '../companions';
-import type { Shot } from '../film';
+import { dimDogs, type Shot } from '../film';
 import type { Step } from '../journey';
 import type { Land, Scenery } from '../lands';
 import type { Foe } from '../monsters';
@@ -26,25 +25,15 @@ export type ChapterId = (typeof chapterIds)[number];
 export type Closing = 'fallen' | 'flooded' | 'slab';
 
 /**
- * What waits in the chapter after one, shown at its end: a picture of frames side by side, a
- * frame's size, how many, and the one shown.
+ * What waits in the chapter after one, shown large at its end: one still picture, as the films
+ * show it, a story dog dimmed with its eyes lit, or the tinderbox.
  */
 export interface Teaser {
   picture: string;
-  width: number;
-  height: number;
-  frames: number;
-  frame: number;
 }
 
-/** A story dog as it waits at the end of the chapter before its own: its first frame. */
-export const dogTeaser = (dog: Companion): Teaser => ({
-  picture: sheetOf(dog.sheet),
-  width: dog.big.width,
-  height: dog.big.height,
-  frames: dog.big.frames,
-  frame: 0,
-});
+/** A story dog as it waits at the end of the chapter before its own: dimmed, its eyes lit. */
+export const dogTeaser = (dog: Companion): Teaser => ({ picture: dimDogs[dog.id] as string });
 
 /** A chapter of the story. */
 export interface Chapter {
