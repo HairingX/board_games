@@ -80,7 +80,7 @@ export const motionTokens = {
      * Knocked back by a stroke that lands, `push` pixels, and easing home over `seconds`,
      * blinking for the first `blinks` of them.
      */
-    recoil: { seconds: 0.5, push: 6, blinks: 0.4 },
+    recoil: { seconds: 0.5, push: 6, blinks: 0.4, faint: 0.4 },
     cheer: { seconds: 0.7, height: 6 },
     vanish: { seconds: 0.5 },
     /**
@@ -107,6 +107,16 @@ export const motionTokens = {
     approach: { seconds: 15 },
     /** Stepping into place from where the act says it was, as a hero whose turn it is now. */
     step: { seconds: 0.4 },
+    /**
+     * Walking from where the act says to where it says, and staying there, as a hero going to
+     * the mill wheel to heave at it; this long if the act says not.
+     */
+    go: { seconds: 0.45 },
+    /**
+     * Bounced back off something it ran into, as a monster off a shield bubble: from the act's
+     * `reach` home over `seconds`, in a little hop `height` high.
+     */
+    rebound: { seconds: 0.35, height: 6 },
     /**
      * A body slam: a high jump the act's `reach` toward another figure, landing on it, a
      * moment there, and a hop back.

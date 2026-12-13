@@ -291,7 +291,9 @@ export function SceneCanvas({
   const [canvas, setCanvas] = useState<HTMLCanvasElement | null>(null);
   /** What shines through the light, as eyes in the dark, drawn on a canvas of its own over it. */
   const [glowing, setGlowing] = useState<HTMLCanvasElement | null>(null);
-  const glows = (scene.effects ?? []).some((effect) => effect.glow === true);
+  const glows =
+    (scene.effects ?? []).some((effect) => effect.glow === true) ||
+    scene.figures.some((figure) => figure.lit === true);
   /** What lies over the scene, moved with the camera. */
   const [layer, setLayer] = useState<HTMLDivElement | null>(null);
   const size = stageSize(scene);

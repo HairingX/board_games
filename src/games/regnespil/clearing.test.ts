@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { drawScene, signSize, stageSize, tile, viewCorner } from '../../lib/scene/scene';
 import { forest } from './forest';
+import { motionTokens } from '../../ui/motion';
 import {
   backdrop,
   benchAt,
@@ -42,6 +43,9 @@ import {
   bushBox,
   fireworks,
   framed,
+  nameSign,
+  swellShift,
+  coinHand,
   type Box,
   type Staging,
 } from './clearing';
@@ -98,6 +102,62 @@ describe('the clearing', () => {
     ]);
     expect(scene.figures[0]?.acts).toEqual([{ kind: 'cheer', at: 1 }]);
     expect(scene.figures[1]?.acts).toBeUndefined();
+  });
+
+  it('shows the signs of the one whose turn it is over their name, and keeps them lit in the dark', () => {
+    const party = { front: 'Knight', bench: [{ id: 'b', hero: 'Samurai' }] } as const;
+    const front = (scene: ReturnType<typeof clearing>) =>
+      scene.figures.find((figure) => figure.sheet === 'Knight');
+    // With their name over their head, their signs rise over it, never under it.
+    const named = front(clearing({}, { ...party, named: 9 }, { look: 'slime', bush: false }));
+    expect(named?.signAt).toEqual(nameSign(9));
+    expect(nameSign(9)).toEqual({ x: 1, y: -signSize.height - 1 - 9 });
+    expect(front(clearing({}, party, { look: 'slime', bush: false }))).not.toHaveProperty('signAt');
+    // In the gold hall gone dark, the hero whose turn it is stays in their own colours.
+    const dark = clearing(
+      {},
+      party,
+      {
+        look: 'goldDog',
+        bush: false,
+        ward: { state: { left: 3, raised: true }, stage: wards.lights.stage },
+      },
+      0,
+      'goldHall',
+    );
+    expect(dark.light).toBe('night');
+    expect(front(dark)?.lit).toBe(true);
+    expect(dark.figures.find((figure) => figure.sheet === 'Samurai')).not.toHaveProperty('lit');
+    expect(front(clearing({}, party, { look: 'slime', bush: false }))).not.toHaveProperty('lit');
+  });
+
+  it('swells a big monster up towards the heroes, so none is cut at the stage’s edge', () => {
+    const { up, size } = motionTokens.act.swell;
+    for (const boss of [giantSlime, copperDog, silverDog, goldDog]) {
+      const foe = { look: 'boss', big: boss.big, size: boss.size, bush: false };
+      const grows = swellShift(foe);
+      expect(grows).toBeGreaterThan(0);
+      const scene = clearing(
+        { monster: { acts: [{ kind: 'swell', at: 0, reach: grows }] } },
+        { front: 'Knight', bench: [] },
+        foe,
+      );
+      const swollen = drawScene(scene, up).find((draw) => draw.sheet === 'boss');
+      const width = swollen?.cut.width ?? 0;
+      expect(swollen?.grow).toBeCloseTo((boss.size ?? 1) * size);
+      // Grown about its feet, its far side still on the stage.
+      const right = (swollen?.x ?? 0) + width / 2 + (width * (swollen?.grow ?? 1)) / 2;
+      expect(right).toBeLessThanOrEqual(stageSize(forest).width + 1e-9);
+    }
+    // A small monster swells about its feet where it stands.
+    expect(swellShift({})).toBe(0);
+  });
+
+  it('casts a soft small oval under each figure, never a dark blot that reads as a hole', () => {
+    expect(shadowLook).toMatchObject({ sheet: 'shade', height: 5 });
+    expect(shadowLook.width).toBeLessThan(tile);
+    expect(shadowLook.opacity).toBeLessThanOrEqual(0.5);
+    expect(clearingSheets.shade).toBeDefined();
   });
 
   it('draws the berry bush with as many berries as it has', () => {
@@ -314,7 +374,17 @@ describe('the fight’s camera', () => {
         expect(view.zoom).toBeGreaterThanOrEqual(
           (boss.size ?? 1) >= 3 ? 1.25 : framing.least - 0.01,
         );
-        inView(view, [...castBoxes(foe, one), ...keep]);
+        const boxes = [...castBoxes(foe, one), ...keep];
+        inView(
+          view,
+          boxes.filter((box) => box.spare !== true),
+        );
+        // A big monster swelling up grows towards the heroes, so its back never runs past the
+        // frame's edge, though a moment's swell may rise under the plates with four players.
+        for (const box of boxes.filter((spare) => spare.spare === true)) {
+          expect(box.x + box.width).toBeLessThanOrEqual(shown(view).right + 1e-9);
+          expect(box.x).toBeGreaterThanOrEqual(shown(view).left - 1e-9);
+        }
         // The monster's whole body is in it, from its front to its back.
         expect(foeBack(foe)).toBeLessThanOrEqual(shown(view).right + 1e-9);
       }
@@ -374,6 +444,12 @@ describe('the fight’s camera', () => {
       ...pets.map((pet) => ({ ...pet, width: 23, height: 16 })),
       ...spots.map((spot) => ({ x: spot.x - 5, y: spot.y - 5, width: 20, height: 20 })),
     ]);
+    // The first time a child picks up coins, the hand under the first one is kept in view.
+    const one = spots.slice(0, 1);
+    const hand = { x: (one[0] as { x: number }).x, y: (one[0] as { y: number }).y };
+    const handed = victoryView(slime, alone, one, flag, 1, true);
+    inView(handed, [{ ...hand, width: 1, height: coinHand.room }]);
+    expect(shown(victoryView(slime, alone, one, flag)).bottom).toBeLessThan(hand.y + coinHand.room);
     // Alone and with no pet, the camera keeps only the one pet's place it needs: none.
     expect(victoryView(slime, alone, spots, flag).zoom).toBeGreaterThanOrEqual(won.zoom);
     // The flag stands clear under every player's purse, which lie over the stage's corner.
@@ -408,10 +484,11 @@ describe('the fight’s camera', () => {
         }
       }
     }
-    // Our own tinted rings, so they read as fireworks, not white blobs.
+    // Our own rockets rising and bursting in red, green and blue, so they read as fireworks,
+    // never white blobs, and never in gold, which is coins.
     expect(fireworks(5, 12, 2.4).map((burst) => burst.sheet)).toEqual([
-      'fireworkPink',
-      'sparkle',
+      'fireworkRed',
+      'fireworkGreen',
       'fireworkBlue',
     ]);
     // Without a view, over the trees at their own size, as Gnister's rocket bursts.

@@ -5,7 +5,7 @@ import type { Cut, Effect, Thing } from '../../lib/scene/scene';
  * place, so every lamp in the story is drawn and lit alike: burning, its flame flickering; out,
  * an ember glinting in it now and then, so the dark always has a light in it; going out, its
  * flame guttering and flickering back before it is gone, with a thin wisp of smoke; and
- * lighting, a warm spark flying slowly to it from a flame, and a ring of light as it catches. The gold hall's lanterns
+ * lighting, a warm spark flying slowly into it from a flame, and a glint as it catches. The gold hall's lanterns
  * are lamps (`deep.ts`, on the map too); the town's street lamps and the attic's will be.
  */
 
@@ -27,13 +27,17 @@ export interface LampLook {
   ember: Place;
 }
 
-/** A lantern of stone, in the dungeon tiles, its flame burning over it. */
+/**
+ * A lantern, our own (`drawn/lantern.png`): a handle and a little roof over glass in a frame,
+ * its flame burning in the glass; gone out, the glass dark with a candle stub in it, so it is
+ * plainly a lantern to light again, never a pot of stone.
+ */
 export const lantern: LampLook = {
-  sheet: 'dungeon',
-  lit: { x: 32, y: 32, width: 16, height: 16 },
-  out: { x: 32, y: 48, width: 16, height: 16 },
-  flame: { x: 4, y: -6 },
-  ember: { x: 3, y: 4 },
+  sheet: 'lantern',
+  lit: { x: 0, y: 0, width: 16, height: 24 },
+  out: { x: 16, y: 0, width: 16, height: 24 },
+  flame: { x: 4, y: 6 },
+  ember: { x: 3, y: 9 },
 };
 
 /** A little flame flickering for good, out of step with the others by `start`. */
@@ -164,11 +168,21 @@ export const lampWisp = (at: number, lamp: Place, look = lantern): Effect => ({
   at,
 });
 
+/** How high a spark rises on its way to a lamp, in the stage's pixels: low, along the ground. */
+export const sparkRise = 4;
+
 /**
- * A warm spark of fire flying from a flame (`from`, its middle) to a lamp's wick over `seconds`,
- * to light it: our own ember, glowing through the dark, slow enough to follow all the way.
+ * A warm spark of fire flying from a flame (`from`, its middle) into a lamp's wick, the middle
+ * of its flame, over `seconds`, to light it: our own ember, glowing through the dark, slow
+ * enough to follow all the way, and low, so it never crosses what stands over the lamps.
  */
-export const lampSpark = (at: number, lamp: Place, seconds: number, from: Place): Effect => ({
+export const lampSpark = (
+  at: number,
+  lamp: Place,
+  seconds: number,
+  from: Place,
+  look = lantern,
+): Effect => ({
   sheet: 'ember',
   width: 8,
   height: 8,
@@ -177,18 +191,26 @@ export const lampSpark = (at: number, lamp: Place, seconds: number, from: Place)
   y: from.y - 4,
   at,
   lasts: seconds,
-  arc: { dx: lamp.x + 4 - from.x, dy: lamp.y - 2 - from.y, height: 18, seconds },
+  arc: {
+    dx: lamp.x + look.flame.x + 4 - from.x,
+    dy: lamp.y + look.flame.y + 6 - from.y,
+    height: sparkRise,
+    seconds,
+  },
   glow: true,
 });
 
-/** A ring of light flashing round a lamp as it is lit, at `at`, about the lamp, shining. */
+/**
+ * A glint over a lamp as it is lit, at `at`, just over its top, shining: small, so the flame
+ * catching in it is what is seen, never a flash over the lamp.
+ */
 export const lampLit = (at: number, lamp: Place): Effect => ({
-  sheet: 'ring',
-  width: 32,
-  height: 32,
-  frames: 6,
-  x: lamp.x - 8,
-  y: lamp.y - 10,
+  sheet: 'spark',
+  width: 10,
+  height: 8,
+  frames: 7,
+  x: lamp.x + 3,
+  y: lamp.y - 8,
   at,
   glow: true,
 });
