@@ -40,7 +40,7 @@ import { holeAt } from './forest';
 import { natureCuts } from './tiles';
 import { motionTokens } from '../../ui/motion';
 import { fullHealth } from './battle';
-import { sheetOf, wheelLook } from './clearing';
+import { clearingSheets, sheetOf, wheelLook } from './clearing';
 import { chapters, copperChapter, silverChapter } from './chapters';
 import { lands } from './lands';
 import { sounds } from './sounds';
@@ -99,6 +99,14 @@ function inFrame(scene: Scene, figure: Figure, at: number): boolean {
 }
 
 describe('the films', () => {
+  it('load every picture of a fight under the name the fight draws it by', () => {
+    // So the fight a film cuts into finds each of its pictures loaded and is drawn at once,
+    // never a dark stage for a moment: the film's tinderbox once took the name of the fight's.
+    for (const [name, url] of Object.entries(clearingSheets)) {
+      expect([name, (filmSheets as Readonly<Record<string, string>>)[name]]).toEqual([name, url]);
+    }
+  });
+
   it('are short: under a minute before the chapter, and less at its end', () => {
     expect(filmLength(prologue)).toBeGreaterThan(20);
     expect(filmLength(prologue)).toBeLessThan(55);
@@ -230,7 +238,7 @@ describe('the films', () => {
     }
     for (const shot of prologue) {
       const scene = shot.scene(100, ['Knight']);
-      for (const sheet of ['tinderbox', 'fire']) {
+      for (const sheet of ['tinderboxFlame', 'fire']) {
         expect(scene.effects?.some((effect) => effect.sheet === sheet)).toBe(false);
       }
     }
@@ -242,7 +250,7 @@ describe('the films', () => {
     ]);
     expect(down).toEqual({ arrow: 'down' });
     expect(box && 'parts' in box ? [box.parts[0]?.url, box.zoom] : []).toEqual([
-      filmSheets.tinderbox,
+      filmSheets.tinderboxFlame,
       2,
     ]);
   });
@@ -285,12 +293,12 @@ describe('the films', () => {
         return picture.parts.map((part) => part.url);
       });
     expect(bubbles.map((bubble) => urls(bubble))).toEqual([
-      [filmSheets.nature, filmSheets.nature, '→', filmSheets.tinderbox],
+      [filmSheets.nature, filmSheets.nature, '→', filmSheets.tinderboxFlame],
       [filmSheets.houseDark],
-      [filmSheets.tinderbox, '→', filmSheets.houseLit],
-      ['hero', '→', filmSheets.tinderbox],
+      [filmSheets.tinderboxFlame, '→', filmSheets.houseLit],
+      ['hero', '→', filmSheets.tinderboxFlame],
       [
-        filmSheets.tinderbox,
+        filmSheets.tinderboxFlame,
         sheetOf(dogs.copper.sheet),
         filmSheets.grumpy,
         filmSheets.silverDim,
@@ -307,7 +315,7 @@ describe('the films', () => {
     const parts = guarded && 'parts' in guarded ? guarded.parts : [];
     const { copper } = dogs;
     expect(parts.map((part) => part.url)).toEqual([
-      filmSheets.tinderbox,
+      filmSheets.tinderboxFlame,
       sheetOf(copper.sheet),
       filmSheets.grumpy,
       filmSheets.silverDim,
@@ -348,7 +356,7 @@ describe('the films', () => {
     expect(box?.zoom).toBe(2);
     // The same tinderbox at the end of the third chapter, where it waits next.
     expect(goldEpilogue.flatMap((shot) => shot.bubbles).flatMap(urls)).toContain(
-      filmSheets.tinderbox,
+      filmSheets.tinderboxFlame,
     );
   });
 
@@ -473,14 +481,20 @@ describe('the films', () => {
     // our own short forked twig, never a spear.
     const fetch = (caveEpilogue[0] as Shot).scene(100, ['Knight']);
     expect(fetch.effects?.some((effect) => effect.sheet === 'twig' && effect.arc)).toBe(true);
-    // It flies over the dog and off the stage; the dog turns and dashes off after it, and
-    // trots home again with it in its mouth, as a dog fetches.
+    // It flies over the dog and lands just past it, lying there; the dog turns and dashes after
+    // it, and trots home again with it in its mouth, as a dog fetches, all on the stage, so the
+    // dog is never out of the frame.
     const dogAt = (at: number) =>
       drawScene(fetch, at).find((draw) => draw.sheet === 'silverDog')?.x ?? 0;
-    expect(dogAt(103.3)).toBeGreaterThan(stageSize(fetch).width);
-    expect(dogAt(104.1)).toBeLessThan(dogAt(103.3) - 20);
-    expect(dogAt(104.1)).toBeGreaterThan(dogAt(100.1));
+    expect(dogAt(103.3)).toBeGreaterThan(dogAt(100.1) + 10);
+    expect(dogAt(103.3) + 36).toBeLessThanOrEqual(stageSize(fetch).width);
+    expect(dogAt(104)).toBeLessThan(dogAt(103.3));
     expect(dogAt(104.8)).toBe(dogAt(100.1));
+    const lying = drawScene(fetch, 102.8).filter((draw) => draw.sheet === 'twig');
+    expect(lying).toHaveLength(1);
+    expect((lying[0]?.x ?? 0) + (lying[0]?.cut.width ?? 0)).toBeLessThanOrEqual(
+      stageSize(fetch).width,
+    );
     const home = drawScene(fetch, 105).find((draw) => draw.sheet === 'twig');
     expect(home?.x).toBeLessThan(dogAt(105));
     // It tumbles end over end as it flies, so it reads as a stick tossed and not a spear thrown.
@@ -506,10 +520,11 @@ describe('the films', () => {
     const glow = (goldPrologue[2] as Shot).scene(100, ['Knight']);
     expect(glow.light).toBe((goldPrologue[1] as Shot).scene(100, ['Knight']).light);
     expect(glow.effects?.some((effect) => effect.sheet === 'glow')).toBe(true);
-    // The gold hall's lanterns all burn again at the end.
+    // The gold hall's lanterns burn again at the end: the two in the frame with the dog, the
+    // third, at the hall's far left, left out, so none is cut at the frame's edge.
     const calm = (goldEpilogue[0] as Shot).scene(100, ['Knight']);
     expect(calm.effects?.filter((effect) => effect.sheet === 'fire').length).toBeGreaterThanOrEqual(
-      3,
+      2,
     );
     // The gold dog shows only the next chapter's goal: the first hero, on, to the tinderbox.
     expect(
@@ -517,9 +532,9 @@ describe('the films', () => {
     ).toEqual([3]);
     // The tinderbox glows in the far doorway from the first, so it never comes from nowhere when
     // the dog turns to it in the next shot.
-    expect(calm.effects?.some((effect) => effect.sheet === 'tinderbox')).toBe(true);
+    expect(calm.effects?.some((effect) => effect.sheet === 'tinderboxFlame')).toBe(true);
     expect((goldEpilogue[1] as Shot).scene(100, ['Knight']).effects).toContainEqual(
-      calm.effects?.find((effect) => effect.sheet === 'tinderbox'),
+      calm.effects?.find((effect) => effect.sheet === 'tinderboxFlame'),
     );
     // Its heart is its own, just over its head, never off beside it over a lantern.
     const gold = calm.figures.find((figure) => figure.sheet === dogs.gold.sheet);
@@ -569,12 +584,13 @@ describe('the films', () => {
     expect(sliding).toHaveLength(1);
     expect(shut).toHaveLength(1);
     expect(sliding[0]).toBeGreaterThan(shut[0] ?? 0);
-    // Seen coming up out of it, never there before: nothing of the hero at first, then the head.
+    // Seen coming up out of it, never there before: already rising, the head first, as the shot
+    // begins, so the fork is never seen empty, and whole once out.
     const hero = (at: number) => drawScene(out, at).find((draw) => draw.sheet === 'Knight');
-    expect(hero(100)).toBeUndefined();
-    const rising = hero(100 + motionTokens.act.emerge.up / 2);
-    expect(rising?.cut.height).toBeGreaterThan(0);
+    const rising = hero(100);
+    expect(rising?.cut.height).toBeGreaterThan(4);
     expect(rising?.cut.height).toBeLessThan(16);
+    expect(hero(100 + motionTokens.act.emerge.up)?.cut.height).toBe(16);
     // In the same light as the halls the heroes slid from.
     expect(out.light).toBe(scene.light);
   });
@@ -691,10 +707,26 @@ describe('the films', () => {
     expect(morning?.light).toBeUndefined();
     expect(morning?.effects?.some((effect) => effect.sheet === 'moon')).toBe(false);
     expect(morning?.effects?.filter((effect) => effect.size === 2)).toEqual([]);
-    // The dog lies clear of the fire's stones.
+    // The dog lies before the fire, clear of its stones; the heroes side by side in a row, their
+    // faces to us, so none reads as a rock, lit by the fire in the dark, its sleepy sign shining.
     const fire = night?.things.at(-1);
     const dog = night?.figures.find((figure) => figure.sheet === 'dog');
-    expect((dog?.x ?? 0) + (dog?.big?.width ?? 0)).toBeLessThan(fire?.x ?? 0);
+    expect(dog?.y).toBeGreaterThanOrEqual((fire?.y ?? 0) + (fire?.cut.height ?? 0));
+    const four = restFilm(lands.cave.camp)[0]?.scene(100, [
+      'Knight',
+      'Samurai',
+      'Monkey',
+      'Spirit',
+    ]);
+    const lying = four?.figures.filter((figure) => figure.sheet !== 'dog') ?? [];
+    expect(new Set(lying.map((one) => one.y)).size).toBe(1);
+    expect(new Set(lying.map((one) => one.x)).size).toBe(4);
+    expect(lying.every((one) => one.facing === 'down' && one.lit === true)).toBe(true);
+    expect(four?.signsShine).toBe(true);
+    expect(four?.effects?.some((effect) => effect.sheet === 'glow' && effect.foot === 0)).toBe(
+      true,
+    );
+    expect(morning?.figures.some((one) => one.lit === true)).toBe(false);
   });
 
   it('end every road sent back at the fork, the treasure in hand, looking back at the way shut', () => {
@@ -744,9 +776,13 @@ describe('the films', () => {
             (draw) => draw.sheet === closer,
           );
           expect(closed.length).toBeGreaterThan(0);
-          // All of them, what shuts the way and what marks the fork, in the frame as they look.
+          // All of them in the frame as they look back at what shuts the way; and what marks the
+          // fork once they turn to the road on.
           for (const figure of scene.figures) {
-            expect(inFrame(scene, figure, 100 + backAgainAt.look)).toBe(true);
+            expect(
+              inFrame(scene, figure, 100 + backAgainAt.look) || figure.sheet === 'pedlar',
+            ).toBe(true);
+            expect(inFrame(scene, figure, 100 + last.seconds)).toBe(true);
           }
           const view = viewAt(scene, 100 + backAgainAt.onward);
           const corner = viewCorner(scene, view);
@@ -762,6 +798,16 @@ describe('the films', () => {
           expect(chest).toHaveLength(1);
           expect(chest[0]?.grow).toBe(2);
           expect(chest[0]?.x).toBeGreaterThanOrEqual(corner.x);
+          // Standing on the ground with the dog beside the first hero, never at head height
+          // over the dog.
+          const dog = drawScene(scene, down).find((draw) => draw.sheet === 'dog');
+          const [set] = chest;
+          // Grown about its foot: its whole picture's left edge and its foot.
+          const left = (set?.x ?? 0) + ((set?.cut.width ?? 0) * (1 - (set?.grow ?? 1))) / 2;
+          expect(
+            Math.abs((set?.y ?? 0) + (set?.cut.height ?? 0) - (dog?.y ?? 0) - 16),
+          ).toBeLessThan(2);
+          expect(left).toBeGreaterThan((dog?.x ?? 0) + (dog?.cut.width ?? 0) - 2);
           expect(
             drawScene(scene, 100 + backAgainAt.down - 0.1).filter(
               (draw) => draw.sheet === 'heldChest',
@@ -779,6 +825,8 @@ describe('the films', () => {
     for (const one of dive.figures) {
       const jump = one.acts?.find((act) => act.kind === 'dive');
       expect(one.y + (jump?.to?.y ?? 0)).toBeGreaterThan(holeAt.y + 8);
+      // A low leap, never seen high against the trunk as climbing it.
+      expect(jump?.height).toBeLessThan(motionTokens.act.dive.height / 2);
     }
     // In the cave the hole in the roof, the sky in it, behind them as they fall through it, and
     // where they land are in sight together from the first moment.
@@ -840,7 +888,7 @@ describe('the films', () => {
     const shot = goldEpilogue[1] as Shot;
     const scene = shot.scene(100, ['Knight']);
     const box = drawScene(scene, 100 + shot.seconds - 0.1).find(
-      (draw) => draw.sheet === 'tinderbox',
+      (draw) => draw.sheet === 'tinderboxFlame',
     );
     expect(box?.grow).toBeUndefined();
     expect(box?.y).toBeGreaterThanOrEqual(0);
@@ -854,6 +902,7 @@ describe('the films', () => {
     // about light.
     const glow = (goldPrologue[2] as Shot).scene(100, ['Knight']);
     const shine = glow.effects?.find((effect) => effect.sheet === 'glow');
-    expect(shine?.opacity).toBeGreaterThanOrEqual(0.7);
+    expect(shine?.opacity ?? 1).toBeGreaterThanOrEqual(0.7);
+    expect(shine?.size).toBe(2);
   });
 });

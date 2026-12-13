@@ -296,7 +296,8 @@ export function SceneCanvas({
   const [glowing, setGlowing] = useState<HTMLCanvasElement | null>(null);
   const glows =
     (scene.effects ?? []).some((effect) => effect.glow === true) ||
-    scene.figures.some((figure) => figure.lit === true);
+    scene.figures.some((figure) => figure.lit === true) ||
+    scene.signsShine === true;
   /** What lies over the scene, moved with the camera. */
   const [layer, setLayer] = useState<HTMLDivElement | null>(null);
   const size = stageSize(scene);

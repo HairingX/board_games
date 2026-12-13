@@ -289,6 +289,19 @@ describe('SceneCanvas', () => {
     expect(urls(contexts[0])).not.toContain('/eyes.png');
   });
 
+  it('keeps a glowing canvas for the signs where they shine through the light', () => {
+    drawWith(null);
+    const { container } = render(
+      <SceneCanvas
+        scene={{ ...scene, light: 'night', signsShine: true }}
+        sheets={sheets}
+        label="En lejr"
+        load={loadAll}
+      />,
+    );
+    expect(container.querySelector('.scene-glow')).not.toBeNull();
+  });
+
   it('keeps no glowing canvas for a scene with nothing shining', () => {
     drawWith(null);
     const { container } = render(
