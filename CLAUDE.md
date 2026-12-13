@@ -1661,7 +1661,11 @@ game builds on them, and everything must stay smooth on a phone.
   CSS pixel and still whole on the screen; what lies over the scene (`overlay`) is placed in
   the stage's pixels with `--px`, and `onFrame` tells a screen the width and pixel drawn, as
   the map's plates sit on its scene; it draws again only when the picture changes, to spare
-  the battery, and stands still with reduced motion.
+  the battery, and stands still with reduced motion. It is never seen blank, as a fight after
+  the map was, a dark stage with only its hearts: the pictures the browser has loaded are kept
+  (`loadPicture`), so a scene drawn again from them has them on its first frame, and its box is
+  measured, and the canvas drawn, before the page is shown, so it is never shown at a size it
+  is about to leave.
 - The pack has no standing animation, so a standing figure breathes by rising one pixel for
   part of each breath (`breath` in `src/ui/motion.ts`). A slime bounces through its sheet's
   four rows. Figures act one act after another (attack on the sheet's fifth row with a lunge,

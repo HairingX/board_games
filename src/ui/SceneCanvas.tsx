@@ -1,5 +1,12 @@
 import { useReducedMotionConfig } from 'motion/react';
-import { useEffect, useEffectEvent, useState, type CSSProperties, type ReactNode } from 'react';
+import {
+  useEffect,
+  useEffectEvent,
+  useLayoutEffect,
+  useState,
+  type CSSProperties,
+  type ReactNode,
+} from 'react';
 import {
   drawScene,
   drawnView,
@@ -13,14 +20,23 @@ import './SceneCanvas.css';
 /** Loads a picture for drawing; the tests give their own. */
 export type LoadPicture = (url: string) => Promise<CanvasImageSource>;
 
-/** Loads a picture with the browser, from an image element `make` gives. */
+/**
+ * The pictures the browser has loaded, by address, kept so a scene drawn again from them, as a
+ * fight after the map, has them on its first frame rather than a dark stage while they load.
+ */
+const loadedPictures = new Map<string, CanvasImageSource>();
+
+/** Loads a picture with the browser, from an image element `make` gives, or the one it has. */
 export function loadPicture(
   url: string,
   make: () => HTMLImageElement = () => new Image(),
 ): Promise<CanvasImageSource> {
+  const known = loadedPictures.get(url);
+  if (known !== undefined) return Promise.resolve(known);
   return new Promise((resolve, reject) => {
     const picture = make();
     picture.onload = () => {
+      loadedPictures.set(url, picture);
       resolve(picture);
     };
     picture.onerror = () => {
@@ -150,10 +166,12 @@ function useDrawing(
     across: width * first,
     down: height * first,
   });
-  useEffect(() => {
+  // Measured before the page is first shown, and as the box changes, so the canvas is never
+  // shown at a size it is about to leave, cleared as it is resized.
+  useLayoutEffect(() => {
     if (!box) return;
-    const observer = new ResizeObserver((entries) => {
-      const { across, down } = devicePixels(entries[0], box, ratio);
+    const measure = (entry?: ResizeObserverEntry) => {
+      const { across, down } = devicePixels(entry, box, ratio);
       if (fit === 'fill') {
         const filled = {
           across: Math.max(1, Math.floor(across)),
@@ -167,6 +185,10 @@ function useDrawing(
       const high = fit === 'box' ? down / height : wide;
       const scale = Math.max(1, Math.floor(Math.min(wide, high)));
       setDrawing({ scale, across: width * scale, down: height * scale });
+    };
+    measure();
+    const observer = new ResizeObserver((entries) => {
+      measure(entries[0]);
     });
     observer.observe(box);
     return () => {
@@ -183,11 +205,25 @@ function useDrawing(
 type Fit = 'width' | 'box' | 'fill';
 
 /** The scene's pictures, by name, once every one has loaded. */
+/** Every one of the scene's pictures, by name, if the browser has loaded them all already. */
+function loadedFor(
+  sheets: Readonly<Record<string, string>>,
+): ReadonlyMap<string, CanvasImageSource> | undefined {
+  const found = Object.entries(sheets).flatMap(([name, url]) => {
+    const picture = loadedPictures.get(url);
+    return picture === undefined ? [] : [[name, picture] as const];
+  });
+  return found.length === Object.keys(sheets).length ? new Map(found) : undefined;
+}
+
 function usePictures(
   sheets: Readonly<Record<string, string>>,
   load: LoadPicture,
 ): ReadonlyMap<string, CanvasImageSource> | undefined {
-  const [pictures, setPictures] = useState<ReadonlyMap<string, CanvasImageSource>>();
+  // Those the browser has already loaded are there from the first frame.
+  const [pictures, setPictures] = useState(() =>
+    load === loadPicture ? loadedFor(sheets) : undefined,
+  );
   useEffect(() => {
     let current = true;
     void Promise.all(
@@ -276,7 +312,8 @@ export function SceneCanvas({
     framed(size.width * pixel, pixel);
   }, [size.width, pixel]);
 
-  useEffect(() => {
+  // Drawn before the page is shown, so a canvas just resized, and so cleared, is never seen blank.
+  useLayoutEffect(() => {
     if (!canvas || !layer || !pictures) return;
     const context = canvas.getContext('2d');
     if (!context) return;
