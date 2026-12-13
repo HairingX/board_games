@@ -1484,8 +1484,9 @@ export const charmSize = 24;
 /**
  * Our pale shield bubble round the hero as a charm turns a blow aside, where the blow meets
  * them: at home, or `out` pixels on where they ran; and the charm's own picture, the one on the
- * team's plate, glowing just over their head as the bubble rises, so it is plain the charm did
- * it, never taken for the hero's blue shield of "Forsvar".
+ * team's plate, glowing just over their head as the bubble rises, a little towards the monster,
+ * clear of the friend dog behind them, so it is plain the charm did it, never taken for the hero's
+ * blue shield of "Forsvar".
  */
 export const charmGlow = (at: number, out = 0): readonly Effect[] => [
   ...shieldBubble(at, { x: heroAt.x + out, y: heroAt.y }, tile),
@@ -1494,7 +1495,7 @@ export const charmGlow = (at: number, out = 0): readonly Effect[] => [
     width: charmSize,
     height: charmSize,
     frames: 1,
-    x: heroAt.x + out + tile / 2 - charmSize / 2,
+    x: heroAt.x + out + tile - charmSize / 2,
     y: heroAt.y + tile / 2 - bubbleSize / 2 - charmSize,
     at: at - shielding.before,
     lasts: glowing,
@@ -1778,7 +1779,7 @@ export function heraldAt(foe: Stand, strike = false): { x: number; y: number; si
   const top = slimeAt.y + tile - foeHeight(foe);
   if (strike) {
     return {
-      x: foeMiddle(foe) + windUp.back / 2 - (signSize.width * heralding.strike) / 2,
+      x: foeMiddle(foe) + windUp.back / 4 - (signSize.width * heralding.strike) / 2,
       y: top - 1 - signSize.height * heralding.strike,
       size: heralding.strike,
     };

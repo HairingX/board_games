@@ -70,6 +70,7 @@ import { copperDog, giantSlime, slime } from './monsters';
 import { motionTokens } from '../../ui/motion';
 import { sounds } from './sounds';
 import { crystals } from './crystals';
+import { dogs } from './companions';
 
 const moment: Moment = { at: 10, walked: 0, others: [], lost: false, middle: 108 };
 
@@ -728,6 +729,10 @@ describe('the fight’s beats', () => {
       });
       expect((beat.staging.effects?.at(-1)?.y ?? 0) + charmSize).toBeLessThanOrEqual(
         bubble?.y ?? 0,
+      );
+      // Clear of the friend dog standing behind the hero, never over its face.
+      expect(beat.staging.effects?.at(-1)?.x).toBeGreaterThanOrEqual(
+        friendAt.x + dogs.copper.big.width,
       );
       expect(beat.cues).toContainEqual({ sound: 'clang', after });
       expect(beat.staging.hero?.acts?.some((act) => act.kind === 'knocked')).toBe(false);
