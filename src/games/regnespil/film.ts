@@ -128,7 +128,7 @@ export interface Part {
  * A picture in a dialog box: parts of images laid over one another in a box of its own size (as
  * a dog with a heart over its head), drawn `zoom` times larger if it says, flickering through
  * `frames` frames side by side if it has them (as the tinderbox's flame); the first hero's own
- * face, whoever plays (`hero`), its size the pack's portraits'; or an arrow, drawn plainly,
+ * figure as the stage shows it, whoever plays (`hero`); or an arrow, drawn plainly,
  * pointing on or down.
  */
 export type Picture =
@@ -139,7 +139,7 @@ export type Picture =
       zoom?: number;
       frames?: number;
     }
-  | { hero: 'face'; width: number; height: number }
+  | { hero: 'figure'; width: number; height: number; zoom: number }
   | { arrow: 'down' | 'on' };
 
 /**
@@ -257,8 +257,12 @@ const natureSize = size(384, 336);
 /** The treat the heroes win a dog over with: a bone lying on its side, as a dog's biscuit. */
 const treatCut = cut(0, 0, 14, 8);
 
-/** The size of the pack's portraits, in their pixels, as the first hero's face in a box. */
-const portrait = 38;
+/**
+ * The first hero as a picture in a box: the figure the stage shows, facing the camera, twice its
+ * size, never the pack's portrait, which for some heroes (the knight's helmet) looks like no one
+ * on the stage.
+ */
+const heroPicture = { hero: 'figure', width: tile, height: tile, zoom: 2 } as const;
 
 /** How many of its pixels each story dog is drawn in a dialog box, each bigger than the last. */
 const dogZoom = { copper: 2, silver: 3, gold: 4 } as const;
@@ -341,7 +345,7 @@ const pictures = {
   },
   dark: single(houseDark, cut(0, 0, 48, 48), size(48, 48)),
   lit: single(houseLit, cut(0, 0, 48, 48), size(48, 48)),
-  hero: { hero: 'face', width: portrait, height: portrait },
+  hero: heroPicture,
   guarded: guarded(),
   silverDim: dimPicture(dogs.silver),
   goldDim: dimPicture(dogs.gold),
@@ -711,8 +715,12 @@ const treatTossed = (at: number): Effect => {
   };
 };
 
-/** The copper dog as it bursts onto the road, its feet where the heroes' are, facing them. */
-const dogAt = { x: 101, y: meetAt.y };
+/**
+ * The copper dog as it bursts out of the bush onto the road, facing the heroes: its feet in front
+ * of the bush's and the hollow tree's, so it is drawn over both and its face is never hidden in
+ * the leaves.
+ */
+const dogAt = { x: 104, y: meetAt.y + 8 };
 const dog = (doing: Partial<Figure>): Figure =>
   figure(dogs.copper.sheet, dogAt, 'left', {
     big: dogs.copper.big,
@@ -729,12 +737,14 @@ const swollen = dogs.copper.size * motionTokens.act.swell.size;
  * side for `rustle` seconds from `at`, a pixel either way, as something pushes through it; drawn
  * twice its size, so it reads as a bush and not as a leaf.
  */
-const rustleAt = { x: 84, y: meetAt.y - 8 };
+const rustleAt = { x: 96, y: meetAt.y - 6 };
 const rustleBox: Box = { x: rustleAt.x - 8, y: rustleAt.y - 16, width: 32, height: 32 };
 const rustleShake = { seconds: 1.1, every: 0.08 } as const;
-const rustlingBush = (at = Number.POSITIVE_INFINITY): readonly Effect[] => {
+/** The bush standing still, as a thing among the others, so what stands in front of it covers it. */
+const stillBush: Thing = { sheet: 'nature', cut: natureCuts.bush, ...rustleAt, size: 2 };
+const rustlingBush = (at: number): readonly Effect[] => {
   const bush = { sheet: 'nature', ...size(16, 16), frames: 1, from: natureCuts.bush, size: 2 };
-  const shakes = Number.isFinite(at) ? Math.round(rustleShake.seconds / rustleShake.every) : 0;
+  const shakes = Math.round(rustleShake.seconds / rustleShake.every);
   return [
     { ...bush, ...rustleAt, at: 0, lasts: at },
     ...Array.from({ length: shakes }, (_, index) => ({
@@ -1058,7 +1068,8 @@ export const prologue: readonly Shot[] = [
     scene: (at, party) => {
       const copper = dog({
         acts: [
-          { kind: 'step', at, from: { x: 70, y: 0 }, lasts: 0.8 },
+          // Out of the bush it jumps, onto the road.
+          { kind: 'step', at, from: { x: -4, y: -14 }, lasts: 0.5 },
           { kind: 'swell', at: at + 2.5 },
           { kind: 'charge', at: at + 5.1, reach: 10 },
         ],
@@ -1073,11 +1084,8 @@ export const prologue: readonly Shot[] = [
       // Close on the dog and the heroes together, the dog as big as it swells and all of them
       // whole, so its cross face shows under its sign, and then as it swells.
       const close = framed(band, [treatBox, boxOf(copper, swollen)]);
-      return forestStage(
-        [...band, copper],
-        [treatHeld(meetAt, at), ...rustlingBush()],
-        shoot(close),
-      );
+      const stage = forestStage([...band, copper], [treatHeld(meetAt, at)], shoot(close));
+      return { ...stage, things: [...stage.things, stillBush] };
     },
     bubbles: [],
     cues: [
