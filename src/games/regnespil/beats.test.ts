@@ -25,7 +25,18 @@ import {
 } from './beats';
 import { bagFrom, dropsOf, startFight } from './battle';
 import { wards } from './wards';
-import { backdrop, clearing, foeAt, foeMiddle, heldWeapons, rockLands, slimeAt } from './clearing';
+import {
+  backdrop,
+  clearing,
+  foeAt,
+  foeMiddle,
+  framing,
+  heldWeapons,
+  heroAt,
+  friendAt,
+  rockLands,
+  slimeAt,
+} from './clearing';
 import { sceneries } from './lands';
 import { copperDog, giantSlime, slime } from './monsters';
 import { motionTokens } from '../../ui/motion';
@@ -112,7 +123,8 @@ describe('the fight’s beats', () => {
       kind: 'return',
       reach: 12,
     });
-    expect(attacks.fed(moment).staging.monster?.facing).toBe('right');
+    // Eating, it turns to the berry bush behind it.
+    expect(attacks.fed(moment).staging.monster?.facing).toBe('up');
   });
 
   it('has each weapon strike its own way: swung, thrust, shot as an arrow or a ball of fire', () => {
@@ -125,7 +137,14 @@ describe('the fight’s beats', () => {
       'impact',
     ]);
     const thrust = attacks.stroke({ ...moment, weapon: 'spyd' }, true);
-    expect(sheets(thrust)).toEqual(['thrust', 'cross', 'impact']);
+    // A power stroke: sparks fly from the weapon as the hero sets off, and two big cuts cross
+    // over the monster, held a moment, as large as the plate's orange "−2".
+    expect(sheets(thrust)).toEqual(['spark', 'thrust', 'cross', 'impact']);
+    expect(thrust.staging.effects?.[2]).toMatchObject({
+      size: 2,
+      x: moment.middle - 16,
+      glow: true,
+    });
     expect(thrust.staging.hero?.acts?.[0]).toMatchObject({ kind: 'charge' });
     expect(sounded(thrust)).toContain('slash');
     // A bow shoots from where the hero stands, the arrow landing as the answer shows.
@@ -141,7 +160,13 @@ describe('the fight’s beats', () => {
     expect(arrow.cues).toContainEqual({ sound: 'arrow', after: shooting.release });
     expect(sounded(arrow)).not.toContain('slash');
     // A power stroke looses two, and a magic wand's ball of fire bursts in flames.
-    expect(sheets(attacks.stroke(shot, true))).toEqual(['arrow', 'arrow', 'cross', 'impact']);
+    expect(sheets(attacks.stroke(shot, true))).toEqual([
+      'spark',
+      'arrow',
+      'arrow',
+      'cross',
+      'impact',
+    ]);
     const fire = { ...moment, weapon: 'tryllestav' } as const;
     expect(sheets(attacks.victory(fire, true, dropsOf(1, 3)))).toEqual(
       expect.arrayContaining(['fireball', 'fireball', 'burst', 'cross']),
@@ -462,12 +487,13 @@ describe('the fight’s beats', () => {
 
   it('stands a dog drawn twice its size with its nose where the slime’s front is', () => {
     const place = foeAt(copperDog);
-    // Its frame's middle, twice the half of its frame less its nose before it.
-    expect(place.x + 9 - (9 - 1) * 2).toBe(slimeAt.x);
+    // Its frame's middle, twice the half of its frame less its nose before it, and a wide one
+    // a little nearer the heroes, so the camera stays close.
+    expect(place.x + 9 - (9 - 1) * 2).toBe(slimeAt.x - framing.nearer);
     expect(place.y + 16).toBe(slimeAt.y + 16);
     expect(foeMiddle(copperDog)).toBe(place.x + 9);
     expect(foeMiddle(slime)).toBe(slimeAt.x + 8);
-    expect(foeAt(giantSlime).x).toBe(slimeAt.x - 11);
+    expect(foeAt(giantSlime).x).toBe(slimeAt.x - 11 - framing.nearer);
     const scene = clearing(
       {},
       { front: 'Knight', bench: [] },
@@ -479,7 +505,7 @@ describe('the fight’s beats', () => {
     });
   });
 
-  it('shows a charm turning a blow aside, as a dodge with a golden glow and a clang', () => {
+  it('shows a charm turning a blow aside, as a dodge off a golden shield bubble with a clang', () => {
     const fight = { ...startFight(4), threat: true };
     const ways = { strike: 'spit', evasion: 'sink' } as const;
     const turned = { ...fight, last: 'guarded' } as const;
@@ -488,7 +514,9 @@ describe('the fight’s beats', () => {
       answerBeat(turned, { ...fight, threat: false }, moment, ways, dropsOf(1, 3)),
       answerBeat(turned, { ...fight, threat: false }, moment, ways, dropsOf(1, 3), true),
     ]) {
-      expect(beat.staging.effects?.at(-1)?.sheet).toBe('guard');
+      // Still round the hero, never a burst over them.
+      expect(beat.staging.effects?.at(-1)).toMatchObject({ sheet: 'bubble', frames: 1 });
+      expect(beat.staging.effects?.at(-1)?.size).toBeUndefined();
       expect(beat.cues).toContainEqual({ sound: 'clang', after: reveal });
       expect(beat.staging.hero?.acts?.some((act) => act.kind === 'knocked')).toBe(false);
     }
@@ -530,8 +558,16 @@ describe('the fight’s beats', () => {
     const ways = { strike: 'spit', evasion: 'sink' } as const;
     const taken = { ...fight, last: 'guarded', fired: ['guard'] } as const;
     const beat = answerBeat(taken, fight, moment, ways, []);
-    expect(beat.staging.effects?.some((effect) => effect.sheet === 'guard')).toBe(true);
+    // The bubble round the dog, where it leapt to, never round the hero; it lands with a heart.
+    const bubbles = beat.staging.effects?.filter((effect) => effect.sheet === 'bubble') ?? [];
+    expect(bubbles).toHaveLength(1);
+    expect(bubbles[0]?.x).toBeGreaterThan(heroAt.x);
     expect(beat.staging.companions?.friend?.acts?.[0]?.kind).toBe('pounce');
+    expect(beat.staging.companions?.friend?.sign?.sheet).toBe('heart');
+    // Its gem small, over the dog's head, clear of the dog and the hero.
+    const gem = beat.staging.effects?.find((effect) => effect.sheet === 'gemGreen');
+    expect(gem?.size).toBeUndefined();
+    expect((gem?.y ?? 0) + (gem?.height ?? 0)).toBeLessThanOrEqual(friendAt.y);
     expect(beat.cues).toContainEqual(expect.objectContaining({ sound: 'bark' }));
   });
 

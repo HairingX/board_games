@@ -1,6 +1,6 @@
-import type { Act, Effect } from '../../lib/scene/scene';
+import type { Act, Effect, View } from '../../lib/scene/scene';
 import type { Drop, Fight } from './battle';
-import { dousedAt, lampsAt, tinderAt } from './deep';
+import { dousedAt } from './deep';
 import { motionTokens } from '../../ui/motion';
 import {
   coinDrop,
@@ -17,11 +17,13 @@ import {
   shieldUp,
   stickFree,
   stickGlint,
-  wheelNotch,
+  lanternsAt,
+  tinderSpark,
   shotReach,
   slimeShot,
   slimeSplash,
   smash,
+  powerGlow,
   spearHeld,
   sweep,
   stab,
@@ -46,6 +48,7 @@ import {
   impactAt,
   pebbleFlick,
   dogGuard,
+  glowing,
   friendAt,
   heroAt,
   slimeAt,
@@ -136,10 +139,10 @@ export const celebration = {
  * The flag and fireworks of a victory, from `at`: the flag falling where the monster stood
  * (its `middle`), and the fireworks for `lasts` seconds.
  */
-const celebrate = (at: number, lasts: number, middle: number): readonly Effect[] => [
+const celebrate = (at: number, lasts: number, middle: number, won?: View): readonly Effect[] => [
   flagPlanted(at, middle),
   flagLands(at + flagFall.seconds, middle),
-  ...fireworks(at, lasts, celebration.every),
+  ...fireworks(at, lasts, celebration.every, won),
 ];
 
 /** A hero's victory dance from `at`: a cheering hop again and again, the `index`th a little after. */
@@ -251,6 +254,8 @@ export interface Moment {
   spots?: readonly Spot[];
   /** How far a monster won over runs towards the heroes; `befriending.reach` if not said. */
   toHeroes?: number;
+  /** Where the camera looks at a victory, whose sky the fireworks burst in; over the trees if not said. */
+  won?: View;
 }
 
 /** What the hero's weapon shoots, if it shoots. */
@@ -377,10 +382,18 @@ function blow(moment: Moment): readonly Effect[] {
   return [moment.weapon === 'spyd' ? stab(shown) : sweep(shown)];
 }
 
-/** The strokes landing on the monster, and for a power stroke a second and two cuts crossing. */
+/**
+ * The strokes landing on the monster, and for a power stroke the hero's weapon glowing as they
+ * run, a second stroke and two big cuts crossing.
+ */
 const cuts = (moment: Moment, power: boolean): readonly Effect[] =>
   power
-    ? [...blow(moment), ...flying(moment, true).slice(1), smash(moment.at + reveal)]
+    ? [
+        powerGlow(moment.at),
+        ...blow(moment),
+        ...flying(moment, true).slice(1),
+        smash(moment.at + reveal, moment.middle),
+      ]
     : blow(moment);
 
 /** Where a stroke is seen to hit the monster: a white star bursting on it as it shows. */
@@ -460,7 +473,7 @@ export const attacks = {
             }
           : { acts: hurry(moment), sign: { sheet: 'worried', at: shown } },
         effects: [
-          wheelNotch(shown),
+          // The wheel turns its notch on the stage as the answer shows (`wards.ts`).
           stickGlint(shown),
           ...(freed ? [stickFree(shown + moments.second)] : []),
         ],
@@ -483,7 +496,7 @@ export const attacks = {
    */
   lamp: (moment: Moment, lit: readonly number[], calmed: boolean): Beat => {
     const shown = moment.at + reveal;
-    const places = lit.map((index) => lampsAt[index] as { x: number; y: number });
+    const places = lit.map((index) => lanternsAt[index] as { x: number; y: number });
     return {
       staging: {
         hero: { acts: [{ kind: 'cheer', at: moment.at }] },
@@ -500,7 +513,10 @@ export const attacks = {
         effects: [
           tinderGlint(moment.at),
           ...places.flatMap((lamp) => [
-            lampSpark(moment.at, lamp, reveal, tinderAt),
+            ...sparkTrail.map((behind) => ({
+              ...lampSpark(moment.at + behind.after, lamp, reveal, tinderSpark),
+              opacity: behind.opacity,
+            })),
             lampLit(shown, lamp),
           ]),
         ],
@@ -642,7 +658,7 @@ export const attacks = {
           ...drops.map((drop, index) =>
             coinDrop(shown + coinAt(index), (moment.spots ?? coinSpots)[index] as Spot, drop.bag),
           ),
-          ...celebrate(shown + celebration.flag, celebration.fireworks, moment.middle),
+          ...celebrate(shown + celebration.flag, celebration.fireworks, moment.middle, moment.won),
         ],
       },
       cues: [
@@ -729,13 +745,16 @@ export const attacks = {
       ],
     };
   },
-  /** A wrong answer while the monster eats: the stroke misses, and it eats a life back. */
+  /**
+   * A wrong answer while the monster eats, turned to the berry bush behind it: the stroke
+   * misses, and it eats a life back.
+   */
   fed: (moment: Moment): Beat => {
     const shown = moment.at + reveal;
     return {
       staging: {
         hero: { acts: strike(moment) },
-        monster: { facing: 'right', acts: hurry(moment), sign: { sheet: 'heart', at: shown } },
+        monster: { facing: 'up', acts: hurry(moment), sign: { sheet: 'heart', at: shown } },
         effects: flying(moment, false, shooting.onward),
       },
       cues: [shout, ...swing(moment), voice('monster', 5, reveal + moments.squeal)],
@@ -1201,8 +1220,11 @@ export function guarded(beat: Beat, at: number, after: number): Beat {
  */
 export const firing = { glow: 0.5, reach: 10 } as const;
 
-/** Where a crystal fires over a figure's head, from its top left corner, in pixels. */
-const over = (place: { x: number; y: number }) => ({ x: place.x + 8, y: place.y - 4 });
+/**
+ * Where a crystal fires over a figure's head, from its top left corner, in pixels: small and
+ * just over it, clear of the figure, so what it does is what is seen.
+ */
+const over = (place: { x: number; y: number }) => ({ x: place.x + 8, y: place.y - 12 });
 
 /**
  * What each helper crystal adds to the beat it fires in (begun at `at`, the help coming `after`
@@ -1242,8 +1264,9 @@ export const firings: Readonly<
     };
   },
   /**
-   * Green: the friend dog leaps in front of the hero with a bark as the blow comes, and it
-   * glances off the dog in a golden glow, the gem breaking over it.
+   * Green: the gem glows small over the friend dog, which leaps in front of the hero with a
+   * bark as the blow comes; the blow glances off the golden shield bubble round it with a
+   * clang, and it lands with a heart over it.
    */
   guard: (beat, at, after) => {
     const leaps = Math.max(0, after - motionTokens.act.pounce.out);
@@ -1252,12 +1275,21 @@ export const firings: Readonly<
         ...beat.staging,
         companions: {
           ...beat.staging.companions,
-          friend: { acts: [{ kind: 'pounce', at: at + leaps, reach: firing.reach }] },
+          friend: {
+            acts: [{ kind: 'pounce', at: at + leaps, reach: firing.reach }],
+            sign: { sheet: 'heart', at: at + after + glowing },
+          },
         },
         effects: [
           ...(beat.staging.effects ?? []),
-          dogGuard(at + after),
-          ...gemBurst(gemOf.guard, at + leaps, firing.glow, over(friendAt).x, over(friendAt).y),
+          dogGuard(at + after, firing.reach),
+          ...gemBurst(
+            gemOf.guard,
+            at + leaps - firing.glow,
+            firing.glow,
+            over(friendAt).x,
+            over(friendAt).y,
+          ),
         ],
       },
       cues: [...beat.cues, sound('bark', leaps), sound('clang', after)],
@@ -1301,6 +1333,25 @@ export function fired(
  */
 export function sniff(): Beat {
   return { staging: {}, cues: [sound('bark'), sound('whoosh')] };
+}
+
+/**
+ * How the heroes try again after resting, in seconds from it: every heart comes back as the
+ * hero gets up (`rise`), the hearts rising over them as by the campfire, and they cheer
+ * (`cheer`) with the friend dog.
+ */
+export const restedAgain = { rise: 0.3, cheer: 0.6 } as const;
+
+/** The heroes trying again, rested, from `at`: a heart over the hero, a cheer and a chime. */
+export function rested(at: number): Beat {
+  const cheer = { acts: [{ kind: 'cheer', at: at + restedAgain.cheer }] } as const;
+  return {
+    staging: {
+      hero: { ...cheer, sign: { sheet: 'heart', at: at + restedAgain.rise } },
+      companions: { friend: cheer },
+    },
+    cues: [sound('powerUp', restedAgain.rise)],
+  };
 }
 
 /** How often the friend dog nuzzles a hero resting, a hop with a heart, for good. */
@@ -1369,7 +1420,7 @@ export const reached = {
  * (`befriends`) stays by the heroes, as far as it ran there (`toHeroes`); a beaten monster is
  * gone, as it vanished at the victory, and the heroes (`others` the ones waiting behind, by
  * their players' ids) dance by the flag where the monster stood (its `middle`) while fireworks
- * burst a little again.
+ * burst a little again, in the sky of the victory's view (`won`).
  */
 export function aftermath(
   fight: Fight,
@@ -1378,6 +1429,7 @@ export function aftermath(
   middle: number,
   befriends = false,
   toHeroes: number = befriending.reach,
+  won?: View,
 ): Staging {
   if (fight.outcome === 'lost') {
     // The hero rests where they lay down, out of hearts, sleepy, the friend dog nuzzling them.
@@ -1406,7 +1458,7 @@ export function aftermath(
         },
         effects: [
           ...(befriends ? [] : [flagPlanted(at - flagFall.seconds, middle)]),
-          ...fireworks(at, celebration.again, celebration.every),
+          ...fireworks(at, celebration.again, celebration.every, won),
         ],
       }
     : {};
@@ -1495,7 +1547,7 @@ export const phases = {
    * the lights' ward), from `at`.
    */
   lights: (at: number): Beat => {
-    const last = dousedAt(at, lampsAt.length - 1);
+    const last = dousedAt(at, lanternsAt.length - 1);
     return {
       staging: {
         monster: { acts: [{ kind: 'spin', at: last }], sign: { sheet: 'worried', at: last } },
@@ -1503,10 +1555,10 @@ export const phases = {
           sign: { sheet: 'gasp', at: dousedAt(at, 0) },
           acts: [{ kind: 'cheer', at: last + darkening.seen }],
         },
-        effects: lampsAt.map((lamp, index) => lampPuff(dousedAt(at, index), lamp)),
+        effects: lanternsAt.map((lamp, index) => lampPuff(dousedAt(at, index), lamp)),
       },
       cues: [
-        ...lampsAt.map((_, index) => sound('crackle', dousedAt(0, index))),
+        ...lanternsAt.map((_, index) => sound('crackle', dousedAt(0, index))),
         voice('monster', 3, last - at),
         voice('hero', 2, last - at + darkening.seen),
       ],
@@ -1514,6 +1566,16 @@ export const phases = {
   },
 } as const;
 export type Phase = keyof typeof phases;
+
+/**
+ * The spark the tinderbox sends to a lantern and the fainter ones trailing it, each a moment
+ * after the one before, so a child follows it from the tinderbox to the lantern it lights.
+ */
+export const sparkTrail = [
+  { after: 0, opacity: 1 },
+  { after: 0.06, opacity: 0.6 },
+  { after: 0.12, opacity: 0.3 },
+] as const;
 
 /** How the mill wheel's phase plays: when the stick glints, and when the heroes see it. */
 export const wheeling = { glint: 0.8, seen: 1.8, seconds: 2.8 } as const;
@@ -1533,7 +1595,7 @@ export const phaseSeconds: Readonly<Record<Phase, number>> = {
     motionTokens.act.swell.down,
   shield: phasing.gather + phasing.apart * (energyFrom.length - 1) + phasing.after,
   wheel: wheeling.seconds,
-  lights: dousedAt(0, lampsAt.length - 1) + darkening.seen + darkening.after,
+  lights: dousedAt(0, lanternsAt.length - 1) + darkening.seen + darkening.after,
 };
 
 /**

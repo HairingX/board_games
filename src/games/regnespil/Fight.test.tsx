@@ -9,7 +9,7 @@ import { sound, SoundEngine } from '../../lib/sound/engine';
 import { voices } from '../../lib/sound/voices';
 import { motionTokens } from '../../ui/motion';
 import { faces, weaponPictures } from './art';
-import { phaseSeconds, shooting } from './beats';
+import { phaseSeconds, restedAgain, shooting } from './beats';
 import { dogs } from './companions';
 import { giantSlime, goldDog, silverDog, type Foe } from './monsters';
 import { Fight } from './Fight';
@@ -251,18 +251,29 @@ describe('Fight', () => {
   });
 
   it('loses a heart for an answer far off, and lets the hero rest when none are left', async () => {
-    const { played, chimed } = open([{ level: 7, difficulty: 'svær' }]);
+    const { played, chimed, container } = open([{ level: 7, difficulty: 'svær' }]);
     expect(lives(4)).toBeInTheDocument();
-    for (let bump = 0; bump < 5; bump++) {
+    for (let bump = 0; bump < 4; bump++) {
       await choose('12');
       await next(wrong);
     }
+    await choose('12');
+    // The answer stays as it went while the hero is knocked over; only then do they rest.
     expect(hearts('0')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: '12' })).toBeDisabled();
+    expect(screen.queryByText('Helten er træt og hviler sig.')).toBeNull();
+    await pause(motionTokens.fightRests);
     expect(screen.getByRole('status')).toHaveTextContent('Helten er træt og hviler sig.');
     expect(played()).toContainEqual([sounds.bump.url, sounds.bump.gain, reveal]);
     expect(chimed()).toContainEqual(chimes.far);
+    // Trying again, every heart comes back, rising over the hero as they get up and cheer.
+    expect(
+      screen.getByRole('button', { name: 'Prøv igen' }).querySelector('[data-icon="heart"]'),
+    ).toBeInTheDocument();
     click('Prøv igen');
     expect(hearts('5')).toBeInTheDocument();
+    expect(container.querySelector('.rs-smart')).toHaveAttribute('data-heal', 'true');
+    expect(played()).toContainEqual([sounds.powerUp.url, sounds.powerUp.gain, restedAgain.rise]);
   });
 
   it('lets the heroes rest together when the team’s hearts are gone', async () => {
@@ -480,10 +491,14 @@ describe('Fight', () => {
     await choose('2');
     expect(combo(3)).toBeInTheDocument();
     await next(right);
+    expect(container.querySelector('.rs-combo')).toHaveAttribute('data-firing', 'false');
     click('2');
+    // The plate's weapons fly to the hero as they run, and the "−2" is the plate's orange.
+    expect(container.querySelector('.rs-combo')).toHaveAttribute('data-firing', 'true');
     expect(stage()).toHaveAttribute('data-shake', 'false');
     await pause(reveal);
     expect(damage()).toHaveTextContent('−2');
+    expect(damage()).toHaveAttribute('data-power', 'true');
     expect(stage()).toHaveAttribute('data-shake', 'true');
     expect(screen.getByRole('status')).toHaveTextContent(won);
     expect(played().filter(([url]) => hits.some((hit) => hit.url === url))).toHaveLength(4);
@@ -512,6 +527,10 @@ describe('Fight', () => {
     expect(onSave.mock.lastCall?.[0].fight).toMatchObject({ last: 'hit', round: 0 });
     expect(screen.getByRole('img', { name: '1 plus 1' })).toBeInTheDocument();
     for (let blow = 1; blow < 5; blow++) await pause(19);
+    // The panel says the hero rests only once they are seen knocked over and lying down.
+    expect(screen.queryByRole('status')).toBeNull();
+    expect(screen.queryByRole('button', { name: '1' })).toBeNull();
+    await pause(motionTokens.fightRests);
     expect(screen.getByRole('status')).toHaveTextContent('Helten er træt og hviler sig.');
     await pause(30);
     expect(hearts('0')).toBeInTheDocument();
@@ -832,7 +851,7 @@ describe('Fight', () => {
     expect(
       screen.getByLabelText('Rigtigt: møllehjulet drejer et hak, så pinden kommer fri'),
     ).toBeInTheDocument();
-    expect(wheel.container.querySelector('.rs-stake-ward')).toHaveStyle({ width: '34px' });
+    expect(wheel.container.querySelector('.rs-stake-ward')).toHaveStyle({ width: '40px' });
     await choose('2');
     expect(screen.getByRole('img', { name: 'Hak, før pinden er fri: 2' })).toBeInTheDocument();
     expect(wheel.played()).toContainEqual([sounds.clang.url, sounds.clang.gain, reveal]);

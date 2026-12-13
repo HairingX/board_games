@@ -16,7 +16,7 @@ import { sound as defaultSound, type SoundEngine } from '../../lib/sound/engine'
 import { voices } from '../../lib/sound/voices';
 import { nextTurn } from '../../lib/turns';
 import { motionTokens } from '../../ui/motion';
-import type { Scene } from '../../lib/scene/scene';
+import { tile, viewCorner, type Scene } from '../../lib/scene/scene';
 import { SceneCanvas, type LoadPicture } from '../../ui/SceneCanvas';
 import { useWakeLock } from '../../lib/wakeLock';
 import {
@@ -55,6 +55,8 @@ import {
   fired as firedBeat,
   firings,
   sniff as sniffBeat,
+  rested,
+  restedAgain,
   type Beat,
   type Phase,
 } from './beats';
@@ -63,10 +65,12 @@ import {
   clearing,
   clearingSheets,
   fightView,
-  wholeClearing,
+  victoryView,
+  flagBox,
   foeShift,
   spotsClearOf,
-  foeMiddle,
+  foeFocus,
+  lifeBar,
   heroAt,
   reach,
   slimeAt,
@@ -132,8 +136,8 @@ const isHurt = (blow: Blow | undefined) => blow === 'bumped' || blow === 'hit' |
 const purseX = 128;
 const purseTop = (index: number) => 4 + index * 14;
 
-/** How wide the life bar under the monster is, in the stage's pixels. */
-const lifeWidth = 24;
+/** How wide a weapon on the plate in the corner is, with the room beside it, in its pixels. */
+const pipSize = 15;
 
 /** How long the monster waits before it begins to walk up to the hero, in seconds. */
 const settle = 1;
@@ -365,20 +369,50 @@ export function Fight({
   const fight = save.fight;
   /** The monster the heroes fight. */
   const monster = monsters[save.foe];
-  /** Where the middle of the monster is on the stage, for its life bar and what floats over it. */
-  const middle = foeMiddle(monster);
+  /** How the monster stands on the stage: its frames and how many times its size. */
+  const figure = { big: monster.big, size: sizeOf(monster, mega) };
+  /**
+   * Where the fight aims at the monster, for its life bar, the strokes and what floats over it:
+   * its middle, or a big one's front, which the camera always keeps.
+   */
+  const middle = foeFocus(figure);
   /** Whether the monster is won over with treats rather than beaten. */
   const befriends = monster.befriends ?? false;
-  /** How far it runs to the heroes once won over: less if the stage's edge pushed it nearer. */
-  const toHeroes = befriending.reach - foeShift({ big: monster.big, size: sizeOf(monster, mega) });
-  /** Where its coins land: clear of it, where it stands and where a friend runs to. */
-  const spots = spotsClearOf(
-    { big: monster.big, size: sizeOf(monster, mega) },
-    befriends ? toHeroes : 0,
-  );
+  /** How far it runs to the heroes once won over: less if it stands nearer them. */
+  const toHeroes = befriending.reach - foeShift(figure);
   /** What stands between the heroes and its lives once its plan says so: a shield, unless it has another. */
   const ward = monster.ward ?? 'shield';
   const guarding = wards[ward];
+  /**
+   * Where its coins land: clear of it, where it stands and where a friend runs to, of the flag
+   * planted where a beaten one stood, and of what its ward set on the stage.
+   */
+  const spots = spotsClearOf(figure, befriends ? toHeroes : 0, [
+    ...(befriends ? [] : [flagBox(middle)]),
+    ...(guarding.keep ?? []),
+  ]);
+  /** What springs out of the monster at a victory, each one to pick up. */
+  const drops = dropsOf(players.length, reward);
+  const coins = drops.length;
+  /**
+   * Where the camera looks at a victory: pulled back just enough for the heroes, every pet
+   * coming out to dance, the flag and the coins, so they are all still drawn large. It is the
+   * same whoever's turn it was, as the heroes and pets stand in the same places.
+   */
+  const won = victoryView(
+    { ...figure, bush: monster.plan.bush },
+    {
+      pet: own(0).pet,
+      bench: players.slice(1).map((one, index) => ({
+        id: one.id,
+        hero: own(index + 1).hero,
+        pet: own(index + 1).pet,
+      })),
+      friend,
+    },
+    spots.slice(0, coins),
+    befriends ? undefined : middle,
+  );
   /** The monster as named in a sentence. */
   const called = t.foes[monster.kind];
   const shown = view.fight;
@@ -390,6 +424,16 @@ export function Fight({
   const [chosen, setChosen] = useState<Value>();
   /** Whether how the answer chosen went shows yet. */
   const [revealed, setRevealed] = useState(false);
+  /**
+   * When the last answer that broke a piece of the ward shows, on the page's clock, and how many
+   * pieces it left, so the stage shows the change happen then (the mill wheel turning its notch).
+   */
+  const [broke, setBroke] = useState<{ at: number; left: number }>();
+  /**
+   * Whether the battle panel says the heroes rest: at once for a fight opened lost, otherwise
+   * only once the blow that took the last heart has landed and the hero lies down.
+   */
+  const [resting, setResting] = useState(save.fight.outcome === 'lost');
   /** A victory's coins, while they are there to pick up. */
   const [loot, setLoot] = useState<Loot>();
   /** Whether the monster left its place to strike back at the last answer, so its life bar waits. */
@@ -409,6 +453,7 @@ export function Fight({
       middle,
       befriends,
       toHeroes,
+      won,
     ),
   );
   /** The phase the monster entered at the last answer, until its beginning has been played. */
@@ -519,6 +564,19 @@ export function Fight({
   // A fight shown won stops its music for the jingle, which gives way to the victory's music,
   // until a new fight begins.
   const outcome = shown.outcome;
+  const restsFrom = smart?.at;
+  useEffect(() => {
+    if (outcome !== 'lost' || resting) return;
+    const timer = setTimeout(
+      () => {
+        setResting(true);
+      },
+      Math.max(0, (restsFrom ?? now()) + motionTokens.fightRests - now()) * 1000,
+    );
+    return () => {
+      clearTimeout(timer);
+    };
+  }, [outcome, resting, restsFrom, now]);
   useEffect(() => {
     if (outcome !== 'won') return;
     sound.stopMusic();
@@ -532,8 +590,6 @@ export function Fight({
 
   // Each of a victory's coins becomes one to pick up as it lands.
   const lootAt = loot?.at;
-  const drops = dropsOf(players.length, reward);
-  const coins = drops.length;
   useEffect(() => {
     if (lootAt === undefined) return;
     const timers = Array.from({ length: coins }, (_, index) =>
@@ -605,7 +661,8 @@ export function Fight({
       sound.babble(monster.voice, 2);
       setSaid(t.fightWords.strike);
     } else if (save.fight.hungry) {
-      setStaging({ ...places, monster: { facing: 'right', sign: { sheet: 'star', at } } });
+      // It turns to the berry bush behind it, which it eyes greedily.
+      setStaging({ ...places, monster: { facing: 'up', sign: { sheet: 'star', at } } });
       sound.babble(monster.voice, 3);
       setSaid(t.fightWords.bush);
     } else {
@@ -758,6 +815,7 @@ export function Fight({
         ? { ...save, fight: tryAgain(fight, { sniff: aidsOf(helped).sniff }) }
         : fresh(shownWith(save.recent, task), 0);
     keep(next);
+    setResting(false);
     setView({
       activeId: next.activeId,
       task: next.task,
@@ -769,9 +827,20 @@ export function Fight({
     setChosen(undefined);
     setRevealed(false);
     setBurst(undefined);
-    setStaging({});
     setLoot(undefined);
-    setSmart(undefined);
+    if (fight.outcome === 'lost') {
+      // The hero gets up with every heart, the hearts rising over them, and cheers.
+      const at = now();
+      perform(rested(at));
+      setSmart({
+        change: next.fight.health - fight.health,
+        at: at + restedAgain.rise,
+        key: `rested-${String(answers)}`,
+      });
+    } else {
+      setStaging({});
+      setSmart(undefined);
+    }
     setBack(0);
     setSaid(undefined);
     setTold(undefined);
@@ -826,8 +895,10 @@ export function Fight({
       weapon: own(active).weapon,
       spots,
       toHeroes,
+      won,
     };
     setPhase(phaseEntered(next, fight, ward));
+    if (next.shield < fight.shield) setBroke({ at: at + reveal, left: next.shield });
     effect(sounds.choose);
     perform(answerBeat(next, fight, moment, ways, drops, befriends, guarding.answer));
     if (walk) {
@@ -989,7 +1060,7 @@ export function Fight({
   const warded = shown.shield > 0 && phase !== ward;
   /**
    * The ward as it stands, and while its phase plays, when it began: not yet while the answer
-   * that brought it shows.
+   * that brought it shows; and when the answer that broke its last piece showed, once it has.
    */
   const wardState = {
     left: shown.shield,
@@ -1000,6 +1071,7 @@ export function Fight({
           ? Number.POSITIVE_INFINITY
           : teaseEnds - phaseSeconds[ward]
         : undefined,
+    changed: broke?.left === shown.shield ? broke.at : undefined,
   };
   const setting = clearing(
     walk
@@ -1027,11 +1099,7 @@ export function Fight({
    * The camera close on the duel while the sums come; at a victory it pulls back to the whole
    * stage as the coins spring out, and a fight opened won shows it all at once.
    */
-  const duel = fightView(
-    { big: monster.big, size: sizeOf(monster, mega) },
-    party,
-    guarding.keep ?? [],
-  );
+  const duel = fightView({ ...figure, bush: monster.plan.bush }, party, guarding.keep ?? []);
   const { fightCamera } = motionTokens;
   const scene: Scene = {
     ...setting,
@@ -1044,13 +1112,26 @@ export function Fight({
               moves: [
                 {
                   at: loot.at + fightCamera.after,
-                  to: wholeClearing,
+                  to: won,
                   seconds: fightCamera.seconds,
                 },
               ],
             }
-          : { start: wholeClearing },
+          : { start: won },
   };
+  /** Where the camera's corner rests in the duel, so the plate's weapons fly to the hero. */
+  const duelCorner = viewCorner(setting, duel);
+  /**
+   * Whether the plate's lit weapons fly to the hero as they run at the monster with a power
+   * stroke, before it lands, so it is plain the stroke is the plate's.
+   */
+  const powering =
+    chosen !== undefined &&
+    !revealed &&
+    shown.combo >= shown.powerAt - 1 &&
+    (save.fight.last === 'smashed' || save.fight.last === 'shattered');
+  /** Where the camera's corner rests at the victory, so the coins fly up to the purses. */
+  const wonCorner = viewCorner(setting, won);
 
   /** What stays put over the scene while the camera moves: the plates in its corners. */
   const plates = (
@@ -1069,6 +1150,14 @@ export function Fight({
           role="img"
           aria-label={t.combo(shown.combo, shown.powerAt)}
           data-full={shown.combo >= shown.powerAt - 1}
+          data-firing={powering}
+          style={
+            {
+              '--to-x': px((heroAt.x + tile - duelCorner.x) * duel.zoom - setting.columns * tile),
+              '--to-y': px((heroAt.y + tile / 2 - duelCorner.y) * duel.zoom),
+              '--fly': `${String(reveal)}s`,
+            } as CSSProperties
+          }
         >
           {Array.from({ length: shown.powerAt }, (_, index) => (
             <img
@@ -1077,6 +1166,7 @@ export function Fight({
               alt=""
               className="rs-combo-pip"
               data-lit={index < shown.combo}
+              style={{ '--from-right': px(pipSize * (shown.powerAt - index)) } as CSSProperties}
             />
           ))}
         </span>
@@ -1142,8 +1232,8 @@ export function Fight({
                 {
                   left: px(spot.x + half),
                   top: px(spot.y + half),
-                  '--to-x': px(purseX - spot.x),
-                  '--to-y': px(purseTop(index % players.length) - spot.y),
+                  '--to-x': px(wonCorner.x + purseX / won.zoom - spot.x),
+                  '--to-y': px(wonCorner.y + purseTop(index % players.length) / won.zoom - spot.y),
                 } as CSSProperties
               }
               onClick={() => {
@@ -1170,6 +1260,7 @@ export function Fight({
           aria-hidden="true"
           style={{ left: px(middle), top: px(slimeAt.y - 6) }}
           data-heal={damage < 0}
+          data-power={damage > 1}
         >
           {damage < 0 ? '+' : '−'}
           {formatNumber(locale, Math.abs(damage))}
@@ -1225,8 +1316,8 @@ export function Fight({
           style={
             {
               left: px(middle),
-              top: px(slimeAt.y + 17),
-              width: px(lifeWidth),
+              top: px(slimeAt.y + tile + lifeBar.below),
+              width: px(lifeBar.width),
               '--away': `${String(charge.out + charge.hold + charge.back)}s`,
               '--back': `${String(back)}s`,
               '--walk': px(-reach.slime),
@@ -1376,7 +1467,8 @@ export function Fight({
           } as CSSProperties
         }
       >
-        {shown.outcome === 'fighting' ? (
+        {shown.outcome === 'fighting' ||
+        (shown.outcome === 'lost' && !resting && chosen !== undefined) ? (
           <>
             {canSniff && (
               <SniffButton face={friend.face} onSniff={sniff} hand={sniffLesson && !bookOpen} />
@@ -1404,7 +1496,7 @@ export function Fight({
               head={stakes}
             />
           </>
-        ) : (
+        ) : shown.outcome === 'lost' && !resting ? null : (
           <div className="fight-over">
             <p role="status">
               {shown.outcome === 'lost'
@@ -1423,10 +1515,12 @@ export function Fight({
                   onDone(shown.maxHealth - shown.health, shown.belt);
                 }}
               >
+                <PixelIcon icon="to" />
                 {t.adventure.onward}
               </button>
             ) : (
               <button type="button" className="rs-button" onClick={restart}>
+                <PixelIcon icon={shown.outcome === 'won' ? 'to' : 'heart'} />
                 {shown.outcome === 'won' ? t.again : t.tryAgain}
               </button>
             )}

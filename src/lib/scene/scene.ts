@@ -82,6 +82,11 @@ export interface Figure {
   size?: number;
   /** A sign over its head, from a sheet of its own, shown for a while from `at`. */
   sign?: { sheet: string; at: number };
+  /**
+   * Where its sign shows instead, if not over its head, from its top left corner, as beside the
+   * head of a figure drawn so tall that a sign over it would be out of view.
+   */
+  signAt?: { x: number; y: number };
   /** How many rows its walk has, if fewer than the pack's four, as the old woman's two. */
   walkRows?: number;
   /** What it holds out in its hand as it strikes, as a hero's weapon; only a 16-pixel figure. */
@@ -459,6 +464,14 @@ function drawSign(figure: Figure, seconds: number, size: Cut, along: number): Dr
   if (into < 0 || into >= motionTokens.sign.seconds) return undefined;
   const width = figure.big?.width ?? tile;
   const height = figure.big?.height ?? tile;
+  if (figure.signAt) {
+    return {
+      sheet: figure.sign.sheet,
+      cut: size,
+      x: figure.x + along + figure.signAt.x,
+      y: figure.y + figure.signAt.y,
+    };
+  }
   // Over the head of a figure drawn larger, which grows up from its feet.
   const top = figure.y + height - height * (figure.size ?? 1);
   return {

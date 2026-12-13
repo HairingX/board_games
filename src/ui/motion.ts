@@ -147,6 +147,11 @@ export const motionTokens = {
   /** How long a fight waits after an answer before the next sum: shorter when it was right. */
   fightPause: { right: 1.3, wrong: 2 },
   /**
+   * How long after the blow that takes the heroes' last heart lands the battle panel says they
+   * rest, in seconds, so the hero is seen knocked over and lying down first.
+   */
+  fightRests: 1,
+  /**
    * Regnespil's spark tunnel, Gnister, in seconds: the flint struck before the fuse burns; a
    * dash to the next spark; the pause after a right and a wrong answer, which the fuse does not
    * burn, long enough to read the right answer; the rocket's rise, and its fireworks; and how
