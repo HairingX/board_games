@@ -323,6 +323,11 @@
   color: var(--text-muted);
 }
 
+/* The pinned "Gem" keeps clear of the form's last words at the page's end. */
+.profile-form > .play-start {
+  margin-top: var(--space-4);
+}
+
 .profile-form label {
   display: block;
   margin-bottom: var(--space-2);
@@ -347,7 +352,9 @@
 
 /*
  * The six colours in one row across the form's width, from the field's edge to its edge, so none
- * is left alone on a row of its own; they wrap only in a box narrower than any phone's.
+ * is left alone on a row of its own; they wrap only in a box narrower than any phone's. The row
+ * keeps the chosen one's ring (3 + 2 px round it) inside the form's edges, where the fade over
+ * what scrolls under "Gem" covers it.
  */
 .profile-colors {
   display: flex;
@@ -355,6 +362,7 @@
   gap: var(--space-2);
   justify-content: space-between;
   margin-top: var(--space-4);
+  padding-inline: 5px;
 }
 
 .profile-color {
@@ -442,7 +450,11 @@
   text-align: center;
 }
 
-/* The profile's picture: a row of choices that scrolls sideways, each snapping into place. */
+/*
+ * The profile's picture: a row of choices that scrolls sideways, each snapping into place, the
+ * chosen one's ring (3 + 2 px round it) kept whole inside the row, and the row's end fading
+ * while more lies past it, so the face cut there reads as more to come.
+ */
 .picture-picker {
   display: grid;
   gap: var(--space-2);
@@ -456,10 +468,15 @@
 .picture-row {
   display: flex;
   gap: var(--space-2);
-  padding: var(--space-1) var(--space-1) var(--space-2);
+  padding: 6px 6px var(--space-2);
   overflow-x: auto;
+  scroll-padding-inline: 6px;
   scroll-snap-type: x proximity;
   overscroll-behavior-x: contain;
+}
+
+.picture-row[data-after='true'] {
+  mask-image: linear-gradient(to right, #000 calc(100% - var(--more-fade)), transparent);
 }
 
 .picture-option {

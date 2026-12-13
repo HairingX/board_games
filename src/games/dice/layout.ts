@@ -39,9 +39,11 @@ export const touch = 44;
  * reach `touch`.
  */
 const head = 32;
-const compactHead = 20;
+const compactHead = 22;
 const headRoom = (touch - compactHead) / 2;
 const laneRule = 5;
+/** The space under a compact lane: with the rule, the next head's half a finger above it. */
+const laneFoot = headRoom - laneRule;
 export const pillWide = 54;
 const pillsWide = 2 * pillWide + 4 + 8;
 const totalWide = 72;
@@ -86,7 +88,7 @@ export function laneHeight(rows: number, die: number, compact: boolean, place: P
   if (compact) {
     const reach = reachBelow(die);
     const dice = rows * die + (rows - 1) * Math.max(10, reach) + (place.last ? 0 : reach);
-    return above + compactHead + headRoom + Math.max(dice, pills) + (place.last ? 0 : 7);
+    return above + compactHead + headRoom + Math.max(dice, pills) + (place.last ? 0 : laneFoot);
   }
   const words = labelRow(die);
   const dice = rows * die + (rows - 1) * (words + 4) + words;
@@ -193,22 +195,23 @@ export function layout(groups: readonly Group[], width: number, height: number):
   };
 }
 
-/** How far the row of sets' chips fades at its right edge, where more chips lie past it. */
+/** How far the row of sets' chips fades at an edge, where more chips lie past it. */
 export const chipsFade = 24;
 
 /**
- * Where the row of sets' chips is scrolled to so the chosen one is in view: from the first chip
- * that lets it lie whole in the room before the fade, so the row begins with a whole chip, never
- * one cut at its left edge; from the chosen one itself where it is wider than the room. Each chip
- * by where it starts and ends in the row. Past the row's end, the browser keeps it at its end,
- * where the chosen one lies whole.
+ * Where the row of sets' chips, this wide, is scrolled to so the chosen one is in view: not at
+ * all where it lies whole before the fade at the right; else as little as brings its end before
+ * that fade, the chip before it in part under the fade at the left, never so far that its own
+ * start goes under that fade, as where it is wider than the room between them. Each chip by
+ * where it starts and ends in the row. Past the row's end, the browser keeps it at its end,
+ * where nothing follows to fade under and the chosen one lies whole.
  */
 export function chipsFrom(
   chips: readonly { start: number; end: number }[],
   chosen: number,
-  room: number,
+  width: number,
 ): number {
   const target = chips[chosen] as { start: number; end: number };
-  const first = chips.find((chip) => target.end - chip.start <= room);
-  return Math.min(first?.start ?? target.start, target.start);
+  if (target.end <= width - chipsFade) return 0;
+  return Math.max(0, Math.min(target.end - (width - chipsFade), target.start - chipsFade));
 }

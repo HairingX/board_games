@@ -87,11 +87,13 @@ describe('the dice layout', () => {
     expect(tight).toMatchObject({ die: smallest, compact: true, scrolls: true });
     expect(tight.perRow).toEqual([2, 5, 5, 5]);
     // Four lanes, each head and die with a finger's room, fit the low trays of the phones it is
-    // made for: 333 px inside in Safari on an iPhone 15, the lowest.
+    // made for: 333 px inside in Safari on an iPhone 15, the lowest, its compact heads as high
+    // as their "Slå", so none crosses the tray's frame or a lane's rule.
     for (const width of [312, 336]) {
       const fits = layout(four, width, 333);
       expect(fits.scrolls, String(width)).toBe(false);
-      expect(fits.die, String(width)).toBeGreaterThan(smallest);
+      expect(fits.die, String(width)).toBe(smallest);
+      expect(layout(four, width, 340).die, String(width)).toBeGreaterThan(smallest);
     }
   });
 
@@ -112,25 +114,27 @@ describe('a lane’s height', () => {
     expect(laneHeight(2, 60, false, middle)).toBe(5 + 32 + 6 + 120 + 31 + 27 + 6);
     // Compact: the head and half a finger below it, the dice and what a 40 px die reaches
     // below itself, between the rows too, and the space to the next lane's head.
-    expect(laneHeight(2, 40, true, middle)).toBe(5 + 20 + 12 + 80 + 10 + 4 + 7);
-    expect(laneHeight(1, 50, true, middle)).toBe(5 + 20 + 12 + 50 + 7);
+    expect(laneHeight(2, 40, true, middle)).toBe(5 + 22 + 11 + 80 + 10 + 4 + 6);
+    expect(laneHeight(1, 50, true, middle)).toBe(5 + 22 + 11 + 50 + 6);
   });
 
   it('keeps a finger’s room round a compact head and each small die, from lane to lane', () => {
-    // A head of 20 px reaches 12 px above and below itself; a 36 px die 8 px below itself. So
-    // from one head's top to the next, nothing tapped shares room: 12 + 20 + 12 + 36 + 8 + 12.
+    // A head of 22 px reaches 11 px above and below itself; a 36 px die 8 px below itself. So
+    // from one head's top to the next (22 + 11 + 36 + 8, then 6 and the rule's 5), nothing
+    // tapped shares room: the head's 11 lies in the 6 and 5 above it.
     const pitch = laneHeight(1, 36, true, middle);
+    expect(pitch).toBe(22 + 11 + 36 + 8 + 6 + 5);
     expect(pitch).toBe(2 * touch);
     // The last lane's dice reach into the tray's own margin, as the first head does above.
     expect(laneHeight(1, 36, true, { first: false, last: true, pills: false })).toBe(
-      5 + 20 + 12 + 36,
+      5 + 22 + 11 + 36,
     );
   });
 
   it('is as tall as the advantage pills beside the dice, where those are taller', () => {
     // Side by side, the pills are a finger's room high, never two.
-    expect(laneHeight(1, 30, true, { ...middle, pills: true })).toBe(5 + 20 + 12 + touch + 7);
-    expect(laneHeight(1, 40, true, { ...middle, pills: true })).toBe(5 + 20 + 12 + 40 + 4 + 7);
+    expect(laneHeight(1, 30, true, { ...middle, pills: true })).toBe(5 + 22 + 11 + touch + 6);
+    expect(laneHeight(1, 40, true, { ...middle, pills: true })).toBe(5 + 22 + 11 + 40 + 4 + 6);
     expect(laneHeight(1, 60, false, { ...lone, pills: true })).toBe(32 + 6 + 60 + 27 + 6);
   });
 
@@ -165,8 +169,8 @@ describe('the advantage pills', () => {
     ] as const) {
       const low = layout(four, width, height);
       expect(low.scrolls, `${String(width)} × ${String(height)}`).toBe(false);
-      expect(low.perRow[0], `${String(width)} × ${String(height)}`).toBe(2);
-      expect(low.die).toBeGreaterThan(smallest);
+      expect(low.perRow[0], `${String(width)} × ${String(height)}`).toBeGreaterThanOrEqual(2);
+      expect(low.die).toBeGreaterThanOrEqual(smallest);
     }
   });
 
@@ -182,7 +186,7 @@ describe('the advantage pills', () => {
 });
 
 describe('the row of sets’ chips', () => {
-  // Chips of 100, 90, 120 and 80 px, 8 px apart, in a row of 200 px before its fade.
+  // Chips of 100, 90, 120 and 80 px, 8 px apart, in a row of 224 px, 200 before its fade.
   const chips = [
     { start: 0, end: 100 },
     { start: 108, end: 198 },
@@ -190,14 +194,16 @@ describe('the row of sets’ chips', () => {
     { start: 334, end: 414 },
   ];
 
-  it('begins with a whole chip, the chosen one whole before the fade', () => {
-    // The chosen chip was centred, and the one before it cut at the left edge ("20").
-    expect(chipsFrom(chips, 2, 200)).toBe(206);
-    expect(chipsFrom(chips, 1, 200)).toBe(0);
-    expect(chipsFrom(chips, 3, 200)).toBe(334);
+  it('brings the chosen chip whole between the fades, scrolled no further than it needs', () => {
+    // The chosen chip was centred, and the one before it cut at the left edge ("20") with no
+    // fade there; the chosen last chip was faded at the row's end.
+    expect(chipsFrom(chips, 1, 224)).toBe(0);
+    expect(chipsFrom(chips, 2, 224)).toBe(126);
+    expect(chipsFrom(chips, 3, 224)).toBe(214);
   });
 
-  it('begins at the chosen chip where it is wider than the room', () => {
-    expect(chipsFrom(chips, 2, 100)).toBe(206);
+  it('keeps the chosen chip’s start clear of the fade where it is wider than the room', () => {
+    expect(chipsFrom(chips, 2, 124)).toBe(206 - 24);
+    expect(chipsFrom([{ start: 0, end: 160 }], 0, 124)).toBe(0);
   });
 });

@@ -16,6 +16,8 @@
 .dice.play-screen:not(.dice-setup) {
   display: grid;
   grid-template-rows: auto 44px minmax(0, 1fr) 44px 72px;
+  /* One column as wide as the page, so a long line never widens every zone past the gutter. */
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-3);
 }
 
@@ -38,11 +40,14 @@
   stroke-width: 2;
 }
 
-/* ---------- The sets, one tap each, the pencil fixed at the right ---------- */
+/*
+ * ---------- The sets, one tap each, "Nyt" and the pencil fixed at the right ----------
+ * "Nyt" is the row's own action, as the pencil is, never a chip scrolled under it.
+ */
 
 .dice-sets {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) var(--touch);
+  grid-template-columns: minmax(0, 1fr) auto var(--touch);
   gap: var(--space-2);
   align-items: center;
 }
@@ -57,8 +62,28 @@
   list-style: none;
   scroll-snap-type: x mandatory;
   scrollbar-width: none;
-  /* Its fade, `chipsFade` in layout.ts, set on the row where the chosen chip is brought in. */
+}
+
+/*
+ * Its fades, `chipsFade` in layout.ts, set on the row where the chosen chip is brought in, at
+ * each edge only where more chips lie past it, so the last chip is never faded at the row's end.
+ */
+.dice-set-chips[data-after='true'] {
   mask-image: linear-gradient(to right, #000 calc(100% - var(--chips-fade)), transparent);
+}
+
+.dice-set-chips[data-before='true'] {
+  mask-image: linear-gradient(to left, #000 calc(100% - var(--chips-fade)), transparent);
+}
+
+.dice-set-chips[data-before='true'][data-after='true'] {
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    #000 var(--chips-fade),
+    #000 calc(100% - var(--chips-fade)),
+    transparent
+  );
 }
 
 .dice-set-chips li {
@@ -90,6 +115,8 @@
 }
 
 .dice-set-chip[data-kind='new'] {
+  gap: 4px;
+  padding: 0 12px 0 9px;
   color: var(--text-muted);
   background: transparent;
   border-style: dashed;
@@ -204,7 +231,7 @@
   cursor: pointer;
 }
 
-/* 44 px to the finger, beyond the head's 32, or a compact head's 20. */
+/* 44 px to the finger, beyond the head's 32, or a compact head's 22. */
 .dice-lane-head::after {
   content: '';
   position: absolute;
@@ -351,16 +378,30 @@
   }
 }
 
-/* Compact lanes: a shorter head, no words under the dice. */
+/*
+ * Compact lanes: a shorter head, no words under the dice; its "Slå" as high as the head, never
+ * over the tray's frame or the rule above the lane.
+ */
 .dice-tray[data-compact='true'] .dice-lane {
-  --lane-head: 20px;
+  --lane-head: 22px;
   --above-dice: calc((var(--touch) - var(--lane-head)) / 2);
 
-  padding-bottom: 7px;
+  /* With the next lane's rule and space, the next head's half a finger above it. */
+  padding-bottom: calc(var(--above-dice) - 5px);
 }
 
 .dice-tray[data-compact='true'] .dice-lane-name {
   font-size: 17px;
+}
+
+.dice-tray[data-compact='true'] .dice-lane-roll {
+  height: var(--lane-head);
+  font-size: 13px;
+}
+
+.dice-tray[data-compact='true'] .dice-lane-roll .icon {
+  width: 16px;
+  height: 16px;
 }
 
 .dice-tray[data-compact='true'] .dice-chip {
@@ -679,11 +720,20 @@
 
 /* ---------- The result under the tray ---------- */
 
+/*
+ * The history's button, the rolls of a round where the set counts them, and the result at the
+ * right. A narrow line, as on a 360 or 375 px phone, sets its parts closer, so four groups' sum
+ * keeps inside the page's gutter.
+ */
 .dice-totals {
-  display: grid;
-  grid-template-columns: var(--touch) minmax(0, 1fr) auto;
+  display: flex;
   gap: 10px;
   align-items: center;
+  container: dice-totals / inline-size;
+}
+
+.dice-totals > .game-header-button {
+  flex: none;
 }
 
 .dice-rolls-rings {
@@ -705,6 +755,8 @@
 }
 
 .dice-rolls {
+  flex: 1 1 auto;
+  min-width: 0;
   font-size: 14.5px;
   font-weight: 650;
   color: var(--text-muted);
@@ -712,11 +764,28 @@
   font-variant-numeric: lining-nums tabular-nums;
 }
 
+.dice-rolls:empty {
+  display: none;
+}
+
 .dice-result {
   display: inline-flex;
+  flex: none;
   gap: 6px;
   align-items: center;
+  margin-left: auto;
   white-space: nowrap;
+}
+
+@container dice-totals (max-width: 339px) {
+  .dice-result,
+  .dice-result-part {
+    gap: 4px;
+  }
+
+  .dice-result-label {
+    margin-right: 0;
+  }
 }
 
 /* "Sum" and "I alt" in italic, so "I alt" never reads as "1 ALT". */

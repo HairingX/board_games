@@ -11,6 +11,7 @@ import { cards } from './games/parkort/cards';
 import { newDeck } from './games/parkort/deck';
 import { games as allGames, type GameInfo } from './lib/games';
 import { betaSaveKey } from './lib/beta';
+import { editionsSaveKey } from './lib/editions';
 import { saves } from './lib/saves';
 import { about } from '../tests/games';
 
@@ -231,7 +232,8 @@ describe('App', () => {
     await playAs('Far');
     await screen.findByRole('button', { name: 'Far, skift spiller' });
     goTo('#/spil/parkort');
-    click(/^Mor/);
+    // The game waits for its saves to be read before "Hvem er med?" shows.
+    fireEvent.click(await screen.findByRole('button', { name: /^Mor/ }));
     expect(await screen.findByText(/Far og Mor har et spil i gang/)).toBeInTheDocument();
     await saves.remove('parkort');
   });
@@ -362,10 +364,20 @@ describe('App', () => {
 
   it('says so when a game cannot be loaded', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    // A game waits until the saves of older editions are cleared, which the home screen does
+    // not, so "Start" may come a moment after the address changes, as under a loaded machine.
+    const { promise: held, resolve: release } = Promise.withResolvers<undefined>();
+    const read = saves.read.bind(saves);
+    const slow = vi.spyOn(saves, 'read').mockImplementation(async (key) => {
+      if (key === editionsSaveKey) await held;
+      return read(key);
+    });
     await startAs('Far', [brokenGame]);
     goTo('#/spil/i-stykker');
-    click('Start');
+    release(undefined);
+    fireEvent.click(await screen.findByRole('button', { name: 'Start' }));
     expect(await screen.findByText('Spillet kunne ikke hentes.')).toBeInTheDocument();
+    slow.mockRestore();
   });
 
   it('says so when the hash names no game or page', async () => {
