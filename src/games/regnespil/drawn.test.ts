@@ -97,6 +97,19 @@ describe('the dogs still to come', () => {
   });
 });
 
+describe('the copper dog dimmed', () => {
+  it('keeps its own colours, its white patches too, so it is the same dog as on the road', () => {
+    const { width, height, data } = pixelsOf('src/games/regnespil/drawn/dog-copper-dim.png');
+    let light = 0;
+    for (let at = 0; at < width * height * 4; at += 4) {
+      const [red = 0, green = 0, blue = 0, alpha = 0] = data.subarray(at, at + 4);
+      const eye = red === 255 && green === 225 && blue === 141;
+      if (alpha > 0 && !eye && Math.min(red, green, blue) >= 130) light += 1;
+    }
+    expect(light).toBeGreaterThan(10);
+  });
+});
+
 describe('the weapons on the shop’s counter', () => {
   it('lie as large as fits their square, so even the thinnest fills it, the files as said', () => {
     for (const weapon of weapons) {

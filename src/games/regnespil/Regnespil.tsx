@@ -13,7 +13,7 @@ import { reachOf } from './rules';
 import { placesIn } from './treasures';
 import { Gnister } from './Gnister';
 import { dogAlong, lighterOf } from './gnister';
-import { restFilm, type Shot } from './film';
+import { forkOf, restFilm, type Shot } from './film';
 import { Film } from './Film';
 import { heroFaces } from './heroes';
 import { fightSaveKey, reviveFight, seeds, type SavedFight } from './fightSave';
@@ -38,6 +38,7 @@ import {
   reviveJourney,
   screenOf,
   startJourney,
+  stepOf,
   treasureChosen,
   wardedAhead,
   walkTo,
@@ -446,14 +447,16 @@ export default function Regnespil({ players, saveKey, place, go }: GameProps) {
         return shop(0, back, () => {
           saveJourney(pedlarLeft(current));
         });
-      case 'back':
+      case 'back': {
+        // Back at the fork the road left from, as the map shows it: its flag, or its pedlar.
+        const shots = chapter.films.back(forkOf(stepOf(sentBack(current), chapter).kind));
         return (
           <Film
-            shots={chapter.films.back}
+            shots={shots}
             land={land}
             heroes={heroes}
             then={mapPictures}
-            {...resumedFilm(chapter.films.back)}
+            {...resumedFilm(shots)}
             onDone={() => {
               saveJourney(sentBack(current));
             }}
@@ -462,6 +465,7 @@ export default function Regnespil({ players, saveKey, place, go }: GameProps) {
             book={book}
           />
         );
+      }
       case 'map':
         return (
           <JourneyMap

@@ -1760,6 +1760,10 @@
     animation: rs-title-show var(--title-time) ease-in-out both;
   }
 
+  .rs-title[data-leaving='true'] {
+    animation: rs-title-leave var(--title-leaves) ease-in both;
+  }
+
   .rs-title-tinderbox {
     animation: rs-flicker var(--duration-tinder) steps(6) infinite;
   }
@@ -1769,15 +1773,22 @@
   }
 }
 
+/* Its pictures and words come up out of the dark, and the whole card, dark and all, fades away
+   over the film's first shot at its end, so no dark moment lies between them. */
 @keyframes rs-title-show {
-  0%,
-  100% {
+  0% {
     opacity: 0;
   }
 
   20%,
-  80% {
+  100% {
     opacity: 1;
+  }
+}
+
+@keyframes rs-title-leave {
+  to {
+    opacity: 0;
   }
 }
 

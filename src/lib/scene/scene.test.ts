@@ -407,8 +407,50 @@ describe('figures acting', () => {
     expect(one(diving, at - 1, true)).toBeUndefined();
   });
 
+  it('rises out of a hole where it is told, the head first, and walks from it to its place', () => {
+    const rising = { acts: [{ kind: 'emerge', at, from: { x: 20, y: 10 } }] } as const;
+    const { up, walk } = act.emerge;
+    // Not there before it comes up, so it is never seen standing at its place first.
+    expect(one(rising, at - 1)).toBeUndefined();
+    expect(one(rising, at)).toBeUndefined();
+    // Half up: its head and shoulders over the rim, where the hole is.
+    expect(one(rising, at + up / 2)).toMatchObject({ x: 40, y: 38, cut: { height: 8 } });
+    // Out, it walks to its place, and stands there.
+    expect(one(rising, at + up + walk / 2)?.x).toBe(30);
+    expect(one(rising, at + up + walk + 1)?.x).toBe(20);
+    expect(one({ acts: [{ ...rising.acts[0], lasts: 2 }] }, at + up + 1)?.x).toBe(30);
+    // From nowhere given, it rises where it stands; with motion stilled it simply stands there.
+    expect(one({ acts: [{ kind: 'emerge', at }] }, at + up / 2)).toMatchObject({ x: 20, y: 28 });
+    expect(one(rising, at - 1, true)?.x).toBe(20);
+  });
+
+  it('walks down steps into the dark, sinking from the feet up and fading, and stays gone', () => {
+    const going = { acts: [{ kind: 'descend', at, to: { x: 0, y: -20 } }] } as const;
+    const { seconds, down, faded } = act.descend;
+    // Walking at first, whole.
+    const walking = one(going, at + (seconds * (1 - down)) / 2);
+    expect(walking?.cut.height).toBe(16);
+    expect(walking?.opacity).toBe(1);
+    // Then going down, smaller and fainter.
+    const sinking = one(going, at + seconds * (1 - down / 2));
+    expect(sinking?.cut.height).toBe(8);
+    expect(sinking?.opacity).toBeCloseTo(1 - (1 - faded) / 2);
+    expect(one(going, at + seconds + eps)).toBeUndefined();
+    expect(one(going, at + 10)).toBeUndefined();
+    expect(one({ acts: [{ kind: 'descend', at, lasts: 4 }] }, at + 1)?.x).toBe(20);
+    expect(one(going, at - 1, true)).toBeUndefined();
+  });
+
+  it('walks home over its own time, if the act says', () => {
+    const home = { acts: [{ kind: 'return', at, reach: 20, lasts: 2 }] } as const;
+    expect(one(home, at + 1)?.x).toBe(30);
+    expect(one(home, at + 3)?.x).toBe(20);
+  });
+
   it('steps into place from where it was', () => {
     const stepping = { acts: [{ kind: 'step', at, from: { x: -20, y: 10 } }] } as const;
+    // Waiting where it comes from until it sets out, never seen at its place first.
+    expect(one(stepping, at - 1)).toMatchObject({ x: 0, y: 30, cut: { y: 0 } });
     expect(one(stepping, at + eps)).toMatchObject({ x: 0, y: 30 });
     expect(one(stepping, at + act.step.seconds / 2)).toMatchObject({ x: 10, y: 25 });
     expect(one(stepping, at + act.step.seconds + eps)).toMatchObject({ x: 20, cut: { y: 0 } });
@@ -477,6 +519,7 @@ describe('figures acting', () => {
     expect(one(away, at + 2)).not.toHaveProperty('turn');
     // Rolling in from elsewhere, in the act's usual time, to where it stands.
     const back = { acts: [{ kind: 'roll', at, from: { x: -40, y: 0 } }] } as const;
+    expect(one(back, at - 1)?.x).toBe(-20);
     expect(one(back, at + eps)?.x).toBe(-20);
     expect(one(back, at + act.roll.seconds + eps)?.x).toBe(20);
     expect(one({ acts: [{ kind: 'roll', at }] }, at + 0.5)?.x).toBe(20);

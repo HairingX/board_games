@@ -342,6 +342,9 @@ function drawFigure(figure: Figure, seconds: number, still: boolean): Draw | und
   };
 }
 
+/** The acts that bring a figure in from elsewhere: it waits where it comes from until they begin. */
+const arrivals: ReadonlySet<Act['kind']> = new Set(['step', 'roll', 'emerge']);
+
 /** A figure as it is drawn at the moment, before its size and the way its sheet faces. */
 function pose(figure: Figure, seconds: number, still: boolean): Draw | undefined {
   const { act } = motionTokens;
@@ -365,10 +368,20 @@ function pose(figure: Figure, seconds: number, still: boolean): Draw | undefined
     (latest, one) => (latest && latest.at > one.at ? latest : one),
     undefined,
   );
-  const sinceBegun = current ? since(seconds, current.at) : Infinity;
-  const into = current?.repeat === undefined ? sinceBegun : sinceBegun % current.repeat;
-  const kind = current?.kind;
-  const vanished = (figure.acts ?? []).some((one) => one.kind === 'vanish' || one.kind === 'dive');
+  // One that comes in from elsewhere is there, where it comes from, before it sets out, so a
+  // frame drawn a moment early never shows it where it will stand.
+  const first = (figure.acts ?? []).reduce<Act | undefined>(
+    (earliest, one) => (earliest && earliest.at <= one.at ? earliest : one),
+    undefined,
+  );
+  const comingIn = current === undefined && first !== undefined && arrivals.has(first.kind);
+  const acting = comingIn ? first : current;
+  const sinceBegun = acting ? Math.max(0, since(seconds, acting.at)) : Infinity;
+  const into = acting?.repeat === undefined ? sinceBegun : sinceBegun % acting.repeat;
+  const kind = acting?.kind;
+  const vanished = (figure.acts ?? []).some(
+    (one) => one.kind === 'vanish' || one.kind === 'dive' || one.kind === 'descend',
+  );
   if (vanished && still) return undefined;
   if (kind === 'vanish' && into >= act.vanish.seconds) return undefined;
   if (still) {
@@ -384,10 +397,10 @@ function pose(figure: Figure, seconds: number, still: boolean): Draw | undefined
   if (kind === 'attack') {
     const striking = into < act.attack.seconds;
     if (striking) row = 4;
-    x += toward * ((current?.reach ?? 0) + (striking ? act.attack.lunge : 0));
+    x += toward * ((acting?.reach ?? 0) + (striking ? act.attack.lunge : 0));
     // Striking where it went to, if it went somewhere first.
-    x += current?.to?.x ?? 0;
-    y += current?.to?.y ?? 0;
+    x += acting?.to?.x ?? 0;
+    y += acting?.to?.y ?? 0;
   }
   const walking = (moving: boolean) => {
     if (moving && figure.doing === 'standing') {
@@ -395,21 +408,21 @@ function pose(figure: Figure, seconds: number, still: boolean): Draw | undefined
     }
   };
   if (kind === 'return') {
-    const left = Math.max(0, 1 - into / act.return.seconds);
-    x += toward * Math.round((current?.reach ?? 0) * left);
+    const left = Math.max(0, 1 - into / (acting?.lasts ?? act.return.seconds));
+    x += toward * Math.round((acting?.reach ?? 0) * left);
     walking(left > 0);
   }
   if (kind === 'step') {
-    const left = Math.max(0, 1 - into / (current?.lasts ?? act.step.seconds));
-    x += Math.round((current?.from?.x ?? 0) * left);
-    y += Math.round((current?.from?.y ?? 0) * left);
+    const left = Math.max(0, 1 - into / (acting?.lasts ?? act.step.seconds));
+    x += Math.round((acting?.from?.x ?? 0) * left);
+    y += Math.round((acting?.from?.y ?? 0) * left);
     walking(left > 0);
   }
   if (kind === 'go') {
     // Walking from where the act says to where it says, and staying there.
-    const share = Math.min(1, into / (current?.lasts ?? act.go.seconds));
-    const from = current?.from ?? { x: 0, y: 0 };
-    const to = current?.to ?? { x: 0, y: 0 };
+    const share = Math.min(1, into / (acting?.lasts ?? act.go.seconds));
+    const from = acting?.from ?? { x: 0, y: 0 };
+    const to = acting?.to ?? { x: 0, y: 0 };
     x += Math.round(from.x + (to.x - from.x) * share);
     y += Math.round(from.y + (to.y - from.y) * share);
     // Going nowhere, it waits where it is, standing.
@@ -418,17 +431,17 @@ function pose(figure: Figure, seconds: number, still: boolean): Draw | undefined
   if (kind === 'rebound') {
     // Bounced back off something it ran into, the act's `reach` out, home in a little hop.
     const share = Math.min(1, into / act.rebound.seconds);
-    x += toward * Math.round((current?.reach ?? 0) * (1 - share));
+    x += toward * Math.round((acting?.reach ?? 0) * (1 - share));
     y -= Math.round(Math.sin(Math.PI * share) * act.rebound.height);
   }
   if (kind === 'roll') {
     // Rolling over and over from where the act says to where it says, a quarter turn at a time,
     // and upright again at the end.
-    const lasts = current?.lasts ?? act.roll.seconds;
+    const lasts = acting?.lasts ?? act.roll.seconds;
     const share = Math.min(1, into / lasts);
     const turned = share < 1 ? Math.floor(into / act.roll.every) % 4 : 0;
-    const from = current?.from ?? { x: 0, y: 0 };
-    const to = current?.to ?? { x: 0, y: 0 };
+    const from = acting?.from ?? { x: 0, y: 0 };
+    const to = acting?.to ?? { x: 0, y: 0 };
     return {
       sheet: figure.sheet,
       cut: cutOf(0),
@@ -438,21 +451,21 @@ function pose(figure: Figure, seconds: number, still: boolean): Draw | undefined
     };
   }
   if (kind === 'approach') {
-    const lasts = current?.lasts ?? act.approach.seconds;
+    const lasts = acting?.lasts ?? act.approach.seconds;
     const share = Math.min(1, into / lasts);
-    x += toward * Math.round((current?.reach ?? 0) * share);
+    x += toward * Math.round((acting?.reach ?? 0) * share);
     walking(share < 1);
   }
   if (kind === 'charge') {
     const { out, hold, back } = act.charge;
-    const reach = current?.reach ?? 0;
+    const reach = acting?.reach ?? 0;
     const share = into < out ? into / out : into < out + hold ? 1 : 1 - (into - out - hold) / back;
     x += toward * Math.round(reach * Math.max(0, share));
     walking(share > 0 && share < 1);
   }
   if (kind === 'pounce') {
     const { out, hold, back, height } = act.pounce;
-    const reach = current?.reach ?? 0;
+    const reach = acting?.reach ?? 0;
     const share = into < out ? into / out : into < out + hold ? 1 : 1 - (into - out - hold) / back;
     x += toward * Math.round(reach * Math.max(0, share));
     const flying = into < out ? into / out : into >= out + hold ? (into - out - hold) / back : 0;
@@ -460,7 +473,7 @@ function pose(figure: Figure, seconds: number, still: boolean): Draw | undefined
   }
   if (kind === 'knocked') {
     const { push, fall, down, rise, drop } = act.knocked;
-    const reach = current?.reach ?? 0;
+    const reach = acting?.reach ?? 0;
     const lying = into >= fall && into < fall + down;
     const lowest = reach - push;
     // Up, it sits a moment where it fell, then walks home over what is left of `rise`.
@@ -504,7 +517,7 @@ function pose(figure: Figure, seconds: number, still: boolean): Draw | undefined
     return {
       sheet: figure.sheet,
       cut: cutOf(0),
-      x: x + toward * (current?.reach ?? 0),
+      x: x + toward * (acting?.reach ?? 0),
       y: figure.y + act.lie.drop,
       turn: toward < 0 ? 1 : -1,
     };
@@ -540,7 +553,7 @@ function pose(figure: Figure, seconds: number, still: boolean): Draw | undefined
   }
   if (kind === 'dive') {
     const { out, height, down } = act.dive;
-    const to = current?.to ?? { x: 0, y: 0 };
+    const to = acting?.to ?? { x: 0, y: 0 };
     const flown = Math.min(1, into / out);
     x += Math.round(to.x * flown);
     y += Math.round(to.y * flown - height * Math.sin(Math.PI * flown));
@@ -549,6 +562,43 @@ function pose(figure: Figure, seconds: number, still: boolean): Draw | undefined
     const shown = Math.round(tall * left);
     if (shown <= 0) return undefined;
     return { sheet: figure.sheet, cut: { ...cutOf(row), height: shown }, x, y: y + tall - shown };
+  }
+  if (kind === 'emerge') {
+    // Rising out of the hole, the head first, then walking from it to its place.
+    const { up, walk } = act.emerge;
+    const from = acting?.from ?? { x: 0, y: 0 };
+    if (into < up) {
+      const shown = Math.round(tall * (into / up));
+      if (shown <= 0) return undefined;
+      return {
+        sheet: figure.sheet,
+        cut: { ...cutOf(0), height: shown },
+        x: x + from.x,
+        y: y + from.y + tall - shown,
+      };
+    }
+    const left = Math.max(0, 1 - (into - up) / (acting?.lasts ?? walk));
+    x += Math.round(from.x * left);
+    y += Math.round(from.y * left);
+    walking(left > 0);
+  }
+  if (kind === 'descend') {
+    // Walking to the steps and on down them, into the dark, a pixel at a time from the feet up
+    // over the last of the way, fading as it goes, and gone.
+    const { seconds: whole, down, faded } = act.descend;
+    const share = Math.min(1, into / (acting?.lasts ?? whole));
+    const sunk = Math.max(0, (share - (1 - down)) / down);
+    const to = acting?.to ?? { x: 0, y: 0 };
+    const shown = Math.round(tall * (1 - sunk));
+    if (shown <= 0) return undefined;
+    walking(true);
+    return {
+      sheet: figure.sheet,
+      cut: { ...cutOf(row), height: shown },
+      x: x + Math.round(to.x * share),
+      y: y + Math.round(to.y * share) + tall - shown,
+      opacity: 1 - (1 - faded) * sunk,
+    };
   }
   if (kind === 'spin' && into < act.spin.seconds) {
     // Spinning round like a top: its other side and back, quicker and quicker.
@@ -560,7 +610,7 @@ function pose(figure: Figure, seconds: number, still: boolean): Draw | undefined
     const share = into < up ? into / up : into < up + hold ? 1 : 1 - (into - up - hold) / down;
     const trembling = into >= up && into < up + hold;
     // Growing away from the stage's edge it stands by, the act's `reach` towards where it faces.
-    const shifted = x + toward * Math.round((current?.reach ?? 0) * share);
+    const shifted = x + toward * Math.round((acting?.reach ?? 0) * share);
     return {
       sheet: figure.sheet,
       cut: cutOf(row),
@@ -641,10 +691,11 @@ function rolling(figure: Figure, seconds: number): boolean {
  * only blinking.
  */
 function gone(figure: Figure, seconds: number): boolean {
-  const { dive, vanish } = motionTokens.act;
+  const { dive, vanish, descend } = motionTokens.act;
   return (figure.acts ?? []).some(
     (one) =>
       (one.kind === 'dive' && seconds >= one.at + dive.out + dive.down) ||
+      (one.kind === 'descend' && seconds >= one.at + (one.lasts ?? descend.seconds)) ||
       (one.kind === 'vanish' && seconds >= one.at + vanish.seconds),
   );
 }

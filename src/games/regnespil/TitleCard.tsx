@@ -13,6 +13,12 @@ import './regnespil.css';
  */
 export const titleSeconds = 2.6;
 
+/**
+ * How long, at its end, the title card fades away over the film's first shot, which begins under
+ * it, so no dark moment lies between them.
+ */
+export const titleLeaves = 0.5;
+
 /** How many times its size the tinderbox is drawn on the title card. */
 const tinderboxZoom = 3;
 
@@ -30,6 +36,8 @@ interface Props {
   chapter: Pick<Chapter, 'id' | 'number' | 'boss'>;
   /** The last chapter the players have cleared, none at first. */
   cleared: number;
+  /** Whether it is fading away over the first shot. */
+  leaving?: boolean;
 }
 
 /**
@@ -39,7 +47,7 @@ interface Props {
  * glowing), and then the chapter's number and name. It lies over the stage, in the stage's pixels
  * (`--px`), and is told in words by the film.
  */
-export function TitleCard({ chapter, cleared }: Props) {
+export function TitleCard({ chapter, cleared, leaving = false }: Props) {
   const t = useMessages(text);
   const px = (pixels: number) => `calc(var(--px) * ${String(pixels)})`;
   const shape = (monster: Monster) => {
@@ -76,9 +84,11 @@ export function TitleCard({ chapter, cleared }: Props) {
     <div
       className="rs-title"
       aria-hidden="true"
+      data-leaving={leaving}
       style={
         {
           '--title-time': `${String(titleSeconds)}s`,
+          '--title-leaves': `${String(titleLeaves)}s`,
           '--tinderbox-to': px(-tinderboxArt.width * tinderboxArt.frames * tinderboxZoom),
         } as CSSProperties
       }
