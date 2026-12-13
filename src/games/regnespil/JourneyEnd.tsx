@@ -8,6 +8,7 @@ import { ChooseOne } from './ChooseOne';
 import { Film } from './Film';
 import type { Hero } from './heroes';
 import type { Chapter } from './chapters';
+import type { Spot, Teaser } from './chapters/chapter';
 import { lands } from './lands';
 import { monsters } from './monsters';
 import { BarEnd, type Book, type Now } from './RuleBook';
@@ -20,8 +21,18 @@ import { PixelIcon } from './PixelIcon';
 import type { Weapon } from './weapons';
 import './regnespil.css';
 
-/** How many times its size what waits in the next chapter is drawn: large, as the films show it. */
-const nextZoom = 5;
+/**
+ * The part of what waits next that shines in the dark, its eyes or flame, as a clip of its
+ * picture, in parts of its size, so the rest of the same picture drawn over the dimmed one is cut
+ * away.
+ */
+export const litClip = (spot: Spot, of: Teaser): string => {
+  const part = (pixels: number, whole: number) => `${String((pixels / whole) * 100)}%`;
+  return `inset(${part(spot.y, of.height)} ${part(of.width - spot.x - spot.width, of.width)} ${part(
+    of.height - spot.y - spot.height,
+    of.height,
+  )} ${part(spot.x, of.width)})`;
+};
 
 interface Props {
   /** The chapter at its end. */
@@ -204,8 +215,17 @@ export function JourneyEnd({
                 src={next.picture}
                 alt={t.chapters[chapter.id].next}
                 className="rs-end-next-dog"
-                style={{ zoom: nextZoom }}
+                style={{ zoom: next.zoom }}
               />
+              {next.lit.map((spot) => (
+                <img
+                  key={`${String(spot.x)},${String(spot.y)}`}
+                  src={next.picture}
+                  alt=""
+                  className="rs-end-next-lit"
+                  style={{ zoom: next.zoom, clipPath: litClip(spot, next) }}
+                />
+              ))}
               {locked && <PixelIcon icon="lock" className="rs-end-lock" />}
             </figure>
           </div>

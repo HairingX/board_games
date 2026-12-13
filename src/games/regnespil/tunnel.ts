@@ -1,6 +1,6 @@
 import flint from '../../../assets/ninja-adventure/Items/Resource/Rock.png';
 import flame from '../../../assets/ninja-adventure/FX/Particle/Fire.png';
-import type { Effect, Scene, Thing } from '../../lib/scene/scene';
+import { tile, type Effect, type Scene, type Thing } from '../../lib/scene/scene';
 import { motionTokens } from '../../ui/motion';
 import { clearingSheets, type Doing } from './clearing';
 import { dogs } from './companions';
@@ -12,7 +12,7 @@ import rocket from './rocket.png';
 import tinderbox from './drawn/tinderbox-still.png';
 import jar from './drawn/jar.png';
 import jarFull from './drawn/jar-full.png';
-import spark from './drawn/spark.png';
+import spark from './drawn/jar-spark.png';
 import burstGold from './drawn/burst-gold.png';
 import burstPink from './drawn/burst-pink.png';
 import burstBlue from './drawn/burst-blue.png';
@@ -51,9 +51,10 @@ export const tunnelSheets = {
 
 /**
  * The jar the players fill with sparks together, drawn large at the end of a game: our own glass
- * jar in the pack's colours (its empty pot's), big enough for each spark to be seen in it, a
- * small full jar for each one filled before, on the shelf beside it, and the spark as it lies in
- * the jar, the tunnel's star small.
+ * jar, rounded, with shoulders, a neck and a wooden lid, its glass a deep blue no rock shows
+ * through, with a shine down its side, so it reads as a jar and the pale sparks stand out in it;
+ * a small full jar for each one filled before, beside it; and the spark as it lies in the jar,
+ * our own four-pointed star of seven pixels, larger than the tunnel's.
  */
 export const jarPicture = jar;
 export const jarFullPicture = jarFull;
@@ -61,41 +62,64 @@ export const jarSparkPicture = spark;
 
 /**
  * Where the jar stands in the tunnel at the end, in the stage's pixels, in front, left of the
- * hero, on the floor, drawn twice its size (`size`), so each spark in it is plain; its art's
- * size, as low as its fifty sparks fill, clear glass the tunnel shows through, so it never reads
- * as an empty dark box, and its lid well under "Sammen" at the tunnel's top; where its sparks
- * lie in the art, a spark's size and how far apart; and the jars filled before, their size,
- * stacked beside the hero, and how many are drawn, the rest counted.
+ * heroes, on the floor, drawn twice its size (`size`), so each spark in it is plain; its art's
+ * size, its lid well under "Sammen" at the tunnel's top; where its sparks lie in the art: a
+ * spark's size, the lowest row's top, the first one's left, how far apart across and up, and
+ * how many to a row, so fifty heap up in it; and the jars filled before, their size, stacked at
+ * the jar's foot, and how many are drawn, the rest counted.
  */
-export const jarArt = { x: 6, y: 46, width: 48, height: 48, size: 2 } as const;
-const jarSpark = { size: 5, floor: 40, left: 4 } as const;
-export const shelfArt = { x: 142, width: 12, height: 16, shows: 3 } as const;
+export const jarArt = { x: 4, y: 44, width: 40, height: 44, size: 2 } as const;
+export const jarSpark = { size: 7, floor: 34, left: 3, across: 4, up: 3, row: 7 } as const;
+export const shelfArt = {
+  x: jarArt.x + jarArt.width * jarArt.size + 2,
+  width: 12,
+  height: 16,
+  shows: 3,
+} as const;
 
 /**
  * Where the `index`th spark lies in the jar, from its top left corner, in its pixels: from the
- * bottom up, eight to a row and seven in the rows between, lying in the gaps of the row under
- * them, so the jar fills as a heap of stars.
+ * bottom up, seven to a row, every other row shifted a little, each lying over half the one
+ * under it, so the jar fills as a heap of stars, each large.
  */
 export function jarSparkAt(index: number): { x: number; y: number } {
-  const pair = Math.floor(index / 15);
-  const inPair = index % 15;
-  const between = inPair >= 8;
-  const row = pair * 2 + (between ? 1 : 0);
-  const column = between ? inPair - 8 : inPair;
+  const row = Math.floor(index / jarSpark.row);
+  const column = index % jarSpark.row;
   return {
-    x: jarSpark.left + column * jarSpark.size + (between ? Math.ceil(jarSpark.size / 2) : 0),
-    y: jarSpark.floor - row * jarSpark.size,
+    x: jarSpark.left + column * jarSpark.across + (row % 2) * Math.floor(jarSpark.across / 2),
+    y: jarSpark.floor - row * jarSpark.up,
   };
 }
 
 /**
- * Where the `index`th jar filled before stands, stacked from the jar's foot up beside the hero,
- * in the stage's pixels; the place over the last drawn is where the rest are counted.
+ * Where the `index`th jar filled before stands, stacked from the jar's foot up beside it, in
+ * the stage's pixels; the place over the last drawn is where the rest are counted.
  */
 export const shelfAt = (index: number): { x: number; y: number } => ({
   x: shelfArt.x,
   y: jarArt.y + jarArt.height * jarArt.size - (index + 1) * shelfArt.height,
 });
+
+/**
+ * Where the party stands at the end, beside the jar, in the stage's pixels: every player's hero
+ * side by side on the run, as close as the room right of the jar allows, in the middle of it,
+ * and the copper dog in front of them; and where this game's sparks fly into the jar from.
+ */
+const partyRoom = { from: shelfArt.x, to: 158, apart: 18 } as const;
+export function partyAt(count: number): {
+  heroes: readonly number[];
+  dog: { x: number; y: number };
+  hands: { x: number; y: number };
+} {
+  const span = tile + partyRoom.apart * (count - 1);
+  const first = partyRoom.from + Math.floor((partyRoom.to - partyRoom.from - span) / 2);
+  const middle = first + Math.floor(span / 2);
+  return {
+    heroes: Array.from({ length: count }, (_, index) => first + partyRoom.apart * index),
+    dog: { x: middle - Math.floor(dogs.copper.big.width / 2), y: runY + tile + 4 },
+    hands: { x: middle - 4, y: runY + 4 },
+  };
+}
 
 /** What lights the fuse, as drawn: flint, or the tinderbox, the films' box with its flame. */
 export const lighterPictures: Readonly<Record<Lighter, string>> = { flint, tinderbox };
@@ -173,6 +197,10 @@ export interface TunnelView {
   ahead: boolean;
   /** Whether the rocket still stands at the end: not once it has flown. */
   rocket: boolean;
+  /** Whether the run is out: no spark hangs ahead any more, the last fizzled out as it ended. */
+  spent?: boolean;
+  /** At the end, every player's hero, standing together beside the jar. */
+  party?: readonly Hero[];
   staging: TunnelStaging;
   /**
    * Whether motion is reduced: the sparks then hang still, as things, since a still scene
@@ -193,9 +221,13 @@ const puff = { x: 64, y: 0, width: 32, height: 32 };
 export function tunnel(view: TunnelView): Scene {
   const { along } = view;
   const x = along === 0 ? startX : heroAtSpark(along - 1);
-  const hanging = Array.from({ length: sparksAlong - along }, (_, index) => along + index).filter(
-    (index) => view.ahead || index > along,
-  );
+  const hanging =
+    view.spent === true
+      ? []
+      : Array.from({ length: sparksAlong - along }, (_, index) => along + index).filter(
+          (index) => view.ahead || index > along,
+        );
+  const together = view.party && partyAt(view.party.length);
   return {
     ...forest,
     ground: sceneries.cave.ground,
@@ -232,22 +264,32 @@ export function tunnel(view: TunnelView): Scene {
             {
               sheet: dogs.copper.sheet,
               big: dogs.copper.big,
-              x: x - dogBehind,
-              y: runY + 2,
+              ...(together ? together.dog : { x: x - dogBehind, y: runY + 2 }),
               facing: 'right' as const,
               doing: 'standing' as const,
               ...view.staging.dog,
             },
           ]
         : []),
-      {
-        sheet: view.hero,
-        x,
-        y: runY,
-        facing: 'right',
-        doing: 'standing',
-        ...view.staging.hero,
-      },
+      ...(view.party && together
+        ? view.party.map((hero, index) => ({
+            sheet: hero,
+            x: together.heroes[index] as number,
+            y: runY,
+            facing: 'down' as const,
+            doing: 'standing' as const,
+            ...view.staging.hero,
+          }))
+        : [
+            {
+              sheet: view.hero,
+              x,
+              y: runY,
+              facing: 'right' as const,
+              doing: 'standing' as const,
+              ...view.staging.hero,
+            },
+          ]),
     ],
     effects: [
       ...(view.still === true ? [] : hanging).map((index): Effect => ({
@@ -347,13 +389,19 @@ export function lit(
 }
 
 /**
+ * How high the fireworks' middles are: as high as a firework twice its size stays wholly on the
+ * stage, in its frames that show, so it never bursts over a hero's head, even one cheering.
+ */
+export const high = 28;
+
+/**
  * Where the rocket flies to, its top at the top of the stage, rising nearly straight up from its
  * stick, so it is seen going up; where it bursts, round its middle there; and where the
  * fireworks after it burst, each twice its size, so they are large and plain, their middles in
  * the stage's pixels, each wholly on the stage.
  */
 const flownTo = { x: 126, top: 2 } as const;
-const burstAt = { x: flownTo.x, y: 36 } as const;
+const burstAt = { x: flownTo.x, y: high } as const;
 /** How many puffs of sparks the rocket leaves behind it as it rises. */
 const trail = 5;
 /** The fireworks, our own, in three colours. */
@@ -361,10 +409,10 @@ export type Firework = 'burstGold' | 'burstPink' | 'burstBlue';
 // About the rocket's burst over the tunnel's right half, so none goes on behind the jar that
 // stands in front at the left at the end.
 const bursts: readonly { sheet: Firework; x: number; y: number }[] = [
-  { sheet: 'burstPink', x: 96, y: 36 },
-  { sheet: 'burstBlue', x: 124, y: 32 },
-  { sheet: 'burstGold', x: 108, y: 40 },
-  { sheet: 'burstPink', x: 126, y: 42 },
+  { sheet: 'burstPink', x: 96, y: high },
+  { sheet: 'burstBlue', x: 124, y: high },
+  { sheet: 'burstGold', x: 108, y: high },
+  { sheet: 'burstPink', x: 126, y: high },
 ];
 
 /** A firework twice its size, its middle at `x`, `y`, from `at`, over and over if `every` says. */
