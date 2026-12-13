@@ -7,11 +7,13 @@ import {
   fightWheel,
   gooDomeLook,
   lanternsAt,
+  stickIn,
   tinderboxAt,
   tinderboxStands,
   heaveBox,
   wheelBox,
   wheelLook,
+  twigLook,
   type Box,
 } from './clearing';
 import { dousedAt, lamps, litLamps } from './deep';
@@ -66,6 +68,15 @@ export interface Picture {
   scale: number;
 }
 
+/**
+ * A ward as the purple crystal's row shows it: its picture, and what is stuck in it, if anything,
+ * as the stick in the mill wheel's spokes: its picture's size, where its middle is from the
+ * ward's corner and how many quarters round it is turned, in the ward's pixels.
+ */
+export interface Lessened extends Picture {
+  stuck?: { sheet: string; width: number; height: number; x: number; y: number; turn: number };
+}
+
 export interface WardSpec {
   /** The beat a right answer plays against it, from how many pieces were left before and after. */
   answer: Warded;
@@ -78,13 +89,11 @@ export interface WardSpec {
   /** How it is shown in the rule book, still: what the heroes see in the scene. */
   picture: Picture;
   /**
-   * How the purple crystal's row shows it weakened, as the fight draws it: the ward as it rises
-   * (`before`), and as it rises with a piece fewer (`after`): the dome with a crack in it, the
-   * wheel a notch on, a lantern burning; and what a piece fewer is to the heroes, as the fight's
-   * own "−1" over a monster's life: a piece less of the dome or the wheel's notches (−1), a
-   * lantern more burning (+1).
+   * How the purple crystal's row shows it weakened, large, as the fight draws it: the ward as it
+   * rises (`before`), and, after an arrow, as it rises with a piece fewer (`after`): the dome
+   * with a crack in it, the wheel a notch on with its stick turned with it, a lantern burning.
    */
-  lessened: { before: Picture; after: Picture; by: -1 | 1 };
+  lessened: { before: Lessened; after: Lessened };
   /**
    * What the monster wears while it stands, going with it wherever it moves, for a monster of
    * frames `frame` big, if it is worn rather than set on the stage.
@@ -124,8 +133,30 @@ const lit: Picture = {
   scale: 2,
 };
 
-/** The mill wheel turned a notch on, as the fight turns it for each piece gone. */
-const turned: Picture = { ...mill, cut: { ...mill.cut, x: wheelLook.notch * wheelLook.width } };
+/**
+ * The mill wheel with its stick, as the purple crystal's row shows it: the wheel without its
+ * pool, and the stick ringed in light stuck in its spokes where the fight has it, at the notch
+ * it is turned to.
+ */
+const stuckIn = (notch: number): Lessened => {
+  const middle = stickIn[notch] as { x: number; y: number };
+  return {
+    ...mill,
+    cut: {
+      x: notch * wheelLook.notch * wheelLook.width,
+      y: 0,
+      width: wheelLook.width,
+      height: wheelLook.height - wheelLook.pool,
+    },
+    stuck: {
+      sheet: clearingSheets.twigLit,
+      width: twigLook.width + 2 * twigLook.lit,
+      height: twigLook.height + 2 * twigLook.lit,
+      ...middle,
+      turn: notch,
+    },
+  };
+};
 
 /** A lantern gone out, as the gold hall's are once the dark comes. */
 const out: Picture = { ...lit, cut: lantern.out };
@@ -217,8 +248,8 @@ export const wards: Readonly<Record<Ward, WardSpec>> = {
     piece: '--pixel-goo',
     stake: dome,
     picture: dome,
-    // A piece of the dome less.
-    lessened: { before: dome, after: cracked, by: -1 },
+    // A piece of the dome less: cracked.
+    lessened: { before: dome, after: cracked },
   },
   wheel: {
     answer: (moment, _, after) => attacks.wheel(moment, after),
@@ -251,8 +282,8 @@ export const wards: Readonly<Record<Ward, WardSpec>> = {
     piece: '--pixel-wood',
     stake: mill,
     picture: mill,
-    // A notch less for the wheel to turn before the stick is out.
-    lessened: { before: mill, after: turned, by: -1 },
+    // A notch less for the wheel to turn before the stick is out: a notch on, with its stick.
+    lessened: { before: stuckIn(0), after: stuckIn(1) },
   },
   lights: {
     // The lanterns lit, by their places, as the pieces left go from `before` to `after`.
@@ -291,6 +322,6 @@ export const wards: Readonly<Record<Ward, WardSpec>> = {
     stake: lit,
     picture: lit,
     // A lantern more burning.
-    lessened: { before: out, after: lit, by: 1 },
+    lessened: { before: out, after: lit },
   },
 };

@@ -36,7 +36,8 @@ export interface Kind<Ware extends string> {
  * shop's icons do (our own, `drawn/counter-*.png`, turned from the pack's pixel by pixel); the
  * bow and the club drawn by us in the pack's colours, the bow with an arrow on its string and
  * the club with a grip and spikes, as the pack's bow, lying flat, read as a bowl and its club as
- * a drumstick; each drawn a whole number of times its size (`scale`), as large as fits the
+ * a drumstick, and the wand a dark stick with a pink star at its head, as the pack's, a stick
+ * with a pale tip, was the spear's twin; each drawn a whole number of times its size (`scale`), as large as fits the
  * ware's square of 60 pixels (`counterRoom`), so even the thinnest fills it.
  */
 export const counterRoom = 60;
@@ -46,7 +47,7 @@ export const counterArt: Readonly<
   kølle: { picture: club, width: 14, height: 14, scale: 4 },
   spyd: { picture: spear, width: 18, height: 19, scale: 3 },
   bue: { picture: bow, width: 15, height: 15, scale: 4 },
-  tryllestav: { picture: wand, width: 14, height: 13, scale: 4 },
+  tryllestav: { picture: wand, width: 15, height: 15, scale: 4 },
   sværd: { picture: sword, width: 10, height: 12, scale: 5 },
   flammesværd: { picture: flameSword, width: 12, height: 14, scale: 4 },
 };

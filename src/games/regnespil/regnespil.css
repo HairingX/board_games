@@ -2371,12 +2371,14 @@
  * What the choices came out of gliding from where it stood, large, to its place by the heading,
  * as each picture flies from where it hovered over it down into its row, all at once, the row's
  * own picture showing as it lands; each row fades in only as its picture lands, so a picture on
- * its way never covers a row's words. With reduced motion, the rows are simply there.
+ * its way never covers a row's words. The pictures fly over what they came out of, which is at
+ * its place before the rows come, so it never covers a treasure or a row's words.
+ * With reduced motion, the rows are simply there.
  */
 .rs-flights {
   position: absolute;
   inset: 0;
-  z-index: 1;
+  z-index: 2;
   display: none;
   pointer-events: none;
 }
@@ -2420,6 +2422,12 @@
   from {
     translate: var(--glide-x) var(--glide-y);
     scale: var(--glide-scale);
+  }
+
+  60%,
+  to {
+    translate: 0 0;
+    scale: 1;
   }
 }
 
@@ -2644,19 +2652,32 @@
   color: var(--pixel-attack-light);
 }
 
-/* A ward as the fight draws it, standing on the story's line. */
+/*
+ * A ward as the fight draws it, standing on the story's line, with what is stuck in it, as the
+ * stick in the mill wheel, over it where the fight has it.
+ */
 .rs-shows-ward {
+  position: relative;
   display: flex;
   align-items: flex-end;
+}
+
+.rs-story .rs-shows-stuck {
+  position: absolute;
 }
 
 /*
  * A monster's blow stopped before the chooser's hero: the white star where it lands, overlapping
  * the front of what stops it, the friend dog or the pale bubble round the hero standing in it.
  */
-/* The blow flying at the hero, low, as the goo skims at them in the fight. */
-.rs-shows-blow {
-  align-self: center;
+/* The monster lunging, its speed lines behind it, the slime's back over their ends. */
+.rs-shows-rush {
+  display: flex;
+  align-items: center;
+}
+
+.rs-shows-rush > img:first-child {
+  margin-right: -8px;
 }
 
 .rs-shows-stopped {
@@ -2792,8 +2813,8 @@
 
 .rs-end-friend {
   display: block;
-  width: 96px;
-  height: 96px;
+  width: 112px;
+  height: 112px;
   image-rendering: pixelated;
   border: 3px solid var(--pixel-ink);
   border-radius: var(--radius-sm);
@@ -2810,7 +2831,7 @@
 }
 
 .rs-end-to {
-  --pixel-icon-cell: 4px;
+  --pixel-icon-cell: 5px;
 }
 
 .rs-end-title {
@@ -2869,8 +2890,8 @@
 }
 
 .rs-end-treasures img {
-  width: 48px;
-  height: 48px;
+  width: 64px;
+  height: 64px;
   image-rendering: pixelated;
 }
 
@@ -2909,19 +2930,37 @@
 }
 
 /*
- * The treasure taken home riding the arrow from the dog won to what waits next, in a place of its
- * own over it, never on either picture, flying in from the dog won as the screen opens, so it is
- * plain it goes along into the next chapter.
+ * The treasure taken home on a plate of its own under the chapter's deed, apart from the dog won
+ * and what waits next, large, flying in as the screen opens, so it is plain it goes along: its
+ * picture beside the heading and its name, one over the other, so the plate stays low.
  */
-.rs-end-carrier {
-  display: flex;
-  flex-direction: column;
+.rs-end-carry {
+  display: grid;
+  grid-template-columns: auto auto;
+  column-gap: var(--space-3);
   align-items: center;
+  padding: var(--space-2) var(--space-4);
+  text-align: start;
+  background: var(--pixel-plate);
+  border: 2px solid var(--pixel-ink);
+  border-radius: var(--radius-sm);
+}
+
+.rs-end-carry-row {
+  display: contents;
+  font-weight: 700;
+}
+
+.rs-end-carry .rs-end-found {
+  grid-column: 2;
+  color: var(--pixel-quiet);
 }
 
 .rs-end-carried {
-  width: 48px;
-  height: 48px;
+  grid-row: 1 / span 2;
+  grid-column: 1;
+  width: 64px;
+  height: 64px;
   image-rendering: pixelated;
 }
 
@@ -3114,8 +3153,15 @@ button.rs-shopper[aria-checked='true'] {
   padding-inline: var(--space-3);
 }
 
+/*
+ * The name cut with an ellipsis where it is too long, with room inside the cut above and below
+ * for Andika's letters, as the low layout sets its line tight, so a g, j, p or y keeps its
+ * descender; the room is taken back outside, so the shopper is no taller.
+ */
 .rs-shopper-name {
   max-width: 100%;
+  margin-block: calc(-1 * var(--pixel-line-overhang));
+  padding-block: var(--pixel-line-overhang);
   overflow: hidden;
   font-weight: 800;
   text-overflow: ellipsis;
@@ -4358,8 +4404,6 @@ button.rs-shopper[aria-checked='true'] {
 
 /* The way on, with the next runner's face, or the jar after the last. */
 .rs-spark-onward {
-  width: 32px;
-  height: 32px;
   image-rendering: pixelated;
 }
 
@@ -5067,11 +5111,6 @@ img.rs-art {
   filter: drop-shadow(0 1px 0 var(--pixel-ink));
 }
 
-/* On the tab, the marker over the monster waiting, at the tab's own size. */
-.rs-art-mark {
-  zoom: 2;
-}
-
 /* A lock on a card, on its plate as at the chapter's end, so it reads as a lock, never a blot. */
 .rs-card-art .rs-icon[data-icon='lock'] {
   padding: 1px;
@@ -5101,10 +5140,8 @@ img.rs-art {
 }
 
 .rs-art-boss {
-  width: 62px;
-  height: 52px;
-  background-position: 0 0;
-  background-size: 310px 52px;
+  width: 38px;
+  height: 38px;
   image-rendering: pixelated;
 }
 

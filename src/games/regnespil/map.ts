@@ -14,7 +14,7 @@ import {
 } from '../../lib/scene/scene';
 import { motionTokens } from '../../ui/motion';
 import type { Chapter } from './chapters';
-import { clearingSheets, shadowLook } from './clearing';
+import { clearingSheets, shadowLook, turnRing } from './clearing';
 import { dogs } from './companions';
 import { rocks, slab } from './deep';
 import { filmSheets } from './film';
@@ -597,6 +597,9 @@ function atStep(
                 { sheet: 'angry', at: met },
                 { sheet: 'angry', at: met + motionTokens.meet.again },
               ],
+              // Its cross sign as high over its head as it hops, and a pixel more, so it never
+              // sits on its head as it hops up, where a small one read as a face under a frown.
+              signAt: signOverHop(token, grown ?? 1),
             }),
       },
     ],
@@ -851,6 +854,22 @@ export const leaderAt = (
 /** The height of a sign over a head, with the pixel between it and the head. */
 const signRoom = tile + 1;
 
+/** How far a met monster's sign stands over where a sign would, clear of its hop. */
+const hopRoom = motionTokens.act.cheer.height + 1;
+
+/**
+ * Where a met monster's sign stands, from its token's top left as the stage draws it (`signAt`):
+ * centred over it, grown `size` times about its feet, and `hopRoom` higher than a sign would.
+ */
+function signOverHop(token: Token, size: number): { x: number; y: number } {
+  const width = token.big?.width ?? tile;
+  const height = token.big?.height ?? tile;
+  return {
+    x: Math.round((width - tile) / 2),
+    y: height - height * size - signRoom - hopRoom,
+  };
+}
+
 /**
  * The box round a party meeting a monster (`step`): every hero in their line, their pets, the
  * dog and the monster, however large it is drawn, with the signs over the leader's and the
@@ -882,7 +901,12 @@ function meetingSpots(step: FoeStep, party: Formation): readonly Box[] {
   const body = bodyOf(step, true);
   return [
     body,
-    { x: body.x + body.width / 2 - tile / 2, y: body.y - signRoom, width: tile, height: tile },
+    {
+      x: body.x + body.width / 2 - tile / 2,
+      y: body.y - signRoom - hopRoom,
+      width: tile,
+      height: tile,
+    },
     { x: party.lead.x, y: party.lead.y - signRoom, width: tile, height: signRoom },
     ...party.heroes.map((hero) => ({ ...hero, width: tile, height: tile })),
     ...party.pets.map((one) => {
@@ -1019,7 +1043,9 @@ export function mapScene(
         return {
           sheet: hero,
           ...place,
-          shadow: mapShadow,
+          // Meeting a monster, the leader, who fights first, stands on the fight's ring of whose
+          // turn it is, so they stand out from the band behind them as the fight then shows them.
+          shadow: meeting !== undefined && index === 0 ? turnRing.attack : mapShadow,
           // Meeting a monster, they turn to it.
           facing: meeting === undefined ? 'up' : party.facing,
           doing: 'standing',

@@ -281,6 +281,7 @@ const wholeParts: WholeParts = {
     '.rs-card, .rs-card-pictures, .rs-card-words h3, .rs-card-words p, .rs-book-heading, .rs-book-more',
   lines: '.rs-card-words h3, .rs-card-words p, .rs-book-heading, .rs-book-more',
   fades: '.rs-card, .rs-card-pictures',
+  wholes: '.rs-card-pictures',
   fade: '--pixel-more-fade',
 };
 
