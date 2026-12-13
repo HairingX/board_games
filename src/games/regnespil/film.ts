@@ -1,6 +1,5 @@
 import crone from '../../../assets/ninja-adventure/Actor/Character/OldWoman/SpriteSheet.png';
 import croneFace from '../../../assets/ninja-adventure/Actor/Character/OldWoman/Faceset.png';
-import leaf from '../../../assets/ninja-adventure/FX/Particle/Leaf.png';
 import rays from '../../../assets/ninja-adventure/FX/Environment/Raylight.png';
 import fire from '../../../assets/ninja-adventure/FX/Particle/Fire.png';
 import camp from '../../../assets/ninja-adventure/Backgrounds/Tilesets/tileset_camp.png';
@@ -22,6 +21,8 @@ import houseLit from './drawn/house-lit.png';
 import moon from './drawn/moon.png';
 import glow from './drawn/glow.png';
 import treat from './drawn/treat.png';
+import flood from './drawn/flood.png';
+import stairsDownArt from './drawn/stairs-down.png';
 import {
   tile,
   type Act,
@@ -37,6 +38,7 @@ import {
 import { millAt, waterfall } from './cave';
 import {
   clearingSheets,
+  wheelLook,
   foeAt,
   puff,
   sheetOf,
@@ -45,13 +47,15 @@ import {
   type Box,
   type Sign,
 } from './clearing';
-import { mining, slab, tinderAt } from './deep';
+import { slab, tinderAt } from './deep';
 import { dogs, type Companion } from './companions';
-import { forest, holeAt } from './forest';
+import { forest, forestSheets, holeAt, treeAt } from './forest';
 import { motionTokens } from '../../ui/motion';
 import type { Hero } from './heroes';
 import { sceneries, type Camp, type Scenery } from './lands';
 import { goldDog, silverDog, smallSize, type Foe } from './monsters';
+import { fullHealth, shieldPieces } from './battle';
+import { hud } from './art';
 import type { sounds } from './sounds';
 import { natureCuts } from './tiles';
 
@@ -74,7 +78,6 @@ import { natureCuts } from './tiles';
 export const filmSheets = {
   ...clearingSheets,
   crone,
-  leaf,
   rays,
   camp,
   fire,
@@ -96,6 +99,9 @@ export const filmSheets = {
   glow,
   treat,
   bigChest,
+  heartRow: hud.heart,
+  flood,
+  stairsDown: stairsDownArt,
 } as const;
 
 /** A sign over a figure's head in a film: the fight's, and a smile, a sad face, a "!" and a grin. */
@@ -245,6 +251,9 @@ const dimPicture = (dog: Companion): Picture => {
   return single(dimDogs[dog.id] as string, cut(0, 0, width, height), size(width, height));
 };
 
+/** The size of the pack's nature tiles, which the hollow tree is cut from. */
+const natureSize = size(384, 336);
+
 /** The treat the heroes win a dog over with: a bone lying on its side, as a dog's biscuit. */
 const treatCut = cut(0, 0, 14, 8);
 
@@ -258,10 +267,12 @@ const dogZoom = { copper: 2, silver: 3, gold: 4 } as const;
  * The three dogs gathered round the tinderbox they keep, in one picture, smallest to biggest,
  * as they are met: the copper dog in its colours in front, the two still to come dimmed with
  * their eyes lit, each further back and partly behind the one before, so the picture is narrow
- * enough to be drawn large; the tinderbox standing before them; the box first, then each dog
- * popping up after the last, `apart` seconds apart. Drawn back to front: gold, silver, copper.
+ * enough to be drawn large; the tinderbox, twice its size, standing before them. The copper dog
+ * first, so the box never opens nearly empty, then each dog after the last, `apart` seconds
+ * apart, and last the box they keep. Drawn back to front: gold, silver, copper, the box.
  */
 const guardApart = 0.7;
+const guardedBox = 2;
 const guardOverlap = { silver: 14, gold: 24 } as const;
 const guarded = (): Picture => {
   const tall = dogs.gold.big.height * dogZoom.gold;
@@ -283,17 +294,18 @@ const guarded = (): Picture => {
     width,
     height: tall + foot,
     parts: [
-      dog(dogs.gold, dogZoom.gold, goldAt, guardApart * 3, true),
-      dog(dogs.silver, dogZoom.silver, silverAt, guardApart * 2, true),
-      dog(dogs.copper, dogZoom.copper, 0, guardApart, false),
+      dog(dogs.gold, dogZoom.gold, goldAt, guardApart * 2, true),
+      dog(dogs.silver, dogZoom.silver, silverAt, guardApart, true),
+      dog(dogs.copper, dogZoom.copper, 0, 0, false),
       {
         url: tinderbox,
         cut: cut(0, 0, tinderboxArt.width, tinderboxArt.height),
         image: size(tinderboxArt.width * tinderboxArt.frames, tinderboxArt.height),
-        x: (width - tinderboxArt.width) / 2,
-        y: tall + foot - tinderboxArt.height,
+        x: (width - tinderboxArt.width * guardedBox) / 2,
+        y: tall + foot - tinderboxArt.height * guardedBox,
+        zoom: guardedBox,
         frames: tinderboxArt.frames,
-        after: 0,
+        after: guardApart * 3,
       },
     ],
   };
@@ -313,6 +325,20 @@ const pictures = {
     frames: tinderboxArt.frames,
     zoom: 2,
   }),
+  hollowTree: {
+    parts: [
+      { url: forestSheets.nature, cut: natureCuts.bigTree, image: natureSize, x: 0, y: 0 },
+      {
+        url: forestSheets.nature,
+        cut: natureCuts.hole,
+        image: natureSize,
+        x: holeAt.x - treeAt.x,
+        y: holeAt.y - treeAt.y,
+      },
+    ],
+    width: natureCuts.bigTree.width,
+    height: holeAt.y - treeAt.y + natureCuts.hole.height,
+  },
   dark: single(houseDark, cut(0, 0, 48, 48), size(48, 48)),
   lit: single(houseLit, cut(0, 0, 48, 48), size(48, 48)),
   hero: { hero: 'face', width: portrait, height: portrait },
@@ -472,34 +498,6 @@ const shoot = (start: View, moves: readonly { at: number; to: View; seconds?: nu
     start,
     moves: moves.map(({ at, to, seconds = 0 }) => ({ at, to, seconds })),
   }) satisfies Camera;
-
-/** The whole stage, only to set the place, and only for a moment. */
-const whole: View = { x: 80, y: 72, zoom: 1 };
-
-/**
- * Leaves drifting through the forest from the right, tumbling as they go, over and over, each
- * on its own path and time; only while the camera shows the whole stage (`until` seconds after
- * `at`), as close up they would drift across faces.
- */
-const leaves = (at: number, until: number): readonly Effect[] =>
-  [
-    { y: 6, seconds: 7, start: 0 },
-    { y: 40, seconds: 9, start: 3 },
-    { y: 70, seconds: 8, start: 5.5 },
-    { y: 24, seconds: 10, start: 7 },
-  ].map(({ y, seconds, start }) => ({
-    sheet: 'leaf',
-    width: 12,
-    height: 7,
-    frames: 6,
-    x: 168,
-    y,
-    at: -start,
-    lasts: at + until + start,
-    cycle: seconds,
-    arc: { dx: -190, dy: 60, height: 0, seconds },
-    float: { height: 6, every: 1.6 },
-  }));
 
 /** How much of the sun's rays shows: a faint light, letting all behind it through. */
 const rayLight = 0.18;
@@ -678,8 +676,8 @@ const wayOut: Box = { x: 136, y: croneAt.y - 28, width: 24, height: 32 };
 /** The middle of the hollow tree's hole, where the tinderbox lies and its warm glow rises. */
 const inHole = plus(holeAt, 8, 9);
 
-/** The tinderbox lying in the hole, from `at`, its box in the hole and its flame rising out. */
-const inTheHole = (at: number): Effect => tinderboxAt(plus(holeAt, 0, -6), at);
+/** The warm light in the hole once it has risen, faint, from `at`, for good. */
+const holeLight = (at: number): Effect => ({ ...warmGlow(inHole, at), opacity: 0.6 });
 
 /** Where the first hero holds the treat out, before them at their chest, clear of their signs. */
 const treatOut = (place: Spot): Spot => plus(place, 14, 2);
@@ -726,26 +724,41 @@ const dog = (doing: Partial<Figure>): Figure =>
 /** How much bigger the copper dog swells, cross: its sign shows before and goes as it swells. */
 const swollen = dogs.copper.size * motionTokens.act.swell.size;
 
-/** Grass rustling at the edge of the trees, where the bark comes from, from `at`. */
-const rustleAt = { x: 84, y: meetAt.y + 2 };
-const rustle = (at: number): readonly Effect[] =>
-  [0, 0.35].map((after, index) => ({
-    sheet: 'grass',
-    width: 12,
-    height: 12,
-    frames: 6,
-    x: rustleAt.x + index * 4,
-    y: rustleAt.y - index * 8,
-    at: at + after,
-    size: 2,
-  }));
+/**
+ * A bush beside the road, where the bark comes from: standing still, and shaking from side to
+ * side for `rustle` seconds from `at`, a pixel either way, as something pushes through it; drawn
+ * twice its size, so it reads as a bush and not as a leaf.
+ */
+const rustleAt = { x: 84, y: meetAt.y - 8 };
+const rustleBox: Box = { x: rustleAt.x - 8, y: rustleAt.y - 16, width: 32, height: 32 };
+const rustleShake = { seconds: 1.1, every: 0.08 } as const;
+const rustlingBush = (at = Number.POSITIVE_INFINITY): readonly Effect[] => {
+  const bush = { sheet: 'nature', ...size(16, 16), frames: 1, from: natureCuts.bush, size: 2 };
+  const shakes = Number.isFinite(at) ? Math.round(rustleShake.seconds / rustleShake.every) : 0;
+  return [
+    { ...bush, ...rustleAt, at: 0, lasts: at },
+    ...Array.from({ length: shakes }, (_, index) => ({
+      ...bush,
+      x: rustleAt.x + (index % 2 === 0 ? 1 : -1),
+      y: rustleAt.y,
+      at: at + index * rustleShake.every,
+      lasts: rustleShake.every,
+    })),
+    { ...bush, ...rustleAt, at: at + rustleShake.seconds, lasts: Number.POSITIVE_INFINITY },
+  ];
+};
 
-/** What the old woman shows: the tinderbox, down in the hole she points at. */
+/**
+ * What the old woman shows: under the hollow tree, deep down, lies the tinderbox. Only its light
+ * shows in the hole on the stage, never the box itself, which would be in reach there and read as
+ * a fireball in the tree.
+ */
 const questBubble: Bubble = {
-  at: 2.8,
-  lasts: 3.4,
+  at: 2.1,
+  lasts: 4.4,
   speaks: croneFace,
-  pictures: [pictures.tinderbox],
+  reveal: 0.9,
+  pictures: [pictures.hollowTree, pictures.down, pictures.bigTinderbox],
 };
 
 /** Why it is needed: a house in the town dark and cold; with the tinderbox, lit and warm. */
@@ -785,6 +798,13 @@ const treatBubble: Bubble = {
 };
 
 /**
+ * How far the camera goes along with the heroes as they march in, ahead of where they meet her
+ * so she is out of sight at first, and how long they take.
+ */
+const marchIn = 64;
+const marchSeconds = 2.2;
+
+/**
  * The meeting: the heroes and the old woman together, and the hollow tree's hole if `hole`,
  * framed whole, as close as the stage allows, however many play.
  */
@@ -818,7 +838,7 @@ export const prologue: readonly Shot[] = [
         ...heroes(
           party,
           meetAt,
-          () => [{ kind: 'step', at, from: { x: -64, y: 0 }, lasts: 2.2 }],
+          () => [{ kind: 'step', at, from: { x: -marchIn, y: 0 }, lasts: marchSeconds }],
           lead(['question', at + 3]),
         ),
         oldWoman('down', { acts: [{ kind: 'cheer', at: at + 2.7 }], ...sign('glad', at + 2.5) }),
@@ -832,10 +852,12 @@ export const prologue: readonly Shot[] = [
           ...sign('giggle', at + 4.2),
         }),
       ];
+      // Close on the heroes as they march in, the camera going along with them to her.
+      const met = meeting(cast);
       return forestStage(
         cast,
-        leaves(at, 2.4),
-        shoot(whole, [{ at: at + 2.4, to: meeting(cast) }]),
+        [],
+        shoot({ ...met, x: met.x - marchIn }, [{ at, to: met, seconds: marchSeconds }]),
       );
     },
     bubbles: [],
@@ -862,12 +884,7 @@ export const prologue: readonly Shot[] = [
       const cast = [...heroes(party, meetAt, () => []), crone];
       return forestStage(
         cast,
-        [
-          pointing(at + 0.5, 2.3),
-          warmGlow(inHole, at + 0.9, 3.2),
-          glint(inHole, at + 1.3),
-          inTheHole(at + 1.4),
-        ],
+        [pointing(at + 0.5, 2.3), warmGlow(inHole, at + 0.9), glint(inHole, at + 1.3)],
         shoot(meeting(cast, true), [{ at: at + 1, to: framed([crone], [holeBox]), seconds: 0.8 }]),
       );
     },
@@ -895,7 +912,7 @@ export const prologue: readonly Shot[] = [
           ...signsOf(['sad', at + 0.3], ['glad', at + 5.6]),
         }),
       ];
-      return forestStage(cast, [inTheHole(0)], shoot(meeting(cast, true)));
+      return forestStage(cast, [holeLight(0)], shoot(meeting(cast, true)));
     },
     bubbles: whyBubbles,
     cues: [
@@ -920,7 +937,7 @@ export const prologue: readonly Shot[] = [
         ),
         oldWoman('down', { acts: [{ kind: 'cheer', at: at + 1.4 }] }),
       ];
-      return forestStage(cast, [inTheHole(0)], shoot(meeting(cast, true)));
+      return forestStage(cast, [holeLight(0)], shoot(meeting(cast, true)));
     },
     bubbles: dogBubbles,
     cues: [
@@ -929,9 +946,9 @@ export const prologue: readonly Shot[] = [
       { voice: 'hero', syllables: 2, after: 2.4 },
       { voice: 'crone', syllables: 3, after: 4.7 },
       ...pops(dogBubbles[1] as Bubble),
-      { voice: 'dog', syllables: 2, after: 4.7 + guardApart },
-      { voice: 'silverDog', syllables: 2, after: 4.7 + guardApart * 2 },
-      { voice: 'goldDog', syllables: 2, after: 4.7 + guardApart * 3 },
+      { voice: 'dog', syllables: 2, after: 4.7 },
+      { voice: 'silverDog', syllables: 2, after: 4.7 + guardApart },
+      { voice: 'goldDog', syllables: 2, after: 4.7 + guardApart * 2 },
       { voice: 'hero', syllables: 3, after: 7.8 },
     ],
   },
@@ -957,7 +974,7 @@ export const prologue: readonly Shot[] = [
       ];
       return forestStage(
         cast,
-        [inTheHole(0), treatTossed(at + 4.8), treatHeld(meetAt, at + 4.8 + toss.seconds)],
+        [holeLight(0), treatTossed(at + 4.8), treatHeld(meetAt, at + 4.8 + toss.seconds)],
         shoot(meeting(cast, true)),
       );
     },
@@ -998,7 +1015,7 @@ export const prologue: readonly Shot[] = [
       ];
       return forestStage(
         cast,
-        [inTheHole(0), treatHeld(meetAt, at)],
+        [holeLight(0), treatHeld(meetAt, at)],
         // Back a little as she goes, so she is seen to the stage's edge and the heroes stay whole
         // with the treat in hand.
         shoot(meeting(cast, true), [{ at: at + 1.4, to: framed(cast, [treatBox, wayOut]) }]),
@@ -1021,15 +1038,14 @@ export const prologue: readonly Shot[] = [
         (index) => hops(index, at + 1.1),
         lead(['gasp', at + 1.1]),
       );
-      const grass: Box = { ...rustleAt, y: rustleAt.y - 16, width: 20, height: 24 };
       return forestStage(
         cast,
-        [treatHeld(meetAt, at), ...rustle(at + 0.3)],
-        shoot(framed(cast, [treatBox, grass])),
+        [treatHeld(meetAt, at), ...rustlingBush(at + 0.3)],
+        shoot(framed(cast, [treatBox, rustleBox])),
       );
     },
     bubbles: [],
-    // A rustle in the grass, and then the bark.
+    // A bush rustles, and then the bark.
     cues: [
       { sound: 'gather', after: 0.3 },
       { sound: 'bark', after: 1 },
@@ -1059,11 +1075,8 @@ export const prologue: readonly Shot[] = [
       const close = framed(band, [treatBox, boxOf(copper, swollen)]);
       return forestStage(
         [...band, copper],
-        [treatHeld(meetAt, at)],
-        shoot(whole, [
-          { at: at + 0.8, to: close },
-          { at: at + 4.9, to: whole },
-        ]),
+        [treatHeld(meetAt, at), ...rustlingBush()],
+        shoot(close),
       );
     },
     bubbles: [],
@@ -1140,11 +1153,8 @@ export const epilogue: readonly Shot[] = [
       ];
       return forestStage(
         cast,
-        [blinking(holeEyes, at + 4), ...leaves(at, 2.4)],
-        shoot(whole, [
-          { at: at + 2.4, to: framed(cast, [holeBox]) },
-          { at: at + 3.9, to: framed([barking], [holeBox]) },
-        ]),
+        [blinking(holeEyes, at + 4)],
+        shoot(framed(cast, [holeBox]), [{ at: at + 3.9, to: framed([barking], [holeBox]) }]),
         { light: 'night' },
       );
     },
@@ -1251,24 +1261,7 @@ const boxRound = (things: readonly { x: number; y: number; width: number; height
 /** Where the heroes stand on the hill, where the old tree stands, and where it lies once fallen. */
 const onHill = { x: 52, y: 70 };
 const oldTree = { from: { x: 96, y: 128 }, x: 70, y: 40, width: 32, height: 32 } as const;
-export const falling = { creak: 0.2, roll: 1.8, falls: 2.1 } as const;
-
-/**
- * The old tree standing, until it falls at `at` in a great cloud of dust, never drawn halfway
- * over, which on a phone read as a green blob; the logs lie there as the dust clears.
- */
-function fallingTree(at: number): Effect[] {
-  return [
-    { sheet: 'nature', frames: 1, ...oldTree, at: 0, lasts: at },
-    ...[plus(oldTree, 8, 16), plus(oldTree, -10, 34), plus(oldTree, -30, 42)].map(
-      (spot, index) => ({
-        ...puff(at + index * 0.1),
-        ...spot,
-        size: 2,
-      }),
-    ),
-  ];
-}
+export const falling = { creak: 0.2, roll: 2, tips: 2, falls: 2.6 } as const;
 
 /** The old tree fallen across the road, as the map shows a closed road: two logs and a bush. */
 const fallenAt = { x: 30, y: 84 };
@@ -1278,6 +1271,47 @@ const fallen = (spot: Spot): readonly Thing[] => [
   { sheet: 'nature', cut: natureCuts.smallBush, x: spot.x + 22, y: spot.y - 8 },
 ];
 const fallenBox = boxRound(fallen(fallenAt).map(({ cut: part, x, y }) => ({ ...part, x, y })));
+
+/** How the old tree shakes before it falls: a pixel either way, so often, in seconds. */
+const wobbleEvery = 0.12;
+
+/**
+ * The old tree standing, creaking and shaking from `creak`, tipping over onto its side at `tips`
+ * and falling down the hill to the left, onto the road, until it lands at `lands` in a cloud of
+ * dust, where the logs then lie: so the tree is seen to fall, never a cloud alone, and long
+ * enough to see. Only quarter turns, which keep its pixels whole.
+ */
+function fallingTree(creak: number, tips: number, lands: number): Effect[] {
+  const tree = { sheet: 'nature', frames: 1, ...oldTree };
+  const shakes = Math.round((tips - creak) / wobbleEvery);
+  const lying = { x: fallenBox.x + fallenBox.width / 2, y: fallenBox.y + fallenBox.height / 2 };
+  const middle = { x: oldTree.x + oldTree.width / 2, y: oldTree.y + oldTree.height / 2 };
+  return [
+    { ...tree, at: 0, lasts: creak },
+    ...Array.from({ length: shakes }, (_, index) => ({
+      ...tree,
+      x: oldTree.x + (index % 2 === 0 ? 1 : -1),
+      at: creak + index * wobbleEvery,
+      lasts: wobbleEvery,
+    })),
+    {
+      ...tree,
+      at: tips,
+      lasts: lands - tips,
+      turn: -1,
+      arc: {
+        dx: lying.x - middle.x,
+        dy: lying.y - middle.y,
+        height: 6,
+        seconds: lands - tips,
+      },
+    },
+    ...[plus(fallenAt, -6, -14), plus(fallenAt, 10, -16)].map((spot, index) => ({
+      ...puff(lands + index * 0.1),
+      ...spot,
+    })),
+  ];
+}
 
 /** The fallen tree's logs and bush lying across the road from `at`, as it lands, for good. */
 const fallenFrom = (at: number): Effect[] =>
@@ -1315,7 +1349,7 @@ const keptAt = 1.2 + motionTokens.sign.seconds;
  */
 export const tumbledBack: readonly Shot[] = [
   {
-    seconds: 3.4,
+    seconds: 4.2,
     tells: 'fall',
     scene: (at, party) => {
       const cast = [
@@ -1346,9 +1380,8 @@ export const tumbledBack: readonly Shot[] = [
       return forestStage(
         cast,
         [
-          ...fallingTree(at + falling.falls),
-          ...fallenFrom(at + falling.falls + 0.2),
-          ...landing([plus(fallenAt, 8, 6), plus(fallenAt, 20, 4)], at + falling.falls + 0.2),
+          ...fallingTree(at + falling.creak, at + falling.tips, at + falling.falls),
+          ...fallenFrom(at + falling.falls + 0.1),
         ],
         shoot(framed(cast, [oldTree, fallenBox])),
         { tree: false },
@@ -1359,9 +1392,9 @@ export const tumbledBack: readonly Shot[] = [
       { sound: 'rumble', after: falling.creak },
       { voice: 'hero', syllables: 3, after: falling.creak + 0.1 },
       { sound: 'whoosh', after: falling.roll },
-      { sound: 'bump', after: falling.falls + 0.2 },
+      { sound: 'bump', after: falling.falls },
     ],
-    shake: falling.falls + 0.2,
+    shake: falling.falls,
   },
   {
     seconds: keptAt + takeIn + 0.2,
@@ -1420,6 +1453,23 @@ export const tumbledBack: readonly Shot[] = [
 
 /* The cave under the hollow tree. */
 
+/**
+ * The mill wheel in the films, our own seen from the side as in the silver dog's fight, so it
+ * reads as a wheel and never as the pack's wheel seen end on, which reads as a barrel: turning
+ * freely in its pool under its chute, at the silver hall's back where the pack's wheel stood.
+ */
+const filmWheelAt = { x: millAt.x - 3, y: millAt.y + 3 };
+const filmWheel: Effect = {
+  sheet: 'wheel',
+  width: wheelLook.width,
+  height: wheelLook.height,
+  frames: wheelLook.spin,
+  from: { x: (shieldPieces * wheelLook.notch + 1) * wheelLook.width, y: 0 },
+  ...filmWheelAt,
+  at: 0,
+  lasts: Number.POSITIVE_INFINITY,
+};
+
 /** The cave, its silver hall with the mill wheel, or its passages, as the camera shows it. */
 const inCave = (
   figures: readonly Figure[],
@@ -1433,14 +1483,23 @@ const inCave = (
     ground: setting.ground,
     things: [...setting.things, ...things],
     figures,
-    effects: [...setting.effects, ...effects],
+    // In the silver hall, our own wheel in place of the pack's.
+    effects: [
+      ...setting.effects.filter((effect) => effect.sheet !== 'mill'),
+      ...(place === 'mill' ? [filmWheel] : []),
+      ...effects,
+    ],
     camera,
     light: 'night',
   };
 };
 
-/** Where the heroes stand in the cave's films. */
-const caveAt = { x: 46, y: 72 };
+/**
+ * Where the heroes stand in the cave's films: where they land, far enough from the mill wheel that
+ * a close-up of it never catches a head at its edge; and in the silver hall, nearer its dog.
+ */
+const caveAt = { x: 36, y: 72 };
+const silverHallAt = { x: 46, y: 72 };
 
 /** How far above the stage the heroes fall from, through the hole in the cave's roof. */
 const fallFrom = -110;
@@ -1460,34 +1519,6 @@ const shaft: Effect = {
 };
 
 /**
- * The stream the mill wheel turns in: a pool round its foot and the water falling into it from
- * the rock beside it, as the story has it.
- */
-const millPool: readonly Thing[] = [
-  { sheet: 'water', cut: cut(208, 96, 48, 48), x: millAt.x - 7, y: millAt.y + 18 },
-];
-const millStream: readonly Effect[] = waterfall(millAt.x - 16, millAt.y - 4, 3);
-
-/**
- * The water the wheel churns: a splash at its foot, again and again, and another at its far
- * side half a beat later, shining through the cave's dark in their own colours, so the wheel
- * reads as turning in water, not a barrel standing in a puddle. Never the map's ripples, whose
- * tiles are opaque squares of the forest's water.
- */
-const churning: readonly Effect[] = [plus(millAt, -5, 14), plus(millAt, 14, 18)].map(
-  (spot, index) => ({
-    sheet: 'splash',
-    width: 44,
-    height: 33,
-    frames: 10,
-    ...spot,
-    at: index * 0.65,
-    repeat: 1.3,
-    glow: true,
-  }),
-);
-
-/**
  * The silver dog still to meet, dimmed, beside the wheel and standing where it does (its feet
  * where the wheel's are), its eyes blinking over its own in the dark.
  */
@@ -1497,7 +1528,7 @@ const silverShape: Figure = figure('silverDim', silverBeside, 'left', {
   size: 2,
 });
 const silverEyes = (at: number) => blinking(plus(silverBeside, -3, -7), at);
-const millBox: Box = { ...millAt, width: 34, height: 44 };
+const millBox: Box = { ...filmWheelAt, width: wheelLook.width, height: wheelLook.height };
 
 /** Where the bat hangs asleep under the cave's roof, up beyond where it will fight. */
 const roost = { x: 118, y: 34 };
@@ -1512,7 +1543,16 @@ const landed = (
   acts: (index: number) => readonly Act[],
   signs: (index: number) => Partial<Figure>,
   dog: Partial<Figure> = {},
-): Figure[] => [...heroes(party, caveAt, acts, signs), pal(caveAt, dog)];
+  place: Spot = caveAt,
+): Figure[] => [...heroes(party, place, acts, signs), pal(place, dog)];
+
+/** The heroes and their dog in the silver hall, doing what they are given. */
+const inSilverHall = (
+  party: readonly Hero[],
+  acts: (index: number) => readonly Act[],
+  signs: (index: number) => Partial<Figure>,
+  dog: Partial<Figure> = {},
+): Figure[] => landed(party, acts, signs, dog, silverHallAt);
 
 /**
  * The film before the second chapter, about sixteen seconds, going on from the first's end:
@@ -1563,9 +1603,8 @@ export const cavePrologue: readonly Shot[] = [
       });
       return inCave(
         [...cast, silverShape],
-        [...millStream, ...churning, silverEyes(at + 0.8)],
+        [silverEyes(at + 0.8)],
         shoot(framed([silverShape], [millBox], 2), [{ at: at + 4.2, to: framed(cast) }]),
-        { things: millPool },
       );
     },
     bubbles: [],
@@ -1643,7 +1682,7 @@ const fetchRun = { at: 2.1, seconds: 0.5, back: 3 } as const;
  * landing before the dog; and then carried home in its mouth as it trots back with it.
  */
 function fetched(at: number): readonly Effect[] {
-  const hand = plus(caveAt, 14, -4);
+  const hand = plus(silverHallAt, 14, -4);
   return [
     {
       ...stickLook,
@@ -1674,26 +1713,24 @@ function fetched(at: number): readonly Effect[] {
 }
 
 /**
- * The stairs down from the silver hall, at its back beyond the waterfall: their steps going down
- * into the dark, a faint golden glow deep in it and two small eyes there, never a glow over the
- * steps, which read as a creature standing in a doorway; and close on them, the way down.
+ * The stairs down from the silver hall, at its back beyond the waterfall: steps going down into the
+ * dark, each darker than the last, drawn by us (`drawn/stairs-down.png`), as the pack's stairs seen
+ * from above read as a block or a statue; a faint golden glow deep in the dark at their foot and
+ * two small eyes there, so it reads as something far down them; and close on them, the way down.
  */
-const stairsDown = { x: 22, y: 8 };
-const stairsBox: Box = {
-  ...stairsDown,
-  ...size(mining.stairs.cut.width, mining.stairs.cut.height),
-};
+const stairsLook = { width: 24, height: 36, dark: 30 } as const;
+const stairsDown = { x: 18, y: 6 };
+const stairsBox: Box = { ...stairsDown, ...size(stairsLook.width, stairsLook.height) };
 const stairs = (spot: Spot): Effect => ({
-  sheet: mining.stairs.sheet,
-  from: { x: mining.stairs.cut.x, y: mining.stairs.cut.y },
-  width: mining.stairs.cut.width,
-  height: mining.stairs.cut.height,
+  sheet: 'stairsDown',
+  width: stairsLook.width,
+  height: stairsLook.height,
   frames: 1,
   ...spot,
   at: 0,
   lasts: Number.POSITIVE_INFINITY,
 });
-const deepDown = plus(stairsDown, 8, 6);
+const deepDown = plus(stairsDown, stairsLook.width / 2, stairsLook.dark);
 const goldBelow = (at: number): readonly Effect[] => [
   { ...warmGlow(deepDown, at), opacity: 0.5 },
   blinking(plus(deepDown, -5, -1), at + 0.4),
@@ -1721,7 +1758,7 @@ export const caveEpilogue: readonly Shot[] = [
     seconds: 5.6,
     tells: 'fetch',
     scene: (at, party) => {
-      const cast = landed(
+      const cast = inSilverHall(
         party,
         (index) => [
           ...(index === 0 ? [{ kind: 'attack' as const, at: at + 0.8 }] : []),
@@ -1749,7 +1786,6 @@ export const caveEpilogue: readonly Shot[] = [
         [...cast, dog],
         [stairs(stairsDown), ...fetched(at)],
         shoot(framed([...cast, dog], [{ ...stickLands, ...size(6, 32) }])),
-        { things: millPool },
       );
     },
     bubbles: [],
@@ -1766,7 +1802,7 @@ export const caveEpilogue: readonly Shot[] = [
     seconds: 7.9,
     tells: 'gold',
     scene: (at, party) => {
-      const cast = landed(
+      const cast = inSilverHall(
         party,
         (index) => hops(index, at + 4.4),
         lead(['bold', at + 4.4]),
@@ -1783,7 +1819,6 @@ export const caveEpilogue: readonly Shot[] = [
           // The silver dog, who shows the way, in sight with the heroes while its box shows.
           { at: at + 4.2, to: framed([...cast, dog], [stairsBox]) },
         ]),
-        { things: millPool },
       );
     },
     bubbles: [goldBubble],
@@ -1840,20 +1875,20 @@ const wave = (at: number): readonly Effect[] => {
 };
 
 /**
- * The way the heroes came, flooded, as the cave's own water lies: long rounded puddles across the
- * road at the stage's left, from `at`, never square tiles, which read as boxes.
+ * The way the heroes came, flooded: long rounded puddles across the road at the stage's left, from
+ * `at`, never square tiles, which read as boxes; the cave's puddle in the waterfalls' blue (ours,
+ * `drawn/flood.png`), as its own pink pool read as logs, not water.
  */
 const floodAt = { x: 2, y: 70 };
-const puddle = cut(208, 144, 48, 16);
+const puddle = cut(0, 0, 48, 16);
 const floodSpots: readonly Spot[] = [floodAt, plus(floodAt, 6, 16), plus(floodAt, -2, 32)];
 const floodBox: Box = { ...floodAt, width: puddle.width + 6, height: 48 };
 const flooded = (from: number): readonly Effect[] =>
   floodSpots.map((spot) => ({
-    sheet: 'water',
+    sheet: 'flood',
     width: puddle.width,
     height: puddle.height,
     frames: 1,
-    from: { x: puddle.x, y: puddle.y },
     ...spot,
     at: from,
     lasts: Number.POSITIVE_INFINITY,
@@ -2043,7 +2078,7 @@ const goldEyes = (at: number) => blinking(plus(inDoor, -10, -12), at);
  * The golden glow deep in the doorway, faint and behind the dog's shape's head, so the shape
  * reads as a gold dog in the dark and not as a brown blob in a lamp's light.
  */
-const goldGlow = (at: number): Effect => ({ ...warmGlow(plus(inDoor, 0, -14), at), opacity: 0.45 });
+const goldGlow = (at: number): Effect => ({ ...warmGlow(plus(inDoor, 0, -14), at), opacity: 0.75 });
 
 /**
  * The film before the third chapter, about twenty seconds, going on from the second's end: in
@@ -2064,7 +2099,9 @@ export const goldPrologue: readonly Shot[] = [
         { kind: 'turn', at: at + 4, facing: 'left' },
         { kind: 'approach', at: at + 4.1 + index * 0.1, reach: 80, lasts: 1.2 },
       ];
-      const cast = landed(party, leave, lead(['glad', at + 2.4]), { acts: leave(party.length) });
+      const cast = inSilverHall(party, leave, lead(['glad', at + 2.4]), {
+        acts: leave(party.length),
+      });
       const dog = silver({
         acts: [0.4, 1, 1.6, 2.2, 4.4].map((after) => ({ kind: 'cheer' as const, at: at + after })),
         ...signsOf(['heart', at + 0.5], ['heart', at + 4.3]),
@@ -2072,8 +2109,7 @@ export const goldPrologue: readonly Shot[] = [
       return inCave(
         [...cast, dog],
         [stairs(stairsDown)],
-        shoot(framed([dog], [], 2), [{ at: at + 2.6, to: framed([...cast, dog]) }]),
-        { things: millPool },
+        shoot(framed([dog], [], 2.4), [{ at: at + 2.6, to: framed([...cast, dog]) }]),
       );
     },
     bubbles: [],
@@ -2204,6 +2240,9 @@ const withFarDoor = (things: readonly Thing[]) => [
 const inFarDoor = plus(farDoor, 24, 34);
 const farDoorBox: Box = { ...farDoor, ...size(48, 48) };
 
+/** Where a sign over the gold dog shows: beside its head, as it faces the heroes. */
+const besideGoldHead = { x: -48, y: -44 };
+
 /** What the gold dog shows at the last: on beyond the gold hall, the tinderbox. */
 const tinderBubble: Bubble = {
   at: 4.2,
@@ -2242,13 +2281,15 @@ export const goldEpilogue: readonly Shot[] = [
           { kind: 'cheer', at: at + 3 },
         ],
         ...sign('heart', at + 1.4),
+        // Beside its head, clear of the doorway over it, where a heart would read as the box's.
+        signAt: besideGoldHead,
       });
       return inPlace(
         'goldHall',
         [...cast, dog],
         [tinderboxAt(plus(inFarDoor, -8, -20), 0)],
         // Never closer on the gold dog, drawn four times its size, than its whole self.
-        shoot(whole, [{ at: at + 1.2, to: framed([...cast, dog]) }]),
+        shoot(framed([...cast, dog])),
         { things: withFarDoor },
       );
     },
@@ -2275,7 +2316,7 @@ export const goldEpilogue: readonly Shot[] = [
         'goldHall',
         [...cast, dog],
         [warmGlow(inFarDoor, 0), tinderboxAt(plus(inFarDoor, -8, -20), 0)],
-        shoot(whole, [
+        shoot(framed([...cast, dog]), [
           // The gold dog and the doorway it barks at, the tinderbox glowing in it.
           { at: at + 1.4, to: framed([...cast, dog], [farDoorBox]) },
           // The gold dog, who shows the way, in sight with the heroes while its box shows.
@@ -2481,10 +2522,36 @@ const restAt = { x: 100, y: 88 };
 const restPlace = { x: 48, y: 66 };
 
 /** How long the heroes rest, and how long they stand rested, in seconds. */
-export const resting = { sleep: 4, wake: 3.4 } as const;
+export const resting = { sleep: 4, wake: 4.4 } as const;
 
-/** How far a heart rises over a hero who wakes rested, from over their head, in pixels. */
-const heartRise = { from: 18, by: 8 } as const;
+/** The fire's ring and its tall flames, as the camera must keep them in sight. */
+const fireBox: Box = { x: restAt.x - 16, y: restAt.y - 30, ...size(32, 46) };
+
+/**
+ * The heroes' hearts as the team's plate shows them, in a row over the party as they wake: empty
+ * at first, filling one after another `apart` seconds apart from `fills` into the shot, so it
+ * reads as every heart back, never as one heart, which means love. `over` is how far over the
+ * party's place the row stands, clear of a sign over any head.
+ */
+const heartRow = { size: 16, gap: 2, over: 38, fills: 0.4, apart: 0.3 } as const;
+
+/** How many hearts the row holds: the hearts a hero starts with, whole. */
+const rowHearts = fullHealth / 2;
+
+/** The row's place and size over a party resting at `place` and their fire. */
+const heartRowBox = (count: number, place: Spot): Box => {
+  const spots = spotsOf(count, place);
+  // Over the party and their fire, as one, so a party of four keeps the row on the stage.
+  const left = Math.min(...spots.map(({ x }) => x));
+  const right = fireBox.x + fireBox.width;
+  const width = rowHearts * heartRow.size + (rowHearts - 1) * heartRow.gap;
+  return {
+    x: Math.round((left + right - width) / 2),
+    y: Math.min(...spots.map(({ y }) => y)) - heartRow.over,
+    width,
+    height: heartRow.size,
+  };
+};
 
 /**
  * The rest film's fire: the campfire's ring with flames twice their size over it, shining
@@ -2514,18 +2581,12 @@ const restFire = (at: Spot, night: boolean): { thing: Thing; flames: Effect[] } 
   };
 };
 
-/** The fire's ring and its tall flames, as the camera must keep them in sight. */
-const fireBox: Box = { x: restAt.x - 16, y: restAt.y - 30, ...size(32, 46) };
-
 /**
  * Close on the heroes, their dog and the fire, all of them in sight, and room over the heroes
- * for the hearts rising as they wake, so none is cut at the top.
+ * for the row of hearts filling as they wake, the same by night and by day, so nothing jumps.
  */
-const byTheFire = (cast: readonly Figure[]): View =>
-  framed(cast, [
-    fireBox,
-    ...cast.map((one) => ({ x: one.x, y: one.y - heartRise.from - heartRise.by, ...size(14, 13) })),
-  ]);
+const byTheFire = (cast: readonly Figure[], heroes: number): View =>
+  framed(cast, [fireBox, heartRowBox(heroes, restPlace)]);
 
 /** The moon, high in the camera's view over a camp under the sky, shining through the night. */
 const moonOver = (view: View): Effect => ({
@@ -2549,33 +2610,42 @@ function byFire(
   figures: readonly Figure[],
   effects: readonly Effect[],
   night: boolean,
+  heroes: number,
 ): Scene {
   const fire = restFire(restAt, night);
-  const view = byTheFire(figures);
+  const view = byTheFire(figures, heroes);
   const burning = [...fire.flames, ...(night && camp.sky ? [moonOver(view)] : []), ...effects];
   const place = inPlace(camp.place, figures, burning, shoot(view), night ? { light: 'night' } : {});
   return { ...place, things: [...place.things, fire.thing] };
 }
 
-/** A heart rising over a hero, from `at`, from just over their head, never out of sight. */
-const risingHeart = (spot: Spot, at: number): Effect => ({
-  sheet: 'heart',
-  width: 14,
-  height: 13,
-  frames: 1,
-  x: spot.x + 1,
-  y: spot.y - heartRise.from,
-  at,
-  lasts: 1.6,
-  arc: { dx: 0, dy: -heartRise.by, height: 0, seconds: 1.6 },
-  glow: true,
-});
+/** The row of hearts, from `at`: each empty, then full in its turn, shining in its own colours. */
+const fillingHearts = (count: number, at: number): readonly Effect[] => {
+  const box = heartRowBox(count, restPlace);
+  return Array.from({ length: rowHearts }, (_, index) => {
+    const x = box.x + index * (heartRow.size + heartRow.gap);
+    const full = at + heartRow.fills + index * heartRow.apart;
+    const heart = { sheet: 'heartRow', width: heartRow.size, height: heartRow.size, frames: 1 };
+    return [
+      { ...heart, x, y: box.y, at, lasts: full - at, glow: true },
+      {
+        ...heart,
+        x,
+        y: box.y,
+        at: full,
+        lasts: Number.POSITIVE_INFINITY,
+        from: { x: heartRow.size * 4, y: 0 },
+        glow: true,
+      },
+    ];
+  }).flat();
+};
 
 /**
  * The heroes resting by a campfire in a land's camp, as the owner asked: at night, under the moon
  * where there is sky, they lie down by the fire, the dog too, and fall asleep as it crackles;
- * then they wake rested in the morning light, the fire burnt low, hearts rising over each, every
- * heart theirs again, glad.
+ * then they wake rested in the morning light, the fire burnt low, a row of hearts over them
+ * filling one by one, every heart theirs again, glad.
  */
 export const restFilm = (camp: Camp): readonly Shot[] => [
   {
@@ -2595,6 +2665,7 @@ export const restFilm = (camp: Camp): readonly Shot[] => [
         ],
         [],
         true,
+        party.length,
       ),
     bubbles: [],
     cues: [
@@ -2613,10 +2684,9 @@ export const restFilm = (camp: Camp): readonly Shot[] => [
           ...heroes(party, restPlace, (index) => hops(index, at + 1.9), lead(['glad', at + 1.8])),
           pal(restPlace, { acts: [{ kind: 'cheer', at: at + 2.1 }] }),
         ],
-        spotsOf(party.length, restPlace).map((spot, index) =>
-          risingHeart(spot, at + 0.2 + index * 0.15),
-        ),
+        fillingHearts(party.length, at),
         false,
+        party.length,
       ),
     bubbles: [],
     cues: [

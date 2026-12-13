@@ -38,6 +38,7 @@ import { heroFaces } from './heroes';
 import { PixelIcon } from './PixelIcon';
 import {
   aftermath,
+  heraldOf,
   answerBeat,
   befriending,
   coinAt,
@@ -69,11 +70,12 @@ import {
   purseTop,
   flagBox,
   foeShift,
+  inwardFor,
+  duel as lengthsOf,
   spotsClearOf,
   foeFocus,
   lifeBar,
   heroAt,
-  reach,
   slimeAt,
   heldWeapons,
   type Doing,
@@ -188,14 +190,14 @@ function changePlaces(ids: readonly string[], was: string, now: string, at: numb
   };
 }
 
-/** The slime's walk as an act. */
-const approachOf = (walk: Walk) =>
-  ({ kind: 'approach', at: walk.at, reach: reach.slime, lasts: walk.lasts }) as const;
+/** The slime's walk as an act, up to the hero from a monster standing `inward` (`duel` in `clearing.ts`). */
+const approachOf = (walk: Walk, inward: number) =>
+  ({ kind: 'approach', at: walk.at, reach: lengthsOf(inward).monster, lasts: walk.lasts }) as const;
 
 /** How far the slime has walked at the moment, in pixels. */
-const walkedAt = (walk: Walk | undefined, seconds: number) =>
+const walkedAt = (walk: Walk | undefined, seconds: number, inward: number) =>
   walk && seconds > walk.at
-    ? Math.round(reach.slime * Math.min(1, (seconds - walk.at) / walk.lasts))
+    ? Math.round(lengthsOf(inward).monster * Math.min(1, (seconds - walk.at) / walk.lasts))
     : 0;
 
 /**
@@ -369,8 +371,31 @@ export function Fight({
   const fight = save.fight;
   /** The monster the heroes fight. */
   const monster = monsters[save.foe];
-  /** How the monster stands on the stage: its frames and how many times its size. */
-  const figure = { big: monster.big, size: sizeOf(monster, mega) };
+  /** What stands between the heroes and its lives once its plan says so: a shield, unless it has another. */
+  const ward = monster.ward ?? 'shield';
+  const guarding = wards[ward];
+  /**
+   * The heroes as the camera sees them, the same whoever's turn it is: as many waiting behind,
+   * the pets along, and the friend dog.
+   */
+  const seen = {
+    pet: own(0).pet,
+    bench: players.slice(1).map((one, index) => ({
+      id: one.id,
+      hero: own(index + 1).hero,
+      pet: own(index + 1).pet,
+    })),
+    friend,
+  };
+  /**
+   * How the monster stands on the stage: its frames, how many times its size, and, if big, how
+   * much further in it stands, so the camera keeps all of it and the heroes large.
+   */
+  const drawn = { big: monster.big, size: sizeOf(monster, mega) };
+  const inward = inwardFor({ ...drawn, bush: monster.plan.bush }, seen, guarding.keep);
+  const figure = { ...drawn, inward };
+  /** Where what the monster shows for a sum stands: over its head behind a shield it holds. */
+  const herald = { ...figure, screened: guarding.before };
   /**
    * Where the fight aims at the monster, for its life bar, the strokes and what floats over it:
    * its middle, or a big one's front, which the camera always keeps.
@@ -379,10 +404,7 @@ export function Fight({
   /** Whether the monster is won over with treats rather than beaten. */
   const befriends = monster.befriends ?? false;
   /** How far it runs to the heroes once won over: less if it stands nearer them. */
-  const toHeroes = befriending.reach - foeShift(figure);
-  /** What stands between the heroes and its lives once its plan says so: a shield, unless it has another. */
-  const ward = monster.ward ?? 'shield';
-  const guarding = wards[ward];
+  const toHeroes = Math.max(0, befriending.reach - foeShift(figure) - inward);
   /**
    * Where its coins land: clear of it, where it stands and where a friend runs to, of the flag
    * planted where a beaten one stood, and of what its ward set on the stage.
@@ -401,15 +423,7 @@ export function Fight({
    */
   const won = victoryView(
     { ...figure, bush: monster.plan.bush },
-    {
-      pet: own(0).pet,
-      bench: players.slice(1).map((one, index) => ({
-        id: one.id,
-        hero: own(index + 1).hero,
-        pet: own(index + 1).pet,
-      })),
-      friend,
-    },
+    seen,
     spots.slice(0, coins),
     befriends ? undefined : middle,
     players.length,
@@ -445,7 +459,9 @@ export function Fight({
    * The hearts the last answer or blow took from the heroes, or gave back, in half hearts, and
    * when on the page's clock they are seen to go, at the hero.
    */
-  const [smart, setSmart] = useState<{ change: number; at: number; key: string }>();
+  const [smart, setSmart] = useState<{ change: number; from: number; at: number; key: string }>();
+  /** The last of those that has been seen to go, so the plate's hearts change only then. */
+  const [landed, setLanded] = useState<string>();
   const [staging, setStaging] = useState<Staging>(() =>
     aftermath(
       save.fight,
@@ -455,6 +471,7 @@ export function Fight({
       befriends,
       toHeroes,
       won,
+      herald,
     ),
   );
   /** The phase the monster entered at the last answer, until its beginning has been played. */
@@ -566,6 +583,22 @@ export function Fight({
   // until a new fight begins.
   const outcome = shown.outcome;
   const restsFrom = smart?.at;
+  // The hearts on the plate change only as the hearts are seen to go at the hero, so a half
+  // heart is never lost before the pebble that takes it lands.
+  const pending =
+    smart !== undefined && smart.key !== landed && smart.at > now() ? smart : undefined;
+  useEffect(() => {
+    if (pending === undefined) return;
+    const timer = setTimeout(
+      () => {
+        setLanded(pending.key);
+      },
+      Math.max(0, pending.at - now()) * 1000,
+    );
+    return () => {
+      clearTimeout(timer);
+    };
+  }, [pending, now]);
   useEffect(() => {
     if (outcome !== 'lost' || resting || restsFrom === undefined) return;
     const timer = setTimeout(
@@ -658,12 +691,13 @@ export function Fight({
     const places =
       save.activeId === view.activeId ? {} : changePlaces(ids, view.activeId, save.activeId, at);
     if (save.fight.threat) {
-      setStaging({ ...places, monster: { sign: { sheet: 'alert', at } } });
+      // It winds up for its blow, a large "!" beside its head for the whole sum.
+      setStaging({ ...places, ...heraldOf(save.fight, at, herald) });
       sound.babble(monster.voice, 2);
       setSaid(t.fightWords.strike);
     } else if (save.fight.hungry) {
-      // It turns to the berry bush behind it, which it eyes greedily.
-      setStaging({ ...places, monster: { facing: 'up', sign: { sheet: 'star', at } } });
+      // It turns to the berry bush behind it, which it eyes greedily, a berry in its balloon.
+      setStaging({ ...places, ...heraldOf(save.fight, at, herald) });
       sound.babble(monster.voice, 3);
       setSaid(t.fightWords.bush);
     } else {
@@ -697,7 +731,7 @@ export function Fight({
     }
     const at = now();
     setTeaseEnds(at + teasing.seconds);
-    perform(teases[how](at));
+    perform(teases[how](at, inward));
   });
 
   // An answer chosen shows how it went as the hero reaches the slime. Then the fight pauses,
@@ -761,14 +795,21 @@ export function Fight({
       keep({ ...save, fight: next });
       setView((before) => ({ ...before, fight: next }));
       if (next.health !== fight.health) {
-        setSmart({ change: next.health - fight.health, at, key: `walk-${String(walks)}` });
+        setSmart({
+          change: next.health - fight.health,
+          from: fight.health,
+          at,
+          key: `walk-${String(walks)}`,
+        });
       }
     }
     if (pounced) {
-      const moment = { at, walked: 0, others: [], lost: next.outcome === 'lost', middle };
-      perform(firedBeat(reachedBeats.pounce(moment, approachOf(walk)), next.fired, at, 0, middle));
+      const moment = { at, walked: 0, others: [], lost: next.outcome === 'lost', middle, inward };
+      perform(
+        firedBeat(reachedBeats.pounce(moment, approachOf(walk, inward)), next.fired, at, 0, middle),
+      );
     } else {
-      const roar = reachedBeats.roar(at, approachOf(walk));
+      const roar = reachedBeats.roar(at, approachOf(walk, inward));
       perform(
         next === fight
           ? roar
@@ -835,6 +876,7 @@ export function Fight({
       perform(rested(at));
       setSmart({
         change: next.fight.health - fight.health,
+        from: fight.health,
         at: at + restedAgain.rise,
         key: `rested-${String(answers)}`,
       });
@@ -875,7 +917,7 @@ export function Fight({
     });
     const at = now();
     // The slime, if it was on its way, hurries home as the hero runs at it.
-    const walked = walkedAt(walk, at);
+    const walked = walkedAt(walk, at, inward);
     const others = players.filter((one) => one.id !== view.activeId).map((one) => one.id);
     // How the monster acts at this turn, as the fight's seed has it, and the beat it plays.
     const ways = {
@@ -889,6 +931,7 @@ export function Fight({
     setLeaves(fight.threat && strikes[ways.strike].leaves);
     const moment = {
       at,
+      far: verdict === 'far',
       walked,
       others,
       lost: next.outcome === 'lost',
@@ -897,6 +940,7 @@ export function Fight({
       spots,
       toHeroes,
       won,
+      inward,
     };
     setPhase(phaseEntered(next, fight, ward));
     if (next.shield < fight.shield) setBroke({ at: at + reveal, left: next.shield });
@@ -915,6 +959,7 @@ export function Fight({
         ? undefined
         : {
             change: next.health - fight.health,
+            from: fight.health,
             // A pebble flicked after a close answer lands as the hero is home again.
             at:
               at +
@@ -1080,7 +1125,7 @@ export function Fight({
           ...staging,
           monster: {
             ...staging.monster,
-            acts: [...(staging.monster?.acts ?? []), approachOf(walk)],
+            acts: [...(staging.monster?.acts ?? []), approachOf(walk, inward)],
           },
         }
       : staging,
@@ -1092,6 +1137,7 @@ export function Fight({
       stands: monster.stands,
       bush: monster.plan.bush,
       ward: { state: wardState, stage: guarding.stage },
+      inward,
     },
     shown.berries,
     scenery,
@@ -1138,7 +1184,7 @@ export function Fight({
   const plates = (
     <div className="rs-hud" data-front="true">
       <TeamPlate
-        health={shown.health}
+        health={pending === undefined ? shown.health : pending.from}
         most={shown.maxHealth}
         treasures={treasures}
         guards={shown.guards}
@@ -1263,8 +1309,17 @@ export function Fight({
           data-heal={damage < 0}
           data-power={damage > 1}
         >
-          {damage < 0 ? '+' : '−'}
-          {formatNumber(locale, Math.abs(damage))}
+          {befriends && damage > 0 ? (
+            // A monster won over is given treats, not wounds: the treats it ate rise, one each.
+            Array.from({ length: damage }, (_, index) => (
+              <img key={index} src={hud.treat} alt="" className="rs-damage-treat" />
+            ))
+          ) : (
+            <>
+              {damage < 0 ? '+' : '−'}
+              {formatNumber(locale, Math.abs(damage))}
+            </>
+          )}
         </span>
       )}
       {smart && (
@@ -1321,7 +1376,7 @@ export function Fight({
               width: px(lifeBar.width),
               '--away': `${String(charge.out + charge.hold + charge.back)}s`,
               '--back': `${String(back)}s`,
-              '--walk': px(-reach.slime),
+              '--walk': px(-lengthsOf(inward).monster),
               '--walk-time': `${String(walk?.lasts ?? 0)}s`,
             } as CSSProperties
           }

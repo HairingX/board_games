@@ -5,7 +5,7 @@ import { useLocale, useMessages } from '../../i18n/I18n';
 import { sound as defaultSound, type SoundEngine } from '../../lib/sound/engine';
 import { common } from '../../ui/text';
 import { hud } from './art';
-import { ChooseOne } from './ChooseOne';
+import { ChooseOne, type PictureSize } from './ChooseOne';
 import { dogs } from './companions';
 import { beltHolds, crystalPicture, type Crystal } from './crystals';
 import { forestSheets } from './forest';
@@ -18,10 +18,43 @@ import { chestArt, rockArt } from './rules';
 import { sounds } from './sounds';
 import { text } from './text';
 import { treasurePictures, type Treasure } from './treasures';
+import { counterArt } from './shop';
+import type { Weapon } from './weapons';
 import './regnespil.css';
 
+/**
+ * How large a chooser's pictures are drawn (`wholeSide`): a treasure's icon (24 pixels) and a
+ * crystal's gem (15) in about 60 CSS px, so three rows fit a low phone, and a gem in the full
+ * belt, smaller.
+ */
+export const pictureSizes = {
+  treasure: { art: 24, room: 64 },
+  crystal: { art: 15, room: 60 },
+  belt: { art: 15, room: 45 },
+} as const satisfies Record<string, PictureSize>;
+
+/** The room a weapon has in the pictures of what a choice does, in CSS px. */
+const weaponRoom = 40;
+
+/**
+ * The chooser's weapon as it lies on the shop's counter, on the diagonal, as large as a whole
+ * number of times its size fits the room it has in what a choice does.
+ */
+export function WeaponShown({ weapon }: { weapon: Weapon }) {
+  const art = counterArt[weapon];
+  const scale = Math.max(1, Math.floor(weaponRoom / Math.max(art.width, art.height)));
+  return (
+    <img
+      src={art.picture}
+      alt=""
+      className="rs-shows-weapon"
+      style={{ width: art.width * scale, height: art.height * scale }}
+    />
+  );
+}
+
 /** What a treasure does, as pictures, with the weapon of whoever chooses. */
-export function TreasureShows({ treasure, weapon }: { treasure: Treasure; weapon: string }) {
+export function TreasureShows({ treasure, weapon }: { treasure: Treasure; weapon: Weapon }) {
   const locale = useLocale();
   switch (treasure) {
     case 'heartJar':
@@ -33,8 +66,8 @@ export function TreasureShows({ treasure, weapon }: { treasure: Treasure; weapon
     case 'powerRing':
       return (
         <>
-          <img src={weapon} alt="" />
-          <img src={weapon} alt="" />
+          <WeaponShown weapon={weapon} />
+          <WeaponShown weapon={weapon} />
           <PixelIcon icon="bolt" />
         </>
       );
@@ -60,7 +93,7 @@ export function TreasureShows({ treasure, weapon }: { treasure: Treasure; weapon
  * What a crystal does, as pictures, with the weapon of whoever chooses: two hearts back, a
  * power stroke, the friend dog before a shield, a shield's piece gone.
  */
-export function CrystalShows({ crystal, weapon }: { crystal: Crystal; weapon: string }) {
+export function CrystalShows({ crystal, weapon }: { crystal: Crystal; weapon: Weapon }) {
   const locale = useLocale();
   switch (crystal) {
     case 'rescue':
@@ -72,7 +105,7 @@ export function CrystalShows({ crystal, weapon }: { crystal: Crystal; weapon: st
     case 'power':
       return (
         <>
-          <img src={weapon} alt="" />
+          <WeaponShown weapon={weapon} />
           <PixelIcon icon="bolt" />
         </>
       );
@@ -113,8 +146,8 @@ interface Props {
   /** Whether it is the crystal rock a beaten monster left, not a chest. */
   rock?: boolean;
   onBack: () => void;
-  /** Whose turn it is to choose: their name, their hero's face and their weapon's picture. */
-  chooser: { name: string; face: string; weapon: string };
+  /** Whose turn it is to choose: their name, their hero's face and their weapon. */
+  chooser: { name: string; face: string; weapon: Weapon };
   /** Where the chest stands, whose frame the top bar has. */
   land: Land;
   /** Whether a hand points at the chest, the first time a child meets one. */
@@ -131,8 +164,9 @@ interface Props {
 
 /**
  * A chest, as the owner's design has it: tapped, it springs open with a jingle and three
- * treasures rise from it, each with its picture and, as pictures, what it does in a fight, on
- * the game's one chooser (`ChooseOne`): one is picked, and can be changed, until the tick takes
+ * treasures rise from it, large, one after another, and fly down into their rows, each with its
+ * picture and, as pictures, what it does in a fight, on the game's one chooser (`ChooseOne`),
+ * the open chest beside its heading: one is picked, and can be changed, until the tick takes
  * it, kept for the rest of the chapter, and the journey goes on. A chest with no treasure to
  * offer, from the second chapter, offers three crystals instead; and the crystal rock a beaten
  * monster leaves is cracked open the same way. With the belt full, the crystal taken swaps with
@@ -169,12 +203,36 @@ export function Chest({
     void sound.prepareEffects([sounds.chest.url, sounds.clang.url]);
   }, [sound]);
 
-  const crystalChoice = (crystal: Crystal) => ({
+  const crystalChoice = (crystal: Crystal, size: PictureSize = pictureSizes.crystal) => ({
     picture: crystalPicture(crystal),
+    size,
     shows: <CrystalShows crystal={crystal} weapon={chooser.weapon} />,
     name: t.crystals[crystal].name,
     line: t.crystals[crystal].does,
   });
+
+  /** The chest or the rock as the pack draws it, its sheet and where its picture is cut. */
+  const look: CSSProperties = rock
+    ? ({
+        backgroundImage: `url("${forestSheets.nature}")`,
+        '--rock-x': String(crystalCuts.rock.x),
+        '--rock-y': String(crystalCuts.rock.y),
+      } as CSSProperties)
+    : { backgroundImage: `url("${bigChest}")` };
+  const ground = { '--ground': lands[land].ground } as CSSProperties;
+  /** The chest open, or the rock cracked, beside the chooser's heading, what they come out of. */
+  const opened = (
+    <span className="rs-chest-source">
+      <span className="rs-chest-ground" style={ground} />
+      <span
+        className={rock ? 'rs-chest-box rs-rock-box' : 'rs-chest-box'}
+        data-open="true"
+        style={look}
+      />
+    </span>
+  );
+  /** Whether what is in it rises out of it, onto the chooser: treasures, or crystals. */
+  const rising = open && (offers.length > 0 || (crystals?.offers.length ?? 0) > 0);
 
   const choice = (): ReactNode => {
     if (offers.length > 0) {
@@ -184,11 +242,13 @@ export function Chest({
           choices={offers.map((treasure) => ({
             id: treasure,
             picture: treasurePictures[treasure],
+            size: pictureSizes.treasure,
             shows: <TreasureShows treasure={treasure} weapon={chooser.weapon} />,
             name: t.treasures[treasure].name,
             line: t.treasures[treasure].does,
           }))}
           chooser={chooser}
+          from={opened}
           take={t.chest.take}
           took={t.chest.took}
           onChoose={onChoose}
@@ -206,7 +266,7 @@ export function Chest({
             title={t.rock.swap}
             choices={crystals.belt.map((crystal, index) => ({
               id: String(index),
-              ...crystalChoice(crystal),
+              ...crystalChoice(crystal, pictureSizes.belt),
             }))}
             chooser={chooser}
             take={t.rock.swapTake}
@@ -242,6 +302,7 @@ export function Chest({
           title={t.rock.choose}
           choices={crystals.offers.map((crystal) => ({ id: crystal, ...crystalChoice(crystal) }))}
           chooser={chooser}
+          from={opened}
           take={t.chest.take}
           took={t.chest.took}
           onChoose={(crystal) => {
@@ -316,37 +377,30 @@ export function Chest({
           disabled={taken}
         />
       </header>
-      <div className="rs-chest-stage">
-        <span
-          className="rs-chest-ground"
-          aria-hidden="true"
-          style={{ '--ground': lands[land].ground } as CSSProperties}
-        />
-        <button
-          type="button"
-          className={rock ? 'rs-chest-box rs-rock-box' : 'rs-chest-box'}
-          aria-label={rock ? t.rock.open : t.chest.open}
-          data-open={open}
-          disabled={open}
-          style={
-            rock
-              ? ({
-                  backgroundImage: `url("${forestSheets.nature}")`,
-                  '--rock-x': String(crystalCuts.rock.x),
-                  '--rock-y': String(crystalCuts.rock.y),
-                } as CSSProperties)
-              : { backgroundImage: `url("${bigChest}")` }
-          }
-          onClick={() => {
-            setOpen(true);
-            onOpen?.();
-            const opening = rock ? sounds.clang : sounds.chest;
-            void sound.effect(opening.url, opening.gain);
-          }}
-        />
-        {hand && !open && <Hand className="rs-chest-hand" />}
-      </div>
-      {/* Until it is opened, the chest has the whole screen, never over an empty panel. */}
+      {/*
+       * Until it is opened, the chest has the whole screen; opened, what is in it rises out of it
+       * on the chooser, the chest beside the heading, and only an empty one still stands here.
+       */}
+      {!rising && (
+        <div className="rs-chest-stage">
+          <span className="rs-chest-ground" aria-hidden="true" style={ground} />
+          <button
+            type="button"
+            className={rock ? 'rs-chest-box rs-rock-box' : 'rs-chest-box'}
+            aria-label={rock ? t.rock.open : t.chest.open}
+            data-open={open}
+            disabled={open}
+            style={look}
+            onClick={() => {
+              setOpen(true);
+              onOpen?.();
+              const opening = rock ? sounds.clang : sounds.chest;
+              void sound.effect(opening.url, opening.gain);
+            }}
+          />
+          {hand && !open && <Hand className="rs-chest-hand" />}
+        </div>
+      )}
       {open && <div className="rs-panel">{choice()}</div>}
     </section>
   );

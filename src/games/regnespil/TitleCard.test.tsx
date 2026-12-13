@@ -21,18 +21,18 @@ describe('TitleCard', () => {
   it('draws the tinderbox, a story dog dimmed with its eyes lit, the story’s pips and the chapter', () => {
     render(<TitleCard chapter={silverChapter} cleared={1} />);
     expect(document.querySelector('.rs-title')).toHaveTextContent('Kapitel 2Sølvhunden');
-    // The films' one tinderbox, its box with its flame, drawn twice its size.
+    // The films' one tinderbox, its box with its flame, drawn three times its size, large enough to read as a box.
     const tinderbox = document.querySelector<HTMLElement>('.rs-title-tinderbox');
     expect(tinderbox?.style.backgroundImage).toContain(filmSheets.tinderbox);
-    expect(tinderbox?.style.width).toBe('calc(var(--px) * 32)');
+    expect(tinderbox?.style.width).toBe('calc(var(--px) * 48)');
     expect(document.querySelector('.rs-title-flame')).toBeNull();
     expect(pips()).toEqual(['lit', 'now', ...Array<string>(storyChapters - 2).fill('dark')]);
-    // The silver dog's first frame, drawn twice its size, dimmed as the films show it, not black.
+    // The silver dog's first frame, drawn three times its size, dimmed as the films show it, not black.
     expect(shape()).toHaveAttribute('data-dim', 'true');
     expect(shape()?.style.backgroundImage).toContain(dimDogs.silverDog);
     expect(shape()?.style.maskImage).toBe('');
-    expect(shape()?.style.width).toBe('calc(var(--px) * 36)');
-    expect(shape()?.style.height).toBe('calc(var(--px) * 34)');
+    expect(shape()?.style.width).toBe('calc(var(--px) * 54)');
+    expect(shape()?.style.height).toBe('calc(var(--px) * 51)');
   });
 
   it('shows the card long enough to take in the boss and the tinderbox', () => {
@@ -48,7 +48,7 @@ describe('TitleCard', () => {
   it('draws any other boss as a dark shape from its sheet’s first frame', () => {
     render(<TitleCard chapter={{ ...copperChapter, boss: 'slime' }} cleared={0} />);
     expect(shape()).not.toHaveAttribute('data-dim');
-    expect(shape()?.style.width).toBe('calc(var(--px) * 48)');
-    expect(shape()?.style.maskSize).toBe('calc(var(--px) * 192) auto');
+    expect(shape()?.style.width).toBe('calc(var(--px) * 64)');
+    expect(shape()?.style.maskSize).toBe('calc(var(--px) * 256) auto');
   });
 });

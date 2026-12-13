@@ -4,6 +4,7 @@ import {
   breathLift,
   cameraMoving,
   drawnView,
+  filling,
   drawScene,
   signSize,
   stageSize,
@@ -448,6 +449,33 @@ describe('figures acting', () => {
     expect(hidden.find((draw) => draw.sheet === 'giggle')?.x).toBe(21);
   });
 
+  it('takes its sign with it when it dives into a hole or vanishes for good', () => {
+    const { dive, vanish } = act;
+    const signed = (kind: 'dive' | 'vanish', seconds: number) =>
+      drawScene(
+        {
+          ...scene,
+          ground: [],
+          things: [],
+          figures: [
+            {
+              sheet: 'hero',
+              x: 20,
+              y: 20,
+              facing: 'left',
+              doing: 'standing',
+              acts: [{ kind, at }],
+              sign: { sheet: 'bold', at },
+            },
+          ],
+        },
+        seconds,
+      ).find((draw) => draw.sheet === 'bold');
+    expect(signed('dive', at + dive.out / 2)).toBeDefined();
+    expect(signed('dive', at + dive.out + dive.down + eps)).toBeUndefined();
+    expect(signed('vanish', at + vanish.seconds + eps)).toBeUndefined();
+  });
+
   it('approaches slowly over its own time, and waits there', () => {
     const near = { acts: [{ kind: 'approach', at, reach: 40, lasts: 20 }] } as const;
     expect(one(near, at + 10)?.x).toBe(40);
@@ -699,6 +727,20 @@ describe('figures acting', () => {
     expect(drawScene(withEffect, at + 2 / fps + eps)).toEqual([]);
     expect(drawScene(withEffect, at, true)).toEqual([]);
   });
+
+  it('draws an effect held steady with motion stilled too, as a balloon warning of a blow', () => {
+    const balloon = { sheet: 'alert', width: 14, height: 13, frames: 1, x: 4, y: 6, at };
+    const held: Scene = {
+      ...scene,
+      ground: [],
+      things: [],
+      figures: [],
+      effects: [{ ...balloon, lasts: Number.POSITIVE_INFINITY, steady: true }],
+    };
+    expect(drawScene(held, at + 3, true)).toEqual([
+      { sheet: 'alert', cut: { x: 0, y: 0, width: 14, height: 13 }, x: 4, y: 6 },
+    ]);
+  });
 });
 
 describe('the camera', () => {
@@ -850,6 +892,30 @@ describe('the camera at whole pixels', () => {
     // On its way, as it is, for a smooth move.
     const moving = drawnView(filmed({ x: 60, y: 60, zoom: 2 }), 11, 6);
     expect(moving.zoom).toBe(1.5);
+  });
+
+  it('fills a canvas of another shape, the stage cut at its sides, framing what it was asked', () => {
+    // An iPhone 15's film, 1179 of its pixels by 1061: 8 each, the stage's 160 by 144 a little
+    // cut, 147.4 by 132.6 of them shown.
+    const { scale, shown } = filling({ width: 160, height: 144 }, 1179, 1061);
+    expect(scale).toBe(8);
+    expect(shown.width).toBeCloseTo(147.375, 3);
+    expect(shown.height).toBeCloseTo(132.625, 3);
+    // A canvas the stage's own size, or smaller, takes it at its own size, at the least one.
+    expect(filling({ width: 160, height: 144 }, 160, 144).scale).toBe(1);
+    expect(filling({ width: 160, height: 144 }, 10, 10).scale).toBe(1);
+    // Twice enlarged, the 80 of the stage's pixels asked across are shown, at a whole number of
+    // the phone's, and never past the stage's edge.
+    const close = drawnView(filmed({ x: 150, y: 60, zoom: 2 }), 0, scale, false, shown);
+    expect(close.zoom).toBe(14 / 8);
+    expect(shown.width / close.zoom).toBeGreaterThanOrEqual(80);
+    expect(close.corner.x + shown.width / close.zoom).toBeLessThanOrEqual(160);
+    expect(close.corner.x * 14).toBe(Math.round(close.corner.x * 14));
+    // The whole stage asked: as much of it as the canvas shows, from its middle.
+    expect(drawnView(stage, 0, scale, false, shown).zoom).toBe(1);
+    // On its way, as it is, for the less of the stage the canvas shows each way.
+    const moving = drawnView(filmed({ x: 60, y: 60, zoom: 2 }), 11, scale, false, shown);
+    expect(moving.zoom).toBeCloseTo((1.5 * 132.625) / 144, 6);
   });
 });
 

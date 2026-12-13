@@ -52,13 +52,14 @@ export const jarFullPicture = jarFull;
 export const jarSparkPicture = spark;
 
 /**
- * Where the jar stands in the tunnel at the end, in the stage's pixels, and its size; where its
- * sparks lie, a spark's size and how far apart; where the jars filled before stand, their size,
- * and how many are drawn, the rest counted.
+ * Where the jar stands in the tunnel at the end, in the stage's pixels, in front, left of the
+ * hero, drawn twice its size (`size`), so each spark in it is plain; its art's size; where its
+ * sparks lie in the art, a spark's size and how far apart; and the jars filled before, their
+ * size, stacked beside the hero, and how many are drawn, the rest counted.
  */
-export const jarArt = { x: 56, y: 26, width: 48, height: 60 } as const;
+export const jarArt = { x: 6, y: 22, width: 48, height: 60, size: 2 } as const;
 const jarSpark = { size: 5, floor: 52, left: 4 } as const;
-export const shelfArt = { width: 12, height: 16, apart: 14, shows: 3 } as const;
+export const shelfArt = { x: 142, width: 12, height: 16, shows: 3 } as const;
 
 /**
  * Where the `index`th spark lies in the jar, from its top left corner, in its pixels: from the
@@ -77,10 +78,13 @@ export function jarSparkAt(index: number): { x: number; y: number } {
   };
 }
 
-/** Where the `index`th jar filled before stands, from the jar's left, on the floor beside it. */
+/**
+ * Where the `index`th jar filled before stands, stacked from the jar's foot up beside the hero,
+ * in the stage's pixels; the place over the last drawn is where the rest are counted.
+ */
 export const shelfAt = (index: number): { x: number; y: number } => ({
-  x: jarArt.x - (index + 1) * shelfArt.apart,
-  y: jarArt.y + jarArt.height - shelfArt.height,
+  x: shelfArt.x,
+  y: jarArt.y + jarArt.height * jarArt.size - (index + 1) * shelfArt.height,
 });
 
 /** What lights the fuse, as drawn: flint, or the tinderbox, the films' box with its flame. */
@@ -333,11 +337,15 @@ export function lit(
 }
 
 /**
- * Where the rocket bursts, over the middle of the tunnel, and where the fireworks after it burst,
- * each twice its size, so they are large and plain: a ring of sparks or a sparkle of stars,
- * their middles in the stage's pixels, each wholly on the stage.
+ * Where the rocket flies to, its top at the top of the stage, rising nearly straight up from its
+ * stick, so it is seen going up; where it bursts, round its middle there; and where the
+ * fireworks after it burst, each twice its size, so they are large and plain: a ring of sparks
+ * or a sparkle of stars, their middles in the stage's pixels, each wholly on the stage.
  */
-const burstAt = { x: 96, y: 36 } as const;
+const flownTo = { x: 126, top: 2 } as const;
+const burstAt = { x: flownTo.x, y: 36 } as const;
+/** How many puffs of sparks the rocket leaves behind it as it rises. */
+const trail = 5;
 const bursts = [
   { sheet: 'sparkle', x: 44, y: 46 },
   { sheet: 'ring', x: 118, y: 40 },
@@ -369,18 +377,35 @@ function burst(
 }
 
 /**
- * The rocket going up at `at` from its stick to over the middle of the tunnel, and bursting there
- * large in a ring and a sparkle at once, then fireworks over the tunnel a while, each large; the
- * hero cheering all the while.
+ * The rocket going up at `at` from its stick, in a puff of smoke, to the top of the tunnel,
+ * leaving sparks behind it, and bursting there large in a ring and a sparkle at once, then
+ * fireworks over the tunnel a while, each large; the hero cheering all the while.
  */
 export function launched(at: number): { hero: Doing; effects: readonly Effect[] } {
   const { launch, fireworks: lasts } = motionTokens.sparks;
   const top = rocketAt.y + rocketAt.height * (1 - rocketAt.size);
+  const foot = { x: rocketAt.x + rocketAt.width / 2, y: rocketAt.y + rocketAt.height };
+  const rise = { dx: flownTo.x - foot.x, dy: flownTo.top - top };
   const every = lasts / 3;
   return {
     hero: { acts: [{ kind: 'cheer', at: at + launch, repeat: 1.2 }] },
     effects: [
       struck(at, fuse.to),
+      { sheet: 'smoke', width: 32, height: 32, frames: 6, x: foot.x - 16, y: foot.y - 28, at },
+      // The sparks it leaves behind, twice their size, where its foot was a moment before.
+      ...Array.from({ length: trail }, (_, index): Effect => {
+        const share = (index + 1) / (trail + 1);
+        return {
+          sheet: 'spark',
+          width: 10,
+          height: 8,
+          frames: 7,
+          size: 2,
+          x: Math.round(foot.x - 5 + rise.dx * share),
+          y: Math.round(foot.y - 8 + rise.dy * share),
+          at: at + launch * share,
+        };
+      }),
       {
         sheet: 'rocket',
         width: rocketAt.width,
@@ -391,12 +416,7 @@ export function launched(at: number): { hero: Doing; effects: readonly Effect[] 
         y: rocketAt.y,
         at,
         lasts: launch,
-        arc: {
-          dx: burstAt.x - (rocketAt.x + rocketAt.width / 2),
-          dy: burstAt.y - top,
-          height: 0,
-          seconds: launch,
-        },
+        arc: { dx: rise.dx, dy: rise.dy, height: 0, seconds: launch },
       },
       burst('ring', burstAt, at + launch),
       burst('sparkle', burstAt, at + launch),
