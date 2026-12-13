@@ -27,6 +27,7 @@ import {
   prologue,
   slidBack,
   restFilm,
+  restLogs,
   shownAfter,
   sweep,
   takeIn,
@@ -396,6 +397,30 @@ describe('the films', () => {
     expect(goldEpilogue.flatMap((shot) => shot.bubbles).flatMap(urls)).toContain(
       filmSheets.tinderboxFlame,
     );
+  });
+
+  it('let the copper dog burst out of the bush it peeked over, and lunge plainly', () => {
+    // A judge saw the dog out on the road already as the shot began, and no lunge at all.
+    const shot = prologue[7] as Shot;
+    const scene = shot.scene(100, ['Knight']);
+    const bush = scene.things.find(
+      (thing) => thing.sheet === 'nature' && thing.cut === natureCuts.bush,
+    );
+    const dog = drawScene(scene, 100).find((draw) => draw.sheet === dogs.copper.sheet);
+    expect(bush).toBeDefined();
+    expect(dog).toBeDefined();
+    if (bush === undefined || dog === undefined) return;
+    const grown = bush.size ?? 1;
+    const bushLeft = bush.x + bush.cut.width / 2 - (bush.cut.width * grown) / 2;
+    const dogWidth = dog.cut.width * (dog.grow ?? 1);
+    const dogLeft = dog.x + dog.cut.width / 2 - dogWidth / 2;
+    // In the bush, behind it, its legs still in the leaves.
+    expect(dogLeft + dogWidth).toBeGreaterThan(bushLeft + bush.cut.width);
+    expect(dog.y + dog.cut.height).toBeLessThan(bush.y + bush.cut.height);
+    // Seen jumping out, slowly enough, and a lunge a child sees, more than a few pixels.
+    const acts = scene.figures.find((one) => one.sheet === dogs.copper.sheet)?.acts ?? [];
+    expect(acts[0]).toMatchObject({ kind: 'step', lasts: motionTokens.film.least.fall });
+    expect(acts.find((act) => act.kind === 'charge')?.reach).toBeGreaterThanOrEqual(6);
   });
 
   it('let the raccoon peek out from behind the old woman, giggling, and hide again', () => {
@@ -808,6 +833,12 @@ describe('the films', () => {
     // the evening's fire burning as brightly as before.
     expect(morning?.effects?.filter((effect) => effect.sheet === 'fire')).toHaveLength(1);
     expect(morning?.effects?.filter((effect) => effect.sheet === 'wisp')).toHaveLength(1);
+    // The same fire by night and by day, the map's logs, burning and then charred with embers,
+    // in the same place at the same size, never a ring of stones a judge took for a pie.
+    const [evening, burnt] = [night, morning].map((scene) => scene?.things.at(-1));
+    expect(evening).toMatchObject({ sheet: 'logs', cut: restLogs.burning, size: 2 });
+    expect(burnt).toMatchObject({ sheet: 'logs', cut: restLogs.out, size: 2 });
+    expect([burnt?.x, burnt?.y]).toEqual([evening?.x, evening?.y]);
     // The dog lies before the fire, clear of its stones; the heroes side by side, one above
     // another with a gap between, every other one a little aside, never head to foot, their faces to us, so none reads as a
     // rock, lit by the fire in the dark, its sleepy sign shining.

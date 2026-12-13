@@ -1274,9 +1274,12 @@ game builds on them, and everything must stay smooth on a phone.
     raccoon giggling and scampering after her, as the owner chose over vanishing in a puff. A
     bush rustles, a bark shakes the stage, the heroes gasp, and the copper dog rises slowly to
     peek over the bush (`peeking`), its head over the leaves, as eyes alone in a bush read as a
-    frog's; it bursts out of it, scowls and swells, the hero holds the treat out bravely (a "!" and a
+    frog's; it bursts out of it, from as high as it peeked, its legs still in the leaves, so
+    the cut never jumps (`outOfBush`, `jumpOut`), the bush beside it on the road, never behind
+    its back, scowls and swells, the hero holds the treat out bravely (a "!" and a
     hop, the films' sign for courage; a smile is gladness; a heart only love, never at a
-    growling dog), and the dog lunges, growling, as the fight begins. A film begins only once
+    growling dog), and the dog lunges, growling, far enough to be seen (`lunge`, six pixels,
+    short of the treat), as the fight begins. A film begins only once
     every picture it names is loaded (`onReady` on `SceneCanvas`, `data-ready`), its clock and
     title card waiting and its stage hidden, so it never opens on a dark frame or a glimpse of
     the scene; the title card fades away over the first shot, which has begun under it
@@ -1455,14 +1458,16 @@ game builds on them, and everything must stay smooth on a phone.
     on the hero. The hearts are carried from fight to fight through a chapter (the journey's
     `wounds`, shown on the map), so a campfire on the main road (`rest` steps, `restFilm`:
     the heroes and their dog lie down by it at night, deep night's light (`--scene-midnight`),
-    round the fire, two on each side of it, every one clear of the others and of its stones
+    round the fire, two on each side of it, every one clear of the others and of its logs
     (`restRing`), the dog before it, facing us, never a pile or a column, lit by the fire's glow (`fireLight`, `lit`), so they are
     never taken for rocks, a sleepy sign over the first, as a film shows one sign at a time,
     shining through the dark (`signsShine`), its flames twice their size and shining
     through the dark, the moon over them where the land has sky (`sky` on the land's camp),
-    the dog clear of the fire, and wake in the morning in the land's own light, the fire burnt
-    low, one small flame and a wisp of smoke curling up (`burntLow`), never burning as brightly
-    as at night, each seen getting up from lying, sitting up first, one after another (`getUp`,
+    the dog clear of the fire, and wake in the morning in the land's own light, the same fire
+    burnt low, the map's own logs (`logs.png`, `restLogs`) twice their size by night and by day,
+    charred with glowing embers by morning, one small flame and a wisp of smoke curling up
+    (`burntLow`), never the pack's ring of stones, which a judge took for a pie, nor burning as
+    brightly as at night, each seen getting up from lying, sitting up first, one after another (`getUp`,
     `waking`), with every heart, a row of the team's hearts over them filling one by one, as a heart
     over each read as love) matters, and a pedlar further on (`pedlar` steps) opens the shop on the road,
     with his face at its own size, smiling (our own `drawn/pedlar-face.png` from the pack's old

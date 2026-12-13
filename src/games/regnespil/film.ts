@@ -17,6 +17,7 @@ import crate from '../../../assets/ninja-adventure/Items/Object/CrateEmpty.png';
 import rays from '../../../assets/ninja-adventure/FX/Environment/Raylight.png';
 import fire from '../../../assets/ninja-adventure/FX/Particle/Fire.png';
 import camp from '../../../assets/ninja-adventure/Backgrounds/Tilesets/tileset_camp.png';
+import logs from './logs.png';
 import pit from '../../../assets/ninja-adventure/Backgrounds/Tilesets/TilesetHole.png';
 import raccoon from './drawn/raccoon.png';
 import stick from '../../../assets/ninja-adventure/Items/Weapons/Stick/SpriteInHand.png';
@@ -98,6 +99,7 @@ export const filmSheets = {
   crone,
   rays,
   camp,
+  logs,
   fire,
   pit,
   raccoon,
@@ -935,7 +937,7 @@ export function shownAfter(bubble: Pick<Bubble, 'pictures' | 'reveal'>): number 
 
 /** Where the old woman stands, beside the hollow tree's hole, and where the heroes meet her. */
 const croneAt = { x: 88, y: 64 };
-const meetAt = { x: 64, y: 66 };
+const meetAt = { x: 60, y: 66 };
 
 /** The hollow tree's hole, where the tinderbox lies far down, kept whole in the frame. */
 const holeBox: Box = { ...treePitAt, ...treePitLook };
@@ -1038,7 +1040,7 @@ const treatTossed = (at: number): Effect => {
  * of the bush's and the hollow tree's, so it is drawn over both and its face is never hidden in
  * the leaves.
  */
-const dogAt = { x: 104, y: meetAt.y + 8 };
+const dogAt = { x: 100, y: meetAt.y + 8 };
 const dog = (doing: Partial<Figure>): Figure =>
   figure(dogs.copper.sheet, dogAt, 'left', {
     big: dogs.copper.big,
@@ -1056,16 +1058,9 @@ const swollen = dogs.copper.size * motionTokens.act.swell.size;
  * twice its size, so it reads as a bush and not as a leaf; beside where the dog lands, never
  * behind it, so no outline of it shows round the dog.
  */
-const rustleAt = { x: 130, y: meetAt.y - 6 };
+const rustleAt = { x: 136, y: meetAt.y - 6 };
 const rustleBox: Box = { x: rustleAt.x - 8, y: rustleAt.y - 16, width: 32, height: 32 };
 const rustleShake = { seconds: 1.1, every: 0.08 } as const;
-/**
- * Where it jumps from, out of the bush, and how far it lunges at the heroes as the fight begins:
- * a snap forward that stops short of the treat held out, so it never covers a hero or seems to
- * have the treat in its mouth.
- */
-const outOfBush = { x: rustleAt.x - (dogAt.x + 13), y: -12 };
-const lunge = 4;
 
 /**
  * The copper dog peeking over the bush once it has rustled, so the bark is seen to be a dog's: its
@@ -1075,7 +1070,7 @@ const lunge = 4;
  * as a frog's.
  */
 const peek = 12;
-const peekAt = { x: rustleAt.x - 1, y: rustleAt.y };
+const peekAt = { x: rustleAt.x - 3, y: rustleAt.y };
 const peeking = (from: number): Effect => ({
   sheet: dogs.copper.sheet,
   width: dogs.copper.big.width,
@@ -1094,6 +1089,19 @@ const peekBox: Box = {
   width: dogs.copper.big.width * dogs.copper.size,
   height: dogs.copper.big.height * dogs.copper.size,
 };
+/**
+ * Where it jumps from, out of the bush: as high as it peeked over it as the last shot ended, and
+ * only as far towards the heroes from there as keeps a party of four and it in one frame
+ * (`towards`), the bush still covering its legs, so the cut never jumps, as a judge saw it out
+ * already; how long the jump takes; and how far it lunges at
+ * the heroes as the fight begins: a snap forward, far enough to be seen, a judge saw none at four
+ * pixels, that stops short of the treat held out, so it never covers a hero or seems to have the
+ * treat in its mouth.
+ */
+const towards = 18;
+const outOfBush = { x: peekAt.x - towards - dogAt.x, y: peekAt.y - peek - dogAt.y };
+const jumpOut = motionTokens.film.least.fall;
+const lunge = 6;
 /** The bush standing still, as a thing among the others, so what stands in front of it covers it. */
 const stillBush: Thing = { sheet: 'nature', cut: natureCuts.bush, ...rustleAt, size: 2 };
 const rustlingBush = (at: number): readonly Effect[] => {
@@ -1461,7 +1469,7 @@ export const prologue: readonly Shot[] = [
       const copper = dog({
         acts: [
           // Out of the bush it jumps, onto the road.
-          { kind: 'step', at, from: outOfBush, lasts: 0.5 },
+          { kind: 'step', at, from: outOfBush, lasts: jumpOut },
           { kind: 'swell', at: at + 2.5 },
           { kind: 'charge', at: at + 5.2, reach: lunge },
         ],
@@ -3974,30 +3982,6 @@ export const filmLength = (shots: readonly Shot[]) =>
 export const fireRing: Cut = cut(192, 80, 32, 32);
 
 /**
- * A campfire burning for good at a place, the middle of its ring: its stones and logs, and
- * flames flickering over them, each rising and dying down out of step with the others.
- */
-export function campfire(at: Spot): { thing: Thing; flames: Effect[] } {
-  return {
-    thing: { sheet: 'camp', cut: fireRing, x: at.x - 16, y: at.y - 16 },
-    flames: [
-      { dx: -4, dy: -10, start: 0 },
-      { dx: 0, dy: -12, start: 0.35 },
-      { dx: -7, dy: -9, start: 0.7 },
-    ].map(({ dx, dy, start }) => ({
-      sheet: 'fire',
-      width: 8,
-      height: 12,
-      frames: 12,
-      x: at.x + dx,
-      y: at.y + dy,
-      at: -start,
-      lasts: Number.POSITIVE_INFINITY,
-    })),
-  };
-}
-
-/**
  * Where the campfire burns while the heroes rest, and where they lie down round it: as people
  * sleep round a fire, one on each side of it, and with three or four the others a little lower
  * on each side, a half ring round its front, each clear of the others and of its stones, so a
@@ -4056,26 +4040,43 @@ const heartRowBox = (count: number): Box => {
 };
 
 /**
- * The rest film's fire: the campfire's ring with flames twice their size over it, shining
- * through the night, so it reads as a fire; burnt low by morning, one small flame low in its
- * ring and a thin wisp of smoke curling up from it again and again (our own `drawn/wisp.png`,
- * as a lamp going out has), never the evening's fire burning as brightly as before.
+ * The rest film's fire, the map's own campfire (`logs.png`, two crossed logs) drawn twice its
+ * size: at night its flames twice their size over the logs, shining through the dark; burnt low
+ * by morning, the same logs charred, embers glowing in them, one small flame low on them and a
+ * thin wisp of smoke curling up again and again (our own `drawn/wisp.png`, as a lamp going out
+ * has), so it is plainly the same fire, never a ring of stones a judge took for a pie.
  */
 const burntLow = { every: 1.4, opacity: 0.8 } as const;
+export const restLogs = { burning: cut(0, 0, 16, 12), out: cut(16, 0, 16, 12), size: 2 } as const;
 const restFire = (at: Spot, night: boolean): { thing: Thing; flames: Effect[] } => {
-  const fire = campfire(at);
+  const thing: Thing = {
+    sheet: 'logs',
+    cut: night ? restLogs.burning : restLogs.out,
+    x: at.x - restLogs.burning.width / 2,
+    y: at.y + 6 - restLogs.burning.height,
+    size: restLogs.size,
+  };
   if (!night)
     return {
-      thing: fire.thing,
+      thing,
       flames: [
-        { ...(fire.flames[0] as Effect), y: at.y - 6 },
+        {
+          sheet: 'fire',
+          width: 8,
+          height: 12,
+          frames: 12,
+          x: at.x - 4,
+          y: at.y - 14,
+          at: 0,
+          lasts: Number.POSITIVE_INFINITY,
+        },
         {
           sheet: 'wisp',
           width: 8,
           height: 14,
           frames: 6,
           x: at.x - 4,
-          y: at.y - 20,
+          y: at.y - 28,
           at: 0,
           lasts: Number.POSITIVE_INFINITY,
           cycle: burntLow.every,
@@ -4084,7 +4085,7 @@ const restFire = (at: Spot, night: boolean): { thing: Thing; flames: Effect[] } 
       ],
     };
   return {
-    thing: fire.thing,
+    thing,
     flames: [
       { dx: -2, start: 0 },
       { dx: -7, start: 0.4 },
@@ -4095,7 +4096,7 @@ const restFire = (at: Spot, night: boolean): { thing: Thing; flames: Effect[] } 
       height: 12,
       frames: 12,
       x: at.x + dx - 4,
-      y: at.y - 14,
+      y: at.y - 18,
       at: -start,
       lasts: Number.POSITIVE_INFINITY,
       size: 2,

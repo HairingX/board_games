@@ -581,12 +581,14 @@ describe('every film shot', () => {
         parties.flatMap((party) => {
           const scene = shot.scene(100, party);
           return scene.things.flatMap((thing) => {
+            // Grown about its feet, as the stage draws it.
             const grown = thing.size ?? 1;
+            const { width, height } = thing.cut;
             const edges = {
-              left: thing.x,
-              top: thing.y,
-              right: thing.x + thing.cut.width * grown,
-              bottom: thing.y + thing.cut.height * grown,
+              left: thing.x + width / 2 - (width * grown) / 2,
+              top: thing.y + height - height * grown,
+              right: thing.x + width / 2 + (width * grown) / 2,
+              bottom: thing.y + height,
             };
             const across = Math.max(thing.cut.width, thing.cut.height) * grown;
             if (across > hatSize.standing) return [];
@@ -600,7 +602,16 @@ describe('every film shot', () => {
                 const standing = drawScene(alone(scene, figure), 100, true).find(
                   (draw) => draw.sheet === figure.sheet,
                 );
-                if (standing !== undefined && overlaps(edgesOf(standing), edges)) return true;
+                // One in front of them, as the bush the copper dog peeks over, covers them and
+                // is never a hat: another test keeps it off their face.
+                const behind = (body: Draw) =>
+                  (thing.foot ?? edges.bottom) <= body.y + body.cut.height;
+                if (
+                  standing !== undefined &&
+                  behind(standing) &&
+                  overlaps(edgesOf(standing), edges)
+                )
+                  return true;
                 if (across > hatSize.passing) return false;
                 return moments.some((step) => {
                   const body = drawScene(alone(scene, figure), 100 + step).find(
@@ -608,8 +619,7 @@ describe('every film shot', () => {
                   );
                   if (body === undefined) return false;
                   // Behind them, drawn before them: one in front covers them, another failing.
-                  const foot = thing.foot ?? edges.bottom;
-                  if (foot > body.y + body.cut.height) return false;
+                  if (!behind(body)) return false;
                   // Its head, the top half of it, and a little round it.
                   const { left, top, right, bottom } = edgesOf(body);
                   const head = {
@@ -1041,8 +1051,8 @@ const partyGap = 2;
 /** How much taller than wide a party of three or four may stand together, at the most. */
 const partyTallest = 2;
 
-/** The campfire's ring of stones, as drawn: a thing on the camp's sheet. */
-const isFire = (draw: Draw) => draw.sheet === 'camp';
+/** The campfire's logs, as drawn: a thing on the logs' sheet. */
+const isFire = (draw: Draw) => draw.sheet === 'logs';
 
 /**
  * What is wrong with how a shot groups the party at rest, a tenth of a second apart: two heroes
