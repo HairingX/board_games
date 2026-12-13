@@ -496,17 +496,32 @@ describe('figures acting', () => {
     expect(one(rising, at - 1, true)?.x).toBe(20);
   });
 
-  it('walks down steps into the dark, sinking from the feet up and fading, and stays gone', () => {
-    const going = { acts: [{ kind: 'descend', at, to: { x: 0, y: -20 } }] } as const;
-    const { seconds, down, faded } = act.descend;
-    // Walking at first, whole.
-    const walking = one(going, at + (seconds * (1 - down)) / 2);
+  it('walks to the top step and down the stairs a step at a time, fading, and stays gone', () => {
+    const going = {
+      acts: [{ kind: 'descend', at, to: { x: 0, y: -20 }, down: { x: -10, y: 0 } }],
+    } as const;
+    const { seconds, down, steps, stride, faded } = act.descend;
+    const walk = seconds * (1 - down);
+    const each = (seconds * down) / steps;
+    // Walking to the top step at first, whole.
+    const walking = one(going, at + walk / 2);
     expect(walking?.cut.height).toBe(16);
     expect(walking?.opacity).toBe(1);
-    // Then going down, smaller and fainter.
-    const sinking = one(going, at + seconds * (1 - down / 2));
-    expect(sinking?.cut.height).toBe(8);
-    expect(sinking?.opacity).toBeCloseTo(1 - (1 - faded) / 2);
+    expect(walking?.y).toBe(20 - 10);
+    // At the top step, a walking step's bob aside.
+    expect(one(going, at + walk)?.x).toBe(20);
+    expect(one(going, at + walk)?.y).toBeGreaterThanOrEqual(-1);
+    // Then down a step, and standing on it a moment, never sinking on smoothly.
+    const first = one(going, at + walk + each * stride + eps);
+    const resting = one(going, at + walk + each * 0.95);
+    expect(first?.cut.height).toBe(16 - Math.round(16 / steps));
+    expect(resting?.cut.height).toBe(first?.cut.height);
+    expect(resting?.x).toBe(first?.x);
+    expect(first?.x).toBe(20 - 10 / steps);
+    // Halfway down, smaller and fainter, and along the stairs.
+    const sinking = one(going, at + walk + each * 2.5 * 1);
+    expect(sinking?.cut.height).toBe(16 - Math.round((16 * 2) / steps + 16 / steps / stride / 2));
+    expect(one(going, at + walk + each * 2 + eps)?.opacity).toBeCloseTo(1 - (1 - faded) * 0.4);
     expect(one(going, at + seconds + eps)).toBeUndefined();
     expect(one(going, at + 10)).toBeUndefined();
     expect(one({ acts: [{ kind: 'descend', at, lasts: 4 }] }, at + 1)?.x).toBe(20);

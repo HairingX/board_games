@@ -849,3 +849,75 @@ describe('the coin', () => {
     expect([dark(3, 3), dark(6, 6)]).toEqual([false, false]);
   });
 });
+
+describe('the town’s house in the old woman’s boxes', () => {
+  const at = (file: string, x: number, y: number) => {
+    const { width, data } = pixelsOf(file);
+    return [...data.subarray((y * width + x) * 4, (y * width + x) * 4 + 4)];
+  };
+  const counted = (file: string, rows: number, kept: (pixel: readonly number[]) => boolean) => {
+    const { width } = pixelsOf(file);
+    let count = 0;
+    for (let y = 0; y < rows; y += 1) {
+      for (let x = 0; x < width; x += 1) if (kept(at(file, x, y))) count += 1;
+    }
+    return count;
+  };
+  const cold = 'src/games/regnespil/drawn/house-dark.png';
+  const warm = 'src/games/regnespil/drawn/house-lit.png';
+
+  it('is cold, blue and snowed on, or warm with smoke from its chimney, never alike', () => {
+    // Cold: bluer than it is red, with snow on its roof and falling round it, white, in its top.
+    const [red = 0, , blue = 0] = bodyOf(cold);
+    expect(blue).toBeGreaterThan(red * 1.25);
+    const white = (pixel: readonly number[]) =>
+      (pixel[3] ?? 0) === 255 && pixel.slice(0, 3).every((one) => one > 230);
+    expect(counted(cold, 18, white)).toBeGreaterThan(60);
+    expect(counted(warm, 18, white)).toBe(0);
+    // Warm: grey smoke over its roof, which the cold one has none of.
+    const smoke = (pixel: readonly number[]) => {
+      const [r = 0, g = 0, b = 0, a = 0] = pixel;
+      return a === 255 && r > 130 && r < 200 && Math.abs(r - g) < 8 && b >= g && b - g < 16;
+    };
+    expect(counted(warm, 8, smoke)).toBeGreaterThan(40);
+    expect(counted(cold, 8, smoke)).toBe(0);
+  });
+});
+
+describe('the stairs down', () => {
+  const file = 'src/games/regnespil/drawn/stairs-down.png';
+  const { width, height, data } = pixelsOf(file);
+  const light = (x: number, y: number) =>
+    (data[(y * width + x) * 4] ?? 0) +
+    (data[(y * width + x) * 4 + 1] ?? 0) +
+    (data[(y * width + x) * 4 + 2] ?? 0);
+
+  it('go down to the left step by step, darker as they go, beside a wooden handrail', () => {
+    // Where each step's tread begins, from the top step at the right to the bottom at the left:
+    // its colour running up its column from the floor's rim, each lower and darker than the last.
+    const same = (x: number, y: number, z: number) =>
+      [0, 1, 2].every(
+        (channel) => data[(y * width + x) * 4 + channel] === data[(z * width + x) * 4 + channel],
+      );
+    const edges = [0, 1, 2, 3, 4].map((step) => {
+      const x = width - 6 - 6 * step;
+      let y = height - 6;
+      while (same(x, y - 1, height - 6)) y -= 1;
+      return { y, light: light(x, height - 6) };
+    });
+    for (const [above, below] of edges.slice(0, -1).map((one, at) => [one, edges[at + 1]])) {
+      expect(below?.y).toBeGreaterThan(above?.y ?? 0);
+      expect(below?.light).toBeLessThan(above?.light ?? 0);
+    }
+    // A handrail of wood, brown, going down with them.
+    const wood = (x: number) => {
+      for (let y = 0; y < height; y += 1) {
+        const [red = 0, green = 0, blue = 0] = data.subarray((y * width + x) * 4);
+        if (red > green * 1.3 && green > blue * 1.2 && red > 60) return y;
+      }
+      return -1;
+    };
+    expect(wood(4)).toBeGreaterThan(wood(width - 4));
+    expect(wood(width - 4)).toBeGreaterThan(0);
+  });
+});

@@ -165,11 +165,13 @@ export const motionTokens = {
      */
     emerge: { up: 0.5, walk: 0.8 },
     /**
-     * Walking down steps into the dark: towards where the act says (`to`), over the act's own
-     * `lasts` or this long, the last `down` of the way going down them from the feet up, a pixel
-     * at a time, and fading to `faded` as it goes into the dark, until it is gone for good.
+     * Walking down steps into the dark: to the top step, where the act says (`to`), over the act's
+     * own `lasts` or this long; then, over the last `down` of it, down the stairs along the act's
+     * `down`, one step of `steps` at a time, each taken over its first `stride`, so the figure is
+     * seen stepping lower step by step, never sinking smoothly into the floor, from the feet up
+     * and fading to `faded` as it goes into the dark, until it is gone for good.
      */
-    descend: { seconds: 2, down: 0.55, faded: 0.4 },
+    descend: { seconds: 2.6, down: 0.5, steps: 5, stride: 0.6, faded: 0.4 },
   },
   /** How long a sign over a figure's head shows, in seconds. */
   sign: { seconds: 1.6 },

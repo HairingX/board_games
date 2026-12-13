@@ -435,8 +435,10 @@ const pictures = {
     width: natureCuts.bigTree.width,
     height: treePitAt.y - treeAt.y + treePitLook.height,
   },
-  dark: single(houseDark, cut(0, 0, 48, 48), size(48, 48)),
-  lit: single(houseLit, cut(0, 0, 48, 48), size(48, 48)),
+  // The town's house, ours from the pack's: cold, blue, snow thick on its roof and falling round
+  // it; warm, its windows glowing and smoke curling from its chimney, so the two are never alike.
+  dark: single(houseDark, cut(0, 0, 48, 56), size(48, 56)),
+  lit: single(houseLit, cut(0, 0, 48, 56), size(48, 56)),
   hero: heroPicture,
   guarded: guarded(),
   silverDim: dimPicture(dogs.silver),
@@ -2327,11 +2329,18 @@ const inCave = (
 /**
  * The stairs down from the silver hall, in its back wall at its left, over where the heroes
  * stand and beside the mill wheel, so the heroes, the wheel, the stairs and the silver dog are
- * all seen whole together with four players: how big our picture of them is and how far down
- * its dark end goes, where they are, and the part of the stage kept clear for them, so no rock
- * ever stands before them.
+ * all seen whole together with four players: how big our picture of them is, where a figure
+ * stands on its top step (`top`, at its right), how far along the steps go down to the left
+ * (`along`), and where its dark is deepest, at the bottom step; where they are, and the part of
+ * the stage kept clear for them, so no rock ever stands before them.
  */
-const stairsLook = { width: 32, height: 30, dark: 10 } as const;
+const stairsLook = {
+  width: 32,
+  height: 30,
+  top: { x: 19, y: 10 },
+  along: -24,
+  deep: { x: 6, y: 19 },
+} as const;
 const stairsDown = { x: 28, y: 4 };
 const stairsBox: Box = { ...stairsDown, ...size(stairsLook.width, stairsLook.height) };
 
@@ -2762,12 +2771,13 @@ function fetched(at: number): readonly Effect[] {
 
 /**
  * The stairs down from the silver hall, drawn by us (`drawn/stairs-down.png`): a stairwell sunk
- * in the floor, wider than it is deep, the floor's rim all round it and over its top step, its
- * steps going away from us down into the dark, each darker than the last, to the foot of its far
- * wall of bricks, as a tall framed picture read as a door and the pack's stairs seen from above
- * as a block or a statue; a faint golden glow deep in the dark at the wall's foot and two small
- * eyes there, so it reads as something far down them; and close on them, the way down. On the
- * floor: whoever stands at them stands over them, walking down them into the dark.
+ * in the floor under the back wall's bricks, the floor's rim before it, its five steps going down
+ * from its right to its left, each lower and darker than the last, their edges a staircase on
+ * its far wall and a wooden handrail on posts going down beside them into the dark, as a
+ * stairwell whose steps went away from us read as a box, an oven or a vent; a faint golden glow
+ * at the bottom step and two small eyes there, so it reads as something far down them; and close
+ * on them, the way down. On the floor: whoever stands at them stands over them, walking down them
+ * into the dark a step at a time.
  */
 const stairs = (spot: Spot): Effect => ({
   sheet: 'stairsDown',
@@ -2779,14 +2789,16 @@ const stairs = (spot: Spot): Effect => ({
   lasts: Number.POSITIVE_INFINITY,
   foot: 0,
 });
-const deepDown = plus(stairsDown, stairsLook.width / 2, stairsLook.dark);
-/** Where the heroes go down the stairs to, from their top step: the dark at the far wall's foot. */
-const stairsFoot = plus(stairsDown, stairsLook.width / 2 - tile / 2, stairsLook.dark - tile);
+const deepDown = plus(stairsDown, stairsLook.deep.x, stairsLook.deep.y);
+/** Where the heroes walk to before going down the stairs: their top step, at the right. */
+const stairsTop = plus(stairsDown, stairsLook.top.x, stairsLook.top.y);
+/** How the heroes go down the stairs from their top step: along them to the left, into the dark. */
+const downAlong = { x: stairsLook.along, y: 0 } as const;
 /**
  * How the heroes go down the stairs: one after another, so far apart, each walking to them and
  * down into the dark (`descend`), the copper dog last, slowly enough to see each go.
  */
-const goingDown = { apart: 0.55 } as const;
+const goingDown = { apart: 1.1 } as const;
 const goldBelow = (at: number): readonly Effect[] => [
   { ...warmGlow(deepDown, at), opacity: 0.5 },
   blinking(plus(deepDown, -5, 1), at + 0.4),
@@ -3164,8 +3176,8 @@ const hallLight: Light = 'evening';
 /** The stairs down into the old halls, at their back, and the heroes' way down them. */
 const stairsAt = { x: 0, y: 6 };
 const downStairs = (spot: Spot): Spot => ({
-  x: stairsAt.x + 6 - spot.x,
-  y: stairsAt.y + 4 - spot.y,
+  x: stairsAt.x + stairsLook.top.x + stairsLook.along / 2 - spot.x,
+  y: stairsAt.y + stairsLook.top.y - spot.y,
 });
 const hallsAt = { x: 68, y: 70 };
 /** The stairs down into the old halls, the part of the stage kept clear for them. */
@@ -3273,30 +3285,33 @@ const goldGlow = (at: number): Effect => ({
  */
 export const goldPrologue: readonly Shot[] = [
   {
-    seconds: 4.2 + partyRoom.most * goingDown.apart + motionTokens.act.descend.seconds + 0.4,
+    // Ending as the dog, last, takes its last steps down, its head still seen, never on the
+    // silver dog alone.
+    seconds: 4.2 + partyRoom.most * goingDown.apart + motionTokens.act.descend.seconds - 0.3,
     tells: 'farewell',
     scene: (at, party) => {
       // The heroes wave back, turn and walk off to the stairs down, and go down them one after
       // another, their dog last; the silver dog stays at its own hall, wagging.
-      // The heroes nearest the stairs go first, so none walks up behind another going down;
-      // the dog last.
+      // The heroes furthest back go first, so none walks up past another still standing; the
+      // dog last.
       const spots = spotsOf(party.length, silverHallAt);
       // A smaller party sets off later, waving a little longer, so the shot ends as the dog,
       // last, goes down, never on the silver dog alone.
       const late = (partyRoom.most - party.length) * goingDown.apart;
-      const far = (spot: Spot) => Math.hypot(stairsFoot.x - spot.x, stairsFoot.y - spot.y);
       const dogAt = palOf(silverHallAt);
       const turnOf = (spot: Spot) =>
         spot.x === dogAt.x && spot.y === dogAt.y
           ? spots.length
-          : spots.filter((other) => far(other) < far(spot)).length;
+          : spots.filter((other) => other.y < spot.y || (other.y === spot.y && other.x < spot.x))
+              .length;
       const leave = (index: number, spot: Spot): readonly Act[] => [
         ...[2.8, 3.4].map((after) => ({ kind: 'cheer' as const, at: at + after + index * 0.15 })),
-        { kind: 'turn', at: at + 4 + late, facing: 'up' },
+        { kind: 'turn', at: at + 4 + late, facing: 'left' },
         {
           kind: 'descend',
           at: at + 4.2 + late + turnOf(spot) * goingDown.apart,
-          to: { x: stairsFoot.x - spot.x, y: stairsFoot.y - spot.y },
+          to: { x: stairsTop.x - spot.x, y: stairsTop.y - spot.y },
+          down: downAlong,
         },
       ];
       const cast = inSilverHall(party, leave, everyone(['glad', at + 2.4]), {
@@ -3346,9 +3361,13 @@ export const goldPrologue: readonly Shot[] = [
         'halls',
         cast,
         [stairs(stairsAt)],
-        // The stairs, the hall's wall and pillars, and where they come to stand, all at once as
-        // they come down and as they wonder at the hall, the stairs kept whole.
-        shoot(framed(cast, [hallStairsBox])),
+        // Close on the stairs as the first comes up them, so the shot never opens on an empty
+        // hall of small figures; then the stairs, the hall's wall and pillars, and where they
+        // come to stand, all at once as the rest come and as they wonder at the hall, the stairs
+        // kept whole.
+        shoot(framed([], [{ ...hallStairsBox, height: hallStairsBox.height + tile }]), [
+          { at: at + comingDown.walk, to: framed(cast, [hallStairsBox]) },
+        ]),
         { light: hallLight, things: stairsOnly },
       );
     },
