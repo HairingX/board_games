@@ -3371,10 +3371,12 @@ button.rs-shopper[aria-checked='true'] {
   box-shadow: none;
 }
 
+/* Alone, before a ware is picked, the way on spans the foot, plain on its plate, so it is found. */
 .rs-shop-leave:only-child {
+  flex: 1 1 auto;
   flex-direction: row;
   gap: var(--space-2);
-  margin-left: auto;
+  justify-content: center;
   padding: 0 var(--space-4);
 }
 

@@ -1362,7 +1362,7 @@ game builds on them, and everything must stay smooth on a phone.
     frame, and "Videre" goes on: quiet, on the plate's dark with no bevel, so the orange big
     button is plainly the one to tap; beside it once a ware is picked, narrow, its
     pixel arrow over its word as the shelves' pictures are over theirs, the big button's
-    longest words on two balanced lines, and alone at the panel's right before, so the whole
+    longest words on two balanced lines, and alone across the panel's foot before, where it is found; and the whole
     shop fits a 375 × 667 phone with four players (it scrolled about 55 px with the two
     stacked). Where the shop is low (under 728 px, a Galaxy S24's browser), its shelves lay
     their picture beside their word and the shoppers close up (`@container shop`), so four

@@ -315,9 +315,9 @@ describe('the pictures that read as something else', () => {
   it('draws the hamster round and golden with no tail, the donkey with long ears on long legs', () => {
     expect(petSheets['pet-hamster']).toBe('/src/games/regnespil/drawn/pet-hamster.png');
     expect(holds(petSheets['pet-hamster'], [222, 146, 74])).toBe(true);
-    // The donkey stands as tall as the horse with its ears six pixels over its head.
+    // The donkey stands on the horse's long legs, its ears two pixels over the horse's.
     const donkey = pixelsOf(petSheets['pet-æsel'].slice(1));
-    expect([donkey.width, donkey.height]).toEqual([46, 22]);
+    expect([donkey.width, donkey.height]).toEqual([46, 20]);
   });
 
   it('draws the club on the counter with a leather grip and iron spikes, never a drumstick', () => {

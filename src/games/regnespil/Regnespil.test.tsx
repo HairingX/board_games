@@ -510,9 +510,10 @@ describe('Regnespil', () => {
   it('begins a journey anew from the setup once the last one has ended', async () => {
     await saves.write(journeyKey, { ...startJourney(3), scene: 'end', at: 'træet' });
     open();
-    fireEvent.click(await screen.findByRole('button', { name: 'Start eventyret' }));
+    // At its end the chapter is cleared, however it was saved, so the next one is begun.
+    fireEvent.click(await screen.findByRole('button', { name: 'Start kapitel 2' }));
     await waitFor(async () => {
-      expect(await saves.read(journeyKey)).toMatchObject({ scene: 'film', at: 'hund' });
+      expect(await saves.read(journeyKey)).toMatchObject({ scene: 'film', chapter: 2, cleared: 1 });
     });
   });
 

@@ -1,5 +1,5 @@
 import hamster from './drawn/pet-hamster.png';
-import hamsterFace from '../../../assets/ninja-adventure/Actor/Animal/Hamster/Faceset.png';
+import hamsterFace from './drawn/pet-hamster-face.png';
 import monkey from './drawn/pet-abekat.png';
 import monkeyFace from '../../../assets/ninja-adventure/Actor/Animal/Monkey/FacesetBrown.png';
 import donkey from './drawn/pet-aesel.png';
@@ -70,7 +70,7 @@ export const petSheets: Readonly<Record<ReturnType<typeof sheetOf>, string>> = {
 const looks: Readonly<Record<Pet, Figure['big']>> = {
   hamster: { width: 15, height: 15, frames: 2, faces: 'right' },
   abekat: { width: 16, height: 16, frames: 2, faces: 'right' },
-  æsel: { width: 23, height: 22, frames: 2, faces: 'right' },
+  æsel: { width: 23, height: 20, frames: 2, faces: 'right' },
   panda: undefined,
   hest: { width: 23, height: 18, frames: 2, faces: 'right' },
   dino: { width: 22, height: 18, frames: 2, faces: 'right' },

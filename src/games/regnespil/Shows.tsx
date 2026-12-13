@@ -151,7 +151,7 @@ const blow: Art = {
   sheet: clearingSheets.goo,
   size: { width: 40, height: 10 },
   cut: { x: 0, y: 0, width: 10, height: 10 },
-  scale: 2,
+  scale: 3,
 };
 
 /**

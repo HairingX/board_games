@@ -39,11 +39,11 @@ describe('pets', () => {
       doing: 'standing',
       big: { width: 15, height: 15, frames: 2, faces: 'right' },
     });
-    // The horse with its mane two pixels taller, the donkey with its long ears six: their feet
+    // The horse with its mane two pixels taller, the donkey with its long ears four: their feet
     // on the same ground all the same.
     expect(petFigure('hest', { x: 10, y: 20 }, 'right').y).toBe(18);
-    expect(petFigure('æsel', { x: 10, y: 20 }, 'right').y).toBe(14);
-    expect([petHeight('æsel'), petHeight('hest'), petHeight('panda')]).toEqual([22, 18, 16]);
+    expect(petFigure('æsel', { x: 10, y: 20 }, 'right').y).toBe(16);
+    expect([petHeight('æsel'), petHeight('hest'), petHeight('panda')]).toEqual([20, 18, 16]);
     // The panda is one of the pack's 16-pixel figures, a column for each way it faces.
     const panda = petFigure('panda', { x: 10, y: 20 }, 'up', [{ kind: 'cheer', at: 2 }]);
     expect(panda).toEqual({
