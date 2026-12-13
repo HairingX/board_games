@@ -1821,9 +1821,9 @@ export const atWheel = { x: wheelAt.x - 14, y: wheelAt.y + 2 };
 /**
  * Our own mill wheel, seen from the side so it reads as a wheel: wooden, with spokes and eight
  * paddles, standing in a pool, water pouring onto it from a chute. Its frames side by side turn
- * it a little each: `notch` of them turn it a quarter round, the stick wedged in its spokes
- * turning with it and working out a little each time; after one a piece (`shieldPieces`) the
- * stick is out, and the last `spin` frames turn it freely round its paddles; `frames` in all.
+ * it a little each: `notch` of them turn it a quarter round, one a piece (`shieldPieces`), and
+ * the last `spin` frames turn it freely round its paddles; `frames` in all. The stick wedged in
+ * its spokes is the twig drawn over it (`stuckTwig`), never in its frames, so it is one stick.
  */
 export const wheelLook = { width: 40, height: 33, notch: 12, spin: 6, frames: 43 } as const;
 
@@ -1879,7 +1879,11 @@ export function fightWheel(turned: number, turning?: number, free = false): read
     notched,
     ...(free
       ? [spinning]
-      : [wheelStill(turned, turning + notch), stuckTwig(turned, turning + notch)]),
+      : [
+          stuckTwig(turned - 1, turning, true),
+          wheelStill(turned, turning + notch),
+          stuckTwig(turned, turning + notch),
+        ]),
   ];
 }
 
@@ -1929,10 +1933,14 @@ export const twigLook = { width: 14, height: 10, lit: 1 } as const;
 
 /**
  * The stick stuck fast in the wheel's spokes, the wheel turned `turned` notches, from `at` on:
- * the twig over the wheel's own, turned a quarter round with each notch.
+ * the twig, the one stick the wheel shows (its frames have none), turned a quarter round with
+ * each notch; `moving`, carried round with the wheel as it turns its next notch, to where it
+ * then stands.
  */
-const stuckTwig = (turned: number, at = 0): Effect => {
-  const middle = stickIn[Math.min(turned, stickIn.length - 1)] as { x: number; y: number };
+const stuckTwig = (turned: number, at = 0, moving = false): Effect => {
+  const last = stickIn.length - 1;
+  const middle = stickIn[Math.min(turned, last)] as { x: number; y: number };
+  const next = stickIn[Math.min(turned + 1, last)] as { x: number; y: number };
   const width = twigLook.width + 2 * twigLook.lit;
   const height = twigLook.height + 2 * twigLook.lit;
   return {
@@ -1944,7 +1952,12 @@ const stuckTwig = (turned: number, at = 0): Effect => {
     y: wheelAt.y + middle.y - height / 2,
     turn: turned,
     at,
-    lasts: Number.POSITIVE_INFINITY,
+    ...(moving
+      ? {
+          arc: { dx: next.x - middle.x, dy: next.y - middle.y, height: 0, seconds: notch },
+          lasts: notch,
+        }
+      : { lasts: Number.POSITIVE_INFINITY }),
     steady: true,
   };
 };

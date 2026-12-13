@@ -993,7 +993,8 @@ game builds on them, and everything must stay smooth on a phone.
   balloon (`drawn/want-stick.png`, as the berry's is `drawn/want-berry.png`), flying free, and
   stuck in the wheel ringed in pale light (`drawn/twig-lit.png`), so it stands out against the
   wheel's dark wood, turned a quarter with each notch and glinting where it sits
-  (`stickGlint`), the wheel's own frames drawing it in the twig's browns as it turns; each right answer
+  (`stickGlint`), and carried round with the wheel as it turns, the wheel's frames having no
+  stick of their own, so only one is ever seen; each right answer
   has the hero run to the wheel's side and heave at it with their weapon (`atWheel`), and it
   turns a quarter round as the stroke meets it, the stick working out, until it is out and the wheel turns freely; the
   stick flies free; the gold hall's floor is dark cobbles
