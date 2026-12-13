@@ -49,7 +49,6 @@ import {
   pebbleFlick,
   dogGuard,
   glowing,
-  friendAt,
   heroAt,
   slimeAt,
   type Doing,
@@ -1227,6 +1226,12 @@ export const firing = { glow: 0.5, reach: 10 } as const;
 const over = (place: { x: number; y: number }) => ({ x: place.x + 8, y: place.y - 12 });
 
 /**
+ * Where the green crystal fires: beside the hero's head, on the side the friend dog leaps to,
+ * clear of the hero, the dog and the red crystal over the hero, should both fire at once.
+ */
+const guardGem = { x: heroAt.x + 24, y: heroAt.y };
+
+/**
  * What each helper crystal adds to the beat it fires in (begun at `at`, the help coming `after`
  * seconds in; `middle` the monster's), so each firing is seen and heard: its gem glowing where
  * it helps and breaking, and its own moment.
@@ -1264,7 +1269,7 @@ export const firings: Readonly<
     };
   },
   /**
-   * Green: the gem glows small over the friend dog, which leaps in front of the hero with a
+   * Green: the gem glows small beside the hero's head, and the friend dog leaps in front of them with a
    * bark as the blow comes; the blow glances off the golden shield bubble round it with a
    * clang, and it lands with a heart over it.
    */
@@ -1283,13 +1288,7 @@ export const firings: Readonly<
         effects: [
           ...(beat.staging.effects ?? []),
           dogGuard(at + after, firing.reach),
-          ...gemBurst(
-            gemOf.guard,
-            at + leaps - firing.glow,
-            firing.glow,
-            over(friendAt).x,
-            over(friendAt).y,
-          ),
+          ...gemBurst(gemOf.guard, at + leaps - firing.glow, firing.glow, guardGem.x, guardGem.y),
         ],
       },
       cues: [...beat.cues, sound('bark', leaps), sound('clang', after)],

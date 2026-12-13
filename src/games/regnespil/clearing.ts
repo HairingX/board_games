@@ -803,22 +803,19 @@ export const shieldFlash = (at: number, middle: number): Effect => ({
  * purses in the corners, and which: a ring of sparks or a sparkle of stars.
  */
 const bursts = [
-  { sheet: 'ring', width: 32, height: 32, frames: 6, x: 28, y: 20 },
-  { sheet: 'sparkle', width: 30, height: 35, frames: 9, x: 70, y: 6 },
-  { sheet: 'ring', width: 32, height: 32, frames: 6, x: 102, y: 22 },
+  { sheet: 'ring', width: 32, height: 32, frames: 6, x: 28, y: 20, across: 0.18, under: 10 },
+  { sheet: 'sparkle', width: 30, height: 35, frames: 9, x: 70, y: 6, across: 0.5, under: -12 },
+  { sheet: 'ring', width: 32, height: 32, frames: 6, x: 102, y: 22, across: 0.82, under: 10 },
 ] as const;
 
-/**
- * How fireworks burst in the sky of a view (`over`, a fight's victory): twice their size, as a
- * child must see them, their middles this far across the view, one after another, and this
- * many of the stage's pixels under the plates.
- */
-export const skyBursts = { size: 2, across: [0.25, 0.5, 0.75], under: [14, 8, 14] } as const;
+/** How many times their size fireworks burst in the sky of a view, as a child must see them. */
+export const skyBursts = { size: 2 } as const;
 
 /**
  * Fireworks over the trees from `at`, for `lasts` seconds: each burst over and over, every
  * `every` seconds, one after another; in the sky at the top of a view (`over`), if one is
- * given, twice their size (`skyBursts`).
+ * given, twice their size (`skyBursts`), each its middle this far across the view (`across`)
+ * and this many of the stage's pixels under the plates (`under`).
  */
 export const fireworks = (
   at: number,
@@ -826,18 +823,19 @@ export const fireworks = (
   every: number,
   over?: View,
 ): readonly Effect[] => {
-  const corner = over === undefined ? undefined : viewCorner(forest, over);
-  return bursts.map((burst, index) => ({
+  const inSky = (across: number, under: number, width: number) => {
+    if (over === undefined) return {};
+    const corner = viewCorner(forest, over);
+    return {
+      // Drawn larger about its foot, so its middle is where its top would be.
+      x: corner.x + (stage.width / over.zoom) * across - width / 2,
+      y: corner.y + (framing.plates + under) / over.zoom,
+      size: skyBursts.size,
+    };
+  };
+  return bursts.map(({ across, under, ...burst }, index) => ({
     ...burst,
-    ...(over === undefined || corner === undefined
-      ? {}
-      : {
-          // Drawn larger about its foot, so its middle is where its top would be.
-          x:
-            corner.x + (stage.width / over.zoom) * (skyBursts.across[index] ?? 0) - burst.width / 2,
-          y: corner.y + (framing.plates + (skyBursts.under[index] ?? 0)) / over.zoom,
-          size: skyBursts.size,
-        }),
+    ...inSky(across, under, burst.width),
     at: at + (index * every) / bursts.length,
     lasts,
     repeat: every,
@@ -1081,8 +1079,7 @@ export interface Foe {
 
 /**
  * Where a monster stands: a small one where the slime does; a big one with its front where the
- * slime's is and its feet on the same ground, however many times its size it is drawn, a wide
- * one a little nearer (`foeShift`).
+ * slime's is and its feet on the same ground, however many times its size it is drawn.
  */
 export function foeAt(foe: Pick<Foe, 'big' | 'size'>): { x: number; y: number } {
   if (!foe.big) return slimeAt;
@@ -1093,17 +1090,15 @@ export function foeAt(foe: Pick<Foe, 'big' | 'size'>): { x: number; y: number } 
 }
 
 /**
- * How far nearer the heroes a big monster stands than its front where the slime's is, in the
- * stage's pixels: a wide one `framing.nearer`, so the camera can stay close on the duel, and any
- * as far as the stage's right edge pushes it, so none of it is past the edge; nothing for most.
+ * How far the stage's right edge pushes a big monster towards the heroes, so none of it is cut
+ * off, in the stage's pixels: nothing for most, whose front stands where the slime's does.
  */
 export function foeShift(foe: Pick<Foe, 'big' | 'size'>): number {
   if (!foe.big) return 0;
   const { width, front } = foe.big;
   const size = foe.size ?? 1;
   const middle = slimeAt.x + (width / 2 - front) * size;
-  const edge = middle + (width * size) / 2 - forest.columns * tile;
-  return Math.max(0, edge, width * size > tile * 2 ? framing.nearer : 0);
+  return Math.max(0, middle + (width * size) / 2 - forest.columns * tile);
 }
 
 /** Where the middle of a monster is on the stage. */
@@ -1160,9 +1155,9 @@ export interface Box {
  * most `most` times enlarged and, if it can, at least `least`, so the heroes are always drawn
  * large; with room over every head for a sign (`overHead`), `margin` pixels to either side, and
  * the plates at the stage's top (the hearts and the combo, as many of the stage's pixels as
- * `plates` at its own size) left clear, as they stay where they are. A big monster stands
- * `nearer` the heroes if it is wide, and its back may be left out, its front (`face` pixels)
- * always kept; one taller than `tall` shows its sign beside its head.
+ * `plates` at its own size) left clear, as they stay where they are. A big monster's back may
+ * be left out, its front (`face` pixels) always kept; one taller than `tall` shows its sign
+ * beside its head.
  */
 export const framing = {
   most: 2,
@@ -1170,8 +1165,7 @@ export const framing = {
   overHead: 16,
   margin: 2,
   plates: 18,
-  nearer: 10,
-  face: 32,
+  face: 24,
   tall: 40,
 } as const;
 
@@ -1265,11 +1259,30 @@ export function castBoxes(
     { x: heroAt.x, y: heroAt.y, width: front - heroAt.x, height: tile },
     // The monster's front, as much as must be kept, with room for its sign over it or beside it.
     {
-      x: left - swell,
+      x: left,
       y: feet - height - (beside ? 0 : overHead),
-      width: Math.min(width, front - left + face) + swell * 2,
+      width: Math.min(width, front - left + face),
       height: height + (beside ? 0 : overHead),
     },
+    // As it swells, for a moment, beyond itself on either side, kept if there is room.
+    ...(swell > 0
+      ? [
+          {
+            x: left - swell,
+            y: feet - height * motionTokens.act.swell.size,
+            width: swell,
+            height: height * motionTokens.act.swell.size,
+            spare: true,
+          },
+          {
+            x: left + width,
+            y: feet - height * motionTokens.act.swell.size,
+            width: swell,
+            height: height * motionTokens.act.swell.size,
+            spare: true,
+          },
+        ]
+      : []),
     ...(width > front - left + face
       ? [
           {
@@ -1318,23 +1331,35 @@ export const backdrop = { opacity: 0.6 } as const;
 export const shadowLook = { sheet: 'shadow', width: 12, height: 7, opacity: 0.3 } as const;
 
 /**
+ * Where each player's purse stands at a victory, one under another at the stage's top right,
+ * as the plates do, in the stage's pixels at its own size: its top, and how tall each is.
+ */
+export const purseTop = (index: number) => 4 + index * 14;
+export const purseHeight = 12;
+
+/**
  * Where the fight's camera looks at a victory: pulled back just enough for everyone who
  * dances there (the heroes, the friend dog and every pet out), the monster or
  * the flag where it stood (`flag`, its middle, if it is beaten), the coins where they land
- * (`spots`), so everything is still drawn large; the fireworks burst in its sky.
+ * (`spots`), so everything is still drawn large; the fireworks burst in its sky. The flag
+ * stands clear under the players' purses (`purses`, one each), which lie over its corner.
  */
 export function victoryView(
   foe: Pick<Foe, 'big' | 'size'> & { bush?: boolean },
   party: Pick<Party, 'bench' | 'pet' | 'friend'>,
   spots: readonly { x: number; y: number }[],
   flag?: number,
+  purses = 1,
 ): View {
   const pets = [party.pet, ...party.bench.map((one) => one.pet)].filter(Boolean).length;
   const places = companionsAt(heroAt).pets.slice(0, pets);
+  // As many of the stage's pixels as the purses reach under the plates, kept over the flag.
+  const under = Math.max(0, purseTop(purses - 1) + purseHeight - framing.plates);
+  const flagged = (box: Box) => ({ ...box, y: box.y - under, height: box.height + under });
   const boxes = [
     ...castBoxes(foe, party),
     ...places.map((place) => ({ ...place, width: widestPet, height: tile })),
-    ...(flag === undefined ? [] : [flagBox(flag)]),
+    ...(flag === undefined ? [] : [flagged(flagBox(flag))]),
     ...spots.map(coinButton),
   ];
   return framed(boxes);
@@ -1362,7 +1387,7 @@ export const shieldHeld = (left: number): Effect => ({
  * the silver dog, in its pool, low, so the camera keeps it whole with the duel. The films keep
  * the pack's wheel at the hall's back (`millAt` in `cave.ts`).
  */
-export const wheelAt = { x: 68, y: 92 };
+export const wheelAt = { x: 64, y: 92 };
 
 /**
  * Our own mill wheel, seen from the side so it reads as a wheel: wooden, with spokes and eight
@@ -1490,8 +1515,13 @@ export function clearing(
 ): Scene {
   const places = benchAt(party.bench.length);
   const { pets } = companionsAt(heroAt);
-  // The bush holds from none to two berries, each with a cut.
-  const berryBush = { sheet: 'berries', cut: bushes[berries] as Cut, ...bushAt, size: bushSize };
+  // The bush holds from two berries to none, each with a cut, in the sheet's order.
+  const berryBush = {
+    sheet: 'berries',
+    cut: bushes[bushes.length - 1 - berries] as Cut,
+    ...bushAt,
+    size: bushSize,
+  };
   const stand = {
     ...foeAt(foe),
     ...(foe.big ? { big: foe.big } : {}),

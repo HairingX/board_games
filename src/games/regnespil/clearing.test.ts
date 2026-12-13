@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { stageSize } from '../../lib/scene/scene';
+import { stageSize, viewCorner } from '../../lib/scene/scene';
+import { forest } from './forest';
 import {
   backdrop,
   benchAt,
@@ -21,6 +22,8 @@ import {
   slimeAt,
   spotsClearOf,
   victoryView,
+  purseTop,
+  purseHeight,
   flagBox,
   foeFocus,
   signBeside,
@@ -85,6 +88,24 @@ describe('the clearing', () => {
     expect(scene.figures[1]?.acts).toBeUndefined();
   });
 
+  it('draws the berry bush with as many berries as it has', () => {
+    const party = { front: 'Knight', bench: [] } as const;
+    const bushIn = (berries: number) =>
+      clearing({}, party, { look: 'slime', bush: true }, berries).things.find(
+        (thing) => thing.sheet === 'berries',
+      )?.cut;
+    // The sheet holds the bush with two berries, then one, then none.
+    expect(bushIn(2)?.x).toBe(0);
+    expect(bushIn(1)?.x).toBe(16);
+    expect(bushIn(0)?.x).toBe(32);
+    // A bush not told how many it has holds both.
+    expect(
+      clearing({}, party, { look: 'slime', bush: true }).things.find(
+        (thing) => thing.sheet === 'berries',
+      )?.cut.x,
+    ).toBe(0);
+  });
+
   it('draws the place as the monster’s ward has it now', () => {
     const scene = clearing(
       {},
@@ -108,11 +129,9 @@ describe('the clearing', () => {
     const giant = { big: { width: 21, height: 17, frames: 2, front: 1 }, size: 4 };
     const at = foeAt(giant);
     expect(at.x + giant.big.width / 2 + (giant.big.width * giant.size) / 2).toBe(160);
-    // Pushed twenty pixels nearer the heroes than its front would stand, as far as the edge
-    // pushes it; a wide one ten, so the camera stays close; a narrow or small one not at all.
+    // Pushed twenty pixels nearer the heroes than its front would stand; a small one not at all.
     expect(foeShift(giant)).toBe(20);
-    expect(foeShift({ ...giant, size: 2 })).toBe(framing.nearer);
-    expect(foeShift({ ...giant, size: 1 })).toBe(0);
+    expect(foeShift({ ...giant, size: 2 })).toBe(0);
     expect(foeShift({})).toBe(0);
     const middle = foeMiddle(giant);
     for (const reach of [0, 30]) {
@@ -246,8 +265,10 @@ describe('the fight’s camera', () => {
     expect(close.zoom).toBeGreaterThanOrEqual(framing.least);
     expect(close.zoom).toBeLessThanOrEqual(framing.most);
     inView(close, castBoxes(slime, alone));
-    // Alone, no one waits behind, so the camera keeps no room for them.
-    expect(castBoxes(slime, alone)).toHaveLength(4);
+    // Alone, no one waits behind, so the camera keeps no room for them; the slime's swell on
+    // either side is kept where there is room.
+    expect(castBoxes(slime, alone)).toHaveLength(6);
+    expect(castBoxes(slime, alone).filter((box) => box.spare)).toHaveLength(2);
     // Four players with pets and the friend dog against every boss, its berry bush and ward:
     // still half again as large, everything kept in view but a big one's back.
     const party = {
@@ -322,14 +343,22 @@ describe('the fight’s camera', () => {
     ]);
     // Alone and with no pet, the camera keeps only the one pet's place it needs: none.
     expect(victoryView(slime, alone, spots, flag).zoom).toBeGreaterThanOrEqual(won.zoom);
-    // Its fireworks burst large in its sky, under the plates, one after another.
+    // The flag stands clear under every player's purse, which lie over the stage's corner.
+    for (const purses of [1, 2, 3, 4]) {
+      const view = victoryView(slime, party, spots, flag, purses);
+      const top = (flagBox(flag).y - viewCorner(forest, view).y) * view.zoom;
+      expect(top).toBeGreaterThanOrEqual(purseTop(purses - 1) + purseHeight);
+    }
+    // Its fireworks burst large in its sky, one after another.
     const bursts = fireworks(5, 12, 2.4, won);
     const area = shown(won);
     for (const burst of bursts) {
       expect(burst.size).toBe(2);
       expect(burst.x + burst.width / 2).toBeGreaterThan(area.left);
       expect(burst.x + burst.width / 2).toBeLessThan(area.right);
-      expect(burst.y).toBeGreaterThanOrEqual(area.top);
+      // In the sky, over the heads: its middle in the top third, partly under the plates.
+      expect(burst.y + burst.height).toBeGreaterThan(area.top);
+      expect(burst.y).toBeLessThan(area.top + (area.bottom - area.top) / 3);
     }
     // Without a view, over the trees at their own size, as Gnister's rocket bursts.
     expect(fireworks(5, 12, 2.4).every((burst) => burst.size === undefined)).toBe(true);

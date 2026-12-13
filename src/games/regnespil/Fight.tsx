@@ -66,6 +66,7 @@ import {
   clearingSheets,
   fightView,
   victoryView,
+  purseTop,
   flagBox,
   foeShift,
   spotsClearOf,
@@ -132,9 +133,8 @@ const isStroke = (blow: Blow | undefined) => blow === 'struck' || blow === 'smas
 /** Whether the blow hurt the hero, so the scene shakes. */
 const isHurt = (blow: Blow | undefined) => blow === 'bumped' || blow === 'hit' || blow === 'nicked';
 
-/** Where the purses stand at the right of the stage, one under another, in its pixels. */
+/** Where the purses stand at the right of the stage, in its pixels. */
 const purseX = 128;
-const purseTop = (index: number) => 4 + index * 14;
 
 /** How wide a weapon on the plate in the corner is, with the room beside it, in its pixels. */
 const pipSize = 15;
@@ -412,6 +412,7 @@ export function Fight({
     },
     spots.slice(0, coins),
     befriends ? undefined : middle,
+    players.length,
   );
   /** The monster as named in a sentence. */
   const called = t.foes[monster.kind];
@@ -566,12 +567,12 @@ export function Fight({
   const outcome = shown.outcome;
   const restsFrom = smart?.at;
   useEffect(() => {
-    if (outcome !== 'lost' || resting) return;
+    if (outcome !== 'lost' || resting || restsFrom === undefined) return;
     const timer = setTimeout(
       () => {
         setResting(true);
       },
-      Math.max(0, (restsFrom ?? now()) + motionTokens.fightRests - now()) * 1000,
+      Math.max(0, restsFrom + motionTokens.fightRests - now()) * 1000,
     );
     return () => {
       clearTimeout(timer);

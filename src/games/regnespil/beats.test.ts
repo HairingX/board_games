@@ -30,7 +30,6 @@ import {
   clearing,
   foeAt,
   foeMiddle,
-  framing,
   heldWeapons,
   heroAt,
   friendAt,
@@ -487,13 +486,12 @@ describe('the fight’s beats', () => {
 
   it('stands a dog drawn twice its size with its nose where the slime’s front is', () => {
     const place = foeAt(copperDog);
-    // Its frame's middle, twice the half of its frame less its nose before it, and a wide one
-    // a little nearer the heroes, so the camera stays close.
-    expect(place.x + 9 - (9 - 1) * 2).toBe(slimeAt.x - framing.nearer);
+    // Its frame's middle, twice the half of its frame less its nose before it.
+    expect(place.x + 9 - (9 - 1) * 2).toBe(slimeAt.x);
     expect(place.y + 16).toBe(slimeAt.y + 16);
     expect(foeMiddle(copperDog)).toBe(place.x + 9);
     expect(foeMiddle(slime)).toBe(slimeAt.x + 8);
-    expect(foeAt(giantSlime).x).toBe(slimeAt.x - 11 - framing.nearer);
+    expect(foeAt(giantSlime).x).toBe(slimeAt.x - 11);
     const scene = clearing(
       {},
       { front: 'Knight', bench: [] },
@@ -564,9 +562,10 @@ describe('the fight’s beats', () => {
     expect(bubbles[0]?.x).toBeGreaterThan(heroAt.x);
     expect(beat.staging.companions?.friend?.acts?.[0]?.kind).toBe('pounce');
     expect(beat.staging.companions?.friend?.sign?.sheet).toBe('heart');
-    // Its gem small, over the dog's head, clear of the dog and the hero.
+    // Its gem small, beside the hero's head, clear of the hero and of the dog.
     const gem = beat.staging.effects?.find((effect) => effect.sheet === 'gemGreen');
     expect(gem?.size).toBeUndefined();
+    expect(gem?.x).toBeGreaterThanOrEqual(heroAt.x + 16);
     expect((gem?.y ?? 0) + (gem?.height ?? 0)).toBeLessThanOrEqual(friendAt.y);
     expect(beat.cues).toContainEqual(expect.objectContaining({ sound: 'bark' }));
   });

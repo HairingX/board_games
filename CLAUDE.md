@@ -874,13 +874,12 @@ game builds on them, and everything must stay smooth on a phone.
   the plates at the top, at most twice enlarged and at least one and a half times
   (`framing.least`), whatever the boss and however many play, at whole pixels at rest
   (`drawnView` in `scene.ts`), as the play review found the heroes too small with a boss or
-  four players. So it can, those waiting stand close behind (`benchAt`), a wide monster stands
-  a little nearer (`framing.nearer`), its back is left out where it must be, its front always
-  kept (`spare` boxes, `foeFocus`, where the life bar and the strokes aim), and a tall one
+  four players. So it can, those waiting stand close behind (`benchAt`), a big monster's back
+  is left out where it must be, its front always kept (`spare` boxes, `foeFocus`, where the life bar and the strokes aim), and a tall one
   shows its sign beside its head (`signBeside`). It stands still for the whole fight, so
   nothing moves while a sum waits but the monster walking up, always in view; at a victory it
-  pulls back only as far as the heroes, every pet dancing, the flag and the coins need
-  (`victoryView`), the fireworks bursting twice their size in its sky (`fightCamera` in
+  pulls back only as far as the heroes, every pet dancing, the flag (clear under every
+  player's purse) and the coins need (`victoryView`), the fireworks bursting twice their size in its sky (`fightCamera` in
   `motion.ts`). What lies over the stage (the coins, the "−1",
   the hearts, the life bar, the name) goes with the camera; the plates in the corners stay put.
   What stands in the place where the actors act is left out and the rest faded (`backdrop`),
