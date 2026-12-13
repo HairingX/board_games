@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { stageSize, viewCorner } from '../../lib/scene/scene';
+import { drawScene, signSize, stageSize, tile, viewCorner } from '../../lib/scene/scene';
 import { forest } from './forest';
 import {
   backdrop,
@@ -15,8 +15,11 @@ import {
   framing,
   groundWave,
   heroAt,
+  friendSign,
+  skyBursts,
   impactAt,
   pebbleFlick,
+  flicking,
   reach,
   shadowLook,
   slimeAt,
@@ -193,7 +196,18 @@ describe('the clearing', () => {
       facing: 'right',
       doing: 'standing',
       acts: [{ kind: 'cheer', at: 2 }],
+      signAt: friendSign,
     });
+    // Its balloon shows beside its head towards the monster, clear of the hero's face.
+    const balloon = drawScene(
+      clearing(
+        { companions: { friend: { sign: { sheet: 'heart', at: 0 } } } },
+        { front: 'Knight', bench: [], friend: copper },
+        { look: 'slime', bush: true },
+      ),
+      0.1,
+    ).find((draw) => draw.sheet === 'heart');
+    expect(balloon?.x).toBeGreaterThanOrEqual(heroAt.x + tile);
   });
 
   it('stands only the pet of the player whose turn it is out, the others’ as they come out', () => {
@@ -281,7 +295,7 @@ describe('the fight’s camera', () => {
     // Four players with pets and the friend dog against every boss, its berry bush and ward:
     // the whole monster kept in view, however big, a big one standing further in so the
     // heroes stay large: half again as large against all but the biggest dogs, and never
-    // under 1.3 times.
+    // under 1.25 times, the gold dog's party keeping the tinderbox at the lanterns' row's end.
     const party = {
       bench: [
         { id: 'a', hero: 'Monkey', pet: 'hamster' },
@@ -298,7 +312,7 @@ describe('the fight’s camera', () => {
         const foe = { ...drawn, inward: inwardFor(drawn, one, keep) };
         const view = fightView(foe, one, keep);
         expect(view.zoom).toBeGreaterThanOrEqual(
-          (boss.size ?? 1) >= 3 ? 1.3 : framing.least - 0.01,
+          (boss.size ?? 1) >= 3 ? 1.25 : framing.least - 0.01,
         );
         inView(view, [...castBoxes(foe, one), ...keep]);
         // The monster's whole body is in it, from its front to its back.
@@ -350,7 +364,10 @@ describe('the fight’s camera', () => {
     const spots = spotsClearOf(slime, 0, [flagBox(flag)]).slice(0, 4);
     const won = victoryView(slime, party, spots, flag);
     expect(won.zoom).toBeLessThan(fightView(slime, party).zoom);
-    expect(won.zoom).toBeGreaterThanOrEqual(1.25);
+    // With the sky kept over the heroes for the fireworks, a party of four sees the whole stage.
+    expect(won.zoom).toBeGreaterThanOrEqual(1);
+    const { y: sky } = viewCorner(forest, won);
+    expect(sky).toBeLessThanOrEqual(heroAt.y - skyBursts.room);
     const { pets } = companionsAt(heroAt);
     inView(won, [
       flagBox(flag),
@@ -374,7 +391,7 @@ describe('the fight’s camera', () => {
         const size = burst.size ?? 1;
         const top = burst.y - burst.height * (size - 1);
         const left = burst.x - (burst.width * (size - 1)) / 2;
-        expect(size).toBe(2);
+        expect(size).toBe(skyBursts.size);
         expect(top).toBeGreaterThanOrEqual(area.top);
         // On the right, where the purses lie, under them all.
         const right = left + (burst.width * size) / 2 > area.left + (area.right - area.left) / 2;
@@ -386,6 +403,8 @@ describe('the fight’s camera', () => {
           expect(top + (burst.height * size) / 2).toBeLessThan(
             area.top + (area.bottom - area.top) / 2,
           );
+          // High over the heroes' heads and their balloons, never at their height.
+          expect(top + burst.height * size).toBeLessThanOrEqual(heroAt.y - signSize.height);
         }
       }
     }
@@ -444,11 +463,24 @@ describe('what lands where it happens', () => {
     expect(wave.arc?.seconds).toBe(1);
   });
 
-  it('flicks a pebble that lands on the hero as the half heart is lost', () => {
-    const pebble = pebbleFlick(5);
-    expect(pebble.at + (pebble.lasts ?? 0)).toBeCloseTo(5);
-    expect(pebble.x + (pebble.arc?.dx ?? 0)).toBeLessThan(heroAt.x + 16);
-    expect(pebble.x + (pebble.arc?.dx ?? 0)).toBeGreaterThan(heroAt.x - 16);
+  it('flicks a small pebble that lands on the top of the head and bounces off beside the hero', () => {
+    const [flying, bouncing] = pebbleFlick(5);
+    // Small, and slow enough to follow, landing on the head as the half heart is lost.
+    expect(flying).toMatchObject({ sheet: 'stone', width: flicking.size, at: 5 - flicking.flight });
+    expect((flying?.at ?? 0) + (flying?.lasts ?? 0)).toBeCloseTo(5);
+    const head = {
+      x: (flying?.x ?? 0) + (flying?.arc?.dx ?? 0),
+      y: (flying?.y ?? 0) + (flying?.arc?.dy ?? 0),
+    };
+    expect(head.x).toBeGreaterThanOrEqual(heroAt.x);
+    expect(head.x + flicking.size).toBeLessThanOrEqual(heroAt.x + 16);
+    // Its foot on the top of the head, never over the face.
+    expect(head.y + flicking.size).toBeLessThanOrEqual(heroAt.y + 2);
+    // Then it bounces off onto the ground behind the hero, clear of them.
+    expect(bouncing).toMatchObject({ ...head, at: 5 });
+    expect((bouncing?.x ?? 0) + (bouncing?.arc?.dx ?? 0) + flicking.size).toBeLessThanOrEqual(
+      heroAt.x,
+    );
   });
 
   it('keeps three heroes waiting apart, a coin and a thorn large, and a dodge a shield', () => {

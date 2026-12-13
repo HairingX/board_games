@@ -340,8 +340,14 @@ export function answerFight(
   };
   // Once enraged, it stays so, though it eats a life back.
   const enraged = after.outcome === 'fighting' && (fight.enraged || after.lives <= fight.rageAt);
-  // Enraged, the monster strikes back every other turn, beginning at once.
-  const threat = enraged ? !fight.threat : round % strikeBackEvery === strikeBackEvery - 1;
+  // Enraged, the monster strikes back every other turn, beginning at once; but never just as
+  // its ward rises, so the heroes see the ward come and strike at it before they defend, and the
+  // panel never turns to defending as it comes.
+  const threat = rises
+    ? false
+    : enraged
+      ? !fight.threat
+      : round % strikeBackEvery === strikeBackEvery - 1;
   const hungry = !threat && after.outcome === 'fighting' && wantsToEat(after, random);
   return { ...after, enraged, threat, hungry };
 }

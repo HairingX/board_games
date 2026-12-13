@@ -4,7 +4,8 @@ import {
   goingOut,
   guttering,
   lampLit,
-  lampPuff,
+  lampWisp,
+  kindled,
   lampSpark,
   lantern,
   litLamp,
@@ -55,19 +56,30 @@ describe('a lamp', () => {
     expect(goingOut(at, 0, 10).thing.cut).toBe(lantern.lit);
   });
 
-  it('is lit by a spark flying from a flame, with a ring of light, and puffs as it goes out', () => {
+  it('is lit by a warm spark flying slowly from a flame, catching with a ring of light', () => {
     const from = { x: 100, y: 4 };
-    // Twice its size, its middle across from the flame, shining through the dark.
+    // Our own ember, its middle across from the flame, shining through the dark.
     expect(lampSpark(2, at, 1.5, from)).toMatchObject({
-      x: 95,
+      sheet: 'ember',
+      x: 96,
       y: 0,
-      size: 2,
       glow: true,
       at: 2,
       lasts: 1.5,
-      arc: { dx: -57, dy: 12, seconds: 1.5 },
+      arc: { dx: -56, dy: 14, seconds: 1.5 },
     });
-    expect(lampLit(3, at)).toMatchObject({ sheet: 'ring', x: 32, y: 22, size: 2, at: 3 });
-    expect(lampPuff(4, at)).toMatchObject({ sheet: 'smoke', x: 32, y: 6, at: 4 });
+    // A ring about the lamp at its own size, never a large star over those near it.
+    const ring = lampLit(3, at);
+    expect(ring).toMatchObject({ sheet: 'ring', x: 32, y: 10, at: 3 });
+    expect(ring.size).toBeUndefined();
+    // Lit again, it is drawn burning from then, its flame flickering.
+    const [lamp, flame] = kindled(at, 4, 0.3);
+    expect(lamp).toMatchObject({ sheet: 'dungeon', from: { x: 32, y: 32 }, at: 4, x: 40 });
+    expect(lamp?.lasts).toBe(Number.POSITIVE_INFINITY);
+    expect(flame).toMatchObject({ sheet: 'fire', at: 4, x: 44, y: 14 });
+  });
+
+  it('goes out with a thin wisp of smoke from its wick, never a cloud', () => {
+    expect(lampWisp(4, at)).toMatchObject({ sheet: 'wisp', width: 8, x: 44, y: 8, at: 4 });
   });
 });
