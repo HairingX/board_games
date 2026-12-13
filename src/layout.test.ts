@@ -339,11 +339,10 @@ describe('the players’ strip', () => {
     ]) {
       const css = readFileSync(file, 'utf8');
       for (const [, selector, body] of css.matchAll(/([^{}]*turn-seat-name[^{]*)\{([^}]*)\}/g)) {
-        const base = ['.turn-seat-name', '.turn-seat-name > span'].includes(
-          (selector as string).split('*/').at(-1)?.trim() ?? '',
-        );
+        const name = (selector as string).split('*/').at(-1)?.trim() ?? '';
+        const base = ['.turn-seat-name', '.turn-seat-name > span'].includes(name);
         if (file === strip && base) continue;
-        expect(body, `${file} ${selector}`).not.toMatch(
+        expect(body, `${file} ${name}`).not.toMatch(
           /white-space|text-overflow|line-clamp|(^|[^-])height:/,
         );
       }
@@ -436,7 +435,7 @@ describe('Yatzy with five or six on the lowest play areas', () => {
     };
     const [row, felt] = (/grid-template-rows: auto (\d+px) (\d+px)/.exec(inside(many)) ?? [])
       .slice(1)
-      .map((value) => pixels(value as string));
+      .map((value) => pixels(value));
     const [top, , bottom] = (
       declared(inside(`${many} .yatzy-strip .turn-seat`), 'padding') as string
     )
